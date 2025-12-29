@@ -22,6 +22,7 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/helper/welcome_helper.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_repository.dart';
@@ -246,121 +247,117 @@ class _OtpViewState extends State<OtpView> {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
-          await context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-            const BaseRoute(),
+          final BaseViewCubit? baseViewCubit =
+              GetIt.I.isRegistered<BaseViewCubit>()
+              ? GetIt.I<BaseViewCubit>()
+              : null;
+          baseViewCubit?.setSuppressExitConfirmation(true);
+          await context.appRouter.replace(
             NavigationBarRoute(
               key: UniqueKey(),
               onInit: () {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  Future<void>.microtask(() async {
-                    final AppServices? appServices = GetIt.I
-                        .getSafe<AppServices>();
-                    if (appServices == null) {
-                      return;
-                    }
+                final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+                if (appServices == null) {
+                  return;
+                }
 
-                    final Salon salon = appServices.salon ?? kNullSalon;
-                    if (widget.verificationPurpose ==
-                        VerificationPurpose.register) {
-                      WelcomeHelper.showWelcomeSheet(
-                        context,
-                        user: appServices.user,
-                        salon: salon,
-                        onGetStarted: () async {
-                          // Navigate to the lists view
-                          // This will be handled by the TabsRouter in the app
-                          final TabsRouter? tabsRouter = GetIt.I
-                              .getSafe<TabsRouter>();
-                          tabsRouter?.globalRouterKey.currentContext?.appRouter
-                              .popUntilRoot();
+                final Salon salon = appServices.salon ?? kNullSalon;
+                if (widget.verificationPurpose ==
+                    VerificationPurpose.register) {
+                  WelcomeHelper.showWelcomeSheet(
+                    context,
+                    user: appServices.user,
+                    salon: salon,
+                    onGetStarted: () async {
+                      // Navigate to the lists view
+                      // This will be handled by the TabsRouter in the app
+                      final TabsRouter? tabsRouter = GetIt.I
+                          .getSafe<TabsRouter>();
+                      tabsRouter?.globalRouterKey.currentContext?.appRouter
+                          .popUntilRoot();
 
-                          if (tabsRouter
-                                  ?.globalRouterKey
-                                  .currentContext
-                                  ?.appRouter
-                                  .currentChild
-                                  ?.name ==
-                              NavigationBarRoute.name) {
-                            tabsRouter?.setActiveIndex(3);
+                      if (tabsRouter
+                              ?.globalRouterKey
+                              .currentContext
+                              ?.appRouter
+                              .currentChild
+                              ?.name ==
+                          NavigationBarRoute.name) {
+                        tabsRouter?.setActiveIndex(3);
 
-                            // Request focus on the lists view
-                            // This is necessary to ensure the view is focused when navigating
-                            final ListsCubit? listsCubit = GetIt.I
-                                .getSafe<ListsCubit>();
-                            if (listsCubit != null) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                listsCubit.scrollToIncompleteSetup();
-                              });
-                            } else {
-                              Future<void>.delayed(
-                                const Duration(milliseconds: 100),
-                                () => GetIt.I
-                                    .getSafe<ListsCubit>()
-                                    ?.scrollToIncompleteSetup(),
-                              );
-                            }
-                          } else {
-                            final AppServices? appServices = GetIt.I
-                                .getSafe<AppServices>();
-                            List<Service>? availableServices;
-                            List<User>? availableUsers;
-                            final ApiBaseHelper apiBaseHelper =
-                                GetIt.I.getSafe<ApiBaseHelper>() ??
-                                ApiBaseHelper.light(Dio());
+                        // Request focus on the lists view
+                        // This is necessary to ensure the view is focused when navigating
+                        final ListsCubit? listsCubit = GetIt.I
+                            .getSafe<ListsCubit>();
+                        if (listsCubit != null) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            listsCubit.scrollToIncompleteSetup();
+                          });
+                        } else {
+                          Future<void>.delayed(
+                            const Duration(milliseconds: 100),
+                            () => GetIt.I
+                                .getSafe<ListsCubit>()
+                                ?.scrollToIncompleteSetup(),
+                          );
+                        }
+                      } else {
+                        final AppServices? appServices = GetIt.I
+                            .getSafe<AppServices>();
+                        List<Service>? availableServices;
+                        List<User>? availableUsers;
+                        final ApiBaseHelper apiBaseHelper =
+                            GetIt.I.getSafe<ApiBaseHelper>() ??
+                            ApiBaseHelper.light(Dio());
 
-                            final ServicesRepository servicesRepository =
-                                ServicesRepository(
-                                  salonId: appServices?.salon?.id ?? '',
-                                  userId: appServices?.user?.id ?? '',
-                                  apiBaseHelper: apiBaseHelper,
-                                );
-                            final UserRepository userRepository =
-                                UserRepository(
-                                  salonId: appServices?.salon?.id ?? '',
-                                  userId: appServices?.user?.id ?? '',
-                                  apiBaseHelper: apiBaseHelper,
-                                );
-
-                            await Future.wait(<Future<Null>>[
-                              userRepository
-                                  .getFilteredUsers(excludeOwnerUser: true)
-                                  .then((
-                                    Either<ApiException, List<User>> result,
-                                  ) {
-                                    availableUsers = result.getOrElse(
-                                      () => <User>[],
-                                    );
-                                  }),
-                              servicesRepository
-                                  .getAllServices(
-                                    userPreferences: const UserPreferences(),
-                                  )
-                                  .then((
-                                    Either<ApiException, List<Service>> result,
-                                  ) {
-                                    availableServices = result.getOrElse(
-                                      () => <Service>[],
-                                    );
-                                  }),
-                            ]);
-
-                            SalonSetupHelper.showSetupRequiredInfoSheet(
-                              tabsRouter?.globalRouterKey.currentContext ??
-                                  context,
-                              availableServices: availableServices,
-                              availableUsers: availableUsers,
+                        final ServicesRepository servicesRepository =
+                            ServicesRepository(
+                              salonId: appServices?.salon?.id ?? '',
+                              userId: appServices?.user?.id ?? '',
+                              apiBaseHelper: apiBaseHelper,
                             );
-                          }
-                        },
-                      );
-                    } else if (salon.status.isSubscriptionExpired) {
-                      CustomBottomSheet.showSubscriptionBottomSheet(context);
-                    }
-                  });
-                });
+                        final UserRepository userRepository = UserRepository(
+                          salonId: appServices?.salon?.id ?? '',
+                          userId: appServices?.user?.id ?? '',
+                          apiBaseHelper: apiBaseHelper,
+                        );
+
+                        await Future.wait(<Future<Null>>[
+                          userRepository
+                              .getFilteredUsers(excludeOwnerUser: true)
+                              .then((Either<ApiException, List<User>> result) {
+                                availableUsers = result.getOrElse(
+                                  () => <User>[],
+                                );
+                              }),
+                          servicesRepository
+                              .getAllServices(
+                                userPreferences: const UserPreferences(),
+                              )
+                              .then((
+                                Either<ApiException, List<Service>> result,
+                              ) {
+                                availableServices = result.getOrElse(
+                                  () => <Service>[],
+                                );
+                              }),
+                        ]);
+
+                        SalonSetupHelper.showSetupRequiredInfoSheet(
+                          tabsRouter?.globalRouterKey.currentContext ?? context,
+                          availableServices: availableServices,
+                          availableUsers: availableUsers,
+                        );
+                      }
+                    },
+                  );
+                } else if (salon.status.isSubscriptionExpired) {
+                  CustomBottomSheet.showSubscriptionBottomSheet(context);
+                }
               },
             ),
-          ]);
+          );
+          baseViewCubit?.setSuppressExitConfirmation(false);
           break;
         case VerificationPurpose.updateAccount:
         case VerificationPurpose.updatePassword:

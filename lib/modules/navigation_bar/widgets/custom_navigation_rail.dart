@@ -14,7 +14,6 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 /// A custom navigation rail widget for desktop/tablet views.
@@ -108,7 +107,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   Widget build(BuildContext context) {
     final StackRouter appRouter = context.appRouter;
     final bool isRtl = context.isRtl;
-    final bool isExtended = context.isLargerThanTablet;
+    final bool isExtended = context.is4K;
 
     return Container(
       decoration: BoxDecoration(
@@ -175,8 +174,8 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
     final int displayIndex = _displayIndexFromRailIndex(railIndex);
 
     if (displayIndex == _currentIndex) {
-      if (widget.pageController.canPop(ignoreParentRoutes: true)) {
-        appRouter.maybePopTop(<String, bool>{'suppressExitConfirmation': true});
+      if (widget.pageController.canPop()) {
+        appRouter.maybePopTop();
       }
     } else {
       _updateIndex(displayIndex);
@@ -235,7 +234,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
       ];
 
   Widget _buildProfileIcon({required bool isSelected}) {
-    final String? imageUrl = user.roles.any((UserRole r) => r.isAdmin)
+    final String? imageUrl = user.roles.any((r) => r.isAdmin)
         ? salon.imagePath
         : user.imgUrl;
 

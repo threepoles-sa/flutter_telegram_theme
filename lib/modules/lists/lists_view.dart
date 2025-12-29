@@ -22,6 +22,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/invitation_content.dart';
@@ -737,6 +738,18 @@ class ListsView extends StatelessWidget {
                                               ),
                                               onPressed: () async {
                                                 context.router.root.maybePop();
+                                                final BaseViewCubit?
+                                                baseViewCubit =
+                                                    GetIt.I
+                                                        .isRegistered<
+                                                          BaseViewCubit
+                                                        >()
+                                                    ? GetIt.I<BaseViewCubit>()
+                                                    : null;
+                                                baseViewCubit
+                                                    ?.setSuppressExitConfirmation(
+                                                      true,
+                                                    );
                                                 if (GetIt.I
                                                     .isRegistered<
                                                       ReservationManagementCubit
@@ -776,6 +789,11 @@ class ListsView extends StatelessWidget {
                                                       ],
                                                     );
                                                   }
+                                                  // Best-effort: if still alive, re-enable exit confirmation.
+                                                  baseViewCubit
+                                                      ?.setSuppressExitConfirmation(
+                                                        false,
+                                                      );
                                                 }
                                               },
                                               child: Text(

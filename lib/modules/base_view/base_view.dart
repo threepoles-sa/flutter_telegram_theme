@@ -121,297 +121,310 @@ class BaseView extends StatelessWidget {
 
           return cubit;
         },
-        child: PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (bool didPop, Object? result) async {
-            // Only show exit confirmation if the pop was NOT successful (user pressed back)
-            // and the context is still valid. This prevents showing the dialog during
-            // programmatic navigation like replaceAll.
-            if (didPop) {
-              return; // Pop was successful, route is being removed programmatically
-            }
-
-            // Check if this is a real back button press by verifying the route is still active
-            final ModalRoute<dynamic>? route = ModalRoute.of(context);
-            if (route == null || !route.isCurrent) {
-              return;
-            }
-
-            try {
-              logger.i('Exit confirmation dialog result: $result');
-              if (result is bool && result) {
-                // Prevent pop if result is false
+        child: BlocBuilder<BaseViewCubit, BaseViewState>(
+          buildWhen: (BaseViewState previous, BaseViewState current) =>
+              previous.suppressExitConfirmation !=
+              current.suppressExitConfirmation,
+          builder: (BuildContext context, BaseViewState baseState) => PopScope(
+            // Allow programmatic stack replacement (logout/switch-account) to
+            // remove this route without triggering exit confirmation.
+            canPop: baseState.suppressExitConfirmation,
+            onPopInvokedWithResult: (bool didPop, Object? result) async {
+              // If suppression is enabled (e.g. during account switching or
+              // logout/login stack replacement), skip showing the exit sheet.
+              if (baseState.suppressExitConfirmation) {
                 return;
               }
-              // Defer showing the bottom sheet to avoid navigator push while
-              // the navigator is locked during widget updates.
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!context.mounted) {
+
+              // Only show exit confirmation if the pop was NOT successful (user pressed back)
+              // and the context is still valid. This prevents showing the dialog during
+              // programmatic navigation like replaceAll.
+              if (didPop) {
+                return; // Pop was successful, route is being removed programmatically
+              }
+
+              // Check if this is a real back button press by verifying the route is still active
+              final ModalRoute<dynamic>? route = ModalRoute.of(context);
+              if (route == null || !route.isCurrent) {
+                return;
+              }
+
+              try {
+                logger.i('Exit confirmation dialog result: $result');
+                if (result is bool && result) {
+                  // Prevent pop if result is false
                   return;
                 }
-
-                // Check if current route has a fallback - if so, use smartPop
-                // instead of showing exit dialog. This handles hardware back
-                // for deep-linked child routes.
-                // Use the inner router to get the actual current child route
-                final StackRouter? innerRouter = appRouter
-                    .innerRouterOf<StackRouter>(BaseRoute.name);
-                final String currentRouteName =
-                    innerRouter?.current.name ?? appRouter.current.name;
-
-                logger.d(
-                  'Hardware back pressed. Current route: $currentRouteName',
-                );
-
-                if (currentRouteName != NavigationBarRoute.name) {
-                  // Use centralized handler for fallback navigation
-                  if (NavigationFallbackHelper.handleHardwareBack(
-                    appRouter,
-                    innerRouter,
-                  )) {
-                    logger.d('Fallback handled for $currentRouteName');
+                // Defer showing the bottom sheet to avoid navigator push while
+                // the navigator is locked during widget updates.
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!context.mounted) {
                     return;
                   }
-                }
 
-                final BaseViewCubit? baseViewCubit =
-                    GetIt.I.isRegistered<BaseViewCubit>()
-                    ? GetIt.I<BaseViewCubit>()
-                    : null;
+                  // Check if current route has a fallback - if so, use smartPop
+                  // instead of showing exit dialog. This handles hardware back
+                  // for deep-linked child routes.
+                  // Use the inner router to get the actual current child route
+                  final StackRouter? innerRouter = appRouter
+                      .innerRouterOf<StackRouter>(BaseRoute.name);
+                  final String currentRouteName =
+                      innerRouter?.current.name ?? appRouter.current.name;
 
-                // If suppression is enabled (e.g. during account switching),
-                // skip showing the exit confirmation sheet.
-                if (baseViewCubit != null &&
-                    baseViewCubit.state.suppressExitConfirmation) {
-                  return;
-                }
+                  logger.d(
+                    'Hardware back pressed. Current route: $currentRouteName',
+                  );
 
-                if(result is Map<String, dynamic> &&
-                    result['suppressExitConfirmation'] == true) {
-                  return;
-                }
+                  if (currentRouteName != NavigationBarRoute.name) {
+                    // Use centralized handler for fallback navigation
+                    if (NavigationFallbackHelper.handleHardwareBack(
+                      appRouter,
+                      innerRouter,
+                    )) {
+                      logger.d('Fallback handled for $currentRouteName');
+                      return;
+                    }
+                  }
 
-                CustomBottomSheet.show(
-                  context,
-                  title: LocaleKeys.exit_app.tr(),
-                  height: 220,
-                  widget: (BuildContext sheetContext) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Text(
-                        LocaleKeys.do_want_really_exit.tr(),
-                        style: textTheme.titleLarge,
-                        softWrap: true,
-                        maxLines: 4,
-                      ),
-                      SafeArea(
-                        top: false,
-                        child: Row(
-                          spacing: 20,
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: <Widget>[
-                            Expanded(
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: kRedColor,
-                                  foregroundColor: kWhiteColor,
-                                  side: BorderSide.none,
-                                ),
-                                onPressed: () {
-                                  appRouter.maybePop();
-                                  SystemChannels.platform.invokeMethod(
-                                    'SystemNavigator.pop',
-                                  );
-                                },
-                                child: Text(LocaleKeys.yes_exit.tr()),
-                              ),
-                            ),
+                  final BaseViewCubit? baseViewCubit =
+                      GetIt.I.isRegistered<BaseViewCubit>()
+                      ? GetIt.I<BaseViewCubit>()
+                      : null;
 
-                            Expanded(
-                              child: ElevatedButton(
-                                style: kElevatedOutlinedButtonTheme,
-                                onPressed: () => appRouter.maybePop(),
-                                child: Text(LocaleKeys.cancel.tr()),
-                              ),
-                            ),
-                          ],
+                  // If suppression is enabled (e.g. during account switching),
+                  // skip showing the exit confirmation sheet.
+                  if (baseViewCubit != null &&
+                      baseViewCubit.state.suppressExitConfirmation) {
+                    return;
+                  }
+
+                  CustomBottomSheet.show(
+                    context,
+                    title: LocaleKeys.exit_app.tr(),
+                    height: 220,
+                    widget: (BuildContext sheetContext) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Text(
+                          LocaleKeys.do_want_really_exit.tr(),
+                          style: textTheme.titleLarge,
+                          softWrap: true,
+                          maxLines: 4,
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              });
-            } catch (e, s) {
-              logger.e(
-                'Error showing exit confirmation dialog: $e',
-                stackTrace: s,
-              );
-            }
-          },
-          child: Scaffold(
-            body: Stack(
-              children: <Widget>[
-                Column(
-                  children: <Widget>[
-                    // Connectivity Banner
-                    BlocBuilder<BaseViewCubit, BaseViewState>(
-                      buildWhen:
-                          (BaseViewState previous, BaseViewState current) =>
-                              previous.showConnectivityBanner !=
-                                  current.showConnectivityBanner ||
-                              previous.isConnected != current.isConnected ||
-                              previous.connectivityDisplayMode !=
-                                  current.connectivityDisplayMode ||
-                              previous.showOnlineToast !=
-                                  current.showOnlineToast,
-                      builder: (BuildContext context, BaseViewState state) {
-                        final bool showBanner =
-                            !state.isConnected && state.showConnectivityBanner;
-                        return AnimatedSize(
-                          duration: const Duration(milliseconds: 400),
-                          curve: Curves.easeInOut,
-                          alignment: Alignment.topCenter,
-                          child:
-                              showBanner &&
-                                  state.connectivityDisplayMode ==
-                                      ConnectivityDisplayMode.banner
-                              ? AnimatedContainer(
-                                  duration: const Duration(milliseconds: 400),
-                                  color: kPrimaryColor,
-                                  child: SafeArea(
-                                    bottom: false,
-                                    maintainBottomViewPadding: true,
-                                    child: InkWell(
-                                      onTap: () => context
-                                          .read<BaseViewCubit>()
-                                          .toggleConnectivityDisplayMode(),
-                                      child: ConnectivityBanner(
-                                        key: ValueKey<String>(
-                                          'banner_${state.isConnected}',
-                                        ),
-                                        isConnected: state.isConnected,
-                                        displayMode:
-                                            ConnectivityDisplayMode.banner,
-                                        showOnlineToast: state.showOnlineToast,
-                                        onToggleMode: () => context
-                                            .read<BaseViewCubit>()
-                                            .toggleConnectivityDisplayMode(),
-                                      ),
-                                    ),
+                        SafeArea(
+                          top: false,
+                          child: Row(
+                            spacing: 20,
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: <Widget>[
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: kRedColor,
+                                    foregroundColor: kWhiteColor,
+                                    side: BorderSide.none,
                                   ),
-                                )
-                              : const SizedBox(
-                                  key: ValueKey<String>('empty'),
-                                  height: 0,
-                                  width: double.maxFinite,
+                                  onPressed: () {
+                                    appRouter.maybePop();
+                                    SystemChannels.platform.invokeMethod(
+                                      'SystemNavigator.pop',
+                                    );
+                                  },
+                                  child: Text(LocaleKeys.yes_exit.tr()),
                                 ),
-                        );
-                      },
-                    ),
+                              ),
 
-                    // Salon Setup Banner
-                    BlocBuilder<BaseViewCubit, BaseViewState>(
-                      buildWhen:
-                          (BaseViewState previous, BaseViewState current) =>
-                              previous.showSalonSetupBanner !=
-                              current.showSalonSetupBanner,
-                      builder: (BuildContext context, BaseViewState state) =>
-                          AnimatedSize(
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: kElevatedOutlinedButtonTheme,
+                                  onPressed: () => appRouter.maybePop(),
+                                  child: Text(LocaleKeys.cancel.tr()),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                });
+              } catch (e, s) {
+                logger.e(
+                  'Error showing exit confirmation dialog: $e',
+                  stackTrace: s,
+                );
+              }
+            },
+            child: Scaffold(
+              body: Stack(
+                children: <Widget>[
+                  Column(
+                    children: <Widget>[
+                      // Connectivity Banner
+                      BlocBuilder<BaseViewCubit, BaseViewState>(
+                        buildWhen:
+                            (BaseViewState previous, BaseViewState current) =>
+                                previous.showConnectivityBanner !=
+                                    current.showConnectivityBanner ||
+                                previous.isConnected != current.isConnected ||
+                                previous.connectivityDisplayMode !=
+                                    current.connectivityDisplayMode ||
+                                previous.showOnlineToast !=
+                                    current.showOnlineToast,
+                        builder: (BuildContext context, BaseViewState state) {
+                          final bool showBanner =
+                              !state.isConnected &&
+                              state.showConnectivityBanner;
+                          return AnimatedSize(
                             duration: const Duration(milliseconds: 400),
                             curve: Curves.easeInOut,
                             alignment: Alignment.topCenter,
-                            child: state.showSalonSetupBanner
-                                ? SalonSetupBanner(
-                                    onTap: () => routeToListsView(context),
-                                    onDismiss: () => context
-                                        .read<BaseViewCubit>()
-                                        .hideSalonSetupBanner(),
+                            child:
+                                showBanner &&
+                                    state.connectivityDisplayMode ==
+                                        ConnectivityDisplayMode.banner
+                                ? AnimatedContainer(
+                                    duration: const Duration(milliseconds: 400),
+                                    color: kPrimaryColor,
+                                    child: SafeArea(
+                                      bottom: false,
+                                      maintainBottomViewPadding: true,
+                                      child: InkWell(
+                                        onTap: () => context
+                                            .read<BaseViewCubit>()
+                                            .toggleConnectivityDisplayMode(),
+                                        child: ConnectivityBanner(
+                                          key: ValueKey<String>(
+                                            'banner_${state.isConnected}',
+                                          ),
+                                          isConnected: state.isConnected,
+                                          displayMode:
+                                              ConnectivityDisplayMode.banner,
+                                          showOnlineToast:
+                                              state.showOnlineToast,
+                                          onToggleMode: () => context
+                                              .read<BaseViewCubit>()
+                                              .toggleConnectivityDisplayMode(),
+                                        ),
+                                      ),
+                                    ),
                                   )
                                 : const SizedBox(
+                                    key: ValueKey<String>('empty'),
                                     height: 0,
                                     width: double.maxFinite,
                                   ),
-                          ),
-                    ),
+                          );
+                        },
+                      ),
 
-                    // // Environment banner
-                    // if (kDebugMode)
-                    //   BlocBuilder<BaseViewCubit, BaseViewState>(
-                    //     builder: (BuildContext context, BaseViewState state) =>
-                    //         Material(
-                    //       child: SafeArea(
-                    //         bottom: false,
-                    //         top: state.isConnected,
-                    //         child: Container(
-                    //           padding: const EdgeInsets.all(4.0),
-                    //           color: flavor == Flavor.dev
-                    //               ? Colors.red
-                    //               : flavor == Flavor.staging
-                    //                   ? Colors.blue
-                    //                   : Colors.green,
-                    //           child: Center(
-                    //             child: Text(
-                    //               flavor.name.toUpperCase(),
-                    //               style: const TextStyle(
-                    //                 color: Colors.white,
-                    //                 fontWeight: FontWeight.bold,
-                    //               ),
-                    //             ),
-                    //           ),
-                    //         ),
-                    //       ),
-                    //     ),
-                    //   ),
+                      // Salon Setup Banner
+                      BlocBuilder<BaseViewCubit, BaseViewState>(
+                        buildWhen:
+                            (BaseViewState previous, BaseViewState current) =>
+                                previous.showSalonSetupBanner !=
+                                current.showSalonSetupBanner,
+                        builder: (BuildContext context, BaseViewState state) =>
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 400),
+                              curve: Curves.easeInOut,
+                              alignment: Alignment.topCenter,
+                              child: state.showSalonSetupBanner
+                                  ? SalonSetupBanner(
+                                      onTap: () => routeToListsView(context),
+                                      onDismiss: () => context
+                                          .read<BaseViewCubit>()
+                                          .hideSalonSetupBanner(),
+                                    )
+                                  : const SizedBox(
+                                      height: 0,
+                                      width: double.maxFinite,
+                                    ),
+                            ),
+                      ),
 
-                    // Main content area
-                    const Expanded(child: AutoRouter()),
-                  ],
-                ),
+                      // // Environment banner
+                      // if (kDebugMode)
+                      //   BlocBuilder<BaseViewCubit, BaseViewState>(
+                      //     builder: (BuildContext context, BaseViewState state) =>
+                      //         Material(
+                      //       child: SafeArea(
+                      //         bottom: false,
+                      //         top: state.isConnected,
+                      //         child: Container(
+                      //           padding: const EdgeInsets.all(4.0),
+                      //           color: flavor == Flavor.dev
+                      //               ? Colors.red
+                      //               : flavor == Flavor.staging
+                      //                   ? Colors.blue
+                      //                   : Colors.green,
+                      //           child: Center(
+                      //             child: Text(
+                      //               flavor.name.toUpperCase(),
+                      //               style: const TextStyle(
+                      //                 color: Colors.white,
+                      //                 fontWeight: FontWeight.bold,
+                      //               ),
+                      //             ),
+                      //           ),
+                      //         ),
+                      //       ),
+                      //     ),
+                      //   ),
 
-                // Connectivity Banner
-                BlocBuilder<BaseViewCubit, BaseViewState>(
-                  buildWhen: (BaseViewState previous, BaseViewState current) =>
-                      previous.showConnectivityBanner !=
-                          current.showConnectivityBanner ||
-                      previous.isConnected != current.isConnected ||
-                      previous.connectivityDisplayMode !=
-                          current.connectivityDisplayMode ||
-                      previous.showOnlineToast != current.showOnlineToast,
-                  builder: (BuildContext context, BaseViewState state) {
-                    if (state.showConnectivityBanner &&
-                        ((state.isConnected && state.showOnlineToast) ||
-                            (!state.isConnected &&
-                                state.connectivityDisplayMode ==
-                                    ConnectivityDisplayMode.toast))) {
-                      return Positioned(
-                        top: MediaQuery.of(context).padding.top + 16,
-                        left: 0,
-                        right: 0,
-                        child: AnimatedOpacity(
-                          opacity: 1.0,
-                          duration: const Duration(milliseconds: 400),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: ConnectivityBanner(
-                              key: ValueKey<String>(
-                                'toast_${state.isConnected}',
+                      // Main content area
+                      const Expanded(child: AutoRouter()),
+                    ],
+                  ),
+
+                  // Connectivity Banner
+                  BlocBuilder<BaseViewCubit, BaseViewState>(
+                    buildWhen:
+                        (BaseViewState previous, BaseViewState current) =>
+                            previous.showConnectivityBanner !=
+                                current.showConnectivityBanner ||
+                            previous.isConnected != current.isConnected ||
+                            previous.connectivityDisplayMode !=
+                                current.connectivityDisplayMode ||
+                            previous.showOnlineToast != current.showOnlineToast,
+                    builder: (BuildContext context, BaseViewState state) {
+                      if (state.showConnectivityBanner &&
+                          ((state.isConnected && state.showOnlineToast) ||
+                              (!state.isConnected &&
+                                  state.connectivityDisplayMode ==
+                                      ConnectivityDisplayMode.toast))) {
+                        return Positioned(
+                          top: MediaQuery.of(context).padding.top + 16,
+                          left: 0,
+                          right: 0,
+                          child: AnimatedOpacity(
+                            opacity: 1.0,
+                            duration: const Duration(milliseconds: 400),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
                               ),
-                              isConnected: state.isConnected,
-                              displayMode: ConnectivityDisplayMode.toast,
-                              showOnlineToast: state.showOnlineToast,
-                              onToggleMode: () => context
-                                  .read<BaseViewCubit>()
-                                  .toggleConnectivityDisplayMode(),
+                              child: ConnectivityBanner(
+                                key: ValueKey<String>(
+                                  'toast_${state.isConnected}',
+                                ),
+                                isConnected: state.isConnected,
+                                displayMode: ConnectivityDisplayMode.toast,
+                                showOnlineToast: state.showOnlineToast,
+                                onToggleMode: () => context
+                                    .read<BaseViewCubit>()
+                                    .toggleConnectivityDisplayMode(),
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  },
-                ),
-              ],
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -9,6 +9,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/commercial_register_picker.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/location_section.dart';
@@ -94,6 +95,13 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                                 ),
                                 onPressed: () async {
                                   context.router.root.maybePop();
+                                  final BaseViewCubit? baseViewCubit =
+                                      GetIt.I.isRegistered<BaseViewCubit>()
+                                      ? GetIt.I<BaseViewCubit>()
+                                      : null;
+                                  baseViewCubit?.setSuppressExitConfirmation(
+                                    true,
+                                  );
                                   try {
                                     await appServices.signOut();
                                   } finally {
@@ -107,6 +115,9 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                                         ],
                                       );
                                     } else {}
+                                    baseViewCubit?.setSuppressExitConfirmation(
+                                      false,
+                                    );
                                   }
                                 },
                                 child: Text(LocaleKeys.sign_out.tr()),
