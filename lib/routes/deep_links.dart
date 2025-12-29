@@ -52,7 +52,7 @@ final class DeepLinks {
   static const String newFeedback = 'new_feedback';
   static const String shareekWhats = 'shareek_whats';
   static const String shareekWhatsChat = 'chat';
-  static const String shareekWhatsConfig = 'shareek_whats_config';
+  static const String shareekWhatsConfig = 'bot-config';
   static const String salonPath = 'salon_path';
   
 

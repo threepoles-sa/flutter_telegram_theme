@@ -657,13 +657,14 @@ class ListsView extends StatelessWidget {
                               title: LocaleKeys.help_center.tr(),
                               onTap: () => context.pushRoute(HelpCenterRoute()),
                             ),
-                          PatternGridTile(
-                            icon: FontAwesomeIcons.whatsapp,
-                            title: LocaleKeys.shareek_whats.tr(),
-                            onTap: () => context.pushRoute(
-                              ShareekWhatsRoute(),
+
+                          if (flavor.isNotProduction)
+                            PatternGridTile(
+                              icon: FontAwesomeIcons.whatsapp,
+                              title: LocaleKeys.shareek_whats.tr(),
+                              onTap: () =>
+                                  context.pushRoute(ShareekWhatsRoute()),
                             ),
-                          ),
                         ],
                       ),
                     ),
