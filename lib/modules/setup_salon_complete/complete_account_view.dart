@@ -20,6 +20,7 @@ import 'package:salon_template/modules/setup_salon_complete/widgets/submit_butto
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:salon_template/widgets/invitation_code_section.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
@@ -215,7 +216,7 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
               );
             },
           ),
-        ),
+        ).webMax(),
       ),
     );
   }
