@@ -15,6 +15,7 @@ import 'package:salon_template/modules/create_post/cubit/create_post_cubit.dart'
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 
 @RoutePage()
@@ -481,7 +482,7 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
               ),
             ],
           ),
-        ),
+        ).webMax(),
       ),
     );
   }

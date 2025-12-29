@@ -1365,5 +1365,6 @@
   "monthly_cancelled": "Annulations ce mois-ci",
   "today_clients": "Clients aujourd'hui",
   "monthly_clients": "Clients ce mois-ci",
-  "failed_to_load_data": "Échec du chargement des données"
+  "failed_to_load_data": "Échec du chargement des données",
+  "web_reservation": "Web"
 }

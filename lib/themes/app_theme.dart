@@ -308,6 +308,8 @@ final class AppTheme {
         TargetPlatform.iOS: AppTransitions(),
         TargetPlatform.android: AppTransitions(),
         TargetPlatform.windows: AppTransitions(),
+        TargetPlatform.macOS: AppTransitions(),
+        TargetPlatform.linux: AppTransitions(),
       },
     ),
 

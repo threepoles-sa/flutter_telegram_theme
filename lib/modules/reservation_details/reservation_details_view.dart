@@ -37,6 +37,7 @@ import 'package:salon_template/widgets/invoice_download_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:salon_template/widgets/web_reservation_flag.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
@@ -725,7 +726,17 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             // Reservation details
                             InfoCard(
                               bodyPadding: EdgeInsets.zero,
-                              title: Text(LocaleKeys.reservation_details.tr()),
+                              title: Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    child: Text(
+                                      LocaleKeys.reservation_details.tr(),
+                                    ),
+                                  ),
+                                  if (reservation.isByCustomer)
+                                    const WebReservationFlag(),
+                                ],
+                              ),
                               body: Column(
                                 children: <Widget>[
                                   // Reservation number
