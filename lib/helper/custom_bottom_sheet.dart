@@ -15,6 +15,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -70,7 +71,6 @@ class CustomBottomSheet {
   /// Returns a [Future] that resolves to the value returned by the [showModalBottomSheet] function.
   static Future<dynamic> show(
     BuildContext context, {
-    // required Widget widget,
     required Widget Function(BuildContext) widget,
     String? title,
     Widget? prefixWidget,
@@ -96,6 +96,38 @@ class CustomBottomSheet {
       vertical: 8,
     );
 
+    if (context.isLargerThanTablet) {
+      return showDialog(
+        context: context,
+        barrierDismissible: isDismissible ?? true,
+        routeSettings: settings,
+        builder: (BuildContext context) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 40,
+            vertical: 24,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: _buildSheetContent(
+              context,
+              widget: widget,
+              borderRadius: BorderRadius.circular(kRadius),
+              title: title,
+              prefixWidget: prefixWidget,
+              onConfirm: onConfirm,
+              confirmText: confirmText,
+              onCancel: onCancel,
+              cancelText: cancelText,
+              actionPadding: actionPadding,
+              sheetPadding: sheetPadding,
+              height: height,
+            ),
+          ),
+        ),
+      );
+    }
+
     return showModalBottomSheet<void>(
       isDismissible: isDismissible ?? true,
       backgroundColor: Colors.transparent,
@@ -115,67 +147,93 @@ class CustomBottomSheet {
               0,
               MediaQuery.of(context).viewInsets.bottom,
             ),
-        padding: sheetPadding,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
-        ),
-        child: SafeArea(
-          child: Material(
-            color: Colors.transparent,
-            child: SizedBox(
-              height: height,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Flexible(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        if (title != null)
-                          Container(
-                            color: kWhiteColor,
-                            child: SheetHeader(
-                              title: title,
-                              prefixWidget: prefixWidget,
-                              onCancel: () {
-                                onCancel?.call(context);
-                                Navigator.of(context).pop();
-                              },
-                              cancelText: cancelText,
-                              actionPadding: actionPadding,
-                            ),
-                          ),
-                        Expanded(child: widget.call(context)),
-                      ],
-                    ),
-                  ),
-
-                  // * Dialog option
-                  // */
-                  // */
-                  // if (enableConfirmButton) const Spacer(),
-                  if (onConfirm != null)
-                    SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: actionPadding,
-                        child: ElevatedButton(
-                          onPressed: () => onConfirm.call(context),
-                          child: Text(confirmText ?? LocaleKeys.confirm.tr()),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+        child: _buildSheetContent(
+          context,
+          widget: widget,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(kRadius),
           ),
+          title: title,
+          prefixWidget: prefixWidget,
+          onConfirm: onConfirm,
+          confirmText: confirmText,
+          onCancel: onCancel,
+          cancelText: cancelText,
+          actionPadding: actionPadding,
+          sheetPadding: sheetPadding,
+          height: height,
         ),
       ),
     );
   }
+
+  static Widget _buildSheetContent(
+    BuildContext context, {
+    required Widget Function(BuildContext) widget,
+    required BorderRadiusGeometry borderRadius,
+    String? title,
+    Widget? prefixWidget,
+    Function(BuildContext)? onConfirm,
+    String? confirmText,
+    Function(BuildContext)? onCancel,
+    String? cancelText,
+    double? height,
+    EdgeInsetsGeometry? sheetPadding,
+    EdgeInsetsGeometry? actionPadding,
+  }) => Container(
+    padding: sheetPadding,
+    decoration: BoxDecoration(color: Colors.white, borderRadius: borderRadius),
+    child: SafeArea(
+      child: Material(
+        color: Colors.transparent,
+        child: SizedBox(
+          height: height,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (title != null)
+                      Container(
+                        color: kWhiteColor,
+                        child: SheetHeader(
+                          title: title,
+                          prefixWidget: prefixWidget,
+                          onCancel: () {
+                            if (onCancel != null) {
+                              onCancel(context);
+                            }
+                            Navigator.of(context).pop();
+                          },
+                          cancelText: cancelText,
+                          actionPadding: actionPadding ?? EdgeInsets.zero,
+                        ),
+                      ),
+                    Expanded(child: widget.call(context)),
+                  ],
+                ),
+              ),
+              if (onConfirm != null)
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: actionPadding ?? EdgeInsets.zero,
+                    child: ElevatedButton(
+                      onPressed: () => onConfirm.call(context),
+                      child: Text(confirmText ?? LocaleKeys.confirm.tr()),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   /// Shows the custom bottom sheet with full customization.
   ///
@@ -195,17 +253,43 @@ class CustomBottomSheet {
     RouteSettings? settings,
     Color? backgroundColor,
     bool isScrollControlled = true,
-  }) async => showModalBottomSheet(
-    isDismissible: isDismissible,
-    backgroundColor: Colors.transparent,
-    elevation: 0,
-    useSafeArea: true,
-    context: context,
-    enableDrag: true,
-    isScrollControlled: isScrollControlled,
-    routeSettings: settings,
-    builder: (BuildContext context) => widget.call(context),
-  );
+  }) async {
+    if (context.isLargerThanTablet) {
+      return showDialog(
+        context: context,
+        barrierDismissible: isDismissible,
+        routeSettings: settings,
+        builder: (BuildContext context) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 40,
+            vertical: 24,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: Container(
+              decoration: BoxDecoration(
+                color: backgroundColor ?? Colors.white,
+                borderRadius: BorderRadius.circular(kRadius),
+              ),
+              child: widget.call(context),
+            ),
+          ),
+        ),
+      );
+    }
+    return showModalBottomSheet(
+      isDismissible: isDismissible,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      useSafeArea: true,
+      context: context,
+      enableDrag: true,
+      isScrollControlled: isScrollControlled,
+      routeSettings: settings,
+      builder: (BuildContext context) => widget.call(context),
+    );
+  }
 
   /// Shows a reusable payment sheet and returns a [Tuple4<PaymentMethod, double, double, bool>]
   /// - [PaymentMethod] is the selected payment method.

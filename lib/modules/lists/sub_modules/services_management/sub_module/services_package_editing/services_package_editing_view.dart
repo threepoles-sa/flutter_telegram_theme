@@ -30,6 +30,7 @@ import 'package:salon_template/modules/lists/sub_modules/services_management/sub
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -1292,7 +1293,7 @@ class _ServicesPackageEditingViewState
               },
             ),
           ),
-        ),
+        ).webMax(),
       ),
     );
   }

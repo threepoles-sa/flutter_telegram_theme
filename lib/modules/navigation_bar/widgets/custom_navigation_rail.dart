@@ -108,7 +108,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   Widget build(BuildContext context) {
     final StackRouter appRouter = context.appRouter;
     final bool isRtl = context.isRtl;
-    final bool isExtended = context.is4K;
+    final bool isExtended = context.isLargerThanTablet;
 
     return Container(
       decoration: BoxDecoration(
