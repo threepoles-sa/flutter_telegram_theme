@@ -23,6 +23,8 @@ import 'package:three_poles_core_app/data/models/password_requirement.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 
 const String kAppFont = 'DinNext';
+const String kFallbackEmoji = 'FallbackEmoji';
+
 const String kEmailDomain = '@salon.com';
 const double kBorderRadius = 8.0;
 const double kInputBorderRadius = 8.0;
@@ -163,14 +165,15 @@ const Color kCardBorderColor = Color(0xFFEEEDED);
 const ColorScheme kColorScheme = ColorScheme(
   brightness: Brightness.light,
   primary: kPrimaryColor,
-  onPrimary: kWhiteColor,
-  secondary: kPrimaryColor,
-  onSecondary: kPrimaryColor,
-  error: Colors.red,
-  onError: kWhiteColor,
+  onPrimary: kBlackColor,
+  secondary: kSecondaryColor,
+  onSecondary: kBlackColor,
+  error: kRedColor,
+  errorContainer: kRedBrighter,
+  onError: kBlackColor,
   surface: kWhiteColor,
-  outline: kCardBorderColor,
-  onSurface: Colors.black,
+  onSurface: kBlackColor,
+  outline: kBlackColor600
 );
 
 const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(

@@ -50,6 +50,9 @@ import 'package:salon_template/modules/reservation_management/reservation_manage
 import 'package:salon_template/modules/salon_paths/views/salon_path_view.dart';
 import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
 import 'package:salon_template/modules/setup_salon_complete/complete_account_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_chat_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_config/shareek_whats_config_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
@@ -289,8 +292,19 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: PosManagementRoute.page, path: DeepLinks.posManagement),
         AutoRoute(page: FeedbackRoute.page, path: DeepLinks.feedback),
         AutoRoute(page: CreatePostRoute.page, path: DeepLinks.newFeedback),
+        AutoRoute(
+          restorationId: (RouteMatch route) =>
+              '${route.name}-${route.params.get('chatId')}',
+          page: ShareekWhatsChatRoute.page,
+          path: '${DeepLinks.shareekWhatsChat}/:chatId',
+        ),
+        AutoRoute(
+          page: ShareekWhatsConfigRoute.page,
+          path: DeepLinks.shareekWhatsConfig,
+        ),
         AutoRoute(page: PostDetailsRoute.page),
         AutoRoute(page: SalonPathRoute.page, path: DeepLinks.salonPath),
+        AutoRoute(page: ShareekWhatsRoute.page, path: DeepLinks.shareekWhats),
       ],
     ),
   ];

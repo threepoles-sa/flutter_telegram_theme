@@ -36,7 +36,7 @@ dependencies:
   printing: ^5.14.2
   uuid: ^4.4.0
   easy_localization: ^3.0.7
-  easy_localization_loader: ^2.0.1
+  easy_localization_loader: ^2.0.2
   awesome_notifications_core: ^0.10.0
   awesome_notifications: ^0.10.1
   file_picker: ^10.3.7
@@ -58,7 +58,11 @@ dependencies:
   flutter_contacts: ^1.1.9+2
   dynamic_page:
     path: ../tp_flutter_packages/packages/dynamic_page
-  nfc_manager: ^4.0.2
+  in_app_whatsapp:
+    path: ../tp_flutter_modules/modules/in_app_whatsapp
+  module_config:
+    path: ../tp_flutter_modules/modules/module_config
+  nfc_manager: ^4.1.1
   device_info_plus: ^11.5.0
   injectable: ^2.4.4
   transparent_pointer: ^1.0.1
@@ -179,6 +183,7 @@ dependency_overrides:
     git:
       url: https://github.com/AHED200/Flutter_Pinput.git
       ref: feat/enableEditingInMiddle
+  freezed_annotation: ^3.0.0
 
 flutter_launcher_icons:
   android: true
@@ -224,3 +229,6 @@ flutter:
           weight: 300
         - asset: assets/fonts/DinNext/DinNext-ULTRALIGHT.otf
           weight: 200
+    - family: FallbackEmoji
+      fonts:
+        - asset: assets/fonts/NotoColorEmoji.ttf

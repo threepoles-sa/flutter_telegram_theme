@@ -7,6 +7,7 @@ import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -655,6 +656,14 @@ class ListsView extends StatelessWidget {
                               icon: Icons.help_outline,
                               title: LocaleKeys.help_center.tr(),
                               onTap: () => context.pushRoute(HelpCenterRoute()),
+                            ),
+
+                          if (flavor.isNotProduction)
+                            PatternGridTile(
+                              icon: FontAwesomeIcons.whatsapp,
+                              title: LocaleKeys.shareek_whats.tr(),
+                              onTap: () =>
+                                  context.pushRoute(ShareekWhatsRoute()),
                             ),
                         ],
                       ),
