@@ -80,7 +80,9 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.switch_account.tr()),
-          leading: NavigationHelper.buildBackButton(context),
+          leading: appServices.user != null && appRouter.canPop()
+              ? NavigationHelper.buildBackButton(context)
+              : null,
           actions: <Widget>[
             // Logout button
             // If the user is not logged in, the logout button will not be displayed.
