@@ -188,26 +188,48 @@ class ServicesPackagesTab extends StatelessWidget {
                                     PermissionHelper.hasPermission(
                                       PermissionKey.editService,
                                     )
-                                    ? Switch(
-                                        value: servicePackage.isActive,
-                                        onChanged: (bool value) {
-                                          eventSender?.addEvent(
-                                            AnalyticsEvent(
-                                              eventTags.itemClicked,
-                                              properties: <String, dynamic>{
-                                                'item_name':
-                                                    'service_package_status',
-                                                'action': value
-                                                    ? 'activate'
-                                                    : 'deactivate',
-                                                'package_id': servicePackage.id,
+                                    ? BlocBuilder<
+                                        ServicesManagementCubit,
+                                        ServicesManagementState
+                                      >(
+                                        buildWhen: (_, ServicesManagementState next) =>
+                                            next.packageRequestStatus[servicePackage
+                                                .id] !=
+                                            state
+                                                .packageRequestStatus[servicePackage
+                                                .id],
+                                        builder:
+                                            (
+                                              BuildContext context,
+                                              ServicesManagementState state,
+                                            ) => AnimatedSwitch(
+                                              value: servicePackage.isActive,
+                                              loading:
+                                                  state
+                                                      .packageRequestStatus[servicePackage
+                                                          .id]
+                                                      ?.isLoading ??
+                                                  false,
+                                              onChanged: (bool value) {
+                                                eventSender?.addEvent(
+                                                  AnalyticsEvent(
+                                                    eventTags.itemClicked,
+                                                    properties: <String, dynamic>{
+                                                      'item_name':
+                                                          'service_package_status',
+                                                      'action': value
+                                                          ? 'activate'
+                                                          : 'deactivate',
+                                                      'package_id':
+                                                          servicePackage.id,
+                                                    },
+                                                  ),
+                                                );
+                                                onPackageStatusChanged(
+                                                  servicePackage,
+                                                );
                                               },
                                             ),
-                                          );
-                                          onPackageStatusChanged(
-                                            servicePackage,
-                                          );
-                                        },
                                       )
                                     : null,
                                 onPress: () {

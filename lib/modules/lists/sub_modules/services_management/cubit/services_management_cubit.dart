@@ -84,16 +84,23 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   void setServiceStatus(Service service, bool isActive) {
     final Service newService = service.copyWith(isActive: isActive);
 
-    // Update the state
-    updateService(newService);
+    // Mark this service as loading
+    _setServiceRequestStatus(service.id, RequestStatus.loading);
 
     _servicesRepository
         .updateService(serviceId: service.id, isActive: isActive)
         .then(
-          (Either<ApiException, void> value) => value.fold((ApiException l) {
-            // Revert the change
-            updateService(service);
-          }, (r) => null),
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              // Revert the change
+              updateService(service);
+              _setServiceRequestStatus(service.id, RequestStatus.failure);
+            },
+            (r) {
+              updateService(newService);
+              _setServiceRequestStatus(service.id, RequestStatus.success);
+            },
+          ),
         );
   }
 
@@ -102,8 +109,10 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
       isActive: isActive,
     );
 
-    // Update the state
-    updateServicePackage(newServicePackage);
+    // Mark this package as loading
+    _setPackageRequestStatus(servicePackage.id, RequestStatus.loading);
+
+    // Update the state optimistically
 
     _servicesRepository
         .updateServicesPackage(
@@ -111,11 +120,46 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
           isActive: isActive,
         )
         .then(
-          (Either<ApiException, void> value) => value.fold((ApiException l) {
-            // Revert the change
-            updateServicePackage(servicePackage);
-          }, (r) => null),
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              // Revert the change
+              updateServicePackage(servicePackage);
+              _setPackageRequestStatus(
+                servicePackage.id,
+                RequestStatus.failure,
+              );
+            },
+            (r) {
+              updateServicePackage(newServicePackage);
+              _setPackageRequestStatus(
+                servicePackage.id,
+                RequestStatus.success,
+              );
+            },
+          ),
         );
+  }
+
+  void _setServiceRequestStatus(String id, RequestStatus status) {
+    final Map<String, RequestStatus> updated = Map<String, RequestStatus>.from(
+      state.serviceRequestStatus,
+    );
+    if (id.isEmpty) {
+      return;
+    }
+    updated[id] = status;
+    emit(state.copyWith(serviceRequestStatus: updated));
+  }
+
+  void _setPackageRequestStatus(String id, RequestStatus status) {
+    final Map<String, RequestStatus> updated = Map<String, RequestStatus>.from(
+      state.packageRequestStatus,
+    );
+    if (id.isEmpty) {
+      return;
+    }
+    updated[id] = status;
+    emit(state.copyWith(packageRequestStatus: updated));
   }
 
   Future<void> onReorderServices(int oldIndex, int newIndex) async {
