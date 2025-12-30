@@ -171,11 +171,8 @@ class BaseView extends StatelessWidget {
                   final String currentRouteName =
                       innerRouter?.current.name ?? appRouter.current.name;
 
-                  logger.d(
-                    'Hardware back pressed. Current route: $currentRouteName',
-                  );
-
-                  if (currentRouteName != NavigationBarRoute.name) {
+                  if (currentRouteName != NavigationBarRoute.name &&
+                      currentRouteName != SwitchAccountRoute.name) {
                     // Use centralized handler for fallback navigation
                     if (NavigationFallbackHelper.handleHardwareBack(
                       appRouter,
