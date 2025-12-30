@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:nested/nested.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
@@ -21,6 +20,7 @@ import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -29,7 +29,6 @@ import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 
 @RoutePage()
 class SpecialistsManagementView extends StatefulWidget {
@@ -337,49 +336,37 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                                   PermissionKey
                                                                       .activateDeactivateTeam,
                                                                 )
-                                                                ? AnimatedSlidingSwitcher(
-                                                                    child:
-                                                                        state
-                                                                                .specialistAvailabilityStatus[specialist.id ??
-                                                                                    '']
-                                                                                ?.isLoading ??
-                                                                            false
-                                                                        ? LoadingAnimationWidget.discreteCircle(
-                                                                            key: const Key(
-                                                                              'draft_loading_status',
-                                                                            ),
-                                                                            size:
-                                                                                30,
-                                                                            color:
-                                                                                appTheme.primaryColor,
-                                                                            secondRingColor:
-                                                                                kOrangeColor,
-                                                                            thirdRingColor:
-                                                                                kBlueColor,
-                                                                          )
-                                                                        : Switch(
-                                                                            key: Key(
-                                                                              'specialist_active_switch_${specialist.id}',
-                                                                            ),
-                                                                            value:
-                                                                                specialist.isActivated,
-                                                                            onChanged:
-                                                                                (
-                                                                                  bool? value,
-                                                                                ) => isFunctionActionAccessible()
-                                                                                ? context
-                                                                                      .read<
-                                                                                        SpecialistsManagementCubit
-                                                                                      >()
-                                                                                      .setSpecialistActiveStatus(
-                                                                                        context: context,
-                                                                                        index: index,
-                                                                                        isActive:
-                                                                                            value ??
-                                                                                            false,
-                                                                                      )
-                                                                                : null,
-                                                                          ),
+                                                                ? SizedBox(
+                                                                    height: 32,
+                                                                    width: 52,
+                                                                    child: AnimatedSwitch(
+                                                                      key: Key(
+                                                                        'specialist_active_switch_${specialist.id}',
+                                                                      ),
+                                                                      value: specialist
+                                                                          .isActivated,
+                                                                      loading:
+                                                                          state
+                                                                              .specialistAvailabilityStatus[specialist.id ??
+                                                                                  '']
+                                                                              ?.isLoading ??
+                                                                          false,
+                                                                      onChanged:
+                                                                          isFunctionActionAccessible()
+                                                                          ? (
+                                                                              bool
+                                                                              newValue,
+                                                                            ) => context
+                                                                                .read<
+                                                                                  SpecialistsManagementCubit
+                                                                                >()
+                                                                                .setSpecialistActiveStatus(
+                                                                                  context: context,
+                                                                                  index: index,
+                                                                                  isActive: newValue,
+                                                                                )
+                                                                          : null,
+                                                                    ),
                                                                   )
                                                                 : kEmptyWidget,
                                                       ),
