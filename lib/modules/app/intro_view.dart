@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:dynamic_page/dynamic_page.dart' as dp;
@@ -48,6 +49,7 @@ import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
@@ -227,7 +229,13 @@ class _IntroViewState extends State<IntroView>
   _initializeCoreServices() async {
     final AuthCache authCache = const AuthCache();
     final AuthSettings? authSettings = await authCache.getAuthSettings;
-    final UserToken? activeToken = authSettings?.getActiveUser;
+
+    final UserToken? activeToken = authSettings?.loggedUserData.entries
+        .firstWhereOrNull(
+          (MapEntry<String, UserToken> element) =>
+              element.value.salonId == authSettings.activeSalonId,
+        )
+        ?.value;
 
     final CacheBase cacheBase = await CacheBase.getInstance();
     final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
@@ -286,6 +294,10 @@ class _IntroViewState extends State<IntroView>
     User? user;
     Salon? salon;
     SalonSettings? salonSettings;
+
+    logger.i(
+      'Salon: ${authSettings?.activeSalonId}, User: ${authSettings?.activeUserId} activeToken: $activeToken',
+    );
 
     if (activeToken != null) {
       await Future.wait(<Future<bool>>[
@@ -370,7 +382,11 @@ class _IntroViewState extends State<IntroView>
       ]);
     }
 
-    return (user: user, salon: salon, salonSettings: salonSettings);
+    return (
+      user: authSettings?.activeUserId.isNotBlank ?? false ? user : null,
+      salon: salon,
+      salonSettings: salonSettings,
+    );
   }
 
   /// Registers all dependency injection singletons
@@ -403,7 +419,6 @@ class _IntroViewState extends State<IntroView>
         apiBaseHelper: apiBaseHelper,
       ),
     );
-
 
     // Register AppUpdateService if not already registered
     if (!GetIt.I.isRegistered<AppUpdateService>()) {
@@ -457,7 +472,11 @@ class _IntroViewState extends State<IntroView>
         widget.routeTo == DeepLinks.introScreen ||
         widget.routeTo!.contains('intro_screen');
 
-    if (appServices?.salon != null && appServices?.user == null) {
+    final AuthSettings? authSettings = appServices?.authSettings;
+
+    if (authSettings?.activeUserId == null &&
+        authSettings?.activeSalonId != null &&
+        (authSettings?.isSwitchUserEnable ?? false)) {
       // If we have a salon but no user, push to switch account page
       eventSender.addRouteToEvent(
         SwitchAccountRoute.name,
@@ -840,12 +859,22 @@ class _IntroViewState extends State<IntroView>
       );
 
       // Step 3: Load user and salon data
+      // Get the active token for the active current salon
+      final UserToken? activeToken =
+          coreServices.activeToken ??
+          coreServices.authSettings?.loggedUserData.entries
+              .firstWhereOrNull(
+                (MapEntry<String, UserToken> element) =>
+                    element.value.salonId ==
+                    coreServices.authSettings?.activeSalonId,
+              )
+              ?.value;
       final ({Salon? salon, SalonSettings? salonSettings, User? user})
       userData = await _loadUserAndSalonData(
         userRepository: userRepository,
         salonRepository: salonRepository,
         authSettings: coreServices.authSettings,
-        activeToken: coreServices.activeToken,
+        activeToken: activeToken,
         apiBaseHelper: coreServices.apiBaseHelper,
         authCache: authCache,
       );
@@ -903,7 +932,6 @@ class _IntroViewState extends State<IntroView>
     }
   }
 
-
   Future<void> routeToNextScreen({
     bool routeToOnboarding = false,
     bool isUserLoggedIn = false,
@@ -934,7 +962,9 @@ class _IntroViewState extends State<IntroView>
 
       // Check if the route contains navigation_bar
       if (routeTo!.contains(DeepLinks.navigationBar)) {
-        logger.i('Deep link contains navigation_bar. Navigating to full path: $routeTo');
+        logger.i(
+          'Deep link contains navigation_bar. Navigating to full path: $routeTo',
+        );
 
         // Use single replaceNamed with full path to avoid URL sync issues on web
         context.appRouter.replaceNamed(
