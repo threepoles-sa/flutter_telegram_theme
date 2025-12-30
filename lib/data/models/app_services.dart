@@ -422,6 +422,9 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> signOut({bool isLogoutPermanently = false}) async {
+    logger.i(
+      'Signing out user: ${user?.id}, isLogoutPermanently: $isLogoutPermanently',
+    );
     final NearpayHelper? nearpayHelper = GetIt.I.getSafe<NearpayHelper>();
 
     await Future.wait(<Future<void>>[
@@ -468,18 +471,22 @@ class AppServicesImplementation extends AppServices {
       _clearAllHiveBoxes(),
 
       // Send logout request to the server
-      UserRepository(
-        userId: user?.id ?? '',
-        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-        salonId: _salon?.id ?? '',
-      ).logout(),
+      if (isLogoutPermanently)
+        UserRepository(
+          userId: user?.id ?? '',
+          apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+          salonId: _salon?.id ?? '',
+        ).logout(),
 
       // Logout from NearPay SDK
-      if (nearpayHelper != null) nearpayHelper.logout(),
+      if (isLogoutPermanently)
+        if (nearpayHelper != null) nearpayHelper.logout(),
     ]);
 
     // Remove token from ApiBaseHelper
-    GetIt.I<ApiBaseHelper>().removeToken();
+    if (isLogoutPermanently) {
+      GetIt.I<ApiBaseHelper>().removeToken();
+    }
 
     // Clear EventSender user ID
     if (GetIt.I.isRegistered<EventSender>()) {

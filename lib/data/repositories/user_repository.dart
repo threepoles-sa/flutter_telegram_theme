@@ -389,6 +389,8 @@ class UserRepository extends AbstractRepository {
           final User user = User.fromResponse(userData);
           final Salon salon = Salon.fromResponse(response);
 
+          logger.i('Fetched user: ${salon.subscription}');
+
           await _localUserDataSource.cacheUserData(user: user, salon: salon);
 
           return Right<ApiException, Tuple2<Salon, User>>(
@@ -442,31 +444,25 @@ class UserRepository extends AbstractRepository {
         if (appServices.authSettings?.getActiveUser?.token.isBlank ?? true) {
           final Map<String, UserToken>? loggedUsers =
               appServices.authSettings?.loggedUserData;
-          apiBaseHelper.updateToken(
-            AppStrings.tokenKey(
+          final UserToken? activeUserToken =
               loggedUsers?.entries
-                      .firstWhereOrNull(
-                        (MapEntry<String, UserToken> element) =>
-                            element.value.salonId ==
-                            (appServices.authSettings?.activeSalonId ?? ''),
-                      )
-                      ?.value
-                      .token ??
-                  '',
-            ),
+                  .firstWhereOrNull(
+                    (MapEntry<String, UserToken> element) =>
+                        element.value.salonId ==
+                        (appServices.authSettings?.activeSalonId ?? ''),
+                  )
+                  ?.value ??
+              appServices.authSettings?.loggedUserData.entries.last.value;
+          final String token = AppStrings.tokenKey(
+            activeUserToken?.token ?? '',
           );
-          GetIt.I<ApiBaseHelper>().updateToken(
-            AppStrings.tokenKey(
-              appServices
-                      .authSettings
-                      ?.loggedUserData
-                      .entries
-                      .last
-                      .value
-                      .token ??
-                  '',
-            ),
+
+          logger.i(
+            'Setting temporary token for switch account: ID: ${activeUserToken?.salonId}\n$token',
           );
+
+          apiBaseHelper.updateToken(token);
+          GetIt.I<ApiBaseHelper>().updateToken(token);
         }
       }
 
@@ -1385,10 +1381,7 @@ class UserRepository extends AbstractRepository {
           roleData['name'] ?? '',
         );
 
-        logger.i(
-          'Role: ${roleData['name']}, Icon: $icon, Color: $color',
-        );
-
+        logger.i('Role: ${roleData['name']}, Icon: $icon, Color: $color');
 
         final Map<String, dynamic> roleMap = roleData as Map<String, dynamic>;
         roleMap['icon'] = icon;

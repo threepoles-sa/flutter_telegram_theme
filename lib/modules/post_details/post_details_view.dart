@@ -73,7 +73,10 @@ class _PostDetailsViewContent extends StatefulWidget {
   final Function()? onPostUpdated;
   final FeedbackRepository? feedbackRepository;
 
-  const _PostDetailsViewContent({this.onPostUpdated, this.feedbackRepository});
+  const _PostDetailsViewContent({
+    this.onPostUpdated,
+    this.feedbackRepository,
+  });
 
   @override
   State<_PostDetailsViewContent> createState() =>

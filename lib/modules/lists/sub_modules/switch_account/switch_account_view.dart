@@ -17,6 +17,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/cubit/switch_account_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -88,11 +89,21 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                 icon: const Icon(Icons.logout, color: kRedColor),
                 onPressed: () async {
                   try {
+                    final BaseViewCubit? baseViewCubit =
+                        GetIt.I.isRegistered<BaseViewCubit>()
+                        ? GetIt.I<BaseViewCubit>()
+                        : null;
+                    baseViewCubit?.setSuppressExitConfirmation(true);
                     await appServices.signOut(isLogoutPermanently: true);
                   } finally {
                     await appRouter.replaceAll(<PageRouteInfo<dynamic>>[
                       const LoginRoute(),
                     ]);
+                    final BaseViewCubit? baseViewCubit =
+                        GetIt.I.isRegistered<BaseViewCubit>()
+                        ? GetIt.I<BaseViewCubit>()
+                        : null;
+                    baseViewCubit?.setSuppressExitConfirmation(false);
                   }
                 },
               ),
