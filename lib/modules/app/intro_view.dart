@@ -51,6 +51,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -897,6 +898,17 @@ class _IntroViewState extends State<IntroView>
       );
 
       // Step 5b: Configure injectable dependencies (after manual registrations)
+      // Initialize timezone database before DI that may resolve TimezoneService
+      try {
+        tzdata.initializeTimeZones();
+        logger.i('Timezone database initialized');
+      } catch (e, s) {
+        logger.e(
+          'Failed to initialize timezone database',
+          error: e,
+          stackTrace: s,
+        );
+      }
       configureDependencies();
 
       // Step 6: Check for app updates after all services are ready

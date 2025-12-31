@@ -1,9 +1,15 @@
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:get_it/get_it.dart';
+import 'package:injectable/injectable.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_salon_data_source.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/utilities/salon_extensions.dart';
+import 'package:salon_template/utilities/timezone_helper.dart';
+import 'package:timezone/timezone.dart' as tz;
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -20,10 +26,12 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart';
 
+@injectable
 class SalonRepository extends AbstractRepository {
   final String salonsEndpoint = Endpoints.salons;
   final LocalSalonDataSource _localSalonDataSource = LocalSalonDataSource();
-
+  ITimezoneService get _timezoneService => GetIt.I<ITimezoneService>();
+      
   SalonRepository({
     required super.apiBaseHelper,
     required super.salonId,
@@ -45,6 +53,17 @@ class SalonRepository extends AbstractRepository {
       return s == '1' || s == 'true' || s == 'yes';
     }
     return false;
+  }
+
+  /// Get the salon's country code for timezone conversions.
+  /// Returns null if salon or countryCode is not available.
+  String? _getSalonCountryCode() {
+    try {
+      if (GetIt.I.isRegistered<AppServices>()) {
+        return GetIt.I<AppServices>().salon?.countryCode;
+      }
+    } catch (_) {}
+    return null;
   }
 
   /// Verify the registration OTP.
@@ -386,7 +405,10 @@ class SalonRepository extends AbstractRepository {
         for (final Period period in day.periods) {
           final DateTime utcFrom = period.from.toUtc();
           final DateTime utcTo = period.to.toUtc();
-          final String utcDayName = _dayNameFromDateTime(utcFrom, useUtc: true);
+          final String utcDayName = _dayNameFromDateTime(
+            utcFrom,
+            useSalonTime: false,
+          );
 
           final String prefix = 'shifts[$shiftIndex]';
           // prefer explicit period id when present
@@ -447,7 +469,10 @@ class SalonRepository extends AbstractRepository {
         for (final Period period in day.periods) {
           final DateTime utcFrom = period.from.toUtc();
           final DateTime utcTo = period.to.toUtc();
-          final String utcDayName = _dayNameFromDateTime(utcFrom, useUtc: true);
+          final String utcDayName = _dayNameFromDateTime(
+            utcFrom,
+            useSalonTime: false,
+          );
 
           final String prefix = 'shifts[$shiftIndex]';
           formBody['$prefix[type]'] = 'salon_shift';
@@ -722,7 +747,7 @@ class SalonRepository extends AbstractRepository {
         body['custom_shifts[$i][end_time]'] = p.to.toServerDateTimeOnlyFormat;
         body['custom_shifts[$i][name_of_day]'] = _dayNameFromDateTime(
           p.from,
-          useUtc: true,
+          useSalonTime: false,
         );
         // if(forceUpdate) {
         //   body['custom_shifts[$i][force_update]'] = 1;
@@ -817,6 +842,9 @@ class SalonRepository extends AbstractRepository {
           .get(endpoint: endpoint)
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
+      // Get salon's country code for timezone conversions
+      final String? countryCode = _getSalonCountryCode();
+
       if (response['data'] != null) {
         final dynamic data = response['data'];
 
@@ -845,11 +873,12 @@ class SalonRepository extends AbstractRepository {
               final String start = attributes['start_time']?.toString() ?? '';
               final String end = attributes['end_time']?.toString() ?? '';
 
-              // Convert to local time, then determine the day by the local date
+              // Convert to salon timezone, then determine the day by the salon local date
               // (not by the backend-provided day name).
               final String? dayName = _inferDayNameFromStart(
                 start,
                 fallbackDayName: dayNameFromApi,
+                countryCode: countryCode,
               );
               if (dayName == null || dayName.isEmpty) {
                 continue;
@@ -862,6 +891,7 @@ class SalonRepository extends AbstractRepository {
                   periodId: periodId,
                   userId: null,
                   type: attributes['type']?.toString(),
+                  countryCode: countryCode,
                 );
                 if (period != null) {
                   periodsByDay
@@ -1020,6 +1050,9 @@ class SalonRepository extends AbstractRepository {
           .get(endpoint: endpoint)
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
+      // Get salon's country code for timezone conversions
+      final String? countryCode = _getSalonCountryCode();
+
       if (response['data'] != null) {
         final dynamic data = response['data'];
 
@@ -1064,6 +1097,7 @@ class SalonRepository extends AbstractRepository {
                 final String? dayName = _inferDayNameFromStart(
                   start,
                   fallbackDayName: dayNameFromApi,
+                  countryCode: countryCode,
                 );
                 if (dayName == null || dayName.isEmpty) {
                   continue;
@@ -1084,6 +1118,7 @@ class SalonRepository extends AbstractRepository {
                     periodId: periodId,
                     userId: userId.isNotEmpty ? userId : null,
                     type: attributes['type']?.toString(),
+                    countryCode: countryCode,
                   );
                   if (period != null) {
                     periodsByUserAndDay[userId]!
@@ -1128,6 +1163,7 @@ class SalonRepository extends AbstractRepository {
                     final String? dayName = _inferDayNameFromStart(
                       start,
                       fallbackDayName: dayNameFromApi,
+                      countryCode: countryCode,
                     );
                     if (dayName == null || dayName.isEmpty) {
                       continue;
@@ -1140,6 +1176,7 @@ class SalonRepository extends AbstractRepository {
                         periodId: periodId,
                         userId: userId.isNotEmpty ? userId : null,
                         type: shift['type']?.toString(),
+                        countryCode: countryCode,
                       );
                       if (period != null) {
                         periodsByUserAndDay[userId]!
@@ -1485,18 +1522,28 @@ class SalonRepository extends AbstractRepository {
   /// [end] - End time string (e.g., "17:00" or "17:00:00")
   /// [periodId] - Optional period ID from the API
   /// [userId] - Optional user ID for the period
+  /// [countryCode] - Salon's country code for timezone conversion
   Period? _parsePeriodWithId({
     required String start,
     required String end,
     String? periodId,
     String? userId,
     String? type,
+    String? countryCode,
   }) {
     try {
-      final DateTime fromTime =
-          DateTime.tryParse(start)?.toLocal() ?? DateTime.now();
-      final DateTime toTime =
-          DateTime.tryParse(end)?.toLocal() ?? DateTime.now();
+      final tz.TZDateTime? fromTime = _timezoneService.parseToLocalTime(
+        start,
+        countryCode,
+      );
+      final tz.TZDateTime? toTime = _timezoneService.parseToLocalTime(
+        end,
+        countryCode,
+      );
+
+      if (fromTime == null || toTime == null) {
+        return null;
+      }
 
       return Period(
         from: fromTime,
@@ -1513,16 +1560,20 @@ class SalonRepository extends AbstractRepository {
   /// Infer a canonical day name from the start time string.
   ///
   /// Requirement:
-  /// - Convert to locale first.
+  /// - Convert to salon timezone first.
   /// - Then determine the day based on the date of the parsed time.
   String? _inferDayNameFromStart(
     String start, {
     required String fallbackDayName,
+    String? countryCode,
   }) {
     if (start.isNotEmpty) {
-      final DateTime? parsed = DateTime.tryParse(start);
-      if (parsed != null) {
-        return _dayNameFromDateTime(parsed, useUtc: false);
+      final tz.TZDateTime? salonTime = _timezoneService.parseToLocalTime(
+        start,
+        countryCode,
+      );
+      if (salonTime != null) {
+        return _dayNameFromDateTime(salonTime, useSalonTime: true);
       }
     }
 
@@ -1532,8 +1583,9 @@ class SalonRepository extends AbstractRepository {
   /// Convert a DateTime to a canonical weekday name used by the backend.
   ///
   /// Uses Sunday-start mapping (`weekday % 7`) to match the rest of the app.
-  String _dayNameFromDateTime(DateTime dt, {required bool useUtc}) {
-    final DateTime t = useUtc ? dt.toUtc() : dt.toLocal();
+  /// [useSalonTime] - if true, assumes dt is already in salon timezone; if false, uses UTC
+  String _dayNameFromDateTime(DateTime dt, {required bool useSalonTime}) {
+    final DateTime t = useSalonTime ? dt : dt.toUtc();
     final int idx = t.weekday % 7; // Sunday => 0
     if (idx >= 0 && idx < DateTimeUtils.weekDays.length) {
       return DateTimeUtils.weekDays[idx];
