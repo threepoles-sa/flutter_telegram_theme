@@ -70,8 +70,9 @@ class ReservationCard extends StatelessWidget {
       // Note: Using Container instead of AnimatedContainer because
       // GradientBoxBorder doesn't support lerping (BoxBorder.lerp error)
       child: Container(
-        decoration: BoxDecoration(
-          color: kWhiteColor,
+        decoration: const BoxDecoration(color: kWhiteColor),
+        foregroundDecoration: BoxDecoration(
+          // color: kWhiteColor,
           border: GradientBoxBorder(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
@@ -81,7 +82,7 @@ class ReservationCard extends StatelessWidget {
                   : <Color>[kPrimaryColor, kPrimaryColor200],
             ),
             // Thicker border when selected
-            width: isSelected ? 3 : 1,
+            width: isSelected ? 2 : 1,
           ),
           borderRadius: radius,
         ),
