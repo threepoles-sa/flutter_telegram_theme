@@ -967,7 +967,7 @@ class _IntroViewState extends State<IntroView>
         );
 
         // Use single replaceNamed with full path to avoid URL sync issues on web
-        context.appRouter.replaceNamed(
+        context.appRouter.replacePath(
           routeTo,
           includePrefixMatches: true,
           onFailure: (NavigationFailure failure) {
@@ -982,7 +982,7 @@ class _IntroViewState extends State<IntroView>
         // Direct navigation for non-navigation_bar routes
         logger.i('Direct navigation to: $routeTo');
 
-        context.appRouter.replaceNamed(
+        context.appRouter.replacePath(
           routeTo,
           includePrefixMatches: true,
           onFailure: (NavigationFailure failure) {
