@@ -3,11 +3,8 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
-import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
@@ -60,32 +57,7 @@ class BaseViewCubit extends Cubit<BaseViewState> {
             // Determine if salon working hours are configured by
             // querying the server repository instead of relying on
             // locally cached `auth/me` data.
-            bool salonHasWeekDays = appServices.salon?.hasWeekDays ?? false;
-            try {
-              if (GetIt.I.isRegistered<ApiBaseHelper>()) {
-                final SalonRepository salonRepository = SalonRepository(
-                  salonId: appServices.salon?.id ?? '',
-                  userId: appServices.user?.id ?? '',
-                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                );
-
-                final Either<ApiException, List<WeekDay>> either =
-                    await salonRepository.getSalonWorkingHours();
-                either.fold(
-                  (_) {
-                    // On failure, fall back to cached value from auth/me
-                    salonHasWeekDays = appServices.salon?.hasWeekDays ?? false;
-                  },
-                  (List<WeekDay> salonWeekDays) {
-                    salonHasWeekDays = salonWeekDays.isNotEmpty;
-                  },
-                );
-              }
-            } catch (_) {
-              salonHasWeekDays = appServices.salon?.hasWeekDays ?? false;
-            }
-
-            if (salonHasWeekDays) {
+            if (appServices.salon?.hasWeekDays ?? false) {
               setupProgress++;
             }
 
