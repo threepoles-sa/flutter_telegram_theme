@@ -1649,18 +1649,61 @@ class ReservationManagementBaseRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [ReservationManagementView]
-class ReservationManagementRoute extends PageRouteInfo<void> {
-  const ReservationManagementRoute({List<PageRouteInfo>? children})
-    : super(ReservationManagementRoute.name, initialChildren: children);
+class ReservationManagementRoute
+    extends PageRouteInfo<ReservationManagementRouteArgs> {
+  ReservationManagementRoute({
+    bool isEmbeddedInSidebar = false,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ReservationManagementRoute.name,
+         args: ReservationManagementRouteArgs(
+           isEmbeddedInSidebar: isEmbeddedInSidebar,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'ReservationManagementRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const ReservationManagementView();
+      final args = data.argsAs<ReservationManagementRouteArgs>(
+        orElse: () => const ReservationManagementRouteArgs(),
+      );
+      return ReservationManagementView(
+        isEmbeddedInSidebar: args.isEmbeddedInSidebar,
+        key: args.key,
+      );
     },
   );
+}
+
+class ReservationManagementRouteArgs {
+  const ReservationManagementRouteArgs({
+    this.isEmbeddedInSidebar = false,
+    this.key,
+  });
+
+  final bool isEmbeddedInSidebar;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ReservationManagementRouteArgs{isEmbeddedInSidebar: $isEmbeddedInSidebar, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ReservationManagementRouteArgs) return false;
+    return isEmbeddedInSidebar == other.isEmbeddedInSidebar && key == other.key;
+  }
+
+  @override
+  int get hashCode => isEmbeddedInSidebar.hashCode ^ key.hashCode;
 }
 
 /// generated route for

@@ -8,9 +8,9 @@ import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -22,10 +22,6 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/pos_repository.dart';
-import 'package:salon_template/data/repositories/reservation_repository.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
@@ -62,7 +58,14 @@ part 'widgets/filter_section.dart';
 
 @RoutePage()
 class ReservationManagementView extends StatefulWidget {
-  const ReservationManagementView({super.key});
+  /// When true, the view is embedded in a sidebar (Desktop split-view).
+  /// This affects AppBar visibility and potentially other UI adjustments.
+  final bool isEmbeddedInSidebar;
+
+  const ReservationManagementView({
+    this.isEmbeddedInSidebar = false,
+    super.key,
+  });
 
   @override
   State<ReservationManagementView> createState() =>
@@ -351,60 +354,19 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
 
-    return MultiBlocProvider(
-      providers: <BlocProvider>[
-        BlocProvider<ReservationManagementCubit>(
-          create: (BuildContext context) {
-            final ReservationManagementCubit cubit = ReservationManagementCubit(
-              ReservationRepository(
-                apiBaseHelper: apiBaseHelper,
-                salonId: salon.id,
-                userId: user.id ?? '0',
-              ),
-              ServicesRepository(
-                apiBaseHelper: apiBaseHelper,
-                salonId: salon.id,
-                userId: user.id ?? '0',
-              ),
-              UserRepository(
-                apiBaseHelper: apiBaseHelper,
-                salonId: salon.id,
-                userId: user.id ?? '0',
-              ),
-              PosRepository(apiBaseHelper: apiBaseHelper),
-              appServices,
-              currentUser: user,
-            );
-
-            // Register the cubit with GetIt.
-            // It is necessary to register the cubit with GetIt to be able to access it from navigation bar when adding a new reservation.
-            if (!GetIt.I.isRegistered<ReservationManagementCubit>()) {
-              GetIt.I.registerSingleton(cubit);
-              GetIt.I.allReady();
-            }
-            cubit.init();
-
-            return cubit;
-          },
-        ),
-        BlocProvider<UserSettingsCubit>.value(
-          value: GetIt.I<UserSettingsCubit>(),
-        ),
-      ],
+    return BlocProvider<UserSettingsCubit>.value(
+      value: GetIt.I<UserSettingsCubit>(),
       child: GradientBackground(
         color: kPrimaryColor.withAlpha(100),
         child: BlocBuilder<ReservationManagementCubit, ReservationManagementState>(
-          buildWhen:
-              (
-                ReservationManagementState previous,
-                ReservationManagementState current,
-              ) => previous.viewMode != current.viewMode,
           builder: (BuildContext context, ReservationManagementState state) => Scaffold(
             backgroundColor: kTransparent,
-            appBar: AppBar(
-              title: Text(LocaleKeys.the_reservations.tr()),
-              backgroundColor: Colors.transparent,
-            ),
+            appBar: widget.isEmbeddedInSidebar
+                ? null
+                : AppBar(
+                    title: Text(LocaleKeys.the_reservations.tr()),
+                    backgroundColor: Colors.transparent,
+                  ),
             body: Stack(
               children: <Widget>[
                 BlocSelector<
@@ -437,7 +399,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                         // the built-in `refreshOnStart` so switching views doesn't
                         // re-trigger refresh repeatedly.
                         if (state.viewMode == ReservationViewMode.list &&
-                            !_hasAutoRefreshedList) {
+                            !_hasAutoRefreshedList &&
+                            state.reservations.data.isEmpty) {
                           _hasAutoRefreshedList = true;
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             if (mounted) {
@@ -448,6 +411,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                               }
                             }
                           });
+                        } else if (state.reservations.data.isNotEmpty) {
+                          // If we already have data, mark as refreshed so we don't trigger it later
+                          _hasAutoRefreshedList = true;
                         }
 
                         // Wrap with EasyRefresh only for list view
@@ -1297,7 +1263,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                               sendReservationCardClickEvent(
                                 reservation.id ?? '',
                               );
-                              return appRouter.push(
+                              // Always navigate using the router - URL is the source of truth
+                              context.router.navigate(
                                 ReservationDetailsRoute(
                                   id: reservation.id ?? '',
                                   reservation: reservation,
@@ -1356,16 +1323,17 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                       servicesPackages: servicesPackages,
                       onPress: () {
                         sendReservationCardClickEvent(reservation.id ?? '');
-
-                        return appRouter.push(
+                        // Always navigate using the router - URL is the source of truth
+                        context.router.navigate(
                           ReservationDetailsRoute(
                             id: reservation.id ?? '',
                             reservation: reservation,
                             specialist: specialist,
                             createdBy: createdBy,
-                            onReservationUpdated: (Reservation value) => context
-                                .read<ReservationManagementCubit>()
-                                .updateReservation(value),
+                            onReservationUpdated: (Reservation value) =>
+                                context
+                                    .read<ReservationManagementCubit>()
+                                    .updateReservation(value),
                           ),
                         );
                       },

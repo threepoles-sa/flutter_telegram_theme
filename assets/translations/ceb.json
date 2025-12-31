@@ -1366,5 +1366,7 @@
   "today_clients": "Mga kliyente karon",
   "monthly_clients": "Buwanang kliyente",
   "failed_to_load_data": "Napakyas sa pag-load sa data",
-  "web_reservation": "Web"
+  "web_reservation": "Web",
+  "select_item_to_view_details": "Pagpili ug butang aron makita ang mga detalye",
+  "select_reservation_to_view_details": "Pagpili ug reserbasyon aron makita ang mga detalye"
 }

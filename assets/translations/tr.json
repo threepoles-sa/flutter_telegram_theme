@@ -1366,5 +1366,7 @@
   "today_clients": "Bugünün Müşterileri",
   "monthly_clients": "Aylık Müşteriler",
   "failed_to_load_data": "Veriler yüklenemedi",
-  "web_reservation": "Web"
+  "web_reservation": "Web",
+  "select_item_to_view_details": "Ayrıntıları görüntülemek için bir öğe seçin",
+  "select_reservation_to_view_details": "Ayrıntıları görüntülemek için bir rezervasyon seçin"
 }

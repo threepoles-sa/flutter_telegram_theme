@@ -15,6 +15,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
@@ -569,6 +570,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: MultiBlocProvider(
+        // KEY: Force rebuild when ID changes to reinitialize the cubit
+        key: ValueKey<String>(widget.id),
         providers: <BlocProvider<dynamic>>[
           BlocProvider<ReservationDetailsCubit>(
             create: (_) =>
@@ -615,6 +618,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                 settings.value3?.code ?? settings.value3?.code ?? '';
             return Scaffold(
               appBar: AppBar(
+                automaticallyImplyLeading: !context.isLargerThanTablet,
                 title: Text(LocaleKeys.reservation_details.tr()),
                 actions: <Widget>[
                   // Edit button
