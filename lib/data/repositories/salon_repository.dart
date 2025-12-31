@@ -683,7 +683,7 @@ class SalonRepository extends AbstractRepository {
   Future<Either<ApiException, Map<String, dynamic>>>
   replaceSpecialistWorkingHours({
     required String userId,
-    required String excludedShiftId,
+    String? excludedShiftId,
     required List<Period> customShifts,
     bool? isOpen,
     bool forceUpdate = false,
@@ -698,8 +698,12 @@ class SalonRepository extends AbstractRepository {
       final Map<String, dynamic> body = <String, dynamic>{
         'force_update': forceUpdate ? 1 : 0,
         'user_id': userId,
-        'excluded_shift_id': excludedShiftId,
       };
+
+      // Only include excluded_shift_id when provided (replace against an existing salon shift)
+      if (excludedShiftId != null && excludedShiftId.isNotEmpty) {
+        body['excluded_shift_id'] = excludedShiftId;
+      }
 
       // customShifts is required and must be non-empty
       if (customShifts.isEmpty) {

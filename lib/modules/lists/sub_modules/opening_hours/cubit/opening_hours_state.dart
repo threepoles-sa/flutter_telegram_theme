@@ -96,6 +96,16 @@ class OpeningHoursState extends Equatable {
   >
   shiftsToReplace;
 
+  /// Map of specialist ID to list of replace operations that do not target
+  /// an existing salon shift (no excludedShiftId). These should be sent
+  /// to the replace endpoint without `excluded_shift_id` so the backend
+  /// creates specialist-only shifts instead of creating salon shifts.
+  final Map<
+    String,
+    List<({int dayIndex, List<Period> customShifts, bool isOpen})>
+  >
+  shiftsToReplaceWithoutExcluded;
+
   /// Map of specialist ID to shift IDs to toggle active status for.
   /// Used when we need to close/open existing custom shifts (PeriodType.customUserShift)
   /// without creating REPLACE operations against salon shifts.
@@ -152,6 +162,11 @@ class OpeningHoursState extends Equatable {
               bool isOpen,
             })
           >
+        >{},
+    this.shiftsToReplaceWithoutExcluded =
+        const <
+          String,
+          List<({int dayIndex, List<Period> customShifts, bool isOpen})>
         >{},
     this.shiftsToToggle =
         const <
@@ -210,6 +225,8 @@ class OpeningHoursState extends Equatable {
     shiftsToToggle,
     _PendingForceUpdateData? pendingForceUpdateData,
     bool clearPendingForceUpdateData = false,
+    Map<String, List<({int dayIndex, List<Period> customShifts, bool isOpen})>>?
+    shiftsToReplaceWithoutExcluded,
     _PendingSalonForceUpdateData? pendingSalonForceUpdateData,
     bool clearPendingSalonForceUpdateData = false,
   }) => OpeningHoursState(
@@ -252,6 +269,8 @@ class OpeningHoursState extends Equatable {
     shiftsToReturn: shiftsToReturn ?? this.shiftsToReturn,
     shiftsToExclude: shiftsToExclude ?? this.shiftsToExclude,
     shiftsToReplace: shiftsToReplace ?? this.shiftsToReplace,
+    shiftsToReplaceWithoutExcluded:
+        shiftsToReplaceWithoutExcluded ?? this.shiftsToReplaceWithoutExcluded,
     shiftsToToggle: shiftsToToggle ?? this.shiftsToToggle,
     pendingForceUpdateData: clearPendingForceUpdateData
         ? null
@@ -439,6 +458,7 @@ class OpeningHoursState extends Equatable {
     shiftsToReturn,
     shiftsToExclude,
     shiftsToReplace,
+    shiftsToReplaceWithoutExcluded,
     shiftsToToggle,
     pendingForceUpdateData,
     pendingSalonForceUpdateData,
