@@ -38,7 +38,10 @@ class ReservationManagementBaseView extends StatelessWidget {
     child: MasterDetailScaffold(
       title: LocaleKeys.the_reservations.tr(),
       placeholderText: LocaleKeys.select_reservation_to_view_details.tr(),
-      listWidget: const ReservationManagementView(isEmbeddedInSidebar: true),
+      listWidgetBuilder: (String? selectedId) => ReservationManagementView(
+        isEmbeddedInSidebar: true,
+        selectedReservationId: selectedId,
+      ),
     ),
   );
 

@@ -32,6 +32,7 @@ class ReservationCard extends StatelessWidget {
   final String timeFormat;
   final String dateFormat;
   final bool showDate;
+  final bool isSelected;
   final Function()? onPress;
 
   const ReservationCard({
@@ -43,6 +44,7 @@ class ReservationCard extends StatelessWidget {
     required this.timeFormat,
     required this.dateFormat,
     this.showDate = false,
+    this.isSelected = false,
     this.requestState = RequestStatus.initial,
     super.key,
     this.onPress,
@@ -65,16 +67,21 @@ class ReservationCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onPress ?? () {},
+      // Note: Using Container instead of AnimatedContainer because
+      // GradientBoxBorder doesn't support lerping (BoxBorder.lerp error)
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: kWhiteColor,
           border: GradientBoxBorder(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: <Color>[kPrimaryColor, kPrimaryColor200],
+              colors: isSelected
+                  ? <Color>[kPrimaryColor, kPrimaryColor]
+                  : <Color>[kPrimaryColor, kPrimaryColor200],
             ),
-            width: 1,
+            // Thicker border when selected
+            width: isSelected ? 3 : 1,
           ),
           borderRadius: radius,
         ),

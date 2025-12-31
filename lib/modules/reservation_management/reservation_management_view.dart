@@ -62,8 +62,13 @@ class ReservationManagementView extends StatefulWidget {
   /// This affects AppBar visibility and potentially other UI adjustments.
   final bool isEmbeddedInSidebar;
 
+  /// Optional ID of the currently selected reservation (for highlighting).
+  /// When provided, the matching reservation card will be highlighted.
+  final String? selectedReservationId;
+
   const ReservationManagementView({
     this.isEmbeddedInSidebar = false,
+    this.selectedReservationId,
     super.key,
   });
 
@@ -1259,6 +1264,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             specialist: specialist,
                             services: services,
                             servicesPackages: servicesPackages,
+                            isSelected: widget.selectedReservationId == reservation.id,
                             onPress: () {
                               sendReservationCardClickEvent(
                                 reservation.id ?? '',
@@ -1321,6 +1327,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                       specialist: specialist,
                       services: services,
                       servicesPackages: servicesPackages,
+                      isSelected: widget.selectedReservationId == reservation.id,
                       onPress: () {
                         sendReservationCardClickEvent(reservation.id ?? '');
                         // Always navigate using the router - URL is the source of truth
