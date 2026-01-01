@@ -10,6 +10,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_block.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/custom_rect_tween.dart';
 import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -88,9 +89,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   void initState() {
     super.initState();
 
-    // Initialize today as local time at the start of initState
-    _today = DateTime.now().toLocal();
-    _currentTime = DateTime.now().toLocal();
+    // Initialize today as salon time at the start of initState
+    _today = DateTimeUtils.getCurrentTimeInSalonTimezone();
+    _currentTime = DateTimeUtils.getCurrentTimeInSalonTimezone();
 
     // Always start at today (center index), ignore persisted page index
     // because it represents a date offset that may be from a previous session
@@ -190,7 +191,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   void _updateTime() {
-    _currentTime = DateTime.now().toLocal();
+    _currentTime = DateTimeUtils.getCurrentTimeInSalonTimezone();
     if (mounted) {
       setState(() {});
     }

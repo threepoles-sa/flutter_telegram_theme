@@ -23,6 +23,7 @@ import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -964,7 +965,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
           // that contains previous year, current year, and next year months
           // (indices 0..35). Map that index back to year/month.
           final int monthIndex = state.monthPageIndex;
-          final int currentYear = DateTime.now().toLocal().year;
+          final int currentYear =
+              DateTimeUtils.getCurrentTimeInSalonTimezone().year;
           final int year = currentYear + (monthIndex ~/ 12) - 1;
           final int month = (monthIndex % 12) + 1;
           final DateTime monthDate = DateTime(year, month, 1);

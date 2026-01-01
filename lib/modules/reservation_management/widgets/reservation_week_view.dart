@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_timeline_widget.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/custom_rect_tween.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -34,7 +35,7 @@ class ReservationWeekView extends StatefulWidget {
 
 class _ReservationWeekViewState extends State<ReservationWeekView> {
   late PageController _pageController;
-  final DateTime _today = DateTime.now();
+  final DateTime _today = DateTimeUtils.getCurrentTimeInSalonTimezone();
   int _currentPageIndex = 0;
 
   @override
@@ -207,7 +208,8 @@ class _WeekHeaderWrapper extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: List.generate(7, (int index) {
                 final DateTime date = weekStart.add(Duration(days: index));
-                final DateTime today = DateTime.now();
+                final DateTime today =
+                    DateTimeUtils.getCurrentTimeInSalonTimezone();
                 final bool isToday =
                     today.year == date.year &&
                     today.month == date.month &&

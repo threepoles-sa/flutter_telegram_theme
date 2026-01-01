@@ -1156,7 +1156,7 @@ final class NewReservationHelpers {
         // both the "future appointment" confirmation (for confirmed/resolved
         // reservations) and the "past appointment" confirmation (for
         // scheduled/unconfirmed reservations).
-        final DateTime now = DateTime.now();
+        final DateTime now = DateTimeUtils.getCurrentTimeInSalonTimezone();
         final DateTime selectedTime = state.selectedTime;
 
         // Truncate both times to the minute so that any time within the same
@@ -1325,7 +1325,7 @@ final class NewReservationHelpers {
                     : ElementStatus.active,
                 services: state.selectedServices,
                 servicesPackage: state.selectedServicesPackages,
-                timeCreated: DateTime.now(),
+                timeCreated: DateTimeUtils.getCurrentTimeInSalonTimezone(),
                 paymentMethod: PaymentMethod.credit,
               );
 
@@ -1402,7 +1402,8 @@ final class NewReservationHelpers {
                                 : ElementStatus.active,
                             services: state.selectedServices,
                             servicesPackage: state.selectedServicesPackages,
-                            timeCreated: DateTime.now(),
+                            timeCreated:
+                                DateTimeUtils.getCurrentTimeInSalonTimezone(),
                             paymentMethod: PaymentMethod.credit,
                           ),
                     actualPrice: actualPrice,
