@@ -52,6 +52,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -206,6 +207,12 @@ class _IntroViewState extends State<IntroView>
       }
     } catch (e, s) {
       logger.e('Failed to show Whats New sheet', error: e, stackTrace: s);
+      // Non-critical error, just report to Sentry
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap({'context': 'IntroView._maybeShowWhatsNewSheet'}),
+      );
     }
   }
 
@@ -343,6 +350,13 @@ class _IntroViewState extends State<IntroView>
                         logger.e(
                           'Error occurred while loading user data: ${l.message}',
                         );
+                        Sentry.captureException(
+                          l,
+                          hint: Hint.withMap({
+                            'context':
+                                'IntroView._loadUserAndSalonData.retryGetCurrentUser',
+                          }),
+                        );
                         return false;
                       },
                       (Tuple2<Salon, User> r) {
@@ -370,6 +384,12 @@ class _IntroViewState extends State<IntroView>
             (ApiException l) {
               logger.e(
                 'Error occurred while loading salon settings: ${l.message}',
+              );
+              Sentry.captureException(
+                l,
+                hint: Hint.withMap({
+                  'context': 'IntroView._loadUserAndSalonData.getSalonSettings',
+                }),
               );
               salonSettings = const SalonSettings();
               return false;
@@ -466,36 +486,59 @@ class _IntroViewState extends State<IntroView>
     required EventSender eventSender,
     required AppServicesImplementation? appServices,
   }) async {
-    // Check if routeTo is the intro screen itself (e.g., from browser back button)
-    // In this case, treat it as if there's no routeTo and navigate based on auth state
-    final bool isIntroRoute =
-        widget.routeTo == null ||
-        widget.routeTo == DeepLinks.introScreen ||
-        widget.routeTo!.contains('intro_screen');
+    try {
+      // Check if routeTo is the intro screen itself (e.g., from browser back button)
+      // In this case, treat it as if there's no routeTo and navigate based on auth state
+      final bool isIntroRoute =
+          widget.routeTo == null ||
+          widget.routeTo == DeepLinks.introScreen ||
+          widget.routeTo!.contains('intro_screen');
 
-    final AuthSettings? authSettings = appServices?.authSettings;
+      final AuthSettings? authSettings = appServices?.authSettings;
 
-    if (authSettings?.activeUserId == null &&
-        authSettings?.activeSalonId != null &&
-        (authSettings?.isSwitchUserEnable ?? false)) {
-      // If we have a salon but no user, push to switch account page
-      eventSender.addRouteToEvent(
-        SwitchAccountRoute.name,
-        properties: <String, dynamic>{
-          AppStrings.salonName: appServices?.salon?.id ?? '',
-          AppStrings.salonId: appServices?.salon?.id ?? '',
-        },
+      if (authSettings?.activeUserId == null &&
+          authSettings?.activeSalonId != null &&
+          (authSettings?.isSwitchUserEnable ?? false)) {
+        // If we have a salon but no user, push to switch account page
+        eventSender.addRouteToEvent(
+          SwitchAccountRoute.name,
+          properties: <String, dynamic>{
+            AppStrings.salonName: appServices?.salon?.id ?? '',
+            AppStrings.salonId: appServices?.salon?.id ?? '',
+          },
+        );
+        if (!context.mounted) return;
+
+        context.appRouter.replace(const SwitchAccountRoute());
+      } else if (widget.routeTo != null && !isIntroRoute) {
+        await routeToNextScreen(
+          routeToOnboarding: false,
+          isUserLoggedIn: appServices?.user != null,
+        );
+      } else {
+        await _navigateToHome(
+          eventSender: eventSender,
+          appServices: appServices,
+        );
+      }
+    } catch (e, s) {
+      logger.e('Error in _handleNavigation', error: e, stackTrace: s);
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap({
+          'context': 'IntroView._handleNavigation',
+          'hasUser': appServices?.user != null,
+          'hasSalon': appServices?.salon != null,
+        }),
       );
-      if (!context.mounted) return;
 
-      context.appRouter.replace(const SwitchAccountRoute());
-    } else if (widget.routeTo != null && !isIntroRoute) {
-      await routeToNextScreen(
-        routeToOnboarding: false,
-        isUserLoggedIn: appServices?.user != null,
-      );
-    } else {
-      await _navigateToHome(eventSender: eventSender, appServices: appServices);
+      // Fallback: navigate to login
+      if (context.mounted) {
+        context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+          const LoginRoute(),
+        ]);
+      }
     }
   }
 
@@ -504,44 +547,64 @@ class _IntroViewState extends State<IntroView>
     required EventSender eventSender,
     required AppServicesImplementation? appServices,
   }) async {
-    final User? user = appServices?.user;
+    try {
+      final User? user = appServices?.user;
 
-    // If user is not logged in, redirect to login instead of home
-    if (user == null) {
-      if (!context.mounted) return;
-      context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-        const LoginRoute(),
-      ]);
-      return;
-    }
+      // If user is not logged in, redirect to login instead of home
+      if (user == null) {
+        logger.w('User is null in _navigateToHome, redirecting to login');
+        if (!context.mounted) return;
+        context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+          const LoginRoute(),
+        ]);
+        return;
+      }
 
-    final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
-    final AppSettings appSettings = userSettingsCubit.state.appSettings;
+      final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
+      final AppSettings appSettings = userSettingsCubit.state.appSettings;
 
-    // Show password sheet if the user doesn't have a password
-    if (!user.hasPassword && !appSettings.isPasswordSheetShown) {
-      await GetIt.I<AppServices>().updateAppSettings(
-        appSettings.copyWith(isPasswordSheetShown: user.hasPassword),
+      // Show password sheet if the user doesn't have a password
+      if (!user.hasPassword && !appSettings.isPasswordSheetShown) {
+        await GetIt.I<AppServices>().updateAppSettings(
+          appSettings.copyWith(isPasswordSheetShown: user.hasPassword),
+        );
+      }
+
+      eventSender.addRouteToEvent(
+        NavigationBarRoute.name,
+        properties: <String, dynamic>{
+          AppStrings.userId: user.id ?? '',
+          AppStrings.salonId: appServices?.salon?.id ?? '',
+          AppStrings.salonName: appServices?.salon?.name ?? '',
+          AppStrings.userName: user.name,
+        },
       );
+
+      if (!context.mounted) return;
+
+      context.appRouter.replace(
+        NavigationBarRoute(
+          onInit: () => _handleNavigationBarInit(appServices, appSettings),
+        ),
+      );
+    } catch (e, s) {
+      logger.e('Error in _navigateToHome', error: e, stackTrace: s);
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap({
+          'context': 'IntroView._navigateToHome',
+          'hasUser': appServices?.user != null,
+        }),
+      );
+
+      // Fallback: try to navigate to login
+      if (context.mounted) {
+        context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+          const LoginRoute(),
+        ]);
+      }
     }
-
-    eventSender.addRouteToEvent(
-      NavigationBarRoute.name,
-      properties: <String, dynamic>{
-        AppStrings.userId: user.id ?? '',
-        AppStrings.salonId: appServices?.salon?.id ?? '',
-        AppStrings.salonName: appServices?.salon?.name ?? '',
-        AppStrings.userName: user.name,
-      },
-    );
-
-    if (!context.mounted) return;
-
-    context.appRouter.replace(
-      NavigationBarRoute(
-        onInit: () => _handleNavigationBarInit(appServices, appSettings),
-      ),
-    );
   }
 
   /// Handles initialization logic after NavigationBar is mounted
@@ -908,6 +971,14 @@ class _IntroViewState extends State<IntroView>
           error: e,
           stackTrace: s,
         );
+        // Non-critical but important to track
+        await Sentry.captureException(
+          e,
+          stackTrace: s,
+          hint: Hint.withMap({
+            'context': 'IntroView.loadData.initializeTimeZones',
+          }),
+        );
       }
       configureDependencies();
 
@@ -941,6 +1012,38 @@ class _IntroViewState extends State<IntroView>
       });
     } catch (e, s) {
       logger.e('Error occurred while loading data', error: e, stackTrace: s);
+
+      // Report to Sentry
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap({
+          'context': 'IntroView.loadData',
+          'routeTo': widget.routeTo,
+        }),
+      );
+
+      // CRITICAL: Navigate to login as fallback to prevent users from being stuck
+      if (context.mounted) {
+        try {
+          context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+            const LoginRoute(),
+          ]);
+        } catch (navError, navStack) {
+          logger.e(
+            'Failed to navigate to login after error',
+            error: navError,
+            stackTrace: navStack,
+          );
+          await Sentry.captureException(
+            navError,
+            stackTrace: navStack,
+            hint: Hint.withMap({
+              'context': 'IntroView.loadData.fallbackNavigation',
+            }),
+          );
+        }
+      }
     }
   }
 
@@ -948,79 +1051,99 @@ class _IntroViewState extends State<IntroView>
     bool routeToOnboarding = false,
     bool isUserLoggedIn = false,
   }) async {
-    logger.i('Route to next screen: ${widget.routeTo}');
-    final String? routeTo = widget.routeTo;
+    try {
+      logger.i('Route to next screen: ${widget.routeTo}');
+      final String? routeTo = widget.routeTo;
 
-    if (GetIt.I.isRegistered<EventSender>() &&
-        GetIt.I.isRegistered<AppServices>()) {
-      final EventSender eventSender = GetIt.I<EventSender>();
-      final AppServices appServices = GetIt.I<AppServices>();
+      if (GetIt.I.isRegistered<EventSender>() &&
+          GetIt.I.isRegistered<AppServices>()) {
+        final EventSender eventSender = GetIt.I<EventSender>();
+        final AppServices appServices = GetIt.I<AppServices>();
 
-      eventSender.addRouteToEvent(
-        routeTo ?? '',
-        properties: <String, dynamic>{
-          AppStrings.salonId: appServices.salon?.id ?? '',
-          AppStrings.userId: appServices.user?.id ?? '',
-          AppStrings.salonName: appServices.salon?.name ?? '',
-          AppStrings.userName: appServices.user?.name ?? '',
-        },
-      );
-    }
-
-    if ((routeTo?.length ?? 0) > 1) {
-      if (!context.mounted) {
-        return;
-      }
-
-      // Check if the route contains navigation_bar
-      if (routeTo!.contains(DeepLinks.navigationBar)) {
-        logger.i(
-          'Deep link contains navigation_bar. Navigating to full path: $routeTo',
-        );
-
-        // Use single replaceNamed with full path to avoid URL sync issues on web
-        context.appRouter.replacePath(
-          routeTo,
-          includePrefixMatches: true,
-          onFailure: (NavigationFailure failure) {
-            logger.e('Failed to navigate to path: ${failure.toString()}');
-            if (context.mounted) {
-              // Fallback to NavigationBar on failure
-              context.appRouter.replace(NavigationBarRoute());
-            }
+        eventSender.addRouteToEvent(
+          routeTo ?? '',
+          properties: <String, dynamic>{
+            AppStrings.salonId: appServices.salon?.id ?? '',
+            AppStrings.userId: appServices.user?.id ?? '',
+            AppStrings.salonName: appServices.salon?.name ?? '',
+            AppStrings.userName: appServices.user?.name ?? '',
           },
         );
-      } else {
-        // Direct navigation for non-navigation_bar routes
-        logger.i('Direct navigation to: $routeTo');
+      }
 
-        context.appRouter.replacePath(
-          routeTo,
-          includePrefixMatches: true,
-          onFailure: (NavigationFailure failure) {
-            logger.e(
-              'Failed to navigate to the next screen: ${failure.toString()}',
-            );
-            if (context.mounted) {
-              context.appRouter.replace(
-                isUserLoggedIn
-                    ? NavigationBarRoute() as PageRouteInfo
-                    : const LoginRoute(),
+      if ((routeTo?.length ?? 0) > 1) {
+        if (!context.mounted) {
+          return;
+        }
+
+        // Check if the route contains navigation_bar
+        if (routeTo!.contains(DeepLinks.navigationBar)) {
+          logger.i(
+            'Deep link contains navigation_bar. Navigating to full path: $routeTo',
+          );
+
+          // Use single replaceNamed with full path to avoid URL sync issues on web
+          context.appRouter.replacePath(
+            routeTo,
+            includePrefixMatches: true,
+            onFailure: (NavigationFailure failure) {
+              logger.e('Failed to navigate to path: ${failure.toString()}');
+              if (context.mounted) {
+                // Fallback to NavigationBar on failure
+                context.appRouter.replace(NavigationBarRoute());
+              }
+            },
+          );
+        } else {
+          // Direct navigation for non-navigation_bar routes
+          logger.i('Direct navigation to: $routeTo');
+
+          context.appRouter.replacePath(
+            routeTo,
+            includePrefixMatches: true,
+            onFailure: (NavigationFailure failure) {
+              logger.e(
+                'Failed to navigate to the next screen: ${failure.toString()}',
               );
-            }
-          },
+              if (context.mounted) {
+                context.appRouter.replace(
+                  isUserLoggedIn
+                      ? NavigationBarRoute() as PageRouteInfo
+                      : const LoginRoute(),
+                );
+              }
+            },
+          );
+        }
+      } else {
+        if (!context.mounted) {
+          return;
+        }
+
+        context.appRouter.replace(
+          isUserLoggedIn
+              ? NavigationBarRoute() as PageRouteInfo
+              : const LoginRoute(),
         );
       }
-    } else {
-      if (!context.mounted) {
-        return;
-      }
-
-      context.appRouter.replace(
-        isUserLoggedIn
-            ? NavigationBarRoute() as PageRouteInfo
-            : const LoginRoute(),
+    } catch (e, s) {
+      logger.e('Error in routeToNextScreen', error: e, stackTrace: s);
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap({
+          'context': 'IntroView.routeToNextScreen',
+          'routeTo': widget.routeTo,
+          'isUserLoggedIn': isUserLoggedIn,
+        }),
       );
+
+      // Fallback navigation
+      if (context.mounted) {
+        context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+          const LoginRoute(),
+        ]);
+      }
     }
   }
 
