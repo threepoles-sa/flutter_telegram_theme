@@ -371,8 +371,8 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                             ReservationDetailsRoute(
                               id: reservation.id ?? '',
                               reservation: reservation,
-                              specialist: specialist,
-                              createdBy: createdBy,
+                              specialist: specialist.copyWith(),
+                              createdBy: createdBy.copyWith(),
                               onReservationUpdated: widget.onReservationUpdated,
                             ),
                           ),

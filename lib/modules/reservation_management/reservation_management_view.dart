@@ -1301,8 +1301,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                 ReservationDetailsRoute(
                                   id: reservation.id ?? '',
                                   reservation: reservation,
-                                  specialist: specialist,
-                                  createdBy: createdBy,
+                                  specialist: specialist.copyWith(),
+                                  createdBy: createdBy.copyWith(),
                                   onReservationUpdated: (Reservation value) =>
                                       context
                                           .read<ReservationManagementCubit>()
@@ -1361,8 +1361,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                           ReservationDetailsRoute(
                             id: reservation.id ?? '',
                             reservation: reservation,
-                            specialist: specialist,
-                            createdBy: createdBy,
+                            specialist: specialist.copyWith(),
+                            createdBy: createdBy.copyWith(),
                             onReservationUpdated: (Reservation value) => context
                                 .read<ReservationManagementCubit>()
                                 .updateReservation(value),
