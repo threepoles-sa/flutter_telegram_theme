@@ -351,6 +351,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     final Size size = context.mediaQuery.size;
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
+    final bool showBottomButton =
+        PermissionHelper.hasPermission(PermissionKey.viewAppointments) &&
+        !PermissionHelper.hasPermission(PermissionKey.viewPurchases) &&
+        PermissionHelper.hasPermission(PermissionKey.createAppointment);
 
     return MultiBlocProvider(
       providers: <BlocProvider>[
@@ -650,6 +654,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                       textTheme,
                                       size,
                                       languageCode,
+                                      showBottomButton,
                                     ),
                                     const FooterLocator.sliver(
                                       clearExtent: false,
@@ -801,15 +806,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                         ),
                                       ),
 
-                                    if (PermissionHelper.hasPermission(
-                                          PermissionKey.viewAppointments,
-                                        ) &&
-                                        !PermissionHelper.hasPermission(
-                                          PermissionKey.viewPurchases,
-                                        ) &&
-                                        PermissionHelper.hasPermission(
-                                          PermissionKey.createAppointment,
-                                        ))
+                                    if (showBottomButton)
                                       Flexible(
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(
@@ -1100,6 +1097,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     TextTheme textTheme,
     Size size,
     String languageCode,
+    bool showBottomButton,
   ) {
     final Map<String, List<Reservation>> dailyReservations =
         state.dailyReservations;
@@ -1165,9 +1163,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             ),
 
                             // Button to move to [NewReservationView]
-                            if (!PermissionHelper.hasPermission(
-                              PermissionKey.viewPurchases,
-                            ))
+                            if (!showBottomButton &&
+                                PermissionHelper.hasPermission(
+                                  PermissionKey.createAppointment,
+                                ))
                               Padding(
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 20.0,

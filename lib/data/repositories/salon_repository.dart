@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:salon_template/constants/endpoints.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:salon_template/data/data_sources/local_salon_data_source.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -31,7 +32,7 @@ class SalonRepository extends AbstractRepository {
   final String salonsEndpoint = Endpoints.salons;
   final LocalSalonDataSource _localSalonDataSource = LocalSalonDataSource();
   ITimezoneService get _timezoneService => GetIt.I<ITimezoneService>();
-      
+
   SalonRepository({
     required super.apiBaseHelper,
     required super.salonId,
@@ -857,7 +858,14 @@ class SalonRepository extends AbstractRepository {
           final Map<String, List<bool>> activeFlagsByDay =
               <String, List<bool>>{};
 
+          int totalEntries = 0;
+          int skippedNoDayName = 0;
+          int skippedNoPeriod = 0;
+          int skippedMalformed = 0;
+          int successfullyParsed = 0;
+
           for (final dynamic entry in data) {
+            totalEntries++;
             try {
               final Map<dynamic, dynamic> entryMap =
                   entry as Map<dynamic, dynamic>;
@@ -881,6 +889,12 @@ class SalonRepository extends AbstractRepository {
                 countryCode: countryCode,
               );
               if (dayName == null || dayName.isEmpty) {
+                skippedNoDayName++;
+                logger.w(
+                  'Skipped salon shift entry: could not determine day name',
+                  error:
+                      'periodId=$periodId, dayNameFromApi=$dayNameFromApi, start=$start',
+                );
                 continue;
               }
 
@@ -897,6 +911,13 @@ class SalonRepository extends AbstractRepository {
                   periodsByDay
                       .putIfAbsent(dayName, () => <Period>[])
                       .add(period);
+                  successfullyParsed++;
+                } else {
+                  skippedNoPeriod++;
+                  logger.w(
+                    'Skipped salon shift entry: failed to parse period',
+                    error: 'periodId=$periodId, start=$start, end=$end',
+                  );
                 }
               }
 
@@ -906,9 +927,37 @@ class SalonRepository extends AbstractRepository {
                     .putIfAbsent(dayName, () => <bool>[])
                     .add(_parseIsActive(activeVal));
               }
-            } catch (_) {
-              // ignore malformed entry
+            } catch (error, stackTrace) {
+              skippedMalformed++;
+              logger.e(
+                'Exception parsing salon shift entry',
+                error: error,
+                stackTrace: stackTrace,
+              );
             }
+          }
+
+          logger.i(
+            'Salon shifts parsing stats: total=$totalEntries, successful=$successfullyParsed, '
+            'skipped_no_day=$skippedNoDayName, skipped_no_period=$skippedNoPeriod, '
+            'skipped_malformed=$skippedMalformed',
+          );
+
+          if (skippedNoDayName > 0 ||
+              skippedNoPeriod > 0 ||
+              skippedMalformed > 0) {
+            Sentry.captureMessage(
+              'Some salon shifts were skipped during parsing',
+              level: SentryLevel.warning,
+              hint: Hint.withMap({
+                'total': totalEntries,
+                'successful': successfullyParsed,
+                'skipped_no_day_name': skippedNoDayName,
+                'skipped_no_period': skippedNoPeriod,
+                'skipped_malformed': skippedMalformed,
+                'countryCode': countryCode,
+              }),
+            );
           }
 
           // Consolidate active flags into isOpen map for salon-level data
@@ -1067,7 +1116,14 @@ class SalonRepository extends AbstractRepository {
           final Map<String, Map<String, List<bool>>> activeFlagsByUserAndDay =
               <String, Map<String, List<bool>>>{};
 
+          int totalEntries = 0;
+          int skippedNoDayName = 0;
+          int skippedNoPeriod = 0;
+          int skippedMalformed = 0;
+          int successfullyParsed = 0;
+
           for (final dynamic entry in data) {
+            totalEntries++;
             try {
               final Map<dynamic, dynamic> entryMap =
                   entry as Map<dynamic, dynamic>;
@@ -1100,6 +1156,12 @@ class SalonRepository extends AbstractRepository {
                   countryCode: countryCode,
                 );
                 if (dayName == null || dayName.isEmpty) {
+                  skippedNoDayName++;
+                  logger.w(
+                    'Skipped specialist shift entry: could not determine day name',
+                    error:
+                        'userId=$userId, periodId=$periodId, dayNameFromApi=$dayNameFromApi, start=$start',
+                  );
                   continue;
                 }
 
@@ -1124,6 +1186,14 @@ class SalonRepository extends AbstractRepository {
                     periodsByUserAndDay[userId]!
                         .putIfAbsent(dayName, () => <Period>[])
                         .add(period);
+                    successfullyParsed++;
+                  } else {
+                    skippedNoPeriod++;
+                    logger.w(
+                      'Skipped specialist shift entry: failed to parse period',
+                      error:
+                          'userId=$userId, periodId=$periodId, start=$start, end=$end',
+                    );
                   }
                 }
 
@@ -1166,6 +1236,12 @@ class SalonRepository extends AbstractRepository {
                       countryCode: countryCode,
                     );
                     if (dayName == null || dayName.isEmpty) {
+                      skippedNoDayName++;
+                      logger.w(
+                        'Skipped specialist shift in grouped format: could not determine day name',
+                        error:
+                            'userId=$userId, periodId=$periodId, dayNameFromApi=$dayNameFromApi, start=$start',
+                      );
                       continue;
                     }
 
@@ -1182,6 +1258,14 @@ class SalonRepository extends AbstractRepository {
                         periodsByUserAndDay[userId]!
                             .putIfAbsent(dayName, () => <Period>[])
                             .add(period);
+                        successfullyParsed++;
+                      } else {
+                        skippedNoPeriod++;
+                        logger.w(
+                          'Skipped specialist shift in grouped format: failed to parse period',
+                          error:
+                              'userId=$userId, periodId=$periodId, start=$start, end=$end',
+                        );
                       }
                     }
 
@@ -1192,14 +1276,47 @@ class SalonRepository extends AbstractRepository {
                           .putIfAbsent(dayName, () => <bool>[])
                           .add(_parseIsActive(sActive));
                     }
-                  } catch (_) {
-                    // ignore malformed shift
+                  } catch (error, stackTrace) {
+                    skippedMalformed++;
+                    logger.e(
+                      'Exception parsing specialist shift in grouped format',
+                      error: error,
+                      stackTrace: stackTrace,
+                    );
                   }
                 }
               }
-            } catch (_) {
-              // ignore malformed entry
+            } catch (error, stackTrace) {
+              skippedMalformed++;
+              logger.e(
+                'Exception parsing specialist shift entry',
+                error: error,
+                stackTrace: stackTrace,
+              );
             }
+          }
+
+          logger.i(
+            'Specialist shifts parsing stats: total=$totalEntries, successful=$successfullyParsed, '
+            'skipped_no_day=$skippedNoDayName, skipped_no_period=$skippedNoPeriod, '
+            'skipped_malformed=$skippedMalformed',
+          );
+
+          if (skippedNoDayName > 0 ||
+              skippedNoPeriod > 0 ||
+              skippedMalformed > 0) {
+            Sentry.captureMessage(
+              'Some specialist shifts were skipped during parsing',
+              level: SentryLevel.warning,
+              hint: Hint.withMap({
+                'total': totalEntries,
+                'successful': successfullyParsed,
+                'skipped_no_day_name': skippedNoDayName,
+                'skipped_no_period': skippedNoPeriod,
+                'skipped_malformed': skippedMalformed,
+                'countryCode': countryCode,
+              }),
+            );
           }
 
           for (final String userId in activeFlagsByUserAndDay.keys) {
@@ -1541,7 +1658,41 @@ class SalonRepository extends AbstractRepository {
         countryCode,
       );
 
-      if (fromTime == null || toTime == null) {
+      if (fromTime == null) {
+        logger.w(
+          'Failed to parse start time in _parsePeriodWithId',
+          error:
+              'start=$start, countryCode=$countryCode, userId=$userId, periodId=$periodId',
+        );
+        Sentry.captureMessage(
+          'Failed to parse shift start time',
+          level: SentryLevel.warning,
+          hint: Hint.withMap({
+            'start': start,
+            'countryCode': countryCode,
+            'userId': userId,
+            'periodId': periodId,
+          }),
+        );
+        return null;
+      }
+
+      if (toTime == null) {
+        logger.w(
+          'Failed to parse end time in _parsePeriodWithId',
+          error:
+              'end=$end, countryCode=$countryCode, userId=$userId, periodId=$periodId',
+        );
+        Sentry.captureMessage(
+          'Failed to parse shift end time',
+          level: SentryLevel.warning,
+          hint: Hint.withMap({
+            'end': end,
+            'countryCode': countryCode,
+            'userId': userId,
+            'periodId': periodId,
+          }),
+        );
         return null;
       }
 
@@ -1552,7 +1703,24 @@ class SalonRepository extends AbstractRepository {
         userId: userId,
         type: PeriodTypeHelper.fromString(type),
       );
-    } catch (_) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Exception in _parsePeriodWithId',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      Sentry.captureException(
+        error,
+        stackTrace: stackTrace,
+        hint: Hint.withMap({
+          'context': 'SalonRepository._parsePeriodWithId',
+          'start': start,
+          'end': end,
+          'countryCode': countryCode,
+          'userId': userId,
+          'periodId': periodId,
+        }),
+      );
       return null;
     }
   }
@@ -1574,6 +1742,12 @@ class SalonRepository extends AbstractRepository {
       );
       if (salonTime != null) {
         return _dayNameFromDateTime(salonTime, useSalonTime: true);
+      } else {
+        logger.w(
+          'Failed to infer day name from start time, using fallback',
+          error:
+              'start=$start, countryCode=$countryCode, fallback=$fallbackDayName',
+        );
       }
     }
 
