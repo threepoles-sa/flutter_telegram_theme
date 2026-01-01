@@ -400,7 +400,13 @@ class ReservationCard extends StatelessWidget {
                             Text(specialist.name, style: textTheme.bodyLarge),
 
                             // Specialist position
-                            RoleChips(roles: specialist.roles, maxVisible: 1),
+                            SizedBox(
+                              height: 30,
+                              child: RoleChips(
+                                roles: specialist.roles,
+                                maxVisible: 1,
+                              ),
+                            ),
                           ],
                         ),
                         const Spacer(),
