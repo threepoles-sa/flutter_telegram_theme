@@ -824,12 +824,18 @@ final class NewReservationHelpers {
                 totalServicesPrice + totalServicesPackagePrice;
 
             // Check if device supports NearPay
-            final bool enableNearpay = await cubit.isCurrentDevicePos().then(
-              (Either<String, bool> value) =>
-                  value.fold((String error) => false, (bool isPos) => isPos),
-            );
+            final ValueNotifier<bool> enableNearpayNotifier =
+                ValueNotifier<bool>(false);
+            cubit.isCurrentDevicePos().then((Either<String, bool> value) {
+              final bool isPos = value.fold(
+                (String error) => false,
+                (bool isPos) => isPos,
+              );
+              enableNearpayNotifier.value = isPos;
+            });
 
             if (!context.mounted) {
+              enableNearpayNotifier.dispose();
               _updateRequestStatus(context, RequestStatus.ready);
               return;
             }
@@ -840,8 +846,9 @@ final class NewReservationHelpers {
               currency: currency,
               actualPrice: actualPrice,
               defaultPaymentMethod: finalReservation.paymentMethod,
-              enableNearpay: enableNearpay,
-              timeout: enableNearpay ? const Duration(minutes: 3) : null,
+              enableNearpay: false,
+              enableNearpayNotifier: enableNearpayNotifier,
+              timeout: const Duration(minutes: 3),
               onConfirm:
                   (
                     BuildContext sheetContext,
@@ -865,6 +872,9 @@ final class NewReservationHelpers {
                   ),
             );
 
+            // Dispose the notifier after the sheet closes
+            enableNearpayNotifier.dispose();
+
             if (!context.mounted) {
               return;
             }
@@ -877,6 +887,7 @@ final class NewReservationHelpers {
             );
             // No changes: still show the payment sheet (requested UX), then
             // proceed with NearPay through the normal payment-sheet confirm flow.
+            ValueNotifier<bool?>? enableNearpayNotifier;
             try {
               final double totalServicesPrice =
                   state.selectedServices.getTotalPrice;
@@ -885,12 +896,17 @@ final class NewReservationHelpers {
               final double actualPrice =
                   totalServicesPrice + totalServicesPackagePrice;
 
-              final bool enableNearpay = await cubit.isCurrentDevicePos().then(
-                (Either<String, bool> value) =>
-                    value.fold((String error) => false, (bool isPos) => isPos),
-              );
+              enableNearpayNotifier = ValueNotifier<bool?>(null);
+              cubit.isCurrentDevicePos().then((Either<String, bool> value) {
+                final bool isPos = value.fold(
+                  (String error) => false,
+                  (bool isPos) => isPos,
+                );
+                enableNearpayNotifier!.value = isPos;
+              });
 
               if (!context.mounted) {
+                enableNearpayNotifier.dispose();
                 return;
               }
 
@@ -899,8 +915,9 @@ final class NewReservationHelpers {
                 currency: currency,
                 actualPrice: actualPrice,
                 defaultPaymentMethod: existingReservation.paymentMethod,
-                enableNearpay: enableNearpay,
-                timeout: enableNearpay ? const Duration(minutes: 3) : null,
+                enableNearpay: false,
+                enableNearpayNotifier: enableNearpayNotifier,
+                timeout: const Duration(minutes: 3),
                 onConfirm:
                     (
                       BuildContext sheetContext,
@@ -940,6 +957,7 @@ final class NewReservationHelpers {
                     },
               );
             } finally {
+              enableNearpayNotifier?.dispose();
               if (context.mounted) {
                 _updateRequestStatus(context, RequestStatus.ready);
               }
@@ -1339,12 +1357,23 @@ final class NewReservationHelpers {
               totalServicesPrice + totalServicesPackagePrice;
 
           // payment values will be collected inside the payment sheet callback
-          final bool enableNearpay = await cubit.isCurrentDevicePos().then(
-            (Either<String, bool> value) =>
-                value.fold((String error) => false, (bool isPos) => isPos),
-          );
+          final ValueNotifier<bool?> enableNearpayNotifier =
+              ValueNotifier<bool?>(null);
+          cubit.isCurrentDevicePos().then((Either<String, bool> value) {
+            final bool isPos = value.fold(
+              (String error) => false,
+              (bool isPos) => isPos,
+            );
+            if (!context.mounted) return;
+            try {
+              enableNearpayNotifier.value = isPos;
+            } catch (_) {
+              // Notifier was disposed before the async callback completed; ignore.
+            }
+          });
 
           if (!context.mounted) {
+            enableNearpayNotifier.dispose();
             _updateRequestStatus(context, RequestStatus.ready);
             return;
           }
@@ -1354,8 +1383,9 @@ final class NewReservationHelpers {
             currency: currency,
             actualPrice: actualPrice,
             defaultPaymentMethod: defaultPaymentMethod,
-            enableNearpay: enableNearpay,
-            timeout: enableNearpay ? const Duration(minutes: 3) : null,
+            enableNearpay: false,
+            enableNearpayNotifier: enableNearpayNotifier,
+            timeout: const Duration(minutes: 3),
             onConfirm:
                 (
                   BuildContext sheetContext,
@@ -1418,6 +1448,9 @@ final class NewReservationHelpers {
                   );
                 },
           );
+
+          // Dispose the notifier after the sheet closes
+          enableNearpayNotifier.dispose();
 
           // After the payment sheet closes, ensure context is still mounted
           if (!context.mounted) {
