@@ -40,6 +40,8 @@ cache:
     - $ANDROID_HOME/platforms/
     - $ANDROID_HOME/platform-tools/
     - $ANDROID_HOME/tools/
+    - $ANDROID_HOME/cmdline-tools/
+    - $ANDROID_HOME/ndk/
     - $ANDROID_HOME/licenses/
   policy: pull-push
 
