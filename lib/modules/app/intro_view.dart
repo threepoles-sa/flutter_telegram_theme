@@ -52,6 +52,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 @RoutePage()
@@ -419,6 +420,23 @@ class _IntroViewState extends State<IntroView>
     GetIt.I.registerSingleton<ApiBaseHelper>(apiBaseHelper);
     GetIt.I.registerSingleton<CacheBase>(cacheBase);
     GetIt.I.registerSingleton<AppServices>(appServices);
+
+    // Provide a concrete TimezoneConfig so injectable-generated TimezoneService
+    // won't try to resolve primitive String/Map dependencies that are not
+    // registered. Use salon countryCode when available to choose sensible
+    // defaults.
+    final String defaultCountryCode =
+        appServices.salon?.countryCode?.toUpperCase() ?? 'SA';
+    final Map<String, String> mergedMap = TimezoneConfig().effectiveMap;
+    final String defaultTimezone =
+        mergedMap[defaultCountryCode] ?? TimezoneConfig().defaultTimezone;
+    GetIt.I.registerSingleton<TimezoneConfig>(
+      TimezoneConfig(
+        defaultCountryCode: defaultCountryCode,
+        defaultTimezone: defaultTimezone,
+        countryToTimezoneMap: mergedMap,
+      ),
+    );
 
     // Register UserRepository for injectable dependencies
     GetIt.I.registerSingleton<UserRepository>(

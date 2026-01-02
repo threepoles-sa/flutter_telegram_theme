@@ -73,7 +73,6 @@ class ReservationRepository extends AbstractRepository {
     required super.salonId,
   });
 
-
   /// Returns a list of reservations for the current user either is a specialist or a user.
   /// - [oldQueryList] is an optional parameter to get the next page of the reservations.
   /// - [filterData] is an optional parameter to filter the reservations.
@@ -298,21 +297,21 @@ class ReservationRepository extends AbstractRepository {
 
         if (response['data'] != null) {
           newQueryList = oldQueryList == null
-                  ? QueryList<Reservation>.fromResponse(
-                      response,
-                      (Map<String, dynamic> p0) => Reservation.fromResponse(
+              ? QueryList<Reservation>.fromResponse(
+                  response,
+                  (Map<String, dynamic> p0) => Reservation.fromResponse(
+                    p0,
+                    parseDateTime: getSalonLocalTimeFromUtc,
+                  ),
+                )
+              : oldQueryList.nextPage(
+                  json: response,
+                  fromJson: (Map<String, dynamic> p0) =>
+                      Reservation.fromResponse(
                         p0,
                         parseDateTime: getSalonLocalTimeFromUtc,
                       ),
-                    )
-                  : oldQueryList.nextPage(
-                      json: response,
-                      fromJson: (Map<String, dynamic> p0) =>
-                          Reservation.fromResponse(
-                            p0,
-                            parseDateTime: getSalonLocalTimeFromUtc,
-                          ),
-                    );
+                );
 
           // Cache reservations locally only when loading the first page
           await _localReservationDataSource.cacheReservations(
@@ -644,10 +643,11 @@ class ReservationRepository extends AbstractRepository {
             },
           )
           .then(
-            (Response<dynamic> value) => newReservation = Reservation.fromResponse(
-              value.data?['data'],
-              parseDateTime: getSalonLocalTimeFromUtc,
-            ),
+            (Response<dynamic> value) =>
+                newReservation = Reservation.fromResponse(
+                  value.data?['data'],
+                  parseDateTime: getSalonLocalTimeFromUtc,
+                ),
           );
 
       // Confirm reservation if it's completed and not paying via Nearpay.

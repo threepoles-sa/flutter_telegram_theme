@@ -35,7 +35,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i643.AvailableRolesCubit>(
       () => _i643.AvailableRolesCubit(gh<_i977.UserRepository>()),
     );
-    gh.factory<_i802.TimezoneConfig>(() => _i802.TimezoneConfig());
     gh.lazySingleton<_i802.ITimezoneService>(
       () => _i802.TimezoneService(gh<_i802.TimezoneConfig>()),
     );
