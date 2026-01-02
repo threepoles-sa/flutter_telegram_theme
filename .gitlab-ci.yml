@@ -17,7 +17,9 @@ variables:
   CACHE_KEY: "${CI_RUNNER_ID}-${CI_JOB_NAME}-${CI_COMMIT_REF_SLUG}"
   ANDROID_HOME: /opt/android-sdk
   ANDROID_SDK_ROOT: /opt/android-sdk
-  NDK_VERSION: "27.2.12479018"
+  NDK_VERSION: "28.2.13676358"
+  # Match android.ndkVersion from android/build.gradle
+  # Updated to resolve NDK version mismatch
   # Gradle optimization flags
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=3 -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
@@ -49,7 +51,15 @@ cache:
   # Pre-accept Android SDK licenses to avoid interactive prompts
   - yes | sdkmanager --licenses || true
   # Pre-install required SDK components if not already cached
-  - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;27.2.12479018" || true
+  - |
+    # Auto-detect ndkVersion from android/app/build.gradle if present
+    NDK_FROM_GRADLE=$(grep -oP 'ndkVersion\s*"\K[^"\]+' android/app/build.gradle 2>/dev/null || true)
+    if [ -n "$NDK_FROM_GRADLE" ]; then
+      echo "Detected ndkVersion in android/app/build.gradle: $NDK_FROM_GRADLE"
+      NDK_VERSION="$NDK_FROM_GRADLE"
+    fi
+    echo "Installing SDK components, including NDK:$NDK_VERSION"
+    sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
   - flutter pub get
   - |
     cat <<EOF > android/local.properties
@@ -138,7 +148,7 @@ prepare:
     - flutter pub get
     # Pre-warm SDK components for faster builds
     - yes | sdkmanager --licenses || true
-    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;27.2.12479018" || true
+    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
   artifacts:
     paths:
       - .pub-cache/
@@ -159,7 +169,7 @@ prepare_production:
     - flutter pub get
     # Pre-warm SDK components for faster builds
     - yes | sdkmanager --licenses || true
-    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;27.2.12479018" || true
+    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
   artifacts:
     paths:
       - .pub-cache/
