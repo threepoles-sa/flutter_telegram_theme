@@ -52,14 +52,31 @@ cache:
   - yes | sdkmanager --licenses || true
   # Pre-install required SDK components if not already cached
   - |
-    # Auto-detect ndkVersion from android/app/build.gradle if present
-    NDK_FROM_GRADLE=$(grep -oP 'ndkVersion\s*"\K[^"\]+' android/app/build.gradle 2>/dev/null || true)
-    if [ -n "$NDK_FROM_GRADLE" ]; then
-      echo "Detected ndkVersion in android/app/build.gradle: $NDK_FROM_GRADLE"
-      NDK_VERSION="$NDK_FROM_GRADLE"
+    echo "Initial NDK_VERSION (from CI vars): ${NDK_VERSION:-<unset>}"
+
+    # Auto-detect ndkVersion from Gradle (portable: no grep -P / PCRE)
+    NDK_FROM_GRADLE=""
+    if [ -f android/app/build.gradle ]; then
+      NDK_FROM_GRADLE="$(sed -n 's/^[[:space:]]*ndkVersion[[:space:]]*"\([^\"]*\)".*/\1/p' android/app/build.gradle | head -n 1)"
     fi
+    if [ -z "$NDK_FROM_GRADLE" ] && [ -f android/build.gradle ]; then
+      NDK_FROM_GRADLE="$(sed -n 's/^[[:space:]]*ndkVersion[[:space:]]*"\([^\"]*\)".*/\1/p' android/build.gradle | head -n 1)"
+    fi
+
+    if [ -n "$NDK_FROM_GRADLE" ]; then
+      echo "Detected ndkVersion from Gradle: $NDK_FROM_GRADLE"
+      export NDK_VERSION="$NDK_FROM_GRADLE"
+    fi
+
     echo "Installing SDK components, including NDK:$NDK_VERSION"
     sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
+
+    if [ ! -d "$ANDROID_HOME/ndk/$NDK_VERSION" ]; then
+      echo "ERROR: NDK $NDK_VERSION was not found at $ANDROID_HOME/ndk/$NDK_VERSION" >&2
+      echo "Installed NDKs under $ANDROID_HOME/ndk:" >&2
+      ls -la "$ANDROID_HOME/ndk" || true
+      exit 1
+    fi
   - flutter pub get
   - |
     cat <<EOF > android/local.properties
