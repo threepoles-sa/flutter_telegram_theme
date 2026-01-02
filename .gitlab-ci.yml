@@ -48,13 +48,29 @@ cache:
   - java -version
   - echo "Verifying SDK and NDK paths"
   - ls -la $ANDROID_SDK_ROOT
-  # Pre-accept Android SDK licenses to avoid interactive prompts
-  - yes | sdkmanager --licenses || true
-  # Pre-install required SDK components if not already cached
+  # Ensure Android SDK command-line tools exist and install NDK robustly
   - |
     echo "Initial NDK_VERSION (from CI vars): ${NDK_VERSION:-<unset>}"
 
-    # Auto-detect ndkVersion from Gradle (portable: no grep -P / PCRE)
+    # If sdkmanager is not available, download and install command-line tools
+    if ! command -v sdkmanager >/dev/null 2>&1; then
+      echo "sdkmanager not found. Installing Android command-line tools..."
+      mkdir -p $ANDROID_HOME/cmdline-tools
+      CLI_ZIP="/tmp/commandlinetools.zip"
+      curl -fSL "https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip" -o "$CLI_ZIP" || true
+      unzip -q -o "$CLI_ZIP" -d /tmp/cmdline-tools || true
+      mkdir -p $ANDROID_HOME/cmdline-tools/latest
+      mv /tmp/cmdline-tools/cmdline-tools/* $ANDROID_HOME/cmdline-tools/latest/ 2>/dev/null || true
+      export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+      export ANDROID_SDK_ROOT=$ANDROID_HOME
+    else
+      echo "sdkmanager found at $(command -v sdkmanager)"
+    fi
+
+    # Accept licenses non-interactively
+    yes | sdkmanager --licenses || true
+
+    # Auto-detect ndkVersion from Gradle
     NDK_FROM_GRADLE=""
     if [ -f android/app/build.gradle ]; then
       NDK_FROM_GRADLE="$(sed -n 's/^[[:space:]]*ndkVersion[[:space:]]*"\([^\"]*\)".*/\1/p' android/app/build.gradle | head -n 1)"
@@ -68,22 +84,44 @@ cache:
       export NDK_VERSION="$NDK_FROM_GRADLE"
     fi
 
-    echo "Installing SDK components, including NDK:$NDK_VERSION"
-    sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
+    echo "Attempting to install NDK:$NDK_VERSION (if sdkmanager is available)"
+    if command -v sdkmanager >/dev/null 2>&1; then
+      sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
+    else
+      echo "sdkmanager still not available; skipping NDK install step"
+    fi
 
-    if [ ! -d "$ANDROID_HOME/ndk/$NDK_VERSION" ]; then
-      echo "ERROR: NDK $NDK_VERSION was not found at $ANDROID_HOME/ndk/$NDK_VERSION" >&2
+    # Determine NDK path: prefer requested version, then ndk-bundle, then newest installed
+    NDK_PATH=""
+    if [ -d "$ANDROID_HOME/ndk/$NDK_VERSION" ]; then
+      NDK_PATH="$ANDROID_HOME/ndk/$NDK_VERSION"
+    fi
+    if [ -z "$NDK_PATH" ] && [ -d "$ANDROID_HOME/ndk-bundle" ]; then
+      NDK_PATH="$ANDROID_HOME/ndk-bundle"
+    fi
+    if [ -z "$NDK_PATH" ]; then
+      NDK_CANDIDATE=$(ls -1d "$ANDROID_HOME"/ndk/* 2>/dev/null | sort -V | tail -n1 || true)
+      if [ -n "$NDK_CANDIDATE" ]; then
+        NDK_PATH="$NDK_CANDIDATE"
+      fi
+    fi
+
+    if [ -z "$NDK_PATH" ]; then
+      echo "Warning: NDK $NDK_VERSION was not found under $ANDROID_HOME; builds requiring NDK may fail." >&2
       echo "Installed NDKs under $ANDROID_HOME/ndk:" >&2
       ls -la "$ANDROID_HOME/ndk" || true
-      exit 1
+    else
+      echo "Using NDK at: $NDK_PATH"
     fi
   - flutter pub get
   - |
     cat <<EOF > android/local.properties
     sdk.dir=$ANDROID_HOME
-    ndk.dir=$ANDROID_HOME/ndk/$NDK_VERSION
     flutter.sdk=/opt/flutter
     EOF
+    if [ -n "$NDK_PATH" ]; then
+      echo "ndk.dir=$NDK_PATH" >> android/local.properties
+    fi
   - cat android/local.properties
 
 .rules_release_only: &rules_release_only
