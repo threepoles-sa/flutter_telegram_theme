@@ -2318,8 +2318,12 @@ class _SmartPayWidget extends StatelessWidget {
 
   /// Determines if Smart Pay can be used based on payment method
   bool get _canUseSmartPay {
-    if (selectedPaymentMethod.isCash) return false;
-    if (selectedPaymentMethod.isCashAndCredit && credit <= 0) return false;
+    if (selectedPaymentMethod.isCash) {
+      return false;
+    }
+    if (selectedPaymentMethod.isCashAndCredit && credit <= 0) {
+      return false;
+    }
     return true;
   }
 

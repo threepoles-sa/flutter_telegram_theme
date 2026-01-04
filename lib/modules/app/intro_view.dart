@@ -27,9 +27,9 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/injections/injection.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/injections/injection.dart';
 import 'package:salon_template/modules/whats_new/repos/whats_new_repository.dart';
 import 'package:salon_template/modules/whats_new/whats_new_view.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -38,8 +38,10 @@ import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/services/event_providers/mixpanel_provider.dart';
 import 'package:salon_template/services/event_providers/posthog_provider.dart';
 import 'package:salon_template/services/quick_actions_service.dart';
+import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -52,8 +54,6 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
-import 'package:salon_template/utilities/timezone_helper.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -948,7 +948,8 @@ class _IntroViewState extends State<IntroView>
               .firstWhereOrNull(
                 (MapEntry<String, UserToken> element) =>
                     element.value.salonId ==
-                    coreServices.authSettings?.activeSalonId,
+                        coreServices.authSettings?.activeSalonId &&
+                    element.key == coreServices.authSettings?.activeUserId,
               )
               ?.value;
       final ({Salon? salon, SalonSettings? salonSettings, User? user})
