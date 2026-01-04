@@ -58,16 +58,12 @@ part 'widgets/filter_section.dart';
 
 @RoutePage()
 class ReservationManagementView extends StatefulWidget {
-  /// When true, the view is embedded in a sidebar (Desktop split-view).
-  /// This affects AppBar visibility and potentially other UI adjustments.
-  final bool isEmbeddedInSidebar;
 
   /// Optional ID of the currently selected reservation (for highlighting).
   /// When provided, the matching reservation card will be highlighted.
   final String? selectedReservationId;
 
   const ReservationManagementView({
-    this.isEmbeddedInSidebar = false,
     this.selectedReservationId,
     super.key,
   });
@@ -366,9 +362,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         child: BlocBuilder<ReservationManagementCubit, ReservationManagementState>(
           builder: (BuildContext context, ReservationManagementState state) => Scaffold(
             backgroundColor: kTransparent,
-            appBar: widget.isEmbeddedInSidebar
-                ? null
-                : AppBar(
+            appBar: AppBar(
                     title: Text(LocaleKeys.the_reservations.tr()),
                     backgroundColor: Colors.transparent,
                   ),

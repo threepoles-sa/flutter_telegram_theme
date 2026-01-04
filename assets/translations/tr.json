@@ -1369,4 +1369,8 @@
   "web_reservation": "Web",
   "select_item_to_view_details": "Ayrıntıları görüntülemek için bir öğe seçin",
   "select_reservation_to_view_details": "Ayrıntıları görüntülemek için bir rezervasyon seçin"
+  "expand": "Expand",
+  "switch_positions": "Switch positions",
+  "maximize": "Maximize"
+  "split": "Split"
 }

@@ -464,7 +464,13 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     final int index = allReservations.indexWhere(
       (Reservation element) => element.id == reservation.id,
     );
-    allReservations[index] = reservation;
+
+    if (index != -1) {
+      allReservations[index] = reservation;
+    } else {
+      // If not found (e.g. new reservation or not in current loaded list), prepend it
+      allReservations.insert(0, reservation);
+    }
 
     // Update services in allServices list with prices from the reservation
     List<Service> updatedAllServices = state.allServices.toList();

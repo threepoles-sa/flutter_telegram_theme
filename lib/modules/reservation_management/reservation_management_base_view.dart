@@ -31,19 +31,19 @@ class ReservationManagementBaseView extends StatelessWidget {
   const ReservationManagementBaseView({super.key});
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => BlocProvider<ReservationManagementCubit>(
-    create: (BuildContext context) => _createCubit(),
-    child: MasterDetailScaffold(
-      title: LocaleKeys.the_reservations.tr(),
-      placeholderText: LocaleKeys.select_reservation_to_view_details.tr(),
-      listWidgetBuilder: (String? selectedId) => ReservationManagementView(
-        isEmbeddedInSidebar: true,
-        selectedReservationId: selectedId,
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      BlocProvider<ReservationManagementCubit>(
+        create: (BuildContext context) => _createCubit(),
+        child: MasterDetailScaffold(
+          placeholderText: LocaleKeys.select_reservation_to_view_details.tr(),
+          listWidgetBuilder: (String? selectedId) =>
+              ReservationManagementView(selectedReservationId: selectedId),
+          showControlBars: true,
+          masterTitle: LocaleKeys.the_reservations.tr(),
+          detailTitle: LocaleKeys.reservation_details.tr(),
+          borderRadius: 16.0,
+        ),
+      );
 
   ReservationManagementCubit _createCubit() {
     final AppServices appServices = GetIt.I<AppServices>();

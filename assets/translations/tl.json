@@ -1369,4 +1369,8 @@
   "web_reservation": "Web",
   "select_item_to_view_details": "Pumili ng item upang makita ang mga detalye",
   "select_reservation_to_view_details": "Pumili ng reserbasyon upang makita ang mga detalye"
+  "expand": "Expand",
+  "switch_positions": "Switch positions",
+  "maximize": "Maximize"
+  "split": "Split"
 }

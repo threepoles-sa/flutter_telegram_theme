@@ -1652,15 +1652,11 @@ class ReservationManagementBaseRoute extends PageRouteInfo<void> {
 class ReservationManagementRoute
     extends PageRouteInfo<ReservationManagementRouteArgs> {
   ReservationManagementRoute({
-    bool isEmbeddedInSidebar = false,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          ReservationManagementRoute.name,
-         args: ReservationManagementRouteArgs(
-           isEmbeddedInSidebar: isEmbeddedInSidebar,
-           key: key,
-         ),
+         args: ReservationManagementRouteArgs(key: key),
          initialChildren: children,
        );
 
@@ -1672,38 +1668,32 @@ class ReservationManagementRoute
       final args = data.argsAs<ReservationManagementRouteArgs>(
         orElse: () => const ReservationManagementRouteArgs(),
       );
-      return ReservationManagementView(
-        isEmbeddedInSidebar: args.isEmbeddedInSidebar,
-        key: args.key,
-      );
+      return ReservationManagementView(key: args.key);
     },
   );
 }
 
 class ReservationManagementRouteArgs {
   const ReservationManagementRouteArgs({
-    this.isEmbeddedInSidebar = false,
     this.key,
   });
-
-  final bool isEmbeddedInSidebar;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'ReservationManagementRouteArgs{isEmbeddedInSidebar: $isEmbeddedInSidebar, key: $key}';
+    return 'ReservationManagementRouteArgs{key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! ReservationManagementRouteArgs) return false;
-    return isEmbeddedInSidebar == other.isEmbeddedInSidebar && key == other.key;
+    return key == other.key;
   }
 
   @override
-  int get hashCode => isEmbeddedInSidebar.hashCode ^ key.hashCode;
+  int get hashCode => key.hashCode;
 }
 
 /// generated route for

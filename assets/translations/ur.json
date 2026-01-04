@@ -1369,4 +1369,8 @@
   "web_reservation": "ویب",
   "select_item_to_view_details": "تفصیلات دیکھنے کے لیے ایک آئٹم منتخب کریں",
   "select_reservation_to_view_details": "تفصیلات دیکھنے کے لیے ایک ریزرویشن منتخب کریں"
+  "expand": "Expand",
+  "switch_positions": "Switch positions",
+  "maximize": "Maximize"
+  "split": "Split"
 }

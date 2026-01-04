@@ -1401,5 +1401,8 @@ abstract class  LocaleKeys {
   static const web_reservation = 'web_reservation';
   static const select_item_to_view_details = 'select_item_to_view_details';
   static const select_reservation_to_view_details = 'select_reservation_to_view_details';
-
+  static const expand = 'expand';
+  static const switch_positions = 'switch_positions';
+  static const maximize = 'maximize';
+  static const split = 'split';
 }
