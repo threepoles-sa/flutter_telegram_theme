@@ -28,6 +28,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/pos_profile_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -122,7 +123,7 @@ class _NewReservationViewState extends State<NewReservationView>
     text:
         (widget.initialDateTime ??
                 widget.initReservation?.startTime ??
-                DateTime.now())
+                DateTimeUtils.getCurrentTimeInSalonTimezone())
             .formatDate(
               dateFormat: userSettingsCubit.state.userPreferences.dateFormat,
             ),

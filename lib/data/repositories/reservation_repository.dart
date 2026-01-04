@@ -17,6 +17,7 @@ import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
@@ -29,6 +30,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 class ReservationRepository extends AbstractRepository {
   final String ordersEndpoint = Endpoints.orders;
@@ -37,6 +39,30 @@ class ReservationRepository extends AbstractRepository {
   final String ordersDetach = '${Endpoints.orders}/detach';
   final String ordersCancel = '${Endpoints.orders}/cancel';
   final String ordersConfirm = '${Endpoints.orders}/confirm';
+
+  DateTime Function(String)? get getSalonLocalTimeFromUtc =>
+      (String utcDateTime) {
+        final String? salonCountryCode =
+            GetIt.I<AppServices>().salon?.countryCode;
+        if (salonCountryCode == null) {
+          return DateTime.parse(utcDateTime).toLocal();
+        }
+
+        final ITimezoneService timezoneService = GetIt.I<ITimezoneService>();
+        final tz.TZDateTime salonTime = timezoneService.utcToLocalTime(
+          DateTime.parse(utcDateTime).toUtc(),
+          salonCountryCode,
+        );
+
+        return DateTime(
+          salonTime.year,
+          salonTime.month,
+          salonTime.day,
+          salonTime.hour,
+          salonTime.minute,
+          salonTime.second,
+        );
+      };
 
   final LocalReservationDataSource _localReservationDataSource =
       LocalReservationDataSource();
@@ -184,7 +210,10 @@ class ReservationRepository extends AbstractRepository {
         // Parse first page
         newQueryList = QueryList<Reservation>.fromResponse(
           firstPageResponse,
-          (Map<String, dynamic> p0) => Reservation.fromResponse(p0),
+          (Map<String, dynamic> p0) => Reservation.fromResponse(
+            p0,
+            parseDateTime: getSalonLocalTimeFromUtc,
+          ),
         );
 
         // Check if there are more pages by reading meta from response
@@ -228,7 +257,10 @@ class ReservationRepository extends AbstractRepository {
                   pageResponse['data'] as List<dynamic>;
               for (final dynamic item in pageData) {
                 allReservations.add(
-                  Reservation.fromResponse(item as Map<String, dynamic>),
+                  Reservation.fromResponse(
+                    item as Map<String, dynamic>,
+                    parseDateTime: getSalonLocalTimeFromUtc,
+                  ),
                 );
               }
             }
@@ -267,12 +299,18 @@ class ReservationRepository extends AbstractRepository {
           newQueryList = oldQueryList == null
               ? QueryList<Reservation>.fromResponse(
                   response,
-                  (Map<String, dynamic> p0) => Reservation.fromResponse(p0),
+                  (Map<String, dynamic> p0) => Reservation.fromResponse(
+                    p0,
+                    parseDateTime: getSalonLocalTimeFromUtc,
+                  ),
                 )
               : oldQueryList.nextPage(
                   json: response,
                   fromJson: (Map<String, dynamic> p0) =>
-                      Reservation.fromResponse(p0),
+                      Reservation.fromResponse(
+                        p0,
+                        parseDateTime: getSalonLocalTimeFromUtc,
+                      ),
                 );
 
           // Cache reservations locally only when loading the first page
@@ -375,7 +413,10 @@ class ReservationRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         return Right<ApiException, Reservation>(
-          Reservation.fromResponse(response['data']),
+          Reservation.fromResponse(
+            response['data'],
+            parseDateTime: getSalonLocalTimeFromUtc,
+          ),
         );
       }
 
@@ -464,7 +505,10 @@ class ReservationRepository extends AbstractRepository {
           .then((Response<dynamic> value) {
             // If the reservation is created successfully, update the reservation with the id.
             if (value.isSuccessful) {
-              newReservation = Reservation.fromResponse(value.data?['data']);
+              newReservation = Reservation.fromResponse(
+                value.data?['data'],
+                parseDateTime: getSalonLocalTimeFromUtc,
+              );
               logger.i('Reservation created: $newReservation');
             }
 
@@ -600,7 +644,10 @@ class ReservationRepository extends AbstractRepository {
           )
           .then(
             (Response<dynamic> value) =>
-                newReservation = Reservation.fromResponse(value.data?['data']),
+                newReservation = Reservation.fromResponse(
+                  value.data?['data'],
+                  parseDateTime: getSalonLocalTimeFromUtc,
+                ),
           );
 
       // Confirm reservation if it's completed and not paying via Nearpay.

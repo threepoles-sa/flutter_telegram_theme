@@ -247,20 +247,37 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
     // Check if device supports NearPay
     bool enableNearpay = false;
-    try {
-      enableNearpay = await PaymentService.instance.isCurrentDevicePos(
-        context: context,
-      );
-    } catch (e) {
-      enableNearpay = false;
-    }
+    final ValueNotifier<bool?> enableNearpayNotifier = ValueNotifier<bool?>(
+      null,
+    );
+
+    PaymentService.instance
+        .isCurrentDevicePos(context: context)
+        .then((bool isPos) {
+          if (!context.mounted) return;
+          try {
+            enableNearpayNotifier.value = isPos;
+          } catch (_) {
+            // Notifier disposed before async callback completed; ignore.
+          }
+        })
+        .catchError((dynamic e) {
+          if (!context.mounted) return;
+          try {
+            enableNearpayNotifier.value = false;
+          } catch (_) {
+            // Notifier disposed before async callback completed; ignore.
+          }
+        });
 
     if (!context.mounted) {
+      enableNearpayNotifier.dispose();
       return;
     }
 
     // Check if the cubit is already in loading state to prevent multiple payment sheets
     if (context.read<ReservationDetailsCubit>().state.requestStatus.isLoading) {
+      enableNearpayNotifier.dispose();
       return;
     }
 
@@ -272,8 +289,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       actualPrice: actualPrice,
       defaultPaymentMethod:
           userSettingsCubit.state.userPreferences.defaultPaymentMethod,
-      enableNearpay: enableNearpay,
-      timeout: enableNearpay ? const Duration(minutes: 3) : null,
+      enableNearpay: false,
+      enableNearpayNotifier: enableNearpayNotifier,
+      timeout: const Duration(minutes: 3),
       onConfirm:
           (
             BuildContext sheetContext,
@@ -491,8 +509,11 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
     // If user dismissed the sheet without confirming, abort
     if (result == null) {
+      enableNearpayNotifier.dispose();
       return;
     }
+
+    enableNearpayNotifier.dispose();
   }
 
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(

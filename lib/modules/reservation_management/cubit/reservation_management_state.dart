@@ -62,7 +62,8 @@ class ReservationManagementState extends Equatable {
     this.loadedStartDate,
     this.loadedEndDate,
   }) : monthPageIndex =
-           monthPageIndex ?? (12 + DateTime.now().toLocal().month - 1);
+           monthPageIndex ??
+           (12 + DateTimeUtils.getCurrentTimeInSalonTimezone().month - 1);
 
   ReservationManagementState copyWith({
     QueryList<Reservation>? reservations,
