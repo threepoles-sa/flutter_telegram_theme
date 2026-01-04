@@ -42,12 +42,6 @@ class MasterDetailScaffold extends StatelessWidget {
   /// Border radius for rounded corners on panes
   final double borderRadius;
 
-  /// Title for master pane control bar
-  final String? masterTitle;
-
-  /// Title for detail pane control bar
-  final String? detailTitle;
-
   const MasterDetailScaffold({
     required this.listWidgetBuilder,
     super.key,
@@ -57,8 +51,6 @@ class MasterDetailScaffold extends StatelessWidget {
     this.showControlBars = true,
     this.controlBarHeight = 44.0,
     this.borderRadius = 16.0,
-    this.masterTitle,
-    this.detailTitle,
   });
 
   @override
@@ -91,8 +83,6 @@ class MasterDetailScaffold extends StatelessWidget {
               showControlBars: showControlBars,
               controlBarHeight: controlBarHeight,
               borderRadius: borderRadius,
-              masterTitle: masterTitle,
-              detailTitle: detailTitle,
             );
           },
         ),
@@ -111,8 +101,6 @@ class _AnimatedSplitView extends StatefulWidget {
   final bool showControlBars;
   final double controlBarHeight;
   final double borderRadius;
-  final String? masterTitle;
-  final String? detailTitle;
 
   const _AnimatedSplitView({
     required this.constraints,
@@ -124,8 +112,6 @@ class _AnimatedSplitView extends StatefulWidget {
     required this.showControlBars,
     required this.controlBarHeight,
     required this.borderRadius,
-    required this.masterTitle,
-    required this.detailTitle,
   });
 
   @override
@@ -574,9 +560,6 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
               PaneControlBar(
                 paneType: paneType,
                 currentMode: _splitViewState.displayMode,
-                title: paneType == PaneType.master
-                    ? widget.masterTitle
-                    : widget.detailTitle,
                 borderRadius: borderRadius,
                 onExpand: () => _handleExpand(paneType),
                 onMaximize: paneType == PaneType.master 

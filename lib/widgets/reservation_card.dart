@@ -70,7 +70,10 @@ class ReservationCard extends StatelessWidget {
       // Note: Using Container instead of AnimatedContainer because
       // GradientBoxBorder doesn't support lerping (BoxBorder.lerp error)
       child: Container(
-        decoration: const BoxDecoration(color: kWhiteColor),
+        decoration: const BoxDecoration(
+          color: kWhiteColor,
+          borderRadius: radius,
+        ),
         foregroundDecoration: BoxDecoration(
           // color: kWhiteColor,
           border: GradientBoxBorder(

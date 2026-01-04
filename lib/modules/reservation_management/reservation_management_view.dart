@@ -1258,7 +1258,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             specialist: specialist,
                             services: services,
                             servicesPackages: servicesPackages,
-                            isSelected: widget.selectedReservationId == reservation.id,
+                            isSelected:
+                                widget.selectedReservationId == reservation.id,
                             onPress: () {
                               sendReservationCardClickEvent(
                                 reservation.id ?? '',
@@ -1321,7 +1322,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                       specialist: specialist,
                       services: services,
                       servicesPackages: servicesPackages,
-                      isSelected: widget.selectedReservationId == reservation.id,
+                      isSelected:
+                          widget.selectedReservationId == reservation.id,
                       onPress: () {
                         sendReservationCardClickEvent(reservation.id ?? '');
                         // Always navigate using the router - URL is the source of truth
@@ -1331,10 +1333,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             reservation: reservation,
                             specialist: specialist,
                             createdBy: createdBy,
-                            onReservationUpdated: (Reservation value) =>
-                                context
-                                    .read<ReservationManagementCubit>()
-                                    .updateReservation(value),
+                            onReservationUpdated: (Reservation value) => context
+                                .read<ReservationManagementCubit>()
+                                .updateReservation(value),
                           ),
                         );
                       },

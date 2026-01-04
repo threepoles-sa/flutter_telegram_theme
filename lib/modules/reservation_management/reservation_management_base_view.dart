@@ -39,8 +39,6 @@ class ReservationManagementBaseView extends StatelessWidget {
           listWidgetBuilder: (String? selectedId) =>
               ReservationManagementView(selectedReservationId: selectedId),
           showControlBars: true,
-          masterTitle: LocaleKeys.the_reservations.tr(),
-          detailTitle: LocaleKeys.reservation_details.tr(),
           borderRadius: 16.0,
         ),
       );

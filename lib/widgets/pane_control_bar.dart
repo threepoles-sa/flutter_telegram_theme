@@ -13,9 +13,6 @@ class PaneControlBar extends StatelessWidget {
   /// Current display mode of the split view
   final PaneDisplayMode currentMode;
 
-  /// Title to display in the control bar (not used in current design)
-  final String? title;
-
   /// Border radius for rounded top corners
   final double borderRadius;
 
@@ -35,7 +32,6 @@ class PaneControlBar extends StatelessWidget {
     required this.paneType,
     required this.currentMode,
     super.key,
-    this.title,
     this.borderRadius = 16.0,
     this.onExpand,
     this.onMaximize,
