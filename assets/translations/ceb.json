@@ -163,6 +163,8 @@
   "waiting_time": "Oras sa paghulat",
   "you_should_fill_this_field": "Kinahanglan nimong pun-an kini nga field",
   "value_must_be_at_least_1": "Ang kantidad kinahanglan dili ubos sa 1",
+  "value_must_be_at_least": "Ang kantidad kinahanglan dili ubos sa {min}",
+  "value_must_be_at_most": "Ang kantidad kinahanglan dili molapas sa {max}",
   "add_new_service": "Idugang ang bag-ong serbisyo",
   "edit_service": "I-edit ang serbisyo",
   "average_waiting_time": "Gibanabana nga oras sa serbisyo",

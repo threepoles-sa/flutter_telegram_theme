@@ -163,6 +163,8 @@
   "waiting_time": "Bekleme süresi",
   "you_should_fill_this_field": "Bu alanı doldurmalısınız",
   "value_must_be_at_least_1": "Değer en az 1 olmalıdır",
+  "value_must_be_at_least": "Değer en az {min} olmalıdır",
+  "value_must_be_at_most": "Değer en fazla {max} olmalıdır",
   "add_new_service": "Yeni hizmet ekle",
   "edit_service": "Hizmeti düzenle",
   "average_waiting_time": "Tahmini hizmet süresi",

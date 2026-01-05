@@ -163,6 +163,8 @@
   "waiting_time": "انتظار کا وقت",
   "you_should_fill_this_field": "آپ کو یہ خانہ بھرنا چاہیے۔",
   "value_must_be_at_least_1": "قیمت کم از کم 1 ہونی چاہیے",
+  "value_must_be_at_least": "قیمت کم از کم {min} ہونی چاہیے",
+  "value_must_be_at_most": "قیمت زیادہ سے زیادہ {max} ہونی چاہیے",
   "add_new_service": "نئی سروس شامل کریں",
   "edit_service": "سروس میں ترمیم کریں",
   "average_waiting_time": "تخمینہ سروس کا وقت",

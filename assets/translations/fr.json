@@ -163,6 +163,8 @@
   "waiting_time": "Temps d'attente",
   "you_should_fill_this_field": "Vous devez remplir ce champ",
   "value_must_be_at_least_1": "La valeur doit être au moins 1",
+  "value_must_be_at_least": "La valeur doit être au moins {min}",
+  "value_must_be_at_most": "La valeur doit être au plus {max}",
   "add_new_service": "Ajouter un nouveau service",
   "edit_service": "Modifier le service",
   "average_waiting_time": "Temps de service estimé",

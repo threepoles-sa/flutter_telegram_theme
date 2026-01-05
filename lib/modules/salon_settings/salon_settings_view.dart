@@ -229,6 +229,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
       padding: const EdgeInsets.all(8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Expanded(
             child: Padding(
@@ -690,7 +691,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           inputFormatters: <TextInputFormatter>[
                                             FilteringTextInputFormatter
                                                 .digitsOnly,
+                                            MaxNumValue(168, autoReplace: true),
                                           ],
+                                          maxLength: 3,
                                           onChanged: (String value) {
                                             final int val =
                                                 int.tryParse(value) ?? 0;
@@ -706,7 +709,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                             final int val =
                                                 int.tryParse(v ?? '') ?? 0;
                                             if (val < 1) {
-                                              return 'value_must_be_at_least_1'
+                                              return LocaleKeys
+                                                  .value_must_be_at_least_1
                                                   .tr();
                                             }
                                             return null;
@@ -730,7 +734,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           inputFormatters: <TextInputFormatter>[
                                             FilteringTextInputFormatter
                                                 .digitsOnly,
+                                            MaxNumValue(99, autoReplace: true),
                                           ],
+                                          maxLength: 2,
                                           onChanged: (String value) {
                                             final int val =
                                                 int.tryParse(value) ?? 0;
@@ -744,7 +750,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                             final int val =
                                                 int.tryParse(v ?? '') ?? 0;
                                             if (val < 1) {
-                                              return 'value_must_be_at_least_1'
+                                              return LocaleKeys
+                                                  .value_must_be_at_least_1
                                                   .tr();
                                             }
                                             return null;
@@ -768,7 +775,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           inputFormatters: <TextInputFormatter>[
                                             FilteringTextInputFormatter
                                                 .digitsOnly,
+                                            MaxNumValue(365, autoReplace: true),
                                           ],
+                                          maxLength: 3,
                                           onChanged: (String value) {
                                             final int val =
                                                 int.tryParse(value) ?? 0;
@@ -781,9 +790,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           validator: (String? v) {
                                             final int val =
                                                 int.tryParse(v ?? '') ?? 0;
-                                            if (val < 1) {
-                                              return 'value_must_be_at_least_1'
-                                                  .tr();
+                                            if (val < 0) {
+                                              return LocaleKeys
+                                                  .value_must_be_at_least
+                                                  .tr(args: <String>['0']);
                                             }
                                             return null;
                                           },
