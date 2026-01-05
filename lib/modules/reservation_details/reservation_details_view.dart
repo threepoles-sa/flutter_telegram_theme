@@ -15,9 +15,9 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/reservation_x.dart';
+import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -26,6 +26,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
@@ -618,7 +619,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                 settings.value3?.code ?? settings.value3?.code ?? '';
             return Scaffold(
               appBar: AppBar(
-                automaticallyImplyLeading: !context.isLargerThanTablet,
+                automaticallyImplyLeading: context.isMobile,
+                leading: context.isMobile
+                    ? NavigationHelper.buildBackButton(context)
+                    : null,
                 title: Text(LocaleKeys.reservation_details.tr()),
                 actions: <Widget>[
                   // Edit button

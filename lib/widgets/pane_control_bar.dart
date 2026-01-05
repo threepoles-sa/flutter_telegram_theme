@@ -5,8 +5,8 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/models/pane_display_mode.dart';
 
 /// A control bar displayed at the top of each pane in a split view.
-/// Shows as a simple horizontal bar/handle that opens a popup menu when clicked.
-class PaneControlBar extends StatelessWidget {
+/// Shows as a simple horizontal bar/handle that opens a custom overlay menu when clicked.
+class PaneControlBar extends StatefulWidget {
   /// Type of pane this control bar belongs to (master or detail)
   final PaneType paneType;
 
@@ -39,28 +39,229 @@ class PaneControlBar extends StatelessWidget {
     this.onSplit,
   });
 
-  // Static cache for menu widths to prevent redundant text measurement during animations
-  static final Map<String, double> _widthCache = <String, double>{};
+  @override
+  State<PaneControlBar> createState() => _PaneControlBarState();
+}
+
+class _PaneControlBarState extends State<PaneControlBar>
+    with SingleTickerProviderStateMixin {
+  OverlayEntry? _overlayEntry;
+  late AnimationController _menuAnimationController;
+  final LayerLink _layerLink = LayerLink();
+
+  @override
+  void initState() {
+    super.initState();
+    _menuAnimationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 250),
+    );
+  }
+
+  @override
+  void dispose() {
+    _removeOverlay();
+    _menuAnimationController.dispose();
+    super.dispose();
+  }
+
+  void _removeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+  }
+
+  void _showMenu() {
+    if (_overlayEntry != null) return;
+
+    _overlayEntry = _createOverlayEntry();
+    Overlay.of(context).insert(_overlayEntry!);
+    _menuAnimationController.forward();
+  }
+
+  Future<void> _hideMenu() async {
+    await _menuAnimationController.reverse();
+    _removeOverlay();
+  }
+
+  OverlayEntry _createOverlayEntry() {
+    final double menuWidth = _calculateMenuWidth(context);
+
+    // Calculate alignment offset to center menu under the handle
+    // The handle is width 40, centered in the control bar.
+    // Menu is menuWidth. Handle center is size.width / 2.
+    // To center menu, we need menu.center = handle.center.
+    // Offset is added to the start of the CompositedTransformTarget.
+    // Target is only the 40px handle. Target center is 20.
+    // Menu center is menuWidth / 2.
+    // Offset x = 20 - (menuWidth / 2).
+    final double offsetX = 20 - (menuWidth / 2);
+
+    return OverlayEntry(
+      builder: (BuildContext context) => Stack(
+        children: <Widget>[
+          // Transparent barrier to close on tap outside
+          GestureDetector(
+            onTap: _hideMenu,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              color: Colors.transparent,
+              width: double.infinity,
+              height: double.infinity,
+            ),
+          ),
+          CompositedTransformFollower(
+            link: _layerLink,
+            showWhenUnlinked: false,
+            offset: Offset(offsetX, 0),
+            child: FadeTransition(
+              opacity: _menuAnimationController,
+              child: ScaleTransition(
+                scale: CurvedAnimation(
+                  parent: _menuAnimationController,
+                  curve: Curves.easeOutBack,
+                ),
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Material(
+                    elevation: 12,
+                    borderRadius: BorderRadius.circular(16),
+                    clipBehavior: Clip.antiAlias,
+                    color: Theme.of(context).cardColor,
+                    child: Container(
+                      width: menuWidth,
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: Theme.of(context).dividerColor.withOpacity(0.05),
+                        ),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 20,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          // Dots Header (Clickable to close)
+                          InkWell(
+                            onTap: _hideMenu,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: _buildHandleDots(context, active: true),
+                            ),
+                          ),
+                          Divider(
+                            height: 1,
+                            color: Theme.of(context).dividerColor.withOpacity(0.1),
+                          ),
+                          // Actions
+                          if (widget.onExpand != null)
+                            _buildActionItem(
+                              context,
+                              icon: FontAwesomeIcons.maximize,
+                              text: LocaleKeys.expand.tr(),
+                              onTap: () {
+                                _hideMenu();
+                                widget.onExpand?.call();
+                              },
+                            ),
+                          if (widget.onMaximize != null)
+                            _buildActionItem(
+                              context,
+                              icon: FontAwesomeIcons.expand,
+                              text: LocaleKeys.maximize.tr(),
+                              onTap: () {
+                                _hideMenu();
+                                widget.onMaximize?.call();
+                              },
+                            ),
+                          if (widget.onSplit != null)
+                            _buildActionItem(
+                              context,
+                              icon: Icons.vertical_split,
+                              text: LocaleKeys.split.tr(),
+                              onTap: () {
+                                _hideMenu();
+                                widget.onSplit?.call();
+                              },
+                            ),
+                          const SizedBox(height: 4),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionItem(
+    BuildContext context, {
+    required IconData icon,
+    required String text,
+    required VoidCallback onTap,
+  }) {
+    final ThemeData theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: <Widget>[
+            Icon(
+              icon,
+              size: 16,
+              color: theme.colorScheme.onSurface.withOpacity(0.7),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              text,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHandleDots(BuildContext context, {bool active = false}) {
+    final ThemeData theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List<Widget>.generate(
+        3,
+        (int index) => Container(
+          width: 4,
+          height: 4,
+          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.onSurface.withOpacity(active ? 0.6 : 0.3),
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
+    );
+  }
 
   double _calculateMenuWidth(BuildContext context) {
     final List<String> texts = <String>[];
-    if (onExpand != null) texts.add(LocaleKeys.expand.tr());
-    if (onMaximize != null) texts.add(LocaleKeys.maximize.tr());
-    if (onSplit != null) texts.add(LocaleKeys.split.tr());
-    if (onClose != null && paneType == PaneType.detail) {
-      texts.add(LocaleKeys.close.tr());
-    }
+    if (widget.onExpand != null) texts.add(LocaleKeys.expand.tr());
+    if (widget.onMaximize != null) texts.add(LocaleKeys.maximize.tr());
+    if (widget.onSplit != null) texts.add(LocaleKeys.split.tr());
 
-    if (texts.isEmpty) return 150.0;
+    if (texts.isEmpty) return 180.0;
 
     final ThemeData theme = Theme.of(context);
-    final TextStyle style = theme.textTheme.bodyLarge ?? const TextStyle();
-
-    // Create a cache key from the combined texts and font style
-    final String cacheKey = '${texts.join('|')}_${style.fontSize}_${style.fontWeight}_${style.fontFamily}';
-    if (_widthCache.containsKey(cacheKey)) {
-      return _widthCache[cacheKey]!;
-    }
+    final TextStyle style = theme.textTheme.bodyMedium ?? const TextStyle();
 
     double maxTextWidth = 0;
     for (final String text in texts) {
@@ -72,149 +273,55 @@ class PaneControlBar extends StatelessWidget {
       if (textPainter.width > maxTextWidth) maxTextWidth = textPainter.width;
     }
 
-    // 16(padding) + 16(icon) + 12(gap) + text + 16(padding) + 20(safety)
-    final double width = (maxTextWidth + 80).clamp(150.0, 300.0);
-    
-    // Cache the result (limit cache size to prevent memory leaks)
-    if (_widthCache.length > 50) _widthCache.clear();
-    _widthCache[cacheKey] = width;
-    
-    return width;
+    // icon(16) + gap(12) + text + horizontal_padding(32) + safety(20)
+    return (maxTextWidth + 80).clamp(180.0, 300.0);
   }
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final double menuWidth = _calculateMenuWidth(context);
 
     return SizedBox(
       height: 36,
-      child: Center(
-        child: SizedBox(
-          width: menuWidth,
-          child: PopupMenuButton<String>(
-            onSelected: (String value) {
-              switch (value) {
-                case 'expand':
-                  onExpand?.call();
-                case 'maximize':
-                  onMaximize?.call();
-                case 'close':
-                  onClose?.call();
-                case 'split':
-                  onSplit?.call();
-              }
-            },
-            itemBuilder: (BuildContext context) => _buildMenuItems(context),
-            // Use an anchor that is the exact same width as the menu
-            // with the handle centered inside it. This forces perfect
-            // center-to-center alignment regardless of screen position.
-            constraints: BoxConstraints(
-              minWidth: menuWidth,
-              maxWidth: menuWidth,
-            ),
-            position: PopupMenuPosition.under,
-            padding: EdgeInsets.zero,
-            child: Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(2),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: <Widget>[
+            // Close icon at the start (detail pane only)
+            if (widget.paneType == PaneType.detail && widget.onClose != null)
+              IconButton(
+                onPressed: widget.onClose,
+                icon: const Icon(FontAwesomeIcons.xmark),
+                iconSize: 18,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                color: theme.colorScheme.onSurface.withOpacity(0.5),
+                tooltip: LocaleKeys.close.tr(),
+              ),
+
+            // Spacer to center the handle
+            const Spacer(),
+
+            // 3-dot horizontal handle/menu trigger
+            CompositedTransformTarget(
+              link: _layerLink,
+              child: GestureDetector(
+                onTap: _showMenu,
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  width: 40,
+                  height: 36,
+                  alignment: Alignment.center,
+                  child: _buildHandleDots(context),
                 ),
               ),
             ),
-          ),
+
+            // Spacer for symmetrical balancing if close button is present
+            const Spacer(),
+          ],
         ),
       ),
     );
-  }
-
-  List<PopupMenuEntry<String>> _buildMenuItems(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final List<PopupMenuEntry<String>> menuItems = <PopupMenuEntry<String>>[];
-
-    // Expand option
-    if (onExpand != null) {
-      menuItems.add(
-        PopupMenuItem<String>(
-          value: 'expand',
-          child: Row(
-            children: <Widget>[
-              Icon(
-                FontAwesomeIcons.maximize,
-                size: 16,
-                color: theme.colorScheme.onSurface,
-              ),
-              const SizedBox(width: 12),
-              Text(LocaleKeys.expand.tr()),
-            ],
-          ),
-        ),
-      );
-    }
-
-    // Maximize option
-    if (onMaximize != null) {
-      menuItems.add(
-        PopupMenuItem<String>(
-          value: 'maximize',
-          child: Row(
-            children: <Widget>[
-              Icon(
-                FontAwesomeIcons.expand,
-                size: 16,
-                color: theme.colorScheme.onSurface,
-              ),
-              const SizedBox(width: 12),
-              Text(LocaleKeys.maximize.tr()),
-            ],
-          ),
-        ),
-      );
-    }
-
-    // Split option (show when not in balanced mode)
-    if (onSplit != null) {
-      menuItems.add(
-        PopupMenuItem<String>(
-          value: 'split',
-          child: Row(
-            children: <Widget>[
-              Icon(
-                Icons.vertical_split,
-                size: 16,
-                color: theme.colorScheme.onSurface,
-              ),
-              const SizedBox(width: 12),
-              Text(LocaleKeys.split.tr()),
-            ],
-          ),
-        ),
-      );
-    }
-
-    // Close option (detail pane only) - Now at the end
-    if (onClose != null && paneType == PaneType.detail) {
-      menuItems.add(
-        PopupMenuItem<String>(
-          value: 'close',
-          child: Row(
-            children: <Widget>[
-              Icon(
-                FontAwesomeIcons.xmark,
-                size: 16,
-                color: theme.colorScheme.onSurface,
-              ),
-              const SizedBox(width: 12),
-              Text(LocaleKeys.close.tr()),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return menuItems;
   }
 }

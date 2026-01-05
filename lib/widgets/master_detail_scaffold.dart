@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/models/pane_display_mode.dart';
 import 'package:salon_template/widgets/pane_control_bar.dart';
@@ -15,7 +18,6 @@ const Duration kSidebarAnimationDuration = Duration(milliseconds: 300);
 const Duration kDetailFadeDuration = Duration(milliseconds: 300);
 
 /// Minimum opacity during selection change crossfade (0.0 - 1.0)
-/// Set to 0.3 to avoid "empty view" feeling, set to 0.0 for full fade
 const double kCrossfadeMinOpacity = 0.0;
 
 // ============================================================================
@@ -55,7 +57,7 @@ class MasterDetailScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLarge = context.isLargerThanTablet;
+    final bool isLarge = !context.isMobile;
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) => Scaffold(
@@ -121,21 +123,25 @@ class _AnimatedSplitView extends StatefulWidget {
 class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     with TickerProviderStateMixin {
   late AnimationController _widthController; // Handles Master/Detail open/close
-  late AnimationController _ratioController; // Handles transitions between split ratios
-  late AnimationController _fadeController; // Handles crossfades between detail content
-  
+  late AnimationController
+  _ratioController; // Handles transitions between split ratios
+  late AnimationController
+  _fadeController; // Handles crossfades between detail content
+  late AnimationController
+  _radiusController; // Handles the slow corner radius transition
+  late AnimationController _blurController; // Handles smooth blur for resizing
+
   late Animation<double> _ratioAnimation;
   late Animation<double> _fadeAnimation;
   late Animation<double> _widthAnimation; // Entrance/Exit animation
+  late Animation<double> _radiusAnimation; // Slow radius animation
+  late Animation<double> _blurAnimation; // Blur animation for resizing
 
   Widget? _cachedDetailChild;
   bool _isTransitioning = false;
 
   // Current target split ratio (independent of open/close state)
   late double _targetSplitRatio;
-
-  // Draggable width ratio
-  // late double _currentWidthRatio; // Removed - using _targetSplitRatio instead
 
   // UI state for divider
   bool _isResizing = false;
@@ -144,7 +150,48 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
   // OnePlus Canvas-style split view state
   SplitViewState _splitViewState = const SplitViewState();
 
+  // 2-finger gesture tracking
+  final Set<int> _activePointers = <int>{};
+  double _swipeStartDx = 0;
+  bool _isSwiping = false;
 
+  void _handlePointerDown(PointerDownEvent event) {
+    _activePointers.add(event.pointer);
+    if (_activePointers.length == 2) {
+      _swipeStartDx = event.position.dx;
+      _isSwiping = true;
+    } else if (_activePointers.length != 2) {
+      _isSwiping = false;
+    }
+  }
+
+  void _handlePointerMove(PointerMoveEvent event) {
+    if (_isSwiping && _activePointers.length == 2) {
+      final double delta = event.position.dx - _swipeStartDx;
+      const double threshold = 100.0;
+
+      if (delta.abs() > threshold) {
+        final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+        final double adjustedDelta = isRtl ? delta : -delta;
+
+        if (adjustedDelta > 0) {
+          // Start to end -> Expand Master
+          _handleExpand(PaneType.master);
+        } else {
+          // End to start -> Expand Detail
+          _handleExpand(PaneType.detail);
+        }
+        _isSwiping = false; // Trigger once per gesture
+      }
+    }
+  }
+
+  void _handlePointerUp(PointerEvent event) {
+    _activePointers.remove(event.pointer);
+    if (_activePointers.length < 2) {
+      _isSwiping = false;
+    }
+  }
 
   @override
   void initState() {
@@ -155,26 +202,43 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
     // 1. Width Controller (Open/Close)
     _widthController = AnimationController(
-      duration: kSidebarAnimationDuration,
+      duration: const Duration(milliseconds: 300),
       vsync: this,
     );
     _widthAnimation = CurvedAnimation(
       parent: _widthController,
-      curve: Curves.linear,
+      curve: Curves.easeOutCubic,
+    );
+
+    // 1b. Radius Controller (Slow transition)
+    _radiusController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+    _radiusAnimation = CurvedAnimation(
+      parent: _radiusController,
+      curve: Curves.easeInOut,
+    );
+
+    // 1c. Blur Controller (Resizing)
+    _blurController = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+    _blurAnimation = CurvedAnimation(
+      parent: _blurController,
+      curve: Curves.easeInOut,
     );
 
     // 2. Ratio Controller (Transition between modes)
     _ratioController = AnimationController(
-      duration: kSidebarAnimationDuration,
+      duration: const Duration(milliseconds: 300),
       vsync: this,
     );
-    _ratioAnimation = Tween<double>(
-      begin: _targetSplitRatio,
-      end: _targetSplitRatio,
-    ).animate(CurvedAnimation(
-      parent: _ratioController,
-      curve: Curves.linear,
-    ));
+    _ratioAnimation =
+        Tween<double>(begin: _targetSplitRatio, end: _targetSplitRatio).animate(
+          CurvedAnimation(parent: _ratioController, curve: Curves.easeOutCubic),
+        );
 
     // 3. Fade Controller (Crossfades)
     _fadeController = AnimationController(
@@ -189,6 +253,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
     if (widget.hasSelection) {
       _widthController.value = 1.0;
+      _radiusController.value = 1.0;
     }
   }
 
@@ -196,7 +261,6 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
   void didUpdateWidget(_AnimatedSplitView oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    // Update animation if ratio changed externally
     if (widget.sidebarWidthRatio != oldWidget.sidebarWidthRatio) {
       setState(() {
         _targetSplitRatio = widget.sidebarWidthRatio;
@@ -205,7 +269,6 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     }
 
     if (widget.hasSelection && !oldWidget.hasSelection) {
-      // Reset to balanced mode and default ratio when opening a fresh detail pane
       _targetSplitRatio = widget.sidebarWidthRatio;
       _ratioAnimation = AlwaysStoppedAnimation<double>(_targetSplitRatio);
       _splitViewState = _splitViewState.copyWith(
@@ -214,10 +277,20 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       );
 
       _widthController.forward();
+      _radiusController.forward();
+      _blurController.forward().then((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        _blurController.reverse();
+      });
       _fadeController.value = 0.0;
       _fadeController.forward();
     } else if (!widget.hasSelection && oldWidget.hasSelection) {
+      _blurController.forward();
       _widthController.reverse();
+      _radiusController.reverse();
+      Future<void>.delayed(const Duration(milliseconds: 300), () {
+        if (mounted) _blurController.reverse();
+      });
     }
 
     if (widget.selectedId != oldWidget.selectedId &&
@@ -248,7 +321,6 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       return;
     }
 
-    // Reset to balanced mode when user starts dragging
     if (_splitViewState.displayMode != PaneDisplayMode.balanced) {
       setState(() {
         _splitViewState = _splitViewState.copyWith(
@@ -257,11 +329,14 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       });
     }
 
-    const double dividerWidth = 32.0;
-    final double availableWidth = totalWidth - dividerWidth;
+    const double innerDividerWidth = 32.0;
+    final double availableWidth = totalWidth - innerDividerWidth;
+
+    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final double dragDelta = isRtl ? -details.delta.dx : details.delta.dx;
 
     final double currentSidebarWidth = availableWidth * _targetSplitRatio;
-    final double newSidebarWidth = currentSidebarWidth + details.delta.dx;
+    final double newSidebarWidth = currentSidebarWidth + dragDelta;
 
     final double newRatio = (newSidebarWidth / availableWidth).clamp(
       PaneRatios.minDragRatio,
@@ -279,11 +354,6 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     }
   }
 
-  // ============================================================================
-  // OnePlus Canvas-style control actions
-  // ============================================================================
-
-  /// Expand a pane to take ~88% of screen (other shows slice)
   void _handleExpand(PaneType type) {
     if (type == PaneType.master) {
       _transitionToMode(PaneDisplayMode.masterExpanded);
@@ -292,80 +362,74 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     }
   }
 
-  /// Maximize a pane - for master, this closes detail (like OnePlus closing other apps)
   void _handleMaximize(PaneType paneType) {
     if (paneType == PaneType.master) {
-      // Maximizing master = close detail route (like OnePlus closing apps)
       _handleCloseDetail();
     } else {
-      // Maximizing detail - just hide master visually
       _transitionToMode(PaneDisplayMode.detailMaximized);
     }
   }
 
-  /// Close detail pane and return to master-only view
   void _handleCloseDetail() {
-    // Use AutoRouter to remove the detail route (child) without affecting parent
     if (mounted) {
       context.router.removeLast();
     }
   }
 
-  /// Expands a minimized pane (makes it 88% and other becomes slice)
   void _restorePaneToBalanced(PaneType paneType) {
-    // When clicking on a slice, expand that pane (not balanced)
     final PaneDisplayMode newMode = paneType == PaneType.master
         ? PaneDisplayMode.masterExpanded
         : PaneDisplayMode.detailExpanded;
     _transitionToMode(newMode);
   }
 
-  /// Reset to 50/50 balanced view
   void _handleSplit() {
     setState(() {
-      _splitViewState = _splitViewState.copyWith(
-        customBalancedRatio: 0.5,
-      );
+      _splitViewState = _splitViewState.copyWith(customBalancedRatio: 0.5);
     });
     _transitionToMode(PaneDisplayMode.balanced, targetRatio: 0.5);
   }
 
-  /// Transition to a new display mode with animation
-  Future<void> _transitionToMode(PaneDisplayMode newMode, {double? targetRatio}) async {
-    final double endRatio = targetRatio ?? _splitViewState.copyWith(displayMode: newMode).getMasterRatio();
-    
-    // If neither mode nor ratio is changing, nothing to do
-    if (_splitViewState.displayMode == newMode && _targetSplitRatio == endRatio) return;
+  Future<void> _transitionToMode(
+    PaneDisplayMode newMode, {
+    double? targetRatio,
+  }) async {
+    final double endRatio =
+        targetRatio ??
+        _splitViewState.copyWith(displayMode: newMode).getMasterRatio();
+
+    if (_splitViewState.displayMode == newMode && _targetSplitRatio == endRatio)
+      return;
 
     setState(() {
       _isTransitioning = true;
       _cachedDetailChild = widget.detailChild;
-      
+      _ratioController.value = 0;
+      _ratioAnimation = Tween<double>(begin: _targetSplitRatio, end: endRatio)
+          .animate(
+            CurvedAnimation(parent: _ratioController, curve: Curves.easeOutCubic),
+          );
+
       _splitViewState = _splitViewState.copyWith(
-        displayMode: newMode,
         isTransitioning: true,
       );
     });
 
-    // Animate the ratio change
-    _ratioAnimation = Tween<double>(
-      begin: _targetSplitRatio,
-      end: endRatio,
-    ).animate(
-      CurvedAnimation(
-        parent: _ratioController,
-        curve: Curves.linear,
-      ),
-    );
-
-    await _ratioController.forward(from: 0);
+    _blurController.forward();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await _ratioController.forward();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    _blurController.reverse();
 
     if (mounted) {
       setState(() {
         _targetSplitRatio = endRatio;
         _isTransitioning = false;
         _cachedDetailChild = null;
-        _splitViewState = _splitViewState.copyWith(isTransitioning: false);
+        _splitViewState = _splitViewState.copyWith(
+          displayMode: newMode,
+          isTransitioning: false,
+        );
       });
     }
   }
@@ -375,6 +439,8 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     _widthController.dispose();
     _ratioController.dispose();
     _fadeController.dispose();
+    _radiusController.dispose();
+    _blurController.dispose();
     super.dispose();
   }
 
@@ -384,221 +450,287 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       _widthController,
       _ratioController,
       _fadeController,
+      _radiusController,
+      _blurController,
     ]),
     builder: (BuildContext context, Widget? _) {
       final double totalWidth = widget.constraints.maxWidth;
       final bool showDetail = _widthController.value > 0.01;
 
-      // Dynamic layout elements based on how much the detail pane is "open"
-      // (0.0 = closed/full-screen master, 1.0 = fully split/balanced/expanded)
       final double layoutProgress = _widthAnimation.value;
-      final double currentPadding = 8.0 * layoutProgress;
-      final double currentBorderRadius = widget.borderRadius * layoutProgress;
+      final double radiusProgress = _radiusAnimation.value;
+      const double topBottomPadding = 8.0;
+      final double currentBorderRadius = 12.0 * radiusProgress;
 
-      // Calculate the effective master ratio:
-      // When closed (widthAnimation=0), ratio is 1.0 (Full Master)
-      // When open (widthAnimation=1), ratio is the current split ratio
-      final double effectiveMasterRatio = 
+      final double effectiveMasterRatio =
           1.0 - (1.0 - _ratioAnimation.value) * _widthAnimation.value;
 
-      // If showing detail, subtract divider width (e.g. 32px)
-      // otherwise sidebar takes full width (ratio=1.0)
-      const double dividerWidth = 32.0;
+      const double dividerWidth = 12.0;
 
-      // Calculate available width for content
       final double availableWidth =
           totalWidth - (showDetail ? dividerWidth : 0);
 
       final double sidebarWidth = availableWidth * effectiveMasterRatio;
       final double detailWidth = availableWidth - sidebarWidth;
 
-      // When a pane is maximized (fills 100%), it should not have padding or rounded corners
-      final bool isMasterMaximized = !showDetail || _splitViewState.isPaneMaximized(PaneType.master);
-      final bool isDetailMaximized = _splitViewState.isPaneMaximized(PaneType.detail);
+      final bool isMasterMaximized =
+          !showDetail || _splitViewState.isPaneMaximized(PaneType.master);
+      final bool isDetailMaximized = _splitViewState.isPaneMaximized(
+        PaneType.detail,
+      );
 
       final Widget detailContent =
           _isTransitioning && _cachedDetailChild != null
           ? _cachedDetailChild!
           : widget.detailChild;
 
-      // Build master widget directly to ensure state changes (like edits) are reflected
       final Widget masterContent = widget.listWidgetBuilder(widget.selectedId);
 
-      return Container(
-        color: Theme.of(context).brightness == Brightness.light
-            ? Colors.grey[100]
-            : Colors.grey[900],
-        child: Row(
-          children: <Widget>[
-            // Master pane (list view)
-            if (!isDetailMaximized)
-              RepaintBoundary(
-                child: Padding(
-                  padding: EdgeInsets.all(isMasterMaximized ? 0 : currentPadding),
-                  child: SizedBox(
-                    width: isMasterMaximized ? sidebarWidth : sidebarWidth - (currentPadding * 2),
-                    child: _buildPane(
-                      paneType: PaneType.master,
-                      content: masterContent,
-                      currentWidth: isMasterMaximized ? sidebarWidth : sidebarWidth - (currentPadding * 2),
-                      balancedWidth: (availableWidth * 0.5) - 16.0,
-                      showDetail: showDetail,
-                      borderRadius: isMasterMaximized ? 0 : currentBorderRadius,
-                      isFloating: !isMasterMaximized,
+      return Listener(
+        onPointerDown: _handlePointerDown,
+        onPointerMove: _handlePointerMove,
+        onPointerUp: _handlePointerUp,
+        onPointerCancel: _handlePointerUp,
+        child: Container(
+          color: Colors.black,
+          child: SafeArea(
+            child: Row(
+              children: <Widget>[
+                if (!isDetailMaximized)
+                  _PaneScope(
+                    paneType: PaneType.master,
+                    content: masterContent,
+                    width: isMasterMaximized
+                        ? sidebarWidth
+                        : sidebarWidth - (4.0 * layoutProgress),
+                    padding: EdgeInsetsDirectional.only(
+                      top: isMasterMaximized ? 0 : topBottomPadding,
+                      bottom: isMasterMaximized ? 0 : topBottomPadding,
+                      end: isMasterMaximized ? 0 : 4.0 * layoutProgress,
                     ),
+                    borderRadius: isMasterMaximized ? 0 : currentBorderRadius,
+                    showControlBars: widget.showControlBars && showDetail,
+                    blurSigma: (isMasterMaximized
+                            ? 0.0
+                            : (1.0 - layoutProgress) * 5.0) +
+                        (_blurAnimation.value * 25.0),
+                    onExpand: () => _handleExpand(PaneType.master),
+                    onMaximize: () => _handleMaximize(PaneType.master),
+                    onSplit: _handleSplit,
+                    isResizing: _isResizing,
+                    displayMode: _splitViewState.displayMode,
+                    restoreToBalanced: () =>
+                        _restorePaneToBalanced(PaneType.master),
                   ),
-                ),
-              ),
-          // Draggable divider (show in balanced and expanded modes, not maximized)
-          if (showDetail &&
-              (_splitViewState.displayMode == PaneDisplayMode.balanced ||
-                  _splitViewState.displayMode ==
-                      PaneDisplayMode.masterExpanded ||
-                  _splitViewState.displayMode ==
-                      PaneDisplayMode.detailExpanded)) ...<Widget>[
-            MouseRegion(
-              cursor: SystemMouseCursors.resizeColumn,
-              onEnter: (_) => setState(() => _isHovering = true),
-              onExit: (_) => setState(() => _isHovering = false),
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onHorizontalDragStart: (_) =>
-                    setState(() => _isResizing = true),
-                onHorizontalDragEnd: (_) => setState(() => _isResizing = false),
-                onHorizontalDragUpdate: (DragUpdateDetails details) {
-                  _handleDividerDrag(details, totalWidth);
-                },
-                child: Container(
-                  width: dividerWidth,
-                  color: Colors.transparent, // Invisible but clickable
-                  child: Center(
-                    child: Container(
-                      width: 2,
-                      decoration: BoxDecoration(
-                        color: (_isResizing || _isHovering)
-                            ? Theme.of(context).primaryColor
-                            : Colors.grey.withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(1),
-                      ),
+
+                if (showDetail &&
+                    (_splitViewState.displayMode == PaneDisplayMode.balanced ||
+                        _splitViewState.displayMode ==
+                            PaneDisplayMode.masterExpanded ||
+                        _splitViewState.displayMode ==
+                            PaneDisplayMode.detailExpanded))
+                  _DividerHandle(
+                    width: dividerWidth,
+                    isHovering: _isHovering,
+                    isResizing: _isResizing,
+                    blurProgress: _blurAnimation.value,
+                    onHoverChanged: (bool h) => setState(() => _isHovering = h),
+                    onDragStart: () {
+                      setState(() => _isResizing = true);
+                      _blurController.forward();
+                    },
+                    onDragEnd: () {
+                      setState(() => _isResizing = false);
+                      _blurController.reverse();
+                    },
+                    onDragUpdate: (DragUpdateDetails d) =>
+                        _handleDividerDrag(d, totalWidth),
+                  ),
+
+                if (showDetail && !isMasterMaximized)
+                  _PaneScope(
+                    paneType: PaneType.detail,
+                    content: detailContent,
+                    width: isDetailMaximized
+                        ? detailWidth
+                        : (detailWidth > (4.0 * layoutProgress)
+                            ? detailWidth - (4.0 * layoutProgress)
+                            : 0),
+                    padding: EdgeInsetsDirectional.only(
+                      top: isDetailMaximized ? 0 : topBottomPadding,
+                      bottom: isDetailMaximized ? 0 : topBottomPadding,
+                      start: isDetailMaximized ? 0 : 4.0 * layoutProgress,
                     ),
+                    borderRadius: isDetailMaximized ? 0 : currentBorderRadius,
+                    showControlBars: widget.showControlBars && showDetail,
+                    blurSigma: _blurAnimation.value * 25.0,
+                    onExpand: () => _handleExpand(PaneType.detail),
+                    onClose: _handleCloseDetail,
+                    onSplit: _handleSplit,
+                    isResizing: _isResizing,
+                    displayMode: _splitViewState.displayMode,
+                    opacity: _fadeAnimation.value,
+                    restoreToBalanced: () =>
+                        _restorePaneToBalanced(PaneType.detail),
+                    balancedWidth: (availableWidth * 0.5) - 6.0,
+                    layoutProgress: layoutProgress,
                   ),
-                ),
-              ),
+              ],
             ),
-          ],
-          // Detail pane (content view)
-            if (showDetail && !isMasterMaximized)
-              RepaintBoundary(
-                child: Padding(
-                  padding: EdgeInsets.all(isDetailMaximized ? 0 : currentPadding),
-                  child: SizedBox(
-                    width: isDetailMaximized 
-                        ? detailWidth 
-                        : (detailWidth > (currentPadding * 2) ? detailWidth - (currentPadding * 2) : 0),
-                    child: FadeTransition(
-                      opacity: _fadeAnimation,
-                      child: _buildPane(
-                        paneType: PaneType.detail,
-                        content: detailContent,
-                        currentWidth: isDetailMaximized ? detailWidth : detailWidth - (currentPadding * 2),
-                        balancedWidth: (availableWidth * 0.5) - 16.0,
-                        showDetail: showDetail,
-                        borderRadius: isDetailMaximized ? 0 : currentBorderRadius,
-                        isFloating: !isDetailMaximized,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+          ),
         ),
       );
     },
   );
+}
 
-  /// Build a pane with control bar and rounded corners
-  Widget _buildPane({
-    required PaneType paneType,
-    required Widget content,
-    required double currentWidth,
-    required double balancedWidth,
-    required bool showDetail,
-    required double borderRadius,
-    required bool isFloating,
-  }) {
-    // A pane is in "slicing" mode if it's below 300px
-    final bool isSlicing = currentWidth < 300;
+/// Specialized internal widget to handle individual pane rendering and performance.
+class _PaneScope extends StatelessWidget {
+  final PaneType paneType;
+  final Widget content;
+  final double width;
+  final EdgeInsetsDirectional padding;
+  final double borderRadius;
+  final bool showControlBars;
+  final double blurSigma;
+  final VoidCallback? onExpand;
+  final VoidCallback? onMaximize;
+  final VoidCallback? onClose;
+  final VoidCallback? onSplit;
+  final bool isResizing;
+  final PaneDisplayMode displayMode;
+  final double opacity;
+  final VoidCallback restoreToBalanced;
+  final double? balancedWidth;
+  final double? layoutProgress;
 
-    // Use selective rounding for slices to feel like they extend off-screen
-    final BorderRadius effectiveBorderRadius = isSlicing
+  const _PaneScope({
+    required this.paneType,
+    required this.content,
+    required this.width,
+    required this.padding,
+    required this.borderRadius,
+    required this.showControlBars,
+    required this.blurSigma,
+    required this.isResizing,
+    required this.displayMode,
+    required this.restoreToBalanced,
+    this.onExpand,
+    this.onMaximize,
+    this.onClose,
+    this.onSplit,
+    this.opacity = 1.0,
+    this.balancedWidth,
+    this.layoutProgress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (width <= 0.01) return const SizedBox.shrink();
+
+    final bool isSlicing = width < 300;
+    final double targetWidth = balancedWidth ?? 0;
+
+    final BorderRadiusDirectional effectiveBorderRadius = isSlicing
         ? (paneType == PaneType.master
-            ? BorderRadius.horizontal(right: Radius.circular(borderRadius))
-            : BorderRadius.horizontal(left: Radius.circular(borderRadius)))
-        : BorderRadius.circular(borderRadius);
+            ? BorderRadiusDirectional.horizontal(
+                end: Radius.circular(borderRadius),
+              )
+            : BorderRadiusDirectional.horizontal(
+                start: Radius.circular(borderRadius),
+              ))
+        : BorderRadiusDirectional.all(Radius.circular(borderRadius));
 
-    final Widget paneContent = Container(
+    Widget paneContent = Container(
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: effectiveBorderRadius,
-        boxShadow: isFloating
-            ? <BoxShadow>[
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null,
       ),
-      child: ClipRRect(
-        borderRadius: effectiveBorderRadius,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // Control bar at top
-            if (widget.showControlBars && showDetail)
-              PaneControlBar(
-                paneType: paneType,
-                currentMode: _splitViewState.displayMode,
-                borderRadius: borderRadius,
-                onExpand: () => _handleExpand(paneType),
-                onMaximize: paneType == PaneType.master 
-                    ? () => _handleMaximize(paneType)
-                    : null,
-                onClose: paneType == PaneType.detail ? _handleCloseDetail : null,
-                onSplit: _handleSplit,
-              ),
-            // Actual pane content
-            Expanded(
-              child: content,
+      child: Stack(
+        children: <Widget>[
+          ClipRRect(
+            borderRadius: effectiveBorderRadius,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (showControlBars)
+                  PaneControlBar(
+                    paneType: paneType,
+                    currentMode: displayMode,
+                    borderRadius: borderRadius,
+                    onExpand: onExpand,
+                    onMaximize: onMaximize,
+                    onClose: onClose,
+                    onSplit: onSplit,
+                  ),
+                Expanded(child: content),
+              ],
             ),
-          ],
-        ),
+          ),
+          if (blurSigma > 0.1)
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: ClipRRect(
+                  borderRadius: effectiveBorderRadius,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                    child: Container(
+                      color: Colors.white.withOpacity(
+                        0.08 + (blurSigma / 25.0) * 0.12,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (isResizing && blurSigma > 2.0)
+            Center(
+              child: Lottie.asset(
+                'assets/lottie/resize.json',
+                width: 100,
+                height: 100,
+                repeat: true,
+              ),
+            ),
+        ],
       ),
     );
 
+    if (paneType == PaneType.detail &&
+        !isSlicing &&
+        balancedWidth != null &&
+        width < targetWidth &&
+        (layoutProgress ?? 1.0) < 0.99 &&
+        !isResizing) {
+      paneContent = OverflowBox(
+        minWidth: targetWidth,
+        maxWidth: targetWidth,
+        alignment: AlignmentDirectional.centerStart,
+        child: SizedBox(width: targetWidth, child: paneContent),
+      );
+    }
+
     if (isSlicing) {
-      return GestureDetector(
-        onTap: () => _restorePaneToBalanced(paneType),
+      paneContent = GestureDetector(
+        onTap: restoreToBalanced,
         child: ClipRRect(
           borderRadius: effectiveBorderRadius,
           child: OverflowBox(
-            minWidth: balancedWidth,
-            maxWidth: balancedWidth,
+            minWidth: 300.0,
+            maxWidth: 300.0,
             alignment: paneType == PaneType.master
-                ? Alignment.centerRight // Master slice shows right edge (end)
-                : Alignment.centerLeft, // Detail slice shows left edge (start)
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
             child: Container(
-              width: balancedWidth,
+              width: 300.0,
               decoration: BoxDecoration(
-                // Optional: Subtle gradient fade on clipped edge
                 gradient: LinearGradient(
                   begin: paneType == PaneType.master
-                      ? Alignment.centerLeft
-                      : Alignment.centerRight,
+                      ? AlignmentDirectional.centerStart
+                      : AlignmentDirectional.centerEnd,
                   end: paneType == PaneType.master
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
+                      ? AlignmentDirectional.centerEnd
+                      : AlignmentDirectional.centerStart,
                   colors: <Color>[
                     Colors.transparent,
                     Colors.black.withOpacity(0.05),
@@ -606,16 +738,78 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                   stops: const <double>[0.85, 1.0],
                 ),
               ),
-              child: IgnorePointer(
-                ignoring: true, // Freeze all interactions except tap
-                child: paneContent,
-              ),
+              child: IgnorePointer(ignoring: true, child: paneContent),
             ),
           ),
         ),
       );
     }
 
-    return paneContent;
+    return RepaintBoundary(
+      child: Padding(
+        padding: padding,
+        child: SizedBox(
+          width: width,
+          child: opacity < 0.99
+              ? Opacity(opacity: opacity, child: paneContent)
+              : paneContent,
+        ),
+      ),
+    );
+  }
+}
+
+class _DividerHandle extends StatelessWidget {
+  final double width;
+  final bool isHovering;
+  final bool isResizing;
+  final double blurProgress;
+  final ValueChanged<bool> onHoverChanged;
+  final VoidCallback onDragStart;
+  final VoidCallback onDragEnd;
+  final ValueChanged<DragUpdateDetails> onDragUpdate;
+
+  const _DividerHandle({
+    required this.width,
+    required this.isHovering,
+    required this.isResizing,
+    required this.blurProgress,
+    required this.onHoverChanged,
+    required this.onDragStart,
+    required this.onDragEnd,
+    required this.onDragUpdate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.resizeColumn,
+      onEnter: (_) => onHoverChanged(true),
+      onExit: (_) => onHoverChanged(false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragStart: (_) => onDragStart(),
+        onHorizontalDragEnd: (_) => onDragEnd(),
+        onHorizontalDragUpdate: onDragUpdate,
+        child: Container(
+          width: width,
+          color: Colors.transparent,
+          child: Center(
+            child: RepaintBoundary(
+              child: Container(
+                width: 4,
+                height: 48.0 + (blurProgress * 104.0),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(
+                    (isResizing || isHovering) ? 0.9 : 0.6,
+                  ),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
