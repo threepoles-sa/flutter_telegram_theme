@@ -54,6 +54,93 @@ import 'package:url_launcher/url_launcher.dart';
 class CustomBottomSheet {
   CustomBottomSheet._();
 
+  /// Shows a confirmation sheet when Smart Pay (NearPay) is selected but the
+  /// POS device is not connected/activated.
+  ///
+  /// Returns `true` to continue without Smart Pay, `false` to cancel.
+  static Future<bool?> showNearpayNotConnectedConfirmationSheet({
+    required BuildContext context,
+  }) async {
+    final dynamic result = await showFullCustomize(
+      context,
+      widget: (BuildContext sheetContext) {
+        final TextTheme textTheme = sheetContext.textTheme;
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              spacing: 8,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SheetHeader(
+                  title: LocaleKeys.nearpay_not_connected_title.tr(),
+                  onCancel: () => Navigator.of(sheetContext).maybePop(false),
+                  cancelText: LocaleKeys.cancel.tr(),
+                  actionPadding: EdgeInsets.zero,
+                ),
+
+                Lottie.asset(
+                  AppStrings.warningLottie,
+                  width: 120,
+                  height: 120,
+                  repeat: false,
+                  frameRate: FrameRate.max,
+                ),
+
+                Text(
+                  LocaleKeys.nearpay_not_connected_message.tr(),
+                  style: textTheme.bodyLarge,
+                ),
+                kGap10,
+
+                Row(
+                  spacing: 12,
+                  children: <Widget>[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () =>
+                            Navigator.of(sheetContext).maybePop(false),
+                        child: Text(LocaleKeys.cancel.tr()),
+                      ),
+                    ),
+
+                    Expanded(
+                      child: IndicatorButton(
+                        text: LocaleKeys.continue_without_nearpay.tr(),
+                        onLoadingText: LocaleKeys.confirming.tr(),
+                        isLoading: false,
+                        onPressed: () =>
+                            Navigator.of(sheetContext).maybePop(true),
+                      ),
+                    ),
+                  ],
+                ),
+
+                Text(
+                  LocaleKeys.nearpay_not_connected_hint.tr(),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: kDarkWhiteColor500,
+                    height: 1.3,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    return result as bool?;
+  }
+
   /// Shows the custom bottom sheet.
   ///
   /// parameters:
@@ -304,7 +391,6 @@ class CustomBottomSheet {
     required BuildContext context,
     required String currency,
     required double actualPrice,
-    bool enableNearpay = false,
 
     /// Optional: A ValueNotifier that allows dynamic updates to enableNearpay
     /// after the sheet is already open. This is useful when the value comes
@@ -312,10 +398,6 @@ class CustomBottomSheet {
     /// The value can be null initially to show a shimmer placeholder.
     ValueNotifier<bool?>? enableNearpayNotifier,
 
-    /// If provided, the sheet will auto-dismiss after [timeout] elapses.
-    /// The sheet will be dismissed with no result (null) which matches
-    /// the behavior of a user dismissal.
-    Duration? timeout,
     PaymentMethod? defaultPaymentMethod,
     Future<bool> Function(
       BuildContext,
@@ -323,6 +405,7 @@ class CustomBottomSheet {
     )?
     onConfirm,
   }) async {
+    bool showNearpay = false;
     PaymentMethod selectedPaymentMethod =
         defaultPaymentMethod ?? PaymentMethod.credit;
     final TextEditingController cashController = TextEditingController();
@@ -367,10 +450,6 @@ class CustomBottomSheet {
       creditAutoFilled = false;
       cashUserEdited = false;
       creditUserEdited = false;
-
-      if (paymentMethod.isCash) {
-        useNearpay = false;
-      }
 
       // If only one method is available, decide cleanly what value to show.
       if (!selectedPaymentMethod.isCashAndCredit) {
@@ -643,8 +722,6 @@ class CustomBottomSheet {
       });
     }
 
-    Timer? autoCloseTimer;
-    bool autoCloseStarted = false;
     bool isLoading = false;
     bool listenerAttached = false;
 
@@ -663,28 +740,14 @@ class CustomBottomSheet {
             enableNearpayNotifier.addListener(() {
               setState(() {
                 if (enableNearpayNotifier.value != null) {
-                  enableNearpay = enableNearpayNotifier.value!;
+                  showNearpay = enableNearpayNotifier.value!;
                 }
               });
             });
             // Update initial value from notifier if provided (not null)
             if (enableNearpayNotifier.value != null) {
-              enableNearpay = enableNearpayNotifier.value!;
+              showNearpay = enableNearpayNotifier.value!;
             }
-          }
-
-          // Start an auto-close timer once the sheet is built so we have a
-          // valid sheet BuildContext to call Navigator.of(sheetContext).
-          if (timeout != null && !autoCloseStarted) {
-            autoCloseStarted = true;
-            autoCloseTimer = Timer(timeout, () {
-              try {
-                // Dismiss the sheet (no result) — caller treats null as dismissal.
-                Navigator.of(sheetContext).maybePop();
-              } catch (_) {
-                // ignore
-              }
-            });
           }
 
           return Column(
@@ -699,7 +762,7 @@ class CustomBottomSheet {
                       duration: kAnimationDuration,
                       curve: Curves.easeInOut,
                       alignment: Alignment.topCenter,
-                      child: enableNearpay || enableNearpayNotifier != null
+                      child: showNearpay
                           ? Column(
                               children: <Widget>[
                                 _SmartPayWidget(
@@ -1159,7 +1222,7 @@ class CustomBottomSheet {
 
                               final bool shouldUseNearpay =
                                   selectedPaymentMethod.hasCredit &&
-                                  enableNearpay &&
+                                  showNearpay &&
                                   useNearpay &&
                                   finalCredit > 0;
 
@@ -1216,7 +1279,6 @@ class CustomBottomSheet {
     // Cancel the auto-close timer if the sheet was closed by user action or
     // programmatically before the timer fired.
     try {
-      autoCloseTimer?.cancel();
       Future.delayed(const Duration(seconds: 2), () {
         cashController.dispose();
         creditController.dispose();
@@ -1232,7 +1294,7 @@ class CustomBottomSheet {
       selectedPaymentMethod,
       selectedPaymentMethod.hasCash ? cash : 0,
       selectedPaymentMethod.hasCredit ? credit : 0,
-      selectedPaymentMethod.hasCredit && enableNearpay ? useNearpay : false,
+      selectedPaymentMethod.hasCredit && showNearpay ? useNearpay : false,
       isRetrying,
     );
   }
@@ -2317,15 +2379,7 @@ class _SmartPayWidget extends StatelessWidget {
   });
 
   /// Determines if Smart Pay can be used based on payment method
-  bool get _canUseSmartPay {
-    if (selectedPaymentMethod.isCash) {
-      return false;
-    }
-    if (selectedPaymentMethod.isCashAndCredit && credit <= 0) {
-      return false;
-    }
-    return true;
-  }
+  bool get _canUseSmartPay => selectedPaymentMethod.hasCredit;
 
   /// Determines if the widget is in loading state (awaiting POS check)
   bool get _isCheckingAvailability =>
@@ -2335,8 +2389,7 @@ class _SmartPayWidget extends StatelessWidget {
   bool get _isSmartPayAvailable => enableNearpayNotifier?.value == true;
 
   /// Determines if the widget should be interactive
-  bool get _isInteractive =>
-      _canUseSmartPay && _isSmartPayAvailable && !isLoading;
+  bool get _isInteractive => _canUseSmartPay && _isSmartPayAvailable;
 
   @override
   Widget build(BuildContext context) {
@@ -2382,7 +2435,7 @@ class _SmartPayWidget extends StatelessWidget {
               color: Colors.transparent,
               child: InkWell(
                 borderRadius: kDefaultRadius,
-                onTap: _isInteractive && !showDisabledState
+                onTap: _isInteractive && !showDisabledState && !isLoading
                     ? () {
                         HapticFeedback.lightImpact();
                         onToggle(!useNearpay);
