@@ -19,6 +19,7 @@ import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
+import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 
 class SpecialistWorkingHoursCard extends StatefulWidget {
   final String specialistId;
@@ -795,19 +796,32 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
                         ),
                       ),
                     if (!widget.isReadOnly)
-                      Switch(
-                        value: day.isOpen,
-                        onChanged: disableActions
-                            ? null
-                            : (bool value) {
-                                context
-                                    .read<OpeningHoursCubit>()
-                                    .changeSpecialistDayStatus(
-                                      widget.specialistId,
-                                      dayIndex,
-                                      value,
-                                    );
-                              },
+                      AnimatedSlidingSwitcher(
+                        slideDirection: context.isLtr
+                            ? AxisDirection.left
+                            : AxisDirection.right,
+                        duration: kFastAnimationDuration,
+                        child: day.periods.isEmpty
+                            ? SizedBox(
+                                key: Key('switch_placeholder_$dayIndex'),
+                                width: 60,
+                                height: 40,
+                              )
+                            : Switch(
+                                key: Key('switch_$dayIndex'),
+                                value: day.isOpen,
+                                onChanged: disableActions
+                                    ? null
+                                    : (bool value) {
+                                        context
+                                            .read<OpeningHoursCubit>()
+                                            .changeSpecialistDayStatus(
+                                              widget.specialistId,
+                                              dayIndex,
+                                              value,
+                                            );
+                                      },
+                              ),
                       )
                     else
                       Icon(

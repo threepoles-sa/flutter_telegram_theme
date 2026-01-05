@@ -40,6 +40,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 
 /// The view for the opening hours module.
 /// This view is used to manage the opening hours of the salon.
@@ -916,43 +917,64 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                   (
                                     BuildContext context,
                                     OpeningHoursState state,
-                                  ) => Switch(
-                                    value: state.weekDays[weekDayIndex].isOpen,
-                                    onChanged: (bool? status) {
-                                      if (state.requestStatus.isLoading) {
-                                        return;
-                                      }
-                                      if (!isFunctionActionAccessible(
-                                        context,
-                                      )) {
-                                        return;
-                                      }
-                                      _eventSender?.addEvent(
-                                        AnalyticsEvent(
-                                          _eventTags.settingsChanged,
-                                          properties: <String, dynamic>{
-                                            'item_type': 'opening_hours',
-                                            'action': 'toggle_day',
-                                            'day_index': weekDayIndex,
-                                            'old_value': state
-                                                .weekDays[weekDayIndex]
-                                                .isOpen,
-                                            'new_value': !state
-                                                .weekDays[weekDayIndex]
-                                                .isOpen,
-                                          },
-                                        ),
-                                      );
-                                      context
-                                          .read<OpeningHoursCubit>()
-                                          .changeStatus(
-                                            weekDayIndex,
-                                            !state
-                                                .weekDays[weekDayIndex]
-                                                .isOpen,
-                                          );
-                                    },
-                                  ),
+                                  ) {
+                                    final WeekDay weekDay =
+                                        state.weekDays[weekDayIndex];
+                                    return AnimatedSlidingSwitcher(
+                                      slideDirection: context.isLtr
+                                          ? AxisDirection.left
+                                          : AxisDirection.right,
+                                      duration: kFastAnimationDuration,
+                                      child: weekDay.periods.isEmpty
+                                          ? SizedBox(
+                                              key: Key(
+                                                'switch_placeholder_$weekDayIndex',
+                                              ),
+                                              width: 60,
+                                              height: 40,
+                                            )
+                                          : Switch(
+                                              key: Key('switch_$weekDayIndex'),
+                                              value: weekDay.isOpen,
+                                              onChanged: (bool? status) {
+                                                if (state
+                                                    .requestStatus
+                                                    .isLoading) {
+                                                  return;
+                                                }
+                                                if (!isFunctionActionAccessible(
+                                                  context,
+                                                )) {
+                                                  return;
+                                                }
+                                                _eventSender?.addEvent(
+                                                  AnalyticsEvent(
+                                                    _eventTags.settingsChanged,
+                                                    properties:
+                                                        <String, dynamic>{
+                                                          'item_type':
+                                                              'opening_hours',
+                                                          'action':
+                                                              'toggle_day',
+                                                          'day_index':
+                                                              weekDayIndex,
+                                                          'old_value':
+                                                              weekDay.isOpen,
+                                                          'new_value':
+                                                              !weekDay.isOpen,
+                                                        },
+                                                  ),
+                                                );
+                                                context
+                                                    .read<OpeningHoursCubit>()
+                                                    .changeStatus(
+                                                      weekDayIndex,
+                                                      !weekDay.isOpen,
+                                                    );
+                                              },
+                                            ),
+                                    );
+                                  },
                             ),
                         ],
                       );
