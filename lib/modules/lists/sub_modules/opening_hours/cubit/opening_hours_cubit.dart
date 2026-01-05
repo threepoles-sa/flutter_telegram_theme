@@ -9,12 +9,15 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:salon_template/utilities/date_time_utils.dart'
+    as LocalDateTimeUtils;
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:sharik_app_core/utilities/date_time_utils.dart';
+import 'package:timezone/timezone.dart' as tz;
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
@@ -26,14 +29,14 @@ part 'opening_hours_state.dart';
 class _PendingForceUpdateData {
   final String specialistId;
   final int dayIndex;
-  final String excludedShiftId;
+  final String? excludedShiftId;
   final List<Period> customShifts;
 
   const _PendingForceUpdateData({
     required this.specialistId,
     required this.dayIndex,
-    required this.excludedShiftId,
     required this.customShifts,
+    this.excludedShiftId,
   });
 }
 
@@ -60,6 +63,11 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
            originalWeekDays: weekDays.isNotEmpty
                ? List<WeekDay>.from(weekDays)
                : null,
+           shiftsToReplaceWithoutExcluded:
+               const <
+                 String,
+                 List<({int dayIndex, List<Period> customShifts, bool isOpen})>
+               >{},
          ),
        );
 
@@ -146,17 +154,24 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   /// Returns an error message if the period cannot be added, null otherwise.
   String? addPeriod(int index) {
     final WeekDay weekDay = state.weekDays[index];
-    final DateTime now = DateTime.now();
-    final int todayIndex = DateTimeUtils.getCurrentWeekDayIndex();
+    final DateTime now =
+        LocalDateTimeUtils.DateTimeUtils.getCurrentTimeInSalonTimezone();
+    final tz.Location salonLocation = now is tz.TZDateTime
+        ? now.location
+        : tz.UTC;
+    final int todayIndex =
+        LocalDateTimeUtils.DateTimeUtils.getCurrentWeekDayIndexInSalonTime();
     final int dayOffset = index - todayIndex;
 
-    final DateTime anchorDate = DateTime(
+    final DateTime anchorDate = tz.TZDateTime(
+      salonLocation,
       now.year,
       now.month,
       now.day + dayOffset,
     );
 
-    final DateTime maxTime = DateTime(
+    final DateTime maxTime = tz.TZDateTime(
+      salonLocation,
       anchorDate.year,
       anchorDate.month,
       anchorDate.day,
@@ -176,7 +191,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     final DateTime fromTime;
     if (weekDay.periods.isEmpty) {
-      fromTime = DateTime(
+      fromTime = tz.TZDateTime(
+        salonLocation,
         anchorDate.year,
         anchorDate.month,
         anchorDate.day,
@@ -188,7 +204,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         (Period a, Period b) =>
             _minutesOfDay(a.to) >= _minutesOfDay(b.to) ? a : b,
       );
-      fromTime = DateTime(
+      fromTime = tz.TZDateTime(
+        salonLocation,
         anchorDate.year,
         anchorDate.month,
         anchorDate.day,
@@ -217,14 +234,16 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     // Update all dates in periods to keep them fresh
     for (int i = 0; i < updatedPeriods.length; i++) {
       final Period period = updatedPeriods[i];
-      final DateTime updatedFromTime = DateTime(
+      final DateTime updatedFromTime = tz.TZDateTime(
+        salonLocation,
         anchorDate.year,
         anchorDate.month,
         anchorDate.day,
         period.from.hour,
         period.from.minute,
       );
-      final DateTime updatedToTime = DateTime(
+      final DateTime updatedToTime = tz.TZDateTime(
+        salonLocation,
         anchorDate.year,
         anchorDate.month,
         anchorDate.day,
@@ -356,10 +375,16 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     final List<Period> periods = weekDay.periods.toList();
 
     // Align the selected period's date to the correct weekday anchor.
-    final DateTime now = DateTime.now();
-    final int todayIndex = DateTimeUtils.getCurrentWeekDayIndex();
+    final DateTime now =
+        LocalDateTimeUtils.DateTimeUtils.getCurrentTimeInSalonTimezone();
+    final tz.Location salonLocation = now is tz.TZDateTime
+        ? now.location
+        : tz.UTC;
+    final int todayIndex =
+        LocalDateTimeUtils.DateTimeUtils.getCurrentWeekDayIndexInSalonTime();
     final int dayOffset = weekDayIndex - todayIndex;
-    final DateTime anchorDate = DateTime(
+    final DateTime anchorDate = tz.TZDateTime(
+      salonLocation,
       now.year,
       now.month,
       now.day + dayOffset,
@@ -367,21 +392,14 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     // Update only the selected period's time.
     final Period target = periods[periodIndex];
-    final DateTime pickedDateTime = isFrom
-        ? DateTime(
-            anchorDate.year,
-            anchorDate.month,
-            anchorDate.day,
-            time.hour,
-            time.minute,
-          )
-        : DateTime(
-            anchorDate.year,
-            anchorDate.month,
-            anchorDate.day,
-            time.hour,
-            time.minute,
-          );
+    final DateTime pickedDateTime = tz.TZDateTime(
+      salonLocation,
+      anchorDate.year,
+      anchorDate.month,
+      anchorDate.day,
+      time.hour,
+      time.minute,
+    );
 
     final Period newPeriod = isFrom
         ? target.copyWith(from: pickedDateTime)
@@ -1038,6 +1056,11 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                   })
                 >
               >{},
+          shiftsToReplaceWithoutExcluded:
+              const <
+                String,
+                List<({int dayIndex, List<Period> customShifts, bool isOpen})>
+              >{},
         ),
       );
 
@@ -1257,20 +1280,27 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     WeekDay? weekDay,
     int? weekDayIndex,
   }) {
-    final DateTime now = DateTime.now();
+    final DateTime now =
+        LocalDateTimeUtils.DateTimeUtils.getCurrentTimeInSalonTimezone();
+    final tz.Location salonLocation = now is tz.TZDateTime
+        ? now.location
+        : tz.UTC;
     final int targetIndex =
         weekDay?.index ??
         weekDayIndex ??
-        DateTimeUtils.getCurrentWeekDayIndex();
-    final int todayIndex = DateTimeUtils.getCurrentWeekDayIndex();
+        LocalDateTimeUtils.DateTimeUtils.getCurrentWeekDayIndexInSalonTime();
+    final int todayIndex =
+        LocalDateTimeUtils.DateTimeUtils.getCurrentWeekDayIndexInSalonTime();
     final int dayOffset = targetIndex - todayIndex;
-    final DateTime anchor = DateTime(
+    final DateTime anchor = tz.TZDateTime(
+      salonLocation,
       now.year,
       now.month,
       now.day,
     ).add(Duration(days: dayOffset));
 
-    final DateTime from = DateTime(
+    final DateTime from = tz.TZDateTime(
+      salonLocation,
       anchor.year,
       anchor.month,
       anchor.day,
@@ -1285,7 +1315,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         ? anchor.add(const Duration(days: 1))
         : anchor;
 
-    final DateTime to = DateTime(
+    final DateTime to = tz.TZDateTime(
+      salonLocation,
       toAnchorDay.year,
       toAnchorDay.month,
       toAnchorDay.day,
@@ -1364,9 +1395,10 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   /// nearest shift in the same day.
   String? _resolveExcludedShiftIdForReplacement({
     required int dayIndex,
-    required String excludedShiftId,
     required List<Period> customShifts,
+    String? excludedShiftId,
   }) {
+    if (excludedShiftId == null) return null;
     if (dayIndex < 0 || dayIndex >= state.weekDays.length) {
       return excludedShiftId;
     }
@@ -2550,9 +2582,30 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       // Edge case: if a specialist has custom shifts on a day where the salon has
       // no shifts to attach to, we fall back to create/update by id.
       if (changes.periodsToCreate.isNotEmpty) {
-        operations.add(
-          _salonRepository.createWorkingHours(changes.periodsToCreate),
-        );
+        for (final WeekDay d in changes.periodsToCreate) {
+          final List<Period> customShifts = d.periods
+              .map(
+                (Period p) =>
+                    _normalizePeriodToWeekDay(
+                      p,
+                      weekDayIndex: d.index,
+                    ).copyWith(
+                      userId: specialistId,
+                      type: PeriodType.customUserShift,
+                    ),
+              )
+              .toList();
+
+          operations.add(
+            _replaceSpecialistWorkingHoursWithRetry(
+              specialistId: specialistId,
+              dayIndex: d.index,
+              excludedShiftId: null,
+              customShifts: customShifts,
+              isOpen: d.isOpen,
+            ),
+          );
+        }
       }
       if (changes.periodsToUpdate.isNotEmpty) {
         operations.add(
@@ -2706,9 +2759,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
               excludedShiftId: replace.excludedShiftId,
               customShifts: replace.customShifts,
             );
-        if (resolvedExcludedShiftId == null) {
-          continue;
-        }
 
         // Ensure all custom shifts are normalized and have correct type/user.
         final List<Period> customShifts = replace.customShifts
@@ -2780,6 +2830,48 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             emit(state.copyWith(requestStatus: RequestStatus.failure));
           }
           return Left<String, void>(errorMsg);
+        }
+      }
+
+      // Also handle queued replace operations that explicitly do NOT target
+      // any salon shift (these should create specialist-only shifts).
+      final List<({int dayIndex, List<Period> customShifts, bool isOpen})>?
+      queuedWithout = state.shiftsToReplaceWithoutExcluded[specialistId];
+      if (queuedWithout != null && queuedWithout.isNotEmpty) {
+        for (final ({int dayIndex, List<Period> customShifts, bool isOpen}) r
+            in queuedWithout) {
+          final List<Period> customShifts = r.customShifts
+              .map(
+                (Period p) =>
+                    _normalizePeriodToWeekDay(
+                      p,
+                      weekDayIndex: r.dayIndex,
+                    ).copyWith(
+                      userId: specialistId,
+                      type: PeriodType.customUserShift,
+                    ),
+              )
+              .toList();
+
+          final Either<ApiException, void> replaceResult =
+              await _replaceSpecialistWorkingHoursWithRetry(
+                specialistId: specialistId,
+                dayIndex: r.dayIndex,
+                excludedShiftId: null,
+                customShifts: customShifts,
+                isOpen: r.isOpen,
+              );
+
+          if (replaceResult.isLeft()) {
+            final String errorMsg = replaceResult.fold(
+              (ApiException l) => l.message,
+              (r) => '',
+            );
+            if (!skipStatusEmit) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+            }
+            return Left<String, void>(errorMsg);
+          }
         }
       }
 
@@ -3180,17 +3272,24 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     }
 
     final WeekDay weekDay = days[dayIndex];
-    final DateTime now = DateTime.now();
-    final int todayIndex = DateTimeUtils.getCurrentWeekDayIndex();
+    final DateTime now =
+        LocalDateTimeUtils.DateTimeUtils.getCurrentTimeInSalonTimezone();
+    final tz.Location salonLocation = now is tz.TZDateTime
+        ? now.location
+        : tz.UTC;
+    final int todayIndex =
+        LocalDateTimeUtils.DateTimeUtils.getCurrentWeekDayIndexInSalonTime();
     final int dayOffset = dayIndex - todayIndex;
 
-    final DateTime anchorDate = DateTime(
+    final DateTime anchorDate = tz.TZDateTime(
+      salonLocation,
       now.year,
       now.month,
       now.day + dayOffset,
     );
 
-    final DateTime maxTime = DateTime(
+    final DateTime maxTime = tz.TZDateTime(
+      salonLocation,
       anchorDate.year,
       anchorDate.month,
       anchorDate.day,
@@ -3210,7 +3309,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     final DateTime fromTime;
     if (weekDay.periods.isEmpty) {
-      fromTime = DateTime(
+      fromTime = tz.TZDateTime(
+        salonLocation,
         anchorDate.year,
         anchorDate.month,
         anchorDate.day,
@@ -3222,7 +3322,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         (Period a, Period b) =>
             _minutesOfDay(a.to) >= _minutesOfDay(b.to) ? a : b,
       );
-      fromTime = DateTime(
+      fromTime = tz.TZDateTime(
+        salonLocation,
         anchorDate.year,
         anchorDate.month,
         anchorDate.day,
@@ -3505,10 +3606,16 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     }
 
     // Align the selected period's date to the correct weekday anchor.
-    final DateTime now = DateTime.now();
-    final int todayIndex = DateTimeUtils.getCurrentWeekDayIndex();
+    final DateTime now =
+        LocalDateTimeUtils.DateTimeUtils.getCurrentTimeInSalonTimezone();
+    final tz.Location salonLocation = now is tz.TZDateTime
+        ? now.location
+        : tz.UTC;
+    final int todayIndex =
+        LocalDateTimeUtils.DateTimeUtils.getCurrentWeekDayIndexInSalonTime();
     final int dayOffset = dayIndex - todayIndex;
-    final DateTime anchorDate = DateTime(
+    final DateTime anchorDate = tz.TZDateTime(
+      salonLocation,
       now.year,
       now.month,
       now.day + dayOffset,
@@ -3516,21 +3623,14 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     // Update only the selected period's time
     final Period target = periods[periodIndex];
-    final DateTime pickedDateTime = isFrom
-        ? DateTime(
-            anchorDate.year,
-            anchorDate.month,
-            anchorDate.day,
-            time.hour,
-            time.minute,
-          )
-        : DateTime(
-            anchorDate.year,
-            anchorDate.month,
-            anchorDate.day,
-            time.hour,
-            time.minute,
-          );
+    final DateTime pickedDateTime = tz.TZDateTime(
+      salonLocation,
+      anchorDate.year,
+      anchorDate.month,
+      anchorDate.day,
+      time.hour,
+      time.minute,
+    );
 
     final Period newPeriod = isFrom
         ? target.copyWith(
@@ -3574,8 +3674,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   Future<Either<ApiException, void>> _replaceSpecialistWorkingHoursWithRetry({
     required String specialistId,
     required int dayIndex,
-    required String excludedShiftId,
     required List<Period> customShifts,
+    String? excludedShiftId,
     bool? isOpen,
     bool forceUpdate = false,
   }) async {

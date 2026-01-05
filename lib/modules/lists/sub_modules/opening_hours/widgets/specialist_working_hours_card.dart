@@ -378,15 +378,23 @@ class _SpecialistWorkingHoursCardState
                   ),
 
                 // Day status switch
-                Switch(
-                  value: weekDay.isOpen,
-                  onChanged: widget.isLoading || !widget.isFunctionAccessible
-                      ? null
-                      : (bool? value) => widget.onDayStatusChanged?.call(
-                          dayIndex,
-                          value ?? false,
-                        ),
-                ),
+                weekDay.periods.isEmpty
+                    ? SizedBox(
+                        key: Key('switch_placeholder_$dayIndex'),
+                        width: 51,
+                        height: 31,
+                      )
+                    : Switch(
+                        key: Key('switch_$dayIndex'),
+                        value: weekDay.isOpen,
+                        onChanged:
+                            widget.isLoading || !widget.isFunctionAccessible
+                            ? null
+                            : (bool? value) => widget.onDayStatusChanged?.call(
+                                dayIndex,
+                                value ?? false,
+                              ),
+                      ),
               ],
             ),
           ],

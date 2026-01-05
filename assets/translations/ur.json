@@ -163,6 +163,8 @@
   "waiting_time": "انتظار کا وقت",
   "you_should_fill_this_field": "آپ کو یہ خانہ بھرنا چاہیے۔",
   "value_must_be_at_least_1": "قیمت کم از کم 1 ہونی چاہیے",
+  "value_must_be_at_least": "قیمت کم از کم {min} ہونی چاہیے",
+  "value_must_be_at_most": "قیمت زیادہ سے زیادہ {max} ہونی چاہیے",
   "add_new_service": "نئی سروس شامل کریں",
   "edit_service": "سروس میں ترمیم کریں",
   "average_waiting_time": "تخمینہ سروس کا وقت",
@@ -514,6 +516,10 @@
   "paid_with_cards": "کارڈ سے ادا کیا گیا",
   "paid_cash": "نقد ادا کیا گیا",
   "paid_with_nearpay": "شریک پے کے ذریعے ادا کیا گیا",
+  "nearpay_not_connected_title": "Shareek Pay دستیاب نہیں",
+  "nearpay_not_connected_message": "آپ کا ڈیوائس Shareek Pay استعمال کرنے کے قابل نہیں ہے۔ کیا آپ Shareek Pay کے بغیر جاری رکھنا چاہتے ہیں؟",
+  "continue_without_nearpay": "Shareek Pay کے بغیر جاری رکھیں",
+  "nearpay_not_connected_hint": "آپ پھر بھی ریزرویشن مکمل کر سکتے ہیں اور نقد یا کارڈ کے ذریعے ادائیگی وصول کر سکتے ہیں۔",
   "income": "آمدنی",
   "net_income": "خالص آمدنی",
   "contract_type": "معاہدے کی قسم",
@@ -1368,9 +1374,9 @@
   "failed_to_load_data": "ڈیٹا لوڈ کرنے میں ناکامی",
   "web_reservation": "ویب",
   "select_item_to_view_details": "تفصیلات دیکھنے کے لیے ایک آئٹم منتخب کریں",
-  "select_reservation_to_view_details": "تفصیلات دیکھنے کے لیے ایک ریزرویشن منتخب کریں"
+  "select_reservation_to_view_details": "تفصیلات دیکھنے کے لیے ایک ریزرویشن منتخب کریں",
   "expand": "Expand",
   "switch_positions": "Switch positions",
-  "maximize": "Maximize"
+  "maximize": "Maximize",
   "split": "Split"
 }

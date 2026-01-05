@@ -12,7 +12,7 @@ class PermissionGuard extends AutoRouteGuard {
     if (PermissionHelper.hasPermission(permission)) {
       resolver.next(true);
     } else {
-      resolver.redirect(NavigationBarRoute());
+      resolver.redirectUntil(NavigationBarRoute());
     }
   }
 }

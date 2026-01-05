@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: staging
-      url: http://client.shareek.app/
+      url: http://client.shariktech.com/
 
     steps:
       - name: Checkout main project
@@ -108,7 +108,7 @@ jobs:
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.STAGING_SSH_HOST }}
-          username: ${{ secrets.STAGING_SSH_USER }}
+          username: ${{ secrets.STAGINGSSH_USER }}
           key: ${{ secrets.STAGING_SSH_KEY }}
           port: ${{ secrets.STAGING_SSH_PORT }}
           script: |
@@ -125,4 +125,4 @@ jobs:
             fi
 
       - name: Expose deployment URL
-        run: echo "✅ Deployed successfully to http://client.shareek.app/"
+        run: echo "✅ Deployed successfully to http://client.shariktech.com/"

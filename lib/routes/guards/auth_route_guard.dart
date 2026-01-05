@@ -21,16 +21,16 @@ class AuthRouteGuard extends AutoRouteGuard {
     if (authSettings?.activeUserId == null &&
         authSettings?.activeSalonId != null &&
         (authSettings?.isSwitchUserEnable ?? false)) {
-      resolver.redirect(const SwitchAccountRoute());
+      resolver.redirectUntil(const SwitchAccountRoute());
     } else if (salon != null && !isSalonSuspended) {
       // if we already have a logged in user, we push them to our home page.
       resolver.next(true);
     } else if (isSalonSuspended) {
       // if the salon is suspended, we redirect to the suspended page.
-      resolver.redirect(const SuspendedRoute());
+      resolver.redirectUntil(const SuspendedRoute());
     } else {
       // if we do not have a user yet, we resume navigation to the sign in page.
-      resolver.redirect(const LoginRoute());
+      resolver.redirectUntil(const LoginRoute());
     }
   }
 }

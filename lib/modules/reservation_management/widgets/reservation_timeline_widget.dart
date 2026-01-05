@@ -3,6 +3,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 
 /// Generic timeline widget for displaying reservations in a day timeline view
@@ -33,7 +34,7 @@ class ReservationTimelineWidget extends StatefulWidget {
 
 class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
     with SingleTickerProviderStateMixin {
-  DateTime _currentTime = DateTime.now();
+  DateTime _currentTime = DateTimeUtils.getCurrentTimeInSalonTimezone();
   bool _isExpanded = false;
   late AnimationController _animationController;
   late Animation<double> _expandAnimation;
@@ -91,7 +92,7 @@ class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
   void _updateTime() {
     if (mounted) {
       setState(() {
-        _currentTime = DateTime.now();
+        _currentTime = DateTimeUtils.getCurrentTimeInSalonTimezone();
       });
       Future.delayed(const Duration(minutes: 1), _updateTime);
     }
@@ -154,7 +155,7 @@ class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
 
   /// Check if date is today
   bool _isToday(DateTime date) {
-    final DateTime today = DateTime.now();
+    final DateTime today = DateTimeUtils.getCurrentTimeInSalonTimezone();
     return today.year == date.year &&
         today.month == date.month &&
         today.day == date.day;

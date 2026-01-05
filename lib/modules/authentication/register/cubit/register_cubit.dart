@@ -55,7 +55,11 @@ class RegisterCubit extends Cubit<RegisterState> {
                : CountryHelper.getInitialPhoneCountry(),
            phoneNumber: initialPhoneNumber,
          ),
-       );
+       ) {
+    if (initialPhoneNumber.isNotBlank) {
+      validatePhoneNumber(initialPhoneNumber);
+    }
+  }
 
   /// Load salon logo
   ///

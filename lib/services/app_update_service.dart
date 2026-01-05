@@ -17,6 +17,7 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:event_tracker/event_tracking.dart';
 
 /// Enum to specify the type of in-app update behavior
 enum AppUpdateType {
@@ -106,7 +107,25 @@ class AppUpdateService {
     } finally {
       _isCheckingForUpdate = false;
       if (!kDebugMode) {
-        Sentry.captureMessage('Update flow (type: ${_updateType?.name ?? 'none'}): ${_flowLogs.join(' -> ')}', level: SentryLevel.info);
+        // Commented out Sentry captureMessage — use EventSender for lightweight event tracking instead
+        // Sentry.captureMessage('Update flow (type: ${_updateType?.name ?? 'none'}): ${_flowLogs.join(' -> ')}', level: SentryLevel.info);
+
+        final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+            ? GetIt.I<EventSender>()
+            : null;
+        try {
+          _eventSender?.addEvent(
+            AnalyticsEvent(
+              'update_flow',
+              properties: {
+                'type': _updateType?.name ?? 'none',
+                'flow_logs': _flowLogs.join(' -> '),
+              },
+            ),
+          );
+        } catch (_) {
+          // Avoid throwing from analytics reporting
+        }
       }
       _flowLogs.clear();
     }
@@ -146,7 +165,9 @@ class AppUpdateService {
       _updateType = isVersionBelowMinimum
           ? AppUpdateType.immediate
           : AppUpdateType.flexible;
-      _flowLogs.add('Below minimum: $isVersionBelowMinimum | Type: ${_updateType?.name}');
+      _flowLogs.add(
+        'Below minimum: $isVersionBelowMinimum | Type: ${_updateType?.name}',
+      );
     } catch (e) {
       // Default to flexible update if there's an error
       _updateType = AppUpdateType.flexible;
@@ -165,7 +186,9 @@ class AppUpdateService {
         key,
       );
 
-      final String result = minimumVersion.isEmpty ? _defaultMinimumVersion : minimumVersion;
+      final String result = minimumVersion.isEmpty
+          ? _defaultMinimumVersion
+          : minimumVersion;
       return result;
     } catch (e) {
       if (!kDebugMode) {

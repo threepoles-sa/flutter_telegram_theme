@@ -33,6 +33,7 @@ import 'package:salon_template/modules/reservation_management/widgets/reservatio
 import 'package:salon_template/modules/reservation_management/widgets/reservation_three_days_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/view_mode_tab_bar.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
@@ -58,15 +59,11 @@ part 'widgets/filter_section.dart';
 
 @RoutePage()
 class ReservationManagementView extends StatefulWidget {
-
   /// Optional ID of the currently selected reservation (for highlighting).
   /// When provided, the matching reservation card will be highlighted.
   final String? selectedReservationId;
 
-  const ReservationManagementView({
-    this.selectedReservationId,
-    super.key,
-  });
+  const ReservationManagementView({this.selectedReservationId, super.key});
 
   @override
   State<ReservationManagementView> createState() =>
@@ -355,6 +352,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
 
+    final bool showBottomButton =
+        PermissionHelper.hasPermission(PermissionKey.viewAppointments) &&
+        !PermissionHelper.hasPermission(PermissionKey.viewPurchases) &&
+        PermissionHelper.hasPermission(PermissionKey.createAppointment);
+
     return BlocProvider<UserSettingsCubit>.value(
       value: GetIt.I<UserSettingsCubit>(),
       child: GradientBackground(
@@ -363,9 +365,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
           builder: (BuildContext context, ReservationManagementState state) => Scaffold(
             backgroundColor: kTransparent,
             appBar: AppBar(
-                    title: Text(LocaleKeys.the_reservations.tr()),
-                    backgroundColor: Colors.transparent,
-                  ),
+              title: Text(LocaleKeys.the_reservations.tr()),
+              backgroundColor: Colors.transparent,
+            ),
             body: Stack(
               children: <Widget>[
                 BlocSelector<
@@ -614,6 +616,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                       textTheme,
                                       size,
                                       languageCode,
+                                      showBottomButton,
                                     ),
                                     const FooterLocator.sliver(
                                       clearExtent: false,
@@ -765,15 +768,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                         ),
                                       ),
 
-                                    if (PermissionHelper.hasPermission(
-                                          PermissionKey.viewAppointments,
-                                        ) &&
-                                        !PermissionHelper.hasPermission(
-                                          PermissionKey.viewPurchases,
-                                        ) &&
-                                        PermissionHelper.hasPermission(
-                                          PermissionKey.createAppointment,
-                                        ))
+                                    if (showBottomButton)
                                       Flexible(
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(
@@ -929,7 +924,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
           // that contains previous year, current year, and next year months
           // (indices 0..35). Map that index back to year/month.
           final int monthIndex = state.monthPageIndex;
-          final int currentYear = DateTime.now().toLocal().year;
+          final int currentYear =
+              DateTimeUtils.getCurrentTimeInSalonTimezone().year;
           final int year = currentYear + (monthIndex ~/ 12) - 1;
           final int month = (monthIndex % 12) + 1;
           final DateTime monthDate = DateTime(year, month, 1);
@@ -1063,6 +1059,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     TextTheme textTheme,
     Size size,
     String languageCode,
+    bool showBottomButton,
   ) {
     final Map<String, List<Reservation>> dailyReservations =
         state.dailyReservations;
@@ -1128,9 +1125,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             ),
 
                             // Button to move to [NewReservationView]
-                            if (!PermissionHelper.hasPermission(
-                              PermissionKey.viewPurchases,
-                            ))
+                            if (!showBottomButton &&
+                                PermissionHelper.hasPermission(
+                                  PermissionKey.createAppointment,
+                                ))
                               Padding(
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 20.0,
@@ -1269,8 +1267,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                 ReservationDetailsRoute(
                                   id: reservation.id ?? '',
                                   reservation: reservation,
-                                  specialist: specialist,
-                                  createdBy: createdBy,
+                                  specialist: specialist.copyWith(),
+                                  createdBy: createdBy.copyWith(),
                                   onReservationUpdated: (Reservation value) =>
                                       context
                                           .read<ReservationManagementCubit>()
@@ -1331,8 +1329,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                           ReservationDetailsRoute(
                             id: reservation.id ?? '',
                             reservation: reservation,
-                            specialist: specialist,
-                            createdBy: createdBy,
+                            specialist: specialist.copyWith(),
+                            createdBy: createdBy.copyWith(),
                             onReservationUpdated: (Reservation value) => context
                                 .read<ReservationManagementCubit>()
                                 .updateReservation(value),

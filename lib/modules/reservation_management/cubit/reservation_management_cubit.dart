@@ -18,6 +18,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -673,7 +674,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   /// Get visible date range based on current view mode and page index
   (DateTime, DateTime) _getVisibleDateRange() {
-    final DateTime today = DateTime.now().toLocal();
+    final DateTime today = DateTimeUtils.getCurrentTimeInSalonTimezone();
 
     switch (state.viewMode) {
       case ReservationViewMode.list:
@@ -724,7 +725,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   /// Generate months list matching calendar view logic
   List<DateTime> _generateMonthsList() {
-    final DateTime today = DateTime.now().toLocal();
+    final DateTime today = DateTimeUtils.getCurrentTimeInSalonTimezone();
     final List<DateTime> months = <DateTime>[];
     final int currentYear = today.year;
 

@@ -93,7 +93,7 @@ class DeeplinkHandler {
           baseRouter.popUntilRouteWithName(NavigationBarRoute.name);
         }
 
-        GetIt.I<TabsRouter>().navigateNamed(path, includePrefixMatches: true);
+        GetIt.I<TabsRouter>().navigatePath(path, includePrefixMatches: true);
         return DeepLink.none;
       } else {
         // Return IntroRoute with the full path (including navigation_bar)
@@ -117,7 +117,7 @@ class DeeplinkHandler {
         ? '$processedPath?${deepLink.uri.query}'
         : processedPath;
 
-    GetIt.I<TabsRouter>().navigateNamed(fullPath, includePrefixMatches: true);
+    GetIt.I<TabsRouter>().navigatePath(fullPath, includePrefixMatches: true);
 
     return DeepLink.none;
   }
