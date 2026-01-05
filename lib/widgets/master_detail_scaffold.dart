@@ -137,8 +137,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
   late Animation<double> _radiusAnimation; // Slow radius animation
   late Animation<double> _blurAnimation; // Blur animation for resizing
 
-  Widget? _cachedDetailChild;
-  bool _isTransitioning = false;
+  Widget? _currentShowingDetail;
 
   // Current target split ratio (independent of open/close state)
   late double _targetSplitRatio;
@@ -254,6 +253,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     if (widget.hasSelection) {
       _widthController.value = 1.0;
       _radiusController.value = 1.0;
+      _currentShowingDetail = widget.detailChild;
     }
   }
 
@@ -301,18 +301,24 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
   }
 
   Future<void> _performCrossfade(Widget oldChild) async {
-    _cachedDetailChild = oldChild;
-    _isTransitioning = true;
+    // Stop any current animation to prevent conflicts
+    _fadeController.stop();
 
+    setState(() {
+      _currentShowingDetail = oldChild;
+    });
+
+    // Fade current (old) content out to transparent (white background shows through)
     await _fadeController.animateTo(kCrossfadeMinOpacity);
 
     if (!mounted) return;
 
+    // Swap to new content while transparent
     setState(() {
-      _isTransitioning = false;
-      _cachedDetailChild = null;
+      _currentShowingDetail = widget.detailChild;
     });
 
+    // Fade new content in
     _fadeController.forward();
   }
 
@@ -402,8 +408,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       return;
 
     setState(() {
-      _isTransitioning = true;
-      _cachedDetailChild = widget.detailChild;
+      _currentShowingDetail = widget.detailChild;
       _ratioController.value = 0;
       _ratioAnimation = Tween<double>(begin: _targetSplitRatio, end: endRatio)
           .animate(
@@ -424,8 +429,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     if (mounted) {
       setState(() {
         _targetSplitRatio = endRatio;
-        _isTransitioning = false;
-        _cachedDetailChild = null;
+        _currentShowingDetail = null;
         _splitViewState = _splitViewState.copyWith(
           displayMode: newMode,
           isTransitioning: false,
@@ -479,10 +483,6 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
         PaneType.detail,
       );
 
-      final Widget detailContent =
-          _isTransitioning && _cachedDetailChild != null
-          ? _cachedDetailChild!
-          : widget.detailChild;
 
       final Widget masterContent = widget.listWidgetBuilder(widget.selectedId);
 
@@ -519,6 +519,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                     onSplit: _handleSplit,
                     isResizing: _isResizing,
                     displayMode: _splitViewState.displayMode,
+                    opacity: const AlwaysStoppedAnimation<double>(1.0),
                     restoreToBalanced: () =>
                         _restorePaneToBalanced(PaneType.master),
                   ),
@@ -550,7 +551,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                 if (showDetail && !isMasterMaximized)
                   _PaneScope(
                     paneType: PaneType.detail,
-                    content: detailContent,
+                    content: _currentShowingDetail ?? widget.detailChild,
                     width: isDetailMaximized
                         ? detailWidth
                         : (detailWidth > (4.0 * layoutProgress)
@@ -569,7 +570,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                     onSplit: _handleSplit,
                     isResizing: _isResizing,
                     displayMode: _splitViewState.displayMode,
-                    opacity: _fadeAnimation.value,
+                    opacity: _fadeAnimation,
                     restoreToBalanced: () =>
                         _restorePaneToBalanced(PaneType.detail),
                     balancedWidth: (availableWidth * 0.5) - 6.0,
@@ -599,7 +600,7 @@ class _PaneScope extends StatelessWidget {
   final VoidCallback? onSplit;
   final bool isResizing;
   final PaneDisplayMode displayMode;
-  final double opacity;
+  final Animation<double> opacity;
   final VoidCallback restoreToBalanced;
   final double? balancedWidth;
   final double? layoutProgress;
@@ -615,11 +616,11 @@ class _PaneScope extends StatelessWidget {
     required this.isResizing,
     required this.displayMode,
     required this.restoreToBalanced,
+    required this.opacity,
     this.onExpand,
     this.onMaximize,
     this.onClose,
     this.onSplit,
-    this.opacity = 1.0,
     this.balancedWidth,
     this.layoutProgress,
   });
@@ -639,58 +640,63 @@ class _PaneScope extends StatelessWidget {
             start: Radius.circular(borderRadius),
           );
 
-    Widget paneContent = Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: effectiveBorderRadius,
-      ),
-      child: Stack(
-        children: <Widget>[
-          ClipRRect(
-            borderRadius: effectiveBorderRadius,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                if (showControlBars)
-                  PaneControlBar(
-                    paneType: paneType,
-                    currentMode: displayMode,
-                    borderRadius: borderRadius,
-                    onExpand: onExpand,
-                    onMaximize: onMaximize,
-                    onClose: onClose,
-                    onSplit: onSplit,
-                  ),
-                Expanded(child: content),
-              ],
-            ),
+    Widget innerContent = Stack(
+      children: <Widget>[
+        ClipRRect(
+          borderRadius: effectiveBorderRadius,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (showControlBars)
+                PaneControlBar(
+                  paneType: paneType,
+                  currentMode: displayMode,
+                  borderRadius: borderRadius,
+                  onExpand: onExpand,
+                  onMaximize: onMaximize,
+                  onClose: onClose,
+                  onSplit: onSplit,
+                ),
+              Expanded(child: content),
+            ],
           ),
-          if (blurSigma > 0.1)
-            Positioned.fill(
-              child: RepaintBoundary(
-                child: ClipRRect(
-                  borderRadius: effectiveBorderRadius,
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-                    child: Container(
-                      color: Colors.white.withOpacity(
-                        0.08 + (blurSigma / 25.0) * 0.12,
-                      ),
+        ),
+        if (blurSigma > 0.1)
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: ClipRRect(
+                borderRadius: effectiveBorderRadius,
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                  child: Container(
+                    color: Colors.white.withOpacity(
+                      0.08 + (blurSigma / 25.0) * 0.12,
                     ),
                   ),
                 ),
               ),
             ),
-          if (isResizing && blurSigma > 2.0)
-            Center(
-              child: Lottie.asset(
-                'assets/lottie/resize.json',
-                width: 100,
-                height: 100,
-                repeat: true,
-              ),
+          ),
+        if (isResizing && blurSigma > 2.0)
+          Center(
+            child: Lottie.asset(
+              'assets/lottie/resize.json',
+              width: 100,
+              height: 100,
+              repeat: true,
             ),
-        ],
+          ),
+      ],
+    );
+
+    Widget paneContent = Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: effectiveBorderRadius,
+      ),
+      child: FadeTransition(
+        opacity: opacity,
+        child: innerContent,
       ),
     );
 
@@ -748,9 +754,7 @@ class _PaneScope extends StatelessWidget {
         padding: padding,
         child: SizedBox(
           width: width,
-          child: opacity < 0.99
-              ? Opacity(opacity: opacity, child: paneContent)
-              : paneContent,
+          child: paneContent,
         ),
       ),
     );
