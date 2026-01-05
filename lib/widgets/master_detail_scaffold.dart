@@ -631,15 +631,13 @@ class _PaneScope extends StatelessWidget {
     final bool isSlicing = width < 300;
     final double targetWidth = balancedWidth ?? 0;
 
-    final BorderRadiusDirectional effectiveBorderRadius = isSlicing
-        ? (paneType == PaneType.master
-            ? BorderRadiusDirectional.horizontal(
-                end: Radius.circular(borderRadius),
-              )
-            : BorderRadiusDirectional.horizontal(
-                start: Radius.circular(borderRadius),
-              ))
-        : BorderRadiusDirectional.all(Radius.circular(borderRadius));
+    final BorderRadiusDirectional effectiveBorderRadius = paneType == PaneType.master
+        ? BorderRadiusDirectional.horizontal(
+            end: Radius.circular(borderRadius),
+          )
+        : BorderRadiusDirectional.horizontal(
+            start: Radius.circular(borderRadius),
+          );
 
     Widget paneContent = Container(
       decoration: BoxDecoration(
