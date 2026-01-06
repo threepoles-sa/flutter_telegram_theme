@@ -128,12 +128,15 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
   late AnimationController
   _radiusController; // Handles the slow corner radius transition
   late AnimationController _blurController; // Handles smooth blur for resizing
+  late AnimationController
+  _handleController; // Handles divider handle activation
 
   late Animation<double> _ratioAnimation;
   late Animation<double> _fadeAnimation;
   late Animation<double> _widthAnimation; // Entrance/Exit animation
   late Animation<double> _radiusAnimation; // Slow radius animation
   late Animation<double> _blurAnimation; // Blur animation for resizing
+  late Animation<double> _handleAnimation; // Handle height/color animation
 
   Widget? _currentShowingDetail;
 
@@ -224,6 +227,16 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     );
     _blurAnimation = CurvedAnimation(
       parent: _blurController,
+      curve: Curves.easeInOut,
+    );
+
+    // 1d. Handle Controller (Hover/Drag)
+    _handleController = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+    _handleAnimation = CurvedAnimation(
+      parent: _handleController,
       curve: Curves.easeInOut,
     );
 
@@ -411,12 +424,13 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       _ratioController.value = 0;
       _ratioAnimation = Tween<double>(begin: _targetSplitRatio, end: endRatio)
           .animate(
-            CurvedAnimation(parent: _ratioController, curve: Curves.easeOutCubic),
+            CurvedAnimation(
+              parent: _ratioController,
+              curve: Curves.easeOutCubic,
+            ),
           );
 
-      _splitViewState = _splitViewState.copyWith(
-        isTransitioning: true,
-      );
+      _splitViewState = _splitViewState.copyWith(isTransitioning: true);
     });
 
     _blurController.forward();
@@ -437,6 +451,14 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     }
   }
 
+  void _updateHandleState() {
+    if (_isHovering || _isResizing) {
+      _handleController.forward();
+    } else {
+      _handleController.reverse();
+    }
+  }
+
   @override
   void dispose() {
     _widthController.dispose();
@@ -444,6 +466,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     _fadeController.dispose();
     _radiusController.dispose();
     _blurController.dispose();
+    _handleController.dispose();
     super.dispose();
   }
 
@@ -455,6 +478,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       _fadeController,
       _radiusController,
       _blurController,
+      _handleController,
     ]),
     builder: (BuildContext context, Widget? _) {
       final double totalWidth = widget.constraints.maxWidth;
@@ -482,7 +506,6 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
         PaneType.detail,
       );
 
-
       final Widget masterContent = widget.listWidgetBuilder(widget.selectedId);
 
       return Listener(
@@ -509,7 +532,8 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                     ),
                     borderRadius: isMasterMaximized ? 0 : currentBorderRadius,
                     showControlBars: widget.showControlBars && showDetail,
-                    blurSigma: (isMasterMaximized
+                    blurSigma:
+                        (isMasterMaximized
                             ? 0.0
                             : (1.0 - layoutProgress) * 5.0) +
                         (_blurAnimation.value * 25.0),
@@ -531,16 +555,32 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                             PaneDisplayMode.detailExpanded))
                   _DividerHandle(
                     width: dividerWidth,
-                    isHovering: _isHovering,
-                    isResizing: _isResizing,
-                    blurProgress: _blurAnimation.value,
-                    onHoverChanged: (bool h) => setState(() => _isHovering = h),
+                    handleProgress: _handleAnimation.value,
+                    onHoverChanged: (bool h) {
+                      setState(() {
+                        _isHovering = h;
+                        _updateHandleState();
+                      });
+                    },
                     onDragStart: () {
-                      setState(() => _isResizing = true);
+                      setState(() {
+                        _isResizing = true;
+                        _updateHandleState();
+                      });
                       _blurController.forward();
                     },
                     onDragEnd: () {
-                      setState(() => _isResizing = false);
+                      setState(() {
+                        _isResizing = false;
+                        _updateHandleState();
+                      });
+                      _blurController.reverse();
+                    },
+                    onDragCancel: () {
+                      setState(() {
+                        _isResizing = false;
+                        _updateHandleState();
+                      });
                       _blurController.reverse();
                     },
                     onDragUpdate: (DragUpdateDetails d) =>
@@ -554,8 +594,8 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                     width: isDetailMaximized
                         ? detailWidth
                         : (detailWidth > (4.0 * layoutProgress)
-                            ? detailWidth - (4.0 * layoutProgress)
-                            : 0),
+                              ? detailWidth - (4.0 * layoutProgress)
+                              : 0),
                     padding: EdgeInsetsDirectional.only(
                       top: isDetailMaximized ? 0 : topBottomPadding,
                       bottom: isDetailMaximized ? 0 : topBottomPadding,
@@ -631,10 +671,9 @@ class _PaneScope extends StatelessWidget {
     final bool isSlicing = width < 300;
     final double targetWidth = balancedWidth ?? 0;
 
-    final BorderRadiusDirectional effectiveBorderRadius = paneType == PaneType.master
-        ? BorderRadiusDirectional.horizontal(
-            end: Radius.circular(borderRadius),
-          )
+    final BorderRadiusDirectional effectiveBorderRadius =
+        paneType == PaneType.master
+        ? BorderRadiusDirectional.horizontal(end: Radius.circular(borderRadius))
         : BorderRadiusDirectional.horizontal(
             start: Radius.circular(borderRadius),
           );
@@ -666,7 +705,10 @@ class _PaneScope extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: effectiveBorderRadius,
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+                  filter: ImageFilter.blur(
+                    sigmaX: blurSigma,
+                    sigmaY: blurSigma,
+                  ),
                   child: Container(
                     color: Colors.white.withOpacity(
                       0.08 + (blurSigma / 25.0) * 0.12,
@@ -693,10 +735,7 @@ class _PaneScope extends StatelessWidget {
         color: Theme.of(context).cardColor,
         borderRadius: effectiveBorderRadius,
       ),
-      child: FadeTransition(
-        opacity: opacity,
-        child: innerContent,
-      ),
+      child: FadeTransition(opacity: opacity, child: innerContent),
     );
 
     if (paneType == PaneType.detail &&
@@ -751,10 +790,7 @@ class _PaneScope extends StatelessWidget {
     return RepaintBoundary(
       child: Padding(
         padding: padding,
-        child: SizedBox(
-          width: width,
-          child: paneContent,
-        ),
+        child: SizedBox(width: width, child: paneContent),
       ),
     );
   }
@@ -762,55 +798,52 @@ class _PaneScope extends StatelessWidget {
 
 class _DividerHandle extends StatelessWidget {
   final double width;
-  final bool isHovering;
-  final bool isResizing;
-  final double blurProgress;
+  final double handleProgress;
   final ValueChanged<bool> onHoverChanged;
   final VoidCallback onDragStart;
   final VoidCallback onDragEnd;
+  final VoidCallback onDragCancel;
   final ValueChanged<DragUpdateDetails> onDragUpdate;
 
   const _DividerHandle({
     required this.width,
-    required this.isHovering,
-    required this.isResizing,
-    required this.blurProgress,
+    required this.handleProgress,
     required this.onHoverChanged,
     required this.onDragStart,
     required this.onDragEnd,
+    required this.onDragCancel,
     required this.onDragUpdate,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.resizeColumn,
-      onEnter: (_) => onHoverChanged(true),
-      onExit: (_) => onHoverChanged(false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onHorizontalDragStart: (_) => onDragStart(),
-        onHorizontalDragEnd: (_) => onDragEnd(),
-        onHorizontalDragUpdate: onDragUpdate,
-        child: Container(
-          width: width,
-          color: Colors.transparent,
-          child: Center(
-            child: RepaintBoundary(
-              child: Container(
-                width: 5,
-                height: 80.0 + (blurProgress * 40.0),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(
-                    (isResizing || isHovering) ? 0.95 : 0.75,
-                  ),
-                  borderRadius: BorderRadius.circular(2.5),
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: SystemMouseCursors.resizeColumn,
+    onEnter: (_) => onHoverChanged(true),
+    onExit: (_) => onHoverChanged(false),
+    child: GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart: (_) => onDragStart(),
+      onHorizontalDragEnd: (_) => onDragEnd(),
+      onHorizontalDragCancel: onDragCancel,
+      onHorizontalDragUpdate: onDragUpdate,
+      child: Container(
+        width: width,
+        color: Colors.transparent,
+        child: Center(
+          child: RepaintBoundary(
+            child: Container(
+              width: 6,
+              height: 80.0 + (handleProgress * 40.0),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(
+                  0.75 + (handleProgress * 0.2), // Maps 0.75 to 0.95
                 ),
+                borderRadius: BorderRadius.circular(2.5),
               ),
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
