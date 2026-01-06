@@ -38,6 +38,7 @@ class ReservationManagementState extends Equatable {
   // Track loaded date ranges to avoid redundant API calls
   final DateTime? loadedStartDate;
   final DateTime? loadedEndDate;
+  final bool showCalendarSuccess;
 
   ReservationManagementState({
     this.reservations = const QueryList<Reservation>(data: <Reservation>[]),
@@ -64,6 +65,7 @@ class ReservationManagementState extends Equatable {
     this.expandedDayContext,
     this.loadedStartDate,
     this.loadedEndDate,
+    this.showCalendarSuccess = false,
   }) : monthPageIndex =
            monthPageIndex ??
            (12 + DateTimeUtils.getCurrentTimeInSalonTimezone().month - 1);
@@ -89,6 +91,7 @@ class ReservationManagementState extends Equatable {
     bool clearLoadedRange = false,
     DateTime? loadedStartDate,
     DateTime? loadedEndDate,
+    bool? showCalendarSuccess,
   }) => ReservationManagementState(
     reservations: reservations ?? this.reservations,
     dailyReservations: dailyReservations ?? this.dailyReservations,
@@ -114,6 +117,7 @@ class ReservationManagementState extends Equatable {
     loadedEndDate: clearLoadedRange
         ? null
         : (loadedEndDate ?? this.loadedEndDate),
+    showCalendarSuccess: showCalendarSuccess ?? this.showCalendarSuccess,
   );
 
   @override
@@ -140,5 +144,6 @@ class ReservationManagementState extends Equatable {
     expandedDayContext,
     loadedStartDate,
     loadedEndDate,
+    showCalendarSuccess,
   ];
 }

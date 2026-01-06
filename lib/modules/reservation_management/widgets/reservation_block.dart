@@ -9,6 +9,7 @@ class ReservationBlock extends StatelessWidget {
   final TextTheme textTheme;
   final String timeFormat;
   final VoidCallback? onTap;
+  final bool enableShimmer;
 
   const ReservationBlock({
     required this.reservation,
@@ -16,6 +17,7 @@ class ReservationBlock extends StatelessWidget {
     required this.textTheme,
     required this.timeFormat,
     this.onTap,
+    this.enableShimmer = false,
     super.key,
   });
 
@@ -40,10 +42,10 @@ class ReservationBlock extends StatelessWidget {
               height: 1.1,
             );
 
-        return Material(
+        final Widget content = Material(
           type: MaterialType.transparency,
           child: InkWell(
-            onTap: onTap,
+            onTap: enableShimmer ? null : onTap,
             borderRadius: BorderRadius.circular(8),
             child: Ink(
               padding: padding,
@@ -71,6 +73,8 @@ class ReservationBlock extends StatelessWidget {
             ),
           ),
         );
+
+        return content;
       },
     );
   }

@@ -39,6 +39,7 @@ class ReservationThreeDaysView extends StatefulWidget {
   final int? initialPage;
   final ValueChanged<int>? onPageChanged;
   final bool isExpanded;
+  final bool enableShimmer;
 
   /// Callback when user long-presses on a time slot
   /// The second parameter indicates whether the selected value includes a time portion.
@@ -52,6 +53,7 @@ class ReservationThreeDaysView extends StatefulWidget {
     this.onPageChanged,
     this.isExpanded = false,
     this.onTimeLongPress,
+    this.enableShimmer = false,
     super.key,
   });
 
@@ -347,6 +349,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   /// Get reservations for the currently visible 3-day window
+  /// Filters out dummy reservations to prevent timeline resize during shimmer
   List<Reservation> _getVisibleThreeDayReservations() {
     // Calculate the 3 visible days (previous, current, next)
     final DateTime centerDay = _getDayForIndex(_currentCenterDayIndex);
@@ -356,9 +359,11 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     return widget.reservations
         .where(
           (Reservation reservation) =>
-              _reservationIntersectsDay(reservation, previousDay) ||
-              _reservationIntersectsDay(reservation, centerDay) ||
-              _reservationIntersectsDay(reservation, nextDay),
+              // Filter out dummy reservations from time slot calculations
+              !(reservation.id?.startsWith('dummy_') ?? false) &&
+              (_reservationIntersectsDay(reservation, previousDay) ||
+                  _reservationIntersectsDay(reservation, centerDay) ||
+                  _reservationIntersectsDay(reservation, nextDay)),
         )
         .toList();
   }
@@ -1360,6 +1365,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         textTheme: context.textTheme,
         timeFormat: _userTimeFormat,
         onTap: () => widget.onDayTap(startTime, <Reservation>[reservation]),
+        enableShimmer:
+            widget.enableShimmer &&
+            (reservation.id?.startsWith('dummy_') ?? false),
       ),
     );
   }

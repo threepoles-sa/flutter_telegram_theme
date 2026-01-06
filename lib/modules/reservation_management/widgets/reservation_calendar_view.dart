@@ -7,6 +7,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class ReservationCalendarView extends StatefulWidget {
   final List<Reservation> reservations;
@@ -15,6 +16,7 @@ class ReservationCalendarView extends StatefulWidget {
 
   final int? initialPage;
   final ValueChanged<int>? onPageChanged;
+  final bool enableShimmer;
 
   /// Callback when user long-presses on a date
   /// The second parameter indicates whether the selected value includes a time portion.
@@ -27,6 +29,7 @@ class ReservationCalendarView extends StatefulWidget {
     this.initialPage,
     this.onPageChanged,
     this.onTimeLongPress,
+    this.enableShimmer = false,
     super.key,
   });
 

@@ -53,6 +53,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   // Debounce timer for date range changes to avoid excessive API calls
   Timer? _dateRangeDebounceTimer;
+  Timer? _calendarSuccessTimer;
 
   ReservationManagementCubit(
     this._reservationRepository,
@@ -695,6 +696,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           // Reset overlay if it was set to loading.
           if (isCalendarView && state.calendarRequestStatus.isLoading) {
             emit(state.copyWith(calendarRequestStatus: RequestStatus.success));
+            _setCalendarSuccessTemporarily();
           }
           return;
         }
@@ -821,6 +823,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           }
         },
         (QueryList<Reservation> reservations) {
+          logger.i(
+            'Fetched ${reservations.data.length} reservations '
+            'for date range $startDate to $endDate '
+            'loadAll: $shouldLoadAll',
+          );
           if (!isClosed) {
             // Update state with new reservations and loaded date range
             emit(
@@ -832,6 +839,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 calendarRequestStatus: RequestStatus.success,
               ),
             );
+            _setCalendarSuccessTemporarily();
           }
         },
       );
@@ -842,6 +850,17 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         stackTrace: s,
       );
     }
+  }
+
+  void _setCalendarSuccessTemporarily() {
+    // Cancel any existing timer
+    _calendarSuccessTimer?.cancel();
+    if (!isClosed) {
+      emit(state.copyWith(showCalendarSuccess: true));
+    }
+    _calendarSuccessTimer = Timer(const Duration(seconds: 2), () {
+      if (!isClosed) emit(state.copyWith(showCalendarSuccess: false));
+    });
   }
 
   /// Group reservations by day for efficient lookup

@@ -11,6 +11,8 @@ import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:lottie/lottie.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -739,145 +741,206 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                     );
                   },
                 ),
+
                 // Action buttons positioned at bottom with smooth transitions
                 Positioned(
                   left: 0,
                   right: 0,
                   bottom: 16,
-                  child:
-                      BlocBuilder<
-                        ReservationManagementCubit,
-                        ReservationManagementState
-                      >(
-                        buildWhen:
-                            (
-                              ReservationManagementState previous,
-                              ReservationManagementState current,
-                            ) =>
-                                previous.viewMode != current.viewMode ||
-                                previous.isTimelineExpanded !=
-                                    current.isTimelineExpanded,
-                        builder:
-                            (
-                              BuildContext context,
-                              ReservationManagementState state,
-                            ) => AnimatedSwitcher(
-                              duration: kAnimationDuration,
-                              switchInCurve: Curves.easeOutCubic,
-                              switchOutCurve: Curves.easeInCubic,
-                              transitionBuilder:
-                                  (Widget child, Animation<double> animation) =>
-                                      FadeTransition(
-                                        opacity: animation,
-                                        child: SlideTransition(
-                                          position: Tween<Offset>(
-                                            begin: const Offset(0, 0.2),
-                                            end: Offset.zero,
-                                          ).animate(animation),
-                                          child: child,
-                                        ),
-                                      ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: <Widget>[
-                                    if (!showBottomButton) const Spacer(),
-
-                                    if (state.viewMode ==
-                                        ReservationViewMode
-                                            .threeDays) ...<Widget>[
-                                      FloatingActionButton(
-                                        heroTag: 'list_expand_fab',
-                                        key: const ValueKey('list_expand_fab'),
-                                        mini: true,
-                                        onPressed: () => context
-                                            .read<ReservationManagementCubit>()
-                                            .toggleTimelineExpanded(),
-                                        child: AnimatedRotation(
-                                          turns: state.isTimelineExpanded
-                                              ? 0.5
-                                              : 0,
-                                          duration: kFastAnimationDuration,
-                                          child: Icon(
-                                            state.isTimelineExpanded
-                                                ? Icons.compress
-                                                : Icons.expand,
-                                          ),
-                                        ),
-                                      ),
-                                      kGap15,
-                                    ],
-
-                                    if (showBottomButton)
-                                      Flexible(
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                          ),
-                                          child: ElevatedButton(
-                                            key: const ValueKey(
-                                              'create_reservation_button',
-                                            ),
-                                            style: ElevatedButton.styleFrom(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 14,
-                                                    vertical: 12,
-                                                  ),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                              ),
-                                            ),
-                                            onPressed:
-                                                isFunctionActionAccessible(
-                                                  action: FunctionAction
-                                                      .addReservation,
-                                                )
-                                                ? () {
-                                                    appRouter.push(
-                                                      NewReservationRoute(
-                                                        onReservationCreated:
-                                                            (
-                                                              Reservation value,
-                                                            ) =>
-                                                                context
-                                                                    .read<
-                                                                      ReservationManagementCubit
-                                                                    >()
-                                                                    .isClosed
-                                                                ? null
-                                                                : context
-                                                                      .read<
-                                                                        ReservationManagementCubit
-                                                                      >()
-                                                                      .updateReservationGroup(),
-                                                      ),
-                                                    );
-                                                  }
-                                                : null,
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: <Widget>[
-                                                const Icon(Icons.add),
-                                                const SizedBox(width: 8),
-                                                Text(
-                                                  LocaleKeys.adding_reservation
-                                                      .tr(),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
+                  child: BlocBuilder<ReservationManagementCubit, ReservationManagementState>(
+                    buildWhen:
+                        (
+                          ReservationManagementState previous,
+                          ReservationManagementState current,
+                        ) =>
+                            previous.viewMode != current.viewMode ||
+                            previous.isTimelineExpanded !=
+                                current.isTimelineExpanded ||
+                            previous.calendarRequestStatus !=
+                                current.calendarRequestStatus ||
+                            previous.showCalendarSuccess !=
+                                current.showCalendarSuccess,
+                    builder: (BuildContext context, ReservationManagementState state) => AnimatedSwitcher(
+                      duration: kAnimationDuration,
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder:
+                          (Widget child, Animation<double> animation) =>
+                              FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.2),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
                                 ),
                               ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          spacing: 12,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: <Widget>[
+                            // Loading indicator for calendar views
+                            AnimatedSlidingSwitcher(
+                              duration: kAnimationDuration,
+                              slideDirection: AxisDirection.up,
+                              child:
+                                  state.viewMode != ReservationViewMode.list &&
+                                          state
+                                              .calendarRequestStatus
+                                              .isLoading ||
+                                      state.showCalendarSuccess
+                                  ? Container(
+                                      key: const ValueKey(
+                                        'calendar_loading_indicator_container',
+                                      ),
+                                      margin: const EdgeInsetsDirectional.only(
+                                        end: 16,
+                                      ),
+                                      alignment: Alignment.center,
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: kWhiteColor,
+                                        borderRadius: kDefaultRadius,
+                                        border: Border.all(
+                                          color: kBlackColor600,
+                                        ),
+                                      ),
+                                      child: state
+                                          .calendarRequestStatus
+                                          .isLoading
+                                      ? LoadingAnimationWidget.discreteCircle(
+                                          key: const ValueKey<String>(
+                                            'calendar_loading_indicator',
+                                          ),
+                                          color: kPrimaryColor,
+                                          secondRingColor: kBlueColor,
+                                          thirdRingColor: kOrangeColor,
+                                          size: 30,
+                                        )
+                                      : state.showCalendarSuccess
+                                      ? Lottie.asset(
+                                          AppStrings.successV2Lottie,
+                                          key: ValueKey<String>(
+                                            'calendar_loading_success',
+                                          ),
+                                          repeat: false,
+                                          frameRate: FrameRate.max,
+                                          width: 30,
+                                          height: 30,
+                                        )
+                                      : const SizedBox.shrink(
+                                          key: ValueKey<String>(
+                                            'calendar_loading_indicator_empty',
+                                          ),
+                                        ),
+                                    )
+                                  : const SizedBox.shrink(
+                                      key: ValueKey(
+                                        'calendar_loading_indicator_empty',
+                                      ),
+                                    ),
                             ),
+
+                            // Expand/Collapse button for 3-days view
+                            // Create Reservation button
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                if (!showBottomButton) const Spacer(),
+
+                                if (state.viewMode ==
+                                    ReservationViewMode.threeDays) ...<Widget>[
+                                  FloatingActionButton(
+                                    heroTag: 'list_expand_fab',
+                                    key: const ValueKey('list_expand_fab'),
+                                    mini: true,
+                                    onPressed: () => context
+                                        .read<ReservationManagementCubit>()
+                                        .toggleTimelineExpanded(),
+                                    child: AnimatedRotation(
+                                      turns: state.isTimelineExpanded ? 0.5 : 0,
+                                      duration: kFastAnimationDuration,
+                                      child: Icon(
+                                        state.isTimelineExpanded
+                                            ? Icons.compress
+                                            : Icons.expand,
+                                      ),
+                                    ),
+                                  ),
+                                  kGap15,
+                                ],
+
+                                if (showBottomButton)
+                                  Flexible(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                      child: ElevatedButton(
+                                        key: const ValueKey(
+                                          'create_reservation_button',
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 12,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                        ),
+                                        onPressed:
+                                            isFunctionActionAccessible(
+                                              action:
+                                                  FunctionAction.addReservation,
+                                            )
+                                            ? () {
+                                                appRouter.push(
+                                                  NewReservationRoute(
+                                                    onReservationCreated:
+                                                        (Reservation value) =>
+                                                            context
+                                                                .read<
+                                                                  ReservationManagementCubit
+                                                                >()
+                                                                .isClosed
+                                                            ? null
+                                                            : context
+                                                                  .read<
+                                                                    ReservationManagementCubit
+                                                                  >()
+                                                                  .updateReservationGroup(),
+                                                  ),
+                                                );
+                                              }
+                                            : null,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: <Widget>[
+                                            const Icon(Icons.add),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              LocaleKeys.adding_reservation
+                                                  .tr(),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -1040,21 +1103,38 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                       NotificationListener<ScrollNotification>(
                         onNotification: (ScrollNotification notification) =>
                             true,
-                        child: ReservationCalendarView(
-                          reservations: state.reservations.data,
-                          specialists: state.specialists,
-                          initialPage: state.monthPageIndex,
-                          onPageChanged: (int index) => context
-                              .read<ReservationManagementCubit>()
-                              .setMonthPageIndex(index),
-                          onDayTap: onDayTap,
-                          onTimeLongPress: _showCreateReservationConfirmation,
-                        ),
-                      ),
+                        child: Builder(
+                          builder: (BuildContext context) {
+                            // Generate combined reservations with shimmer dummies when loading
+                            final List<Reservation> displayReservations =
+                                state.calendarRequestStatus.isLoading
+                                ? <Reservation>[
+                                    ...state.reservations.data,
+                                    ...CalendarLoadingHelper.generateDummyReservationsForDays(
+                                      _getVisibleMonthDays(
+                                        state.monthPageIndex,
+                                      ),
+                                      state.reservations.data,
+                                      state.specialists,
+                                    ),
+                                  ]
+                                : state.reservations.data;
 
-                      CalendarLoadingOverlay(
-                        visible: state.calendarRequestStatus.isLoading,
-                        topMargin: 70,
+                            return ReservationCalendarView(
+                              reservations: displayReservations,
+                              specialists: state.specialists,
+                              initialPage: state.monthPageIndex,
+                              onPageChanged: (int index) => context
+                                  .read<ReservationManagementCubit>()
+                                  .setMonthPageIndex(index),
+                              onDayTap: onDayTap,
+                              onTimeLongPress:
+                                  _showCreateReservationConfirmation,
+                              enableShimmer:
+                                  state.calendarRequestStatus.isLoading,
+                            );
+                          },
+                        ),
                       ),
                     ],
                   ),
@@ -1085,20 +1165,36 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
               Expanded(
                 child: Stack(
                   children: <Widget>[
-                    ReservationThreeDaysView(
-                      reservations: state.reservations.data,
-                      specialists: state.specialists,
-                      initialPage: state.threeDaysPageIndex,
-                      onPageChanged: (int index) => context
-                          .read<ReservationManagementCubit>()
-                          .setThreeDaysPageIndex(index),
-                      onDayTap: onDayTap,
-                      isExpanded: state.isTimelineExpanded,
-                      onTimeLongPress: _showCreateReservationConfirmation,
-                    ),
-                    CalendarLoadingOverlay(
-                      visible: state.calendarRequestStatus.isLoading,
-                      topMargin: 70,
+                    Builder(
+                      builder: (BuildContext context) {
+                        // Generate combined reservations with shimmer dummies when loading
+                        final List<Reservation> displayReservations =
+                            state.calendarRequestStatus.isLoading
+                            ? <Reservation>[
+                                ...state.reservations.data,
+                                ...CalendarLoadingHelper.generateDummyReservationsForDays(
+                                  _getVisibleThreeDays(
+                                    state.threeDaysPageIndex,
+                                  ),
+                                  state.reservations.data,
+                                  state.specialists,
+                                ),
+                              ]
+                            : state.reservations.data;
+
+                        return ReservationThreeDaysView(
+                          reservations: displayReservations,
+                          specialists: state.specialists,
+                          initialPage: state.threeDaysPageIndex,
+                          onPageChanged: (int index) => context
+                              .read<ReservationManagementCubit>()
+                              .setThreeDaysPageIndex(index),
+                          onDayTap: onDayTap,
+                          isExpanded: state.isTimelineExpanded,
+                          onTimeLongPress: _showCreateReservationConfirmation,
+                          enableShimmer: state.calendarRequestStatus.isLoading,
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -1397,6 +1493,43 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                   }).toList(),
                 ),
             ],
+    ];
+  }
+
+  /// Get visible days for the current month view
+  List<DateTime> _getVisibleMonthDays(int monthPageIndex) {
+    final DateTime today = DateTimeUtils.getCurrentTimeInSalonTimezone();
+    final int currentYear = today.year;
+    final int year = currentYear + (monthPageIndex ~/ 12) - 1;
+    final int month = (monthPageIndex % 12) + 1;
+    final DateTime monthDate = DateTime(year, month, 1);
+    final int daysInMonth = DateTime(
+      monthDate.year,
+      monthDate.month + 1,
+      0,
+    ).day;
+
+    return List<DateTime>.generate(
+      daysInMonth,
+      (int index) => DateTime(monthDate.year, monthDate.month, index + 1),
+    );
+  }
+
+  /// Get visible days for the current three-days view
+  List<DateTime> _getVisibleThreeDays(int threeDaysPageIndex) {
+    final DateTime today = DateTimeUtils.getCurrentTimeInSalonTimezone();
+    const int centerPageIndex = 365;
+    final int daysDiff = threeDaysPageIndex - centerPageIndex;
+    final DateTime centerDate = DateTime(
+      today.year,
+      today.month,
+      today.day,
+    ).add(Duration(days: daysDiff));
+
+    return <DateTime>[
+      centerDate.subtract(const Duration(days: 1)),
+      centerDate,
+      centerDate.add(const Duration(days: 1)),
     ];
   }
 }
