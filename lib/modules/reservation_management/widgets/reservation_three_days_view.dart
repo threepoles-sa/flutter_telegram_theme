@@ -41,6 +41,9 @@ class ReservationThreeDaysView extends StatefulWidget {
   final bool isExpanded;
   final bool enableShimmer;
 
+  /// Extra bottom padding to avoid floating controls overlapping the timeline
+  final double bottomPadding;
+
   /// Callback when user long-presses on a time slot
   /// The second parameter indicates whether the selected value includes a time portion.
   final Function(DateTime dateTime, bool hasTime)? onTimeLongPress;
@@ -54,6 +57,7 @@ class ReservationThreeDaysView extends StatefulWidget {
     this.isExpanded = false,
     this.onTimeLongPress,
     this.enableShimmer = false,
+    this.bottomPadding = 0.0,
     super.key,
   });
 
@@ -755,7 +759,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       ),
       child: SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 20),
+        padding: EdgeInsets.only(bottom: 20 + widget.bottomPadding),
         child: SizedBox(
           height: effectiveHeight,
           child: Column(
@@ -860,7 +864,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
     // Return a horizontal ListView that contains full-height day columns
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.only(bottom: 20 + widget.bottomPadding),
       child: SizedBox(
         height: effectiveHeight,
         child: ListView.builder(

@@ -106,9 +106,38 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   }
 
   void setViewMode(ReservationViewMode viewMode) {
+    final ReservationViewMode previousViewMode = state.viewMode;
     emit(state.copyWith(viewMode: viewMode));
+
+    // When returning to list view, reload list data so it is always fresh and
+    // to avoid the prior scenario where calendar loads overwrote list data.
+    if (viewMode == ReservationViewMode.list &&
+        previousViewMode != ReservationViewMode.list) {
+      if (!isClosed) {
+        emit(state.copyWith(requestStatus: RequestStatus.loading));
+      }
+      // Fire and forget; UI already shows loading state.
+      unawaited(updateReservationGroup(reloadAllData: false));
+      return;
+    }
+
     // Fetch data for the new view if needed
     _fetchDataForCurrentView();
+  }
+
+  QueryList<Reservation> _replaceReservationInQueryList(
+    QueryList<Reservation> queryList,
+    Reservation reservation,
+  ) {
+    final List<Reservation> data = queryList.data.toList();
+    final int index = data.indexWhere(
+      (Reservation element) => element.id == reservation.id,
+    );
+    if (index == -1) {
+      return queryList;
+    }
+    data[index] = reservation;
+    return queryList.copyWith(data: data);
   }
 
   /// Persist UI state: legend visibility
@@ -497,11 +526,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   /// [reservation] is the reservation to be updated.
   ///
   void updateReservation(Reservation reservation) {
-    final List<Reservation> allReservations = state.reservations.data.toList();
-    final int index = allReservations.indexWhere(
-      (Reservation element) => element.id == reservation.id,
-    );
-    allReservations[index] = reservation;
+    final QueryList<Reservation> updatedListReservations =
+        _replaceReservationInQueryList(state.reservations, reservation);
+    final QueryList<Reservation> updatedCalendarReservations =
+        _replaceReservationInQueryList(state.calendarReservations, reservation);
 
     // Update services in allServices list with prices from the reservation
     List<Service> updatedAllServices = state.allServices.toList();
@@ -527,16 +555,22 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       }
     }
 
-    if (!isClosed) {
-      emit(
-        state.copyWith(
-          reservations: state.reservations.copyWith(data: allReservations),
-          dailyReservations: allReservations.groupIntoDays(),
-          allServices: updatedAllServices,
-          allServicesPackages: updatedAllPackages,
+    if (isClosed) return;
+
+    emit(
+      state.copyWith(
+        reservations: updatedListReservations,
+        dailyReservations: updatedListReservations.data
+            .toList()
+            .groupIntoDays(),
+        calendarReservations: updatedCalendarReservations,
+        calendarDailyReservations: _groupReservationsByDay(
+          updatedCalendarReservations.data,
         ),
-      );
-    }
+        allServices: updatedAllServices,
+        allServicesPackages: updatedAllPackages,
+      ),
+    );
   }
 
   void setServicesPackages(List<ServicesPackage> servicesPackages) {
@@ -832,8 +866,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
             // Update state with new reservations and loaded date range
             emit(
               state.copyWith(
-                reservations: reservations,
-                dailyReservations: _groupReservationsByDay(reservations.data),
+                calendarReservations: reservations,
+                calendarDailyReservations: _groupReservationsByDay(
+                  reservations.data,
+                ),
                 loadedStartDate: startDate,
                 loadedEndDate: endDate,
                 calendarRequestStatus: RequestStatus.success,
