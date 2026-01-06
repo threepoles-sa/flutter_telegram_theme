@@ -771,35 +771,36 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                         ) => M3FloatingToolbar(
                           bottomPadding: 0,
                           alignment: MainAxisAlignment.spaceBetween,
-                          primaryAction: FloatingActionButton(
-                            backgroundColor: kBlackColor,
-                            foregroundColor: kPrimaryColor,
-                            onPressed:
-                                isFunctionActionAccessible(
-                                  action: FunctionAction.addReservation,
-                                )
-                                ? () {
-                                    appRouter.push(
-                                      NewReservationRoute(
-                                        onReservationCreated:
-                                            (Reservation value) =>
-                                                context
-                                                    .read<
-                                                      ReservationManagementCubit
-                                                    >()
-                                                    .isClosed
-                                                ? null
-                                                : context
+                          primaryAction: showBottomButton
+                              ? FloatingActionButton(
+                                  backgroundColor: kBlackColor,
+                                  foregroundColor: kPrimaryColor,
+                                  onPressed:
+                                      isFunctionActionAccessible(
+                                        action: FunctionAction.addReservation,
+                                      )
+                                      ? () {
+                                          appRouter.push(
+                                            NewReservationRoute(
+                                              onReservationCreated: (Reservation value) =>
+                                                  context
                                                       .read<
                                                         ReservationManagementCubit
                                                       >()
-                                                      .updateReservationGroup(),
-                                      ),
-                                    );
-                                  }
-                                : null,
-                            child: const Icon(FontAwesomeIcons.plus),
-                          ),
+                                                      .isClosed
+                                                  ? null
+                                                  : context
+                                                        .read<
+                                                          ReservationManagementCubit
+                                                        >()
+                                                        .updateReservationGroup(),
+                                            ),
+                                          );
+                                        }
+                                      : null,
+                                  child: const Icon(FontAwesomeIcons.plus),
+                                )
+                              : null,
                           actions: <M3ToolbarAction>[
                             // Loading indicator for calendar views
                             if (state.viewMode != ReservationViewMode.list)
@@ -1076,7 +1077,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                   _showCreateReservationConfirmation,
                               enableShimmer:
                                   state.calendarRequestStatus.isLoading,
-                              bottomPadding: showBottomButton ? 88.0 : 0.0,
+                              bottomPadding: 88,
                             );
                           },
                         ),
@@ -1127,7 +1128,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                           isExpanded: state.isTimelineExpanded,
                           onTimeLongPress: _showCreateReservationConfirmation,
                           enableShimmer: state.calendarRequestStatus.isLoading,
-                          bottomPadding: showBottomButton ? 88.0 : 0.0,
+                          bottomPadding: 88,
                         );
                       },
                     ),
