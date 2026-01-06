@@ -1422,10 +1422,7 @@
   "monthly_clients": "Monthly Clients",
   "failed_to_load_data": "Failed to load data",
   "web_reservation": "Web",
-  "select_item_to_view_details": "Select an item to view details",
-  "select_reservation_to_view_details": "Select a reservation to view details",
   "expand": "Expand",
-  "switch_positions": "Switch positions",
   "maximize": "Maximize",
   "split": "Split"
 }

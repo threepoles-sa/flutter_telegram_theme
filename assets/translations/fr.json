@@ -1373,10 +1373,7 @@
   "monthly_clients": "Clients ce mois-ci",
   "failed_to_load_data": "Échec du chargement des données",
   "web_reservation": "Web",
-  "select_item_to_view_details": "Sélectionnez un élément pour voir les détails",
-  "select_reservation_to_view_details": "Sélectionnez une réservation pour voir les détails"
-  "expand": "Expand",
-  "switch_positions": "Switch positions",
-  "maximize": "Maximize"
-  "split": "Split"
+  "expand": "Agrandir",
+  "maximize": "Maximiser",
+  "split": "Scinder"
 }

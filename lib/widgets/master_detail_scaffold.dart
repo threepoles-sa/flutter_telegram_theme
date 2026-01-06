@@ -31,7 +31,6 @@ typedef ListWidgetBuilder = Widget Function(String? selectedId);
 /// 3. Selection highlighting support
 class MasterDetailScaffold extends StatelessWidget {
   final ListWidgetBuilder listWidgetBuilder;
-  final String? placeholderText;
   final double sidebarWidthRatio;
   final String parameterName; // Generic parameter support
 
@@ -47,7 +46,6 @@ class MasterDetailScaffold extends StatelessWidget {
   const MasterDetailScaffold({
     required this.listWidgetBuilder,
     super.key,
-    this.placeholderText,
     this.sidebarWidthRatio = 0.5,
     this.parameterName = 'id', // Default to 'id'
     this.showControlBars = true,

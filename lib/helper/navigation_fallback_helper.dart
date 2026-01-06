@@ -59,7 +59,7 @@ class NavigationFallbackHelper {
   /// Only passes ONE child - this tells auto_route to activate this specific tab.
   static PageRouteInfo<dynamic> _purchasesTabFallback() => NavigationBarRoute(
         children: <PageRouteInfo<Object?>>[
-          const PurchasesManagementBaseRoute(
+           PurchasesManagementBaseRoute(
             children: <PageRouteInfo<Object?>>[PurchasesManagementRoute()],
           ),
         ],

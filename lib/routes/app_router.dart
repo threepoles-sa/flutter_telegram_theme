@@ -193,6 +193,13 @@ class AppRouter extends RootStackRouter {
               path: DeepLinks.purchasesManagement,
               children: <AutoRoute>[
                 AutoRoute(page: PurchasesManagementRoute.page, initial: true),
+                AutoRoute(
+                  restorationId: (RouteMatch route) =>
+                      '${route.name}-${route.params.get('id')}',
+                  page: PurchaseDetailsRoute.page,
+                  path: 'purchase_details/:id',
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
               ],
             ),
 
@@ -225,13 +232,6 @@ class AppRouter extends RootStackRouter {
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
 
-        AutoRoute(
-          restorationId: (RouteMatch route) =>
-              '${route.name}-${route.params.get('id')}',
-          page: PurchaseDetailsRoute.page,
-          path: '${DeepLinks.purchaseDetails}/:id',
-          guards: <AutoRouteGuard>[CheckDataGuard()],
-        ),
 
         AutoRoute(page: SetupSalonRoute.page, path: DeepLinks.setupSalon),
         AutoRoute(page: AppSettingsRoute.page, path: DeepLinks.appSettings),

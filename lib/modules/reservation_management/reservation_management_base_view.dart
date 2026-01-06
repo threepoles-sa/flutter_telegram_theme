@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -9,7 +8,6 @@ import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
 import 'package:salon_template/widgets/master_detail_scaffold.dart';
@@ -35,7 +33,6 @@ class ReservationManagementBaseView extends StatelessWidget {
       BlocProvider<ReservationManagementCubit>(
         create: (BuildContext context) => _createCubit(),
         child: MasterDetailScaffold(
-          placeholderText: LocaleKeys.select_reservation_to_view_details.tr(),
           listWidgetBuilder: (String? selectedId) =>
               ReservationManagementView(selectedReservationId: selectedId),
           showControlBars: true,

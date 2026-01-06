@@ -1373,10 +1373,7 @@
   "monthly_clients": "Buwanang kliyente",
   "failed_to_load_data": "Nabigong i-load ang data",
   "web_reservation": "Web",
-  "select_item_to_view_details": "Pumili ng item upang makita ang mga detalye",
-  "select_reservation_to_view_details": "Pumili ng reserbasyon upang makita ang mga detalye"
-  "expand": "Expand",
-  "switch_positions": "Switch positions",
-  "maximize": "Maximize"
-  "split": "Split"
+  "expand": "Palawakin",
+  "maximize": "Palakihin",
+  "split": "Hatiin"
 }

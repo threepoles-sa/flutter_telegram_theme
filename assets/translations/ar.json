@@ -1420,10 +1420,7 @@
   "monthly_clients": "عملاء هذا الشهر",
   "failed_to_load_data": "فشل في تحميل البيانات",
   "web_reservation": "ویب",
-  "select_item_to_view_details": "اختر عنصرًا لعرض التفاصيل",
-  "select_reservation_to_view_details": "اختر حجزًا لعرض التفاصيل",
   "expand": "توسيع",
-  "switch_positions": "تبديل المواضع",
   "maximize": "تكبير",
   "split": "تقسيم"
 }

@@ -1373,10 +1373,7 @@
   "monthly_clients": "Buwanang kliyente",
   "failed_to_load_data": "Napakyas sa pag-load sa data",
   "web_reservation": "Web",
-  "select_item_to_view_details": "Pagpili ug butang aron makita ang mga detalye",
-  "select_reservation_to_view_details": "Pagpili ug reserbasyon aron makita ang mga detalye"
-  "expand": "Expand",
-  "switch_positions": "Switch positions",
-  "maximize": "Maximize"
-  "split": "Split"
+  "expand": "Palapdan",
+  "maximize": "Padakuon",
+  "split": "Bahinon"
 }
