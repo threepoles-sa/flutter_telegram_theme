@@ -8,9 +8,9 @@ import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -23,7 +23,6 @@ import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -33,11 +32,13 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/calendar_day_detail_view.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/modules/reservation_management/widgets/calendar_loading_overlay.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_legend.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_three_days_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/view_mode_tab_bar.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
@@ -781,11 +782,13 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                   horizontal: 16,
                                 ),
                                 child: Row(
-                                  spacing: 12,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: <Widget>[
+                                    if (!showBottomButton) const Spacer(),
+
                                     if (state.viewMode ==
-                                        ReservationViewMode.threeDays)
+                                        ReservationViewMode
+                                            .threeDays) ...<Widget>[
                                       FloatingActionButton(
                                         heroTag: 'list_expand_fab',
                                         key: const ValueKey('list_expand_fab'),
@@ -805,6 +808,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                           ),
                                         ),
                                       ),
+                                      kGap15,
+                                    ],
 
                                     if (showBottomButton)
                                       Flexible(
@@ -1030,18 +1035,28 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                     onDismiss: () => _dismissLegend(userPreferences),
                   ),
                 Expanded(
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: (ScrollNotification notification) => true,
-                    child: ReservationCalendarView(
-                      reservations: state.reservations.data,
-                      specialists: state.specialists,
-                      initialPage: state.monthPageIndex,
-                      onPageChanged: (int index) => context
-                          .read<ReservationManagementCubit>()
-                          .setMonthPageIndex(index),
-                      onDayTap: onDayTap,
-                      onTimeLongPress: _showCreateReservationConfirmation,
-                    ),
+                  child: Stack(
+                    children: <Widget>[
+                      NotificationListener<ScrollNotification>(
+                        onNotification: (ScrollNotification notification) =>
+                            true,
+                        child: ReservationCalendarView(
+                          reservations: state.reservations.data,
+                          specialists: state.specialists,
+                          initialPage: state.monthPageIndex,
+                          onPageChanged: (int index) => context
+                              .read<ReservationManagementCubit>()
+                              .setMonthPageIndex(index),
+                          onDayTap: onDayTap,
+                          onTimeLongPress: _showCreateReservationConfirmation,
+                        ),
+                      ),
+
+                      CalendarLoadingOverlay(
+                        visible: state.calendarRequestStatus.isLoading,
+                        topMargin: 70,
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -1068,16 +1083,24 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                   onDismiss: () => _dismissLegend(userPreferences),
                 ),
               Expanded(
-                child: ReservationThreeDaysView(
-                  reservations: state.reservations.data,
-                  specialists: state.specialists,
-                  initialPage: state.threeDaysPageIndex,
-                  onPageChanged: (int index) => context
-                      .read<ReservationManagementCubit>()
-                      .setThreeDaysPageIndex(index),
-                  onDayTap: onDayTap,
-                  isExpanded: state.isTimelineExpanded,
-                  onTimeLongPress: _showCreateReservationConfirmation,
+                child: Stack(
+                  children: <Widget>[
+                    ReservationThreeDaysView(
+                      reservations: state.reservations.data,
+                      specialists: state.specialists,
+                      initialPage: state.threeDaysPageIndex,
+                      onPageChanged: (int index) => context
+                          .read<ReservationManagementCubit>()
+                          .setThreeDaysPageIndex(index),
+                      onDayTap: onDayTap,
+                      isExpanded: state.isTimelineExpanded,
+                      onTimeLongPress: _showCreateReservationConfirmation,
+                    ),
+                    CalendarLoadingOverlay(
+                      visible: state.calendarRequestStatus.isLoading,
+                      topMargin: 70,
+                    ),
+                  ],
                 ),
               ),
             ],

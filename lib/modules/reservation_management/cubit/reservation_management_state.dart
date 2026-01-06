@@ -22,6 +22,8 @@ class ReservationManagementState extends Equatable {
   final List<User> specialists;
   final Map<String, List<Reservation>> dailyReservations;
   final RequestStatus requestStatus;
+  // Separate request status for calendar view data (month/3-days)
+  final RequestStatus calendarRequestStatus;
   final FilterData filterData;
   final List<Service> allServices;
   final List<ServicesPackage> allServicesPackages;
@@ -44,6 +46,7 @@ class ReservationManagementState extends Equatable {
     this.allServicesPackages = const <ServicesPackage>[],
     this.allClients = const <Client>[],
     this.requestStatus = RequestStatus.initial,
+    this.calendarRequestStatus = RequestStatus.initial,
     this.specialists = const <User>[],
     this.filterData = const FilterData(
       statuses: <ElementStatus>[],
@@ -72,6 +75,7 @@ class ReservationManagementState extends Equatable {
     List<ServicesPackage>? allServicesPackages,
     List<Client>? allClients,
     RequestStatus? requestStatus,
+    RequestStatus? calendarRequestStatus,
     List<User>? specialists,
     FilterData? filterData,
     ReservationViewMode? viewMode,
@@ -82,6 +86,7 @@ class ReservationManagementState extends Equatable {
     DateTime? expandedDay,
     List<DateTime>? expandedDayContext,
     bool clearExpandedDay = false,
+    bool clearLoadedRange = false,
     DateTime? loadedStartDate,
     DateTime? loadedEndDate,
   }) => ReservationManagementState(
@@ -91,6 +96,7 @@ class ReservationManagementState extends Equatable {
     allServicesPackages: allServicesPackages ?? this.allServicesPackages,
     allClients: allClients ?? this.allClients,
     requestStatus: requestStatus ?? this.requestStatus,
+    calendarRequestStatus: calendarRequestStatus ?? this.calendarRequestStatus,
     specialists: specialists ?? this.specialists,
     filterData: filterData ?? this.filterData,
     viewMode: viewMode ?? this.viewMode,
@@ -102,8 +108,12 @@ class ReservationManagementState extends Equatable {
     expandedDayContext: clearExpandedDay
         ? null
         : (expandedDayContext ?? this.expandedDayContext),
-    loadedStartDate: loadedStartDate ?? this.loadedStartDate,
-    loadedEndDate: loadedEndDate ?? this.loadedEndDate,
+    loadedStartDate: clearLoadedRange
+        ? null
+        : (loadedStartDate ?? this.loadedStartDate),
+    loadedEndDate: clearLoadedRange
+        ? null
+        : (loadedEndDate ?? this.loadedEndDate),
   );
 
   @override
@@ -118,6 +128,7 @@ class ReservationManagementState extends Equatable {
     allServicesPackages,
     allClients,
     requestStatus,
+    calendarRequestStatus,
     specialists,
     filterData,
     viewMode,

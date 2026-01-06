@@ -1,4 +1,3 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -64,7 +63,7 @@ class ReservationBlock extends StatelessWidget {
                 ],
               ),
               child: Text(
-                reservation.status.name.tr(),
+                reservation.badgeString,
                 style: statusStyle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
