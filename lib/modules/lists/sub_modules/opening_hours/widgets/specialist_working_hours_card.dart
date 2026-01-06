@@ -611,7 +611,7 @@ class _SpecialistWorkingHoursCardState
                       final DateTime? pickedTime =
                           await DateTimeHelper.timeDialogPicker(
                             context: context,
-                            title: LocaleKeys.purchase_time.tr(),
+                            title: LocaleKeys.from.tr(),
                             initialTime: period.from,
                           );
                       if (pickedTime != null) {
@@ -644,7 +644,7 @@ class _SpecialistWorkingHoursCardState
                       final DateTime? pickedTime =
                           await DateTimeHelper.timeDialogPicker(
                             context: context,
-                            title: LocaleKeys.purchase_time.tr(),
+                            title: LocaleKeys.to.tr(),
                             initialTime: period.to,
                           );
                       if (pickedTime != null) {

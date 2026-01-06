@@ -7,6 +7,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+// skeletonizer removed — shimmer handled elsewhere or disabled
 
 class ReservationCalendarView extends StatefulWidget {
   final List<Reservation> reservations;
@@ -15,6 +16,8 @@ class ReservationCalendarView extends StatefulWidget {
 
   final int? initialPage;
   final ValueChanged<int>? onPageChanged;
+  final bool enableShimmer;
+  final double bottomPadding;
 
   /// Callback when user long-presses on a date
   /// The second parameter indicates whether the selected value includes a time portion.
@@ -27,6 +30,8 @@ class ReservationCalendarView extends StatefulWidget {
     this.initialPage,
     this.onPageChanged,
     this.onTimeLongPress,
+    this.enableShimmer = false,
+    this.bottomPadding = 0.0,
     super.key,
   });
 
@@ -648,7 +653,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
           },
           itemCount: _allMonths.length,
           itemBuilder: (BuildContext context, int index) => Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + widget.bottomPadding),
             child: _buildCalendarGridForMonth(_allMonths[index]),
           ),
         ),

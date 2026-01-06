@@ -1042,7 +1042,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                           final DateTime? pickedTime =
                                               await DateTimeHelper.timeDialogPicker(
                                                 context: context,
-                                                title: LocaleKeys.purchase_time
+                                                title: LocaleKeys.from
                                                     .tr(),
                                                 initialTime: state
                                                     .weekDays[weekDayIndex]
@@ -1104,7 +1104,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                           final DateTime? pickedTime =
                                               await DateTimeHelper.timeDialogPicker(
                                                 context: context,
-                                                title: LocaleKeys.purchase_time
+                                                title: LocaleKeys.to
                                                     .tr(),
                                                 initialTime: state
                                                     .weekDays[weekDayIndex]

@@ -443,7 +443,8 @@ class SalonRepository extends AbstractRepository {
   }
 
   /// Create new working hours entries.
-  Future<Either<ApiException, void>> createWorkingHours(
+  /// Returns a list of created periods with their IDs assigned by the server.
+  Future<Either<ApiException, List<Period>>> createWorkingHours(
     List<WeekDay> workingHours,
   ) async {
     try {
@@ -463,6 +464,11 @@ class SalonRepository extends AbstractRepository {
       if (userId != null) {
         formBody['user_id'] = userId;
       }
+
+      // Keep track of the original periods in order for mapping
+      final List<Period> originalPeriods = workingHours
+          .expand((WeekDay day) => day.periods)
+          .toList();
 
       int shiftIndex = 0;
       for (final WeekDay day in workingHours) {
@@ -486,21 +492,39 @@ class SalonRepository extends AbstractRepository {
         }
       }
 
-      await apiBaseHelper.post(
-        endpoint: Endpoints.shifts,
-        body: FormData.fromMap(formBody),
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(endpoint: Endpoints.shifts, body: FormData.fromMap(formBody))
+          .then((value) => value.data ?? <String, dynamic>{});
 
-      return const Right<ApiException, void>(null);
+      // Parse the created shifts from the response
+      final List<Period> createdPeriods = <Period>[];
+      try {
+        final dynamic data = response['data'];
+        if (data is List) {
+          for (int i = 0; i < data.length && i < originalPeriods.length; i++) {
+            final dynamic shift = data[i];
+            if (shift is Map && shift['id'] != null) {
+              // Create a period with the real ID from the server
+              createdPeriods.add(
+                originalPeriods[i].copyWith(id: shift['id'].toString()),
+              );
+            }
+          }
+        }
+      } catch (e) {
+        logger.w('Failed to parse createWorkingHours response: $e');
+      }
+
+      return Right<ApiException, List<Period>>(createdPeriods);
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, List<Period>>(error);
     } catch (error, stackTrace) {
       logger.e(
         'Error while creating working hours',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, void>(
+      return Left<ApiException, List<Period>>(
         UnknownException(message: error.toString(), url: Endpoints.shifts),
       );
     }

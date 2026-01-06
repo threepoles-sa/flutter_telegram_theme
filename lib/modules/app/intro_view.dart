@@ -239,12 +239,20 @@ class _IntroViewState extends State<IntroView>
     final AuthCache authCache = const AuthCache();
     final AuthSettings? authSettings = await authCache.getAuthSettings;
 
-    final UserToken? activeToken = authSettings?.loggedUserData.entries
-        .firstWhereOrNull(
-          (MapEntry<String, UserToken> element) =>
-              element.value.salonId == authSettings.activeSalonId,
-        )
-        ?.value;
+    final UserToken? activeToken =
+        authSettings?.loggedUserData.entries
+            .firstWhereOrNull(
+              (MapEntry<String, UserToken> element) =>
+                  element.value.salonId == authSettings.activeSalonId &&
+                  element.key == authSettings.activeUserId,
+            )
+            ?.value ??
+        authSettings?.loggedUserData.entries
+            .firstWhereOrNull(
+              (MapEntry<String, UserToken> element) =>
+                  element.value.salonId == authSettings.activeSalonId,
+            )
+            ?.value;
 
     final CacheBase cacheBase = await CacheBase.getInstance();
     final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
@@ -952,6 +960,10 @@ class _IntroViewState extends State<IntroView>
                     element.key == coreServices.authSettings?.activeUserId,
               )
               ?.value;
+
+      logger.i(
+        'ActiveToken for data load: ${coreServices.authSettings?.loggedUserData.entries.where((MapEntry<String, UserToken> element) => element.value.salonId == coreServices.authSettings?.activeSalonId && element.key == coreServices.authSettings?.activeUserId).toList()}',
+      );
       final ({Salon? salon, SalonSettings? salonSettings, User? user})
       userData = await _loadUserAndSalonData(
         userRepository: userRepository,

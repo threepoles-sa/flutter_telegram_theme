@@ -1,4 +1,3 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -10,6 +9,7 @@ class ReservationBlock extends StatelessWidget {
   final TextTheme textTheme;
   final String timeFormat;
   final VoidCallback? onTap;
+  final bool enableShimmer;
 
   const ReservationBlock({
     required this.reservation,
@@ -17,6 +17,7 @@ class ReservationBlock extends StatelessWidget {
     required this.textTheme,
     required this.timeFormat,
     this.onTap,
+    this.enableShimmer = false,
     super.key,
   });
 
@@ -41,10 +42,10 @@ class ReservationBlock extends StatelessWidget {
               height: 1.1,
             );
 
-        return Material(
+        final Widget content = Material(
           type: MaterialType.transparency,
           child: InkWell(
-            onTap: onTap,
+            onTap: enableShimmer ? null : onTap,
             borderRadius: BorderRadius.circular(8),
             child: Ink(
               padding: padding,
@@ -64,7 +65,7 @@ class ReservationBlock extends StatelessWidget {
                 ],
               ),
               child: Text(
-                reservation.status.name.tr(),
+                reservation.badgeString,
                 style: statusStyle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -72,6 +73,8 @@ class ReservationBlock extends StatelessWidget {
             ),
           ),
         );
+
+        return content;
       },
     );
   }

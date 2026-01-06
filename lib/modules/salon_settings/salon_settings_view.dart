@@ -19,6 +19,7 @@ import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -99,6 +100,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
   ListsCubit get _listsCubit => GetIt.I<ListsCubit>();
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  final bool isCustomSiteManagementEnabled =
+      FeatureControl.instance.isCustomerSiteManagementEnabled;
 
   @override
   void initState() {
@@ -632,6 +636,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                   ),
 
                                 // Cancellation policy & auto-ban (expanded inline)
+                                if(isCustomSiteManagementEnabled)
                                 ExpansionTile(
                                   title: Row(
                                     children: <Widget>[
@@ -835,6 +840,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 ),
 
                                 // Availability slot duration setting
+                                if (isCustomSiteManagementEnabled)
                                 getSettingItem(
                                   titleWidget: Row(
                                     children: <Widget>[
@@ -980,7 +986,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                   ),
                                 ),
                               ),
-                            if (canViewSettings)
+                            if (canViewSettings && isCustomSiteManagementEnabled)
                               PatternGridTile(
                                 icon: FontAwesomeIcons.link,
                                 title: LocaleKeys.salon_path.tr(),

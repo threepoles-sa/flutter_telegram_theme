@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
+import 'package:salon_template/global.dart';
 
 /// FeatureControl service
 ///
@@ -163,9 +164,13 @@ class Features {
       remote.getFeatureInt(key, section: section);
 }
 
-
 extension FeatureControlExtension on FeatureControl {
   /// Check if the manual user filtering feature is enabled
   bool get isManualUserFilteringEnabled =>
       isFeatureEnabled('filter_user_manually', defaultValue: false);
+
+  /// Check if customer site management feature is enabled
+  bool get isCustomerSiteManagementEnabled =>
+      flavor.isNotProduction ||
+      isFeatureEnabled('customer_site_management', defaultValue: false);
 }
