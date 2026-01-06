@@ -18,6 +18,7 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
@@ -228,13 +229,15 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                   icon: Stack(
                     children: <Widget>[
                       // Use salon image if user has salon settings permission, otherwise user image
-                      CircleAvatar(
-                        radius: 12,
-                        backgroundColor: kWhiteColor100,
-                        backgroundImage: CachedNetworkImageProvider(
-                          user.imgUrl ?? '',
-                        ),
-                      ),
+                      user.imgUrl.isBlank
+                          ? const Icon(Icons.person)
+                          : CircleAvatar(
+                              radius: 12,
+                              backgroundColor: kWhiteColor100,
+                              backgroundImage: CachedNetworkImageProvider(
+                                user.imgUrl ?? '',
+                              ),
+                            ),
 
                       // Tag for users with elevated permissions
                       Positioned(

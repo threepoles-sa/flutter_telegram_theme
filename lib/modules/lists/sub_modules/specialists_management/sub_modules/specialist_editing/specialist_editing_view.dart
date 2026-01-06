@@ -34,6 +34,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -1003,7 +1004,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           ),
 
                           // 8- Role selection (only shown if user has manageTeamRoles permission)
-                          RoleSelectionSection(itemPadding: itemPadding),
+                          RoleSelectionSection(
+                            itemPadding: itemPadding,
+                            openManageDirect: isSetupFlow,
+                          ),
                         ],
                       ),
                     ),
@@ -1085,7 +1089,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               ),
             ),
           ),
-        ),
+        ).webMax(),
       ),
     );
   }

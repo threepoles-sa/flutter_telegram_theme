@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gap/gap.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -23,10 +22,12 @@ class RoleSelectionSection extends StatelessWidget {
   const RoleSelectionSection({
     super.key,
     this.itemPadding = const EdgeInsets.symmetric(vertical: 8),
+    this.openManageDirect = false,
   });
 
   /// Padding applied to the section container.
   final EdgeInsets itemPadding;
+  final bool openManageDirect;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +85,7 @@ class RoleSelectionSection extends StatelessWidget {
                   selectedRoles: state.selectedRoles,
                   isLoading: state.requestStatus.isLoading,
                   textTheme: textTheme,
+                  openManageDirect: openManageDirect,
                 );
               },
             ),
@@ -208,12 +210,14 @@ class _RoleCardsList extends StatelessWidget {
     required this.selectedRoles,
     required this.isLoading,
     required this.textTheme,
+    this.openManageDirect = false,
   });
 
   final List<UserRole> availableRoles;
   final List<UserRole> selectedRoles;
   final bool isLoading;
   final TextTheme textTheme;
+  final bool openManageDirect;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -226,6 +230,7 @@ class _RoleCardsList extends StatelessWidget {
         isLastSelectedRole: isLastSelectedRole,
         isLoading: isLoading,
         textTheme: textTheme,
+        openManageDirect: openManageDirect,
       );
     }).toList(),
   );
@@ -239,6 +244,7 @@ class _RoleCard extends StatelessWidget {
     required this.isLastSelectedRole,
     required this.isLoading,
     required this.textTheme,
+    this.openManageDirect = false,
   });
 
   final UserRole role;
@@ -246,6 +252,7 @@ class _RoleCard extends StatelessWidget {
   final bool isLastSelectedRole;
   final bool isLoading;
   final TextTheme textTheme;
+  final bool openManageDirect;
 
   @override
   Widget build(BuildContext context) {
@@ -265,9 +272,13 @@ class _RoleCard extends StatelessWidget {
           onTap: (isLoading || isLastSelectedRole)
               ? null
               : () {
-                  PremiumHelper.wrapMethodWithPremium(() {
-                    context.read<SpecialistEditingCubit>().onChangeRole(role);
-                  }, context: context);
+                  PremiumHelper.wrapMethodWithPremium(
+                    () {
+                      context.read<SpecialistEditingCubit>().onChangeRole(role);
+                    },
+                    context: context,
+                    openManageDirect: openManageDirect,
+                  );
                 },
           borderRadius: BorderRadius.circular(12),
           child: AnimatedContainer(

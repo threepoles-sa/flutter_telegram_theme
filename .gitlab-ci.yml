@@ -3,6 +3,7 @@ include:
     file: "/templates/telegram-notify.yml"
 
 stages:
+  - changelog
   - prepare
   - build
   - deploy
@@ -16,7 +17,9 @@ variables:
   CACHE_KEY: "${CI_RUNNER_ID}-${CI_JOB_NAME}-${CI_COMMIT_REF_SLUG}"
   ANDROID_HOME: /opt/android-sdk
   ANDROID_SDK_ROOT: /opt/android-sdk
-  NDK_VERSION: "27.2.12479018"
+  NDK_VERSION: "28.2.13676358"
+  # Match android.ndkVersion from android/build.gradle
+  # Updated to resolve NDK version mismatch
   # Gradle optimization flags
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=3 -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
@@ -37,6 +40,8 @@ cache:
     - $ANDROID_HOME/platforms/
     - $ANDROID_HOME/platform-tools/
     - $ANDROID_HOME/tools/
+    - $ANDROID_HOME/cmdline-tools/
+    - $ANDROID_HOME/ndk/
     - $ANDROID_HOME/licenses/
   policy: pull-push
 
@@ -45,17 +50,80 @@ cache:
   - java -version
   - echo "Verifying SDK and NDK paths"
   - ls -la $ANDROID_SDK_ROOT
-  # Pre-accept Android SDK licenses to avoid interactive prompts
-  - yes | sdkmanager --licenses || true
-  # Pre-install required SDK components if not already cached
-  - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;27.2.12479018" || true
+  # Ensure Android SDK command-line tools exist and install NDK robustly
+  - |
+    echo "Initial NDK_VERSION (from CI vars): ${NDK_VERSION:-<unset>}"
+
+    # If sdkmanager is not available, download and install command-line tools
+    if ! command -v sdkmanager >/dev/null 2>&1; then
+      echo "sdkmanager not found. Installing Android command-line tools..."
+      mkdir -p $ANDROID_HOME/cmdline-tools
+      CLI_ZIP="/tmp/commandlinetools.zip"
+      curl -fSL "https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip" -o "$CLI_ZIP" || true
+      unzip -q -o "$CLI_ZIP" -d /tmp/cmdline-tools || true
+      mkdir -p $ANDROID_HOME/cmdline-tools/latest
+      mv /tmp/cmdline-tools/cmdline-tools/* $ANDROID_HOME/cmdline-tools/latest/ 2>/dev/null || true
+      export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+      export ANDROID_SDK_ROOT=$ANDROID_HOME
+    else
+      echo "sdkmanager found at $(command -v sdkmanager)"
+    fi
+
+    # Accept licenses non-interactively
+    yes | sdkmanager --licenses || true
+
+    # Auto-detect ndkVersion from Gradle
+    NDK_FROM_GRADLE=""
+    if [ -f android/app/build.gradle ]; then
+      NDK_FROM_GRADLE="$(sed -n 's/^[[:space:]]*ndkVersion[[:space:]]*"\([^\"]*\)".*/\1/p' android/app/build.gradle | head -n 1)"
+    fi
+    if [ -z "$NDK_FROM_GRADLE" ] && [ -f android/build.gradle ]; then
+      NDK_FROM_GRADLE="$(sed -n 's/^[[:space:]]*ndkVersion[[:space:]]*"\([^\"]*\)".*/\1/p' android/build.gradle | head -n 1)"
+    fi
+
+    if [ -n "$NDK_FROM_GRADLE" ]; then
+      echo "Detected ndkVersion from Gradle: $NDK_FROM_GRADLE"
+      export NDK_VERSION="$NDK_FROM_GRADLE"
+    fi
+
+    echo "Attempting to install NDK:$NDK_VERSION (if sdkmanager is available)"
+    if command -v sdkmanager >/dev/null 2>&1; then
+      sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
+    else
+      echo "sdkmanager still not available; skipping NDK install step"
+    fi
+
+    # Determine NDK path: prefer requested version, then ndk-bundle, then newest installed
+    NDK_PATH=""
+    if [ -d "$ANDROID_HOME/ndk/$NDK_VERSION" ]; then
+      NDK_PATH="$ANDROID_HOME/ndk/$NDK_VERSION"
+    fi
+    if [ -z "$NDK_PATH" ] && [ -d "$ANDROID_HOME/ndk-bundle" ]; then
+      NDK_PATH="$ANDROID_HOME/ndk-bundle"
+    fi
+    if [ -z "$NDK_PATH" ]; then
+      NDK_CANDIDATE=$(ls -1d "$ANDROID_HOME"/ndk/* 2>/dev/null | sort -V | tail -n1 || true)
+      if [ -n "$NDK_CANDIDATE" ]; then
+        NDK_PATH="$NDK_CANDIDATE"
+      fi
+    fi
+
+    if [ -z "$NDK_PATH" ]; then
+      echo "Warning: NDK $NDK_VERSION was not found under $ANDROID_HOME; builds requiring NDK may fail." >&2
+      echo "Installed NDKs under $ANDROID_HOME/ndk:" >&2
+      ls -la "$ANDROID_HOME/ndk" || true
+    else
+      echo "Using NDK at: $NDK_PATH"
+    fi
   - flutter pub get
   - |
     cat <<EOF > android/local.properties
     sdk.dir=$ANDROID_HOME
-    ndk.dir=$ANDROID_HOME/ndk/$NDK_VERSION
     flutter.sdk=/opt/flutter
     EOF
+    if [ -n "$NDK_PATH" ]; then
+      echo "ndk.dir=$NDK_PATH" >> android/local.properties
+    fi
   - cat android/local.properties
 
 .rules_release_only: &rules_release_only
@@ -68,19 +136,76 @@ cache:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
       when: always
 
+generate_changelog:
+  stage: changelog
+  image:
+    name: ghcr.io/orhun/git-cliff/git-cliff:latest
+    entrypoint: [""] # ⬅️ THIS IS THE FIX - allows shell to run
+  variables:
+    GIT_DEPTH: "0" # ⬅️ ALSO ADD THIS - ensures tags are fetched
+  needs:
+    - job: extract_version
+      artifacts: true
+  script:
+    - |
+      set -eu
+
+      apt-get update && apt-get install -y git
+
+      # Ensure tags/branches are available for merge-base fallback
+      git fetch --no-recurse-submodules origin "+refs/heads/*:refs/remotes/origin/*" --tags || true
+
+      # Prefer the MR diff base SHA (best for "only commits in this MR")
+      BASE_SHA="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}"
+
+      # Fallback if BASE_SHA is empty/unreliable: compute merge-base against target branch
+        if [ -z "$BASE_SHA" ] && [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-}" ]; then
+          BASE_SHA="$(git merge-base "$CI_COMMIT_SHA" "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true)"
+        fi
+
+
+        if [ -z "$BASE_SHA" ]; then
+          echo "Could not determine MR base SHA; generating from last commit only as fallback"
+          BASE_SHA="$(git rev-parse "$CI_COMMIT_SHA^" 2>/dev/null || echo "")"
+        fi
+
+      echo "MR changelog range: ${BASE_SHA}..${CI_COMMIT_SHA}"
+
+      # Generate MR-only release notes + MR-only changelog artifact
+      git-cliff -o release-notes.txt -- "${BASE_SHA}..${CI_COMMIT_SHA}"
+      cp release-notes.txt CHANGELOG.md
+
+      # If VERSION is set, replace [unreleased] with the version in generated files
+      if [ -n "${VERSION-}" ]; then
+        sed -i "s/\[unreleased\]/[$VERSION]/I" release-notes.txt CHANGELOG.md || true
+      fi
+
+      echo "Release notes preview:"
+      cat release-notes.txt || true
+  artifacts:
+    paths:
+      - release-notes.txt
+      - CHANGELOG.md
+    expire_in: 1 day
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production")'
+      when: always
+
 prepare:
   stage: prepare
   image: $IMAGE
   script:
     - echo "Cloning tp_flutter_packages..."
     - rm -rf ../tp_flutter_packages
+    - rm -rf ../tp_flutter_modules
     - rm -rf ../flutter-terminal-sdk
     - git clone -b dev https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git ../tp_flutter_packages
+    - git clone -b dev https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_modules.git ../tp_flutter_modules
     - git clone -b master https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git ../flutter-terminal-sdk
     - flutter pub get
     # Pre-warm SDK components for faster builds
     - yes | sdkmanager --licenses || true
-    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;27.2.12479018" || true
+    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
   artifacts:
     paths:
       - .pub-cache/
@@ -93,11 +218,15 @@ prepare_production:
   script:
     - echo "Cloning tp_flutter_packages for production..."
     - rm -rf ../tp_flutter_packages
+    - rm -rf ../tp_flutter_modules
+    - rm -rf ../flutter-terminal-sdk
     - git clone -b ahmed https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git ../tp_flutter_packages
+    - git clone -b ahmed https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_modules.git ../tp_flutter_modules
+    - git clone -b master https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git ../flutter-terminal-sdk
     - flutter pub get
     # Pre-warm SDK components for faster builds
     - yes | sdkmanager --licenses || true
-    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;27.2.12479018" || true
+    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
   artifacts:
     paths:
       - .pub-cache/
@@ -105,7 +234,7 @@ prepare_production:
   <<: *rules_production_only
 
 extract_version:
-  stage: prepare
+  stage: changelog
   image: $IMAGE
   script:
     - echo "Extracting version from pubspec.yaml"
@@ -219,14 +348,29 @@ build_production:
 deploy:
   stage: deploy
   image: $DEPLOY_IMAGE
-  dependencies:
-    - build
+  needs:
+    - job: generate_changelog
+      artifacts: true
+    - job: build
+      artifacts: true
   script:
-    - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
-    - echo "Deploying production app bundle to Firebase App Distribution..."
-    - firebase appdistribution:distribute build/app/outputs/bundle/productionRelease/app-production-release.aab --app "$FIREBASE_APP_ID" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
-    - echo "Deploying staging APK to Firebase App Distribution..."
-    - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-staging-release.apk --app "$FIREBASE_APP_ID_STAGING" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
+    - |
+      RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
+      echo "Deploying production app bundle to Firebase App Distribution..."
+      firebase appdistribution:distribute \
+        build/app/outputs/bundle/productionRelease/app-production-release.aab \
+        --app "$FIREBASE_APP_ID" \
+        --groups tp-company \
+        --release-notes-file release-notes.txt \
+        --token "$FIREBASE_TOKEN" || true
+
+      echo "Deploying staging APK to Firebase App Distribution..."
+      firebase appdistribution:distribute \
+        build/app/outputs/flutter-apk/app-staging-release.apk \
+        --app "$FIREBASE_APP_ID_STAGING" \
+        --groups tp-company \
+        --release-notes-file release-notes.txt \
+        --token "$FIREBASE_TOKEN"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success
@@ -234,14 +378,29 @@ deploy:
 deploy_production:
   stage: deploy
   image: $DEPLOY_IMAGE
-  dependencies:
-    - build_production
+  needs:
+    - job: generate_changelog
+      artifacts: true
+    - job: build_production
+      artifacts: true
   script:
-    - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
-    - echo "Deploying production app bundle to Firebase App Distribution..."
-    - firebase appdistribution:distribute build/app/outputs/bundle/productionRelease/app-production-release.aab --app "$FIREBASE_APP_ID_PRODUCTION" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
-    - echo "Deploying production APK to Firebase App Distribution..."
-    - firebase appdistribution:distribute build/app/outputs/flutter-apk/app-production-release.apk --app "$FIREBASE_APP_ID_PRODUCTION" --groups tp-company --release-notes "$RELEASE_NOTES" --token "$FIREBASE_TOKEN"
+    - |
+      RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
+      echo "Deploying production app bundle to Firebase App Distribution..."
+      firebase appdistribution:distribute \
+        build/app/outputs/bundle/productionRelease/app-production-release.aab \
+        --app "$FIREBASE_APP_ID_PRODUCTION" \
+        --groups tp-company \
+        --release-notes-file release-notes.txt \
+        --token "$FIREBASE_TOKEN" || true
+
+      echo "Deploying production APK to Firebase App Distribution..."
+      firebase appdistribution:distribute \
+        build/app/outputs/flutter-apk/app-production-release.apk \
+        --app "$FIREBASE_APP_ID_PRODUCTION" \
+        --groups tp-company \
+        --release-notes-file release-notes.txt \
+        --token "$FIREBASE_TOKEN"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
       when: on_success

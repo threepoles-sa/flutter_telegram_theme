@@ -1,9 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/reservation_period.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 /// Class for handling date and time related operations
 final class DateTimeUtils {
@@ -402,4 +406,39 @@ final class DateTimeUtils {
     'Friday': 'الجمعة',
     'Saturday': 'السبت',
   };
+
+  static ITimezoneService get _timezoneService => GetIt.I<ITimezoneService>();
+
+  /// Returns the index of the current day in the week based on salon timezone
+  /// (Sunday = 0, Monday = 1, Tuesday = 2, ...)
+  static int getCurrentWeekDayIndexInSalonTime() {
+    try {
+      final String? countryCode = GetIt.I<AppServices>().salon?.countryCode;
+      // Use timezone service's nowInTimezone to get the salon-local weekday
+      final tz.TZDateTime now = _timezoneService.nowInTimezone(countryCode);
+      return now.weekday % 7;
+    } catch (_) {
+      // Fallback to device local time if salon info or service is unavailable
+      int currentWeekIndex = DateTime.now().weekday;
+      if (currentWeekIndex == 7) {
+        currentWeekIndex = 0;
+      }
+      return currentWeekIndex;
+    }
+  }
+
+  /// Returns the current DateTime in salon timezone
+  static DateTime getCurrentTimeInSalonTimezone() {
+    try {
+      final String? countryCode = GetIt.I<AppServices>().salon?.countryCode;
+      // Return the timezone-aware TZDateTime so its offset represents the salon timezone
+      final tz.TZDateTime salonTime = _timezoneService.nowInTimezone(
+        countryCode,
+      );
+      return salonTime;
+    } catch (_) {
+      // Fallback to device local time if salon info or service is unavailable
+      return DateTime.now();
+    }
+  }
 }

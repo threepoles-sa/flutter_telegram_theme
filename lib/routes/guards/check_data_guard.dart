@@ -13,7 +13,7 @@ class CheckDataGuard extends AutoRouteGuard {
         GetIt.I.isRegistered<CacheBase>()) {
       resolver.next(true);
     } else {
-      resolver.redirect(IntroRoute(routeTo: resolver.route.path));
+      resolver.redirectUntil(IntroRoute(routeTo: resolver.route.path));
     }
   }
 }

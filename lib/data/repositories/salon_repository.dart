@@ -1,9 +1,14 @@
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:get_it/get_it.dart';
+import 'package:injectable/injectable.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_salon_data_source.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/utilities/timezone_helper.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -18,17 +23,48 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:timezone/timezone.dart' as tz;
 import 'package:world_countries/world_countries.dart';
 
+@injectable
 class SalonRepository extends AbstractRepository {
   final String salonsEndpoint = Endpoints.salons;
   final LocalSalonDataSource _localSalonDataSource = LocalSalonDataSource();
+  ITimezoneService get _timezoneService => GetIt.I<ITimezoneService>();
 
   SalonRepository({
     required super.apiBaseHelper,
     required super.salonId,
     required super.userId,
   });
+
+  bool _parseIsActive(dynamic v) {
+    if (v == null) {
+      return false;
+    }
+    if (v is bool) {
+      return v;
+    }
+    if (v is int) {
+      return v == 1;
+    }
+    if (v is String) {
+      final String s = v.trim().toLowerCase();
+      return s == '1' || s == 'true' || s == 'yes';
+    }
+    return false;
+  }
+
+  /// Get the salon's country code for timezone conversions.
+  /// Returns null if salon or countryCode is not available.
+  String? _getSalonCountryCode() {
+    try {
+      if (GetIt.I.isRegistered<AppServices>()) {
+        return GetIt.I<AppServices>().salon?.countryCode;
+      }
+    } catch (_) {}
+    return null;
+  }
 
   /// Verify the registration OTP.
   ///
@@ -350,8 +386,9 @@ class SalonRepository extends AbstractRepository {
   /// - [weekDays] is the list of [WeekDay] to be updated.
   ///
   Future<Either<ApiException, void>> updateWorkingHours(
-    List<WeekDay> weekDays,
-  ) async {
+    List<WeekDay> weekDays, {
+    bool forceUpdate = false,
+  }) async {
     try {
       // Build form-style fields expected by the backend like:
       // shifts[0][id]: 1
@@ -360,18 +397,31 @@ class SalonRepository extends AbstractRepository {
       // shifts[0][start_time]: 2025-12-20 10:00:00
       // shifts[0][end_time]: 2025-12-20 18:00:00
       // shifts[0][is_active]: 1
-      final Map<String, dynamic> formBody = <String, dynamic>{};
+      final Map<String, dynamic> formBody = <String, dynamic>{
+        'force_update': forceUpdate ? 1 : 0,
+      };
       int shiftIndex = 0;
       for (final WeekDay day in weekDays) {
         for (final Period period in day.periods) {
+          final DateTime utcFrom = period.from.toUtc();
+          final DateTime utcTo = period.to.toUtc();
+          final String utcDayName = _dayNameFromDateTime(
+            utcFrom,
+            useSalonTime: false,
+          );
+
           final String prefix = 'shifts[$shiftIndex]';
           // prefer explicit period id when present
-          if (period.id != null) formBody['$prefix[id]'] = period.id;
+          if (period.id != null) {
+            formBody['$prefix[id]'] = period.id;
+          }
           // day name and times
-          formBody['$prefix[name_of_day]'] = day.name;
-          formBody['$prefix[start_time]'] =
-              period.from.toServerDateTimeOnlyFormat;
-          formBody['$prefix[end_time]'] = period.to.toServerDateTimeOnlyFormat;
+          // IMPORTANT:
+          // After converting to UTC, if the shift starts on a different day,
+          // send the UTC day name to the API.
+          formBody['$prefix[name_of_day]'] = utcDayName;
+          formBody['$prefix[start_time]'] = utcFrom.toServerDateTimeOnlyFormat;
+          formBody['$prefix[end_time]'] = utcTo.toServerDateTimeOnlyFormat;
           formBody['$prefix[is_active]'] = day.isOpen ? 1 : 0;
           shiftIndex++;
         }
@@ -393,7 +443,8 @@ class SalonRepository extends AbstractRepository {
   }
 
   /// Create new working hours entries.
-  Future<Either<ApiException, void>> createWorkingHours(
+  /// Returns a list of created periods with their IDs assigned by the server.
+  Future<Either<ApiException, List<Period>>> createWorkingHours(
     List<WeekDay> workingHours,
   ) async {
     try {
@@ -410,39 +461,70 @@ class SalonRepository extends AbstractRepository {
           .expand((WeekDay day) => day.periods)
           .first
           .userId;
-      if (userId != null) formBody['user_id'] = userId;
+      if (userId != null) {
+        formBody['user_id'] = userId;
+      }
+
+      // Keep track of the original periods in order for mapping
+      final List<Period> originalPeriods = workingHours
+          .expand((WeekDay day) => day.periods)
+          .toList();
 
       int shiftIndex = 0;
       for (final WeekDay day in workingHours) {
         for (final Period period in day.periods) {
+          final DateTime utcFrom = period.from.toUtc();
+          final DateTime utcTo = period.to.toUtc();
+          final String utcDayName = _dayNameFromDateTime(
+            utcFrom,
+            useSalonTime: false,
+          );
+
           final String prefix = 'shifts[$shiftIndex]';
           formBody['$prefix[type]'] = 'salon_shift';
           // optional shift name commented out by request
           // formBody['$prefix[name]'] = 'Morning Shift';
-          formBody['$prefix[name_of_day]'] = day.name;
-          formBody['$prefix[start_time]'] =
-              period.from.toServerDateTimeOnlyFormat;
-          formBody['$prefix[end_time]'] = period.to.toServerDateTimeOnlyFormat;
+          formBody['$prefix[name_of_day]'] = utcDayName;
+          formBody['$prefix[start_time]'] = utcFrom.toServerDateTimeOnlyFormat;
+          formBody['$prefix[end_time]'] = utcTo.toServerDateTimeOnlyFormat;
           formBody['$prefix[is_active]'] = day.isOpen ? 1 : 0;
           shiftIndex++;
         }
       }
 
-      await apiBaseHelper.post(
-        endpoint: Endpoints.shifts,
-        body: FormData.fromMap(formBody),
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(endpoint: Endpoints.shifts, body: FormData.fromMap(formBody))
+          .then((value) => value.data ?? <String, dynamic>{});
 
-      return const Right<ApiException, void>(null);
+      // Parse the created shifts from the response
+      final List<Period> createdPeriods = <Period>[];
+      try {
+        final dynamic data = response['data'];
+        if (data is List) {
+          for (int i = 0; i < data.length && i < originalPeriods.length; i++) {
+            final dynamic shift = data[i];
+            if (shift is Map && shift['id'] != null) {
+              // Create a period with the real ID from the server
+              createdPeriods.add(
+                originalPeriods[i].copyWith(id: shift['id'].toString()),
+              );
+            }
+          }
+        }
+      } catch (e) {
+        logger.w('Failed to parse createWorkingHours response: $e');
+      }
+
+      return Right<ApiException, List<Period>>(createdPeriods);
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, List<Period>>(error);
     } catch (error, stackTrace) {
       logger.e(
         'Error while creating working hours',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, void>(
+      return Left<ApiException, List<Period>>(
         UnknownException(message: error.toString(), url: Endpoints.shifts),
       );
     }
@@ -546,6 +628,53 @@ class SalonRepository extends AbstractRepository {
     }
   }
 
+  /// Return a salon shift to the specialist's working hours.
+  ///
+  /// Parameters:
+  /// - [userId] is the ID of the specialist.
+  /// - [ids] is the list of working hours IDs to be excluded.
+  ///
+  Future<Either<ApiException, void>> returnSalonShift(
+    String userId,
+    List<String> ids,
+  ) async {
+    final String endpoint = '${Endpoints.shifts}/users/override';
+    try {
+      if (ids.isEmpty) {
+        return const Right<ApiException, void>(null);
+      }
+
+      // Some backends accept bulk deletes, but if this endpoint only accepts a single id
+      // per request we send one request per id in parallel.
+      final List<Future<Response<dynamic>>> calls = ids
+          .map(
+            (String id) => apiBaseHelper.post(
+              endpoint: endpoint,
+              queryParameters: <String, String>{'_method': 'DELETE'},
+              body: FormData.fromMap(<String, dynamic>{
+                'user_id': userId,
+                'excluded_shift_id': id,
+              }),
+            ),
+          )
+          .toList();
+
+      await Future.wait(calls);
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting specialist working hours',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
   /// Exclude specific salon working hours for a specialist.
   /// - [userId] is the ID of the specialist.
   /// - [ids] is the list of working hours IDs to be excluded.
@@ -596,33 +725,122 @@ class SalonRepository extends AbstractRepository {
   /// {
   ///   "user_id": 1104,
   ///   "excluded_shift_id": 3,
+  ///   "is_active": 1,
   ///   "start_time": "2025-12-20 13:00:00",
   ///   "end_time": "2025-12-20 19:00:00"
   /// }
-  Future<Either<ApiException, void>> replaceSpecialistWorkingHours({
+  Future<Either<ApiException, Map<String, dynamic>>>
+  replaceSpecialistWorkingHours({
     required String userId,
-    required String excludedShiftId,
-    required DateTime startTime,
-    required DateTime endTime,
+    String? excludedShiftId,
+    required List<Period> customShifts,
+    bool? isOpen,
+    bool forceUpdate = false,
   }) async {
     final String endpoint = '${Endpoints.shifts}/users/replace';
+    logger.i(
+      'Replacing specialist working hours for user $userId, excluded shift $excludedShiftId, '
+      'customShifts: ${customShifts.length}, forceUpdate: $forceUpdate',
+    );
+
     try {
+      final Map<String, dynamic> body = <String, dynamic>{
+        'force_update': forceUpdate ? 1 : 0,
+        'user_id': userId,
+      };
+
+      // Only include excluded_shift_id when provided (replace against an existing salon shift)
+      if (excludedShiftId != null && excludedShiftId.isNotEmpty) {
+        body['excluded_shift_id'] = excludedShiftId;
+      }
+
+      // customShifts is required and must be non-empty
+      if (customShifts.isEmpty) {
+        return Left<ApiException, Map<String, dynamic>>(
+          UnknownException(
+            message: 'customShifts must be provided and non-empty',
+            url: endpoint,
+          ),
+        );
+      }
+
+      for (int i = 0; i < customShifts.length; i++) {
+        final Period p = customShifts[i];
+        body['custom_shifts[$i][start_time]'] =
+            p.from.toServerDateTimeOnlyFormat;
+        body['custom_shifts[$i][end_time]'] = p.to.toServerDateTimeOnlyFormat;
+        body['custom_shifts[$i][name_of_day]'] = _dayNameFromDateTime(
+          p.from,
+          useSalonTime: false,
+        );
+        // if(forceUpdate) {
+        //   body['custom_shifts[$i][force_update]'] = 1;
+        // }
+        // Only include is_active when caller explicitly provided it.
+        if (isOpen != null) {
+          body['custom_shifts[$i][is_active]'] = isOpen ? 1 : 0;
+        }
+      }
+
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(endpoint: endpoint, body: FormData.fromMap(body))
+          .then((value) => value.data ?? <String, dynamic>{});
+
+      final Map<String, dynamic> data = response['data'] is Map
+          ? Map<String, dynamic>.from(response['data'])
+          : <String, dynamic>{};
+
+      return Right<ApiException, Map<String, dynamic>>(data);
+    } on ApiException catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while replacing specialist working hours',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Toggle shift active status.
+  ///
+  /// - [shiftIds] is the list of shift IDs to be toggled.
+  /// - [isActive] is the new active status.
+  Future<Either<ApiException, void>> toggleShiftsActiveStatus(
+    List<String> shiftIds,
+    bool isActive, {
+    bool forceUpdate = false,
+  }) async {
+    final String endpoint = Endpoints.shifts;
+    try {
+      // Build form-style fields expected by the backend like:
+      // shifts[0][id]: 1
+      // shifts[0][is_active]: 1
+      final Map<String, dynamic> formBody = <String, dynamic>{
+        'force_update': forceUpdate ? 1 : 0,
+      };
+      int shiftIndex = 0;
+      for (final String shiftId in shiftIds) {
+        final String prefix = 'shifts[$shiftIndex]';
+        formBody['$prefix[id]'] = shiftId;
+        formBody['$prefix[is_active]'] = isActive ? 1 : 0;
+        shiftIndex++;
+      }
+
       await apiBaseHelper.post(
         endpoint: endpoint,
-        body: FormData.fromMap(<String, dynamic>{
-          'user_id': userId,
-          'excluded_shift_id': excludedShiftId,
-          'start_time': startTime.toServerDateTimeOnlyFormat,
-          'end_time': endTime.toServerDateTimeOnlyFormat,
-        }),
+        queryParameters: <String, dynamic>{'_method': 'PATCH'},
+        body: FormData.fromMap(formBody),
       );
-
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);
     } catch (error, stackTrace) {
       logger.e(
-        'Error while replacing specialist working hours',
+        'Error while toggling shifts active status',
         error: error,
         stackTrace: stackTrace,
       );
@@ -648,6 +866,9 @@ class SalonRepository extends AbstractRepository {
           .get(endpoint: endpoint)
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
+      // Get salon's country code for timezone conversions
+      final String? countryCode = _getSalonCountryCode();
+
       if (response['data'] != null) {
         final dynamic data = response['data'];
 
@@ -657,7 +878,17 @@ class SalonRepository extends AbstractRepository {
               <String, List<Period>>{};
           final Map<String, bool> isOpenByDay = <String, bool>{};
 
+          final Map<String, List<bool>> activeFlagsByDay =
+              <String, List<bool>>{};
+
+          int totalEntries = 0;
+          int skippedNoDayName = 0;
+          int skippedNoPeriod = 0;
+          int skippedMalformed = 0;
+          int successfullyParsed = 0;
+
           for (final dynamic entry in data) {
+            totalEntries++;
             try {
               final Map<dynamic, dynamic> entryMap =
                   entry as Map<dynamic, dynamic>;
@@ -666,13 +897,29 @@ class SalonRepository extends AbstractRepository {
                   <String, dynamic>{};
 
               final String? periodId = entryMap['id']?.toString();
-              final String dayName =
+              final String dayNameFromApi =
                   (attributes['name_of_day'] ?? attributes['day_name'] ?? '')
                       .toString();
-              if (dayName.isEmpty) continue;
 
               final String start = attributes['start_time']?.toString() ?? '';
               final String end = attributes['end_time']?.toString() ?? '';
+
+              // Convert to salon timezone, then determine the day by the salon local date
+              // (not by the backend-provided day name).
+              final String? dayName = _inferDayNameFromStart(
+                start,
+                fallbackDayName: dayNameFromApi,
+                countryCode: countryCode,
+              );
+              if (dayName == null || dayName.isEmpty) {
+                skippedNoDayName++;
+                logger.w(
+                  'Skipped salon shift entry: could not determine day name',
+                  error:
+                      'periodId=$periodId, dayNameFromApi=$dayNameFromApi, start=$start',
+                );
+                continue;
+              }
 
               if (start.isNotEmpty && end.isNotEmpty) {
                 final Period? period = _parsePeriodWithId(
@@ -680,21 +927,68 @@ class SalonRepository extends AbstractRepository {
                   end: end,
                   periodId: periodId,
                   userId: null,
+                  type: attributes['type']?.toString(),
+                  countryCode: countryCode,
                 );
                 if (period != null) {
                   periodsByDay
                       .putIfAbsent(dayName, () => <Period>[])
                       .add(period);
+                  successfullyParsed++;
+                } else {
+                  skippedNoPeriod++;
+                  logger.w(
+                    'Skipped salon shift entry: failed to parse period',
+                    error: 'periodId=$periodId, start=$start, end=$end',
+                  );
                 }
               }
 
-              isOpenByDay[dayName] =
-                  (attributes['is_active'] as bool?) ??
-                  isOpenByDay[dayName] ??
-                  false;
-            } catch (_) {
-              // ignore malformed entry
+              final dynamic activeVal = attributes['is_active'];
+              if (activeVal != null) {
+                activeFlagsByDay
+                    .putIfAbsent(dayName, () => <bool>[])
+                    .add(_parseIsActive(activeVal));
+              }
+            } catch (error, stackTrace) {
+              skippedMalformed++;
+              logger.e(
+                'Exception parsing salon shift entry',
+                error: error,
+                stackTrace: stackTrace,
+              );
             }
+          }
+
+          logger.i(
+            'Salon shifts parsing stats: total=$totalEntries, successful=$successfullyParsed, '
+            'skipped_no_day=$skippedNoDayName, skipped_no_period=$skippedNoPeriod, '
+            'skipped_malformed=$skippedMalformed',
+          );
+
+          if (skippedNoDayName > 0 ||
+              skippedNoPeriod > 0 ||
+              skippedMalformed > 0) {
+            Sentry.captureMessage(
+              'Some salon shifts were skipped during parsing',
+              level: SentryLevel.warning,
+              hint: Hint.withMap({
+                'total': totalEntries,
+                'successful': successfullyParsed,
+                'skipped_no_day_name': skippedNoDayName,
+                'skipped_no_period': skippedNoPeriod,
+                'skipped_malformed': skippedMalformed,
+                'countryCode': countryCode,
+              }),
+            );
+          }
+
+          // Consolidate active flags into isOpen map for salon-level data
+          for (final MapEntry<String, List<bool>> e
+              in activeFlagsByDay.entries) {
+            isOpenByDay[e.key] = e.value.isNotEmpty
+                ? e.value.every((bool v) => v)
+                : (isOpenByDay[e.key] ?? false);
           }
 
           // Build WeekDay list
@@ -828,6 +1122,9 @@ class SalonRepository extends AbstractRepository {
           .get(endpoint: endpoint)
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
+      // Get salon's country code for timezone conversions
+      final String? countryCode = _getSalonCountryCode();
+
       if (response['data'] != null) {
         final dynamic data = response['data'];
 
@@ -839,8 +1136,17 @@ class SalonRepository extends AbstractRepository {
               <String, Map<String, List<Period>>>{};
           final Map<String, Map<String, bool>> isOpenByUserAndDay =
               <String, Map<String, bool>>{};
+          final Map<String, Map<String, List<bool>>> activeFlagsByUserAndDay =
+              <String, Map<String, List<bool>>>{};
+
+          int totalEntries = 0;
+          int skippedNoDayName = 0;
+          int skippedNoPeriod = 0;
+          int skippedMalformed = 0;
+          int successfullyParsed = 0;
 
           for (final dynamic entry in data) {
+            totalEntries++;
             try {
               final Map<dynamic, dynamic> entryMap =
                   entry as Map<dynamic, dynamic>;
@@ -857,16 +1163,30 @@ class SalonRepository extends AbstractRepository {
                 final String? periodId =
                     entryMap['id']?.toString() ?? attributes['id']?.toString();
 
-                final String dayName =
+                final String dayNameFromApi =
                     (attributes['name_of_day'] ?? attributes['day_name'] ?? '')
                         .toString();
-                if (dayName.isEmpty) continue;
 
                 // Get user_id, defaulting to empty string if not present
                 final String userId = (attributes['user_id']?.toString()) ?? '';
 
                 final String start = attributes['start_time']?.toString() ?? '';
                 final String end = attributes['end_time']?.toString() ?? '';
+
+                final String? dayName = _inferDayNameFromStart(
+                  start,
+                  fallbackDayName: dayNameFromApi,
+                  countryCode: countryCode,
+                );
+                if (dayName == null || dayName.isEmpty) {
+                  skippedNoDayName++;
+                  logger.w(
+                    'Skipped specialist shift entry: could not determine day name',
+                    error:
+                        'userId=$userId, periodId=$periodId, dayNameFromApi=$dayNameFromApi, start=$start',
+                  );
+                  continue;
+                }
 
                 // Initialize maps for this user if needed
                 periodsByUserAndDay.putIfAbsent(
@@ -882,18 +1202,31 @@ class SalonRepository extends AbstractRepository {
                     end: end,
                     periodId: periodId,
                     userId: userId.isNotEmpty ? userId : null,
+                    type: attributes['type']?.toString(),
+                    countryCode: countryCode,
                   );
                   if (period != null) {
                     periodsByUserAndDay[userId]!
                         .putIfAbsent(dayName, () => <Period>[])
                         .add(period);
+                    successfullyParsed++;
+                  } else {
+                    skippedNoPeriod++;
+                    logger.w(
+                      'Skipped specialist shift entry: failed to parse period',
+                      error:
+                          'userId=$userId, periodId=$periodId, start=$start, end=$end',
+                    );
                   }
                 }
 
-                isOpenByUserAndDay[userId]![dayName] =
-                    (attributes['is_active'] as bool?) ??
-                    isOpenByUserAndDay[userId]![dayName] ??
-                    false;
+                final dynamic aActive = attributes['is_active'];
+                if (aActive != null) {
+                  activeFlagsByUserAndDay
+                      .putIfAbsent(userId, () => <String, List<bool>>{})
+                      .putIfAbsent(dayName, () => <bool>[])
+                      .add(_parseIsActive(aActive));
+                }
               } else if (entryMap.containsKey('user_id') &&
                   entryMap.containsKey('shifts')) {
                 // New per-user grouped format
@@ -913,13 +1246,27 @@ class SalonRepository extends AbstractRepository {
                     final Map<String, dynamic> shift =
                         s as Map<String, dynamic>;
                     final String? periodId = shift['id']?.toString();
-                    final String dayName =
+                    final String dayNameFromApi =
                         (shift['name_of_day'] ?? shift['day_name'] ?? '')
                             .toString();
-                    if (dayName.isEmpty) continue;
 
                     final String start = shift['start_time']?.toString() ?? '';
                     final String end = shift['end_time']?.toString() ?? '';
+
+                    final String? dayName = _inferDayNameFromStart(
+                      start,
+                      fallbackDayName: dayNameFromApi,
+                      countryCode: countryCode,
+                    );
+                    if (dayName == null || dayName.isEmpty) {
+                      skippedNoDayName++;
+                      logger.w(
+                        'Skipped specialist shift in grouped format: could not determine day name',
+                        error:
+                            'userId=$userId, periodId=$periodId, dayNameFromApi=$dayNameFromApi, start=$start',
+                      );
+                      continue;
+                    }
 
                     if (start.isNotEmpty && end.isNotEmpty) {
                       final Period? period = _parsePeriodWithId(
@@ -927,25 +1274,82 @@ class SalonRepository extends AbstractRepository {
                         end: end,
                         periodId: periodId,
                         userId: userId.isNotEmpty ? userId : null,
+                        type: shift['type']?.toString(),
+                        countryCode: countryCode,
                       );
                       if (period != null) {
                         periodsByUserAndDay[userId]!
                             .putIfAbsent(dayName, () => <Period>[])
                             .add(period);
+                        successfullyParsed++;
+                      } else {
+                        skippedNoPeriod++;
+                        logger.w(
+                          'Skipped specialist shift in grouped format: failed to parse period',
+                          error:
+                              'userId=$userId, periodId=$periodId, start=$start, end=$end',
+                        );
                       }
                     }
 
-                    isOpenByUserAndDay[userId]![dayName] =
-                        (shift['is_active'] as bool?) ??
-                        isOpenByUserAndDay[userId]![dayName] ??
-                        false;
-                  } catch (_) {
-                    // ignore malformed shift
+                    final dynamic sActive = shift['is_active'];
+                    if (sActive != null) {
+                      activeFlagsByUserAndDay
+                          .putIfAbsent(userId, () => <String, List<bool>>{})
+                          .putIfAbsent(dayName, () => <bool>[])
+                          .add(_parseIsActive(sActive));
+                    }
+                  } catch (error, stackTrace) {
+                    skippedMalformed++;
+                    logger.e(
+                      'Exception parsing specialist shift in grouped format',
+                      error: error,
+                      stackTrace: stackTrace,
+                    );
                   }
                 }
               }
-            } catch (_) {
-              // ignore malformed entry
+            } catch (error, stackTrace) {
+              skippedMalformed++;
+              logger.e(
+                'Exception parsing specialist shift entry',
+                error: error,
+                stackTrace: stackTrace,
+              );
+            }
+          }
+
+          logger.i(
+            'Specialist shifts parsing stats: total=$totalEntries, successful=$successfullyParsed, '
+            'skipped_no_day=$skippedNoDayName, skipped_no_period=$skippedNoPeriod, '
+            'skipped_malformed=$skippedMalformed',
+          );
+
+          if (skippedNoDayName > 0 ||
+              skippedNoPeriod > 0 ||
+              skippedMalformed > 0) {
+            Sentry.captureMessage(
+              'Some specialist shifts were skipped during parsing',
+              level: SentryLevel.warning,
+              hint: Hint.withMap({
+                'total': totalEntries,
+                'successful': successfullyParsed,
+                'skipped_no_day_name': skippedNoDayName,
+                'skipped_no_period': skippedNoPeriod,
+                'skipped_malformed': skippedMalformed,
+                'countryCode': countryCode,
+              }),
+            );
+          }
+
+          for (final String userId in activeFlagsByUserAndDay.keys) {
+            final Map<String, List<bool>> map =
+                activeFlagsByUserAndDay[userId]!;
+            for (final MapEntry<String, List<bool>> e in map.entries) {
+              isOpenByUserAndDay[userId] ??= <String, bool>{};
+              isOpenByUserAndDay[userId]![e.key] = e.value.isNotEmpty
+                  ? e.value.every((bool v) => v)
+                  : (isOpenByUserAndDay[userId]?[e.key] ?? false);
             }
           }
 
@@ -1258,21 +1662,133 @@ class SalonRepository extends AbstractRepository {
   /// [end] - End time string (e.g., "17:00" or "17:00:00")
   /// [periodId] - Optional period ID from the API
   /// [userId] - Optional user ID for the period
+  /// [countryCode] - Salon's country code for timezone conversion
   Period? _parsePeriodWithId({
     required String start,
     required String end,
     String? periodId,
     String? userId,
+    String? type,
+    String? countryCode,
   }) {
     try {
-      final DateTime fromTime =
-          DateTime.tryParse(start)?.toLocal() ?? DateTime.now();
-      final DateTime toTime =
-          DateTime.tryParse(end)?.toLocal() ?? DateTime.now();
+      final tz.TZDateTime? fromTime = _timezoneService.parseToLocalTime(
+        start,
+        countryCode,
+      );
+      final tz.TZDateTime? toTime = _timezoneService.parseToLocalTime(
+        end,
+        countryCode,
+      );
 
-      return Period(from: fromTime, to: toTime, id: periodId, userId: userId);
-    } catch (_) {
+      if (fromTime == null) {
+        logger.w(
+          'Failed to parse start time in _parsePeriodWithId',
+          error:
+              'start=$start, countryCode=$countryCode, userId=$userId, periodId=$periodId',
+        );
+        Sentry.captureMessage(
+          'Failed to parse shift start time',
+          level: SentryLevel.warning,
+          hint: Hint.withMap({
+            'start': start,
+            'countryCode': countryCode,
+            'userId': userId,
+            'periodId': periodId,
+          }),
+        );
+        return null;
+      }
+
+      if (toTime == null) {
+        logger.w(
+          'Failed to parse end time in _parsePeriodWithId',
+          error:
+              'end=$end, countryCode=$countryCode, userId=$userId, periodId=$periodId',
+        );
+        Sentry.captureMessage(
+          'Failed to parse shift end time',
+          level: SentryLevel.warning,
+          hint: Hint.withMap({
+            'end': end,
+            'countryCode': countryCode,
+            'userId': userId,
+            'periodId': periodId,
+          }),
+        );
+        return null;
+      }
+
+      return Period(
+        from: fromTime,
+        to: toTime,
+        id: periodId,
+        userId: userId,
+        type: PeriodTypeHelper.fromString(type),
+      );
+    } catch (error, stackTrace) {
+      logger.e(
+        'Exception in _parsePeriodWithId',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      Sentry.captureException(
+        error,
+        stackTrace: stackTrace,
+        hint: Hint.withMap({
+          'context': 'SalonRepository._parsePeriodWithId',
+          'start': start,
+          'end': end,
+          'countryCode': countryCode,
+          'userId': userId,
+          'periodId': periodId,
+        }),
+      );
       return null;
     }
+  }
+
+  /// Infer a canonical day name from the start time string.
+  ///
+  /// Requirement:
+  /// - Convert to salon timezone first.
+  /// - Then determine the day based on the date of the parsed time.
+  String? _inferDayNameFromStart(
+    String start, {
+    required String fallbackDayName,
+    String? countryCode,
+  }) {
+    if (start.isNotEmpty) {
+      final tz.TZDateTime? salonTime = _timezoneService.parseToLocalTime(
+        start,
+        countryCode,
+      );
+      if (salonTime != null) {
+        return _dayNameFromDateTime(salonTime, useSalonTime: true);
+      } else {
+        logger.w(
+          'Failed to infer day name from start time, using fallback',
+          error:
+              'start=$start, countryCode=$countryCode, fallback=$fallbackDayName',
+        );
+      }
+    }
+
+    return fallbackDayName.isNotEmpty ? fallbackDayName : null;
+  }
+
+  /// Convert a DateTime to a canonical weekday name used by the backend.
+  ///
+  /// Uses Sunday-start mapping (`weekday % 7`) to match the rest of the app.
+  /// [useSalonTime] - if true, assumes dt is already in salon timezone; if false, uses UTC
+  String _dayNameFromDateTime(DateTime dt, {required bool useSalonTime}) {
+    final DateTime t = useSalonTime ? dt : dt.toUtc();
+    final int idx = t.weekday % 7; // Sunday => 0
+    if (idx >= 0 && idx < DateTimeUtils.weekDays.length) {
+      return DateTimeUtils.weekDays[idx];
+    }
+    return DateTimeUtils.weekDays.isNotEmpty
+        ? DateTimeUtils.weekDays.first
+        : 'sunday';
   }
 }

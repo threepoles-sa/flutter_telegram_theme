@@ -4,6 +4,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class AuthRouteGuard extends AutoRouteGuard {
   @override
@@ -13,19 +14,23 @@ class AuthRouteGuard extends AutoRouteGuard {
     final AuthSettings? authSettings = appServices.authSettings;
     final bool isSalonSuspended = salon?.status.isSuspended ?? false;
 
+    logger.i('activeSalonId: ${authSettings?.activeSalonId}, '
+        'activeUserId: ${authSettings?.activeUserId}, '
+        'isSwitchUserEnable: ${authSettings?.isSwitchUserEnable}');
+
     if (authSettings?.activeUserId == null &&
         authSettings?.activeSalonId != null &&
         (authSettings?.isSwitchUserEnable ?? false)) {
-      resolver.redirect(const SwitchAccountRoute());
+      resolver.redirectUntil(const SwitchAccountRoute());
     } else if (salon != null && !isSalonSuspended) {
       // if we already have a logged in user, we push them to our home page.
       resolver.next(true);
     } else if (isSalonSuspended) {
       // if the salon is suspended, we redirect to the suspended page.
-      resolver.redirect(const SuspendedRoute());
+      resolver.redirectUntil(const SuspendedRoute());
     } else {
       // if we do not have a user yet, we resume navigation to the sign in page.
-      resolver.redirect(const LoginRoute());
+      resolver.redirectUntil(const LoginRoute());
     }
   }
 }

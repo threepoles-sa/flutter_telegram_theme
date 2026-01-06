@@ -18,6 +18,7 @@ import 'package:salon_template/firebase_options.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/helper/package_json_asset_loader.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
@@ -107,6 +108,9 @@ void main() async {
         supportedLocales: kSupportedLocales,
         fallbackLocale: kEnLocale,
         path: 'assets/translations',
+        extraAssetLoaders: <AssetLoader>[
+          const PackageJsonAssetLoader(packageName: 'in_app_whatsapp'),
+        ],
         child: LanguageResolverInitializer(child: MyApp(appRouter: appRouter)),
       ),
     ),

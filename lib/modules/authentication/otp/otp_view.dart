@@ -22,12 +22,14 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/helper/welcome_helper.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_repository.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -245,8 +247,12 @@ class _OtpViewState extends State<OtpView> {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
-          await context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-            const BaseRoute(),
+          final BaseViewCubit? baseViewCubit =
+              GetIt.I.isRegistered<BaseViewCubit>()
+              ? GetIt.I<BaseViewCubit>()
+              : null;
+          baseViewCubit?.setSuppressExitConfirmation(true);
+          await context.appRouter.replace(
             NavigationBarRoute(
               key: UniqueKey(),
               onInit: () {
@@ -350,7 +356,8 @@ class _OtpViewState extends State<OtpView> {
                 }
               },
             ),
-          ]);
+          );
+          baseViewCubit?.setSuppressExitConfirmation(false);
           break;
         case VerificationPurpose.updateAccount:
         case VerificationPurpose.updatePassword:
@@ -608,7 +615,7 @@ class _OtpViewState extends State<OtpView> {
               ),
             ],
           ),
-        ),
+        ).webMax(),
       ),
     );
   }

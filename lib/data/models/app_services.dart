@@ -24,6 +24,7 @@ import 'package:salon_template/services/event_providers/mixpanel_provider.dart';
 import 'package:salon_template/services/event_providers/posthog_provider.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:salon_template/services/quick_actions_service.dart';
+import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -368,6 +369,9 @@ class AppServicesImplementation extends AppServices {
       ),
     ]);
 
+    // Ensure TimezoneConfig reflects the signed-in user's salon
+    _ensureTimezoneConfigForCountry(_salon?.countryCode);
+
     // Update user token
     this.user = this.user?.copyWith(token: user.token);
 
@@ -422,6 +426,9 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> signOut({bool isLogoutPermanently = false}) async {
+    logger.i(
+      'Signing out user: ${user?.id}, isLogoutPermanently: $isLogoutPermanently',
+    );
     final NearpayHelper? nearpayHelper = GetIt.I.getSafe<NearpayHelper>();
 
     await Future.wait(<Future<void>>[
@@ -468,18 +475,22 @@ class AppServicesImplementation extends AppServices {
       _clearAllHiveBoxes(),
 
       // Send logout request to the server
-      UserRepository(
-        userId: user?.id ?? '',
-        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-        salonId: _salon?.id ?? '',
-      ).logout(),
+      if (isLogoutPermanently)
+        UserRepository(
+          userId: user?.id ?? '',
+          apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+          salonId: _salon?.id ?? '',
+        ).logout(),
 
       // Logout from NearPay SDK
-      if (nearpayHelper != null) nearpayHelper.logout(),
+      if (isLogoutPermanently)
+        if (nearpayHelper != null) nearpayHelper.logout(),
     ]);
 
     // Remove token from ApiBaseHelper
-    GetIt.I<ApiBaseHelper>().removeToken();
+    if (isLogoutPermanently) {
+      GetIt.I<ApiBaseHelper>().removeToken();
+    }
 
     // Clear EventSender user ID
     if (GetIt.I.isRegistered<EventSender>()) {
@@ -672,10 +683,43 @@ class AppServicesImplementation extends AppServices {
     }
   }
 
+  void _ensureTimezoneConfigForCountry(String? countryCode) {
+    try {
+      final String defaultCountryCode = countryCode?.toUpperCase() ?? 'SA';
+      final Map<String, String> mergedMap = TimezoneConfig().effectiveMap;
+      final String defaultTimezone =
+          mergedMap[defaultCountryCode] ?? TimezoneConfig().defaultTimezone;
+      final TimezoneConfig newConfig = TimezoneConfig(
+        defaultCountryCode: defaultCountryCode,
+        defaultTimezone: defaultTimezone,
+        countryToTimezoneMap: mergedMap,
+      );
+
+      final bool shouldUpdate =
+          !GetIt.I.isRegistered<TimezoneConfig>() ||
+          GetIt.I<TimezoneConfig>().defaultCountryCode.toUpperCase() !=
+              newConfig.defaultCountryCode.toUpperCase() ||
+          GetIt.I<TimezoneConfig>().defaultTimezone !=
+              newConfig.defaultTimezone;
+
+      if (shouldUpdate) {
+        if (GetIt.I.isRegistered<TimezoneConfig>()) {
+          GetIt.I.unregister<TimezoneConfig>();
+        }
+        GetIt.I.registerSingleton<TimezoneConfig>(newConfig);
+      }
+    } catch (_) {
+      // ignore
+    }
+  }
+
   @override
   Future<void> updateSalon(Salon salon, {bool updateSettings = false}) async {
     // Update salon property
     _salon = salon;
+
+    // Ensure TimezoneConfig reflects the updated salon
+    _ensureTimezoneConfigForCountry(salon.countryCode);
 
     // Update salon ID in auth settings if it exists
     if (authSettings != null) {

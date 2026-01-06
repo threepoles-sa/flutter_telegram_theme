@@ -6,17 +6,42 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:three_poles_core_app/data.dart';
 
 class DeeplinkHandler {
-  static const String _appPrefix = '/app';
+  /// Prefix used for shareek.app domain (e.g., shareek.app/my/...)
+  /// my.shareek.app uses no prefix
+  static const String _appPrefix = '/my';
   static const String _navigationBarSegment = 'navigation_bar';
 
+  /// Maps short external deep link paths to full internal route paths.
+  /// This allows users to share shorter URLs while keeping internal routing clean.
+  /// Note: Only nested routes work here. Direct tab routes (reports, purchases, lists)
+  /// require tab index switching which isn't supported via path mapping.
+  static const Map<String, String> _shortPathMappings = <String, String>{
+    // Reservation nested routes
+    '/reservation_details':
+        '/navigation_bar/reservation_management/reservation_details',
+  };
+
+  /// Expands a short path to its full internal path if a mapping exists.
+  /// Preserves any path parameters (like IDs) after the mapped segment.
+  static String expandShortPath(String path) {
+    for (final MapEntry<String, String> entry in _shortPathMappings.entries) {
+      if (path.startsWith(entry.key)) {
+        // Replace the short prefix with the full path, keeping any trailing segments
+        return path.replaceFirst(entry.key, entry.value);
+      }
+    }
+    return path;
+  }
+
+  /// Processes the path by stripping the /my prefix if present.
+  /// This handles links from shareek.app/my/... domain.
+  /// Links from my.shareek.app/... don't have this prefix.
   static String processAppPath(String path) {
     if (path.startsWith(_appPrefix)) {
       final String processedPath = path.substring(_appPrefix.length);
-      final String finalPath = processedPath.isEmpty ? '/' : processedPath;
-      return finalPath;
-    } else {
-      return path;
+      return processedPath.isEmpty ? '/' : processedPath;
     }
+    return path;
   }
 
   /// Extracts the target path by removing the navigation_bar segment
@@ -26,11 +51,11 @@ class DeeplinkHandler {
     // Split the path into segments
     final List<String> segments = path
         .split('/')
-        .where((s) => s.isNotEmpty)
+        .where((String s) => s.isNotEmpty)
         .toList();
 
     // Remove 'navigation_bar' segment if present
-    segments.removeWhere((segment) => segment == _navigationBarSegment);
+    segments.removeWhere((String segment) => segment == _navigationBarSegment);
 
     // Reconstruct the path
     return segments.isEmpty ? '/' : '/${segments.join('/')}';
@@ -40,10 +65,13 @@ class DeeplinkHandler {
     final String originalPath = deepLink.uri.path;
     final String processedPath = processAppPath(originalPath);
 
+    // Expand short paths to full internal paths
+    final String expandedPath = expandShortPath(processedPath);
+
     // If the deep link contains 'navigation_bar', we need to initialize
     // the navigation bar first, then navigate to the target route
-    if (processedPath.contains(_navigationBarSegment)) {
-      final String targetPath = _extractTargetPath(processedPath);
+    if (expandedPath.contains(_navigationBarSegment)) {
+      final String targetPath = _extractTargetPath(expandedPath);
       final String fullTargetPath = deepLink.uri.query.isNotEmpty
           ? '$targetPath?${deepLink.uri.query}'
           : targetPath;
@@ -57,30 +85,27 @@ class DeeplinkHandler {
 
         // Get the router that manages BaseRoute's children (NavigationBar, AccountInfo, etc.)
         // This is the correct router to use for popping overlays
-        final StackRouter? baseRouter =
-            globalAppRouter.innerRouterOf<StackRouter>(BaseRoute.name);
+        final StackRouter? baseRouter = globalAppRouter
+            .innerRouterOf<StackRouter>(BaseRoute.name);
 
         if (baseRouter != null && baseRouter.canPop()) {
           // Pop any routes above NavigationBarRoute (like AccountInformation)
           baseRouter.popUntilRouteWithName(NavigationBarRoute.name);
         }
 
-        GetIt.I<TabsRouter>().navigateNamed(
-          path,
-          includePrefixMatches: true,
-        );
+        GetIt.I<TabsRouter>().navigatePath(path, includePrefixMatches: true);
         return DeepLink.none;
       } else {
         // Return IntroRoute with the full path (including navigation_bar)
         // This will be handled by routeToNextScreen in intro_view.dart
-        return DeepLink.single(IntroRoute(routeTo: processedPath));
+        return DeepLink.single(IntroRoute(routeTo: expandedPath));
       }
     }
 
     if (GetIt.I.isRegistered<TabsRouter>()) {
-      return _handleTabsRouterNavigation(deepLink, processedPath);
+      return _handleTabsRouterNavigation(deepLink, expandedPath);
     } else {
-      return _handleIntroRouteNavigation(deepLink, processedPath);
+      return _handleIntroRouteNavigation(deepLink, expandedPath);
     }
   }
 
@@ -92,7 +117,7 @@ class DeeplinkHandler {
         ? '$processedPath?${deepLink.uri.query}'
         : processedPath;
 
-    GetIt.I<TabsRouter>().navigateNamed(fullPath, includePrefixMatches: true);
+    GetIt.I<TabsRouter>().navigatePath(fullPath, includePrefixMatches: true);
 
     return DeepLink.none;
   }
@@ -133,8 +158,11 @@ class AppRouteInformationParser extends RouteInformationParser<Object> {
     final String originalPath = routeInformation.uri.path;
     final String processedPath = DeeplinkHandler.processAppPath(originalPath);
 
+    // Also expand short paths here for hot deep links
+    final String expandedPath = DeeplinkHandler.expandShortPath(processedPath);
+
     final RouteInformation newRouteInformation = RouteInformation(
-      uri: routeInformation.uri.replace(path: processedPath),
+      uri: routeInformation.uri.replace(path: expandedPath),
       state: routeInformation.state,
     );
 

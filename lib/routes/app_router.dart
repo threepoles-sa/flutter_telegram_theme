@@ -1,10 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:playx_version_update/playx_version_update.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/modules/app/force_update_view.dart';
@@ -52,6 +50,9 @@ import 'package:salon_template/modules/reservation_management/reservation_manage
 import 'package:salon_template/modules/salon_paths/views/salon_path_view.dart';
 import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
 import 'package:salon_template/modules/setup_salon_complete/complete_account_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_chat_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_config/shareek_whats_config_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
@@ -81,129 +82,8 @@ part 'app_router.gr.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'View,Route')
 class AppRouter extends RootStackRouter {
-  /// Centralized fallback routes for navigation after page refresh.
-  /// When a user refreshes a page, browser history is lost.
-  /// This map defines where each route should fallback to (its logical parent).
-  ///
-  /// Key: Route name (use the generated route class name without 'Route' suffix)
-  /// Value: Builder function returning the fallback route (parent route)
-  ///
-  /// UPDATE THIS MAP WHEN ADDING NEW FULL-SCREEN ROUTES!
-  static final Map<String, PageRouteInfo<dynamic> Function()>
-  routeFallbacks = <String, PageRouteInfo<dynamic> Function()>{
-    // === Lists Tab Direct Children ===
-    'SalonSettings': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'SpecialistsManagement': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'ServicesManagement': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'Feedback': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'SetupSalon': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'AppSettings': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'SwitchAccount': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'Invitation': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'Subscriptions': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'PosManagement': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'AccountInformation': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-    'HelpCenter': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
-      ],
-    ),
-
-    // === Purchases Management Children ===
-    'NewPurchase': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        const PurchasesManagementBaseRoute(
-          children: <PageRouteInfo<Object?>>[PurchasesManagementRoute()],
-        ),
-      ],
-    ),
-    'PurchaseDetails': () => NavigationBarRoute(
-      children: <PageRouteInfo<Object?>>[
-        const PurchasesManagementBaseRoute(
-          children: <PageRouteInfo<Object?>>[PurchasesManagementRoute()],
-        ),
-      ],
-    ),
-
-    // === Specialists Management Children ===
-    'SpecialistEditing': () => SpecialistsManagementRoute(),
-    'SpecialistDetails': () => SpecialistsManagementRoute(),
-    'FinancialHistory': () => SpecialistsManagementRoute(),
-    'NewContract': () => SpecialistsManagementRoute(),
-    'NewIncentive': () => SpecialistsManagementRoute(),
-
-    // === Services Management Children ===
-    'ServicesPackageEditing': () => ServicesManagementRoute(),
-    'ServiceEditing': () => ServicesManagementRoute(),
-
-    // === Salon Settings Children ===
-    'OpeningHours': () => const SalonSettingsRoute(),
-    'SalonPath': () => const SalonSettingsRoute(),
-
-    // === Feedback Children ===
-    'CreatePost': () => const FeedbackRoute(),
-    'PostDetails': () => const FeedbackRoute(),
-
-    // === Special Cases (auth-based fallback) ===
-    'TermsAndConditions': () {
-      // Fallback based on auth state: authenticated -> Lists, unauthenticated -> Register
-      if (GetIt.I.isRegistered<AppServices>() &&
-          GetIt.I.get<AppServices>().user != null) {
-        return NavigationBarRoute(
-          children: <PageRouteInfo<Object?>>[
-            ListsViewBaseRoute(
-              children: <PageRouteInfo<Object?>>[ListsRoute()],
-            ),
-          ],
-        );
-      }
-      return RegisterRoute();
-    },
-  };
+  // Note: Route fallbacks are now centralized in NavigationFallbackHelper.
+  // See lib/helper/navigation_fallback_helper.dart for fallback definitions.
 
   @override
   List<AutoRoute> get routes => <AutoRoute>[
@@ -412,8 +292,19 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: PosManagementRoute.page, path: DeepLinks.posManagement),
         AutoRoute(page: FeedbackRoute.page, path: DeepLinks.feedback),
         AutoRoute(page: CreatePostRoute.page, path: DeepLinks.newFeedback),
+        AutoRoute(
+          restorationId: (RouteMatch route) =>
+              '${route.name}-${route.params.get('chatId')}',
+          page: ShareekWhatsChatRoute.page,
+          path: '${DeepLinks.shareekWhatsChat}/:chatId',
+        ),
+        AutoRoute(
+          page: ShareekWhatsConfigRoute.page,
+          path: DeepLinks.shareekWhatsConfig,
+        ),
         AutoRoute(page: PostDetailsRoute.page),
         AutoRoute(page: SalonPathRoute.page, path: DeepLinks.salonPath),
+        AutoRoute(page: ShareekWhatsRoute.page, path: DeepLinks.shareekWhats),
       ],
     ),
   ];

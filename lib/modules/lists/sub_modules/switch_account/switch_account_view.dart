@@ -17,6 +17,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/cubit/switch_account_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -25,7 +26,6 @@ import 'package:salon_template/widgets/role_chips.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:shimmer/shimmer.dart';
@@ -80,7 +80,9 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.switch_account.tr()),
-          leading: NavigationHelper.buildBackButton(context),
+          leading: appServices.user != null && appRouter.canPop()
+              ? NavigationHelper.buildBackButton(context)
+              : null,
           actions: <Widget>[
             // Logout button
             // If the user is not logged in, the logout button will not be displayed.
@@ -89,11 +91,21 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                 icon: const Icon(Icons.logout, color: kRedColor),
                 onPressed: () async {
                   try {
+                    final BaseViewCubit? baseViewCubit =
+                        GetIt.I.isRegistered<BaseViewCubit>()
+                        ? GetIt.I<BaseViewCubit>()
+                        : null;
+                    baseViewCubit?.setSuppressExitConfirmation(true);
                     await appServices.signOut(isLogoutPermanently: true);
                   } finally {
                     await appRouter.replaceAll(<PageRouteInfo<dynamic>>[
                       const LoginRoute(),
                     ]);
+                    final BaseViewCubit? baseViewCubit =
+                        GetIt.I.isRegistered<BaseViewCubit>()
+                        ? GetIt.I<BaseViewCubit>()
+                        : null;
+                    baseViewCubit?.setSuppressExitConfirmation(false);
                   }
                 },
               ),

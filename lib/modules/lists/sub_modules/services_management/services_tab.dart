@@ -188,21 +188,45 @@ class ServicesTab extends StatelessWidget {
                         PermissionHelper.hasPermission(
                           PermissionKey.editService,
                         )
-                        ? Switch(
-                            value: service.isActive,
-                            onChanged: (bool value) {
-                              eventSender?.addEvent(
-                                AnalyticsEvent(
-                                  eventTags?.itemClicked ?? 'item_clicked',
-                                  properties: <String, dynamic>{
-                                    'item_name': 'service_status',
-                                    'action': value ? 'activate' : 'deactivate',
-                                    'service_id': service.id,
+                        ? BlocBuilder<
+                            ServicesManagementCubit,
+                            ServicesManagementState
+                          >(
+                            buildWhen:
+                                (
+                                  ServicesManagementState previous,
+                                  ServicesManagementState current,
+                                ) =>
+                                    previous.serviceRequestStatus[service.id] !=
+                                    current.serviceRequestStatus[service.id],
+                            builder:
+                                (
+                                  BuildContext context,
+                                  ServicesManagementState state,
+                                ) => AnimatedSwitch(
+                                  value: service.isActive,
+                                  loading:
+                                      state
+                                          .serviceRequestStatus[service.id]
+                                          ?.isLoading ??
+                                      false,
+                                  onChanged: (bool value) {
+                                    eventSender?.addEvent(
+                                      AnalyticsEvent(
+                                        eventTags?.itemClicked ??
+                                            'item_clicked',
+                                        properties: <String, dynamic>{
+                                          'item_name': 'service_status',
+                                          'action': value
+                                              ? 'activate'
+                                              : 'deactivate',
+                                          'service_id': service.id,
+                                        },
+                                      ),
+                                    );
+                                    onServiceStatusChanged(service);
                                   },
                                 ),
-                              );
-                              onServiceStatusChanged(service);
-                            },
                           )
                         : null,
                     onPress: () async {
@@ -307,8 +331,11 @@ class ServicesTab extends StatelessWidget {
               ),
               trailing:
                   PermissionHelper.hasPermission(PermissionKey.editService)
-                  ? Switch(
+                  ? AnimatedSwitch(
                       value: service.isActive,
+                      loading:
+                          state.serviceRequestStatus[service.id]?.isLoading ??
+                          false,
                       onChanged: (bool value) {
                         eventSender?.addEvent(
                           AnalyticsEvent(

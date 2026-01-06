@@ -18,6 +18,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -52,6 +53,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   // Debounce timer for date range changes to avoid excessive API calls
   Timer? _dateRangeDebounceTimer;
+  Timer? _calendarSuccessTimer;
 
   ReservationManagementCubit(
     this._reservationRepository,
@@ -75,13 +77,67 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
          ),
        );
 
-  void setFilterData(FilterData filterData) =>
-      emit(state.copyWith(filterData: filterData));
+  void setFilterData(FilterData filterData) {
+    final bool isCalendarView =
+        state.viewMode == ReservationViewMode.month ||
+        state.viewMode == ReservationViewMode.threeDays;
+
+    // In calendar/3-days views, date range is driven by the currently-visible
+    // window (month or centered 3-days). Ignore any explicit date-range filter.
+    final FilterData effectiveFilterData = isCalendarView
+        ? filterData.copyWith(startDate: null, endDate: null)
+        : filterData;
+
+    emit(
+      state.copyWith(
+        filterData: effectiveFilterData,
+        // Force refetch when filters change in calendar/3-days.
+        clearLoadedRange: isCalendarView,
+        calendarRequestStatus: isCalendarView
+            ? RequestStatus.loading
+            : state.calendarRequestStatus,
+      ),
+    );
+
+    // Trigger data fetch for calendar views when filter changes.
+    if (isCalendarView) {
+      _debounceFetchDataForCurrentView();
+    }
+  }
 
   void setViewMode(ReservationViewMode viewMode) {
+    final ReservationViewMode previousViewMode = state.viewMode;
     emit(state.copyWith(viewMode: viewMode));
+
+    // When returning to list view, reload list data so it is always fresh and
+    // to avoid the prior scenario where calendar loads overwrote list data.
+    if (viewMode == ReservationViewMode.list &&
+        previousViewMode != ReservationViewMode.list) {
+      if (!isClosed) {
+        emit(state.copyWith(requestStatus: RequestStatus.loading));
+      }
+      // Fire and forget; UI already shows loading state.
+      unawaited(updateReservationGroup(reloadAllData: false));
+      return;
+    }
+
     // Fetch data for the new view if needed
     _fetchDataForCurrentView();
+  }
+
+  QueryList<Reservation> _replaceReservationInQueryList(
+    QueryList<Reservation> queryList,
+    Reservation reservation,
+  ) {
+    final List<Reservation> data = queryList.data.toList();
+    final int index = data.indexWhere(
+      (Reservation element) => element.id == reservation.id,
+    );
+    if (index == -1) {
+      return queryList;
+    }
+    data[index] = reservation;
+    return queryList.copyWith(data: data);
   }
 
   /// Persist UI state: legend visibility
@@ -162,13 +218,23 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   /// Persist month page index (calendar)
   void setMonthPageIndex(int index) {
-    emit(state.copyWith(monthPageIndex: index));
+    emit(
+      state.copyWith(
+        monthPageIndex: index,
+        calendarRequestStatus: RequestStatus.loading,
+      ),
+    );
     _debounceFetchDataForCurrentView();
   }
 
   /// Persist three-days page index
   void setThreeDaysPageIndex(int index) {
-    emit(state.copyWith(threeDaysPageIndex: index));
+    emit(
+      state.copyWith(
+        threeDaysPageIndex: index,
+        calendarRequestStatus: RequestStatus.loading,
+      ),
+    );
     _debounceFetchDataForCurrentView();
   }
 
@@ -460,11 +526,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   /// [reservation] is the reservation to be updated.
   ///
   void updateReservation(Reservation reservation) {
-    final List<Reservation> allReservations = state.reservations.data.toList();
-    final int index = allReservations.indexWhere(
-      (Reservation element) => element.id == reservation.id,
-    );
-    allReservations[index] = reservation;
+    final QueryList<Reservation> updatedListReservations =
+        _replaceReservationInQueryList(state.reservations, reservation);
+    final QueryList<Reservation> updatedCalendarReservations =
+        _replaceReservationInQueryList(state.calendarReservations, reservation);
 
     // Update services in allServices list with prices from the reservation
     List<Service> updatedAllServices = state.allServices.toList();
@@ -490,16 +555,22 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       }
     }
 
-    if (!isClosed) {
-      emit(
-        state.copyWith(
-          reservations: state.reservations.copyWith(data: allReservations),
-          dailyReservations: allReservations.groupIntoDays(),
-          allServices: updatedAllServices,
-          allServicesPackages: updatedAllPackages,
+    if (isClosed) return;
+
+    emit(
+      state.copyWith(
+        reservations: updatedListReservations,
+        dailyReservations: updatedListReservations.data
+            .toList()
+            .groupIntoDays(),
+        calendarReservations: updatedCalendarReservations,
+        calendarDailyReservations: _groupReservationsByDay(
+          updatedCalendarReservations.data,
         ),
-      );
-    }
+        allServices: updatedAllServices,
+        allServicesPackages: updatedAllPackages,
+      ),
+    );
   }
 
   void setServicesPackages(List<ServicesPackage> servicesPackages) {
@@ -639,35 +710,44 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   /// Fetch data for the currently visible date range based on view mode
   Future<void> _fetchDataForCurrentView() async {
+    if (state.viewMode == ReservationViewMode.list) {
+      return;
+    }
+
     final (DateTime startDate, DateTime endDate) = _getVisibleDateRange();
 
-    // Check if we already have data for this range (with 3-day buffer)
-    if (state.loadedStartDate != null && state.loadedEndDate != null) {
-      final DateTime bufferedStart = startDate.subtract(
-        const Duration(days: 3),
-      );
-      final DateTime bufferedEnd = endDate.add(const Duration(days: 3));
+    final bool isCalendarView =
+        state.viewMode == ReservationViewMode.month ||
+        state.viewMode == ReservationViewMode.threeDays;
 
-      if (bufferedStart.isAfter(state.loadedStartDate!) ||
-          bufferedStart.isAtSameMomentAs(state.loadedStartDate!)) {
-        if (bufferedEnd.isBefore(state.loadedEndDate!) ||
-            bufferedEnd.isAtSameMomentAs(state.loadedEndDate!)) {
-          // Data already loaded, no need to fetch
+    // Check if we already have data for the currently-visible range.
+    if (state.loadedStartDate != null && state.loadedEndDate != null) {
+      if (startDate.isAfter(state.loadedStartDate!) ||
+          startDate.isAtSameMomentAs(state.loadedStartDate!)) {
+        if (endDate.isBefore(state.loadedEndDate!) ||
+            endDate.isAtSameMomentAs(state.loadedEndDate!)) {
+          // Data already loaded, no need to fetch.
+          // Reset overlay if it was set to loading.
+          if (isCalendarView && state.calendarRequestStatus.isLoading) {
+            emit(state.copyWith(calendarRequestStatus: RequestStatus.success));
+            _setCalendarSuccessTemporarily();
+          }
           return;
         }
       }
     }
 
-    // Fetch data with buffer for smoother page changes
-    final DateTime fetchStart = startDate.subtract(const Duration(days: 7));
-    final DateTime fetchEnd = endDate.add(const Duration(days: 7));
+    if (isCalendarView && !state.calendarRequestStatus.isLoading) {
+      emit(state.copyWith(calendarRequestStatus: RequestStatus.loading));
+    }
 
-    await _fetchReservationsForDateRange(fetchStart, fetchEnd);
+    // Fetch data for the visible range only.
+    await _fetchReservationsForDateRange(startDate, endDate);
   }
 
   /// Get visible date range based on current view mode and page index
   (DateTime, DateTime) _getVisibleDateRange() {
-    final DateTime today = DateTime.now().toLocal();
+    final DateTime today = DateTimeUtils.getCurrentTimeInSalonTimezone();
 
     switch (state.viewMode) {
       case ReservationViewMode.list:
@@ -718,7 +798,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   /// Generate months list matching calendar view logic
   List<DateTime> _generateMonthsList() {
-    final DateTime today = DateTime.now().toLocal();
+    final DateTime today = DateTimeUtils.getCurrentTimeInSalonTimezone();
     final List<DateTime> months = <DateTime>[];
     final int currentYear = today.year;
 
@@ -743,6 +823,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     DateTime endDate,
   ) async {
     try {
+      // Set loading state for calendar views
+      if (state.viewMode == ReservationViewMode.month ||
+          state.viewMode == ReservationViewMode.threeDays) {
+        emit(state.copyWith(calendarRequestStatus: RequestStatus.loading));
+      }
+
       // Create filter data with date range
       final FilterData dateFilter = state.filterData.copyWith(
         startDate: startDate,
@@ -766,18 +852,30 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       result.fold(
         (ApiException error) {
           logger.e('Error fetching reservations for date range: $error');
+          if (!isClosed) {
+            emit(state.copyWith(calendarRequestStatus: RequestStatus.failure));
+          }
         },
         (QueryList<Reservation> reservations) {
+          logger.i(
+            'Fetched ${reservations.data.length} reservations '
+            'for date range $startDate to $endDate '
+            'loadAll: $shouldLoadAll',
+          );
           if (!isClosed) {
             // Update state with new reservations and loaded date range
             emit(
               state.copyWith(
-                reservations: reservations,
-                dailyReservations: _groupReservationsByDay(reservations.data),
+                calendarReservations: reservations,
+                calendarDailyReservations: _groupReservationsByDay(
+                  reservations.data,
+                ),
                 loadedStartDate: startDate,
                 loadedEndDate: endDate,
+                calendarRequestStatus: RequestStatus.success,
               ),
             );
+            _setCalendarSuccessTemporarily();
           }
         },
       );
@@ -788,6 +886,17 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         stackTrace: s,
       );
     }
+  }
+
+  void _setCalendarSuccessTemporarily() {
+    // Cancel any existing timer
+    _calendarSuccessTimer?.cancel();
+    if (!isClosed) {
+      emit(state.copyWith(showCalendarSuccess: true));
+    }
+    _calendarSuccessTimer = Timer(const Duration(seconds: 2), () {
+      if (!isClosed) emit(state.copyWith(showCalendarSuccess: false));
+    });
   }
 
   /// Group reservations by day for efficient lookup

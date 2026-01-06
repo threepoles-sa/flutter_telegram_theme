@@ -45,6 +45,7 @@ import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:salon_template/widgets/animated_switch.dart';
 
 part 'services_packages_tab.dart';
 part 'services_tab.dart';

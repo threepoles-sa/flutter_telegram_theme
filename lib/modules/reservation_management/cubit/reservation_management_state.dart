@@ -19,9 +19,18 @@ class TimeSlotRange {
 
 class ReservationManagementState extends Equatable {
   final QueryList<Reservation> reservations;
+
+  /// Data used by calendar views (month/3-days). Kept separate from list-view
+  /// pagination results so switching views doesn't clobber list data.
+  final QueryList<Reservation> calendarReservations;
   final List<User> specialists;
   final Map<String, List<Reservation>> dailyReservations;
+
+  /// Grouped reservations for calendar views.
+  final Map<String, List<Reservation>> calendarDailyReservations;
   final RequestStatus requestStatus;
+  // Separate request status for calendar view data (month/3-days)
+  final RequestStatus calendarRequestStatus;
   final FilterData filterData;
   final List<Service> allServices;
   final List<ServicesPackage> allServicesPackages;
@@ -36,14 +45,20 @@ class ReservationManagementState extends Equatable {
   // Track loaded date ranges to avoid redundant API calls
   final DateTime? loadedStartDate;
   final DateTime? loadedEndDate;
+  final bool showCalendarSuccess;
 
   ReservationManagementState({
     this.reservations = const QueryList<Reservation>(data: <Reservation>[]),
+    this.calendarReservations = const QueryList<Reservation>(
+      data: <Reservation>[],
+    ),
     this.dailyReservations = const <String, List<Reservation>>{},
+    this.calendarDailyReservations = const <String, List<Reservation>>{},
     this.allServices = const <Service>[],
     this.allServicesPackages = const <ServicesPackage>[],
     this.allClients = const <Client>[],
     this.requestStatus = RequestStatus.initial,
+    this.calendarRequestStatus = RequestStatus.initial,
     this.specialists = const <User>[],
     this.filterData = const FilterData(
       statuses: <ElementStatus>[],
@@ -61,16 +76,21 @@ class ReservationManagementState extends Equatable {
     this.expandedDayContext,
     this.loadedStartDate,
     this.loadedEndDate,
+    this.showCalendarSuccess = false,
   }) : monthPageIndex =
-           monthPageIndex ?? (12 + DateTime.now().toLocal().month - 1);
+           monthPageIndex ??
+           (12 + DateTimeUtils.getCurrentTimeInSalonTimezone().month - 1);
 
   ReservationManagementState copyWith({
     QueryList<Reservation>? reservations,
+    QueryList<Reservation>? calendarReservations,
     Map<String, List<Reservation>>? dailyReservations,
+    Map<String, List<Reservation>>? calendarDailyReservations,
     List<Service>? allServices,
     List<ServicesPackage>? allServicesPackages,
     List<Client>? allClients,
     RequestStatus? requestStatus,
+    RequestStatus? calendarRequestStatus,
     List<User>? specialists,
     FilterData? filterData,
     ReservationViewMode? viewMode,
@@ -81,15 +101,21 @@ class ReservationManagementState extends Equatable {
     DateTime? expandedDay,
     List<DateTime>? expandedDayContext,
     bool clearExpandedDay = false,
+    bool clearLoadedRange = false,
     DateTime? loadedStartDate,
     DateTime? loadedEndDate,
+    bool? showCalendarSuccess,
   }) => ReservationManagementState(
     reservations: reservations ?? this.reservations,
+    calendarReservations: calendarReservations ?? this.calendarReservations,
     dailyReservations: dailyReservations ?? this.dailyReservations,
+    calendarDailyReservations:
+        calendarDailyReservations ?? this.calendarDailyReservations,
     allServices: allServices ?? this.allServices,
     allServicesPackages: allServicesPackages ?? this.allServicesPackages,
     allClients: allClients ?? this.allClients,
     requestStatus: requestStatus ?? this.requestStatus,
+    calendarRequestStatus: calendarRequestStatus ?? this.calendarRequestStatus,
     specialists: specialists ?? this.specialists,
     filterData: filterData ?? this.filterData,
     viewMode: viewMode ?? this.viewMode,
@@ -101,8 +127,13 @@ class ReservationManagementState extends Equatable {
     expandedDayContext: clearExpandedDay
         ? null
         : (expandedDayContext ?? this.expandedDayContext),
-    loadedStartDate: loadedStartDate ?? this.loadedStartDate,
-    loadedEndDate: loadedEndDate ?? this.loadedEndDate,
+    loadedStartDate: clearLoadedRange
+        ? null
+        : (loadedStartDate ?? this.loadedStartDate),
+    loadedEndDate: clearLoadedRange
+        ? null
+        : (loadedEndDate ?? this.loadedEndDate),
+    showCalendarSuccess: showCalendarSuccess ?? this.showCalendarSuccess,
   );
 
   @override
@@ -112,11 +143,14 @@ class ReservationManagementState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     reservations,
+    calendarReservations,
     dailyReservations,
+    calendarDailyReservations,
     allServices,
     allServicesPackages,
     allClients,
     requestStatus,
+    calendarRequestStatus,
     specialists,
     filterData,
     viewMode,
@@ -128,5 +162,6 @@ class ReservationManagementState extends Equatable {
     expandedDayContext,
     loadedStartDate,
     loadedEndDate,
+    showCalendarSuccess,
   ];
 }

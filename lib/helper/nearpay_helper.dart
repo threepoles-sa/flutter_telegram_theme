@@ -450,7 +450,7 @@ class NearpayHelperImpl implements NearpayHelper {
             amount: (amount * 100).toInt(),
             scheme: null,
             customerReferenceNumber: transactionUuid,
-            transactionUuid: transactionUuid,
+            intentUUID: transactionUuid,
             callbacks: PurchaseCallbacks(
               cardReaderCallbacks: CardReaderCallbacks(
                 onReadingStarted: () => logger.i('Reading started...'),
@@ -489,6 +489,15 @@ class NearpayHelperImpl implements NearpayHelper {
                     Exception('Card read failure: $message'),
                     stackTrace: StackTrace.current,
                   );
+                },
+                onReaderDismissed: () {
+                  // Handle reader dismissed if needed
+                  logger.i('Reader dismissed');
+                  onReaderFinished?.call();
+                  onSendTransactionFailure?.call(
+                    LocaleKeys.payment_was_cancelled_by_user.tr(),
+                  );
+                  isSuccess = false;
                 },
               ),
               onSendTransactionFailure: (String message) {

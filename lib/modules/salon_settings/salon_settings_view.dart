@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -18,6 +19,7 @@ import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -26,7 +28,6 @@ import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -35,6 +36,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
+import 'package:three_poles_core_app/helper/text_input/max_num_value.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
@@ -98,6 +100,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
   ListsCubit get _listsCubit => GetIt.I<ListsCubit>();
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  final bool isCustomSiteManagementEnabled =
+      FeatureControl.instance.isCustomerSiteManagementEnabled;
 
   @override
   void initState() {
@@ -228,6 +233,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
       padding: const EdgeInsets.all(8.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Expanded(
             child: Padding(
@@ -630,6 +636,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                   ),
 
                                 // Cancellation policy & auto-ban (expanded inline)
+                                if(isCustomSiteManagementEnabled)
                                 ExpansionTile(
                                   title: Row(
                                     children: <Widget>[
@@ -689,7 +696,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           inputFormatters: <TextInputFormatter>[
                                             FilteringTextInputFormatter
                                                 .digitsOnly,
+                                            MaxNumValue(168, autoReplace: true),
                                           ],
+                                          maxLength: 3,
                                           onChanged: (String value) {
                                             final int val =
                                                 int.tryParse(value) ?? 0;
@@ -705,7 +714,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                             final int val =
                                                 int.tryParse(v ?? '') ?? 0;
                                             if (val < 1) {
-                                              return 'value_must_be_at_least_1'
+                                              return LocaleKeys
+                                                  .value_must_be_at_least_1
                                                   .tr();
                                             }
                                             return null;
@@ -729,7 +739,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           inputFormatters: <TextInputFormatter>[
                                             FilteringTextInputFormatter
                                                 .digitsOnly,
+                                            MaxNumValue(99, autoReplace: true),
                                           ],
+                                          maxLength: 2,
                                           onChanged: (String value) {
                                             final int val =
                                                 int.tryParse(value) ?? 0;
@@ -743,7 +755,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                             final int val =
                                                 int.tryParse(v ?? '') ?? 0;
                                             if (val < 1) {
-                                              return 'value_must_be_at_least_1'
+                                              return LocaleKeys
+                                                  .value_must_be_at_least_1
                                                   .tr();
                                             }
                                             return null;
@@ -767,7 +780,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           inputFormatters: <TextInputFormatter>[
                                             FilteringTextInputFormatter
                                                 .digitsOnly,
+                                            MaxNumValue(365, autoReplace: true),
                                           ],
+                                          maxLength: 3,
                                           onChanged: (String value) {
                                             final int val =
                                                 int.tryParse(value) ?? 0;
@@ -780,9 +795,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                           validator: (String? v) {
                                             final int val =
                                                 int.tryParse(v ?? '') ?? 0;
-                                            if (val < 1) {
-                                              return 'value_must_be_at_least_1'
-                                                  .tr();
+                                            if (val < 0) {
+                                              return LocaleKeys
+                                                  .value_must_be_at_least
+                                                  .tr(args: <String>['0']);
                                             }
                                             return null;
                                           },
@@ -824,6 +840,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 ),
 
                                 // Availability slot duration setting
+                                if (isCustomSiteManagementEnabled)
                                 getSettingItem(
                                   titleWidget: Row(
                                     children: <Widget>[
@@ -857,6 +874,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                       enabled: isEditingEnabled,
                                       inputFormatters: <TextInputFormatter>[
                                         FilteringTextInputFormatter.digitsOnly,
+                                        MaxNumValue(90, autoReplace: true),
                                       ],
                                       onChanged: (String value) {
                                         final int val =
@@ -873,7 +891,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                         final int val =
                                             int.tryParse(v ?? '') ?? 0;
                                         if (val < 1) {
-                                          return 'value_must_be_at_least_1'
+                                          return LocaleKeys
+                                              .value_must_be_at_least_1
                                               .tr();
                                         }
                                         return null;
@@ -904,7 +923,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               !isSalonSetupDone;
 
                           final List<Widget> quickAccessTiles = <Widget>[
-                            if (canViewSettings)
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewPosDevices,
+                            ))
                               PatternGridTile(
                                 iconWidget: Image.asset(
                                   context.isRtl
@@ -917,7 +938,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 onTap: () =>
                                     context.router.push(PosManagementRoute()),
                               ),
-                            if (canViewSettings)
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.manageSubscription,
+                            ))
                               PatternGridTile(
                                 icon: Icons.subscriptions,
                                 title: LocaleKeys.subscriptions_record.tr(),
@@ -963,9 +986,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                   ),
                                 ),
                               ),
-                            if (canViewSettings)
+                            if (canViewSettings && isCustomSiteManagementEnabled)
                               PatternGridTile(
-                                icon: Icons.webhook_outlined,
+                                icon: FontAwesomeIcons.link,
                                 title: LocaleKeys.salon_path.tr(),
                                 onTap: () =>
                                     context.router.push(const SalonPathRoute()),

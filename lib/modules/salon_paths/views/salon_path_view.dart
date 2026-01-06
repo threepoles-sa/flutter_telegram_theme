@@ -16,6 +16,7 @@ import 'package:salon_template/modules/salon_paths/widgets/path_input_field.dart
 import 'package:salon_template/modules/salon_paths/widgets/previous_path_item.dart';
 import 'package:salon_template/services/remote_config_service.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -45,7 +46,7 @@ class SalonPathView extends StatelessWidget {
             child: const SalonPathBody(),
           ),
         ),
-      ),
+      ).webMax(),
     ),
   );
 }
@@ -212,16 +213,10 @@ class _SalonPathBodyState extends State<SalonPathBody> {
                       return;
                     }
                     final String candidate = state.candidate ?? '';
-                    context.read<SalonPathCubit>().save(candidate.trim()).then((
-                      bool success,
-                    ) {
-                      if (success) {
-                        _controller.value = const TextEditingValue(
-                          text: '',
-                          selection: TextSelection.collapsed(offset: 0),
-                        );
-                      }
-                    });
+                    context
+                        .read<SalonPathCubit>()
+                        .save(candidate.trim())
+                        .then((bool success) {});
                   },
                   isLoading: state.requestStatus.isLoading,
                   text: LocaleKeys.confirm.tr(),

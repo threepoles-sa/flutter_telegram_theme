@@ -9,9 +9,18 @@
             "program": "lib/main_dev.dart",
             "args": [
                 "--flavor",
-                "dev",
-                "--web-port",
-                "5000"
+                "dev"
+            ]
+        },
+        {
+            "name": "Sharik (dev environment, production flavor)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "program": "lib/main_dev.dart",
+            "args": [
+                "--flavor",
+                "production"
             ]
         },
         {
@@ -45,10 +54,10 @@
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile",
-            "program": "lib/main_production.dart",
+            "program": "lib/main_staging.dart",
             "args": [
                 "--flavor",
-                "production",
+                "staging",
                 "--web-port",
                 "5000"
             ]

@@ -22,11 +22,11 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/pos_profile.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -35,6 +35,7 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
@@ -80,7 +81,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                ? _userSettingsCubit.state.userPreferences.isCashierModeEnabled
                : false,
            moduleStatus: RequestStatus.loading,
-           selectedTime: reservation?.startTime ?? DateTime.now(),
+           selectedTime:
+               reservation?.startTime ??
+               DateTimeUtils.getCurrentTimeInSalonTimezone(),
            selectedSpecialistId: reservation?.specialistId,
            selectedServices: reservation?.services ?? <Service>[],
            selectedServicesPackages:
@@ -364,7 +367,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     _timer?.cancel();
 
     // Calculate the duration until the next minute starts
-    final DateTime now = DateTime.now();
+    final DateTime now = DateTimeUtils.getCurrentTimeInSalonTimezone();
     final int msUntilNextMinute = (60 - now.second) * 1000 - now.millisecond;
 
     // Start a one-shot timer to align with the next minute
@@ -373,7 +376,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       if (state.cashierMode &&
           !state.hasSelectedData &&
           state.isSelectedTimeAuto) {
-        final DateTime syncNow = DateTime.now();
+        final DateTime syncNow = DateTimeUtils.getCurrentTimeInSalonTimezone();
         safeEmit(
           state.copyWith(
             selectedTime: DateTime(
@@ -392,7 +395,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         if (state.cashierMode &&
             !state.hasSelectedData &&
             state.isSelectedTimeAuto) {
-          final DateTime syncNow = DateTime.now();
+          final DateTime syncNow =
+              DateTimeUtils.getCurrentTimeInSalonTimezone();
           safeEmit(
             state.copyWith(
               selectedTime: DateTime(
@@ -474,7 +478,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             .getFilteredUsers(
               statuses: <String>[ElementStatus.active.name],
               excludeOwnerUser: true,
-              permissions: <String>[PermissionKey.createAppointment.key],
+              roles: <String>[UserRole.specialist.value],
             )
             .then(
               (Either<ApiException, List<User>> value) => value.fold(
@@ -838,7 +842,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void updateRequestStatus(RequestStatus status) {
     final RequestStatus? currentStatus = !status.isLoading ? status : null;
-    emit(
+    safeEmit(
       state.copyWith(
         requestStatus: status,
         scheduleRequestStatus: currentStatus,
@@ -1134,7 +1138,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     emit(state.copyWith(cashierMode: value));
     // Feature: If enabling cashier mode and no data is selected, set time to now
     if (value && !state.hasSelectedData) {
-      final DateTime now = DateTime.now();
+      final DateTime now = DateTimeUtils.getCurrentTimeInSalonTimezone();
       emit(
         state.copyWith(
           selectedTime: DateTime(
@@ -1183,7 +1187,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     NewReservationState(
       reservation: null,
       moduleStatus: RequestStatus.ready,
-      selectedTime: DateTime.now(),
+      selectedTime: DateTimeUtils.getCurrentTimeInSalonTimezone(),
       selectedServices: <Service>[],
       selectedServicesPackages: <ServicesPackage>[],
       client: null,
@@ -1293,7 +1297,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         (Either<ApiException, DeviceModel> value) => value.fold(
           (ApiException l) => Left<String, bool>(l.message),
           (DeviceModel r) {
-            emit(state.copyWith(isDeviceActivated: r.isSelected));
+            safeEmit(state.copyWith(isDeviceActivated: r.isSelected));
             return Right<String, bool>(r.isSelected);
           },
         ),

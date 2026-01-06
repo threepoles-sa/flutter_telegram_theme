@@ -2,14 +2,20 @@ import 'dart:async';
 
 // easy_localization removed (not used in this file)
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_block.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/custom_rect_tween.dart';
 import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:transparent_pointer/transparent_pointer.dart';
 
 /// Helper class for time slot ranges
 class _TimeSlotRange {
@@ -33,6 +39,10 @@ class ReservationThreeDaysView extends StatefulWidget {
   final int? initialPage;
   final ValueChanged<int>? onPageChanged;
   final bool isExpanded;
+  final bool enableShimmer;
+
+  /// Extra bottom padding to avoid floating controls overlapping the timeline
+  final double bottomPadding;
 
   /// Callback when user long-presses on a time slot
   /// The second parameter indicates whether the selected value includes a time portion.
@@ -46,6 +56,8 @@ class ReservationThreeDaysView extends StatefulWidget {
     this.onPageChanged,
     this.isExpanded = false,
     this.onTimeLongPress,
+    this.enableShimmer = false,
+    this.bottomPadding = 0.0,
     super.key,
   });
 
@@ -64,7 +76,12 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
   Timer? _scrollEndTimer;
   int _currentCenterDayIndex = _centerDayIndex;
+  int _lastVisibleCenterDayIndex = _centerDayIndex;
   late DateTime _currentTime;
+
+  // Enable to print debug info about which reservations are considered
+  // Set to false in production
+  static const bool _debugReservations = true;
 
   // Track previous visibility to limit rebuilds
   bool _wasTodayVisible = true;
@@ -72,18 +89,22 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   // Track if we're programmatically scrolling to avoid interference
   bool _isProgrammaticScroll = false;
 
+  String get _userTimeFormat =>
+      GetIt.I<UserSettingsCubit>().state.userPreferences.timeFormat;
+
   @override
   void initState() {
     super.initState();
 
-    // Initialize today as local time at the start of initState
-    _today = DateTime.now().toLocal();
-    _currentTime = DateTime.now().toLocal();
+    // Initialize today as salon time at the start of initState
+    _today = DateTimeUtils.getCurrentTimeInSalonTimezone();
+    _currentTime = DateTimeUtils.getCurrentTimeInSalonTimezone();
 
     // Always start at today (center index), ignore persisted page index
     // because it represents a date offset that may be from a previous session
     final int initialDayIndex = _centerDayIndex;
     _currentCenterDayIndex = initialDayIndex;
+    _lastVisibleCenterDayIndex = initialDayIndex;
 
     _dayScrollController = ScrollController();
     _headerScrollController = ScrollController();
@@ -122,7 +143,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   void _updateResetButtonVisibility() {
-    if (!_dayScrollController.hasClients || !mounted) return;
+    if (!_dayScrollController.hasClients || !mounted) {
+      return;
+    }
 
     // Derive the currently centered day index from the scroll offset so
     // visibility doesn't wait for the snap logic to run.
@@ -136,11 +159,13 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     final int itemIndex = ((currentOffset + dayWidth) / dayWidth).round();
     final int centeredDayIndex = startDayIndex + itemIndex;
 
-    // Check if center day changed (new visible window)
-    final bool centerDayChanged = _currentCenterDayIndex != centeredDayIndex;
-
-    // Update cached center index for other logic (keeps state in sync)
-    _currentCenterDayIndex = centeredDayIndex;
+    // Track centered day changes for UI updates, without affecting
+    // snap/page-change logic (which relies on _currentCenterDayIndex).
+    final bool centerDayChanged =
+        _lastVisibleCenterDayIndex != centeredDayIndex;
+    if (centerDayChanged) {
+      _lastVisibleCenterDayIndex = centeredDayIndex;
+    }
 
     // Today is visible if it falls within the current 3-day window
     final bool todayVisible =
@@ -163,7 +188,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   void _onDayScroll() {
-    if (_isProgrammaticScroll) return;
+    if (_isProgrammaticScroll) {
+      return;
+    }
     if (!_dayScrollController.hasClients ||
         !_headerScrollController.hasClients) {
       return;
@@ -174,24 +201,32 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   void _updateTime() {
-    _currentTime = DateTime.now().toLocal();
-    if (mounted) setState(() {});
+    _currentTime = DateTimeUtils.getCurrentTimeInSalonTimezone();
+    if (mounted) {
+      setState(() {});
+    }
     // Schedule next update
     Future.delayed(const Duration(minutes: 1), _updateTime);
   }
 
   void _detectScrollStop() {
-    if (_isProgrammaticScroll) return;
+    if (_isProgrammaticScroll) {
+      return;
+    }
 
     _scrollEndTimer?.cancel();
     _scrollEndTimer = Timer(const Duration(milliseconds: 150), () {
-      if (!_dayScrollController.hasClients) return;
+      if (!_dayScrollController.hasClients) {
+        return;
+      }
       _snapToNearestDay();
     });
   }
 
   void _snapToNearestDay() {
-    if (!_dayScrollController.hasClients || !mounted) return;
+    if (!_dayScrollController.hasClients || !mounted) {
+      return;
+    }
 
     final double currentOffset = _dayScrollController.offset;
     final double screenWidth = MediaQuery.of(context).size.width;
@@ -209,6 +244,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
     if (nearestDayIndex != _currentCenterDayIndex) {
       _currentCenterDayIndex = nearestDayIndex;
+      _lastVisibleCenterDayIndex = nearestDayIndex;
       widget.onPageChanged?.call(nearestDayIndex);
       // Trigger rebuild to update merged time slots for new visible days
       if (mounted && !widget.isExpanded) {
@@ -221,7 +257,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   void _scrollToDay(int dayIndex, {bool animate = true}) {
-    if (!_dayScrollController.hasClients || !mounted) return;
+    if (!_dayScrollController.hasClients || !mounted) {
+      return;
+    }
 
     final double screenWidth = MediaQuery.of(context).size.width;
     final double timeColumnWidth = 60.0;
@@ -249,6 +287,17 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
           .then((_) {
             if (mounted) {
               _isProgrammaticScroll = false;
+              // Ensure page change is emitted for programmatic navigations
+              // so the parent cubit can react (show overlay / fetch data).
+              final int nearestDayIndex = dayIndex;
+              if (nearestDayIndex != _currentCenterDayIndex) {
+                _currentCenterDayIndex = nearestDayIndex;
+                _lastVisibleCenterDayIndex = nearestDayIndex;
+                widget.onPageChanged?.call(nearestDayIndex);
+                if (mounted && !widget.isExpanded) {
+                  setState(() {});
+                }
+              }
             }
           });
 
@@ -265,6 +314,16 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         _headerScrollController.jumpTo(targetOffset);
       }
       _isProgrammaticScroll = false;
+      // Immediate jump: also notify page change so cubit reloads.
+      final int nearestDayIndex = dayIndex;
+      if (nearestDayIndex != _currentCenterDayIndex) {
+        _currentCenterDayIndex = nearestDayIndex;
+        _lastVisibleCenterDayIndex = nearestDayIndex;
+        widget.onPageChanged?.call(nearestDayIndex);
+        if (mounted && !widget.isExpanded) {
+          setState(() {});
+        }
+      }
     }
   }
 
@@ -278,14 +337,12 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   List<Reservation> _getReservationsForDay(DateTime day) {
-    final List<Reservation> filtered = widget.reservations.where((
-      Reservation reservation,
-    ) {
-      final DateTime date = reservation.startTime;
-      return date.year == day.year &&
-          date.month == day.month &&
-          date.day == day.day;
-    }).toList();
+    final List<Reservation> filtered = widget.reservations
+        .where(
+          (Reservation reservation) =>
+              _reservationIntersectsDay(reservation, day),
+        )
+        .toList();
 
     // Debug: Log if we have reservations but they're not showing
     if (filtered.isNotEmpty && mounted) {
@@ -296,24 +353,49 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   /// Get reservations for the currently visible 3-day window
+  /// Filters out dummy reservations to prevent timeline resize during shimmer
   List<Reservation> _getVisibleThreeDayReservations() {
     // Calculate the 3 visible days (previous, current, next)
     final DateTime centerDay = _getDayForIndex(_currentCenterDayIndex);
     final DateTime previousDay = centerDay.subtract(const Duration(days: 1));
     final DateTime nextDay = centerDay.add(const Duration(days: 1));
 
-    return widget.reservations.where((Reservation reservation) {
-      final DateTime date = reservation.startTime;
-      return (date.year == previousDay.year &&
-              date.month == previousDay.month &&
-              date.day == previousDay.day) ||
-          (date.year == centerDay.year &&
-              date.month == centerDay.month &&
-              date.day == centerDay.day) ||
-          (date.year == nextDay.year &&
-              date.month == nextDay.month &&
-              date.day == nextDay.day);
-    }).toList();
+    return widget.reservations
+        .where(
+          (Reservation reservation) =>
+              // Filter out dummy reservations from time slot calculations
+              !(reservation.id?.startsWith('dummy_') ?? false) &&
+              (_reservationIntersectsDay(reservation, previousDay) ||
+                  _reservationIntersectsDay(reservation, centerDay) ||
+                  _reservationIntersectsDay(reservation, nextDay)),
+        )
+        .toList();
+  }
+
+  // Normalize reservation times to local and ensure end >= start by
+  // treating an end that is before start as occurring on the next day.
+  List<DateTime> _normalizeReservationTimes(Reservation reservation) {
+    final DateTime startLocal = reservation.startTime.toLocal();
+    DateTime endLocal = reservation.finishTime.toLocal();
+    // If end is before start (bad data or timezone skew),
+    // default to a 30-minute duration from start.
+    if (endLocal.isBefore(startLocal) ||
+        endLocal.difference(startLocal).inMinutes < 10) {
+      endLocal = startLocal.add(const Duration(minutes: 30));
+    }
+    return <DateTime>[startLocal, endLocal];
+  }
+
+  // Returns true if the reservation overlaps any moment of the given `day`.
+  bool _reservationIntersectsDay(Reservation reservation, DateTime day) {
+    final DateTime dayStart = DateTime(day.year, day.month, day.day);
+    final DateTime dayEnd = dayStart.add(const Duration(days: 1));
+
+    final List<DateTime> norm = _normalizeReservationTimes(reservation);
+    final DateTime start = norm[0];
+    final DateTime end = norm[1];
+
+    return start.isBefore(dayEnd) && end.isAfter(dayStart);
   }
 
   @override
@@ -327,96 +409,99 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     const int totalDays = 730; // 2 years worth of days
     final int startDayIndex = _centerDayIndex - (totalDays ~/ 2);
 
-    return Stack(
-      children: <Widget>[
-        Column(
-          children: <Widget>[
-            // Pinned header with weekday selector
-            _buildPinnedHeader(
-              dayWidth,
-              timeColumnWidth,
-              startDayIndex,
-              totalDays,
-            ),
+    return BlocSelector<UserSettingsCubit, UserSettingsState, String>(
+      selector: (UserSettingsState s) => s.userPreferences.timeFormat,
+      builder: (BuildContext context, String timeFormat) => Stack(
+        children: <Widget>[
+          Column(
+            children: <Widget>[
+              // Pinned header with weekday selector
+              _buildPinnedHeader(
+                dayWidth,
+                timeColumnWidth,
+                startDayIndex,
+                totalDays,
+              ),
 
-            // Timeline content
-            Expanded(
-              child: LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) {
-                  // Calculate time slots for height computation
-                  const int startHour = 0;
-                  const int endHour = 23;
-                  const double hourHeight = 60.0;
-                  const double collapsedEmptySlotHeight = 50.0;
+              // Timeline content
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    // Calculate time slots for height computation
+                    const int startHour = 0;
+                    const int endHour = 23;
+                    const double hourHeight = 60.0;
+                    const double collapsedEmptySlotHeight = 50.0;
 
-                  List<_TimeSlotRange> timeSlots;
-                  if (widget.isExpanded) {
-                    final int totalHours = endHour - startHour + 1;
-                    timeSlots = List.generate(
-                      totalHours,
-                      (int index) => _TimeSlotRange(
-                        start: startHour + index,
-                        end: startHour + index,
-                        isEmpty: false,
+                    List<_TimeSlotRange> timeSlots;
+                    if (widget.isExpanded) {
+                      final int totalHours = endHour - startHour + 1;
+                      timeSlots = List.generate(
+                        totalHours,
+                        (int index) => _TimeSlotRange(
+                          start: startHour + index,
+                          end: startHour + index,
+                          isEmpty: false,
+                        ),
+                      );
+                    } else {
+                      final List<Reservation> visibleReservations =
+                          _getVisibleThreeDayReservations();
+                      timeSlots = _computeMergedTimeSlots(
+                        visibleReservations,
+                        startHour,
+                        endHour,
+                      );
+                    }
+
+                    final double totalHeight = timeSlots.fold<double>(
+                      0.0,
+                      (double sum, _TimeSlotRange slot) =>
+                          sum +
+                          (slot.isEmpty &&
+                                  !widget.isExpanded &&
+                                  slot.hourCount > 1
+                              ? collapsedEmptySlotHeight
+                              : slot.hourCount * hourHeight),
+                    );
+
+                    // Use the larger of calculated height or available height to fill space
+                    final double effectiveHeight = widget.isExpanded
+                        ? totalHeight
+                        : (totalHeight > constraints.maxHeight
+                              ? totalHeight
+                              : constraints.maxHeight);
+
+                    return AnimatedSize(
+                      duration: const Duration(milliseconds: 350),
+                      curve: Curves.easeInOutCubic,
+                      child: Row(
+                        children: <Widget>[
+                          // Pinned time column
+                          SizedBox(
+                            width: timeColumnWidth,
+                            child: _buildTimeColumn(effectiveHeight),
+                          ),
+
+                          // Scrollable days content
+                          Expanded(
+                            child: _buildScrollableDays(
+                              dayWidth,
+                              startDayIndex,
+                              totalDays,
+                              effectiveHeight,
+                            ),
+                          ),
+                        ],
                       ),
                     );
-                  } else {
-                    final List<Reservation> visibleReservations =
-                        _getVisibleThreeDayReservations();
-                    timeSlots = _computeMergedTimeSlots(
-                      visibleReservations,
-                      startHour,
-                      endHour,
-                    );
-                  }
-
-                  final double totalHeight = timeSlots.fold<double>(
-                    0.0,
-                    (double sum, _TimeSlotRange slot) =>
-                        sum +
-                        (slot.isEmpty && !widget.isExpanded
-                            ? collapsedEmptySlotHeight
-                            : slot.hourCount * hourHeight),
-                  );
-
-                  // Use the larger of calculated height or available height to fill space
-                  final double effectiveHeight = widget.isExpanded
-                      ? totalHeight
-                      : (totalHeight > constraints.maxHeight
-                            ? totalHeight
-                            : constraints.maxHeight);
-
-                  return AnimatedSize(
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeInOutCubic,
-                    child: Row(
-                      children: <Widget>[
-                        // Pinned time column
-                        SizedBox(
-                          width: timeColumnWidth,
-                          child: _buildTimeColumn(effectiveHeight),
-                        ),
-
-                        // Scrollable days content
-                        Expanded(
-                          child: _buildScrollableDays(
-                            dayWidth,
-                            startDayIndex,
-                            totalDays,
-                            effectiveHeight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-
-        // Reset button moved into the pinned header (see _buildPinnedHeader)
-      ],
+                  }, // close LayoutBuilder.builder
+                ), // close LayoutBuilder
+              ), // close Expanded
+            ], // close Column children
+          ), // close Column
+        ],
+      ),
     );
   }
 
@@ -447,7 +532,12 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
               AnimatedPositioned(
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeInOut,
-                left: _wasTodayVisible ? -timeColumnWidth : 0,
+                left: context.isRtl
+                    ? null
+                    : (_wasTodayVisible ? -timeColumnWidth : 0),
+                right: context.isRtl
+                    ? (_wasTodayVisible ? -timeColumnWidth : 0)
+                    : null,
                 top: 0,
                 bottom: 0,
                 width: timeColumnWidth,
@@ -568,24 +658,32 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   /// Compute merged time slots for collapsed timeline view
-  /// Only merges the starting empty hours (before first reservation)
-  /// For completely empty days, creates 12 2-hour slots
+  /// Merges starting empty hours into 2-hour blocks
+  /// Keeps rest as individual hourly slots after first reservation
   List<_TimeSlotRange> _computeMergedTimeSlots(
     List<Reservation> allReservations,
     int startHour,
     int endHour,
   ) {
-    // Create set of hours that have reservations
+    // Create set of hours that have reservations (normalized, crossing midnight supported)
     final Set<int> occupiedHours = <int>{};
     for (final Reservation reservation in allReservations) {
-      final int startHourOfDay = reservation.startTime.hour;
-      final int endHourOfDay = reservation.finishTime.hour;
-      for (int h = startHourOfDay; h <= endHourOfDay; h++) {
-        occupiedHours.add(h);
+      final List<DateTime> norm = _normalizeReservationTimes(reservation);
+      DateTime marker = DateTime(
+        norm[0].year,
+        norm[0].month,
+        norm[0].day,
+        norm[0].hour,
+      );
+      int safety = 0;
+      while ((marker.isBefore(norm[1]) || marker.isAtSameMomentAs(norm[1])) &&
+          safety < 48) {
+        occupiedHours.add(marker.hour);
+        marker = marker.add(const Duration(hours: 1));
+        safety++;
       }
     }
 
-    // Build list of time slot ranges
     final List<_TimeSlotRange> slots = <_TimeSlotRange>[];
 
     if (occupiedHours.isEmpty) {
@@ -602,15 +700,10 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       (int a, int b) => a < b ? a : b,
     );
 
-    // Merge only the starting empty slots (before first reservation)
-    if (firstOccupiedHour > startHour) {
-      slots.add(
-        _TimeSlotRange(
-          start: startHour,
-          end: firstOccupiedHour - 1,
-          isEmpty: true,
-        ),
-      );
+    // Merge starting empty slots into 2-hour blocks (before first reservation)
+    for (int hour = startHour; hour < firstOccupiedHour; hour += 2) {
+      final int endSlotHour = (hour + 1 < firstOccupiedHour) ? hour + 1 : hour;
+      slots.add(_TimeSlotRange(start: hour, end: endSlotHour, isEmpty: true));
     }
 
     // Add remaining hours individually (from first reservation onwards)
@@ -632,7 +725,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     const int endHour = 23;
     const double hourHeight = 60.0;
     const double collapsedEmptySlotHeight =
-        50; // Reduced height for collapsed empty slots
+        50.0; // Reduced height for merged empty slots
 
     // Compute time slots based on expand/collapse state
     List<_TimeSlotRange> timeSlots;
@@ -666,7 +759,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       ),
       child: SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 20),
+        padding: EdgeInsets.only(bottom: 20 + widget.bottomPadding),
         child: SizedBox(
           height: effectiveHeight,
           child: Column(
@@ -678,8 +771,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                 slot.start,
               );
 
-              // Calculate height: use reduced height for collapsed empty slots
-              final double slotHeight = slot.isEmpty && !widget.isExpanded
+              // Use reduced height for merged empty slots in collapsed mode
+              final double slotHeight =
+                  slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
                   ? collapsedEmptySlotHeight
                   : slot.hourCount * hourHeight;
 
@@ -705,7 +799,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                   child: slot.isEmpty && slot.hourCount > 1
                       ? Text(
                           key: ValueKey('range-${slot.start}-${slot.end}'),
-                          '${startTime.formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)}\n -\n${DateTime(_today.year, _today.month, _today.day, slot.end + 1).formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)}',
+                          '${startTime.formatDateToTimeWithLatinDigits(timeFormat: _userTimeFormat, languageCode: context.languageCode)}\n -\n${DateTime(_today.year, _today.month, _today.day, slot.end + 1).formatDateToTimeWithLatinDigits(timeFormat: _userTimeFormat, languageCode: context.languageCode)}',
                           textAlign: TextAlign.center,
                           softWrap: true,
                           style: context.textTheme.labelSmall?.copyWith(
@@ -716,12 +810,12 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                       : Text(
                           key: ValueKey('hour-${slot.start}'),
                           startTime.formatDateToTimeWithLatinDigits(
-                            timeFormat: 'HH:mm',
+                            timeFormat: _userTimeFormat,
                             languageCode: context.languageCode,
                           ),
                           style: context.textTheme.labelSmall?.copyWith(
                             color: kGrayColor500,
-                            fontSize: 11,
+                            fontSize: widget.isExpanded ? 11 : 10,
                           ),
                         ),
                 ),
@@ -742,8 +836,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     const int startHour = 0;
     const int endHour = 23;
     const double hourHeight = 60.0;
-    const double collapsedEmptySlotHeight =
-        50.0; // Reduced height for collapsed empty slots
+    const double collapsedEmptySlotHeight = 50.0;
 
     // Compute time slots based on expand/collapse state
     List<_TimeSlotRange> timeSlots;
@@ -771,7 +864,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
     // Return a horizontal ListView that contains full-height day columns
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.only(bottom: 20 + widget.bottomPadding),
       child: SizedBox(
         height: effectiveHeight,
         child: ListView.builder(
@@ -824,15 +917,19 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       for (int hour = slot.start; hour <= slot.end; hour++) {
         hourToPosition[hour] = currentPosition;
         if (hour < slot.end) {
-          // Add height for this hour within the slot
-          currentPosition += (slot.isEmpty && !widget.isExpanded
+          // Use smaller height for merged empty slots, full height otherwise
+          currentPosition +=
+              (slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
               ? collapsedEmptySlotHeight / slot.hourCount
               : hourHeight);
         }
       }
       // Move to next slot
-      if (slot == timeSlots.last) break;
-      currentPosition += (slot.isEmpty && !widget.isExpanded
+      if (slot == timeSlots.last) {
+        break;
+      }
+      currentPosition +=
+          (slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
           ? collapsedEmptySlotHeight / slot.hourCount
           : hourHeight);
     }
@@ -840,6 +937,18 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     // Group overlapping reservations
     final List<List<Reservation>> reservationGroups =
         _groupOverlappingReservations(dayReservations, startHour);
+
+    if (_debugReservations) {
+      debugPrint(
+        'DayColumn: date=${date.toIso8601String()} dayReservations=${dayReservations.length} groups=${reservationGroups.length}',
+      );
+      for (int i = 0; i < reservationGroups.length; i++) {
+        final group = reservationGroups[i];
+        debugPrint(
+          'DayColumn: group[$i] count=${group.length} -> ${group.map((r) => '${r.startTime.toIso8601String()}->${r.finishTime.toIso8601String()}').join(', ')}',
+        );
+      }
+    }
 
     return Container(
       width: dayWidth,
@@ -849,6 +958,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         children: <Widget>[
           // Grid background using time slots with animations
           GestureDetector(
+            // Open day detail when timeline is tapped
+            onTap: () => widget.onDayTap(date, dayReservations),
             onLongPressStart: (LongPressStartDetails details) {
               if (widget.onTimeLongPress != null) {
                 // Calculate which hour was long-pressed based on Y position
@@ -858,7 +969,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                   double accumulatedHeight = 0.0;
 
                   for (final _TimeSlotRange slot in timeSlots) {
-                    final double slotHeight = slot.isEmpty && !widget.isExpanded
+                    final double slotHeight =
+                        slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
                         ? collapsedEmptySlotHeight
                         : slot.hourCount * hourHeight;
 
@@ -897,7 +1009,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
             },
             child: Column(
               children: timeSlots.map((_TimeSlotRange slot) {
-                final double slotHeight = slot.isEmpty && !widget.isExpanded
+                final double slotHeight =
+                    slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
                     ? collapsedEmptySlotHeight
                     : slot.hourCount * hourHeight;
 
@@ -992,20 +1105,21 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       top: topOffset,
       left: 0,
       right: 0,
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(
+      child: TransparentPointer(
+        transparent: true,
+        child: Row(
+          children: <Widget>[
+            const FaIcon(
+              FontAwesomeIcons.clock,
+              size: 12,
               color: Colors.red,
-              shape: BoxShape.circle,
+              fontWeight: FontWeight.bold,
             ),
-          ),
-          Expanded(
-            child: Container(height: 2, color: Colors.red.withOpacity(0.7)),
-          ),
-        ],
+            Expanded(
+              child: Container(height: 2, color: Colors.red.withOpacity(0.7)),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1015,13 +1129,17 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     List<Reservation> reservations,
     int startHour,
   ) {
-    if (reservations.isEmpty) return <List<Reservation>>[];
+    if (reservations.isEmpty) {
+      return <List<Reservation>>[];
+    }
 
-    // Sort reservations by start time
+    // Sort reservations by normalized (local) start time
     final List<Reservation> sorted = List<Reservation>.from(reservations)
-      ..sort(
-        (Reservation a, Reservation b) => a.startTime.compareTo(b.startTime),
-      );
+      ..sort((Reservation a, Reservation b) {
+        final DateTime aStart = _normalizeReservationTimes(a)[0];
+        final DateTime bStart = _normalizeReservationTimes(b)[0];
+        return aStart.compareTo(bStart);
+      });
 
     final List<List<Reservation>> groups = <List<Reservation>>[];
     List<Reservation> currentGroup = <Reservation>[sorted.first];
@@ -1029,12 +1147,17 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     for (int i = 1; i < sorted.length; i++) {
       final Reservation current = sorted[i];
 
-      // Check if current reservation overlaps with any in the current group
-      final bool overlaps = currentGroup.any(
-        (Reservation r) =>
-            current.startTime.isBefore(r.finishTime) &&
-            current.finishTime.isAfter(r.startTime),
-      );
+      // Check if current reservation overlaps with any in the current group using normalized times
+      final List<DateTime> curNorm = _normalizeReservationTimes(current);
+      final DateTime curStart = curNorm[0];
+      final DateTime curEnd = curNorm[1];
+
+      final bool overlaps = currentGroup.any((Reservation r) {
+        final List<DateTime> rNorm = _normalizeReservationTimes(r);
+        final DateTime rStart = rNorm[0];
+        final DateTime rEnd = rNorm[1];
+        return curStart.isBefore(rEnd) && curEnd.isAfter(rStart);
+      });
 
       if (overlaps) {
         currentGroup.add(current);
@@ -1061,20 +1184,38 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     Map<int, double> hourToPosition,
     double collapsedEmptySlotHeight,
   ) {
-    // Find the earliest start and latest end time
-    final DateTime earliestStart = reservations
-        .map((Reservation r) => r.startTime)
-        .reduce((DateTime a, DateTime b) => a.isBefore(b) ? a : b);
-    final DateTime latestEnd = reservations
-        .map((Reservation r) => r.finishTime)
-        .reduce((DateTime a, DateTime b) => a.isAfter(b) ? a : b);
+    // Find the earliest start and latest end time using normalized local times
+    final List<DateTime> normalizedStarts = reservations
+        .map((Reservation r) => _normalizeReservationTimes(r)[0])
+        .toList();
+    final List<DateTime> normalizedEnds = reservations
+        .map((Reservation r) => _normalizeReservationTimes(r)[1])
+        .toList();
+
+    final DateTime earliestStart = normalizedStarts.reduce(
+      (DateTime a, DateTime b) => a.isBefore(b) ? a : b,
+    );
+    final DateTime latestEnd = normalizedEnds.reduce(
+      (DateTime a, DateTime b) => a.isAfter(b) ? a : b,
+    );
 
     final int startMinutes =
         (earliestStart.hour - startHour) * 60 + earliestStart.minute;
     final int endMinutes = (latestEnd.hour - startHour) * 60 + latestEnd.minute;
 
+    if (_debugReservations) {
+      debugPrint(
+        'GroupedReservationBlock: count=${reservations.length} earliest=$earliestStart latest=$latestEnd startHour=$startHour totalHours=$totalHours startMinutes=$startMinutes endMinutes=$endMinutes',
+      );
+    }
+
     // Allow reservations that start before or end after visible hours
     if (startMinutes >= (totalHours * 60) || endMinutes <= 0) {
+      if (_debugReservations) {
+        debugPrint(
+          'GroupedReservationBlock: skipping block (out of visible range) startMinutes=$startMinutes endMinutes=$endMinutes totalMinutes=${totalHours * 60}',
+        );
+      }
       return const SizedBox.shrink();
     }
 
@@ -1100,6 +1241,14 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       bottom = baseEndPosition + endMinuteOffset;
     }
     final double height = bottom - top;
+    if (_debugReservations && height <= 0) {
+      debugPrint(
+        'GroupedReservationBlock: computed non-positive height=$height top=$top bottom=$bottom for reservations=${reservations.map((r) {
+          final n = _normalizeReservationTimes(r);
+          return '${n[0].toIso8601String()}->${n[1].toIso8601String()}';
+        }).join(', ')}',
+      );
+    }
 
     return Positioned(
       top: top,
@@ -1112,6 +1261,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         },
         child: Container(
           padding: const EdgeInsets.all(6),
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: kWhiteColor,
             borderRadius: BorderRadius.circular(8),
@@ -1148,7 +1298,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
               if (height > 80)
                 Text(
-                  '${earliestStart.formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)} - ${latestEnd.formatDateToTimeWithLatinDigits(timeFormat: 'HH:mm', languageCode: context.languageCode)}',
+                  '${earliestStart.formatDateToTimeWithLatinDigits(timeFormat: _userTimeFormat, languageCode: context.languageCode)} - ${latestEnd.formatDateToTimeWithLatinDigits(timeFormat: _userTimeFormat, languageCode: context.languageCode)}',
                   style: context.textTheme.labelSmall?.copyWith(
                     color: Colors.white.withOpacity(0.9),
                     fontSize: 9,
@@ -1169,8 +1319,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     Map<int, double> hourToPosition,
     double collapsedEmptySlotHeight,
   ) {
-    final DateTime startTime = reservation.startTime;
-    final DateTime endTime = reservation.finishTime;
+    final List<DateTime> norm = _normalizeReservationTimes(reservation);
+    final DateTime startTime = norm[0];
+    final DateTime endTime = norm[1];
 
     final int startMinutes =
         (startTime.hour - startHour) * 60 + startTime.minute;
@@ -1216,8 +1367,11 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         reservation: reservation,
         specialists: widget.specialists,
         textTheme: context.textTheme,
-        timeFormat: 'HH:mm',
+        timeFormat: _userTimeFormat,
         onTap: () => widget.onDayTap(startTime, <Reservation>[reservation]),
+        enableShimmer:
+            widget.enableShimmer &&
+            (reservation.id?.startsWith('dummy_') ?? false),
       ),
     );
   }

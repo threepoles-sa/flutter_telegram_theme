@@ -5,7 +5,7 @@
             {
                 "appID": "PLG92N89HP.com.threepoles.shareek",
                 "paths": [
-                    "/app/*"
+                    "*"
                 ]
             }
         ]

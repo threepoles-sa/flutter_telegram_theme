@@ -11,9 +11,12 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:three_poles_core_app/data/base/api_base.dart' as _i190;
 
 import '../bloc/available_roles/available_roles_cubit.dart' as _i643;
+import '../data/repositories/salon_repository.dart' as _i286;
 import '../data/repositories/user_repository.dart' as _i977;
+import '../utilities/timezone_helper.dart' as _i802;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -22,8 +25,18 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    gh.factory<_i286.SalonRepository>(
+      () => _i286.SalonRepository(
+        apiBaseHelper: gh<_i190.ApiBaseHelper>(),
+        salonId: gh<String>(),
+        userId: gh<String>(),
+      ),
+    );
     gh.lazySingleton<_i643.AvailableRolesCubit>(
       () => _i643.AvailableRolesCubit(gh<_i977.UserRepository>()),
+    );
+    gh.lazySingleton<_i802.ITimezoneService>(
+      () => _i802.TimezoneService(gh<_i802.TimezoneConfig>()),
     );
     return this;
   }

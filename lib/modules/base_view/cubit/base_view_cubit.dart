@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
@@ -41,11 +42,10 @@ class BaseViewCubit extends Cubit<BaseViewState> {
 
       if (GetIt.I.isRegistered<AppServices>()) {
         final AppServices appServices = GetIt.I<AppServices>();
-        if (appServices.user?.roles.any((r) => r.isAdmin) ?? false) {
+        if (appServices.user?.roles.any((UserRole r) => r.isAdmin) ?? false) {
           // Check if the salon setup is incomplete
           if (appServices.isAbleToCompleteSetupProcess) {
             int setupProgress = 0;
-
             if (appServices.salon?.hasSpecialists ?? false) {
               setupProgress++;
             }
@@ -54,6 +54,9 @@ class BaseViewCubit extends Cubit<BaseViewState> {
               setupProgress++;
             }
 
+            // Determine if salon working hours are configured by
+            // querying the server repository instead of relying on
+            // locally cached `auth/me` data.
             if (appServices.salon?.hasWeekDays ?? false) {
               setupProgress++;
             }

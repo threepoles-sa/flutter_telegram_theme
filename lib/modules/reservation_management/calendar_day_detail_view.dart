@@ -7,6 +7,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/custom_rect_tween.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -106,7 +107,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
       }).toList();
 
   bool _isToday(DateTime date) {
-    final DateTime today = DateTime.now();
+    final DateTime today = DateTimeUtils.getCurrentTimeInSalonTimezone();
     return today.year == date.year &&
         today.month == date.month &&
         today.day == date.day;
@@ -371,8 +372,8 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                             ReservationDetailsRoute(
                               id: reservation.id ?? '',
                               reservation: reservation,
-                              specialist: specialist,
-                              createdBy: createdBy,
+                              specialist: specialist.copyWith(),
+                              createdBy: createdBy.copyWith(),
                               onReservationUpdated: widget.onReservationUpdated,
                             ),
                           ),

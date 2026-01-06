@@ -15,12 +15,14 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invoice_actions_bottom_sheet.dart';
@@ -34,6 +36,7 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:sharik_app_core/widgets/outline_radio_button.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -50,6 +53,93 @@ import 'package:url_launcher/url_launcher.dart';
 
 class CustomBottomSheet {
   CustomBottomSheet._();
+
+  /// Shows a confirmation sheet when Smart Pay (NearPay) is selected but the
+  /// POS device is not connected/activated.
+  ///
+  /// Returns `true` to continue without Smart Pay, `false` to cancel.
+  static Future<bool?> showNearpayNotConnectedConfirmationSheet({
+    required BuildContext context,
+  }) async {
+    final dynamic result = await showFullCustomize(
+      context,
+      widget: (BuildContext sheetContext) {
+        final TextTheme textTheme = sheetContext.textTheme;
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              spacing: 8,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SheetHeader(
+                  title: LocaleKeys.nearpay_not_connected_title.tr(),
+                  onCancel: () => Navigator.of(sheetContext).maybePop(false),
+                  cancelText: LocaleKeys.cancel.tr(),
+                  actionPadding: EdgeInsets.zero,
+                ),
+
+                Lottie.asset(
+                  AppStrings.warningLottie,
+                  width: 120,
+                  height: 120,
+                  repeat: false,
+                  frameRate: FrameRate.max,
+                ),
+
+                Text(
+                  LocaleKeys.nearpay_not_connected_message.tr(),
+                  style: textTheme.bodyLarge,
+                ),
+                kGap10,
+
+                Row(
+                  spacing: 12,
+                  children: <Widget>[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () =>
+                            Navigator.of(sheetContext).maybePop(false),
+                        child: Text(LocaleKeys.cancel.tr()),
+                      ),
+                    ),
+
+                    Expanded(
+                      child: IndicatorButton(
+                        text: LocaleKeys.continue_without_nearpay.tr(),
+                        onLoadingText: LocaleKeys.confirming.tr(),
+                        isLoading: false,
+                        onPressed: () =>
+                            Navigator.of(sheetContext).maybePop(true),
+                      ),
+                    ),
+                  ],
+                ),
+
+                Text(
+                  LocaleKeys.nearpay_not_connected_hint.tr(),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: kDarkWhiteColor500,
+                    height: 1.3,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    return result as bool?;
+  }
 
   /// Shows the custom bottom sheet.
   ///
@@ -70,7 +160,6 @@ class CustomBottomSheet {
   /// Returns a [Future] that resolves to the value returned by the [showModalBottomSheet] function.
   static Future<dynamic> show(
     BuildContext context, {
-    // required Widget widget,
     required Widget Function(BuildContext) widget,
     String? title,
     Widget? prefixWidget,
@@ -96,6 +185,38 @@ class CustomBottomSheet {
       vertical: 8,
     );
 
+    if (context.isLargerThanTablet) {
+      return showDialog(
+        context: context,
+        barrierDismissible: isDismissible ?? true,
+        routeSettings: settings,
+        builder: (BuildContext context) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 40,
+            vertical: 24,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: _buildSheetContent(
+              context,
+              widget: widget,
+              borderRadius: BorderRadius.circular(kRadius),
+              title: title,
+              prefixWidget: prefixWidget,
+              onConfirm: onConfirm,
+              confirmText: confirmText,
+              onCancel: onCancel,
+              cancelText: cancelText,
+              actionPadding: actionPadding,
+              sheetPadding: sheetPadding,
+              height: height,
+            ),
+          ),
+        ),
+      );
+    }
+
     return showModalBottomSheet<void>(
       isDismissible: isDismissible ?? true,
       backgroundColor: Colors.transparent,
@@ -115,67 +236,93 @@ class CustomBottomSheet {
               0,
               MediaQuery.of(context).viewInsets.bottom,
             ),
-        padding: sheetPadding,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
-        ),
-        child: SafeArea(
-          child: Material(
-            color: Colors.transparent,
-            child: SizedBox(
-              height: height,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Flexible(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        if (title != null)
-                          Container(
-                            color: kWhiteColor,
-                            child: SheetHeader(
-                              title: title,
-                              prefixWidget: prefixWidget,
-                              onCancel: () {
-                                onCancel?.call(context);
-                                Navigator.of(context).pop();
-                              },
-                              cancelText: cancelText,
-                              actionPadding: actionPadding,
-                            ),
-                          ),
-                        Expanded(child: widget.call(context)),
-                      ],
-                    ),
-                  ),
-
-                  // * Dialog option
-                  // */
-                  // */
-                  // if (enableConfirmButton) const Spacer(),
-                  if (onConfirm != null)
-                    SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: actionPadding,
-                        child: ElevatedButton(
-                          onPressed: () => onConfirm.call(context),
-                          child: Text(confirmText ?? LocaleKeys.confirm.tr()),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+        child: _buildSheetContent(
+          context,
+          widget: widget,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(kRadius),
           ),
+          title: title,
+          prefixWidget: prefixWidget,
+          onConfirm: onConfirm,
+          confirmText: confirmText,
+          onCancel: onCancel,
+          cancelText: cancelText,
+          actionPadding: actionPadding,
+          sheetPadding: sheetPadding,
+          height: height,
         ),
       ),
     );
   }
+
+  static Widget _buildSheetContent(
+    BuildContext context, {
+    required Widget Function(BuildContext) widget,
+    required BorderRadiusGeometry borderRadius,
+    String? title,
+    Widget? prefixWidget,
+    Function(BuildContext)? onConfirm,
+    String? confirmText,
+    Function(BuildContext)? onCancel,
+    String? cancelText,
+    double? height,
+    EdgeInsetsGeometry? sheetPadding,
+    EdgeInsetsGeometry? actionPadding,
+  }) => Container(
+    padding: sheetPadding,
+    decoration: BoxDecoration(color: Colors.white, borderRadius: borderRadius),
+    child: SafeArea(
+      child: Material(
+        color: Colors.transparent,
+        child: SizedBox(
+          height: height,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (title != null)
+                      Container(
+                        color: kWhiteColor,
+                        child: SheetHeader(
+                          title: title,
+                          prefixWidget: prefixWidget,
+                          onCancel: () {
+                            if (onCancel != null) {
+                              onCancel(context);
+                            }
+                            Navigator.of(context).pop();
+                          },
+                          cancelText: cancelText,
+                          actionPadding: actionPadding ?? EdgeInsets.zero,
+                        ),
+                      ),
+                    Expanded(child: widget.call(context)),
+                  ],
+                ),
+              ),
+              if (onConfirm != null)
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: actionPadding ?? EdgeInsets.zero,
+                    child: ElevatedButton(
+                      onPressed: () => onConfirm.call(context),
+                      child: Text(confirmText ?? LocaleKeys.confirm.tr()),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   /// Shows the custom bottom sheet with full customization.
   ///
@@ -195,17 +342,43 @@ class CustomBottomSheet {
     RouteSettings? settings,
     Color? backgroundColor,
     bool isScrollControlled = true,
-  }) async => showModalBottomSheet(
-    isDismissible: isDismissible,
-    backgroundColor: Colors.transparent,
-    elevation: 0,
-    useSafeArea: true,
-    context: context,
-    enableDrag: true,
-    isScrollControlled: isScrollControlled,
-    routeSettings: settings,
-    builder: (BuildContext context) => widget.call(context),
-  );
+  }) async {
+    if (context.isLargerThanTablet) {
+      return showDialog(
+        context: context,
+        barrierDismissible: isDismissible,
+        routeSettings: settings,
+        builder: (BuildContext context) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 40,
+            vertical: 24,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: Container(
+              decoration: BoxDecoration(
+                color: backgroundColor ?? Colors.white,
+                borderRadius: BorderRadius.circular(kRadius),
+              ),
+              child: widget.call(context),
+            ),
+          ),
+        ),
+      );
+    }
+    return showModalBottomSheet(
+      isDismissible: isDismissible,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      useSafeArea: true,
+      context: context,
+      enableDrag: true,
+      isScrollControlled: isScrollControlled,
+      routeSettings: settings,
+      builder: (BuildContext context) => widget.call(context),
+    );
+  }
 
   /// Shows a reusable payment sheet and returns a [Tuple4<PaymentMethod, double, double, bool>]
   /// - [PaymentMethod] is the selected payment method.
@@ -218,12 +391,13 @@ class CustomBottomSheet {
     required BuildContext context,
     required String currency,
     required double actualPrice,
-    bool enableNearpay = false,
 
-    /// If provided, the sheet will auto-dismiss after [timeout] elapses.
-    /// The sheet will be dismissed with no result (null) which matches
-    /// the behavior of a user dismissal.
-    Duration? timeout,
+    /// Optional: A ValueNotifier that allows dynamic updates to enableNearpay
+    /// after the sheet is already open. This is useful when the value comes
+    /// from a cubit/bloc that may update asynchronously.
+    /// The value can be null initially to show a shimmer placeholder.
+    ValueNotifier<bool?>? enableNearpayNotifier,
+
     PaymentMethod? defaultPaymentMethod,
     Future<bool> Function(
       BuildContext,
@@ -231,6 +405,7 @@ class CustomBottomSheet {
     )?
     onConfirm,
   }) async {
+    bool showNearpay = false;
     PaymentMethod selectedPaymentMethod =
         defaultPaymentMethod ?? PaymentMethod.credit;
     final TextEditingController cashController = TextEditingController();
@@ -275,10 +450,6 @@ class CustomBottomSheet {
       creditAutoFilled = false;
       cashUserEdited = false;
       creditUserEdited = false;
-
-      if (paymentMethod.isCash) {
-        useNearpay = false;
-      }
 
       // If only one method is available, decide cleanly what value to show.
       if (!selectedPaymentMethod.isCashAndCredit) {
@@ -551,9 +722,8 @@ class CustomBottomSheet {
       });
     }
 
-    Timer? autoCloseTimer;
-    bool autoCloseStarted = false;
     bool isLoading = false;
+    bool listenerAttached = false;
 
     final result = await show(
       context,
@@ -564,18 +734,20 @@ class CustomBottomSheet {
           // ensure focus listeners are attached once for select-all-on-focus behavior
           attachFocusListeners();
 
-          // Start an auto-close timer once the sheet is built so we have a
-          // valid sheet BuildContext to call Navigator.of(sheetContext).
-          if (timeout != null && !autoCloseStarted) {
-            autoCloseStarted = true;
-            autoCloseTimer = Timer(timeout, () {
-              try {
-                // Dismiss the sheet (no result) — caller treats null as dismissal.
-                Navigator.of(sheetContext).maybePop();
-              } catch (_) {
-                // ignore
-              }
+          // Listen to enableNearpayNotifier for dynamic updates (attach once)
+          if (enableNearpayNotifier != null && !listenerAttached) {
+            listenerAttached = true;
+            enableNearpayNotifier.addListener(() {
+              setState(() {
+                if (enableNearpayNotifier.value != null) {
+                  showNearpay = enableNearpayNotifier.value!;
+                }
+              });
             });
+            // Update initial value from notifier if provided (not null)
+            if (enableNearpayNotifier.value != null) {
+              showNearpay = enableNearpayNotifier.value!;
+            }
           }
 
           return Column(
@@ -585,178 +757,29 @@ class CustomBottomSheet {
                   padding: const EdgeInsets.only(top: 30, bottom: 20),
                   physics: const BouncingScrollPhysics(),
                   children: <Widget>[
-                    // Smart Pay section (only show when enabled)
-                    if (enableNearpay) ...<Widget>[
-                      StatefulBuilder(
-                        builder:
-                            (
-                              BuildContext context,
-                              void Function(void Function()) setLocalState,
-                            ) {
-                              final bool isEnabled =
-                                  !selectedPaymentMethod.isCash &&
-                                  !(selectedPaymentMethod.isCashAndCredit &&
-                                      credit <= 0);
-
-                              return IgnorePointer(
-                                ignoring: isLoading,
-                                child: AnimatedContainer(
-                                  duration: kAnimationDuration,
-                                  curve: Curves.easeInOut,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: kDefaultRadius,
-                                      border: Border.all(
-                                        color: isEnabled && useNearpay
-                                            ? kPrimaryColor
-                                            : kDarkWhiteColor400,
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        borderRadius: BorderRadius.circular(16),
-                                        onTap: () {
-                                          HapticFeedback.lightImpact();
-                                          setLocalState(
-                                            () => useNearpay = !useNearpay,
-                                          );
-                                        },
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(16),
-                                          child: Row(
-                                            spacing: 16,
-                                            children: <Widget>[
-                                              // Smart Pay Icon
-                                              AnimatedContainer(
-                                                duration: kAnimationDuration,
-                                                curve: Curves.linear,
-                                                padding: const EdgeInsets.all(
-                                                  12,
-                                                ),
-                                                decoration:
-                                                    isEnabled && useNearpay
-                                                    ? const BoxDecoration(
-                                                        shape: BoxShape.circle,
-                                                        color: kPrimaryColor,
-                                                      )
-                                                    : const BoxDecoration(
-                                                        shape: BoxShape.circle,
-                                                        color:
-                                                            kDarkWhiteColor400,
-                                                      ),
-                                                child: SvgPicture.asset(
-                                                  AppStrings
-                                                      .contactlessPaymentImage,
-                                                  height: 32,
-                                                  width: 32,
-                                                  colorFilter: ColorFilter.mode(
-                                                    isEnabled && useNearpay
-                                                        ? kWhiteColor
-                                                        : kBlackColor,
-                                                    BlendMode.srcIn,
-                                                  ),
-                                                ),
-                                              ),
-
-                                              // Content section
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: <Widget>[
-                                                    // Title
-                                                    AnimatedDefaultTextStyle(
-                                                      duration:
-                                                          kAnimationDuration,
-                                                      style:
-                                                          context
-                                                              .textTheme
-                                                              .titleLarge
-                                                              ?.copyWith(
-                                                                color:
-                                                                    isEnabled &&
-                                                                        useNearpay
-                                                                    ? kPrimaryColor
-                                                                    : kBlackColor,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                              ) ??
-                                                          const TextStyle(),
-                                                      child: Text(
-                                                        LocaleKeys
-                                                            .pay_via_smart_pay
-                                                            .tr(),
-                                                      ),
-                                                    ),
-
-                                                    const SizedBox(height: 4),
-
-                                                    // Subtitle
-                                                    AnimatedDefaultTextStyle(
-                                                      duration:
-                                                          kAnimationDuration,
-                                                      style:
-                                                          context
-                                                              .textTheme
-                                                              .bodyMedium
-                                                              ?.copyWith(
-                                                                color:
-                                                                    kDarkWhiteColor500,
-                                                              ) ??
-                                                          const TextStyle(),
-                                                      child: Text(
-                                                        LocaleKeys
-                                                            .smart_pay_contactless
-                                                            .tr(),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-
-                                              // Toggle switch
-                                              AnimatedScale(
-                                                scale: 1.0,
-                                                duration: kAnimationDuration,
-                                                child: Transform.scale(
-                                                  scale: 1.2,
-                                                  child: Switch(
-                                                    value:
-                                                        useNearpay && isEnabled,
-                                                    onChanged: (bool val) {
-                                                      HapticFeedback.lightImpact();
-                                                      setLocalState(
-                                                        () => useNearpay = val,
-                                                      );
-                                                    },
-                                                    activeThumbColor:
-                                                        kPrimaryColor,
-                                                    activeTrackColor:
-                                                        kPrimaryColor
-                                                            .withOpacity(0.3),
-                                                    inactiveThumbColor:
-                                                        kDarkWhiteColor400,
-                                                    inactiveTrackColor:
-                                                        kDarkWhiteColor400
-                                                            .withOpacity(0.3),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                    // Smart Pay section (show shimmer when loading, actual content when loaded)
+                    AnimatedSize(
+                      duration: kAnimationDuration,
+                      curve: Curves.easeInOut,
+                      alignment: Alignment.topCenter,
+                      child: showNearpay
+                          ? Column(
+                              children: <Widget>[
+                                _SmartPayWidget(
+                                  enableNearpayNotifier: enableNearpayNotifier,
+                                  selectedPaymentMethod: selectedPaymentMethod,
+                                  credit: credit,
+                                  useNearpay: useNearpay,
+                                  isLoading: isLoading,
+                                  onToggle: (bool value) {
+                                    setState(() => useNearpay = value);
+                                  },
                                 ),
-                              );
-                            },
-                      ),
-                      kGap30,
-                    ],
+                                kGap30,
+                              ],
+                            )
+                          : const SizedBox.shrink(),
+                    ),
 
                     Padding(
                       padding: const EdgeInsets.only(top: 10.0),
@@ -1199,7 +1222,7 @@ class CustomBottomSheet {
 
                               final bool shouldUseNearpay =
                                   selectedPaymentMethod.hasCredit &&
-                                  enableNearpay &&
+                                  showNearpay &&
                                   useNearpay &&
                                   finalCredit > 0;
 
@@ -1228,11 +1251,13 @@ class CustomBottomSheet {
                               }
 
                               if (closeSheet) {
-                                if (sheetContext.mounted) {
-                                  await Navigator.maybePop(sheetContext);
-                                } else if (context.mounted) {
-                                  await Navigator.maybePop(context);
-                                }
+                                try {
+                                  if (sheetContext.mounted) {
+                                    await Navigator.maybePop(sheetContext);
+                                  } else if (context.mounted) {
+                                    await Navigator.maybePop(context);
+                                  }
+                                } catch (_) {}
                               } else {
                                 isRetrying = true;
                                 setState(() => isLoading = false);
@@ -1254,7 +1279,6 @@ class CustomBottomSheet {
     // Cancel the auto-close timer if the sheet was closed by user action or
     // programmatically before the timer fired.
     try {
-      autoCloseTimer?.cancel();
       Future.delayed(const Duration(seconds: 2), () {
         cashController.dispose();
         creditController.dispose();
@@ -1270,7 +1294,7 @@ class CustomBottomSheet {
       selectedPaymentMethod,
       selectedPaymentMethod.hasCash ? cash : 0,
       selectedPaymentMethod.hasCredit ? credit : 0,
-      selectedPaymentMethod.hasCredit && enableNearpay ? useNearpay : false,
+      selectedPaymentMethod.hasCredit && showNearpay ? useNearpay : false,
       isRetrying,
     );
   }
@@ -2160,6 +2184,18 @@ class CustomBottomSheet {
     required String message,
     required Future<void> Function(BuildContext context) onLoading,
   }) async {
+    // Validate context before attempting to show any modal
+    if (!context.mounted) {
+      logger.w('Cannot show loading indicator: context is not mounted');
+      // Still run the loading operation even if we can't show the indicator
+      try {
+        await onLoading(context);
+      } catch (e) {
+        logger.e('Error in onLoading with unmounted context', error: e);
+      }
+      return;
+    }
+
     // Track whether the sheet has already been dismissed by the user or
     // programmatically. We'll show the sheet first, run the loading future,
     // then close the sheet only if it's still open.
@@ -2204,7 +2240,7 @@ class CustomBottomSheet {
     // Run the loading operation. In all cases (success/failure) attempt to
     // close the sheet if it hasn't already been closed by the user.
     try {
-      await onLoading(context);
+      await onLoading(sheetContext ?? context);
     } finally {
       if (!sheetDismissed && sheetContext != null) {
         try {
@@ -2321,5 +2357,241 @@ class CustomBottomSheet {
             message:
                 '${isEdit ? LocaleKeys.reservation_updated.tr() : LocaleKeys.reservation_created_successfully.tr()} - ${LocaleKeys.reservation_number.tr()}: ${reservation.id}#',
           );
+  }
+}
+
+/// A refined Smart Pay widget with proper state handling and improved UI
+class _SmartPayWidget extends StatelessWidget {
+  final ValueNotifier<bool?>? enableNearpayNotifier;
+  final PaymentMethod selectedPaymentMethod;
+  final double credit;
+  final bool useNearpay;
+  final bool isLoading;
+  final ValueChanged<bool> onToggle;
+
+  const _SmartPayWidget({
+    required this.enableNearpayNotifier,
+    required this.selectedPaymentMethod,
+    required this.credit,
+    required this.useNearpay,
+    required this.isLoading,
+    required this.onToggle,
+  });
+
+  /// Determines if Smart Pay can be used based on payment method
+  bool get _canUseSmartPay => selectedPaymentMethod.hasCredit;
+
+  /// Determines if the widget is in loading state (awaiting POS check)
+  bool get _isCheckingAvailability =>
+      enableNearpayNotifier != null && enableNearpayNotifier!.value == null;
+
+  /// Determines if Smart Pay is available on this device
+  bool get _isSmartPayAvailable => enableNearpayNotifier?.value == true;
+
+  /// Determines if the widget should be interactive
+  bool get _isInteractive => _canUseSmartPay && _isSmartPayAvailable;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = context.textTheme;
+
+    return ValueListenableBuilder<bool?>(
+      valueListenable: enableNearpayNotifier ?? ValueNotifier<bool?>(true),
+      builder: (BuildContext context, bool? isAvailable, Widget? child) {
+        final bool isActive = _isInteractive && useNearpay;
+        final bool showDisabledState =
+            !_canUseSmartPay ||
+            (!_isCheckingAvailability && !_isSmartPayAvailable);
+
+        return Opacity(
+          opacity: showDisabledState ? 0.5 : 1.0,
+          child: AnimatedContainer(
+            duration: kAnimationDuration,
+            curve: Curves.easeInOut,
+            decoration: BoxDecoration(
+              borderRadius: kDefaultRadius,
+              border: Border.all(
+                color: isActive
+                    ? kPrimaryColor
+                    : showDisabledState
+                    ? kDarkWhiteColor400.withValues(alpha: 0.5)
+                    : kDarkWhiteColor400,
+                width: isActive ? 2 : 1,
+              ),
+              color: isActive
+                  ? kPrimaryColor.withValues(alpha: 0.05)
+                  : Colors.transparent,
+              boxShadow: isActive
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: kPrimaryColor.withValues(alpha: 0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: kDefaultRadius,
+                onTap: _isInteractive && !showDisabledState && !isLoading
+                    ? () {
+                        HapticFeedback.lightImpact();
+                        onToggle(!useNearpay);
+                      }
+                    : null,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: <Widget>[
+                      // Smart Pay Icon
+                      _buildIcon(isActive, showDisabledState),
+                      const SizedBox(width: 16),
+
+                      // Content section
+                      Expanded(
+                        child: _buildContent(
+                          context,
+                          textTheme,
+                          isActive,
+                          showDisabledState,
+                        ),
+                      ),
+
+                      const SizedBox(width: 16),
+
+                      // Toggle switch
+                      _buildToggle(showDisabledState, _isCheckingAvailability),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildIcon(bool isActive, bool isDisabled) => AnimatedContainer(
+    duration: kAnimationDuration,
+    curve: Curves.easeInOut,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: isActive
+          ? kPrimaryColor
+          : isDisabled
+          ? kDarkWhiteColor400.withValues(alpha: 0.3)
+          : kDarkWhiteColor400,
+      boxShadow: isActive
+          ? <BoxShadow>[
+              BoxShadow(
+                color: kPrimaryColor.withValues(alpha: 0.3),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ]
+          : null,
+    ),
+    child: SvgPicture.asset(
+      AppStrings.contactlessPaymentImage,
+      height: 32,
+      width: 32,
+      colorFilter: ColorFilter.mode(
+        isActive
+            ? kWhiteColor
+            : isDisabled
+            ? kBlackColor.withValues(alpha: 0.3)
+            : kBlackColor,
+        BlendMode.srcIn,
+      ),
+    ),
+  );
+
+  Widget _buildContent(
+    BuildContext context,
+    TextTheme textTheme,
+    bool isActive,
+    bool isDisabled,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      // Title
+      AnimatedDefaultTextStyle(
+        duration: kAnimationDuration,
+        style:
+            textTheme.titleLarge?.copyWith(
+              color: isActive
+                  ? kPrimaryColor
+                  : isDisabled
+                  ? kBlackColor.withValues(alpha: 0.4)
+                  : kBlackColor,
+              fontWeight: FontWeight.bold,
+            ) ??
+            const TextStyle(),
+        child: Text(LocaleKeys.pay_via_smart_pay.tr()),
+      ),
+      const SizedBox(height: 4),
+
+      // Subtitle with status
+      AnimatedDefaultTextStyle(
+        duration: kAnimationDuration,
+        style:
+            textTheme.bodyMedium?.copyWith(
+              color: isDisabled
+                  ? kDarkWhiteColor500.withValues(alpha: 0.5)
+                  : kDarkWhiteColor500,
+            ) ??
+            const TextStyle(),
+        child: Text(
+          _getSubtitleText(),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ],
+  );
+
+  Widget _buildToggle(bool isDisabled, bool isLoading) => Skeleton.shade(
+    child: IgnorePointer(
+      ignoring: isDisabled || isLoading,
+      child: AnimatedOpacity(
+        duration: kAnimationDuration,
+        opacity: isDisabled ? 0.4 : 1.0,
+        child: Transform.scale(
+          scale: 1.1,
+          child: AnimatedSwitch(
+            value: useNearpay && _isInteractive,
+            loading: isLoading,
+            onChanged: _isInteractive && !isDisabled
+                ? (bool val) {
+                    HapticFeedback.lightImpact();
+                    onToggle(val);
+                  }
+                : null,
+            // activeThumbColor: kPrimaryColor,
+            // activeTrackColor: kPrimaryColor.withValues(alpha: 0.3),
+            // inactiveThumbColor: kDarkWhiteColor400,
+            // inactiveTrackColor: kDarkWhiteColor400.withValues(alpha: 0.3),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  String _getSubtitleText() {
+    if (_isCheckingAvailability) {
+      return LocaleKeys.smart_pay_contactless.tr();
+    }
+    if (!_isSmartPayAvailable) {
+      return 'Not available on this device';
+    }
+    if (!_canUseSmartPay) {
+      return 'Only for credit/mixed payments';
+    }
+    return LocaleKeys.smart_pay_contactless.tr();
   }
 }

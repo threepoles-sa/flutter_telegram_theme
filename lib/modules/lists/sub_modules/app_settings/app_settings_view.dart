@@ -23,6 +23,7 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
@@ -59,7 +60,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
 
   late final User user = appServices.user!;
 
-  late final bool isUserSpecialist = !user.roles.any((r) => r.isAdmin);
+  late final bool isUserSpecialist = !user.roles.any((UserRole r) => r.isAdmin);
 
   late final TextEditingController taxPercentageController =
       TextEditingController(text: (salonSettings.tax * 100).toString());
