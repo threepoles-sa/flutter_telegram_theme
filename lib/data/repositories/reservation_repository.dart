@@ -239,23 +239,21 @@ class ReservationRepository extends AbstractRepository {
                         value.data ?? <String, dynamic>{},
                   );
 
-          List allPagesData = [];
           if (allReservationResponse['data'] == null) {
             return Right<ApiException, QueryList<Reservation>>(newQueryList);
-          } else {
-            allPagesData = allReservationResponse['data'];
           }
 
-          // Combine all reservations from all pages
-          final List<Reservation> allReservations = List<Reservation>.from(
-            newQueryList.data,
-          );
+          // Combine all reservations. The API may return either:
+          // - a flat list of reservation objects in `data`, or
+          // - a list of page objects where each page has its own `data`.
+          final List<Reservation> allReservations = <Reservation>[];
 
-          for (final Map<String, dynamic> pageResponse in allPagesData) {
-            if (pageResponse['data'] != null) {
-              final List<dynamic> pageData =
-                  pageResponse['data'] as List<dynamic>;
-              for (final dynamic item in pageData) {
+          final dynamic dataNode = allReservationResponse['data'];
+          if (dataNode is List) {
+            // Check first element to determine structure
+            if (dataNode.isNotEmpty && dataNode.first is Map<String, dynamic>) {
+              // Flat list of reservations
+              for (final dynamic item in dataNode) {
                 allReservations.add(
                   Reservation.fromResponse(
                     item as Map<String, dynamic>,
@@ -263,12 +261,32 @@ class ReservationRepository extends AbstractRepository {
                   ),
                 );
               }
+            } else {
+              // If list contains page-like maps, iterate pages
+              for (final dynamic pageObj in dataNode) {
+                if (pageObj is Map<String, dynamic> &&
+                    pageObj['data'] is List) {
+                  for (final dynamic item in pageObj['data'] as List) {
+                    allReservations.add(
+                      Reservation.fromResponse(
+                        item as Map<String, dynamic>,
+                        parseDateTime: getSalonLocalTimeFromUtc,
+                      ),
+                    );
+                  }
+                }
+              }
             }
           }
 
+          // Prepend any reservations from the initially fetched first page
+          final List<Reservation> combined = <Reservation>[];
+          combined.addAll(newQueryList.data);
+          combined.addAll(allReservations);
+
           // Update newQueryList with all reservations
           newQueryList = newQueryList.copyWith(
-            data: allReservations,
+            data: combined,
             currentPage: totalPages,
           );
         }
