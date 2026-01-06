@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -47,7 +49,7 @@ class _PaneControlBarState extends State<PaneControlBar>
     with SingleTickerProviderStateMixin {
   OverlayEntry? _overlayEntry;
   late AnimationController _menuAnimationController;
-  final LayerLink _layerLink = LayerLink();
+  final GlobalKey _handleKey = GlobalKey();
 
   @override
   void initState() {
@@ -73,8 +75,21 @@ class _PaneControlBarState extends State<PaneControlBar>
   void _showMenu() {
     if (_overlayEntry != null) return;
 
-    _overlayEntry = _createOverlayEntry();
-    Overlay.of(context).insert(_overlayEntry!);
+    final RenderBox? handleBox =
+        _handleKey.currentContext?.findRenderObject() as RenderBox?;
+    final OverlayState? overlay = Overlay.of(context);
+    final RenderBox? overlayBox =
+        overlay?.context.findRenderObject() as RenderBox?;
+
+    if (handleBox == null || overlayBox == null || overlay == null) return;
+
+    final Offset targetPosition = handleBox.localToGlobal(
+      Offset.zero,
+      ancestor: overlayBox,
+    );
+
+    _overlayEntry = _createOverlayEntry(targetPosition);
+    overlay.insert(_overlayEntry!);
     _menuAnimationController.forward();
   }
 
@@ -83,16 +98,12 @@ class _PaneControlBarState extends State<PaneControlBar>
     _removeOverlay();
   }
 
-  OverlayEntry _createOverlayEntry() {
+  OverlayEntry _createOverlayEntry(Offset targetPosition) {
     final double menuWidth = _calculateMenuWidth(context);
 
     // Calculate alignment offset to center menu under the handle
     // The handle is width 40, centered in the control bar.
-    // Menu is menuWidth. Handle center is size.width / 2.
-    // To center menu, we need menu.center = handle.center.
-    // Offset is added to the start of the CompositedTransformTarget.
-    // Target is only the 40px handle. Target center is 20.
-    // Menu center is menuWidth / 2.
+    // Menu is menuWidth. Handle center is size.width / 2 (20).
     // Offset x = 20 - (menuWidth / 2).
     final double offsetX = 20 - (menuWidth / 2);
 
@@ -109,89 +120,74 @@ class _PaneControlBarState extends State<PaneControlBar>
               height: double.infinity,
             ),
           ),
-          CompositedTransformFollower(
-            link: _layerLink,
-            showWhenUnlinked: false,
-            offset: Offset(offsetX, 0),
-            child: FadeTransition(
-              opacity: _menuAnimationController,
-              child: ScaleTransition(
-                scale: CurvedAnimation(
-                  parent: _menuAnimationController,
-                  curve: Curves.easeOutBack,
-                ),
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Material(
-                    elevation: 12,
-                    borderRadius: BorderRadius.circular(16),
-                    clipBehavior: Clip.antiAlias,
+          Positioned(
+            left: targetPosition.dx + offsetX,
+            top: targetPosition.dy,
+            child: SizeTransition(
+              sizeFactor: CurvedAnimation(
+                parent: _menuAnimationController,
+                curve: Curves.easeOut,
+              ),
+              axisAlignment: -1.0,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Container(
+                  width: menuWidth,
+                  decoration: BoxDecoration(
                     color: Theme.of(context).cardColor,
-                    child: Container(
-                      width: menuWidth,
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Theme.of(context).dividerColor.withOpacity(0.05),
-                        ),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 20,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          // Dots Header (Clickable to close)
-                          InkWell(
-                            onTap: _hideMenu,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: _buildHandleDots(context, active: true),
-                            ),
-                          ),
-                          Divider(
-                            height: 1,
-                            color: Theme.of(context).dividerColor.withOpacity(0.1),
-                          ),
-                          // Actions
-                          if (widget.onExpand != null)
-                            _buildActionItem(
-                              context,
-                              icon: FontAwesomeIcons.maximize,
-                              text: LocaleKeys.expand.tr(),
-                              onTap: () {
-                                _hideMenu();
-                                widget.onExpand?.call();
-                              },
-                            ),
-                          if (widget.onMaximize != null)
-                            _buildActionItem(
-                              context,
-                              icon: FontAwesomeIcons.expand,
-                              text: LocaleKeys.maximize.tr(),
-                              onTap: () {
-                                _hideMenu();
-                                widget.onMaximize?.call();
-                              },
-                            ),
-                          if (widget.onSplit != null)
-                            _buildActionItem(
-                              context,
-                              icon: Icons.vertical_split,
-                              text: LocaleKeys.split.tr(),
-                              onTap: () {
-                                _hideMenu();
-                                widget.onSplit?.call();
-                              },
-                            ),
-                          const SizedBox(height: 4),
-                        ],
-                      ),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: Theme.of(context).dividerColor,
                     ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      // Dots Header (Clickable to close)
+                      InkWell(
+                        onTap: _hideMenu,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: _buildHandleDots(context, active: true),
+                        ),
+                      ),
+                      Divider(
+                        height: 1,
+                        color: Theme.of(context).dividerColor.withOpacity(0.1),
+                      ),
+                      // Actions
+                      if (widget.onExpand != null)
+                        _buildActionItem(
+                          context,
+                          icon: FontAwesomeIcons.maximize,
+                          text: LocaleKeys.expand.tr(),
+                          onTap: () {
+                            _hideMenu();
+                            widget.onExpand?.call();
+                          },
+                        ),
+                      if (widget.onMaximize != null)
+                        _buildActionItem(
+                          context,
+                          icon: FontAwesomeIcons.expand,
+                          text: LocaleKeys.maximize.tr(),
+                          onTap: () {
+                            _hideMenu();
+                            widget.onMaximize?.call();
+                          },
+                        ),
+                      if (widget.onSplit != null)
+                        _buildActionItem(
+                          context,
+                          icon: Icons.vertical_split,
+                          text: LocaleKeys.split.tr(),
+                          onTap: () {
+                            _hideMenu();
+                            widget.onSplit?.call();
+                          },
+                        ),
+                      const SizedBox(height: 4),
+                    ],
                   ),
                 ),
               ),
@@ -303,17 +299,15 @@ class _PaneControlBarState extends State<PaneControlBar>
             const Spacer(),
 
             // 3-dot horizontal handle/menu trigger
-            CompositedTransformTarget(
-              link: _layerLink,
-              child: GestureDetector(
-                onTap: _showMenu,
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  width: 40,
-                  height: 36,
-                  alignment: Alignment.center,
-                  child: _buildHandleDots(context),
-                ),
+            GestureDetector(
+              onTap: _showMenu,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                key: _handleKey,
+                width: 40,
+                height: 36,
+                alignment: Alignment.center,
+                child: _buildHandleDots(context),
               ),
             ),
 

@@ -206,7 +206,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     );
     _widthAnimation = CurvedAnimation(
       parent: _widthController,
-      curve: Curves.easeOutCubic,
+      curve: Curves.easeOutExpo,
     );
 
     // 1b. Radius Controller (Slow transition)
@@ -278,8 +278,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
       _widthController.forward();
       _radiusController.forward();
-      _blurController.forward().then((_) async {
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+      _blurController.forward().then((_) {
         _blurController.reverse();
       });
       _fadeController.value = 0.0;
@@ -288,8 +287,10 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       _blurController.forward();
       _widthController.reverse();
       _radiusController.reverse();
-      Future<void>.delayed(const Duration(milliseconds: 300), () {
-        if (mounted) _blurController.reverse();
+      _widthController.addStatusListener((AnimationStatus status) {
+        if (status == AnimationStatus.dismissed && mounted) {
+          _blurController.reverse();
+        }
       });
     }
 
@@ -799,13 +800,13 @@ class _DividerHandle extends StatelessWidget {
           child: Center(
             child: RepaintBoundary(
               child: Container(
-                width: 4,
-                height: 48.0 + (blurProgress * 104.0),
+                width: 5,
+                height: 80.0 + (blurProgress * 40.0),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(
-                    (isResizing || isHovering) ? 0.9 : 0.6,
+                    (isResizing || isHovering) ? 0.95 : 0.75,
                   ),
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(2.5),
                 ),
               ),
             ),
