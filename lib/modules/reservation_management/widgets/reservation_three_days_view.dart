@@ -39,6 +39,10 @@ class ReservationThreeDaysView extends StatefulWidget {
   final int? initialPage;
   final ValueChanged<int>? onPageChanged;
   final bool isExpanded;
+  final bool enableShimmer;
+
+  /// Extra bottom padding to avoid floating controls overlapping the timeline
+  final double bottomPadding;
 
   /// Callback when user long-presses on a time slot
   /// The second parameter indicates whether the selected value includes a time portion.
@@ -52,6 +56,8 @@ class ReservationThreeDaysView extends StatefulWidget {
     this.onPageChanged,
     this.isExpanded = false,
     this.onTimeLongPress,
+    this.enableShimmer = false,
+    this.bottomPadding = 0.0,
     super.key,
   });
 
@@ -70,6 +76,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
   Timer? _scrollEndTimer;
   int _currentCenterDayIndex = _centerDayIndex;
+  int _lastVisibleCenterDayIndex = _centerDayIndex;
   late DateTime _currentTime;
 
   // Enable to print debug info about which reservations are considered
@@ -97,6 +104,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     // because it represents a date offset that may be from a previous session
     final int initialDayIndex = _centerDayIndex;
     _currentCenterDayIndex = initialDayIndex;
+    _lastVisibleCenterDayIndex = initialDayIndex;
 
     _dayScrollController = ScrollController();
     _headerScrollController = ScrollController();
@@ -151,11 +159,13 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     final int itemIndex = ((currentOffset + dayWidth) / dayWidth).round();
     final int centeredDayIndex = startDayIndex + itemIndex;
 
-    // Check if center day changed (new visible window)
-    final bool centerDayChanged = _currentCenterDayIndex != centeredDayIndex;
-
-    // Update cached center index for other logic (keeps state in sync)
-    _currentCenterDayIndex = centeredDayIndex;
+    // Track centered day changes for UI updates, without affecting
+    // snap/page-change logic (which relies on _currentCenterDayIndex).
+    final bool centerDayChanged =
+        _lastVisibleCenterDayIndex != centeredDayIndex;
+    if (centerDayChanged) {
+      _lastVisibleCenterDayIndex = centeredDayIndex;
+    }
 
     // Today is visible if it falls within the current 3-day window
     final bool todayVisible =
@@ -234,6 +244,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
     if (nearestDayIndex != _currentCenterDayIndex) {
       _currentCenterDayIndex = nearestDayIndex;
+      _lastVisibleCenterDayIndex = nearestDayIndex;
       widget.onPageChanged?.call(nearestDayIndex);
       // Trigger rebuild to update merged time slots for new visible days
       if (mounted && !widget.isExpanded) {
@@ -276,6 +287,17 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
           .then((_) {
             if (mounted) {
               _isProgrammaticScroll = false;
+              // Ensure page change is emitted for programmatic navigations
+              // so the parent cubit can react (show overlay / fetch data).
+              final int nearestDayIndex = dayIndex;
+              if (nearestDayIndex != _currentCenterDayIndex) {
+                _currentCenterDayIndex = nearestDayIndex;
+                _lastVisibleCenterDayIndex = nearestDayIndex;
+                widget.onPageChanged?.call(nearestDayIndex);
+                if (mounted && !widget.isExpanded) {
+                  setState(() {});
+                }
+              }
             }
           });
 
@@ -292,6 +314,16 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         _headerScrollController.jumpTo(targetOffset);
       }
       _isProgrammaticScroll = false;
+      // Immediate jump: also notify page change so cubit reloads.
+      final int nearestDayIndex = dayIndex;
+      if (nearestDayIndex != _currentCenterDayIndex) {
+        _currentCenterDayIndex = nearestDayIndex;
+        _lastVisibleCenterDayIndex = nearestDayIndex;
+        widget.onPageChanged?.call(nearestDayIndex);
+        if (mounted && !widget.isExpanded) {
+          setState(() {});
+        }
+      }
     }
   }
 
@@ -321,6 +353,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   /// Get reservations for the currently visible 3-day window
+  /// Filters out dummy reservations to prevent timeline resize during shimmer
   List<Reservation> _getVisibleThreeDayReservations() {
     // Calculate the 3 visible days (previous, current, next)
     final DateTime centerDay = _getDayForIndex(_currentCenterDayIndex);
@@ -330,9 +363,11 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     return widget.reservations
         .where(
           (Reservation reservation) =>
-              _reservationIntersectsDay(reservation, previousDay) ||
-              _reservationIntersectsDay(reservation, centerDay) ||
-              _reservationIntersectsDay(reservation, nextDay),
+              // Filter out dummy reservations from time slot calculations
+              !(reservation.id?.startsWith('dummy_') ?? false) &&
+              (_reservationIntersectsDay(reservation, previousDay) ||
+                  _reservationIntersectsDay(reservation, centerDay) ||
+                  _reservationIntersectsDay(reservation, nextDay)),
         )
         .toList();
   }
@@ -724,7 +759,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       ),
       child: SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 20),
+        padding: EdgeInsets.only(bottom: 20 + widget.bottomPadding),
         child: SizedBox(
           height: effectiveHeight,
           child: Column(
@@ -829,7 +864,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
     // Return a horizontal ListView that contains full-height day columns
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.only(bottom: 20 + widget.bottomPadding),
       child: SizedBox(
         height: effectiveHeight,
         child: ListView.builder(
@@ -1334,6 +1369,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         textTheme: context.textTheme,
         timeFormat: _userTimeFormat,
         onTap: () => widget.onDayTap(startTime, <Reservation>[reservation]),
+        enableShimmer:
+            widget.enableShimmer &&
+            (reservation.id?.startsWith('dummy_') ?? false),
       ),
     );
   }
