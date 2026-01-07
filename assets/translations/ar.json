@@ -1422,5 +1422,16 @@
   "today_clients": "عملاء اليوم",
   "monthly_clients": "عملاء هذا الشهر",
   "failed_to_load_data": "فشل في تحميل البيانات",
-  "web_reservation": "ویب"
+  "web_reservation": "ویب",
+  "appearance": "المظهر",
+  "logo": "اللوقو",
+  "change": "تغيير",
+  "select_color": "تحديد اللون",
+  "welcome_text": "النص الترحيبي",
+  "welcome_text_placeholder": "نص ترحيبي يظهر بالصفحة الترحيبية",
+  "tap_to_add_images": "اضغط هنا لاختيار صورك",
+  "no_images_added": "لا توجد صور مضافة",
+  "gallery": "المعرض",
+  "add_images": "إضافة صور",
+  "something_went_wrong": "حدث خطأ ما"
 }

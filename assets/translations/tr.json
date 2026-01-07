@@ -1375,5 +1375,16 @@
   "today_clients": "Bugünün Müşterileri",
   "monthly_clients": "Aylık Müşteriler",
   "failed_to_load_data": "Veriler yüklenemedi",
-  "web_reservation": "Web"
+  "web_reservation": "Web",
+  "appearance": "Görünüm",
+  "logo": "Logo",
+  "change": "Değiştir",
+  "select_color": "Renk seçin",
+  "welcome_text_placeholder": "Karşılama sayfasında görünen hoş geldiniz metni",
+  "gallery": "Galeri",
+  "add_images": "Resim ekle",
+  "welcome_text": "Welcome Text",
+  "tap_to_add_images": "Tap here to select your images",
+  "no_images_added": "No images added",
+  "something_went_wrong": "Something went wrong"
 }

@@ -1375,5 +1375,16 @@
   "today_clients": "آج کے گاہک",
   "monthly_clients": "ماہانہ گاہک",
   "failed_to_load_data": "ڈیٹا لوڈ کرنے میں ناکامی",
-  "web_reservation": "ویب"
+  "web_reservation": "ویب",
+  "appearance": "ظاہری شکل",
+  "logo": "لوگو",
+  "change": "تبدیل کریں",
+  "select_color": "رنگ منتخب کریں",
+  "welcome_text_placeholder": "خوش آمدید کا متن جو ویلکم پیج پر ظاہر ہوتا ہے",
+  "gallery": "گیلری",
+  "add_images": "تصاویر شامل کریں",
+  "welcome_text": "Welcome Text",
+  "tap_to_add_images": "Tap here to select your images",
+  "no_images_added": "No images added",
+  "something_went_wrong": "Something went wrong"
 }

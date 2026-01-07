@@ -4,6 +4,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 @immutable
 class IndicatorButton extends StatelessWidget {
@@ -19,6 +20,7 @@ class IndicatorButton extends StatelessWidget {
 
   final double maxWidth;
   final Color bgColor;
+  final double? height;
 
   const IndicatorButton({
     required this.onPressed,
@@ -31,6 +33,7 @@ class IndicatorButton extends StatelessWidget {
     this.onLoadingText = '',
     this.maxWidth = double.maxFinite,
     this.bgColor = kBlackColor,
+    this.height,
   });
 
   @override
@@ -40,61 +43,63 @@ class IndicatorButton extends StatelessWidget {
       fontWeight: FontWeight.w500,
     );
 
-    return Align(
-      alignment: alignment,
-      child: AnimatedContainer(
-        // width: fullWidth,
-        height: kButtonHeight,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeInOut,
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(buttonRadius),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
+    return Skeleton.leaf(
+      child: Align(
+        alignment: alignment,
+        child: AnimatedContainer(
+          // width: fullWidth,
+          height: height ?? kButtonHeight,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeInOut,
+          decoration: BoxDecoration(
+            color: bgColor,
             borderRadius: BorderRadius.circular(buttonRadius),
-            onTap: isEnabled && !isLoading ? onPressed : null,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  switchInCurve: Curves.easeOutCubic,
-                  layoutBuilder:
-                      (Widget? currentChild, List<Widget> previousChildren) =>
-                          currentChild ?? const SizedBox.shrink(),
-                  transitionBuilder:
-                      (Widget child, Animation<double> animation) =>
-                          FadeTransition(
-                            opacity: animation,
-                            child: ScaleTransition(
-                              scale: Tween<double>(
-                                begin: 0.98,
-                                end: 1.0,
-                              ).animate(animation),
-                              child: child,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(buttonRadius),
+              onTap: isEnabled && !isLoading ? onPressed : null,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    switchInCurve: Curves.easeOutCubic,
+                    layoutBuilder:
+                        (Widget? currentChild, List<Widget> previousChildren) =>
+                            currentChild ?? const SizedBox.shrink(),
+                    transitionBuilder:
+                        (Widget child, Animation<double> animation) =>
+                            FadeTransition(
+                              opacity: animation,
+                              child: ScaleTransition(
+                                scale: Tween<double>(
+                                  begin: 0.98,
+                                  end: 1.0,
+                                ).animate(animation),
+                                child: child,
+                              ),
                             ),
+                    child: isLoading
+                        ? const _DotsLoader(
+                            key: ValueKey('loader'),
+                            count: 5,
+                            dotSize: 6,
+                            gap: 5,
+                          )
+                        : AutoSizeText(
+                            key: const ValueKey('label'),
+                            text,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: textStyle,
+                            maxLines: 2,
+                            softWrap: true,
+                            minFontSize: 10,
+                            wrapWords: false,
                           ),
-                  child: isLoading
-                      ? const _DotsLoader(
-                          key: ValueKey('loader'),
-                          count: 5,
-                          dotSize: 6,
-                          gap: 5,
-                        )
-                      : AutoSizeText(
-                          key: const ValueKey('label'),
-                          text,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          style: textStyle,
-                          maxLines: 2,
-                          softWrap: true,
-                          minFontSize: 10,
-                          wrapWords: false,
-                        ),
+                  ),
                 ),
               ),
             ),

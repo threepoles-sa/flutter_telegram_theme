@@ -1375,5 +1375,16 @@
   "today_clients": "Mga kliyente ngayon",
   "monthly_clients": "Buwanang kliyente",
   "failed_to_load_data": "Nabigong i-load ang data",
-  "web_reservation": "Web"
+  "web_reservation": "Web",
+  "appearance": "Hitsura",
+  "logo": "Logo",
+  "change": "Baguhin",
+  "select_color": "Pumili ng kulay",
+  "welcome_text_placeholder": "Teksto ng pagtanggap na lumalabas sa welcome page",
+  "gallery": "Galeri",
+  "add_images": "Magdagdag ng mga larawan",
+  "welcome_text": "Welcome Text",
+  "tap_to_add_images": "Tap here to select your images",
+  "no_images_added": "No images added",
+  "something_went_wrong": "Something went wrong"
 }

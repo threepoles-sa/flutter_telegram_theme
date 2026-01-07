@@ -1424,5 +1424,16 @@
   "today_clients": "Today Clients",
   "monthly_clients": "Monthly Clients",
   "failed_to_load_data": "Failed to load data",
-  "web_reservation": "Web"
+  "web_reservation": "Web",
+  "appearance": "Appearance",
+  "logo": "Logo",
+  "change": "Change",
+  "select_color": "Select color",
+  "welcome_text": "Welcome Text",
+  "welcome_text_placeholder": "Welcome text that appears on the welcome page",
+  "tap_to_add_images": "Tap here to select your images",
+  "no_images_added": "No images added",
+  "gallery": "Gallery",
+  "add_images": "Add Images",
+  "something_went_wrong": "Something went wrong"
 }

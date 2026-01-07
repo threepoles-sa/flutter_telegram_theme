@@ -993,6 +993,13 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                 onTap: () =>
                                     context.router.push(const SalonPathRoute()),
                               ),
+                            if (canViewSettings)
+                              PatternGridTile(
+                                icon: Icons.palette_outlined,
+                                title: LocaleKeys.appearance.tr(),
+                                onTap: () =>
+                                    context.router.push(const AppearanceRoute()),
+                              ),
                           ];
 
                           return Padding(

@@ -1408,5 +1408,17 @@ abstract class  LocaleKeys {
   static const monthly_clients = 'monthly_clients';
   static const failed_to_load_data = 'failed_to_load_data';
   static const web_reservation = 'web_reservation';
+  static const appearance = 'appearance';
+  static const logo = 'logo';
+  static const change = 'change';
+  static const select_color = 'select_color';
+  static const welcome_text = 'welcome_text';
+  static const welcome_text_placeholder = 'welcome_text_placeholder';
+  static const tap_to_add_images = 'tap_to_add_images';
+  static const no_images_added = 'no_images_added';
+  static const gallery = 'gallery';
+  static const add_images = 'add_images';
+  static const something_went_wrong = 'something_went_wrong';
 
 }
+

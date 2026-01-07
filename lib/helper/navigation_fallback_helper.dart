@@ -128,6 +128,7 @@ class NavigationFallbackHelper {
     'SalonPath': () => const SalonSettingsRoute(),
     'PosManagement': () => const SalonSettingsRoute(),
     'Subscriptions': () => const SalonSettingsRoute(),
+    'Appearance': () => const SalonSettingsRoute(),
 
     // ══════════════════════════════════════════════════════════
     // SPECIALISTS MANAGEMENT CHILDREN
