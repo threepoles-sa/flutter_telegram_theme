@@ -65,6 +65,12 @@ class OpeningHoursState extends Equatable {
   /// These specialists' periods with IDs should be deleted on submit.
   final Set<String> resetSpecialistIds;
 
+  /// Map of specialist ID to set of day indices that were explicitly reset to salon defaults.
+  /// When a day is reset via the day reset button, we should not send delete requests
+  /// for custom periods that existed in that day - only resetUserWorkingHours should be sent.
+  /// Key: specialist userId, Value: Set of day indices (0-6) that were reset
+  final Map<String, Set<int>> resetDaysBySpecialist;
+
   /// Set of user IDs (null for salon, specialistId for specialists) that failed to submit.
   /// Used for retry logic - only these will be resubmitted on next attempt.
   final Set<String?> failedSubmissions;
@@ -147,6 +153,7 @@ class OpeningHoursState extends Equatable {
     this.workingHoursByUser = const <String, List<WeekDay>>{},
     this.ownerId,
     this.resetSpecialistIds = const <String>{},
+    this.resetDaysBySpecialist = const <String, Set<int>>{},
     this.failedSubmissions = const <String?>{},
     this.excludedSalonShifts = const <String, List<WeekDay>>{},
     this.shiftsToReturn = const <String, List<String>>{},
@@ -205,6 +212,7 @@ class OpeningHoursState extends Equatable {
     Map<String, List<WeekDay>>? workingHoursByUser,
     String? ownerId,
     Set<String>? resetSpecialistIds,
+    Map<String, Set<int>>? resetDaysBySpecialist,
     Set<String?>? failedSubmissions,
     Map<String, List<WeekDay>>? excludedSalonShifts,
     Map<String, List<String>>? shiftsToReturn,
@@ -264,6 +272,7 @@ class OpeningHoursState extends Equatable {
     workingHoursByUser: workingHoursByUser ?? this.workingHoursByUser,
     ownerId: ownerId ?? this.ownerId,
     resetSpecialistIds: resetSpecialistIds ?? this.resetSpecialistIds,
+    resetDaysBySpecialist: resetDaysBySpecialist ?? this.resetDaysBySpecialist,
     failedSubmissions: failedSubmissions ?? this.failedSubmissions,
     excludedSalonShifts: excludedSalonShifts ?? this.excludedSalonShifts,
     shiftsToReturn: shiftsToReturn ?? this.shiftsToReturn,
