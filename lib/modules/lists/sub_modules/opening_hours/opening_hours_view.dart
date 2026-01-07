@@ -20,6 +20,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
@@ -188,7 +189,8 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             appBar: AppBar(
               title: Text(LocaleKeys.opening_hours.tr()),
               leading: NavigationHelper.buildBackButton(context),
-              bottom: isUserAdmin
+              // TODO: Enable specialists working hours
+              bottom: isUserAdmin && flavor.isNotProduction 
                   ? PreferredSize(
                       preferredSize: const Size.fromHeight(48),
                       child:
@@ -267,10 +269,11 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                 children: <Widget>[
                   // Main content
                   Expanded(
-                    child: isUserAdmin
+                    child:
+                        // TODO: Enable specialists working hours
+                        isUserAdmin && flavor.isNotProduction
                         ? TabBarView(
                             controller: _tabController,
-
                             children: <Widget>[
                               // Salon Tab
                               _buildSalonTab(
@@ -1042,8 +1045,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                           final DateTime? pickedTime =
                                               await DateTimeHelper.timeDialogPicker(
                                                 context: context,
-                                                title: LocaleKeys.from
-                                                    .tr(),
+                                                title: LocaleKeys.from.tr(),
                                                 initialTime: state
                                                     .weekDays[weekDayIndex]
                                                     .periods[periodIndex]
@@ -1104,8 +1106,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                           final DateTime? pickedTime =
                                               await DateTimeHelper.timeDialogPicker(
                                                 context: context,
-                                                title: LocaleKeys.to
-                                                    .tr(),
+                                                title: LocaleKeys.to.tr(),
                                                 initialTime: state
                                                     .weekDays[weekDayIndex]
                                                     .periods[periodIndex]
