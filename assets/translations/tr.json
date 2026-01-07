@@ -1375,5 +1375,8 @@
   "today_clients": "Bugünün Müşterileri",
   "monthly_clients": "Aylık Müşteriler",
   "failed_to_load_data": "Veriler yüklenemedi",
-  "web_reservation": "Web"
+  "web_reservation": "Web",
+  "expand": "Genişlet",
+  "maximize": "Ekranı kapla",
+  "split": "Böl"
 }

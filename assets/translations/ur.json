@@ -1375,5 +1375,8 @@
   "today_clients": "آج کے گاہک",
   "monthly_clients": "ماہانہ گاہک",
   "failed_to_load_data": "ڈیٹا لوڈ کرنے میں ناکامی",
-  "web_reservation": "ویب"
+  "web_reservation": "ویب",
+  "expand": "پھیلائیں",
+  "maximize": "بڑا کریں",
+  "split": "تقسیم کریں"
 }

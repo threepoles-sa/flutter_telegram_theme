@@ -10,12 +10,14 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/cubit/purchase_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
@@ -37,7 +39,6 @@ import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:world_countries/world_countries.dart';
-import 'package:salon_template/helper/permission_helper.dart';
 
 @RoutePage()
 class PurchaseDetailsView extends StatefulWidget {
@@ -105,9 +106,14 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.invoice_summary.tr()),
-          leading: NavigationHelper.buildBackButton(context),
+          automaticallyImplyLeading: context.isMobile,
+          leading: context.isMobile
+              ? NavigationHelper.buildBackButton(context)
+              : null,
         ),
         body: MultiBlocProvider(
+          // KEY: Force rebuild when ID changes to reinitialize the cubit
+          key: ValueKey<String>(widget.id),
           providers: <BlocProvider<dynamic>>[
             BlocProvider<PurchaseDetailsCubit>(
               create: (BuildContext context) => PurchaseDetailsCubit(

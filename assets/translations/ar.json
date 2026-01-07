@@ -1422,5 +1422,8 @@
   "today_clients": "عملاء اليوم",
   "monthly_clients": "عملاء هذا الشهر",
   "failed_to_load_data": "فشل في تحميل البيانات",
-  "web_reservation": "ویب"
+  "web_reservation": "ویب",
+  "expand": "توسيع",
+  "maximize": "تكبير",
+  "split": "تقسيم"
 }
