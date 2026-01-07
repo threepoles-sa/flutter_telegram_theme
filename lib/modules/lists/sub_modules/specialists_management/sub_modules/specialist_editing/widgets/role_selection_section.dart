@@ -276,58 +276,59 @@ class _RoleCard extends StatelessWidget {
         duration: kFastAnimationDuration,
         curve: Curves.easeInOut,
         margin: const EdgeInsets.only(bottom: 12.0),
-        child: Opacity(
-          opacity: isComingSoon ? 0.6 : 1.0,
-          child: InkWell(
-            onTap: (isLoading || isLastSelectedRole || isComingSoon)
-                ? null
-                : () {
-                    PremiumHelper.wrapMethodWithPremium(
-                      () {
-                        context.read<SpecialistEditingCubit>().onChangeRole(
-                          role,
-                        );
-                      },
-                      context: context,
-                      openManageDirect: openManageDirect,
-                    );
-                  },
-            borderRadius: BorderRadius.circular(12),
-            child: AnimatedContainer(
-              duration: kFastAnimationDuration,
-              curve: Curves.easeInOut,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? kPrimaryColor.withOpacity(0.1)
-                    : kWhiteColor100,
-                border: Border.all(
-                  color: isSelected ? kPrimaryColor : kWhiteColor300,
-                  width: isSelected ? 2 : 1,
-                ),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: isSelected
-                    ? <BoxShadow>[
-                        BoxShadow(
-                          color: kPrimaryColor.withOpacity(0.15),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
-                    : null,
+        child: InkWell(
+          onTap: (isLoading || isLastSelectedRole || isComingSoon)
+              ? null
+              : () {
+                  PremiumHelper.wrapMethodWithPremium(
+                    () {
+                      context.read<SpecialistEditingCubit>().onChangeRole(role);
+                    },
+                    context: context,
+                    openManageDirect: openManageDirect,
+                  );
+                },
+          borderRadius: BorderRadius.circular(12),
+          child: AnimatedContainer(
+            duration: kFastAnimationDuration,
+            curve: Curves.easeInOut,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? kPrimaryColor.withOpacity(0.1)
+                  : kWhiteColor100,
+              border: Border.all(
+                color: isSelected ? kPrimaryColor : kWhiteColor300,
+                width: isSelected ? 2 : 1,
               ),
-              child: Row(
-                spacing: 16,
-                children: <Widget>[
-                  // Icon
-                  _RoleIcon(
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: isSelected
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: kPrimaryColor.withOpacity(0.15),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Row(
+              spacing: 16,
+              children: <Widget>[
+                // Icon (faded when coming soon)
+                Opacity(
+                  opacity: isComingSoon ? 0.6 : 1.0,
+                  child: _RoleIcon(
                     roleIcon: roleIcon,
                     isSelected: isSelected,
                     role: role,
                   ),
+                ),
 
-                  // Title and description
-                  Expanded(
+                // Title and description (faded when coming soon)
+                Expanded(
+                  child: Opacity(
+                    opacity: isComingSoon ? 0.6 : 1.0,
                     child: _RoleTextContent(
                       roleTitle: roleTitle,
                       roleDescription: roleDescription,
@@ -335,14 +336,17 @@ class _RoleCard extends StatelessWidget {
                       textTheme: textTheme,
                     ),
                   ),
+                ),
 
-                  // Soon badge or selection indicator
-                  if (isComingSoon)
-                    _SoonBadge(textTheme: textTheme)
-                  else
-                    _SelectionIndicator(isSelected: isSelected),
-                ],
-              ),
+                // Soon badge or selection indicator (badge stays fully opaque)
+                if (isComingSoon)
+                  _SoonBadge(textTheme: textTheme)
+                else
+                  Opacity(
+                    opacity: isComingSoon ? 0.6 : 1.0,
+                    child: _SelectionIndicator(isSelected: isSelected),
+                  ),
+              ],
             ),
           ),
         ),
@@ -500,9 +504,9 @@ class _SoonBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
-      color: kOrangeColor.withOpacity(0.15),
+      color: kOrangeColor.withValues(alpha: 0.15),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: kOrangeColor.withOpacity(0.3), width: 1),
+      border: Border.all(color: kOrangeColor.withValues(alpha: 0.3), width: 1),
     ),
     child: Text(
       LocaleKeys.coming_soon.tr(),
