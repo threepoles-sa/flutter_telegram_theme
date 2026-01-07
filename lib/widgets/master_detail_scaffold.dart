@@ -11,14 +11,15 @@ import 'package:salon_template/widgets/pane_control_bar.dart';
 // CONFIGURABLE ANIMATION SETTINGS
 // ============================================================================
 
-/// Duration for sidebar width animation when opening/closing detail pane
-const Duration kSidebarAnimationDuration = Duration(milliseconds: 300);
-
 /// Duration for the detail content fade animation (in/out)
 const Duration kDetailFadeDuration = Duration(milliseconds: 300);
 
 /// Minimum opacity during selection change crossfade (0.0 - 1.0)
 const double kCrossfadeMinOpacity = 0.0;
+
+/// Custom curve: 50% progress fast, remaining 50% progress slow
+/// Reaches 50% progress quickly, then slowly completes the rest
+const Curve kSlideAnimationCurve = Cubic(0.0, 0.5, 0.0, 1.0);
 
 // ============================================================================
 
@@ -146,6 +147,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
   // UI state for divider
   bool _isResizing = false;
   bool _isHovering = false;
+  bool _isEntranceAnimation = false;
 
   // OnePlus Canvas-style split view state
   SplitViewState _splitViewState = const SplitViewState();
@@ -202,12 +204,12 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
     // 1. Width Controller (Open/Close)
     _widthController = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 650),
       vsync: this,
     );
     _widthAnimation = CurvedAnimation(
       parent: _widthController,
-      curve: Curves.easeOutExpo,
+      curve: kSlideAnimationCurve,
     );
 
     // 1b. Radius Controller (Slow transition)
@@ -287,11 +289,16 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
         customBalancedRatio: _targetSplitRatio,
       );
 
-      _widthController.forward();
-      _radiusController.forward();
-      _blurController.forward().then((_) {
-        _blurController.reverse();
+      _isEntranceAnimation = true;
+      _blurController.forward();
+      _widthController.forward().then((_) {
+        if (mounted) {
+          _blurController.reverse().then((_) {
+            if (mounted) _isEntranceAnimation = false;
+          });
+        }
       });
+      _radiusController.forward();
       _fadeController.value = 0.0;
       _fadeController.forward();
     } else if (!widget.hasSelection && oldWidget.hasSelection) {
@@ -532,11 +539,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                     ),
                     borderRadius: isMasterMaximized ? 0 : currentBorderRadius,
                     showControlBars: widget.showControlBars && showDetail,
-                    blurSigma:
-                        (isMasterMaximized
-                            ? 0.0
-                            : (1.0 - layoutProgress) * 5.0) +
-                        (_blurAnimation.value * 25.0),
+                    blurSigma: _blurAnimation.value * 25.0,
                     onExpand: () => _handleExpand(PaneType.master),
                     onMaximize: () => _handleMaximize(PaneType.master),
                     onSplit: _handleSplit,
@@ -603,7 +606,9 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                     ),
                     borderRadius: isDetailMaximized ? 0 : currentBorderRadius,
                     showControlBars: widget.showControlBars && showDetail,
-                    blurSigma: _blurAnimation.value * 25.0,
+                    blurSigma: _isEntranceAnimation
+                        ? 0.0
+                        : _blurAnimation.value * 25.0,
                     onExpand: () => _handleExpand(PaneType.detail),
                     onClose: _handleCloseDetail,
                     onSplit: _handleSplit,
@@ -612,7 +617,8 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                     opacity: _fadeAnimation,
                     restoreToBalanced: () =>
                         _restorePaneToBalanced(PaneType.detail),
-                    balancedWidth: (availableWidth * 0.5) - 6.0,
+                    balancedWidth:
+                        (availableWidth * (1.0 - _targetSplitRatio)) - 4.0,
                     layoutProgress: layoutProgress,
                   ),
               ],
@@ -668,7 +674,10 @@ class _PaneScope extends StatelessWidget {
   Widget build(BuildContext context) {
     if (width <= 0.01) return const SizedBox.shrink();
 
-    final bool isSlicing = width < 300;
+    // Only apply slicing mode after entrance animation completes
+    // During entrance (layoutProgress < 1), use OverflowBox instead
+    final bool isEntranceAnimation = (layoutProgress ?? 1.0) < 0.99;
+    final bool isSlicing = width < 300 && !isEntranceAnimation;
     final double targetWidth = balancedWidth ?? 0;
 
     final BorderRadiusDirectional effectiveBorderRadius =
@@ -741,8 +750,7 @@ class _PaneScope extends StatelessWidget {
     if (paneType == PaneType.detail &&
         !isSlicing &&
         balancedWidth != null &&
-        width < targetWidth &&
-        (layoutProgress ?? 1.0) < 0.99 &&
+        width < targetWidth - 0.5 &&
         !isResizing) {
       paneContent = OverflowBox(
         minWidth: targetWidth,
