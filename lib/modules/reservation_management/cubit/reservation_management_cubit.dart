@@ -106,6 +106,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   }
 
   void setViewMode(ReservationViewMode viewMode) {
+    // Don't re-emit if view mode hasn't changed
+    if (state.viewMode == viewMode) {
+      return;
+    }
+
     final ReservationViewMode previousViewMode = state.viewMode;
     emit(state.copyWith(viewMode: viewMode));
 
@@ -737,8 +742,13 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       }
     }
 
+    // Only set loading state if we're actually going to fetch new data
     if (isCalendarView && !state.calendarRequestStatus.isLoading) {
-      emit(state.copyWith(calendarRequestStatus: RequestStatus.loading));
+      // Use a short delay to avoid flashing loading state for cached data
+      await Future.delayed(const Duration(milliseconds: 50));
+      if (!isClosed && !state.calendarRequestStatus.isLoading) {
+        emit(state.copyWith(calendarRequestStatus: RequestStatus.loading));
+      }
     }
 
     // Fetch data for the visible range only.

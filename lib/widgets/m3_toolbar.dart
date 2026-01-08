@@ -17,13 +17,24 @@ class M3ToolbarAction {
   final String? title;
   final BoxConstraints? constraints;
   final VoidCallback? onTap;
-
-  /// If true, action will not be rendered in the toolbar
   final bool hide;
   final EdgeInsetsGeometry padding;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is M3ToolbarAction &&
+          runtimeType == other.runtimeType &&
+          tooltip == other.tooltip &&
+          hide == other.hide;
+
+  @override
+  int get hashCode => tooltip.hashCode ^ hide.hashCode;
 }
 
 enum M3ToolbarAnimationDirection { bottom, top, left, right }
+
+enum M3ActionSlideDirection { fromLeft, fromRight, fromTop, fromBottom }
 
 class M3FloatingToolbar extends StatefulWidget {
   const M3FloatingToolbar({
@@ -39,7 +50,9 @@ class M3FloatingToolbar extends StatefulWidget {
     this.bottomPadding = 12,
     this.alignment = MainAxisAlignment.center,
     this.animationDirection = M3ToolbarAnimationDirection.bottom,
+    this.actionSlideDirection = M3ActionSlideDirection.fromBottom,
     this.slideDuration = const Duration(milliseconds: 300),
+    this.actionSlideDuration = const Duration(milliseconds: 250),
     this.staggerActions = true,
     this.staggerDelay = const Duration(milliseconds: 40),
     this.enableScale = true,
@@ -57,12 +70,12 @@ class M3FloatingToolbar extends StatefulWidget {
   final double bottomPadding;
   final MainAxisAlignment alignment;
   final M3ToolbarAnimationDirection animationDirection;
+  final M3ActionSlideDirection actionSlideDirection;
   final Duration slideDuration;
+  final Duration actionSlideDuration;
   final bool staggerActions;
   final Duration staggerDelay;
   final bool enableScale;
-
-  /// Keep primary action (FAB) always visible and pinned
   final bool pinPrimaryAction;
 
   @override
@@ -75,13 +88,15 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
   late Animation<double> _slideAnimation;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
+  // Key to measure pill container width for FAB position animation
+  final GlobalKey _pillKey = GlobalKey();
+  double _pillWidth = 0.0;
 
   @override
   void initState() {
     super.initState();
     _initializeAnimations();
 
-    // Start animation if visible
     if (widget.visible) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _controller.forward();
@@ -105,19 +120,22 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0.0, 0.65, curve: Curves.easeIn),
+        reverseCurve: const Interval(0.35, 1.0, curve: Curves.easeOut),
       ),
     );
 
-    _scaleAnimation = Tween<double>(
-      begin: 0.92,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _scaleAnimation = Tween<double>(begin: 0.92, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ),
+    );
   }
 
   @override
   void didUpdateWidget(M3FloatingToolbar oldWidget) {
     super.didUpdateWidget(oldWidget);
-
     if (widget.visible != oldWidget.visible) {
       if (widget.visible) {
         _controller.forward();
@@ -133,7 +151,7 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
     super.dispose();
   }
 
-  Offset _getSlideOffset() {
+  Offset _getToolbarSlideOffset() {
     switch (widget.animationDirection) {
       case M3ToolbarAnimationDirection.bottom:
         return const Offset(0, 0.3);
@@ -146,8 +164,13 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
     }
   }
 
+  bool _hasVisibleActions() => widget.actions.any((action) => !action.hide);
+
   @override
-  Widget build(BuildContext context) => SafeArea(
+  Widget build(BuildContext context) {
+    final bool showPillContainer = _hasVisibleActions();
+
+    return SafeArea(
       minimum: EdgeInsets.fromLTRB(
         widget.horizontalPadding,
         0,
@@ -163,24 +186,87 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
             mainAxisSize: MainAxisSize.max,
             mainAxisAlignment: widget.alignment,
             children: <Widget>[
-              // Pinned FAB - always visible, no animation
+              // Pinned FAB - always visible when primaryAction exists
               if (widget.primaryAction != null && widget.pinPrimaryAction)
-                RepaintBoundary(child: widget.primaryAction!),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    // compute translation: aim for a small consistent gap between FAB and pill
+                    final bool hasPill = _hasVisibleActions();
+                    const double desiredGap =
+                        8.0; // desired inner gap between FAB edge and pill
+                    const double rowSpacing = 12.0; // spacing used by the Row
+                    // shift is the delta we need to apply to the FAB to reach desired gap
+                    // positive shift moves FAB left (away from pill), negative moves it right
+                    double shift = (desiredGap - rowSpacing).clamp(-24.0, 24.0);
 
-              // Animated pill container
-              _AnimatedPillContainer(
-                controller: _controller,
-                slideAnimation: _slideAnimation,
-                fadeAnimation: _fadeAnimation,
-                scaleAnimation: _scaleAnimation,
-                slideOffset: _getSlideOffset(),
-                enableScale: widget.enableScale,
-                actions: widget.actions,
-                vibrant: widget.vibrant,
-                staggerActions: widget.staggerActions,
-                staggerDelay: widget.staggerDelay,
-                overflowItems: widget.overflowItems,
-                onOverflowSelected: widget.onOverflowSelected,
+                    // measure pill after layout (used for more advanced layout adjustments if needed)
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      final RenderBox? box =
+                          _pillKey.currentContext?.findRenderObject()
+                              as RenderBox?;
+                      final double measured = (box?.size.width ?? 0.0);
+                      if ((measured - _pillWidth).abs() > 0.5) {
+                        if (mounted) setState(() => _pillWidth = measured);
+                      }
+                    });
+
+                    return AnimatedContainer(
+                      duration: widget.slideDuration,
+                      curve: Curves.linear,
+                      transform: Matrix4.translationValues(
+                        hasPill ? -shift : 0.0,
+                        0.0,
+                        0.0,
+                      ),
+                      child: RepaintBoundary(child: widget.primaryAction!),
+                    );
+                  },
+                ),
+
+              // Animated pill container - hides when no visible actions
+              AnimatedSwitcher(
+                duration: widget.slideDuration,
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (Widget child, Animation<double> animation) => SlideTransition(
+                    position: Tween<Offset>(
+                      begin: _getToolbarSlideOffset(),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: FadeTransition(
+                      opacity: animation,
+                      child: widget.enableScale
+                          ? ScaleTransition(
+                              scale: Tween<double>(
+                                begin: 0.92,
+                                end: 1.0,
+                              ).animate(animation),
+                              child: child,
+                            )
+                          : child,
+                    ),
+                  ),
+                child: showPillContainer
+                    ? _AnimatedPillContainer(
+                        key: _pillKey,
+                        controller: _controller,
+                        slideAnimation: _slideAnimation,
+                        fadeAnimation: _fadeAnimation,
+                        scaleAnimation: _scaleAnimation,
+                        slideOffset: _getToolbarSlideOffset(),
+                        enableScale: widget.enableScale,
+                        actions: widget.actions,
+                        vibrant: widget.vibrant,
+                        staggerActions: widget.staggerActions,
+                        staggerDelay: widget.staggerDelay,
+                        actionSlideDirection: widget.actionSlideDirection,
+                        actionSlideDuration: widget.actionSlideDuration,
+                        overflowItems: widget.overflowItems,
+                        onOverflowSelected: widget.onOverflowSelected,
+                      )
+                    : const SizedBox.shrink(
+                        key: ValueKey('pill_container_hidden'),
+                      ),
               ),
 
               // Non-pinned FAB - animates with pill
@@ -189,7 +275,7 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
                   animation: _controller,
                   builder: (context, child) => SlideTransition(
                     position: Tween<Offset>(
-                      begin: _getSlideOffset(),
+                      begin: _getToolbarSlideOffset(),
                       end: Offset.zero,
                     ).animate(_slideAnimation),
                     child: FadeTransition(
@@ -204,11 +290,13 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
         ),
       ),
     );
+  }
 }
 
-/// Separate widget for the pill container to prevent rebuilds
+/// Animated pill container wrapper
 class _AnimatedPillContainer extends StatelessWidget {
   const _AnimatedPillContainer({
+    super.key,
     required this.controller,
     required this.slideAnimation,
     required this.fadeAnimation,
@@ -219,6 +307,8 @@ class _AnimatedPillContainer extends StatelessWidget {
     required this.vibrant,
     required this.staggerActions,
     required this.staggerDelay,
+    required this.actionSlideDirection,
+    required this.actionSlideDuration,
     required this.overflowItems,
     this.onOverflowSelected,
   });
@@ -233,49 +323,36 @@ class _AnimatedPillContainer extends StatelessWidget {
   final bool vibrant;
   final bool staggerActions;
   final Duration staggerDelay;
+  final M3ActionSlideDirection actionSlideDirection;
+  final Duration actionSlideDuration;
   final List<PopupMenuEntry<Object>> overflowItems;
   final ValueChanged<Object>? onOverflowSelected;
 
   @override
-  Widget build(BuildContext context) {
-    if (actions.isEmpty) return const SizedBox.shrink();
-
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, child) => SlideTransition(
-          position: Tween<Offset>(
-            begin: slideOffset,
-            end: Offset.zero,
-          ).animate(slideAnimation),
-          child: FadeTransition(
-            opacity: fadeAnimation,
-            child: enableScale
-                ? ScaleTransition(scale: scaleAnimation, child: child)
-                : child,
-          ),
-        ),
-      child: RepaintBoundary(
-        child: _PillContainer(
-          actions: actions,
-          vibrant: vibrant,
-          staggerActions: staggerActions,
-          staggerDelay: staggerDelay,
-          controller: controller,
-          overflowItems: overflowItems,
-          onOverflowSelected: onOverflowSelected,
-        ),
+  Widget build(BuildContext context) => RepaintBoundary(
+      child: _PillContainer(
+        actions: actions,
+        vibrant: vibrant,
+        staggerActions: staggerActions,
+        staggerDelay: staggerDelay,
+        actionSlideDirection: actionSlideDirection,
+        actionSlideDuration: actionSlideDuration,
+        controller: controller,
+        overflowItems: overflowItems,
+        onOverflowSelected: onOverflowSelected,
       ),
     );
-  }
 }
 
-/// Static pill container with optimized rebuilds
+/// Pill container with dynamic action visibility
 class _PillContainer extends StatelessWidget {
   const _PillContainer({
     required this.actions,
     required this.vibrant,
     required this.staggerActions,
     required this.staggerDelay,
+    required this.actionSlideDirection,
+    required this.actionSlideDuration,
     required this.controller,
     required this.overflowItems,
     this.onOverflowSelected,
@@ -285,6 +362,8 @@ class _PillContainer extends StatelessWidget {
   final bool vibrant;
   final bool staggerActions;
   final Duration staggerDelay;
+  final M3ActionSlideDirection actionSlideDirection;
+  final Duration actionSlideDuration;
   final AnimationController controller;
   final List<PopupMenuEntry<Object>> overflowItems;
   final ValueChanged<Object>? onOverflowSelected;
@@ -303,56 +382,133 @@ class _PillContainer extends StatelessWidget {
       shadowColor: kBlackColor.withValues(alpha: 0.50),
       borderRadius: BorderRadius.circular(999),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (staggerActions)
-              ...List.generate(
-                actions.length,
-                (index) => _StaggeredAction(
-                  key: ValueKey('action_$index'),
+      child: AnimatedSize(
+        duration: actionSlideDuration,
+        curve: Curves.easeInOutCubic,
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // Render all actions with individual animations
+              for (int index = 0; index < actions.length; index++)
+                _AnimatedActionItem(
+                  key: ValueKey('action_item_${actions[index].tooltip}_$index'),
                   action: actions[index],
+                  index: index,
                   foregroundColor: fg,
                   theme: theme,
-                  delay: staggerDelay * index,
+                  staggerActions: staggerActions,
+                  staggerDelay: staggerDelay,
+                  slideDirection: actionSlideDirection,
+                  slideDuration: actionSlideDuration,
                   controller: controller,
                 ),
-              )
-            else
-              ...actions.asMap().entries.map(
-                (entry) => _InteractiveAction(
-                  key: ValueKey('action_${entry.key}'),
-                  action: entry.value,
+
+              // Overflow menu
+              if (overflowItems.isNotEmpty) ...<Widget>[
+                const SizedBox(width: 4),
+                _InteractiveAction(
+                  key: const ValueKey('overflow_menu'),
+                  action: M3ToolbarAction(
+                    child: Icon(Icons.more_vert, color: fg),
+                    tooltip: 'More',
+                    onTap: null,
+                  ),
                   foregroundColor: fg,
                   theme: theme,
+                  isPopupMenu: true,
+                  overflowItems: overflowItems,
+                  onOverflowSelected: onOverflowSelected,
                 ),
-              ),
-            if (overflowItems.isNotEmpty) ...<Widget>[
-              const SizedBox(width: 4),
-              _InteractiveAction(
-                key: const ValueKey('overflow_menu'),
-                action: M3ToolbarAction(
-                  child: Icon(Icons.more_vert, color: fg),
-                  tooltip: 'More',
-                  onTap: null,
-                ),
-                foregroundColor: fg,
-                theme: theme,
-                isPopupMenu: true,
-                overflowItems: overflowItems,
-                onOverflowSelected: onOverflowSelected,
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Action with hover and tap micro-interactions
+/// Individual action with slide-in/slide-out animation
+class _AnimatedActionItem extends StatelessWidget {
+  const _AnimatedActionItem({
+    super.key,
+    required this.action,
+    required this.index,
+    required this.foregroundColor,
+    required this.theme,
+    required this.staggerActions,
+    required this.staggerDelay,
+    required this.slideDirection,
+    required this.slideDuration,
+    required this.controller,
+  });
+
+  final M3ToolbarAction action;
+  final int index;
+  final Color foregroundColor;
+  final ThemeData theme;
+  final bool staggerActions;
+  final Duration staggerDelay;
+  final M3ActionSlideDirection slideDirection;
+  final Duration slideDuration;
+  final AnimationController controller;
+
+  Offset _getActionSlideOffset() {
+    switch (slideDirection) {
+      case M3ActionSlideDirection.fromLeft:
+        return const Offset(-0.5, 0);
+      case M3ActionSlideDirection.fromRight:
+        return const Offset(0.5, 0);
+      case M3ActionSlideDirection.fromTop:
+        return const Offset(0, -0.5);
+      case M3ActionSlideDirection.fromBottom:
+        return const Offset(0, 0.5);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedSlide(
+      offset: action.hide ? _getActionSlideOffset() : Offset.zero,
+      duration: slideDuration,
+      curve: Curves.easeInOutCubic,
+      child: AnimatedOpacity(
+        opacity: action.hide ? 0.0 : 1.0,
+        duration: slideDuration,
+        curve: Curves.easeInOut,
+        child: AnimatedScale(
+          scale: action.hide ? 0.8 : 1.0,
+          duration: slideDuration,
+          curve: Curves.easeInOutCubic,
+          child: AnimatedSize(
+            duration: slideDuration,
+            curve: Curves.easeInOutCubic,
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: action.hide ? 0 : null,
+              child: staggerActions
+                  ? _StaggeredAction(
+                      action: action,
+                      foregroundColor: foregroundColor,
+                      theme: theme,
+                      delay: staggerDelay * index,
+                      controller: controller,
+                    )
+                  : _InteractiveAction(
+                      action: action,
+                      foregroundColor: foregroundColor,
+                      theme: theme,
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+}
+
+/// Interactive action with hover effects
 class _InteractiveAction extends StatefulWidget {
   const _InteractiveAction({
     super.key,
@@ -403,7 +559,7 @@ class _InteractiveActionState extends State<_InteractiveAction>
   void _onHoverChange(bool hovering) {
     if (widget.action.onTap == null && !widget.isPopupMenu) return;
 
-    setState(() => _isHovered = hovering);
+    setState(() {});
     if (hovering) {
       _hoverController.forward();
     } else {
@@ -411,19 +567,12 @@ class _InteractiveActionState extends State<_InteractiveAction>
     }
   }
 
-  void _onTapDown(TapDownDetails details) {
-    _hoverController.reverse();
-  }
-
+  void _onTapDown(TapDownDetails details) => _hoverController.reverse();
   void _onTapUp(TapUpDetails details) {
-    if (_isHovered) {
-      _hoverController.forward();
-    }
+    if (_isHovered) _hoverController.forward();
   }
 
-  void _onTapCancel() {
-    _hoverController.reverse();
-  }
+  void _onTapCancel() => _hoverController.reverse();
 
   @override
   Widget build(BuildContext context) {
@@ -497,10 +646,9 @@ class _InteractiveActionState extends State<_InteractiveAction>
   }
 }
 
-/// Staggered action with animations
+/// Staggered action with entrance animation
 class _StaggeredAction extends StatefulWidget {
   const _StaggeredAction({
-    super.key,
     required this.action,
     required this.foregroundColor,
     required this.theme,
@@ -523,13 +671,11 @@ class _StaggeredActionState extends State<_StaggeredAction>
   late AnimationController _hoverController;
   late Animation<double> _scaleAnimation;
   late Animation<double> _staggerAnimation;
-  bool _isHovered = false;
 
   @override
   void initState() {
     super.initState();
 
-    // Hover animation
     _hoverController = AnimationController(
       duration: const Duration(milliseconds: 150),
       vsync: this,
@@ -539,7 +685,6 @@ class _StaggeredActionState extends State<_StaggeredAction>
       end: 1.08,
     ).animate(CurvedAnimation(parent: _hoverController, curve: Curves.easeOut));
 
-    // Stagger animation
     final double delayValue =
         widget.delay.inMilliseconds /
         widget.controller.duration!.inMilliseconds;
@@ -562,7 +707,7 @@ class _StaggeredActionState extends State<_StaggeredAction>
   void _onHoverChange(bool hovering) {
     if (widget.action.onTap == null) return;
 
-    setState(() => _isHovered = hovering);
+    setState(() {});
     if (hovering) {
       _hoverController.forward();
     } else {
@@ -585,45 +730,44 @@ class _StaggeredActionState extends State<_StaggeredAction>
             child: Transform.scale(scale: _scaleAnimation.value, child: child),
           ),
         ),
-      child: widget.action.hide
-          ? const SizedBox.shrink(key: ValueKey('hidden_action'))
-          : MouseRegion(
-              onEnter: (_) => _onHoverChange(true),
-              onExit: (_) => _onHoverChange(false),
-              cursor: widget.action.onTap != null
-                  ? SystemMouseCursors.click
-                  : SystemMouseCursors.basic,
-              child: Tooltip(
-                message: widget.action.tooltip,
-                child: InkWell(
-                  onTap: widget.action.onTap,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: widget.action.padding,
-                    child: ConstrainedBox(
-                      constraints:
-                          widget.action.constraints ?? const BoxConstraints(),
-                      child: Row(
-                        spacing: 4,
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          IconTheme.merge(
-                            data: IconThemeData(color: widget.foregroundColor),
-                            child: widget.action.child,
-                          ),
-                          if (label.isNotEmpty)
-                            Text(
-                              label,
-                              style: widget.theme.textTheme.labelSmall
-                                  ?.copyWith(color: widget.foregroundColor),
-                            ),
-                        ],
-                      ),
+      child: MouseRegion(
+        onEnter: (_) => _onHoverChange(true),
+        onExit: (_) => _onHoverChange(false),
+        cursor: widget.action.onTap != null
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        child: Tooltip(
+          message: widget.action.tooltip,
+          child: InkWell(
+            onTap: widget.action.onTap,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: widget.action.padding,
+              child: ConstrainedBox(
+                constraints:
+                    widget.action.constraints ?? const BoxConstraints(),
+                child: Row(
+                  spacing: 4,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    IconTheme.merge(
+                      data: IconThemeData(color: widget.foregroundColor),
+                      child: widget.action.child,
                     ),
-                  ),
+                    if (label.isNotEmpty)
+                      Text(
+                        label,
+                        style: widget.theme.textTheme.labelSmall?.copyWith(
+                          color: widget.foregroundColor,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
+          ),
+        ),
+      ),
     );
   }
 }

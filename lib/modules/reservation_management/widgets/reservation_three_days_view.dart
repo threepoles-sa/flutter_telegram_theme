@@ -75,6 +75,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   static const int _centerDayIndex = 365;
 
   Timer? _scrollEndTimer;
+  Timer? _uiUpdateDebouncer;
   int _currentCenterDayIndex = _centerDayIndex;
   int _lastVisibleCenterDayIndex = _centerDayIndex;
   late DateTime _currentTime;
@@ -89,8 +90,26 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   // Track if we're programmatically scrolling to avoid interference
   bool _isProgrammaticScroll = false;
 
+  // Cache for expensive computations
+  Map<String, List<Reservation>>? _cachedReservationsByDay;
+  List<_TimeSlotRange>? _cachedTimeSlots;
+  bool? _cachedIsExpanded;
+  int? _cachedReservationHash;
+
   String get _userTimeFormat =>
       GetIt.I<UserSettingsCubit>().state.userPreferences.timeFormat;
+
+  @override
+  void dispose() {
+    _scrollEndTimer?.cancel();
+    _uiUpdateDebouncer?.cancel();
+    _dayScrollController.removeListener(_onDayScroll);
+    _dayScrollController.removeListener(_detectScrollStop);
+    _dayScrollController.removeListener(_updateResetButtonVisibility);
+    _dayScrollController.dispose();
+    _headerScrollController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -135,9 +154,24 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   @override
   void didUpdateWidget(ReservationThreeDaysView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Rebuild when expand/collapse state changes or reservations change
-    if (oldWidget.isExpanded != widget.isExpanded ||
-        oldWidget.reservations != widget.reservations) {
+
+    // Invalidate caches when relevant properties change
+    bool needsRebuild = false;
+
+    if (oldWidget.isExpanded != widget.isExpanded) {
+      _cachedTimeSlots = null;
+      _cachedIsExpanded = null;
+      needsRebuild = true;
+    }
+
+    if (oldWidget.reservations != widget.reservations) {
+      _cachedReservationsByDay = null;
+      _cachedReservationHash = null;
+      _cachedTimeSlots = null;
+      needsRebuild = true;
+    }
+
+    if (needsRebuild && mounted) {
       setState(() {});
     }
   }
@@ -147,40 +181,46 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       return;
     }
 
-    // Derive the currently centered day index from the scroll offset so
-    // visibility doesn't wait for the snap logic to run.
-    final double currentOffset = _dayScrollController.offset;
-    final double screenWidth = MediaQuery.of(context).size.width;
-    const double timeColumnWidth = 60.0;
-    final double dayWidth = (screenWidth - timeColumnWidth) / 3;
+    // Debounce UI updates during scroll to reduce rebuilds
+    _uiUpdateDebouncer?.cancel();
+    _uiUpdateDebouncer = Timer(const Duration(milliseconds: 100), () {
+      if (!mounted || !_dayScrollController.hasClients) return;
 
-    const int totalDays = 730;
-    final int startDayIndex = _centerDayIndex - (totalDays ~/ 2);
-    final int itemIndex = ((currentOffset + dayWidth) / dayWidth).round();
-    final int centeredDayIndex = startDayIndex + itemIndex;
+      // Derive the currently centered day index from the scroll offset so
+      // visibility doesn't wait for the snap logic to run.
+      final double currentOffset = _dayScrollController.offset;
+      final double screenWidth = MediaQuery.of(context).size.width;
+      const double timeColumnWidth = 60.0;
+      final double dayWidth = (screenWidth - timeColumnWidth) / 3;
 
-    // Track centered day changes for UI updates, without affecting
-    // snap/page-change logic (which relies on _currentCenterDayIndex).
-    final bool centerDayChanged =
-        _lastVisibleCenterDayIndex != centeredDayIndex;
-    if (centerDayChanged) {
-      _lastVisibleCenterDayIndex = centeredDayIndex;
-    }
+      const int totalDays = 730;
+      final int startDayIndex = _centerDayIndex - (totalDays ~/ 2);
+      final int itemIndex = ((currentOffset + dayWidth) / dayWidth).round();
+      final int centeredDayIndex = startDayIndex + itemIndex;
 
-    // Today is visible if it falls within the current 3-day window
-    final bool todayVisible =
-        (_centerDayIndex >= centeredDayIndex - 1 &&
-        _centerDayIndex <= centeredDayIndex + 1);
+      // Track centered day changes for UI updates, without affecting
+      // snap/page-change logic (which relies on _currentCenterDayIndex).
+      final bool centerDayChanged =
+          _lastVisibleCenterDayIndex != centeredDayIndex;
+      if (centerDayChanged) {
+        _lastVisibleCenterDayIndex = centeredDayIndex;
+      }
 
-    // Rebuild when: today visibility changes OR center day changes in collapsed mode
-    final bool shouldRebuild =
-        (todayVisible != _wasTodayVisible) ||
-        (centerDayChanged && !widget.isExpanded);
+      // Today is visible if it falls within the current 3-day window
+      final bool todayVisible =
+          (_centerDayIndex >= centeredDayIndex - 1 &&
+          _centerDayIndex <= centeredDayIndex + 1);
 
-    if (shouldRebuild) {
-      _wasTodayVisible = todayVisible;
-      setState(() {});
-    }
+      // Rebuild when: today visibility changes OR center day changes in collapsed mode
+      final bool shouldRebuild =
+          (todayVisible != _wasTodayVisible) ||
+          (centerDayChanged && !widget.isExpanded);
+
+      if (shouldRebuild) {
+        _wasTodayVisible = todayVisible;
+        if (mounted) setState(() {});
+      }
+    });
   }
 
   void _resetToToday() {
@@ -337,19 +377,45 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   }
 
   List<Reservation> _getReservationsForDay(DateTime day) {
-    final List<Reservation> filtered = widget.reservations
-        .where(
-          (Reservation reservation) =>
-              _reservationIntersectsDay(reservation, day),
-        )
-        .toList();
+    // Build cache if needed
+    if (_cachedReservationsByDay == null ||
+        _cachedReservationHash != widget.reservations.hashCode) {
+      _cachedReservationsByDay = <String, List<Reservation>>{};
+      _cachedReservationHash = widget.reservations.hashCode;
 
-    // Debug: Log if we have reservations but they're not showing
-    if (filtered.isNotEmpty && mounted) {
-      // Silently return - reservations found
+      for (final reservation in widget.reservations) {
+        // Check multiple days if reservation spans midnight
+        final DateTime startDay = DateTime(
+          reservation.startTime.year,
+          reservation.startTime.month,
+          reservation.startTime.day,
+        );
+
+        if (_reservationIntersectsDay(reservation, startDay)) {
+          final String key = _getDayKey(startDay);
+          _cachedReservationsByDay!.putIfAbsent(key, () => []).add(reservation);
+        }
+
+        // Check next day if reservation might span midnight
+        final DateTime nextDay = startDay.add(const Duration(days: 1));
+        if (_reservationIntersectsDay(reservation, nextDay)) {
+          final String key = _getDayKey(nextDay);
+          if (!_cachedReservationsByDay!.containsKey(key) ||
+              !_cachedReservationsByDay![key]!.contains(reservation)) {
+            _cachedReservationsByDay!
+                .putIfAbsent(key, () => [])
+                .add(reservation);
+          }
+        }
+      }
     }
 
-    return filtered;
+    final String dayKey = _getDayKey(day);
+    return _cachedReservationsByDay![dayKey] ?? [];
+  }
+
+  String _getDayKey(DateTime date) {
+    return '${date.year}-${date.month}-${date.day}';
   }
 
   /// Get reservations for the currently visible 3-day window
@@ -416,11 +482,13 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
           Column(
             children: <Widget>[
               // Pinned header with weekday selector
-              _buildPinnedHeader(
-                dayWidth,
-                timeColumnWidth,
-                startDayIndex,
-                totalDays,
+              RepaintBoundary(
+                child: _buildPinnedHeader(
+                  dayWidth,
+                  timeColumnWidth,
+                  startDayIndex,
+                  totalDays,
+                ),
               ),
 
               // Timeline content
@@ -477,19 +545,23 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                       curve: Curves.easeInOutCubic,
                       child: Row(
                         children: <Widget>[
-                          // Pinned time column
-                          SizedBox(
-                            width: timeColumnWidth,
-                            child: _buildTimeColumn(effectiveHeight),
+                          // Pinned time column with RepaintBoundary
+                          RepaintBoundary(
+                            child: SizedBox(
+                              width: timeColumnWidth,
+                              child: _buildTimeColumn(effectiveHeight),
+                            ),
                           ),
 
-                          // Scrollable days content
+                          // Scrollable days content with RepaintBoundary
                           Expanded(
-                            child: _buildScrollableDays(
-                              dayWidth,
-                              startDayIndex,
-                              totalDays,
-                              effectiveHeight,
+                            child: RepaintBoundary(
+                              child: _buildScrollableDays(
+                                dayWidth,
+                                startDayIndex,
+                                totalDays,
+                                effectiveHeight,
+                              ),
                             ),
                           ),
                         ],
@@ -601,54 +673,55 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       Localizations.localeOf(context).languageCode,
     );
 
-    return Container(
-      width: dayWidth,
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      child: Hero(
-        tag: 'day-${date.year}-${date.month}-${date.day}',
-        flightShuttleBuilder: kFlightShuttleBuilder,
-        createRectTween: (Rect? begin, Rect? end) =>
-            CustomRectTween(begin: begin, end: end),
-        child: Material(
-          type: MaterialType.transparency,
-          child: GestureDetector(
-            onTap: () {
-              final List<Reservation> dayReservations = _getReservationsForDay(
-                date,
-              );
-              widget.onDayTap(date, dayReservations);
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: isToday
-                    ? theme.primaryColor.withOpacity(0.1)
-                    : Colors.transparent,
-                border: Border.all(
-                  color: isToday ? theme.primaryColor : Colors.transparent,
-                  width: 1.5,
+    return RepaintBoundary(
+      child: Container(
+        width: dayWidth,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: Hero(
+          tag: 'day-${date.year}-${date.month}-${date.day}',
+          flightShuttleBuilder: kFlightShuttleBuilder,
+          createRectTween: (Rect? begin, Rect? end) =>
+              CustomRectTween(begin: begin, end: end),
+          child: Material(
+            type: MaterialType.transparency,
+            child: GestureDetector(
+              onTap: () {
+                final List<Reservation> dayReservations =
+                    _getReservationsForDay(date);
+                widget.onDayTap(date, dayReservations);
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: isToday
+                      ? theme.primaryColor.withOpacity(0.1)
+                      : Colors.transparent,
+                  border: Border.all(
+                    color: isToday ? theme.primaryColor : Colors.transparent,
+                    width: 1.5,
+                  ),
                 ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    weekday,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: isToday ? theme.primaryColor : theme.hintColor,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.5,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      weekday,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: isToday ? theme.primaryColor : theme.hintColor,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    monthDay,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: isToday ? theme.primaryColor : theme.hintColor,
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(height: 4),
+                    Text(
+                      monthDay,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: isToday ? theme.primaryColor : theme.hintColor,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -665,6 +738,13 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     int startHour,
     int endHour,
   ) {
+    // Return cached result if expansion state and reservations haven't changed
+    if (_cachedTimeSlots != null &&
+        _cachedIsExpanded == widget.isExpanded &&
+        _cachedReservationHash == allReservations.hashCode) {
+      return _cachedTimeSlots!;
+    }
+
     // Create set of hours that have reservations (normalized, crossing midnight supported)
     final Set<int> occupiedHours = <int>{};
     for (final Reservation reservation in allReservations) {
@@ -692,6 +772,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         final int endSlotHour = (hour + 1 <= endHour) ? hour + 1 : hour;
         slots.add(_TimeSlotRange(start: hour, end: endSlotHour, isEmpty: true));
       }
+      _cachedTimeSlots = slots;
+      _cachedIsExpanded = widget.isExpanded;
       return slots;
     }
 
@@ -717,6 +799,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       );
     }
 
+    // Cache the result
+    _cachedTimeSlots = slots;
+    _cachedIsExpanded = widget.isExpanded;
     return slots;
   }
 
