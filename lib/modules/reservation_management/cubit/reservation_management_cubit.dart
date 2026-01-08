@@ -894,7 +894,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     if (!isClosed) {
       emit(state.copyWith(showCalendarSuccess: true));
     }
-    _calendarSuccessTimer = Timer(const Duration(seconds: 2), () {
+    _calendarSuccessTimer = Timer(const Duration(seconds: 0), () {
       if (!isClosed) emit(state.copyWith(showCalendarSuccess: false));
     });
   }

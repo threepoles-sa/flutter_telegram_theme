@@ -938,18 +938,6 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     final List<List<Reservation>> reservationGroups =
         _groupOverlappingReservations(dayReservations, startHour);
 
-    if (_debugReservations) {
-      debugPrint(
-        'DayColumn: date=${date.toIso8601String()} dayReservations=${dayReservations.length} groups=${reservationGroups.length}',
-      );
-      for (int i = 0; i < reservationGroups.length; i++) {
-        final group = reservationGroups[i];
-        debugPrint(
-          'DayColumn: group[$i] count=${group.length} -> ${group.map((r) => '${r.startTime.toIso8601String()}->${r.finishTime.toIso8601String()}').join(', ')}',
-        );
-      }
-    }
-
     return Container(
       width: dayWidth,
       color: Colors.transparent,
