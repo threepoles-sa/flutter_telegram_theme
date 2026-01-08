@@ -55,6 +55,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -87,6 +88,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final ScrollController scrollController = ScrollController();
   final TextEditingController selectedYear = TextEditingController();
+
+  final BoxConstraints toolbarConstraints = const BoxConstraints(
+    // maxHeight: 34,
+    // minHeight: 34,
+    minWidth: 50,
+  );
 
   // TabController removed; view mode is driven by cubit state
   double _previousScale = 1.0;
@@ -732,7 +739,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                           ReservationManagementState state,
                         ) => M3FloatingToolbar(
                           bottomPadding: 0,
-                          alignment: MainAxisAlignment.spaceBetween,
+                          alignment: MainAxisAlignment.end,
                           primaryAction: showBottomButton
                               ? FloatingActionButton(
                                   backgroundColor: kBlackColor,
@@ -767,89 +774,94 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             // Loading indicator for calendar views
                             if (state.viewMode != ReservationViewMode.list)
                               M3ToolbarAction(
-                                padding: EdgeInsets.zero,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(10),
-                                  child: state.calendarRequestStatus.isLoading
-                                      ? LoadingAnimationWidget.fourRotatingDots(
-                                          key: const ValueKey<String>(
-                                            'calendar_loading_indicator',
-                                          ),
-                                          color: kWhiteColor,
-                                          size: 28,
-                                        )
-                                      : state.showCalendarSuccess
-                                      ? Lottie.asset(
-                                          AppStrings.successV2Lottie,
-                                          key: const ValueKey<String>(
-                                            'calendar_loading_success',
-                                          ),
-                                          repeat: false,
-                                          frameRate: FrameRate.max,
-                                          width: 28,
-                                          height: 28,
-                                        )
-                                      : InkWell(
-                                          key: const ValueKey<String>(
-                                            'calendar_refresh_button',
-                                          ),
-                                          onTap: () {
-                                            if (state.viewMode ==
-                                                ReservationViewMode.list) {
-                                              easyRefreshController
-                                                  .callRefresh();
-                                            } else if (state.viewMode ==
-                                                ReservationViewMode.month) {
-                                              context
-                                                  .read<
-                                                    ReservationManagementCubit
-                                                  >()
-                                                  .setMonthPageIndex(
-                                                    state.monthPageIndex,
-                                                  );
-                                            } else if (state.viewMode ==
-                                                ReservationViewMode.threeDays) {
-                                              context
-                                                  .read<
-                                                    ReservationManagementCubit
-                                                  >()
-                                                  .setThreeDaysPageIndex(
-                                                    state.threeDaysPageIndex,
-                                                  );
-                                            }
-                                          },
-                                          child: const Icon(
-                                            Icons.refresh,
-                                            key: ValueKey<String>(
-                                              'calendar_refresh_icon',
-                                            ),
-                                            size: 28,
-                                          ),
+                                constraints: toolbarConstraints,
+                                child: state.calendarRequestStatus.isLoading
+                                    ? LoadingAnimationWidget.fourRotatingDots(
+                                        key: const ValueKey<String>(
+                                          'calendar_loading_indicator',
                                         ),
-                                ),
+                                        color: kWhiteColor,
+                                        size: 28,
+                                      )
+                                    : state.showCalendarSuccess
+                                    ? Lottie.asset(
+                                        AppStrings.successV2Lottie,
+                                        key: const ValueKey<String>(
+                                          'calendar_loading_success',
+                                        ),
+                                        repeat: false,
+                                        frameRate: FrameRate.max,
+                                        width: 28,
+                                        height: 28,
+                                      )
+                                    : InkWell(
+                                        key: const ValueKey<String>(
+                                          'calendar_refresh_button',
+                                        ),
+                                        onTap: () {
+                                          if (state.viewMode ==
+                                              ReservationViewMode.list) {
+                                            easyRefreshController.callRefresh();
+                                          } else if (state.viewMode ==
+                                              ReservationViewMode.month) {
+                                            context
+                                                .read<
+                                                  ReservationManagementCubit
+                                                >()
+                                                .setMonthPageIndex(
+                                                  state.monthPageIndex,
+                                                );
+                                          } else if (state.viewMode ==
+                                              ReservationViewMode.threeDays) {
+                                            context
+                                                .read<
+                                                  ReservationManagementCubit
+                                                >()
+                                                .setThreeDaysPageIndex(
+                                                  state.threeDaysPageIndex,
+                                                );
+                                          }
+                                        },
+                                        child: const Icon(
+                                          Icons.refresh,
+                                          key: ValueKey<String>(
+                                            'calendar_refresh_icon',
+                                          ),
+                                          size: 28,
+                                        ),
+                                      ),
                                 tooltip: '',
+                                title: state.calendarRequestStatus.isLoading
+                                    ? LocaleKeys.loading_short.tr()
+                                    : state.showCalendarSuccess
+                                    ? LocaleKeys.done.tr().capitalizeFirst
+                                    : LocaleKeys.refresh.tr(),
                               ),
 
                             // Expand/Collapse button for 3-days view
                             if (state.viewMode == ReservationViewMode.threeDays)
                               M3ToolbarAction(
-                                padding: EdgeInsets.zero,
-                                child: IconButton(
+                                constraints: toolbarConstraints,
+                                child: InkWell(
                                   key: const ValueKey('list_expand_fab'),
-                                  onPressed: () => context
+                                  onTap: () => context
                                       .read<ReservationManagementCubit>()
                                       .toggleTimelineExpanded(),
-                                  icon: AnimatedRotation(
+                                  child: AnimatedRotation(
                                     turns: state.isTimelineExpanded ? 0.5 : 0,
                                     duration: kFastAnimationDuration,
                                     child: Icon(
                                       state.isTimelineExpanded
                                           ? Icons.compress
                                           : Icons.expand,
+                                      size: 28,
                                     ),
                                   ),
                                 ),
                                 tooltip: state.isTimelineExpanded
+                                    ? LocaleKeys.collapse.tr()
+                                    : LocaleKeys.expand.tr(),
+                                title: state.isTimelineExpanded
                                     ? LocaleKeys.collapse.tr()
                                     : LocaleKeys.expand.tr(),
                               ),

@@ -1378,5 +1378,7 @@
   "web_reservation": "Web",
   "expand": "Palapdan",
   "maximize": "Padakuon",
-  "split": "Bahinon"
+  "split": "Bahinon",
+  "loading_short": "Nag-load",
+  "done": "Humana"
 }

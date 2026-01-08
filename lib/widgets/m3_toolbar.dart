@@ -5,6 +5,7 @@ class M3ToolbarAction {
     required this.child,
     required this.tooltip,
     this.title,
+    this.constraints,
     this.padding = const EdgeInsets.all(8),
   });
 
@@ -15,6 +16,9 @@ class M3ToolbarAction {
 
   /// Optional title displayed under the action (small label)
   final String? title;
+
+  /// Optional size constraints for the action's child.
+  final BoxConstraints? constraints;
 
   /// Keeps spacing similar to IconButton.
   final EdgeInsetsGeometry padding;
@@ -73,7 +77,7 @@ class M3FloatingToolbar extends StatelessWidget {
             shadowColor: Colors.black.withValues(alpha: 0.25),
             shape: const StadiumBorder(),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
@@ -82,23 +86,33 @@ class M3FloatingToolbar extends StatelessWidget {
                       message: a.tooltip,
                       child: Padding(
                         padding: a.padding,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            IconTheme.merge(
-                              data: IconThemeData(color: fg),
-                              child: a.child,
-                            ),
-                            if (a.title != null) ...<Widget>[
-                              const SizedBox(height: 4),
-                              Text(
-                                a.title!,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: fg,
-                                ),
+                        child: Builder(
+                          builder: (BuildContext _) {
+                            final String label = (a.title?.isNotEmpty ?? false)
+                                ? a.title!
+                                : a.tooltip;
+
+                            return ConstrainedBox(
+                              constraints:
+                                  a.constraints ?? const BoxConstraints(),
+                              child: Column(
+                                spacing: 4,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  IconTheme.merge(
+                                    data: IconThemeData(color: fg),
+                                    child: a.child,
+                                  ),
+                                  if (label.isNotEmpty)
+                                    Text(
+                                      label,
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(color: fg),
+                                    ),
+                                ],
                               ),
-                            ],
-                          ],
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -130,11 +144,11 @@ class M3FloatingToolbar extends StatelessWidget {
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: Row(
             spacing: 12,
-            // mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: alignment,
             children: <Widget>[
-              if (primaryAction != null) primaryAction!,
               Flexible(child: pill),
+              if (primaryAction != null) primaryAction!,
             ],
           ),
         ),

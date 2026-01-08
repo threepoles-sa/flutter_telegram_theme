@@ -1378,5 +1378,7 @@
   "web_reservation": "Web",
   "expand": "Agrandir",
   "maximize": "Maximiser",
-  "split": "Scinder"
+  "split": "Scinder",
+  "loading_short": "Chargement",
+  "done": "Terminé"
 }

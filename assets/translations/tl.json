@@ -1378,5 +1378,7 @@
   "web_reservation": "Web",
   "expand": "Palawakin",
   "maximize": "Palakihin",
-  "split": "Hatiin"
+  "split": "Hatiin",
+  "loading_short": "Naglo-load",
+  "done": "Tapos"
 }

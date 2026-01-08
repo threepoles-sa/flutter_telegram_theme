@@ -1378,5 +1378,7 @@
   "web_reservation": "Web",
   "expand": "Genişlet",
   "maximize": "Ekranı kapla",
-  "split": "Böl"
+  "split": "Böl",
+  "loading_short": "Yükleniyor",
+  "done": "Tamam"
 }

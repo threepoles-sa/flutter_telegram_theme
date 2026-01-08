@@ -1410,5 +1410,7 @@ abstract class  LocaleKeys {
   static const web_reservation = 'web_reservation';
   static const maximize = 'maximize';
   static const split = 'split';
+  static const loading_short = 'loading_short';
+  static const done = 'done';
 
 }
