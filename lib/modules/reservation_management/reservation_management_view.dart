@@ -849,9 +849,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         return PopScope(
           canPop: false,
           onPopInvoked: (bool didPop) {
-            if (didPop) {
-              return;
-            }
             context.read<ReservationManagementCubit>().setViewMode(
               ReservationViewMode.list,
             );
@@ -921,9 +918,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         return PopScope(
           canPop: false,
           onPopInvoked: (bool didPop) {
-            if (didPop) {
-              return;
-            }
             context.read<ReservationManagementCubit>().setViewMode(
               ReservationViewMode.list,
             );
