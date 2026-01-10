@@ -784,7 +784,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         // Show the center day plus one day on each side (3 days total)
         return (
           centerDate.subtract(const Duration(days: 1)),
-          centerDate.add(const Duration(days: 1)),
+          centerDate.add(const Duration(days: 3)),
         );
 
       case ReservationViewMode.month:
