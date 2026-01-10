@@ -1062,8 +1062,11 @@ final class NewReservationHelpers {
             state.selectedServices.isEmpty &&
             state.selectedServicesPackages.isEmpty;
 
+        final bool hasAnyClientInput =
+            clientNameController.text.trim().isNotEmpty ||
+            clientPhoneController.text.trim().isNotEmpty;
         final bool isClientPhoneMissing =
-            state.isClintDataEnabled && clientPhoneController.text.isEmpty;
+            hasAnyClientInput && clientPhoneController.text.trim().isEmpty;
 
         if (isClientPhoneMissing) {
           _eventSender?.addEvent(
