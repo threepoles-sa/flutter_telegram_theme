@@ -123,71 +123,84 @@ class _PaneControlBarState extends State<PaneControlBar>
           Positioned(
             left: targetPosition.dx + offsetX,
             top: targetPosition.dy,
-            child: SizeTransition(
-              sizeFactor: CurvedAnimation(
+            child: FadeTransition(
+              opacity: CurvedAnimation(
                 parent: _menuAnimationController,
                 curve: Curves.easeOut,
               ),
-              axisAlignment: -1.0,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Container(
-                  width: menuWidth,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Theme.of(context).dividerColor,
+              child: ScaleTransition(
+                scale: CurvedAnimation(
+                  parent: _menuAnimationController,
+                  curve: Curves.easeOutCubic,
+                ),
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Container(
+                    width: menuWidth,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Theme.of(context).dividerColor,
+                      ),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.15),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      // Dots Header (Clickable to close)
-                      InkWell(
-                        onTap: _hideMenu,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: _buildHandleDots(context, active: true),
-                        ),
-                      ),
-                      Divider(
-                        height: 1,
-                        color: Theme.of(context).dividerColor.withOpacity(0.1),
-                      ),
-                      // Actions
-                      if (widget.onExpand != null)
-                        _buildActionItem(
-                          context,
-                          icon: FontAwesomeIcons.maximize,
-                          text: LocaleKeys.expand.tr(),
-                          onTap: () {
-                            _hideMenu();
-                            widget.onExpand?.call();
-                          },
-                        ),
-                      if (widget.onMaximize != null)
-                        _buildActionItem(
-                          context,
-                          icon: FontAwesomeIcons.expand,
-                          text: LocaleKeys.maximize.tr(),
-                          onTap: () {
-                            _hideMenu();
-                            widget.onMaximize?.call();
-                          },
-                        ),
-                      if (widget.onSplit != null)
-                        _buildActionItem(
-                          context,
-                          icon: Icons.vertical_split,
-                          text: LocaleKeys.split.tr(),
-                          onTap: () {
-                            _hideMenu();
-                            widget.onSplit?.call();
-                          },
-                        ),
-                      const SizedBox(height: 4),
-                    ],
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        // Dots Header (Clickable to close)
+                        // InkWell(
+                        //   onTap: _hideMenu,
+                        //   child: Padding(
+                        //     padding: const EdgeInsets.symmetric(vertical: 12),
+                        //     child: _buildHandleDots(context, active: true),
+                        //   ),
+                        // ),
+                        // Divider(
+                        //   height: 1,
+                        //   color: Theme.of(context).dividerColor.withOpacity(0.1),
+                        // ),
+                        // Actions
+                        if (widget.onExpand != null)
+                          _buildActionItem(
+                            context,
+                            icon: FontAwesomeIcons.maximize,
+                            text: LocaleKeys.expand.tr(),
+                            onTap: () {
+                              _hideMenu();
+                              widget.onExpand?.call();
+                            },
+                          ),
+                        if (widget.onMaximize != null)
+                          _buildActionItem(
+                            context,
+                            icon: FontAwesomeIcons.expand,
+                            text: LocaleKeys.maximize.tr(),
+                            onTap: () {
+                              _hideMenu();
+                              widget.onMaximize?.call();
+                            },
+                          ),
+                        if (widget.onSplit != null)
+                          _buildActionItem(
+                            context,
+                            icon: Icons.vertical_split,
+                            text: LocaleKeys.split.tr(),
+                            onTap: () {
+                              _hideMenu();
+                              widget.onSplit?.call();
+                            },
+                          ),
+                        const SizedBox(height: 4),
+                      ],
+                    ),
                   ),
                 ),
               ),

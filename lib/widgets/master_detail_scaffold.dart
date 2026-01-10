@@ -17,9 +17,9 @@ const Duration kDetailFadeDuration = Duration(milliseconds: 300);
 /// Minimum opacity during selection change crossfade (0.0 - 1.0)
 const double kCrossfadeMinOpacity = 0.0;
 
-/// Custom curve: 50% progress fast, remaining 50% progress slow
-/// Reaches 50% progress quickly, then slowly completes the rest
-const Curve kSlideAnimationCurve = Cubic(0.0, 0.5, 0.0, 1.0);
+/// Luxury curve: Fast at beginning (70%), smooth and slow at the end (30%)
+/// Creates a premium, polished feeling
+const Curve kSlideAnimationCurve = Curves.fastOutSlowIn;
 
 // ============================================================================
 
@@ -131,6 +131,10 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
   late AnimationController _blurController; // Handles smooth blur for resizing
   late AnimationController
   _handleController; // Handles divider handle activation
+  late AnimationController
+  _paneFadeController; // Handles fade for pane opening/closing
+  late AnimationController
+  _controlBarSlideController; // Handles control bar slide animation
 
   late Animation<double> _ratioAnimation;
   late Animation<double> _fadeAnimation;
@@ -138,6 +142,8 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
   late Animation<double> _radiusAnimation; // Slow radius animation
   late Animation<double> _blurAnimation; // Blur animation for resizing
   late Animation<double> _handleAnimation; // Handle height/color animation
+  late Animation<double> _paneFadeAnimation; // Fade animation for panes
+  late Animation<Offset> _controlBarSlideAnimation; // Control bar slide animation
 
   Widget? _currentShowingDetail;
 
@@ -204,12 +210,14 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
     // 1. Width Controller (Open/Close)
     _widthController = AnimationController(
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 600),
+      reverseDuration: const Duration(milliseconds: 300), // Faster closing
       vsync: this,
     );
     _widthAnimation = CurvedAnimation(
       parent: _widthController,
       curve: kSlideAnimationCurve,
+      reverseCurve: Curves.easeInCubic, // Smooth, fast closing
     );
 
     // 1b. Radius Controller (Slow transition)
@@ -222,14 +230,16 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       curve: Curves.easeInOut,
     );
 
-    // 1c. Blur Controller (Resizing)
+    // 1c. Blur Controller (Opening/Closing blur - ends 200ms before animation)
     _blurController = AnimationController(
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 250),
+      reverseDuration: const Duration(milliseconds: 100),  
       vsync: this,
     );
     _blurAnimation = CurvedAnimation(
       parent: _blurController,
-      curve: Curves.easeInOut,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.linear,
     );
 
     // 1d. Handle Controller (Hover/Drag)
@@ -240,6 +250,18 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     _handleAnimation = CurvedAnimation(
       parent: _handleController,
       curve: Curves.easeInOut,
+    );
+
+    // 1e. Pane Fade Controller (Opening/Closing fade)
+    _paneFadeController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      reverseDuration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _paneFadeAnimation = CurvedAnimation(
+      parent: _paneFadeController,
+      curve: Curves.easeIn,
+      reverseCurve: Curves.easeOut,
     );
 
     // 2. Ratio Controller (Transition between modes)
@@ -263,9 +285,26 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       curve: Curves.linear,
     );
 
+    // 4. Control Bar Slide Controller
+    _controlBarSlideController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+    _controlBarSlideAnimation = Tween<Offset>(
+      begin: const Offset(0, -1.0), // Start from top (off-screen)
+      end: Offset.zero, // End at normal position
+    ).animate(
+      CurvedAnimation(
+        parent: _controlBarSlideController,
+        curve: Curves.easeOutCubic,
+      ),
+    );
+
     if (widget.hasSelection) {
       _widthController.value = 1.0;
       _radiusController.value = 1.0;
+      _paneFadeController.value = 1.0;
+      _controlBarSlideController.value = 1.0;
       _currentShowingDetail = widget.detailChild;
     }
   }
@@ -291,25 +330,29 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
       _isEntranceAnimation = true;
       _blurController.forward();
+      _paneFadeController.forward();
       _widthController.forward().then((_) {
         if (mounted) {
-          _blurController.reverse().then((_) {
-            if (mounted) _isEntranceAnimation = false;
-          });
+          _isEntranceAnimation = false;
         }
       });
       _radiusController.forward();
       _fadeController.value = 0.0;
       _fadeController.forward();
-    } else if (!widget.hasSelection && oldWidget.hasSelection) {
-      _blurController.forward();
-      _widthController.reverse();
-      _radiusController.reverse();
-      _widthController.addStatusListener((AnimationStatus status) {
-        if (status == AnimationStatus.dismissed && mounted) {
+      
+      // Slide in control bar after a delay (200ms into 600ms animation)
+      Future<void>.delayed(const Duration(milliseconds: 350), () {
+        if (mounted) {
+          _controlBarSlideController.forward();
           _blurController.reverse();
         }
       });
+    } else if (!widget.hasSelection && oldWidget.hasSelection) {
+      _controlBarSlideController.reverse();
+      _blurController.reverse();
+      _paneFadeController.reverse();
+      _widthController.reverse();
+      _radiusController.reverse();
     }
 
     if (widget.selectedId != oldWidget.selectedId &&
@@ -433,7 +476,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
           .animate(
             CurvedAnimation(
               parent: _ratioController,
-              curve: Curves.easeOutCubic,
+              curve: Curves.slowMiddle,
             ),
           );
 
@@ -474,6 +517,8 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     _radiusController.dispose();
     _blurController.dispose();
     _handleController.dispose();
+    _paneFadeController.dispose();
+    _controlBarSlideController.dispose();
     super.dispose();
   }
 
@@ -486,6 +531,8 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       _radiusController,
       _blurController,
       _handleController,
+      _paneFadeController,
+      _controlBarSlideController,
     ]),
     builder: (BuildContext context, Widget? _) {
       final double totalWidth = widget.constraints.maxWidth;
@@ -493,8 +540,8 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
       final double layoutProgress = _widthAnimation.value;
       final double radiusProgress = _radiusAnimation.value;
-      const double topBottomPadding = 8.0;
-      final double currentBorderRadius = 12.0 * radiusProgress;
+      const double topBottomPadding = 0.0;
+      final double currentBorderRadius = 12 * radiusProgress;
 
       final double effectiveMasterRatio =
           1.0 - (1.0 - _ratioAnimation.value) * _widthAnimation.value;
@@ -546,8 +593,11 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                     isResizing: _isResizing,
                     displayMode: _splitViewState.displayMode,
                     opacity: const AlwaysStoppedAnimation<double>(1.0),
+                    paneFadeOpacity: const AlwaysStoppedAnimation<double>(1.0),
                     restoreToBalanced: () =>
                         _restorePaneToBalanced(PaneType.master),
+                    layoutProgress: layoutProgress,
+                    controlBarSlideAnimation: _controlBarSlideAnimation,
                   ),
 
                 if (showDetail &&
@@ -606,20 +656,20 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                     ),
                     borderRadius: isDetailMaximized ? 0 : currentBorderRadius,
                     showControlBars: widget.showControlBars && showDetail,
-                    blurSigma: _isEntranceAnimation
-                        ? 0.0
-                        : _blurAnimation.value * 25.0,
+                    blurSigma:  _blurAnimation.value * 25.0,
                     onExpand: () => _handleExpand(PaneType.detail),
                     onClose: _handleCloseDetail,
                     onSplit: _handleSplit,
                     isResizing: _isResizing,
                     displayMode: _splitViewState.displayMode,
                     opacity: _fadeAnimation,
+                    paneFadeOpacity: _paneFadeAnimation,
                     restoreToBalanced: () =>
                         _restorePaneToBalanced(PaneType.detail),
                     balancedWidth:
                         (availableWidth * (1.0 - _targetSplitRatio)) - 4.0,
                     layoutProgress: layoutProgress,
+                    controlBarSlideAnimation: _controlBarSlideAnimation,
                   ),
               ],
             ),
@@ -646,9 +696,11 @@ class _PaneScope extends StatelessWidget {
   final bool isResizing;
   final PaneDisplayMode displayMode;
   final Animation<double> opacity;
+  final Animation<double> paneFadeOpacity;
   final VoidCallback restoreToBalanced;
   final double? balancedWidth;
   final double? layoutProgress;
+  final Animation<Offset>? controlBarSlideAnimation;
 
   const _PaneScope({
     required this.paneType,
@@ -662,12 +714,14 @@ class _PaneScope extends StatelessWidget {
     required this.displayMode,
     required this.restoreToBalanced,
     required this.opacity,
+    required this.paneFadeOpacity,
     this.onExpand,
     this.onMaximize,
     this.onClose,
     this.onSplit,
     this.balancedWidth,
     this.layoutProgress,
+    this.controlBarSlideAnimation,
   });
 
   @override
@@ -695,14 +749,17 @@ class _PaneScope extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               if (showControlBars)
-                PaneControlBar(
-                  paneType: paneType,
-                  currentMode: displayMode,
-                  borderRadius: borderRadius,
-                  onExpand: onExpand,
-                  onMaximize: onMaximize,
-                  onClose: onClose,
-                  onSplit: onSplit,
+                SlideTransition(
+                  position: controlBarSlideAnimation ?? const AlwaysStoppedAnimation(Offset.zero),
+                  child: PaneControlBar(
+                    paneType: paneType,
+                    currentMode: displayMode,
+                    borderRadius: borderRadius,
+                    onExpand: onExpand,
+                    onMaximize: onMaximize,
+                    onClose: onClose,
+                    onSplit: onSplit,
+                  ),
                 ),
               Expanded(child: content),
             ],
@@ -744,8 +801,28 @@ class _PaneScope extends StatelessWidget {
         color: Theme.of(context).cardColor,
         borderRadius: effectiveBorderRadius,
       ),
-      child: FadeTransition(opacity: opacity, child: innerContent),
+      child: FadeTransition(
+        opacity: paneFadeOpacity,
+        child: FadeTransition(opacity: opacity, child: innerContent),
+      ),
     );
+
+    // Apply Luxury Scale Effect with more pronounced animation
+    // Master: 1.0 (no scaling - stays constant)
+    // Detail: 0.88 (initial) -> 1.0 (scales up to full size, creates expansion feeling)
+    if (layoutProgress != null) {
+      final double scale = paneType == PaneType.detail
+          ? 0.88 + (0.12 * layoutProgress!) // Detail scales from 0.88 to 1.0
+          : 1.0; // Master stays at 1.0 (no scaling)
+
+      paneContent = Transform.scale(
+        scale: scale,
+        alignment: paneType == PaneType.detail
+            ? AlignmentDirectional.centerStart
+            : AlignmentDirectional.centerEnd,
+        child: paneContent,
+      );
+    }
 
     if (paneType == PaneType.detail &&
         !isSlicing &&
@@ -826,9 +903,9 @@ class _DividerHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MouseRegion(
     cursor: SystemMouseCursors.resizeColumn,
-    onEnter: (_) => onHoverChanged(true),
-    onExit: (_) => onHoverChanged(false),
     child: GestureDetector(
+      onForcePressStart: (_) => onHoverChanged(true),
+      onForcePressEnd: (_) => onHoverChanged(false),
       behavior: HitTestBehavior.translucent,
       onHorizontalDragStart: (_) => onDragStart(),
       onHorizontalDragEnd: (_) => onDragEnd(),
