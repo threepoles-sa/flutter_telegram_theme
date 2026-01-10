@@ -31,7 +31,7 @@ class NewReservationMainLayout extends StatelessWidget {
   final GlobalKey? specialistKey;
   final GlobalKey? clientKey;
 
-  const NewReservationMainLayout({
+  NewReservationMainLayout({
     required this.isTablet,
     required this.state,
     required this.user,
@@ -57,6 +57,8 @@ class NewReservationMainLayout extends StatelessWidget {
     this.clientKey,
     super.key,
   });
+
+  final GlobalKey<TooltipState> cashierTooltipKey = GlobalKey<TooltipState>();
 
   List<Widget> _getListItems(
     BuildContext context,
@@ -93,162 +95,57 @@ class NewReservationMainLayout extends StatelessWidget {
               (NewReservationState previous, NewReservationState current) =>
                   previous.cashierMode != current.cashierMode ||
                   previous.requestStatus != current.requestStatus,
-          builder: (BuildContext context, NewReservationState state) =>
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  if (state.requestStatus.isLoading) {
-                    return; // Block edits while loading
-                  }
-                  context.read<NewReservationCubit>().setCashierMode(
-                    !state.cashierMode,
-                  );
-                },
-                child: InfoCard(
-                  title: Row(
-                    spacing: 8,
-                    children: <Widget>[
-                      Checkbox(
-                        value: state.cashierMode,
-                        onChanged: state.requestStatus.isLoading
-                            ? null
-                            : (bool? value) {
-                                context
-                                    .read<NewReservationCubit>()
-                                    .setCashierMode(value ?? false);
-                              },
-                      ),
-                      Expanded(
-                        child: Text(
-                          LocaleKeys.cashier_mode.tr(),
-                          style: textTheme.titleMedium,
-                        ),
-                      ),
-                    ],
-                  ),
-                  body: Row(
-                    spacing: 12,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      const Icon(
-                        Icons.info_outline_rounded,
-                        color: kPrimaryColor,
-                      ),
-                      Flexible(
-                        child: Text(
-                          LocaleKeys.cashier_mode_description.tr(),
-                          softWrap: true,
-                          style: context.textTheme.bodyMedium?.copyWith(
-                            color: kDarkWhiteColor400,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+          builder: (BuildContext context, NewReservationState state) => Builder(
+            builder: (BuildContext context) => FeatureToggleCard(
+              availabilityNotifier: ValueNotifier<bool?>(true),
+              isContextEnabled: true,
+              value: state.cashierMode,
+              isLoading: state.requestStatus.isLoading,
+              onChanged: (bool val) {
+                if (val) {
+                  cashierTooltipKey.currentState?.ensureTooltipVisible();
+                }
+              },
+              title: LocaleKeys.cashier_mode.tr(),
+              headerSuffix: CustomTooltip(
+                tooltipKey: cashierTooltipKey,
+                message: LocaleKeys.cashier_mode_description.tr(),
+                showDuration: const Duration(seconds: 2),
+                size: 26,
               ),
-        ),
-      ),
-
+              onTap: () {
+                context.read<NewReservationCubit>().setCashierMode(
+                  !state.cashierMode,
+                );
+              },
+              icon: const Icon(Icons.point_of_sale),
+              // subtitleResolver:
+              //     (bool canUse, bool isAvailable, bool isChecking) =>
+              //         LocaleKeys.cashier_mode_description.tr(),
+            ),
+          ),
+        ), // close BlocBuilder
+      ), // close Padding
     // Client
     Padding(
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
       child: BlocBuilder<NewReservationCubit, NewReservationState>(
         buildWhen:
             (NewReservationState previous, NewReservationState current) =>
-                previous.isClintDataEnabled != current.isClintDataEnabled ||
                 previous.requestStatus != current.requestStatus,
-        builder: (BuildContext context, NewReservationState state) =>
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                if (state.requestStatus.isLoading) {
-                  return; // Block edits while loading
-                }
-                context.read<NewReservationCubit>().updateClintAvailability();
-              },
-              child: InfoCard(
-                key: clientKey,
-                title: Row(
-                  spacing: 8,
-                  children: <Widget>[
-                    Checkbox(
-                      value: state.isClintDataEnabled,
-                      onChanged: state.requestStatus.isLoading
-                          ? null
-                          : (bool? value) {
-                              context
-                                  .read<NewReservationCubit>()
-                                  .updateClintAvailability();
-                            },
-                    ),
-                    Expanded(
-                      child: Text(
-                        LocaleKeys.customer_information.tr(),
-                        style: textTheme.titleMedium,
-                      ),
-                    ),
-                  ],
-                ),
-                body: AnimatedSize(
-                  duration: kFastAnimationDuration,
-                  curve: Curves.linear,
-                  child: AnimatedSwitcher(
-                    duration: kFastAnimationDuration,
-                    transitionBuilder:
-                        (Widget child, Animation<double> animation) =>
-                            FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position:
-                                    Tween<Offset>(
-                                      begin: const Offset(0, -0.3),
-                                      end: Offset.zero,
-                                    ).animate(
-                                      CurvedAnimation(
-                                        parent: animation,
-                                        curve: Curves.easeInOut,
-                                      ),
-                                    ),
-                                child: child,
-                              ),
-                            ),
-                    child: state.isClintDataEnabled
-                        ? ClientForm(
-                            key: const ValueKey('client_form'),
-                            clientFormKey: clientFormKey,
-                            clientNameController: clientNameController,
-                            clientPhoneController: clientPhoneController,
-                            clientPhoneFocusNode: clientPhoneFocusNode,
-                          )
-                        : Container(
-                            key: const ValueKey('client_description'),
-                            alignment: Alignment.topCenter,
-                            child: Row(
-                              spacing: 12,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                const Icon(
-                                  Icons.info_outline_rounded,
-                                  color: kPrimaryColor,
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    LocaleKeys
-                                        .add_customer_information_description
-                                        .tr(),
-                                    softWrap: true,
-                                    style: context.textTheme.bodyMedium
-                                        ?.copyWith(color: kDarkWhiteColor400),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                  ),
-                ),
-              ),
-            ),
+        builder: (BuildContext context, NewReservationState state) => InfoCard(
+          key: clientKey,
+          title: Text(
+            LocaleKeys.customer_information.tr(),
+            style: textTheme.titleMedium,
+          ),
+          body: ClientForm(
+            clientFormKey: clientFormKey,
+            clientNameController: clientNameController,
+            clientPhoneController: clientPhoneController,
+            clientPhoneFocusNode: clientPhoneFocusNode,
+          ),
+        ),
       ),
     ),
 
@@ -911,11 +808,13 @@ class NewReservationMainLayout extends StatelessWidget {
                                 return;
                               }
 
-                              // Check if the client data is enabled and validate the form
-                              if (state.isClintDataEnabled) {
-                                if (!clientFormKey.currentState!.validate()) {
-                                  return;
-                                }
+                              final bool hasAnyClientInput =
+                                  clientNameController.text.trim().isNotEmpty ||
+                                  clientPhoneController.text.trim().isNotEmpty;
+                              if (hasAnyClientInput &&
+                                  !(clientFormKey.currentState?.validate() ??
+                                      true)) {
+                                return;
                               }
                               onConfirmReservation(
                                 context,
@@ -942,11 +841,12 @@ class NewReservationMainLayout extends StatelessWidget {
                           return;
                         }
 
-                        // Check if the client data is enabled and validate the form
-                        if (state.isClintDataEnabled) {
-                          if (!clientFormKey.currentState!.validate()) {
-                            return;
-                          }
+                        final bool hasAnyClientInput =
+                            clientNameController.text.trim().isNotEmpty ||
+                            clientPhoneController.text.trim().isNotEmpty;
+                        if (hasAnyClientInput &&
+                            !(clientFormKey.currentState?.validate() ?? true)) {
+                          return;
                         }
                         onConfirmReservation(context, salonSettings);
                       },
@@ -988,11 +888,17 @@ class NewReservationMainLayout extends StatelessWidget {
                                     .read<NewReservationCubit>()
                                     .state;
 
-                                // Check if the client data is enabled and validate the form
-                                if (currentState.isClintDataEnabled) {
-                                  if (!clientFormKey.currentState!.validate()) {
-                                    return;
-                                  }
+                                final bool hasAnyClientInput =
+                                    clientNameController.text
+                                        .trim()
+                                        .isNotEmpty ||
+                                    clientPhoneController.text
+                                        .trim()
+                                        .isNotEmpty;
+                                if (hasAnyClientInput &&
+                                    !(clientFormKey.currentState?.validate() ??
+                                        true)) {
+                                  return;
                                 }
 
                                 // Validate required fields BEFORE checking time
@@ -1132,11 +1038,17 @@ class NewReservationMainLayout extends StatelessWidget {
                                     .read<NewReservationCubit>()
                                     .state;
 
-                                // Check if the client data is enabled and validate the form
-                                if (currentState.isClintDataEnabled) {
-                                  if (!clientFormKey.currentState!.validate()) {
-                                    return;
-                                  }
+                                final bool hasAnyClientInput =
+                                    clientNameController.text
+                                        .trim()
+                                        .isNotEmpty ||
+                                    clientPhoneController.text
+                                        .trim()
+                                        .isNotEmpty;
+                                if (hasAnyClientInput &&
+                                    !(clientFormKey.currentState?.validate() ??
+                                        true)) {
+                                  return;
                                 }
 
                                 // Validate required fields BEFORE checking time

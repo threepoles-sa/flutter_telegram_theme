@@ -222,25 +222,36 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   }
 
   /// Persist month page index (calendar)
-  void setMonthPageIndex(int index) {
+  void setMonthPageIndex(int index, {bool refreshImmediately = false}) {
     emit(
       state.copyWith(
         monthPageIndex: index,
         calendarRequestStatus: RequestStatus.loading,
       ),
     );
-    _debounceFetchDataForCurrentView();
+    if (refreshImmediately) {
+      // Cancel any pending debounce and fetch immediately, forcing reload
+      _dateRangeDebounceTimer?.cancel();
+      unawaited(_fetchDataForCurrentView(forceReload: true));
+    } else {
+      _debounceFetchDataForCurrentView();
+    }
   }
 
   /// Persist three-days page index
-  void setThreeDaysPageIndex(int index) {
+  void setThreeDaysPageIndex(int index, {bool refreshImmediately = false}) {
     emit(
       state.copyWith(
         threeDaysPageIndex: index,
         calendarRequestStatus: RequestStatus.loading,
       ),
     );
-    _debounceFetchDataForCurrentView();
+    if (refreshImmediately) {
+      _dateRangeDebounceTimer?.cancel();
+      unawaited(_fetchDataForCurrentView(forceReload: true));
+    } else {
+      _debounceFetchDataForCurrentView();
+    }
   }
 
   /// Expand a specific day with context dates for navigation
@@ -709,12 +720,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     _dateRangeDebounceTimer?.cancel();
     _dateRangeDebounceTimer = Timer(
       const Duration(milliseconds: 500),
-      _fetchDataForCurrentView,
+      () => _fetchDataForCurrentView(),
     );
   }
 
   /// Fetch data for the currently visible date range based on view mode
-  Future<void> _fetchDataForCurrentView() async {
+  Future<void> _fetchDataForCurrentView({bool forceReload = false}) async {
     if (state.viewMode == ReservationViewMode.list) {
       return;
     }
@@ -725,19 +736,23 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         state.viewMode == ReservationViewMode.month ||
         state.viewMode == ReservationViewMode.threeDays;
 
-    // Check if we already have data for the currently-visible range.
-    if (state.loadedStartDate != null && state.loadedEndDate != null) {
-      if (startDate.isAfter(state.loadedStartDate!) ||
-          startDate.isAtSameMomentAs(state.loadedStartDate!)) {
-        if (endDate.isBefore(state.loadedEndDate!) ||
-            endDate.isAtSameMomentAs(state.loadedEndDate!)) {
-          // Data already loaded, no need to fetch.
-          // Reset overlay if it was set to loading.
-          if (isCalendarView && state.calendarRequestStatus.isLoading) {
-            emit(state.copyWith(calendarRequestStatus: RequestStatus.success));
-            _setCalendarSuccessTemporarily();
+    // If not forcing reload, check if we already have data for the currently-visible range.
+    if (!forceReload) {
+      if (state.loadedStartDate != null && state.loadedEndDate != null) {
+        if (startDate.isAfter(state.loadedStartDate!) ||
+            startDate.isAtSameMomentAs(state.loadedStartDate!)) {
+          if (endDate.isBefore(state.loadedEndDate!) ||
+              endDate.isAtSameMomentAs(state.loadedEndDate!)) {
+            // Data already loaded, no need to fetch.
+            // Reset overlay if it was set to loading.
+            if (isCalendarView && state.calendarRequestStatus.isLoading) {
+              emit(
+                state.copyWith(calendarRequestStatus: RequestStatus.success),
+              );
+              _setCalendarSuccessTemporarily();
+            }
+            return;
           }
-          return;
         }
       }
     }
@@ -784,7 +799,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         // Show the center day plus one day on each side (3 days total)
         return (
           centerDate.subtract(const Duration(days: 1)),
-          centerDate.add(const Duration(days: 1)),
+          centerDate.add(const Duration(days: 3)),
         );
 
       case ReservationViewMode.month:

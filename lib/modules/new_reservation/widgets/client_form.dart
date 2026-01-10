@@ -49,8 +49,7 @@ class _ClientFormState extends State<ClientForm> {
                 previous.selectedCountry != current.selectedCountry ||
                 previous.clients != current.clients ||
                 previous.client != current.client ||
-                previous.isSearchingClients != current.isSearchingClients ||
-                previous.isClintDataEnabled != current.isClintDataEnabled,
+                previous.isSearchingClients != current.isSearchingClients,
         builder: (BuildContext context, NewReservationState state) {
           final intl_countries.Country? selectedCountrySettings =
               state.selectedCountry.intlCountry;
@@ -69,7 +68,8 @@ class _ClientFormState extends State<ClientForm> {
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.next,
                 controller: widget.clientNameController,
-                textChanged: (String value) => _newReservationCubit.searchClientsByName(value),
+                textChanged: (String value) =>
+                    _newReservationCubit.searchClientsByName(value),
                 onEditingComplete: () => FocusScope.of(
                   context,
                 ).requestFocus(widget.clientPhoneFocusNode),
@@ -182,13 +182,29 @@ class _ClientFormState extends State<ClientForm> {
                   inputFormatters: <TextInputFormatter>[
                     FilteringTextInputFormatter.digitsOnly,
                   ],
-                  validator: (String? value) => FormValidator.phoneNumber(
-                    length: selectedCountrySettings?.maxLength ?? 0,
-                    value: widget.clientPhoneController.text,
-                    message: LocaleKeys
-                        .you_must_enter_the_phone_number_correctly
-                        .tr(),
-                  ),
+                  validator: (String? value) {
+                    final String name = widget.clientNameController.text.trim();
+                    final String phone = widget.clientPhoneController.text
+                        .trim();
+
+                    // If user hasn't entered any client data, skip validation.
+                    if (name.isEmpty && phone.isEmpty) {
+                      return null;
+                    }
+
+                    // If user started entering client data, require phone.
+                    if (phone.isEmpty) {
+                      return LocaleKeys.please_enter_client_phone_number.tr();
+                    }
+
+                    return FormValidator.phoneNumber(
+                      length: selectedCountrySettings?.maxLength ?? 0,
+                      value: phone,
+                      message: LocaleKeys
+                          .you_must_enter_the_phone_number_correctly
+                          .tr(),
+                    );
+                  },
                   itemSorter: (Client? a, Client? b) => a?.name == b?.name
                       ? 0
                       : (a?.name?.length ?? 0) > (b?.name?.length ?? 0)

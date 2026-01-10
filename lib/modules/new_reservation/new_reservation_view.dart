@@ -54,6 +54,7 @@ import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:salon_template/widgets/feature_toggle_card.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
