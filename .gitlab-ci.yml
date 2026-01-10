@@ -382,7 +382,7 @@ deploy:
 
       echo "Deploying staging APK to Firebase App Distribution..."
       firebase appdistribution:distribute \
-        build/app/outputs/flutter-apk/app-staging-release.apk \
+        build/app/outputs/bundle/stagingRelease/app-staging-release.aab \
         --app "$FIREBASE_APP_ID_STAGING" \
         --groups tp-company \
         --release-notes-file release-notes.txt \
