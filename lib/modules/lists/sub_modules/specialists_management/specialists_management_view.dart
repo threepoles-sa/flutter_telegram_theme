@@ -338,34 +338,38 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
                                                                 )
                                                                 ? SizedBox(
                                                                     height: 32,
-                                                                    width: 52,
-                                                                    child: AnimatedSwitch(
-                                                                      key: Key(
-                                                                        'specialist_active_switch_${specialist.id}',
+                                                                    width: 80,
+                                                                    child: Align(
+                                                                      alignment:
+                                                                          AlignmentDirectional.centerEnd,
+                                                                      child: AnimatedSwitch(
+                                                                        key: Key(
+                                                                          'specialist_active_switch_${specialist.id}',
+                                                                        ),
+                                                                        value: specialist
+                                                                            .isActivated,
+                                                                        loading:
+                                                                            state
+                                                                                .specialistAvailabilityStatus[specialist.id ??
+                                                                                    '']
+                                                                                ?.isLoading ??
+                                                                            false,
+                                                                        onChanged:
+                                                                            isFunctionActionAccessible()
+                                                                            ? (
+                                                                                bool
+                                                                                newValue,
+                                                                              ) => context
+                                                                                  .read<
+                                                                                    SpecialistsManagementCubit
+                                                                                  >()
+                                                                                  .setSpecialistActiveStatus(
+                                                                                    context: context,
+                                                                                    index: index,
+                                                                                    isActive: newValue,
+                                                                                  )
+                                                                            : null,
                                                                       ),
-                                                                      value: specialist
-                                                                          .isActivated,
-                                                                      loading:
-                                                                          state
-                                                                              .specialistAvailabilityStatus[specialist.id ??
-                                                                                  '']
-                                                                              ?.isLoading ??
-                                                                          false,
-                                                                      onChanged:
-                                                                          isFunctionActionAccessible()
-                                                                          ? (
-                                                                              bool
-                                                                              newValue,
-                                                                            ) => context
-                                                                                .read<
-                                                                                  SpecialistsManagementCubit
-                                                                                >()
-                                                                                .setSpecialistActiveStatus(
-                                                                                  context: context,
-                                                                                  index: index,
-                                                                                  isActive: newValue,
-                                                                                )
-                                                                          : null,
                                                                     ),
                                                                   )
                                                                 : kEmptyWidget,
