@@ -173,6 +173,14 @@ generate_changelog:
 
       # Generate MR-only changelog with markdown
       git-cliff -o release-notes.md -- "${BASE_SHA}..${CI_COMMIT_SHA}"
+
+      # Prepend source branch info so release notes show origin branch
+      BRANCH_NAME="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_REF_NAME:-unknown}}"
+      echo "Source branch: ${BRANCH_NAME}" > release-notes-with-branch.md
+      echo "" >> release-notes-with-branch.md
+      cat release-notes.md >> release-notes-with-branch.md
+      mv release-notes-with-branch.md release-notes.md
+
       cp release-notes.md CHANGELOG.md
 
       # Create plain-text version for Firebase (strip markdown)
@@ -296,13 +304,13 @@ build:
     - flutter pub get
     - dart run build_runner build --delete-conflicting-outputs
     - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
-    - echo "Building staging APK..."
-    - flutter build apk -t lib/main_staging.dart --release --flavor staging --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+    - echo "Building staging app bundle..."
+    - flutter build appbundle -t lib/main_staging.dart --release --flavor staging --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
 
   artifacts:
     paths:
       - build/app/outputs/bundle/productionRelease/app-production-release.aab
-      - build/app/outputs/flutter-apk/app-staging-release.apk
+      - build/app/outputs/bundle/stagingRelease/app-staging-release.aab
     expire_in: 1 day
   <<: *rules_release_only
 
