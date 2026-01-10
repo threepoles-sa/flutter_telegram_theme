@@ -610,38 +610,50 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                     return AnimatedSize(
                       duration: const Duration(milliseconds: 350),
                       curve: Curves.easeInOutCubic,
-                      child: SingleChildScrollView(
-                        controller: _verticalScrollController,
-                        child: SizedBox(
-                          height: contentHeight,
-                          child: Row(
-                            children: <Widget>[
-                              // Pinned time column
-                              RepaintBoundary(
-                                child: SizedBox(
-                                  width: timeColumnWidth,
-                                  child: _buildTimeColumn(
-                                    timeSlots,
-                                    contentHeight,
+                      // Use NestedScrollView's inner scroll controller when available
+                      // so the outer SliverAppBar collapses/expands with timeline scroll.
+                      child: Builder(
+                        builder: (BuildContext context) {
+                          final bool hasPrimaryController =
+                              PrimaryScrollController.maybeOf(context) != null;
+
+                          return SingleChildScrollView(
+                            primary: hasPrimaryController,
+                            controller: hasPrimaryController
+                                ? null
+                                : _verticalScrollController,
+                            child: SizedBox(
+                              height: contentHeight,
+                              child: Row(
+                                children: <Widget>[
+                                  // Pinned time column
+                                  RepaintBoundary(
+                                    child: SizedBox(
+                                      width: timeColumnWidth,
+                                      child: _buildTimeColumn(
+                                        timeSlots,
+                                        contentHeight,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                      
-                              // Scrollable days content
-                              Expanded(
-                                child: RepaintBoundary(
-                                  child: _buildScrollableDays(
-                                    dayWidth,
-                                    startDayIndex,
-                                    totalDays,
-                                    contentHeight,
-                                    timeSlots,
+
+                                  // Scrollable days content
+                                  Expanded(
+                                    child: RepaintBoundary(
+                                      child: _buildScrollableDays(
+                                        dayWidth,
+                                        startDayIndex,
+                                        totalDays,
+                                        contentHeight,
+                                        timeSlots,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
+                            ),
+                          );
+                        },
                       ),
                     );
                   }, // close LayoutBuilder.builder
