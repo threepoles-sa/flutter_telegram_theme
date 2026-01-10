@@ -9,6 +9,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
 import 'package:salon_template/widgets/master_detail_scaffold.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -70,7 +71,14 @@ class ReservationManagementBaseView extends StatelessWidget {
     // Register the cubit with GetIt (mimicking original behavior)
     if (!GetIt.I.isRegistered<ReservationManagementCubit>()) {
       GetIt.I.registerSingleton(cubit);
-      GetIt.I.allReady();
+
+      // If NavigationCubit is already available, trigger a no-op state change
+      // to force a rebuild of NavigationBarView so it can pick up the newly
+      // registered ReservationManagementCubit.
+      if (GetIt.I.isRegistered<NavigationCubit>()) {
+        final NavigationCubit nav = GetIt.I<NavigationCubit>();
+        nav.changePage(nav.state.currentPage);
+      }
     }
     cubit.init();
 

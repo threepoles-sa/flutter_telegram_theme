@@ -41,6 +41,7 @@ class M3FloatingToolbar extends StatefulWidget {
     required this.actions,
     super.key,
     this.primaryAction,
+    this.primaryVisible = true,
     this.overflowItems = const <PopupMenuEntry<Object>>[],
     this.onOverflowSelected,
     this.visible = true,
@@ -50,7 +51,7 @@ class M3FloatingToolbar extends StatefulWidget {
     this.bottomPadding = 12,
     this.alignment = MainAxisAlignment.center,
     this.animationDirection = M3ToolbarAnimationDirection.bottom,
-    this.actionSlideDirection = M3ActionSlideDirection.fromBottom,
+    this.actionSlideDirection = M3ActionSlideDirection.fromTop,
     this.slideDuration = const Duration(milliseconds: 300),
     this.actionSlideDuration = const Duration(milliseconds: 250),
     this.staggerActions = true,
@@ -61,6 +62,7 @@ class M3FloatingToolbar extends StatefulWidget {
 
   final List<M3ToolbarAction> actions;
   final Widget? primaryAction;
+  final bool primaryVisible;
   final List<PopupMenuEntry<Object>> overflowItems;
   final ValueChanged<Object>? onOverflowSelected;
   final bool visible;
@@ -186,8 +188,10 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
             mainAxisSize: MainAxisSize.max,
             mainAxisAlignment: widget.alignment,
             children: <Widget>[
-              // Pinned FAB - always visible when primaryAction exists
-              if (widget.primaryAction != null && widget.pinPrimaryAction)
+              // Pinned FAB - visible when primaryAction exists and is enabled
+              if (widget.primaryAction != null &&
+                  widget.pinPrimaryAction &&
+                  widget.primaryVisible)
                 LayoutBuilder(
                   builder: (context, constraints) {
                     // compute translation: aim for a small consistent gap between FAB and pill
@@ -228,24 +232,26 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
                 duration: widget.slideDuration,
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (Widget child, Animation<double> animation) => SlideTransition(
-                    position: Tween<Offset>(
-                      begin: _getToolbarSlideOffset(),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: FadeTransition(
-                      opacity: animation,
-                      child: widget.enableScale
-                          ? ScaleTransition(
-                              scale: Tween<double>(
-                                begin: 0.92,
-                                end: 1.0,
-                              ).animate(animation),
-                              child: child,
-                            )
-                          : child,
-                    ),
-                  ),
+                transitionBuilder:
+                    (Widget child, Animation<double> animation) =>
+                        SlideTransition(
+                          position: Tween<Offset>(
+                            begin: _getToolbarSlideOffset(),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: widget.enableScale
+                                ? ScaleTransition(
+                                    scale: Tween<double>(
+                                      begin: 0.92,
+                                      end: 1.0,
+                                    ).animate(animation),
+                                    child: child,
+                                  )
+                                : child,
+                          ),
+                        ),
                 child: showPillContainer
                     ? _AnimatedPillContainer(
                         key: _pillKey,
@@ -270,7 +276,9 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
               ),
 
               // Non-pinned FAB - animates with pill
-              if (widget.primaryAction != null && !widget.pinPrimaryAction)
+              if (widget.primaryAction != null &&
+                  !widget.pinPrimaryAction &&
+                  widget.primaryVisible)
                 AnimatedBuilder(
                   animation: _controller,
                   builder: (context, child) => SlideTransition(
@@ -330,18 +338,18 @@ class _AnimatedPillContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-      child: _PillContainer(
-        actions: actions,
-        vibrant: vibrant,
-        staggerActions: staggerActions,
-        staggerDelay: staggerDelay,
-        actionSlideDirection: actionSlideDirection,
-        actionSlideDuration: actionSlideDuration,
-        controller: controller,
-        overflowItems: overflowItems,
-        onOverflowSelected: onOverflowSelected,
-      ),
-    );
+    child: _PillContainer(
+      actions: actions,
+      vibrant: vibrant,
+      staggerActions: staggerActions,
+      staggerDelay: staggerDelay,
+      actionSlideDirection: actionSlideDirection,
+      actionSlideDuration: actionSlideDuration,
+      controller: controller,
+      overflowItems: overflowItems,
+      onOverflowSelected: onOverflowSelected,
+    ),
+  );
 }
 
 /// Pill container with dynamic action visibility
@@ -471,41 +479,41 @@ class _AnimatedActionItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedSlide(
-      offset: action.hide ? _getActionSlideOffset() : Offset.zero,
+    offset: action.hide ? _getActionSlideOffset() : Offset.zero,
+    duration: slideDuration,
+    curve: Curves.easeInOutCubic,
+    child: AnimatedOpacity(
+      opacity: action.hide ? 0.0 : 1.0,
       duration: slideDuration,
-      curve: Curves.easeInOutCubic,
-      child: AnimatedOpacity(
-        opacity: action.hide ? 0.0 : 1.0,
+      curve: Curves.easeInOut,
+      child: AnimatedScale(
+        scale: action.hide ? 0.8 : 1.0,
         duration: slideDuration,
-        curve: Curves.easeInOut,
-        child: AnimatedScale(
-          scale: action.hide ? 0.8 : 1.0,
+        curve: Curves.easeInOutCubic,
+        child: AnimatedSize(
           duration: slideDuration,
           curve: Curves.easeInOutCubic,
-          child: AnimatedSize(
-            duration: slideDuration,
-            curve: Curves.easeInOutCubic,
-            alignment: Alignment.centerLeft,
-            child: SizedBox(
-              width: action.hide ? 0 : null,
-              child: staggerActions
-                  ? _StaggeredAction(
-                      action: action,
-                      foregroundColor: foregroundColor,
-                      theme: theme,
-                      delay: staggerDelay * index,
-                      controller: controller,
-                    )
-                  : _InteractiveAction(
-                      action: action,
-                      foregroundColor: foregroundColor,
-                      theme: theme,
-                    ),
-            ),
+          alignment: Alignment.centerLeft,
+          child: SizedBox(
+            width: action.hide ? 0 : null,
+            child: staggerActions
+                ? _StaggeredAction(
+                    action: action,
+                    foregroundColor: foregroundColor,
+                    theme: theme,
+                    delay: staggerDelay * index,
+                    controller: controller,
+                  )
+                : _InteractiveAction(
+                    action: action,
+                    foregroundColor: foregroundColor,
+                    theme: theme,
+                  ),
           ),
         ),
       ),
-    );
+    ),
+  );
 }
 
 /// Interactive action with hover effects
@@ -724,12 +732,12 @@ class _StaggeredActionState extends State<_StaggeredAction>
     return AnimatedBuilder(
       animation: Listenable.merge([_staggerAnimation, _scaleAnimation]),
       builder: (context, child) => Opacity(
-          opacity: _staggerAnimation.value,
-          child: Transform.translate(
-            offset: Offset(0, 8 * (1 - _staggerAnimation.value)),
-            child: Transform.scale(scale: _scaleAnimation.value, child: child),
-          ),
+        opacity: _staggerAnimation.value,
+        child: Transform.translate(
+          offset: Offset(0, 8 * (1 - _staggerAnimation.value)),
+          child: Transform.scale(scale: _scaleAnimation.value, child: child),
         ),
+      ),
       child: MouseRegion(
         onEnter: (_) => _onHoverChange(true),
         onExit: (_) => _onHoverChange(false),

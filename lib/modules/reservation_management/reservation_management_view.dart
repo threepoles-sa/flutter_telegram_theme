@@ -11,8 +11,6 @@ import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:lottie/lottie.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -40,7 +38,6 @@ import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
-import 'package:salon_template/widgets/m3_toolbar.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
@@ -56,7 +53,6 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -362,17 +358,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     final Size size = context.mediaQuery.size;
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
-
-    const double toolbarIconSize = 24.0;
-    const toolbarActionPadding = EdgeInsets.symmetric(
-      vertical: 12,
-      horizontal: 8,
-    );
-    const BoxConstraints toolbarConstraints = const BoxConstraints(
-      // maxHeight: 34,
-      minHeight: 40,
-      minWidth: 50,
-    );
 
     final bool showBottomButton =
         PermissionHelper.hasPermission(PermissionKey.viewAppointments) &&
@@ -734,6 +719,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                     easyRefreshController: easyRefreshController,
                     appRouter: appRouter,
                     isFunctionActionAccessible: isFunctionActionAccessible,
+                    isPrimaryActionVisible: showBottomButton,
                   ),
                 ),
               ],

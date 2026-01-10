@@ -383,7 +383,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
       _cachedReservationsByDay = <String, List<Reservation>>{};
       _cachedReservationHash = widget.reservations.hashCode;
 
-      for (final reservation in widget.reservations) {
+      for (final Reservation reservation in widget.reservations) {
         // Check multiple days if reservation spans midnight
         final DateTime startDay = DateTime(
           reservation.startTime.year,
@@ -393,7 +393,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
         if (_reservationIntersectsDay(reservation, startDay)) {
           final String key = _getDayKey(startDay);
-          _cachedReservationsByDay!.putIfAbsent(key, () => []).add(reservation);
+          _cachedReservationsByDay!
+              .putIfAbsent(key, () => <Reservation>[])
+              .add(reservation);
         }
 
         // Check next day if reservation might span midnight
@@ -403,7 +405,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
           if (!_cachedReservationsByDay!.containsKey(key) ||
               !_cachedReservationsByDay![key]!.contains(reservation)) {
             _cachedReservationsByDay!
-                .putIfAbsent(key, () => [])
+                .putIfAbsent(key, () => <Reservation>[])
                 .add(reservation);
           }
         }
@@ -411,12 +413,10 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     }
 
     final String dayKey = _getDayKey(day);
-    return _cachedReservationsByDay![dayKey] ?? [];
+    return _cachedReservationsByDay![dayKey] ?? <Reservation>[];
   }
 
-  String _getDayKey(DateTime date) {
-    return '${date.year}-${date.month}-${date.day}';
-  }
+  String _getDayKey(DateTime date) => '${date.year}-${date.month}-${date.day}';
 
   /// Get reservations for the currently visible 3-day window
   /// Filters out dummy reservations to prevent timeline resize during shimmer
@@ -1316,8 +1316,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     final double height = bottom - top;
     if (_debugReservations && height <= 0) {
       debugPrint(
-        'GroupedReservationBlock: computed non-positive height=$height top=$top bottom=$bottom for reservations=${reservations.map((r) {
-          final n = _normalizeReservationTimes(r);
+        'GroupedReservationBlock: computed non-positive height=$height top=$top bottom=$bottom for reservations=${reservations.map((Reservation r) {
+          final List<DateTime> n = _normalizeReservationTimes(r);
           return '${n[0].toIso8601String()}->${n[1].toIso8601String()}';
         }).join(', ')}',
       );
