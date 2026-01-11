@@ -1,0 +1,372 @@
+{
+  "welcome": {
+    "title": {
+      "en": "Welcome to Shareek",
+      "ar": "مرحباً بك في شريك"
+    },
+    "subtitle": {
+      "en": "Smart Salon Management",
+      "ar": "إدارة ذكية للصالونات"
+    }
+  },
+  "value_proposition": {
+    "title": {
+      "en": "Welcome to Shareek!",
+      "ar": "مرحباً بك في شريك!"
+    },
+    "subtitle": {
+      "en": "Design your business to earn more",
+      "ar": "صمم عملك ليربح أكثر"
+    },
+    "description": {
+      "en": "Integrated management for your salon. We help you optimize operations, reduce errors, and increase profits.",
+      "ar": "إدارة متكاملة لصالونك. نساعدك على تحسين العمليات وتقليل الأخطاء وزيادة الأرباح."
+    }
+  },
+  "salon_type": {
+    "question_id": 1,
+    "title": {
+      "en": "What type of salon do you manage?",
+      "ar": "ما نوع الصالون الذي تديره؟"
+    },
+    "options": [
+      {
+        "id": "mens_salon",
+        "answer_id": 1,
+        "text": {
+          "en": "Men's Salon",
+          "ar": "صالون رجالي"
+        },
+        "icon": 58309
+      },
+      {
+        "id": "womens_salon",
+        "answer_id": 2,
+        "text": {
+          "en": "Women's Salon",
+          "ar": "صالون نسائي"
+        },
+        "icon": 57953
+      },
+      {
+        "id": "other_sector",
+        "answer_id": 3,
+        "text": {
+          "en": "Other Sector",
+          "ar": "قطاع آخر"
+        },
+        "icon": 58463,
+        "show_field": true,
+        "is_field_required": false,
+        "question_id": 2,
+        "field_hint": {
+          "en": "Sector name",
+          "ar": "اسم القطاع"
+        },
+        "field_title": {
+          "en": "Please specify your sector",
+          "ar": "يرجى تحديد القطاع"
+        }
+      }
+    ]
+  },
+  "previous_experience": {
+    "question_id": 3,
+    "title": {
+      "en": "Do you have previous experience with management systems?",
+      "ar": "هل لديك خبرة سابقة في استخدام أنظمة الإدارة؟"
+    },
+    "options": [
+      {
+        "id": "yes",
+        "answer_id": 4,
+        "text": {
+          "en": "Yes, I have experience",
+          "ar": "نعم لدي خبرة"
+        },
+        "icon": 57686,
+        "show_field": true,
+        "is_field_required": false,
+        "question_id": 4,
+        "field_hint": {
+          "en": "System name",
+          "ar": "اسم النظام"
+        },
+        "field_title": {
+          "en": "Please specify which system",
+          "ar": "يرجى تحديد اسم النظام"
+        },
+        "other_options": [
+          {
+            "id": "microsoft_excel",
+            "answer_id": 6,
+            "text": {
+              "en": "Microsoft Excel",
+              "ar": "مايكروسوفت إكسل"
+            },
+            "icon": 57706
+          },
+          {
+            "id": "manual_paper",
+            "answer_id": 7,
+            "text": {
+              "en": "Manual / Paper-based",
+              "ar": "يدوي / ورقي"
+            },
+            "icon": 58355
+          }
+        ]
+      },
+      {
+        "id": "no",
+        "answer_id": 5,
+        "text": {
+          "en": "No, this is my first time",
+          "ar": "لا، هذه أول مرة"
+        },
+        "icon": 57706
+      }
+    ]
+  },
+  "priority": {
+    "question_id": 5,
+    "title": {
+      "en": "What's your top priority for developing your business?",
+      "ar": "ما هي أولويتك القصوى لتطوير عملك؟"
+    },
+    "options": [
+      {
+        "id": "increase_profits",
+        "answer_id": 8,
+        "text": {
+          "en": "Increase Net Profits",
+          "ar": "رفع الأرباح الصافية"
+        },
+        "icon": 59007,
+        "description": {
+          "en": "Focus on maximizing revenue and reducing costs",
+          "ar": "التركيز على زيادة الإيرادات وتقليل التكاليف"
+        }
+      },
+      {
+        "id": "automate_operations",
+        "answer_id": 9,
+        "text": {
+          "en": "Automate Operations & Reduce Errors",
+          "ar": "أتمتة العمليات وتقليل الأخطاء"
+        },
+        "icon": 57527,
+        "description": {
+          "en": "Streamline processes and minimize mistakes",
+          "ar": "تبسيط العمليات وتقليل الأخطاء"
+        }
+      },
+      {
+        "id": "simple_interface",
+        "answer_id": 10,
+        "text": {
+          "en": "Simple User Interface",
+          "ar": "واجهة مستخدم بسيطة"
+        },
+        "icon": 58768,
+        "description": {
+          "en": "Easy to use for you and your team",
+          "ar": "سهلة الاستخدام لك ولفريقك"
+        }
+      },
+      {
+        "id": "innovative_features",
+        "answer_id": 11,
+        "text": {
+          "en": "Innovative Features",
+          "ar": "مزايا مبتكرة"
+        },
+        "icon": 58880,
+        "description": {
+          "en": "Access to cutting-edge salon management tools",
+          "ar": "الوصول إلى أدوات إدارة صالونات متقدمة"
+        }
+      },
+      {
+        "id": "solve_previous_issues",
+        "answer_id": 12,
+        "text": {
+          "en": "Solve Previous System Issues",
+          "ar": "حل مشكلات نظام سابق"
+        },
+        "icon": 57622,
+        "description": {
+          "en": "Fix problems you faced with other platforms",
+          "ar": "إصلاح المشاكل التي واجهتها مع منصات أخرى"
+        }
+      }
+    ]
+  },
+  "top_features": {
+    "question_id": 6,
+    "title": {
+      "en": "Select your top 3 most needed features",
+      "ar": "اختر أهم 3 مزايا تحتاجها"
+    },
+    "max_selections": 3,
+    "options": [
+      {
+        "id": "reservation_management",
+        "answer_id": 13,
+        "text": {
+          "en": "Smart Reservation Management",
+          "ar": "إدارة الحجوزات الذكية"
+        },
+        "icon": 57634,
+        "description": {
+          "en": "Efficiently manage appointments and bookings",
+          "ar": "إدارة المواعيد والحجوزات بكفاءة"
+        }
+      },
+      {
+        "id": "staff_management",
+        "answer_id": 14,
+        "text": {
+          "en": "Staff Management",
+          "ar": "إدارة الموظفين"
+        },
+        "icon": 58502,
+        "description": {
+          "en": "Track staff schedules, performance, and commissions",
+          "ar": "تتبع جداول الموظفين والأداء والعمولات"
+        }
+      },
+      {
+        "id": "financial_reports",
+        "answer_id": 15,
+        "text": {
+          "en": "Financial Reports & Analytics",
+          "ar": "التقارير المالية والتحليلات"
+        },
+        "icon": 57475,
+        "description": {
+          "en": "Track revenue, expenses, and profitability",
+          "ar": "تتبع الإيرادات والمصروفات والربحية"
+        }
+      },
+      {
+        "id": "inventory_management",
+        "answer_id": 16,
+        "text": {
+          "en": "Inventory Management",
+          "ar": "إدارة المخزون"
+        },
+        "icon": 58185,
+        "description": {
+          "en": "Track products and supplies",
+          "ar": "تتبع المنتجات والمستلزمات"
+        }
+      },
+      {
+        "id": "customer_management",
+        "answer_id": 17,
+        "text": {
+          "en": "Customer Management (CRM)",
+          "ar": "إدارة العملاء"
+        },
+        "icon": 58513,
+        "description": {
+          "en": "Build customer profiles and history",
+          "ar": "بناء ملفات تعريف العملاء والتاريخ"
+        }
+      },
+      {
+        "id": "pos_payments",
+        "answer_id": 18,
+        "text": {
+          "en": "Point of Sale & Payments",
+          "ar": "نقاط البيع والمدفوعات"
+        },
+        "icon": 58497,
+        "description": {
+          "en": "Quick checkout and multiple payment methods",
+          "ar": "دفع سريع وطرق دفع متعددة"
+        }
+      },
+      {
+        "id": "marketing_tools",
+        "answer_id": 19,
+        "text": {
+          "en": "Marketing & Promotions",
+          "ar": "التسويق والعروض الترويجية"
+        },
+        "icon": 57656,
+        "description": {
+          "en": "SMS, notifications, and special offers",
+          "ar": "رسائل نصية وإشعارات وعروض خاصة"
+        }
+      },
+      {
+        "id": "online_booking",
+        "answer_id": 20,
+        "text": {
+          "en": "Online Booking Portal",
+          "ar": "بوابة الحجز عبر الإنترنت"
+        },
+        "icon": 59101,
+        "description": {
+          "en": "Let customers book online 24/7",
+          "ar": "السماح للعملاء بالحجز عبر الإنترنت على مدار الساعة"
+        }
+      }
+    ]
+  },
+  "support_assignment": {
+    "question_id": 7,
+    "title": {
+      "en": "Would you like to schedule a support call?",
+      "ar": "هل ترغب في جدولة مكالمة دعم؟"
+    },
+    "subtitle": {
+      "en": "Shareek team is ready to help you get started",
+      "ar": "فريق شريك مستعد لمساعدتك على الانطلاق"
+    },
+    "options": [
+      {
+        "id": "schedule_support",
+        "answer_id": 21,
+        "text": {
+          "en": "Yes",
+          "ar": "نعم"
+        },
+        "icon": 57686,
+        "description": {
+          "en": "Get personalized guidance from our team",
+          "ar": "احصل على إرشادات شخصية من فريقنا"
+        }
+      },
+      {
+        "id": "no_support",
+        "answer_id": 22,
+        "text": {
+          "en": "No",
+          "ar": "لا"
+        },
+        "icon": 57706,
+        "description": {
+          "en": "Skip for now and explore on your own",
+          "ar": "تخطي الآن واستكشف بنفسك"
+        }
+      }
+    ]
+  },
+  "summary": {
+    "title": {
+      "en": "Your expectations are our priority",
+      "ar": "توقعاتك أولويتنا"
+    },
+    "subtitle": {
+      "en": "Let's start turning them into profits",
+      "ar": "لنبدأ بتحويلها إلى أرباح"
+    },
+    "description": {
+      "en": "Review your selections and start your journey with Shareek",
+      "ar": "راجع اختياراتك وابدأ رحلتك مع شريك"
+    }
+  }
+}
