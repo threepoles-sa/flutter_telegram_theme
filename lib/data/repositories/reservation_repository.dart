@@ -476,12 +476,21 @@ class ReservationRepository extends AbstractRepository {
         if (client.id.isNotBlank) {
           newClient = client;
         } else {
-          await createClient(client).then(
-            (Either<ApiException, Client> value) => value.fold(
-              (ApiException l) => null,
-              (Client r) => newClient = r,
-            ),
+          final Either<ApiException, Client> clientResult = await createClient(
+            client,
           );
+          ApiException? clientError;
+          clientResult.fold(
+            (ApiException l) => clientError = l,
+            (Client r) => newClient = r,
+          );
+
+          // If client creation failed, return the error immediately.
+          if (clientError != null) {
+            return Left<ApiException, Tuple2<Reservation, Client?>>(
+              clientError!,
+            );
+          }
         }
       }
 
@@ -610,16 +619,20 @@ class ReservationRepository extends AbstractRepository {
         'Removed Packages: $removedServicesPackages',
       );
 
-      // Create new client if it is exist & confirm reservation, if it's completed.
-      await Future.wait(<Future<void>>[
-        if (newClient != null)
-          createClient(newClient).then(
-            (Either<ApiException, Client> value) => value.fold(
-              (ApiException l) => null,
-              (Client r) => newClientId = r.id,
-            ),
-          ),
-      ]);
+      // Create new client if it exists & confirm reservation if it's completed.
+      if (newClient != null) {
+        final Either<ApiException, Client> clientResult = await createClient(
+          newClient,
+        );
+        ApiException? clientError;
+        clientResult.fold(
+          (ApiException l) => clientError = l,
+          (Client r) => newClientId = r.id,
+        );
+        if (clientError != null) {
+          return Left<ApiException, Tuple2<Reservation, Client?>>(clientError!);
+        }
+      }
 
       // Step 1: Detach removed services/packages first
       if ((removedServices?.isNotEmpty ?? false) ||
