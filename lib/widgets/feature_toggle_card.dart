@@ -104,8 +104,8 @@ class FeatureToggleCard extends StatelessWidget {
                 color: isActive
                     ? kPrimaryColor
                     : showDisabledState
-                    ? kBlackColor800.withValues(alpha: 0.5)
-                    : kBlackColor800,
+                    ? kBlackColor700.withValues(alpha: 0.5)
+                    : kBlackColor700,
                 width: isActive ? 2 : 1,
               ),
               color: isActive
