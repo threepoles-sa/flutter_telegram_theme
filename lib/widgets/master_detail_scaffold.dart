@@ -159,45 +159,85 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
   SplitViewState _splitViewState = const SplitViewState();
 
   // 2-finger gesture tracking
-  final Set<int> _activePointers = <int>{};
-  double _swipeStartDx = 0;
+  final Map<int, double> _pointerPositions = <int, double>{};
+  int? _leadPointerId;
+  double? _leadPointerStartDx;
   bool _isSwiping = false;
 
+  // No longer using average X as it fails on emulators due to mirroring
+
   void _handlePointerDown(PointerDownEvent event) {
-    _activePointers.add(event.pointer);
-    if (_activePointers.length == 2) {
-      _swipeStartDx = event.position.dx;
+    _pointerPositions[event.pointer] = event.position.dx;
+    
+    // The first pointer down becomes the 'Lead' (mouse on emulator)
+    if (_leadPointerId == null) {
+      _leadPointerId = event.pointer;
+      _leadPointerStartDx = event.position.dx;
+    }
+
+    if (_pointerPositions.length >= 2) {
       _isSwiping = true;
-    } else if (_activePointers.length != 2) {
-      _isSwiping = false;
     }
   }
 
   void _handlePointerMove(PointerMoveEvent event) {
-    if (_isSwiping && _activePointers.length == 2) {
-      final double delta = event.position.dx - _swipeStartDx;
-      const double threshold = 100.0;
+    _pointerPositions[event.pointer] = event.position.dx;
+
+    // We only process swipes if at least 2 pointers are down
+    // but we follow the 'Lead' pointer's delta to support emulator mirroring
+    if (_isSwiping && _pointerPositions.length >= 2 && _leadPointerId != null && _leadPointerStartDx != null) {
+      // Ensure the lead pointer is still down, if not, pick the next available one
+      if (!_pointerPositions.containsKey(_leadPointerId)) {
+        _leadPointerId = _pointerPositions.keys.first;
+        _leadPointerStartDx = _pointerPositions[_leadPointerId];
+        return;
+      }
+
+      final double currentLeadX = _pointerPositions[_leadPointerId!]!;
+      final double delta = currentLeadX - _leadPointerStartDx!;
+      const double threshold = 35.0;
 
       if (delta.abs() > threshold) {
         final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-        final double adjustedDelta = isRtl ? delta : -delta;
 
-        if (adjustedDelta > 0) {
-          // Start to end -> Expand Master
-          _handleExpand(PaneType.master);
+        if (delta > 0) {
+          // Swipe Right
+          if (isRtl) {
+            _handleExpand(PaneType.detail);
+          } else {
+            _handleExpand(PaneType.master);
+          }
         } else {
-          // End to start -> Expand Detail
-          _handleExpand(PaneType.detail);
+          // Swipe Left
+          if (isRtl) {
+            _handleExpand(PaneType.master);
+          } else {
+            _handleExpand(PaneType.detail);
+          }
         }
-        _isSwiping = false; // Trigger once per gesture
+        
+        // Continuous Swipe: Update the anchor to current position
+        _leadPointerStartDx = currentLeadX;
       }
     }
   }
 
   void _handlePointerUp(PointerEvent event) {
-    _activePointers.remove(event.pointer);
-    if (_activePointers.length < 2) {
+    _pointerPositions.remove(event.pointer);
+    
+    if (_pointerPositions.length < 2) {
       _isSwiping = false;
+    }
+
+    // If the lead pointer was lifted, reassign to the next one if available
+    if (event.pointer == _leadPointerId) {
+      if (_pointerPositions.isNotEmpty) {
+        _leadPointerId = _pointerPositions.keys.first;
+        _leadPointerStartDx = _pointerPositions[_leadPointerId];
+      } else {
+        _leadPointerId = null;
+        _leadPointerStartDx = null;
+      }
     }
   }
 
@@ -570,6 +610,12 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
         child: Container(
           color: Colors.black,
           child: SafeArea(
+            // Only apply top/bottom SafeArea when details are shown (Master + Detail view)
+            // Left/right are always false to prevent horizontal overflow in split-view
+            top: showDetail,
+            bottom: showDetail,
+            left: false,
+            right: false,
             child: Row(
               children: <Widget>[
                 if (!isDetailMaximized)
