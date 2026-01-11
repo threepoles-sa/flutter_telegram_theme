@@ -102,6 +102,9 @@ class NewReservationMainLayout extends StatelessWidget {
               value: state.cashierMode,
               isLoading: state.requestStatus.isLoading,
               onChanged: (bool val) {
+                context.read<NewReservationCubit>().setCashierMode(
+                  !state.cashierMode,
+                );
                 if (val) {
                   cashierTooltipKey.currentState?.ensureTooltipVisible();
                 }
@@ -113,11 +116,9 @@ class NewReservationMainLayout extends StatelessWidget {
                 showDuration: const Duration(seconds: 2),
                 size: 26,
               ),
-              onTap: () {
-                context.read<NewReservationCubit>().setCashierMode(
-                  !state.cashierMode,
-                );
-              },
+              onTap: () => context.read<NewReservationCubit>().setCashierMode(
+                !state.cashierMode,
+              ),
               icon: const Icon(Icons.point_of_sale),
               // subtitleResolver:
               //     (bool canUse, bool isAvailable, bool isChecking) =>

@@ -404,7 +404,6 @@ class SalonRepository extends AbstractRepository {
       for (final WeekDay day in weekDays) {
         for (final Period period in day.periods) {
           final DateTime utcFrom = period.from.toUtc();
-          final DateTime utcTo = period.to.toUtc();
           final String utcDayName = _dayNameFromDateTime(
             utcFrom,
             useSalonTime: false,
@@ -420,8 +419,11 @@ class SalonRepository extends AbstractRepository {
           // After converting to UTC, if the shift starts on a different day,
           // send the UTC day name to the API.
           formBody['$prefix[name_of_day]'] = utcDayName;
-          formBody['$prefix[start_time]'] = utcFrom.toServerDateTimeOnlyFormat;
-          formBody['$prefix[end_time]'] = utcTo.toServerDateTimeOnlyFormat;
+          // Use salon-aware formatter to ensure timezone correctness
+          formBody['$prefix[start_time]'] = _formatToServerTimezone(
+            period.from,
+          );
+          formBody['$prefix[end_time]'] = _formatToServerTimezone(period.to);
           formBody['$prefix[is_active]'] = day.isOpen ? 1 : 0;
           shiftIndex++;
         }
@@ -474,7 +476,6 @@ class SalonRepository extends AbstractRepository {
       for (final WeekDay day in workingHours) {
         for (final Period period in day.periods) {
           final DateTime utcFrom = period.from.toUtc();
-          final DateTime utcTo = period.to.toUtc();
           final String utcDayName = _dayNameFromDateTime(
             utcFrom,
             useSalonTime: false,
@@ -485,8 +486,10 @@ class SalonRepository extends AbstractRepository {
           // optional shift name commented out by request
           // formBody['$prefix[name]'] = 'Morning Shift';
           formBody['$prefix[name_of_day]'] = utcDayName;
-          formBody['$prefix[start_time]'] = utcFrom.toServerDateTimeOnlyFormat;
-          formBody['$prefix[end_time]'] = utcTo.toServerDateTimeOnlyFormat;
+          formBody['$prefix[start_time]'] = _formatToServerTimezone(
+            period.from,
+          );
+          formBody['$prefix[end_time]'] = _formatToServerTimezone(period.to);
           formBody['$prefix[is_active]'] = day.isOpen ? 1 : 0;
           shiftIndex++;
         }
@@ -766,9 +769,8 @@ class SalonRepository extends AbstractRepository {
 
       for (int i = 0; i < customShifts.length; i++) {
         final Period p = customShifts[i];
-        body['custom_shifts[$i][start_time]'] =
-            p.from.toServerDateTimeOnlyFormat;
-        body['custom_shifts[$i][end_time]'] = p.to.toServerDateTimeOnlyFormat;
+        body['custom_shifts[$i][start_time]'] = _formatToServerTimezone(p.from);
+        body['custom_shifts[$i][end_time]'] = _formatToServerTimezone(p.to);
         body['custom_shifts[$i][name_of_day]'] = _dayNameFromDateTime(
           p.from,
           useSalonTime: false,
@@ -1790,5 +1792,38 @@ class SalonRepository extends AbstractRepository {
     return DateTimeUtils.weekDays.isNotEmpty
         ? DateTimeUtils.weekDays.first
         : 'sunday';
+  }
+
+  /// Format a [DateTime] using the salon timezone and return server UTC-formatted string.
+  ///
+  /// If salon country code is not available, falls back to converting [dt] to UTC
+  /// and using the `toServerDateTimeOnlyFormat` extension.
+  String _formatToServerTimezone(DateTime dt) {
+    final String? salonCountry = _getSalonCountryCode();
+    if (salonCountry == null) {
+      return dt.toUtc().toServerDateTimeOnlyFormat;
+    }
+
+    final tz.Location location = _timezoneService.getLocationForCountry(
+      salonCountry,
+    );
+
+    if (dt is tz.TZDateTime) {
+      return _timezoneService.formatToServerTime(dt);
+    }
+
+    final tz.TZDateTime salonLocal = tz.TZDateTime(
+      location,
+      dt.year,
+      dt.month,
+      dt.day,
+      dt.hour,
+      dt.minute,
+      dt.second,
+      dt.millisecond,
+      dt.microsecond,
+    );
+
+    return _timezoneService.formatToServerTime(salonLocal);
   }
 }
