@@ -1346,18 +1346,58 @@ class PurchasesManagementBaseRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [PurchasesManagementView]
-class PurchasesManagementRoute extends PageRouteInfo<void> {
-  const PurchasesManagementRoute({List<PageRouteInfo>? children})
-    : super(PurchasesManagementRoute.name, initialChildren: children);
+class PurchasesManagementRoute
+    extends PageRouteInfo<PurchasesManagementRouteArgs> {
+  PurchasesManagementRoute({
+    String? selectedPurchaseId,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         PurchasesManagementRoute.name,
+         args: PurchasesManagementRouteArgs(
+           selectedPurchaseId: selectedPurchaseId,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'PurchasesManagementRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const PurchasesManagementView();
+      final args = data.argsAs<PurchasesManagementRouteArgs>(
+        orElse: () => const PurchasesManagementRouteArgs(),
+      );
+      return PurchasesManagementView(
+        selectedPurchaseId: args.selectedPurchaseId,
+        key: args.key,
+      );
     },
   );
+}
+
+class PurchasesManagementRouteArgs {
+  const PurchasesManagementRouteArgs({this.selectedPurchaseId, this.key});
+
+  final String? selectedPurchaseId;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'PurchasesManagementRouteArgs{selectedPurchaseId: $selectedPurchaseId, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PurchasesManagementRouteArgs) return false;
+    return selectedPurchaseId == other.selectedPurchaseId && key == other.key;
+  }
+
+  @override
+  int get hashCode => selectedPurchaseId.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -1649,18 +1689,59 @@ class ReservationManagementBaseRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [ReservationManagementView]
-class ReservationManagementRoute extends PageRouteInfo<void> {
-  const ReservationManagementRoute({List<PageRouteInfo>? children})
-    : super(ReservationManagementRoute.name, initialChildren: children);
+class ReservationManagementRoute
+    extends PageRouteInfo<ReservationManagementRouteArgs> {
+  ReservationManagementRoute({
+    String? selectedReservationId,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ReservationManagementRoute.name,
+         args: ReservationManagementRouteArgs(
+           selectedReservationId: selectedReservationId,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'ReservationManagementRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const ReservationManagementView();
+      final args = data.argsAs<ReservationManagementRouteArgs>(
+        orElse: () => const ReservationManagementRouteArgs(),
+      );
+      return ReservationManagementView(
+        selectedReservationId: args.selectedReservationId,
+        key: args.key,
+      );
     },
   );
+}
+
+class ReservationManagementRouteArgs {
+  const ReservationManagementRouteArgs({this.selectedReservationId, this.key});
+
+  final String? selectedReservationId;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ReservationManagementRouteArgs{selectedReservationId: $selectedReservationId, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ReservationManagementRouteArgs) return false;
+    return selectedReservationId == other.selectedReservationId &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode => selectedReservationId.hashCode ^ key.hashCode;
 }
 
 /// generated route for

@@ -102,6 +102,10 @@ final class AppTheme {
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: kPrimaryColor,
       foregroundColor: kBlackColor,
+      smallSizeConstraints: BoxConstraints(
+        minHeight: 46,
+        minWidth: 46,
+      ),
     ),
 
     expansionTileTheme: const ExpansionTileThemeData(

@@ -90,7 +90,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                reservation?.servicesPackage ?? <ServicesPackage>[],
            client: client,
            isDone: reservation?.startTime.isPast ?? true,
-           isClintDataEnabled: client != null,
            availableServices: availableServices,
            availableServicesPackages: availableServicesPackages,
            availableUsers: availableUsers,
@@ -546,7 +545,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                           <ReferenceableOrderItem>[],
                     ),
                 client: fetchedReservation?.client,
-                isClintDataEnabled: fetchedReservation?.client != null,
                 isDone: fetchedReservation?.startTime.isPast,
                 foundedServices: state.searchQuery.isEmpty
                     ? services
@@ -583,7 +581,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   void updateTimeMode(bool isQuickTimeMode) =>
       validateForm(state.copyWith(isQuickTimeMode: isQuickTimeMode));
 
-  /// Update [state.selectedTime] with the given [time].
+  /// Update selected time with the given [time].
   void updateSelectedTime(DateTime time) {
     final DateTime newTime = state.selectedTime.copyWith(
       hour: time.hour,
@@ -598,7 +596,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  /// Update [state.selectedTime] with the given [date].
+  /// Update selected date with the given [date].
   void updateSelectedDate(DateTime date) {
     final DateTime newDateTime = state.selectedTime.copyWith(
       year: date.year,
@@ -610,11 +608,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  /// Update [state.selectedServices] with the given [services].
+  /// Update selected services with the given [services].
   void updateSelectedServices(List<Service> services) =>
       validateForm(state.copyWith(selectedServices: services));
 
-  /// Update [state.selectedServicesPackages] with the given [servicesPackages].
+  /// Update selected service packages with the given [servicesPackages].
   void updateSelectedServicesPackages(List<ServicesPackage> servicesPackages) =>
       validateForm(state.copyWith(selectedServicesPackages: servicesPackages));
 
@@ -690,14 +688,29 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  /// Update [state.selectedSpecialist] with the given [specialist].
+  /// Update selected specialist with the given [specialistId].
   void onSelectSpecialist(String specialistId) =>
       validateForm(state.copyWith(selectedSpecialistId: specialistId));
 
-  /// Update [state.isClintDataEnabled].
-  void updateClintAvailability() => validateForm(
-    state.copyWith(isClintDataEnabled: !state.isClintDataEnabled),
-  );
+  bool _hasAnyClientInput(NewReservationState s) {
+    final String name = s.client?.name?.trim() ?? '';
+    final String phone = s.client?.phoneNumber?.trim() ?? '';
+    return name.isNotEmpty || phone.isNotEmpty;
+  }
+
+  bool _isClientValid(NewReservationState s) {
+    if (!_hasAnyClientInput(s)) {
+      return true;
+    }
+    final String phone = s.client?.phoneNumber?.trim() ?? '';
+    if (phone.isEmpty) {
+      return false;
+    }
+    if (phone.length < 9) {
+      return false;
+    }
+    return true;
+  }
 
   void setClientName(String? name) {
     if (name != null) {
@@ -871,11 +884,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       isValid = false;
     }
 
-    if (state.isClintDataEnabled &&
-        (state.client == null ||
-            (state.client?.name?.isEmpty ?? true) ||
-            (state.client?.phoneNumber?.isEmpty ?? true) ||
-            (state.client?.phoneNumber?.length ?? 0) < 9)) {
+    if (!_isClientValid(state)) {
       isValid = false;
     }
 
@@ -917,9 +926,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     Reservation reservation, {
     required bool payViaNearpay,
   }) async {
+    final bool attachClient = _hasAnyClientInput(state);
     Reservation newReservation = reservation.copyWith(
-      client: state.isClintDataEnabled ? state.client : null,
-      clearClient: !state.isClintDataEnabled,
+      client: attachClient ? state.client : null,
+      clearClient: !attachClient,
     );
 
     emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -939,7 +949,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         .createReservation(
           reservation: newReservation,
           // Pass client if client data is enabled and client exists
-          client: state.isClintDataEnabled ? state.client : null,
+          client: attachClient ? state.client : null,
           payViaNearpay: payViaNearpay,
         )
         .then(
@@ -1085,15 +1095,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       'Updating reservation. New packages: ${newServicesPackages.map((ServicesPackage p) => p.id).join(', ')}, Removed packages: ${removedServicesPackages.map((ServicesPackage p) => p.id).join(', ')}',
     );
 
+    final bool attachClient = _hasAnyClientInput(state);
+
     return _reservationRepository
         .updateReservation(
-          clearClient: !state.isClintDataEnabled,
+          clearClient: !attachClient,
           reservation: reservation.copyWith(
-            client: state.isClintDataEnabled ? state.client : null,
-            clearClient: !state.isClintDataEnabled,
+            client: attachClient ? state.client : null,
+            clearClient: !attachClient,
           ),
           // Pass new client only if client data is enabled and client has no ID (new client)
-          newClient: state.isClintDataEnabled && state.client?.id == null
+          newClient: attachClient && state.client?.id == null
               ? state.client
               : null,
           newServices: newServices,
@@ -1192,7 +1204,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       selectedServicesPackages: <ServicesPackage>[],
       client: null,
       isDone: true,
-      isClintDataEnabled: false,
       selectedSpecialistId: state.availableUsers.length == 1
           ? state.availableUsers.first.id
           : null,

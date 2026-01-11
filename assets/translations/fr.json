@@ -1375,5 +1375,10 @@
   "today_clients": "Clients aujourd'hui",
   "monthly_clients": "Clients ce mois-ci",
   "failed_to_load_data": "Échec du chargement des données",
-  "web_reservation": "Web"
+  "web_reservation": "Web",
+  "expand": "Agrandir",
+  "maximize": "Maximiser",
+  "split": "Scinder",
+  "loading_short": "Chargement",
+  "done": "Terminé"
 }

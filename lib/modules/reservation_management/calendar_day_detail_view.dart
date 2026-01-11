@@ -242,6 +242,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                             ),
                           ),
                           child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
                               Text(
@@ -253,7 +254,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 2),
                               Text(
                                 '${date.day}',
                                 style: textTheme.titleLarge?.copyWith(
@@ -261,12 +262,12 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 2),
                               if (dayReservations > 0)
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
-                                    vertical: 2,
+                                    vertical: 1,
                                   ),
                                   decoration: BoxDecoration(
                                     color: isSelected

@@ -1424,5 +1424,10 @@
   "today_clients": "Today Clients",
   "monthly_clients": "Monthly Clients",
   "failed_to_load_data": "Failed to load data",
-  "web_reservation": "Web"
+  "web_reservation": "Web",
+  "expand": "Expand",
+  "maximize": "Maximize",
+  "split": "Split",
+  "loading_short": "Loading",
+  "done": "Done"
 }

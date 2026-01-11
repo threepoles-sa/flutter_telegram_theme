@@ -711,7 +711,7 @@
   "refreshed_successfully": "تم التحديث بنجاح",
   "refresh": "تحديث",
   "expand": "توسيع",
-  "collapse": "طي",
+  "collapse": "تقليص",
   "pull_to_refresh": "اسحب للتحديث",
   "drop_to_refresh": "افلت للتحديث",
   "before_change": "قبل التغيير",
@@ -1422,5 +1422,9 @@
   "today_clients": "عملاء اليوم",
   "monthly_clients": "عملاء هذا الشهر",
   "failed_to_load_data": "فشل في تحميل البيانات",
-  "web_reservation": "ویب"
+  "web_reservation": "ویب",
+  "maximize": "تكبير",
+  "split": "تقسيم",
+  "loading_short": "يحدث",
+  "done":"تم"  
 }

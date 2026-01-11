@@ -171,16 +171,32 @@ generate_changelog:
 
       echo "MR changelog range: ${BASE_SHA}..${CI_COMMIT_SHA}"
 
-      # Generate MR-only release notes + MR-only changelog artifact
-      git-cliff -o release-notes.txt -- "${BASE_SHA}..${CI_COMMIT_SHA}"
-      cp release-notes.txt CHANGELOG.md
+      # Generate MR-only changelog with markdown
+      git-cliff -o release-notes.md -- "${BASE_SHA}..${CI_COMMIT_SHA}"
 
-      # If VERSION is set, replace [unreleased] with the version in generated files
+      # Prepend source branch info so release notes show origin branch
+      BRANCH_NAME="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_REF_NAME:-unknown}}"
+      echo "Source branch: ${BRANCH_NAME}" > release-notes-with-branch.md
+      echo "" >> release-notes-with-branch.md
+      cat release-notes.md >> release-notes-with-branch.md
+      mv release-notes-with-branch.md release-notes.md
+
+      cp release-notes.md CHANGELOG.md
+
+      # Create plain-text version for Firebase (strip markdown)
+      sed -e 's/^##* //' \
+          -e 's/\*\*\(.*\)\*\*/\1/g' \
+          -e 's/\*\([^*]*\)\*/\1/g' \
+          -e 's/^- /• /' \
+          -e '/^$/d' \
+          release-notes.md > release-notes.txt
+
+      # If VERSION is set, replace [unreleased] with the version
       if [ -n "${VERSION-}" ]; then
         sed -i "s/\[unreleased\]/[$VERSION]/I" release-notes.txt CHANGELOG.md || true
       fi
 
-      echo "Release notes preview:"
+      echo "Plain-text release notes preview:"
       cat release-notes.txt || true
   artifacts:
     paths:

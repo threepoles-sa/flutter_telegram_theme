@@ -49,7 +49,7 @@ final class NotificationController {
         NotificationChannels.reservationChannelKey) {
       // Check if the reservation management page is already open.
       if (globalAppRouter.navigationHistory
-          .isRouteActive(const ReservationManagementRoute().routeName)) {
+          .isRouteActive( ReservationManagementRoute().routeName)) {
         // If the reservation management page is open, navigate to the new reservation page.
         globalAppRouter.push(
           NewReservationRoute(

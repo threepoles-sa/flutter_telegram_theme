@@ -9,7 +9,6 @@ class NewReservationState extends Equatable {
   final String? selectedSpecialistId;
   final List<Service> selectedServices;
   final List<ServicesPackage> selectedServicesPackages;
-  final bool isClintDataEnabled;
   final Client? client;
 
   final Country selectedCountry;
@@ -68,7 +67,6 @@ class NewReservationState extends Equatable {
     this.selectedServicesPackages = const <ServicesPackage>[],
     this.client,
     this.isDone = true,
-    this.isClintDataEnabled = false,
     this.availableServices = const <Service>[],
     this.availableServicesPackages = const <ServicesPackage>[],
     this.availableUsers = const <User>[],
@@ -112,7 +110,6 @@ class NewReservationState extends Equatable {
     List<Service>? availableServices,
     List<ServicesPackage>? availableServicesPackages,
     List<User>? availableUsers,
-    bool? isClintDataEnabled,
     Reservation? reservation,
     Country? selectedCountry,
     List<Client>? clients,
@@ -154,7 +151,6 @@ class NewReservationState extends Equatable {
     availableServicesPackages:
         availableServicesPackages ?? this.availableServicesPackages,
     availableUsers: availableUsers ?? this.availableUsers,
-    isClintDataEnabled: isClintDataEnabled ?? this.isClintDataEnabled,
     reservation: reservation ?? this.reservation,
     selectedCountry: selectedCountry ?? this.selectedCountry,
     clients: clients ?? this.clients,
@@ -387,7 +383,6 @@ class NewReservationState extends Equatable {
     selectedServicesPackages,
     client,
     isDone,
-    isClintDataEnabled,
     availableServices,
     availableServicesPackages,
     availableUsers,

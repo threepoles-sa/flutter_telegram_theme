@@ -1166,15 +1166,20 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                   .toList();
             }
 
-            // Remove from resetIds
+            // Remove from resetIds and also clear any day-level reset markers
             final Set<String> updatedResetIds = Set<String>.from(
               state.resetSpecialistIds,
             )..remove(specialistId);
+
+            final Map<String, Set<int>> updatedResetDays =
+                Map<String, Set<int>>.from(state.resetDaysBySpecialist);
+            updatedResetDays.remove(specialistId);
 
             emit(
               state.copyWith(
                 originalSpecialistWeekDays: updatedOriginalSpecialistWeekDays,
                 resetSpecialistIds: updatedResetIds,
+                resetDaysBySpecialist: updatedResetDays,
               ),
             );
 
@@ -2394,11 +2399,31 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     // NOTE: Do NOT auto-add salon period IDs to exclusion here. Exclusion
     // must be explicit (user-marked). Only custom user shifts should be
     // collected for deletion automatically when removed.
+    // IMPORTANT: Skip collecting deletes for periods in days that were explicitly
+    // reset via the day reset button - those should be handled by resetUserWorkingHours only.
+    final Set<int> resetDays =
+        state.resetDaysBySpecialist[specialistId] ?? <int>{};
     for (final String originalId in originalPeriodsById.keys) {
       if (!currentIds.contains(originalId)) {
         final Period originalPeriod = originalPeriodsById[originalId]!;
         if (originalPeriod.type == PeriodType.customUserShift) {
-          idsToDeleteCustom.add(originalId);
+          // Find which day this period belongs to
+          int? periodDayIndex;
+          if (originalWeekDays != null) {
+            for (int i = 0; i < originalWeekDays.length; i++) {
+              if (originalWeekDays[i].periods.any(
+                (Period p) => p.id == originalId,
+              )) {
+                periodDayIndex = i;
+                break;
+              }
+            }
+          }
+
+          // Only add to delete list if this period's day was NOT explicitly reset
+          if (periodDayIndex == null || !resetDays.contains(periodDayIndex)) {
+            idsToDeleteCustom.add(originalId);
+          }
         }
       }
     }
@@ -3191,6 +3216,12 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           >.from(state.shiftsToToggle);
       updatedShiftsToToggle.remove(specialistId);
 
+      // Clear day-level reset markers for this specialist since changes have been saved
+      final Map<String, Set<int>> updatedResetDays = Map<String, Set<int>>.from(
+        state.resetDaysBySpecialist,
+      );
+      updatedResetDays.remove(specialistId);
+
       // Clear any errors for this specialist
       final Map<String, List<String>> updatedCrossedErrors =
           Map<String, List<String>>.from(state.specialistCrossedErrors);
@@ -3216,6 +3247,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             specialistEqualTimesErrors: updatedEqualTimesErrors,
             specialistPeriodErrors: updatedPeriodErrors,
             resetSpecialistIds: updatedResetIds,
+            resetDaysBySpecialist: updatedResetDays,
             shiftsToReturn: updatedShiftsToReturn,
             shiftsToToggle: updatedShiftsToToggle,
           ),
@@ -3230,6 +3262,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             specialistEqualTimesErrors: updatedEqualTimesErrors,
             specialistPeriodErrors: updatedPeriodErrors,
             resetSpecialistIds: updatedResetIds,
+            resetDaysBySpecialist: updatedResetDays,
             shiftsToReturn: updatedShiftsToReturn,
             shiftsToToggle: updatedShiftsToToggle,
           ),
@@ -3770,6 +3803,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   /// - Restores all salon shifts for that day.
   /// - Removes custom user shifts for that day.
   /// - Marks previously-excluded salon shifts for return (server-side) if present.
+  /// - Records this day as explicitly reset so that submit won't send delete requests
+  ///   for the custom shifts that existed before the reset.
   void resetSpecialistDayToSalonDefaults(String specialistId, int dayIndex) {
     final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
         Map<String, List<WeekDay>>.from(state.specialistWeekDays);
@@ -3781,6 +3816,14 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     }
 
     final WeekDay salonDay = state.weekDays[dayIndex];
+
+    // Record that this day was explicitly reset via the day reset button
+    final Map<String, Set<int>> updatedResetDays = Map<String, Set<int>>.from(
+      state.resetDaysBySpecialist,
+    );
+    final Set<int> specialistResetDays =
+        updatedResetDays[specialistId] ?? <int>{};
+    updatedResetDays[specialistId] = <int>{...specialistResetDays, dayIndex};
 
     // Mark excluded salon shifts for this day to be returned on submit
     final List<WeekDay>? excludedDays = state.excludedSalonShifts[specialistId];
@@ -3855,6 +3898,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         specialistWeekDays: updatedSpecialistWeekDays,
         excludedSalonShifts: updatedExcludedShifts,
         shiftsToReturn: updatedShiftsToReturn,
+        resetDaysBySpecialist: updatedResetDays,
       ),
     );
 

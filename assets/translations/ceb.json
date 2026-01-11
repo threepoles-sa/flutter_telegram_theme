@@ -1375,5 +1375,10 @@
   "today_clients": "Mga kliyente karon",
   "monthly_clients": "Buwanang kliyente",
   "failed_to_load_data": "Napakyas sa pag-load sa data",
-  "web_reservation": "Web"
+  "web_reservation": "Web",
+  "expand": "Palapdan",
+  "maximize": "Padakuon",
+  "split": "Bahinon",
+  "loading_short": "Nag-load",
+  "done": "Humana"
 }

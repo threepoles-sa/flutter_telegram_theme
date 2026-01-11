@@ -19,8 +19,6 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/purchase_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
@@ -44,7 +42,14 @@ part 'widgets/filter_section.dart';
 
 @RoutePage()
 class PurchasesManagementView extends StatefulWidget {
-  const PurchasesManagementView({super.key});
+
+  /// The ID of the currently selected purchase (for desktop highlighting).
+  final String? selectedPurchaseId;
+
+  const PurchasesManagementView({
+    this.selectedPurchaseId,
+    super.key,
+  });
 
   @override
   State<PurchasesManagementView> createState() =>
@@ -141,33 +146,8 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
           title: Text(LocaleKeys.purchases.tr()),
           automaticallyImplyLeading: true,
         ),
-        body: MultiBlocProvider(
-          providers: <BlocProvider>[
-            BlocProvider<PurchasesManagementCubit>(
-              create: (BuildContext context) {
-                final PurchasesManagementCubit cubit = PurchasesManagementCubit(
-                  PurchasesRepository(
-                    apiBaseHelper: apiBaseHelper,
-                    salonId: salon.id ?? '0',
-                    userId: user.id ?? '0',
-                  ),
-                  UserRepository(
-                    apiBaseHelper: apiBaseHelper,
-                    salonId: salon.id ?? '0',
-                    userId: user.id ?? '0',
-                  ),
-                  user,
-                );
-
-                // Initialize the cubit with data when created
-                cubit.init();
-                return cubit;
-              },
-            ),
-            BlocProvider<UserSettingsCubit>.value(
-              value: GetIt.I<UserSettingsCubit>(),
-            ),
-          ],
+        body: BlocProvider<UserSettingsCubit>.value(
+          value: GetIt.I<UserSettingsCubit>(),
           child: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
                 Tuple3<String, String, Currency?>(
@@ -212,7 +192,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                             state.dailyPurchases;
                         return EasyRefresh.builder(
                           controller: easyRefreshController,
-                          refreshOnStart: true,
+                          refreshOnStart: state.purchases.data.isEmpty,
                           scrollController: scrollController,
                           resetAfterRefresh: true,
                           callRefreshOverOffset: 100,
@@ -539,6 +519,9 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                               timeFormat: timeFormat,
                                               user: beneficiary,
                                               showDate: false,
+                                              isSelected:
+                                                  purchase.id ==
+                                                  widget.selectedPurchaseId,
                                               onTap: () {
                                                 sendPurchaseCardClickEvent(
                                                   purchase.id ?? '',
@@ -547,7 +530,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                   action: FunctionAction
                                                       .localAction,
                                                 )) {
-                                                  context.router.push(
+                                                  context.router.navigate(
                                                     PurchaseDetailsRoute(
                                                       id: purchase.id ?? '',
                                                       purchase: purchase,
@@ -608,6 +591,9 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                             timeFormat: timeFormat,
                                             user: beneficiary,
                                             showDate: true,
+                                            isSelected:
+                                                purchase.id ==
+                                                widget.selectedPurchaseId,
                                             onTap: () {
                                               sendPurchaseCardClickEvent(
                                                 purchase.id ?? '',
@@ -616,7 +602,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                 action:
                                                     FunctionAction.localAction,
                                               )) {
-                                                context.router.push(
+                                                context.router.navigate(
                                                   PurchaseDetailsRoute(
                                                     id: purchase.id ?? '',
                                                     purchase:

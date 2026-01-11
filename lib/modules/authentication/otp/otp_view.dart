@@ -171,6 +171,7 @@ class _OtpViewState extends State<OtpView> {
               value.length == otpLength,
             );
           },
+          onCompleted: (String value) => _submitForm(blocContext),
         ),
       );
 

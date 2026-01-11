@@ -804,7 +804,7 @@ class _PaymentsState extends State<Payments> {
                                 context.router.navigate(
                                   NavigationBarRoute(
                                     children: <PageRouteInfo<Object?>>[
-                                      const PurchasesManagementBaseRoute(
+                                       PurchasesManagementBaseRoute(
                                         children: <PageRouteInfo<Object?>>[
                                           PurchasesManagementRoute(),
                                         ],
