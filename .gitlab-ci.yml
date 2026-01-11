@@ -210,6 +210,13 @@ generate_changelog:
 prepare:
   stage: prepare
   image: $IMAGE
+  cache:
+    key: "ndk-${NDK_VERSION}"
+    paths:
+      - $ANDROID_HOME/ndk/
+      - $ANDROID_HOME/cmdline-tools/
+      - $ANDROID_HOME/ndk-bundle/
+    policy: pull-push
   script:
     - echo "Cloning tp_flutter_packages..."
     - rm -rf ../tp_flutter_packages
@@ -231,6 +238,13 @@ prepare:
 prepare_production:
   stage: prepare
   image: $IMAGE
+  cache:
+    key: "ndk-${NDK_VERSION}"
+    paths:
+      - $ANDROID_HOME/ndk/
+      - $ANDROID_HOME/cmdline-tools/
+      - $ANDROID_HOME/ndk-bundle/
+    policy: pull-push
   script:
     - echo "Cloning tp_flutter_packages for production..."
     - rm -rf ../tp_flutter_packages
