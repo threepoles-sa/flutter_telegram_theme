@@ -73,6 +73,36 @@ class ReservationRepository extends AbstractRepository {
     required super.salonId,
   });
 
+  // Format a DateTime to server timezone-aware string using the salon timezone.
+  String _formatToServerTimezone(DateTime dt) {
+    final String? salonCountryCode = GetIt.I<AppServices>().salon?.countryCode;
+    final ITimezoneService timezoneService = GetIt.I<ITimezoneService>();
+
+    if (salonCountryCode == null) {
+      // Fallback: use UTC formatting from extension
+      return dt.toUtc().toServerDateTimeOnlyFormat;
+    }
+
+    final tz.Location location = timezoneService.getLocationForCountry(
+      salonCountryCode,
+    );
+
+    // Construct a TZDateTime in the salon's timezone using local datetime components.
+    final tz.TZDateTime salonLocal = tz.TZDateTime(
+      location,
+      dt.year,
+      dt.month,
+      dt.day,
+      dt.hour,
+      dt.minute,
+      dt.second,
+      dt.millisecond,
+      dt.microsecond,
+    );
+
+    return timezoneService.formatToServerTime(salonLocal);
+  }
+
   /// Returns a list of reservations for the current user either is a specialist or a user.
   /// - [oldQueryList] is an optional parameter to get the next page of the reservations.
   /// - [filterData] is an optional parameter to filter the reservations.
@@ -507,10 +537,12 @@ class ReservationRepository extends AbstractRepository {
                       'total': reservation.paidPrice,
                       'amount': reservation.totalPrice,
                       'payment_method': reservation.paymentMethod.name,
-                      'start_time':
-                          reservation.startTime.toServerDateTimeOnlyFormat,
-                      'end_time':
-                          reservation.finishTime.toServerDateTimeOnlyFormat,
+                      'start_time': _formatToServerTimezone(
+                        reservation.startTime,
+                      ),
+                      'end_time': _formatToServerTimezone(
+                        reservation.finishTime,
+                      ),
                       'CardPaymentTotal': reservation.totalPriceCredit,
                       'CashPaymentTotal': reservation.totalPriceCash,
                     }
@@ -520,10 +552,12 @@ class ReservationRepository extends AbstractRepository {
                       'user_id': reservation.specialistId,
                       'customer_id': newClient?.id,
                       'payment_method': reservation.paymentMethod.name,
-                      'start_time':
-                          reservation.startTime.toServerDateTimeOnlyFormat,
-                      'end_time':
-                          reservation.finishTime.toServerDateTimeOnlyFormat,
+                      'start_time': _formatToServerTimezone(
+                        reservation.startTime,
+                      ),
+                      'end_time': _formatToServerTimezone(
+                        reservation.finishTime,
+                      ),
                       'CardPaymentTotal': reservation.totalPriceCredit,
                       'CashPaymentTotal': reservation.totalPriceCash,
                     },
@@ -667,8 +701,8 @@ class ReservationRepository extends AbstractRepository {
                 'customer_id': newClientId,
               'amount': reservation.totalPrice,
               'payment_method': reservation.paymentMethod.name,
-              'start_time': reservation.startTime.toServerDateTimeOnlyFormat,
-              'end_time': reservation.finishTime.toServerDateTimeOnlyFormat,
+              'start_time': _formatToServerTimezone(reservation.startTime),
+              'end_time': _formatToServerTimezone(reservation.finishTime),
               'CardPaymentTotal': reservation.totalPriceCredit,
               'CashPaymentTotal': reservation.totalPriceCash,
             },
