@@ -1240,20 +1240,29 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   ) {
     const int endHour = 23;
 
+    // Use the salon-local current time so the indicator always aligns with
+    // the salon timeline (handles DST and location offsets reliably).
+    final tz.TZDateTime salonNow = tz.TZDateTime.now(_salonLocation);
+
     // Only show indicator if current time is within visible hours
-    if (now.hour < startHour || now.hour > endHour) {
+    if (salonNow.hour < startHour || salonNow.hour > endHour) {
       return const SizedBox.shrink();
     }
 
     // Calculate position based on hour mapping (for collapsed mode)
     final double topOffset;
     if (widget.isExpanded || hourToPosition.isEmpty) {
-      // Expanded mode: use simple calculation
-      final int currentMinutes = (now.hour - startHour) * 60 + now.minute;
-      topOffset = (currentMinutes / 60) * hourHeight;
+      // Expanded mode: include seconds/milliseconds for smoother position
+      final double fractionalMinutes =
+          salonNow.minute +
+          salonNow.second / 60.0 +
+          salonNow.millisecond / 60000.0;
+      final double currentMinutes =
+          (salonNow.hour - startHour) * 60 + fractionalMinutes;
+      topOffset = (currentMinutes / 60.0) * hourHeight;
     } else {
-      // Collapsed mode: use hour-to-position mapping
-      final int currentHour = now.hour;
+      // Collapsed mode: use hour-to-position mapping with salon-local hour/minute
+      final int currentHour = salonNow.hour;
       final double basePosition = hourToPosition[currentHour] ?? 0.0;
       final double perHourHeight = _getPerHourHeightFor(
         currentHour,
@@ -1261,7 +1270,11 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         hourHeight,
         collapsedEmptySlotHeight,
       );
-      final double minuteOffset = (now.minute / 60.0) * perHourHeight;
+      final double fractionalMinutes =
+          salonNow.minute +
+          salonNow.second / 60.0 +
+          salonNow.millisecond / 60000.0;
+      final double minuteOffset = (fractionalMinutes / 60.0) * perHourHeight;
       topOffset = basePosition + minuteOffset;
     }
 
