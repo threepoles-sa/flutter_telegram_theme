@@ -304,13 +304,13 @@ build:
     - flutter pub get
     - dart run build_runner build --delete-conflicting-outputs
     - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
-    - echo "Building staging app bundle..."
-    - flutter build appbundle -t lib/main_staging.dart --release --flavor staging --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+    - echo "Building staging APK..."
+    - flutter build apk -t lib/main_staging.dart --release --flavor staging --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
 
   artifacts:
     paths:
       - build/app/outputs/bundle/productionRelease/app-production-release.aab
-      - build/app/outputs/bundle/stagingRelease/app-staging-release.aab
+      - build/app/outputs/flutter-apk/app-staging-release.apk
     expire_in: 1 day
   <<: *rules_release_only
 
@@ -382,7 +382,7 @@ deploy:
 
       echo "Deploying staging APK to Firebase App Distribution..."
       firebase appdistribution:distribute \
-        build/app/outputs/bundle/stagingRelease/app-staging-release.aab \
+        build/app/outputs/flutter-apk/app-staging-release.apk \
         --app "$FIREBASE_APP_ID_STAGING" \
         --groups tp-company \
         --release-notes-file release-notes.txt \
