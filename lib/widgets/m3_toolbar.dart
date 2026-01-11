@@ -45,6 +45,7 @@ class M3FloatingToolbar extends StatefulWidget {
     this.overflowItems = const <PopupMenuEntry<Object>>[],
     this.onOverflowSelected,
     this.visible = true,
+    this.animateOnMount = true,
     this.vibrant = true,
     this.maxWidth = 560,
     this.horizontalPadding = 16,
@@ -52,8 +53,8 @@ class M3FloatingToolbar extends StatefulWidget {
     this.alignment = MainAxisAlignment.center,
     this.animationDirection = M3ToolbarAnimationDirection.bottom,
     this.actionSlideDirection = M3ActionSlideDirection.fromTop,
-    this.slideDuration = const Duration(milliseconds: 300),
-    this.actionSlideDuration = const Duration(milliseconds: 250),
+    this.slideDuration = const Duration(milliseconds: 400),
+    this.actionSlideDuration = const Duration(milliseconds: 400),
     this.staggerActions = true,
     this.staggerDelay = const Duration(milliseconds: 40),
     this.enableScale = true,
@@ -66,6 +67,7 @@ class M3FloatingToolbar extends StatefulWidget {
   final List<PopupMenuEntry<Object>> overflowItems;
   final ValueChanged<Object>? onOverflowSelected;
   final bool visible;
+  final bool animateOnMount;
   final bool vibrant;
   final double maxWidth;
   final double horizontalPadding;
@@ -94,14 +96,24 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
   final GlobalKey _pillKey = GlobalKey();
   double _pillWidth = 0.0;
 
+  late bool _mountedVisible;
+
   @override
   void initState() {
     super.initState();
     _initializeAnimations();
 
-    if (widget.visible) {
+    // Start mounted visible according to animateOnMount preference
+    _mountedVisible = widget.animateOnMount ? false : widget.visible;
+    if (widget.animateOnMount) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _controller.forward();
+        if (!mounted) return;
+        setState(() => _mountedVisible = widget.visible);
+        if (widget.visible) _controller.forward();
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.visible) _controller.forward();
       });
     }
   }
@@ -114,23 +126,23 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
 
     _slideAnimation = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      curve: Curves.linear,
+      reverseCurve: Curves.linear,
     );
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.65, curve: Curves.easeIn),
-        reverseCurve: const Interval(0.35, 1.0, curve: Curves.easeOut),
+        curve: Curves.linear,
+        reverseCurve: Curves.linear,
       ),
     );
 
     _scaleAnimation = Tween<double>(begin: 0.92, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
+        curve: Curves.linear,
+        reverseCurve: Curves.linear,
       ),
     );
   }
@@ -139,6 +151,8 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
   void didUpdateWidget(M3FloatingToolbar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.visible != oldWidget.visible) {
+      // Update visible state (used for mount animation) and trigger inner animations
+      setState(() => _mountedVisible = widget.visible);
       if (widget.visible) {
         _controller.forward();
       } else {
@@ -156,13 +170,13 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
   Offset _getToolbarSlideOffset() {
     switch (widget.animationDirection) {
       case M3ToolbarAnimationDirection.bottom:
-        return const Offset(0, 0.3);
+        return const Offset(0, 1.0);
       case M3ToolbarAnimationDirection.top:
-        return const Offset(0, -0.3);
+        return const Offset(0, -1.0);
       case M3ToolbarAnimationDirection.left:
-        return const Offset(-0.3, 0);
+        return const Offset(-1.0, 0);
       case M3ToolbarAnimationDirection.right:
-        return const Offset(0.3, 0);
+        return const Offset(1.0, 0);
     }
   }
 
@@ -179,121 +193,193 @@ class _M3FloatingToolbarState extends State<M3FloatingToolbar>
         widget.horizontalPadding,
         widget.bottomPadding,
       ),
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: widget.maxWidth),
-          child: Row(
-            spacing: 12,
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: widget.alignment,
-            children: <Widget>[
-              // Pinned FAB - visible when primaryAction exists and is enabled
-              if (widget.primaryAction != null &&
-                  widget.pinPrimaryAction &&
-                  widget.primaryVisible)
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    // compute translation: aim for a small consistent gap between FAB and pill
-                    final bool hasPill = _hasVisibleActions();
-                    const double desiredGap =
-                        8.0; // desired inner gap between FAB edge and pill
-                    const double rowSpacing = 12.0; // spacing used by the Row
-                    // shift is the delta we need to apply to the FAB to reach desired gap
-                    // positive shift moves FAB left (away from pill), negative moves it right
-                    double shift = (desiredGap - rowSpacing).clamp(-24.0, 24.0);
+      child: AnimatedSlide(
+        offset: _mountedVisible ? Offset.zero : _getToolbarSlideOffset(),
+        duration: widget.slideDuration,
+        curve: Curves.easeOutCubic,
+        child: AnimatedOpacity(
+          opacity: _mountedVisible ? 1.0 : 0.0,
+          duration: widget.slideDuration,
+          curve: Curves.easeInOut,
+          child: IgnorePointer(
+            ignoring: !_mountedVisible,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: widget.maxWidth),
+                child: Row(
+                  spacing: 12,
+                  mainAxisSize: MainAxisSize.max,
+                  mainAxisAlignment: widget.alignment,
+                  children: <Widget>[
+                    // Pinned FAB - visible when primaryAction exists and is enabled
+                    if (widget.primaryAction != null && widget.pinPrimaryAction)
+                      AnimatedSwitcher(
+                        duration: widget.slideDuration,
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) =>
+                                SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: _getToolbarSlideOffset(),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: widget.enableScale
+                                      ? ScaleTransition(
+                                          scale: Tween<double>(
+                                            begin: 0.92,
+                                            end: 1.0,
+                                          ).animate(animation),
+                                          child: child,
+                                        )
+                                      : child,
+                                ),
+                        child: widget.primaryVisible
+                            ? LayoutBuilder(
+                                key: const ValueKey<String>(
+                                  'pinned_primary_visible',
+                                ),
+                                builder: (context, constraints) {
+                                  // compute translation: aim for a small consistent gap between FAB and pill
+                                  final bool hasPill = _hasVisibleActions();
+                                  const double desiredGap = 8.0;
+                                  const double rowSpacing = 12.0;
+                                  double shift = (desiredGap - rowSpacing)
+                                      .clamp(-24.0, 24.0);
 
-                    // measure pill after layout (used for more advanced layout adjustments if needed)
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      final RenderBox? box =
-                          _pillKey.currentContext?.findRenderObject()
-                              as RenderBox?;
-                      final double measured = (box?.size.width ?? 0.0);
-                      if ((measured - _pillWidth).abs() > 0.5) {
-                        if (mounted) setState(() => _pillWidth = measured);
-                      }
-                    });
+                                  WidgetsBinding.instance.addPostFrameCallback((
+                                    _,
+                                  ) {
+                                    final RenderBox? box =
+                                        _pillKey.currentContext
+                                                ?.findRenderObject()
+                                            as RenderBox?;
+                                    final double measured =
+                                        (box?.size.width ?? 0.0);
+                                    if ((measured - _pillWidth).abs() > 0.5) {
+                                      if (mounted) {
+                                        setState(() => _pillWidth = measured);
+                                      }
+                                    }
+                                  });
 
-                    return AnimatedContainer(
+                                  return IgnorePointer(
+                                    ignoring: !widget.primaryVisible,
+                                    child: AnimatedContainer(
+                                      duration: widget.slideDuration,
+                                      curve: Curves.linear,
+                                      transform: Matrix4.translationValues(
+                                        hasPill ? -shift : 0.0,
+                                        0.0,
+                                        0.0,
+                                      ),
+                                      child: RepaintBoundary(
+                                        child: widget.primaryAction!,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              )
+                            : const SizedBox.shrink(
+                                key: ValueKey<String>('pinned_primary_hidden'),
+                              ),
+                      ),
+
+                    // Animated pill container - hides when no visible actions
+                    AnimatedSwitcher(
                       duration: widget.slideDuration,
-                      curve: Curves.linear,
-                      transform: Matrix4.translationValues(
-                        hasPill ? -shift : 0.0,
-                        0.0,
-                        0.0,
-                      ),
-                      child: RepaintBoundary(child: widget.primaryAction!),
-                    );
-                  },
-                ),
-
-              // Animated pill container - hides when no visible actions
-              AnimatedSwitcher(
-                duration: widget.slideDuration,
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder:
-                    (Widget child, Animation<double> animation) =>
-                        SlideTransition(
-                          position: Tween<Offset>(
-                            begin: _getToolbarSlideOffset(),
-                            end: Offset.zero,
-                          ).animate(animation),
-                          child: FadeTransition(
-                            opacity: animation,
-                            child: widget.enableScale
-                                ? ScaleTransition(
-                                    scale: Tween<double>(
-                                      begin: 0.92,
-                                      end: 1.0,
-                                    ).animate(animation),
-                                    child: child,
-                                  )
-                                : child,
-                          ),
-                        ),
-                child: showPillContainer
-                    ? _AnimatedPillContainer(
-                        key: _pillKey,
-                        controller: _controller,
-                        slideAnimation: _slideAnimation,
-                        fadeAnimation: _fadeAnimation,
-                        scaleAnimation: _scaleAnimation,
-                        slideOffset: _getToolbarSlideOffset(),
-                        enableScale: widget.enableScale,
-                        actions: widget.actions,
-                        vibrant: widget.vibrant,
-                        staggerActions: widget.staggerActions,
-                        staggerDelay: widget.staggerDelay,
-                        actionSlideDirection: widget.actionSlideDirection,
-                        actionSlideDuration: widget.actionSlideDuration,
-                        overflowItems: widget.overflowItems,
-                        onOverflowSelected: widget.onOverflowSelected,
-                      )
-                    : const SizedBox.shrink(
-                        key: ValueKey('pill_container_hidden'),
-                      ),
-              ),
-
-              // Non-pinned FAB - animates with pill
-              if (widget.primaryAction != null &&
-                  !widget.pinPrimaryAction &&
-                  widget.primaryVisible)
-                AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, child) => SlideTransition(
-                    position: Tween<Offset>(
-                      begin: _getToolbarSlideOffset(),
-                      end: Offset.zero,
-                    ).animate(_slideAnimation),
-                    child: FadeTransition(
-                      opacity: _fadeAnimation,
-                      child: child,
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder:
+                          (Widget child, Animation<double> animation) =>
+                              SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: _getToolbarSlideOffset(),
+                                  end: Offset.zero,
+                                ).animate(animation),
+                                child: widget.enableScale
+                                    ? ScaleTransition(
+                                        scale: Tween<double>(
+                                          begin: 0.92,
+                                          end: 1.0,
+                                        ).animate(animation),
+                                        child: child,
+                                      )
+                                    : child,
+                              ),
+                      child: showPillContainer
+                          ? _AnimatedPillContainer(
+                              key: _pillKey,
+                              controller: _controller,
+                              slideAnimation: _slideAnimation,
+                              fadeAnimation: _fadeAnimation,
+                              scaleAnimation: _scaleAnimation,
+                              slideOffset: _getToolbarSlideOffset(),
+                              enableScale: widget.enableScale,
+                              actions: widget.actions,
+                              vibrant: widget.vibrant,
+                              staggerActions: widget.staggerActions,
+                              staggerDelay: widget.staggerDelay,
+                              actionSlideDirection: widget.actionSlideDirection,
+                              actionSlideDuration: widget.actionSlideDuration,
+                              overflowItems: widget.overflowItems,
+                              onOverflowSelected: widget.onOverflowSelected,
+                            )
+                          : const SizedBox.shrink(
+                              key: ValueKey('pill_container_hidden'),
+                            ),
                     ),
-                  ),
-                  child: RepaintBoundary(child: widget.primaryAction!),
+
+                    // Non-pinned FAB - animates with pill
+                    if (widget.primaryAction != null &&
+                        !widget.pinPrimaryAction)
+                      AnimatedSwitcher(
+                        duration: widget.slideDuration,
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) =>
+                                SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: _getToolbarSlideOffset(),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  ),
+                                ),
+                        child: widget.primaryVisible
+                            ? AnimatedBuilder(
+                                key: const ValueKey<String>(
+                                  'unpinned_primary_visible',
+                                ),
+                                animation: _controller,
+                                builder: (context, child) => SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: _getToolbarSlideOffset(),
+                                    end: Offset.zero,
+                                  ).animate(_slideAnimation),
+                                  child: FadeTransition(
+                                    opacity: _fadeAnimation,
+                                    child: child,
+                                  ),
+                                ),
+                                child: RepaintBoundary(
+                                  child: widget.primaryAction!,
+                                ),
+                              )
+                            : const SizedBox.shrink(
+                                key: ValueKey<String>(
+                                  'unpinned_primary_hidden',
+                                ),
+                              ),
+                      ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
         ),
       ),
@@ -481,15 +567,15 @@ class _AnimatedActionItem extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedSlide(
     offset: action.hide ? _getActionSlideOffset() : Offset.zero,
     duration: slideDuration,
-    curve: Curves.easeInOutCubic,
+    curve: Curves.linear,
     child: AnimatedOpacity(
       opacity: action.hide ? 0.0 : 1.0,
       duration: slideDuration,
-      curve: Curves.easeInOut,
+      curve: Curves.linear,
       child: AnimatedScale(
         scale: action.hide ? 0.8 : 1.0,
         duration: slideDuration,
-        curve: Curves.easeInOutCubic,
+        curve: Curves.linear,
         child: AnimatedSize(
           duration: slideDuration,
           curve: Curves.easeInOutCubic,
@@ -631,10 +717,6 @@ class _InteractiveActionState extends State<_InteractiveAction>
                     spacing: 4,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      IconTheme.merge(
-                        data: IconThemeData(color: widget.foregroundColor),
-                        child: widget.action.child,
-                      ),
                       if (label.isNotEmpty)
                         Text(
                           label,
@@ -642,6 +724,10 @@ class _InteractiveActionState extends State<_InteractiveAction>
                             color: widget.foregroundColor,
                           ),
                         ),
+                      IconTheme.merge(
+                        data: IconThemeData(color: widget.foregroundColor),
+                        child: widget.action.child,
+                      ),
                     ],
                   ),
                 ),

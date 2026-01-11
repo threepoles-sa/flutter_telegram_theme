@@ -1334,6 +1334,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                   // Reservation actions
                   SafeArea(
                     top: false,
+                    minimum: const EdgeInsets.fromLTRB(14, 8, 14, 18),
                     child: BlocBuilder<ReservationDetailsCubit, ReservationDetailsState>(
                       buildWhen:
                           (
@@ -1343,121 +1344,125 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                               previous.reservation != current.reservation ||
                               previous.specialist != current.specialist ||
                               previous.requestStatus != current.requestStatus,
-                      builder: (BuildContext context, ReservationDetailsState state) {
-                        final Reservation? reservation = state.reservation;
+                      builder:
+                          (
+                            BuildContext context,
+                            ReservationDetailsState state,
+                          ) {
+                            final Reservation? reservation = state.reservation;
 
-                        // Don't show actions if reservation is not loaded yet
-                        if (reservation == null) {
-                          return const SizedBox.shrink();
-                        }
+                            // Don't show actions if reservation is not loaded yet
+                            if (reservation == null) {
+                              return const SizedBox.shrink();
+                            }
 
-                        return Padding(
-                          padding: kScaffoldPadding,
-                          child: Row(
-                            spacing: 14,
-                            children: <Widget>[
-                              // Cancel button outline
-                              // Shows only if the reservation is active, or if
-                              // the reservation is completed and the user has
-                              // the delete appointment permission.
-                              if ((PermissionHelper.canDeleteAppointment &&
-                                      reservation.status.isCompleted) ||
-                                  reservation.status.isActive)
-                                Expanded(
-                                  flex: 2,
-                                  child: ElevatedButton(
-                                    style: kRedElevatedOutlinedButtonTheme,
-                                    onPressed: state.requestStatus.isLoading
-                                        ? null
-                                        : () {
-                                            _eventSender?.addItemClickEvent(
-                                              properties: <String, dynamic>{
-                                                'item_type':
-                                                    'reservation_action',
-                                                'action': 'cancel',
-                                                'reservation_id':
-                                                    reservation.id,
-                                                'specialist_id':
-                                                    reservation.specialistId,
-                                              },
-                                            );
+                            return Row(
+                              spacing: 14,
+                              children: <Widget>[
+                                // Cancel button outline
+                                // Shows only if the reservation is active, or if
+                                // the reservation is completed and the user has
+                                // the delete appointment permission.
+                                if ((PermissionHelper.canDeleteAppointment &&
+                                        reservation.status.isCompleted) ||
+                                    reservation.status.isActive)
+                                  Expanded(
+                                    flex: 2,
+                                    child: ElevatedButton(
+                                      style: kRedElevatedOutlinedButtonTheme,
+                                      onPressed: state.requestStatus.isLoading
+                                          ? null
+                                          : () {
+                                              _eventSender?.addItemClickEvent(
+                                                properties: <String, dynamic>{
+                                                  'item_type':
+                                                      'reservation_action',
+                                                  'action': 'cancel',
+                                                  'reservation_id':
+                                                      reservation.id,
+                                                  'specialist_id':
+                                                      reservation.specialistId,
+                                                },
+                                              );
 
-                                            if (isFunctionActionAccessible()) {
-                                              onCancel(context);
-                                            }
-                                          },
-                                    child: Text(
-                                      LocaleKeys.cancel_reservation.tr(),
-                                      textAlign: TextAlign.center,
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kRedColor,
-                                        fontWeight: FontWeight.bold,
+                                              if (isFunctionActionAccessible()) {
+                                                onCancel(context);
+                                              }
+                                            },
+                                      child: Text(
+                                        LocaleKeys.cancel_reservation.tr(),
+                                        textAlign: TextAlign.center,
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kRedColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
 
-                              // Confirm button or Print invoice button
-                              if ((reservation.status.isCompleted &&
-                                      isInvoiceGenerationEnabled) ||
-                                  reservation.status.isActive)
-                                Expanded(
-                                  flex: 3,
-                                  child:
-                                      reservation.status.isCompleted &&
-                                          isInvoiceGenerationEnabled
-                                      ? InvoiceDownloadButton(
-                                          reservationId: reservation.id ?? '',
-                                          onPressed: () {
-                                            _eventSender?.addItemClickEvent(
-                                              properties: <String, dynamic>{
-                                                'item_type':
-                                                    'reservation_action',
-                                                'action': 'print_invoice',
-                                                'reservation_id':
-                                                    reservation.id,
-                                                'specialist_id':
-                                                    reservation.specialistId,
-                                              },
-                                            );
-                                          },
-                                        )
-                                      : (reservation.status.isActive &&
-                                            PermissionHelper.hasPermission(
-                                              PermissionKey.confirmAppointment,
-                                            ))
-                                      ? IndicatorButton(
-                                          text: LocaleKeys.confirm.tr(),
-                                          onLoadingText: LocaleKeys.confirming
-                                              .tr(),
-                                          isLoading:
-                                              state.requestStatus.isLoading,
-                                          onPressed: () {
-                                            if (state.requestStatus.isLoading) {
-                                              return;
-                                            }
-                                            _eventSender?.addItemClickEvent(
-                                              properties: <String, dynamic>{
-                                                'item_type':
-                                                    'confirm_reservation',
-                                                'action': 'confirm',
-                                                'reservation_id':
-                                                    reservation.id,
-                                                'specialist_id':
-                                                    reservation.specialistId,
-                                              },
-                                            );
-                                            if (isFunctionActionAccessible()) {
-                                              onConfirmReservation(context);
-                                            }
-                                          },
-                                        )
-                                      : kEmptyWidget,
-                                ),
-                            ],
-                          ),
-                        );
-                      },
+                                // Confirm button or Print invoice button
+                                if ((reservation.status.isCompleted &&
+                                        isInvoiceGenerationEnabled) ||
+                                    reservation.status.isActive)
+                                  Expanded(
+                                    flex: 3,
+                                    child:
+                                        reservation.status.isCompleted &&
+                                            isInvoiceGenerationEnabled
+                                        ? InvoiceDownloadButton(
+                                            reservationId: reservation.id ?? '',
+                                            onPressed: () {
+                                              _eventSender?.addItemClickEvent(
+                                                properties: <String, dynamic>{
+                                                  'item_type':
+                                                      'reservation_action',
+                                                  'action': 'print_invoice',
+                                                  'reservation_id':
+                                                      reservation.id,
+                                                  'specialist_id':
+                                                      reservation.specialistId,
+                                                },
+                                              );
+                                            },
+                                          )
+                                        : (reservation.status.isActive &&
+                                              PermissionHelper.hasPermission(
+                                                PermissionKey
+                                                    .confirmAppointment,
+                                              ))
+                                        ? IndicatorButton(
+                                            text: LocaleKeys.confirm.tr(),
+                                            onLoadingText: LocaleKeys.confirming
+                                                .tr(),
+                                            isLoading:
+                                                state.requestStatus.isLoading,
+                                            onPressed: () {
+                                              if (state
+                                                  .requestStatus
+                                                  .isLoading) {
+                                                return;
+                                              }
+                                              _eventSender?.addItemClickEvent(
+                                                properties: <String, dynamic>{
+                                                  'item_type':
+                                                      'confirm_reservation',
+                                                  'action': 'confirm',
+                                                  'reservation_id':
+                                                      reservation.id,
+                                                  'specialist_id':
+                                                      reservation.specialistId,
+                                                },
+                                              );
+                                              if (isFunctionActionAccessible()) {
+                                                onConfirmReservation(context);
+                                              }
+                                            },
+                                          )
+                                        : kEmptyWidget,
+                                  ),
+                              ],
+                            );
+                          },
                     ),
                   ),
                 ],

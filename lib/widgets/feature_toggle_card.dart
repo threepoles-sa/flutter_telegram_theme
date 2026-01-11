@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
 
 /// A reusable toggle card widget mirroring Smart Pay design
@@ -82,7 +81,8 @@ class FeatureToggleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
 
     return ValueListenableBuilder<bool?>(
       valueListenable: availabilityNotifier ?? ValueNotifier<bool?>(true),
@@ -104,8 +104,8 @@ class FeatureToggleCard extends StatelessWidget {
                 color: isActive
                     ? kPrimaryColor
                     : showDisabledState
-                    ? kDarkWhiteColor400.withValues(alpha: 0.5)
-                    : kDarkWhiteColor400,
+                    ? kBlackColor700.withValues(alpha: 0.5)
+                    : kBlackColor700,
                 width: isActive ? 2 : 1,
               ),
               color: isActive
@@ -172,8 +172,8 @@ class FeatureToggleCard extends StatelessWidget {
       color: isActive
           ? kPrimaryColor
           : isDisabled
-          ? kDarkWhiteColor400.withValues(alpha: 0.3)
-          : kDarkWhiteColor400,
+          ? kLighterGrayColor.withValues(alpha: 0.3)
+          : kLighterGrayColor,
       boxShadow: isActive
           ? <BoxShadow>[
               BoxShadow(
@@ -196,7 +196,7 @@ class FeatureToggleCard extends StatelessWidget {
                     ? kWhiteColor
                     : (isDisabled
                           ? kBlackColor.withValues(alpha: 0.3)
-                          : kBlackColor)),
+                          : kBlackColor800)),
           ),
           child: icon ?? const Icon(Icons.tune),
         ),

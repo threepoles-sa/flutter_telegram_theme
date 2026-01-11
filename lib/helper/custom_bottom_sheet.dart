@@ -2444,10 +2444,11 @@ class _SmartPayWidget extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
+                    spacing: 16,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
                       // Smart Pay Icon
                       _buildIcon(isActive, showDisabledState),
-                      const SizedBox(width: 16),
 
                       // Content section
                       Expanded(
@@ -2458,8 +2459,6 @@ class _SmartPayWidget extends StatelessWidget {
                           showDisabledState,
                         ),
                       ),
-
-                      const SizedBox(width: 16),
 
                       // Toggle switch
                       _buildToggle(showDisabledState, _isCheckingAvailability),

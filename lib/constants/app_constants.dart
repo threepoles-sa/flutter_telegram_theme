@@ -84,6 +84,7 @@ const Color kWhiteColor100 = Color(0xFFF8F8F8);
 const Color kWhiteColor200 = Color(0xFFEEEEEE);
 const Color kWhiteColor300 = Color(0xFFD6D6D6);
 const Color kWhiteColor400 = Color(0xFFFDFDFD);
+const Color kFieldFillColor = Color(0xbbffffff);
 
 // Dark White shades
 const Color kDarkWhiteColor = Color(0xFFA5A5A5);
@@ -173,7 +174,7 @@ const ColorScheme kColorScheme = ColorScheme(
   onError: kBlackColor,
   surface: kWhiteColor,
   onSurface: kBlackColor,
-  outline: kBlackColor600
+  outline: kBlackColor600,
 );
 
 const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(
@@ -444,11 +445,11 @@ Widget kFlightShuttleBuilder(
   BuildContext fromHeroContext,
   BuildContext toHeroContext,
 ) => SmoothHeroShuttle(
-    animation: animation,
-    flightDirection: flightDirection,
-    fromHeroContext: fromHeroContext,
-    toHeroContext: toHeroContext,
-  );
+  animation: animation,
+  flightDirection: flightDirection,
+  fromHeroContext: fromHeroContext,
+  toHeroContext: toHeroContext,
+);
 
 final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
   shadowColor: WidgetStateProperty.all(kTransparent),
