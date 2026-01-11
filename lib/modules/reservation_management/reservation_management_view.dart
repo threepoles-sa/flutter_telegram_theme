@@ -714,13 +714,28 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                   left: 0,
                   right: 0,
                   bottom: 16,
-                  child: ReservationFloatingToolbar(
-                    fabKey: _fabKey,
-                    easyRefreshController: easyRefreshController,
-                    appRouter: appRouter,
-                    isFunctionActionAccessible: isFunctionActionAccessible,
-                    isPrimaryActionVisible: showBottomButton,
-                  ),
+                  child:
+                      BlocSelector<
+                        ReservationManagementCubit,
+                        ReservationManagementState,
+                        ReservationViewMode
+                      >(
+                        selector: (ReservationManagementState s) => s.viewMode,
+                        builder:
+                            (
+                              BuildContext context,
+                              ReservationViewMode viewMode,
+                            ) => ReservationFloatingToolbar(
+                              fabKey: _fabKey,
+                              easyRefreshController: easyRefreshController,
+                              appRouter: appRouter,
+                              isFunctionActionAccessible:
+                                  isFunctionActionAccessible,
+                              isPrimaryActionVisible: showBottomButton,
+                              isNavBarVisible:
+                                  viewMode == ReservationViewMode.list,
+                            ),
+                      ),
                 ),
               ],
             ),

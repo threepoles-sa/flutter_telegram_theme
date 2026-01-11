@@ -4,19 +4,18 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/m3_toolbar.dart';
-import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:lottie/lottie.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:lottie/lottie.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/m3_toolbar.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/global.dart';
 
 class ReservationFloatingToolbar extends StatelessWidget {
   const ReservationFloatingToolbar({
@@ -25,6 +24,7 @@ class ReservationFloatingToolbar extends StatelessWidget {
     required this.appRouter,
     required this.isFunctionActionAccessible,
     this.isPrimaryActionVisible = true,
+    this.isNavBarVisible = false,
     this.toolbarIconSize = 24.0,
     this.toolbarActionPadding = const EdgeInsets.symmetric(
       vertical: 8,
@@ -42,6 +42,7 @@ class ReservationFloatingToolbar extends StatelessWidget {
   final EdgeInsets toolbarActionPadding;
   final BoxConstraints toolbarConstraints;
   final bool isPrimaryActionVisible;
+  final bool isNavBarVisible;
 
   @override
   Widget build(BuildContext context) =>
@@ -66,19 +67,14 @@ class ReservationFloatingToolbar extends StatelessWidget {
               final bool showCalendarSuccess = tuple.value3;
               final bool isTimelineExpanded = tuple.value4;
 
-              logger.i(
-                'Building ReservationFloatingToolbar with viewMode: $viewMode',
-              );
-
               return SafeArea(
                 child: M3FloatingToolbar(
                   // Keep a stable key so the toolbar instance persists across view mode changes
                   key: const ValueKey<String>('reservation_floating_toolbar'),
-                  bottomPadding:
-                          viewMode != ReservationViewMode.list
-                      ? 14
-                      : 0,
+                  bottomPadding: viewMode != ReservationViewMode.list ? 14 : 0,
                   alignment: MainAxisAlignment.center,
+                  slideDuration: const Duration(milliseconds: 400),
+                  visible: !isNavBarVisible,
                   primaryVisible:
                       isPrimaryActionVisible ||
                       viewMode != ReservationViewMode.list,
@@ -154,6 +150,7 @@ class ReservationFloatingToolbar extends StatelessWidget {
                                     .read<ReservationManagementCubit>()
                                     .state
                                     .monthPageIndex,
+                                refreshImmediately: true,
                               );
                         } else if (viewMode == ReservationViewMode.threeDays) {
                           context
@@ -163,6 +160,7 @@ class ReservationFloatingToolbar extends StatelessWidget {
                                     .read<ReservationManagementCubit>()
                                     .state
                                     .threeDaysPageIndex,
+                                refreshImmediately: true,
                               );
                         }
                       },
