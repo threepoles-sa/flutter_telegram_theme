@@ -25,6 +25,10 @@ class ShareekWhatsView extends StatefulWidget {
 
 class _ShareekWhatsViewState extends State<ShareekWhatsView> {
   bool _isInitialized = false;
+  bool _cubitsAssigned = false;
+  late final ChatListCubit _chatListCubit;
+  late final BotCubit _botCubit;
+  late final ChatCubit _chatCubit;
 
   @override
   void didChangeDependencies() {
@@ -37,6 +41,19 @@ class _ShareekWhatsViewState extends State<ShareekWhatsView> {
           )
           .then((_) {
             if (mounted) {
+              // Assign cubit instances from GetIt once after DI completes.
+              if (!_cubitsAssigned) {
+                try {
+                  _chatListCubit = GetIt.I<ChatListCubit>();
+                  _botCubit = GetIt.I<BotCubit>();
+                  _chatCubit = GetIt.I<ChatCubit>();
+                } catch (e) {
+                  // If any cubit is missing, rethrow to surface the error during testing.
+                  rethrow;
+                }
+                _cubitsAssigned = true;
+              }
+
               setState(() {
                 _isInitialized = true;
               });
@@ -64,41 +81,49 @@ class _ShareekWhatsViewState extends State<ShareekWhatsView> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    if (!_cubitsAssigned) {
+      // If DI completed earlier (unlikely), try to assign on build as a fallback.
+      try {
+        _chatListCubit = GetIt.I<ChatListCubit>();
+        _botCubit = GetIt.I<BotCubit>();
+        _chatCubit = GetIt.I<ChatCubit>();
+        _cubitsAssigned = true;
+      } catch (_) {
+        // Let build proceed; errors will surface where cubits are required.
+      }
+    }
+
     return MultiBlocProvider(
-      providers: <SingleChildWidget>[
-        // GetIt.I.isRegistered<ChatListCubit>() &&
-        //         !GetIt.I<ChatListCubit>().isClosed
-        //     ? BlocProvider<ChatListCubit>(
-        //         create: (_) => GetIt.I<ChatListCubit>(),
-        //       )
-        //     : BlocProvider<ChatListCubit>.value(
-        //         value: GetIt.I<ChatListCubit>(),
-        //       ),
-
-        // GetIt.I.isRegistered<BotCubit>() && !GetIt.I<BotCubit>().isClosed
-        //     ? BlocProvider<BotCubit>(create: (_) => GetIt.I<BotCubit>())
-        //     : BlocProvider<BotCubit>.value(value: GetIt.I<BotCubit>()),
-
-        // GetIt.I.isRegistered<ChatCubit>() && !GetIt.I<ChatCubit>().isClosed
-        //     ? BlocProvider<ChatCubit>(create: (_) => GetIt.I<ChatCubit>())
-        //     : BlocProvider<ChatCubit>.value(value: GetIt.I<ChatCubit>()),
-        BlocProvider<ChatListCubit>.value(value: GetIt.I<ChatListCubit>()),
-        BlocProvider<BotCubit>.value(value: GetIt.I<BotCubit>()),
-        BlocProvider<ChatCubit>.value(value: GetIt.I<ChatCubit>()),
+      providers: <BlocProvider<dynamic>>[
+        if (_cubitsAssigned)
+          BlocProvider<ChatListCubit>.value(value: _chatListCubit),
+        if (_cubitsAssigned) BlocProvider<BotCubit>.value(value: _botCubit),
+        if (_cubitsAssigned) BlocProvider<ChatCubit>.value(value: _chatCubit),
       ],
-      child: const _ShareekWhatsBody(),
+      child: _cubitsAssigned
+          ? _ShareekWhatsBody(
+              chatListCubit: _chatListCubit,
+              botCubit: _botCubit,
+              chatCubit: _chatCubit,
+            )
+          : const _ShareekWhatsBody(),
     );
   }
 }
 
 class _ShareekWhatsBody extends StatelessWidget {
-  const _ShareekWhatsBody();
+  const _ShareekWhatsBody({this.chatListCubit, this.botCubit, this.chatCubit});
+
+  final ChatListCubit? chatListCubit;
+  final BotCubit? botCubit;
+  final ChatCubit? chatCubit;
 
   @override
   Widget build(BuildContext context) => ChatListView(
     title: LocaleKeys.shareek_whats.tr(),
     extraActions: <Widget>[
       BlocBuilder<BotCubit, BotState>(
+        bloc: botCubit,
         builder: (BuildContext context, BotState state) => state.isInitializing
             ? LoadingAnimationWidget.staggeredDotsWave(
                 color: context.appTheme.primaryColor,
