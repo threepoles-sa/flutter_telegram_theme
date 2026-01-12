@@ -1273,7 +1273,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           ? GetIt.I<AppServices>()
           : null;
 
-      if (appServices != null && appServices.isAbleToCompleteSetupProcess) {
+      if (appServices != null) {
         GetIt.I<AppServices>()
           ..updateSalon(
             GetIt.I<AppServices>().salon!.copyWith(weekDays: state.weekDays),
