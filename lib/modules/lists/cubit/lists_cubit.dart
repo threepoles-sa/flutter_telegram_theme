@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/global.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -76,7 +77,10 @@ class ListsCubit extends Cubit<ListsState> {
 
   Future<void> fetchAppVersion() => PackageInfo.fromPlatform()
       .then((PackageInfo packageInfo) {
-        final String appVersion = packageInfo.version;
+        String appVersion = packageInfo.version;
+        if (flavor.isNotProduction) {
+          appVersion += '+${packageInfo.buildNumber}';
+        }
         emit(state.copyWith(appVersion: appVersion));
       })
       .catchError((error) {
