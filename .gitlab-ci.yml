@@ -13,118 +13,99 @@ stages:
 variables:
   IMAGE: registry-gitlab.hser.xyz/ahed200/flutter-android-dev:latest
   DEPLOY_IMAGE: registry-gitlab.hser.xyz/ahed200/firebase-deploy:latest
-  FLUTTER_VERSION: "3.32.4"
-  CACHE_KEY: "${CI_RUNNER_ID}-${CI_JOB_NAME}-${CI_COMMIT_REF_SLUG}"
+
+  # Dynamic versioning from Docker image
+  FLUTTER_VERSION: "3.38.6"
+  ANDROID_SDK_VERSION: "36"
+  NDK_VERSION: "28.2.13676358"
+  BUILD_TOOLS_VERSION: "34.0.0"
+
+  # Paths
   ANDROID_HOME: /opt/android-sdk
   ANDROID_SDK_ROOT: /opt/android-sdk
-  NDK_VERSION: "28.2.13676358"
-  # Match android.ndkVersion from android/build.gradle
-  # Updated to resolve NDK version mismatch
-  # Gradle optimization flags
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=3 -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
+
+  # Optimized Gradle flags for CI
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Dorg.gradle.workers.max=4 -Xmx2048m"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
-  # Token for reading private Nearpay Maven packages used by android/build.gradle
-  # Set this secret in GitLab project Settings → CI / CD → Variables
-  # Key: NearpayPosGitlabReadToken (masked, protected if used only on protected branches)
+
+  # Maven token
   NearpayPosGitlabReadToken: "${NearpayPosGitlabReadToken}"
 
+  # Cache keys with version fingerprinting
+  CACHE_KEY_DEPS: "${CI_COMMIT_REF_SLUG}-deps-v2"
+  CACHE_KEY_GRADLE: "${CI_COMMIT_REF_SLUG}-gradle-v2"
+  CACHE_KEY_BUILD: "${CI_COMMIT_REF_SLUG}-build-v2"
+
+# Global cache configuration - split into logical groups
 cache:
-  key: "$CACHE_KEY"
-  paths:
-    - .pub-cache/
-    - .gradle/
-    - android/.gradle/
-    - ~/.gradle/
-    - ~/.npm/
-    - $ANDROID_HOME/build-tools/
-    - $ANDROID_HOME/platforms/
-    - $ANDROID_HOME/platform-tools/
-    - $ANDROID_HOME/tools/
-    - $ANDROID_HOME/cmdline-tools/
-    - $ANDROID_HOME/ndk/
-    - $ANDROID_HOME/licenses/
-  policy: pull-push
+  - key: "$CACHE_KEY_DEPS"
+    paths:
+      - .pub-cache/
+      - .dart_tool/
+    policy: pull-push
+  - key: "$CACHE_KEY_GRADLE"
+    paths:
+      - .gradle/
+      - android/.gradle/
+    policy: pull-push
 
-.before_scripts: &common_before_script
-  - flutter --version
-  - java -version
-  - echo "Verifying SDK and NDK paths"
-  - ls -la $ANDROID_SDK_ROOT
-  # Ensure Android SDK command-line tools exist and install NDK robustly
+# Reusable script templates
+.setup_flutter: &setup_flutter
   - |
-    echo "Initial NDK_VERSION (from CI vars): ${NDK_VERSION:-<unset>}"
-
-    # If sdkmanager is not available, download and install command-line tools
-    if ! command -v sdkmanager >/dev/null 2>&1; then
-      echo "sdkmanager not found. Installing Android command-line tools..."
-      mkdir -p $ANDROID_HOME/cmdline-tools
-      CLI_ZIP="/tmp/commandlinetools.zip"
-      curl -fSL "https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip" -o "$CLI_ZIP" || true
-      unzip -q -o "$CLI_ZIP" -d /tmp/cmdline-tools || true
-      mkdir -p $ANDROID_HOME/cmdline-tools/latest
-      mv /tmp/cmdline-tools/cmdline-tools/* $ANDROID_HOME/cmdline-tools/latest/ 2>/dev/null || true
-      export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-      export ANDROID_SDK_ROOT=$ANDROID_HOME
-    else
-      echo "sdkmanager found at $(command -v sdkmanager)"
+    # If prepare job provided packaged repos, extract them into parent folder
+    if [ -f tp_flutter_packages.tar.gz ]; then
+      echo "Extracting tp_flutter_packages.tar.gz to parent folder"
+      mkdir -p ../tp_flutter_packages
+      tar -xzf tp_flutter_packages.tar.gz -C ..
     fi
-
-    # Accept licenses non-interactively
-    yes | sdkmanager --licenses || true
-
-    # Auto-detect ndkVersion from Gradle
-    NDK_FROM_GRADLE=""
-    if [ -f android/app/build.gradle ]; then
-      NDK_FROM_GRADLE="$(sed -n 's/^[[:space:]]*ndkVersion[[:space:]]*"\([^\"]*\)".*/\1/p' android/app/build.gradle | head -n 1)"
+    if [ -f tp_flutter_modules.tar.gz ]; then
+      echo "Extracting tp_flutter_modules.tar.gz to parent folder"
+      mkdir -p ../tp_flutter_modules
+      tar -xzf tp_flutter_modules.tar.gz -C ..
     fi
-    if [ -z "$NDK_FROM_GRADLE" ] && [ -f android/build.gradle ]; then
-      NDK_FROM_GRADLE="$(sed -n 's/^[[:space:]]*ndkVersion[[:space:]]*"\([^\"]*\)".*/\1/p' android/build.gradle | head -n 1)"
+    if [ -f flutter-terminal-sdk.tar.gz ]; then
+      echo "Extracting flutter-terminal-sdk.tar.gz to parent folder"
+      mkdir -p ../flutter-terminal-sdk
+      tar -xzf flutter-terminal-sdk.tar.gz -C ..
     fi
-
-    if [ -n "$NDK_FROM_GRADLE" ]; then
-      echo "Detected ndkVersion from Gradle: $NDK_FROM_GRADLE"
-      export NDK_VERSION="$NDK_FROM_GRADLE"
-    fi
-
-    echo "Attempting to install NDK:$NDK_VERSION (if sdkmanager is available)"
-    if command -v sdkmanager >/dev/null 2>&1; then
-      sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
-    else
-      echo "sdkmanager still not available; skipping NDK install step"
-    fi
-
-    # Determine NDK path: prefer requested version, then ndk-bundle, then newest installed
-    NDK_PATH=""
-    if [ -d "$ANDROID_HOME/ndk/$NDK_VERSION" ]; then
-      NDK_PATH="$ANDROID_HOME/ndk/$NDK_VERSION"
-    fi
-    if [ -z "$NDK_PATH" ] && [ -d "$ANDROID_HOME/ndk-bundle" ]; then
-      NDK_PATH="$ANDROID_HOME/ndk-bundle"
-    fi
-    if [ -z "$NDK_PATH" ]; then
-      NDK_CANDIDATE=$(ls -1d "$ANDROID_HOME"/ndk/* 2>/dev/null | sort -V | tail -n1 || true)
-      if [ -n "$NDK_CANDIDATE" ]; then
-        NDK_PATH="$NDK_CANDIDATE"
-      fi
-    fi
-
-    if [ -z "$NDK_PATH" ]; then
-      echo "Warning: NDK $NDK_VERSION was not found under $ANDROID_HOME; builds requiring NDK may fail." >&2
-      echo "Installed NDKs under $ANDROID_HOME/ndk:" >&2
-      ls -la "$ANDROID_HOME/ndk" || true
-    else
-      echo "Using NDK at: $NDK_PATH"
-    fi
+  - echo "Flutter version - $FLUTTER_VERSION"
+  - flutter --version
   - flutter pub get
+
+.setup_android_properties: &setup_android_properties
   - |
     cat <<EOF > android/local.properties
     sdk.dir=$ANDROID_HOME
     flutter.sdk=/opt/flutter
+    ndk.dir=$ANDROID_HOME/ndk/$NDK_VERSION
     EOF
-    if [ -n "$NDK_PATH" ]; then
-      echo "ndk.dir=$NDK_PATH" >> android/local.properties
-    fi
   - cat android/local.properties
+
+.setup_keystore: &setup_keystore
+  - echo "$ANDROID_KEYSTORE" | base64 --decode > android/app/upload-keystore.jks
+  - |
+    cat <<EOF > android/key.properties
+    storePassword=$(echo "$KEYSTORE_PASSWORD" | base64 --decode)
+    keyPassword=$(echo "$KEY_PASSWORD" | base64 --decode)
+    keyAlias=$(echo "$KEYSTORE_ALIAS" | base64 --decode)
+    storeFile=upload-keystore.jks
+    EOF
+
+.optimize_gradle: &optimize_gradle
+  - |
+    if ! grep -q "org.gradle.caching=true" android/gradle.properties; then
+      cat <<EOF >> android/gradle.properties
+
+    # CI/CD Performance Optimizations
+    org.gradle.parallel=true
+    org.gradle.caching=true
+    org.gradle.daemon=false
+    org.gradle.workers.max=4
+    org.gradle.configureondemand=true
+    android.enableJetifier=false
+    android.useAndroidX=true
+    EOF
+    fi
 
 .rules_release_only: &rules_release_only
   rules:
@@ -135,133 +116,6 @@ cache:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
       when: always
-
-generate_changelog:
-  stage: changelog
-  image:
-    name: ghcr.io/orhun/git-cliff/git-cliff:latest
-    entrypoint: [""] # ⬅️ THIS IS THE FIX - allows shell to run
-  variables:
-    GIT_DEPTH: "0" # ⬅️ ALSO ADD THIS - ensures tags are fetched
-  needs:
-    - job: extract_version
-      artifacts: true
-  script:
-    - |
-      set -eu
-
-      apt-get update && apt-get install -y git
-
-      # Ensure tags/branches are available for merge-base fallback
-      git fetch --no-recurse-submodules origin "+refs/heads/*:refs/remotes/origin/*" --tags || true
-
-      # Prefer the MR diff base SHA (best for "only commits in this MR")
-      BASE_SHA="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}"
-
-      # Fallback if BASE_SHA is empty/unreliable: compute merge-base against target branch
-        if [ -z "$BASE_SHA" ] && [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-}" ]; then
-          BASE_SHA="$(git merge-base "$CI_COMMIT_SHA" "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true)"
-        fi
-
-
-        if [ -z "$BASE_SHA" ]; then
-          echo "Could not determine MR base SHA; generating from last commit only as fallback"
-          BASE_SHA="$(git rev-parse "$CI_COMMIT_SHA^" 2>/dev/null || echo "")"
-        fi
-
-      echo "MR changelog range: ${BASE_SHA}..${CI_COMMIT_SHA}"
-
-      # Generate MR-only changelog with markdown
-      git-cliff -o release-notes.md -- "${BASE_SHA}..${CI_COMMIT_SHA}"
-
-      # Prepend source branch info so release notes show origin branch
-      BRANCH_NAME="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_REF_NAME:-unknown}}"
-      echo "Source branch: ${BRANCH_NAME}" > release-notes-with-branch.md
-      echo "" >> release-notes-with-branch.md
-      cat release-notes.md >> release-notes-with-branch.md
-      mv release-notes-with-branch.md release-notes.md
-
-      cp release-notes.md CHANGELOG.md
-
-      # Create plain-text version for Firebase (strip markdown)
-      sed -e 's/^##* //' \
-          -e 's/\*\*\(.*\)\*\*/\1/g' \
-          -e 's/\*\([^*]*\)\*/\1/g' \
-          -e 's/^- /• /' \
-          -e '/^$/d' \
-          release-notes.md > release-notes.txt
-
-      # If VERSION is set, replace [unreleased] with the version
-      if [ -n "${VERSION-}" ]; then
-        sed -i "s/\[unreleased\]/[$VERSION]/I" release-notes.txt CHANGELOG.md || true
-      fi
-
-      echo "Plain-text release notes preview:"
-      cat release-notes.txt || true
-  artifacts:
-    paths:
-      - release-notes.txt
-      - CHANGELOG.md
-    expire_in: 1 day
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production")'
-      when: always
-
-prepare:
-  stage: prepare
-  image: $IMAGE
-  cache:
-    key: "ndk-${NDK_VERSION}"
-    paths:
-      - $ANDROID_HOME/ndk/
-      - $ANDROID_HOME/cmdline-tools/
-      - $ANDROID_HOME/ndk-bundle/
-    policy: pull-push
-  script:
-    - echo "Cloning tp_flutter_packages..."
-    - rm -rf ../tp_flutter_packages
-    - rm -rf ../tp_flutter_modules
-    - rm -rf ../flutter-terminal-sdk
-    - git clone -b dev https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git ../tp_flutter_packages
-    - git clone -b dev https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_modules.git ../tp_flutter_modules
-    - git clone -b master https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git ../flutter-terminal-sdk
-    - flutter pub get
-    # Pre-warm SDK components for faster builds
-    - yes | sdkmanager --licenses || true
-    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
-  artifacts:
-    paths:
-      - .pub-cache/
-    expire_in: 1 hour
-  <<: *rules_release_only
-
-prepare_production:
-  stage: prepare
-  image: $IMAGE
-  cache:
-    key: "ndk-${NDK_VERSION}"
-    paths:
-      - $ANDROID_HOME/ndk/
-      - $ANDROID_HOME/cmdline-tools/
-      - $ANDROID_HOME/ndk-bundle/
-    policy: pull-push
-  script:
-    - echo "Cloning tp_flutter_packages for production..."
-    - rm -rf ../tp_flutter_packages
-    - rm -rf ../tp_flutter_modules
-    - rm -rf ../flutter-terminal-sdk
-    - git clone -b ahmed https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git ../tp_flutter_packages
-    - git clone -b ahmed https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_modules.git ../tp_flutter_modules
-    - git clone -b master https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git ../flutter-terminal-sdk
-    - flutter pub get
-    # Pre-warm SDK components for faster builds
-    - yes | sdkmanager --licenses || true
-    - sdkmanager "build-tools;35.0.0" "platforms;android-36" "ndk;$NDK_VERSION" || true
-  artifacts:
-    paths:
-      - .pub-cache/
-    expire_in: 1 hour
-  <<: *rules_production_only
 
 extract_version:
   stage: changelog
@@ -281,46 +135,175 @@ extract_version:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production")'
       when: always
 
-build:
+generate_changelog:
+  stage: changelog
+  image:
+    name: ghcr.io/orhun/git-cliff/git-cliff:latest
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: "0"
+  needs:
+    - job: extract_version
+      artifacts: true
+  script:
+    - |
+      set -eu
+      apt-get update && apt-get install -y git
+      git fetch --no-recurse-submodules origin "+refs/heads/*:refs/remotes/origin/*" --tags || true
+
+      BASE_SHA="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}"
+      if [ -z "$BASE_SHA" ] && [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-}" ]; then
+        BASE_SHA="$(git merge-base "$CI_COMMIT_SHA" "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true)"
+      fi
+      if [ -z "$BASE_SHA" ]; then
+        echo "Could not determine MR base SHA; generating from last commit only as fallback"
+        BASE_SHA="$(git rev-parse "$CI_COMMIT_SHA^" 2>/dev/null || echo "")"
+      fi
+
+      echo "MR changelog range: ${BASE_SHA}..${CI_COMMIT_SHA}"
+      git-cliff -o release-notes.md -- "${BASE_SHA}..${CI_COMMIT_SHA}"
+
+      BRANCH_NAME="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_REF_NAME:-unknown}}"
+      echo "Source branch: ${BRANCH_NAME}" > release-notes-with-branch.md
+      echo "" >> release-notes-with-branch.md
+      cat release-notes.md >> release-notes-with-branch.md
+      mv release-notes-with-branch.md release-notes.md
+      cp release-notes.md CHANGELOG.md
+
+      sed -e 's/^##* //' -e 's/\*\*\(.*\)\*\*/\1/g' -e 's/\*\([^*]*\)\*/\1/g' -e 's/^- /• /' -e '/^$/d' release-notes.md > release-notes.txt
+
+      if [ -n "${VERSION-}" ]; then
+        sed -i "s/\[unreleased\]/[$VERSION]/I" release-notes.txt CHANGELOG.md || true
+      fi
+
+      echo "Plain-text release notes preview:"
+      cat release-notes.txt || true
+  artifacts:
+    paths:
+      - release-notes.txt
+      - CHANGELOG.md
+    expire_in: 1 day
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production")'
+      when: always
+
+# Unified prepare job with dynamic branching
+.prepare_template:
+  stage: prepare
+  image: $IMAGE
+  script:
+    - |
+      set -euxo pipefail
+      echo "Cloning dependencies for $ENVIRONMENT environment..."
+      rm -rf ../tp_flutter_packages ../tp_flutter_modules ../flutter-terminal-sdk
+
+      # Force using 'dev' branch for all package/module clones to ensure consistent builds
+      BRANCH_TO_USE="dev"
+      echo "Forcing BRANCH_NAME=${BRANCH_TO_USE} for all builds"
+
+      PACKAGES_REPO="https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git"
+      MODULES_REPO="https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_modules.git"
+
+      git clone -b "${BRANCH_TO_USE}" "${PACKAGES_REPO}" ../tp_flutter_packages
+      git clone -b "${BRANCH_TO_USE}" "${MODULES_REPO}" ../tp_flutter_modules
+      git clone -b master https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git ../flutter-terminal-sdk
+      # Package cloned repos into tarballs inside the project directory so they
+      # can be uploaded as artifacts and restored by downstream build jobs
+      tar -czf tp_flutter_packages.tar.gz -C .. tp_flutter_packages
+      tar -czf tp_flutter_modules.tar.gz -C .. tp_flutter_modules
+      tar -czf flutter-terminal-sdk.tar.gz -C .. flutter-terminal-sdk
+    - *setup_flutter
+  artifacts:
+    paths:
+      - .pub-cache/
+      - .dart_tool/
+      - tp_flutter_packages.tar.gz
+      - tp_flutter_modules.tar.gz
+      - flutter-terminal-sdk.tar.gz
+    expire_in: 2 hours
+
+prepare:
+  extends: .prepare_template
+  variables:
+    BRANCH_NAME: "dev"
+    ENVIRONMENT: "release"
+  <<: *rules_release_only
+
+prepare_production:
+  extends: .prepare_template
+  variables:
+    BRANCH_NAME: "dev"
+    ENVIRONMENT: "production"
+  <<: *rules_production_only
+
+# Unified build template
+.build_template:
   stage: build
   image: $IMAGE
+  before_script:
+    - *setup_flutter
+    - *setup_android_properties
+    - *setup_keystore
+    - *optimize_gradle
+  script:
+    - echo "Fetching environment variables from Infisical..."
+    - infisical export --env=$INFISICAL_ENV --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
+    - cp .env .env.dev && cp .env .env.staging && cp .env .env.prod
+
+    # Run code generation once
+    - echo "Running build_runner..."
+    - dart run build_runner build --delete-conflicting-outputs
+
+    # Build all required variants
+    - |
+      if [ "$BUILD_PRODUCTION" = "true" ]; then
+        echo "Building production app bundle..."
+        flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+      fi
+
+    - |
+      if [ "$BUILD_STAGING" = "true" ]; then
+        echo "Building staging app bundle..."
+        flutter build appbundle -t lib/main_staging.dart --release --flavor staging --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+      fi
+
+    - |
+      if [ "$BUILD_APK" = "true" ]; then
+        echo "Building production APK..."
+        flutter build apk -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+      fi
+  artifacts:
+    paths:
+      - build/app/outputs/bundle/productionRelease/app-production-release.aab
+      - build/app/outputs/bundle/stagingRelease/app-staging-release.aab
+      - build/app/outputs/flutter-apk/app-production-release.apk
+    expire_in: 1 day
+
+build_release_variants:
+  extends: .build_template
   dependencies:
     - prepare
-  before_script: *common_before_script
+  variables:
+    INFISICAL_ENV: "staging"
+  parallel:
+    matrix:
+      - VARIANT: production
+        BUILD_TYPE: appbundle
+      - VARIANT: staging
+        BUILD_TYPE: appbundle
   script:
-    - infisical export --env=staging --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
-    - cp .env .env.dev
-    - cp .env .env.staging
-    - cp .env .env.prod
+    - echo "Fetching environment variables from Infisical..."
+    - infisical export --env=$INFISICAL_ENV --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
+    - cp .env .env.dev && cp .env .env.staging && cp .env .env.prod
 
-    # Setup Keystore
-    - echo "$ANDROID_KEYSTORE" | base64 --decode > android/app/upload-keystore.jks
-    - |
-      cat <<EOF > android/key.properties
-      storePassword=$(echo "$KEYSTORE_PASSWORD" | base64 --decode)
-      keyPassword=$(echo "$KEY_PASSWORD" | base64 --decode)
-      keyAlias=$(echo "$KEYSTORE_ALIAS" | base64 --decode)
-      storeFile=upload-keystore.jks
-      EOF
-
-    # Optimize Gradle performance (check and append only new properties)
-    - echo "" >> android/gradle.properties
-    - echo "# CI/CD Performance Optimizations" >> android/gradle.properties
-    - grep -q "org.gradle.parallel" android/gradle.properties || echo "org.gradle.parallel=true" >> android/gradle.properties
-    - grep -q "org.gradle.configureondemand" android/gradle.properties || echo "org.gradle.configureondemand=true" >> android/gradle.properties
-    - grep -q "org.gradle.daemon" android/gradle.properties || echo "org.gradle.daemon=false" >> android/gradle.properties
-    - grep -q "org.gradle.workers.max" android/gradle.properties || echo "org.gradle.workers.max=3" >> android/gradle.properties
-    - grep -q "org.gradle.caching" android/gradle.properties || echo "org.gradle.caching=true" >> android/gradle.properties
-    - echo "Final gradle.properties content:"
-    - cat android/gradle.properties
-
-    # Generate code and build with parallel execution
-    - flutter pub get
+    - echo "Running build_runner..."
     - dart run build_runner build --delete-conflicting-outputs
-    - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
-    - echo "Building staging app bundle..."
-    - flutter build appbundle -t lib/main_staging.dart --release --flavor staging --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
 
+    - |
+      if [ "$BUILD_TYPE" = "appbundle" ]; then
+        echo "Building $VARIANT appbundle..."
+        flutter build appbundle -t lib/main_staging.dart --release --flavor $VARIANT --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+      fi
   artifacts:
     paths:
       - build/app/outputs/bundle/productionRelease/app-production-release.aab
@@ -328,46 +311,34 @@ build:
     expire_in: 1 day
   <<: *rules_release_only
 
-build_production:
-  stage: build
-  image: $IMAGE
+build_production_variants:
+  extends: .build_template
   dependencies:
     - prepare_production
-  before_script: *common_before_script
+  variables:
+    INFISICAL_ENV: "production"
+  parallel:
+    matrix:
+      - VARIANT: production
+        BUILD_TYPE: appbundle
+      - VARIANT: production
+        BUILD_TYPE: apk
   script:
-    - infisical export --env=production --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
-    - cp .env .env.dev
-    - cp .env .env.staging
-    - cp .env .env.prod
+    - echo "Fetching environment variables from Infisical..."
+    - infisical export --env=$INFISICAL_ENV --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
+    - cp .env .env.dev && cp .env .env.staging && cp .env .env.prod
 
-    # Setup Keystore for production
-    - echo "$ANDROID_KEYSTORE" | base64 --decode > android/app/upload-keystore.jks
-    - |
-      cat <<EOF > android/key.properties
-      storePassword=$(echo "$KEYSTORE_PASSWORD" | base64 --decode)
-      keyPassword=$(echo "$KEY_PASSWORD" | base64 --decode)
-      keyAlias=$(echo "$KEYSTORE_ALIAS" | base64 --decode)
-      storeFile=upload-keystore.jks
-      EOF
-
-    # Optimize Gradle performance for production
-    - echo "" >> android/gradle.properties
-    - echo "# CI/CD Performance Optimizations" >> android/gradle.properties
-    - grep -q "org.gradle.parallel" android/gradle.properties || echo "org.gradle.parallel=true" >> android/gradle.properties
-    - grep -q "org.gradle.configureondemand" android/gradle.properties || echo "org.gradle.configureondemand=true" >> android/gradle.properties
-    - grep -q "org.gradle.daemon" android/gradle.properties || echo "org.gradle.daemon=false" >> android/gradle.properties
-    - grep -q "org.gradle.workers.max" android/gradle.properties || echo "org.gradle.workers.max=3" >> android/gradle.properties
-    - grep -q "org.gradle.caching" android/gradle.properties || echo "org.gradle.caching=true" >> android/gradle.properties
-    - echo "Final gradle.properties content:"
-    - cat android/gradle.properties
-
-    # Generate code and build production app bundle
-    - flutter pub get
+    - echo "Running build_runner..."
     - dart run build_runner build --delete-conflicting-outputs
-    - flutter build appbundle -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
-    - echo "Building production staging APK..."
-    - flutter build apk -t lib/main_staging.dart --release --flavor production --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
 
+    - |
+      if [ "$BUILD_TYPE" = "appbundle" ]; then
+        echo "Building $VARIANT appbundle..."
+        flutter build appbundle -t lib/main_staging.dart --release --flavor $VARIANT --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+      elif [ "$BUILD_TYPE" = "apk" ]; then
+        echo "Building $VARIANT apk..."
+        flutter build apk -t lib/main_staging.dart --release --flavor $VARIANT --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+      fi
   artifacts:
     paths:
       - build/app/outputs/bundle/productionRelease/app-production-release.aab
@@ -375,67 +346,50 @@ build_production:
     expire_in: 1 day
   <<: *rules_production_only
 
-deploy:
+# Unified deploy template
+.deploy_template:
   stage: deploy
   image: $DEPLOY_IMAGE
   needs:
     - job: generate_changelog
       artifacts: true
-    - job: build
-      artifacts: true
   script:
+    - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
     - |
-      RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
-      echo "Deploying production app bundle to Firebase App Distribution..."
-      firebase appdistribution:distribute \
-        build/app/outputs/bundle/productionRelease/app-production-release.aab \
-        --app "$FIREBASE_APP_ID" \
-        --groups tp-company \
-        --release-notes-file release-notes.txt \
-        --token "$FIREBASE_TOKEN" || true
+      for APP_CONFIG in $DEPLOY_APPS; do
+        IFS='|' read -r APP_ID BUNDLE_PATH <<< "$APP_CONFIG"
+        echo "Deploying to $APP_ID..."
+        firebase appdistribution:distribute "$BUNDLE_PATH" --app "$APP_ID" --groups tp-company --release-notes-file release-notes.txt --token "$FIREBASE_TOKEN" || true
+      done
 
-      echo "Deploying staging APK to Firebase App Distribution..."
-      firebase appdistribution:distribute \
-        build/app/outputs/bundle/stagingRelease/app-staging-release.aab \
-        --app "$FIREBASE_APP_ID_STAGING" \
-        --groups tp-company \
-        --release-notes-file release-notes.txt \
-        --token "$FIREBASE_TOKEN"
+deploy:
+  extends: .deploy_template
+  needs:
+    - job: generate_changelog
+      artifacts: true
+    - job: build_release_variants
+      artifacts: true
+  variables:
+    DEPLOY_APPS: "$FIREBASE_APP_ID|build/app/outputs/bundle/productionRelease/app-production-release.aab $FIREBASE_APP_ID_STAGING|build/app/outputs/bundle/stagingRelease/app-staging-release.aab"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success
 
 deploy_production:
-  stage: deploy
-  image: $DEPLOY_IMAGE
+  extends: .deploy_template
   needs:
     - job: generate_changelog
       artifacts: true
-    - job: build_production
+    - job: build_production_variants
       artifacts: true
-  script:
-    - |
-      RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
-      echo "Deploying production app bundle to Firebase App Distribution..."
-      firebase appdistribution:distribute \
-        build/app/outputs/bundle/productionRelease/app-production-release.aab \
-        --app "$FIREBASE_APP_ID_PRODUCTION" \
-        --groups tp-company \
-        --release-notes-file release-notes.txt \
-        --token "$FIREBASE_TOKEN" || true
-
-      echo "Deploying production APK to Firebase App Distribution..."
-      firebase appdistribution:distribute \
-        build/app/outputs/flutter-apk/app-production-release.apk \
-        --app "$FIREBASE_APP_ID_PRODUCTION" \
-        --groups tp-company \
-        --release-notes-file release-notes.txt \
-        --token "$FIREBASE_TOKEN"
+  variables:
+    DEPLOY_APPS: "$FIREBASE_APP_ID_PRODUCTION|build/app/outputs/bundle/productionRelease/app-production-release.aab $FIREBASE_APP_ID_PRODUCTION|build/app/outputs/flutter-apk/app-production-release.apk"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
       when: on_success
 
-merge_request:
+# Unified merge request template
+.merge_request_template:
   stage: merge_request
   image: alpine:latest
   script:
@@ -443,10 +397,7 @@ merge_request:
     - echo "Merge Request ID:" "$CI_MERGE_REQUEST_IID"
     - echo "Project ID:" "$CI_PROJECT_ID"
     - |
-      response=$(curl -s -w "%{http_code}" --request PUT \
-        --url "https://gitlab.hser.xyz/api/v4/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/merge" \
-        --header "PRIVATE-TOKEN: $REPO_ACCESS" \
-        --form "merge_when_pipeline_succeeds=true")
+      response=$(curl -s -w "%{http_code}" --request PUT --url "https://gitlab.hser.xyz/api/v4/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/merge" --header "PRIVATE-TOKEN: $REPO_ACCESS"  --form "merge_when_pipeline_succeeds=true")
 
       http_code="${response: -3}"
       response_body="${response%???}"
@@ -459,38 +410,20 @@ merge_request:
         echo "Response:" "$response_body"
         exit 1
       fi
+
+merge_request:
+  extends: .merge_request_template
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success
 
 merge_request_production:
-  stage: merge_request
-  image: alpine:latest
-  script:
-    - apk add jq curl
-    - echo "Production Merge Request ID:" "$CI_MERGE_REQUEST_IID"
-    - echo "Project ID:" "$CI_PROJECT_ID"
-    - |
-      response=$(curl -s -w "%{http_code}" --request PUT \
-        --url "https://gitlab.hser.xyz/api/v4/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/merge" \
-        --header "PRIVATE-TOKEN: $REPO_ACCESS" \
-        --form "merge_when_pipeline_succeeds=true")
-
-      http_code="${response: -3}"
-      response_body="${response%???}"
-
-      echo "HTTP Code:" "$http_code"
-      echo "Response:" "$response_body"
-
-      if [ "$http_code" != "200" ]; then
-        echo "Failed to enable auto-merge for production. HTTP Code:" "$http_code"
-        echo "Response:" "$response_body"
-        exit 1
-      fi
+  extends: .merge_request_template
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
       when: on_success
 
+# Notification jobs
 notify-build-success:
   extends: .notify-telegram-template
   stage: notify
@@ -498,7 +431,7 @@ notify-build-success:
     - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Deployment Success"
-    NOTIFICATION_MESSAGE: "✅ <b>Shareek App Deployment Successful</b>%0A%0A🚀 <b>Environment:</b> Release%0A📱 <b>Version:</b> $VERSION%0A🔄 <b>Pipeline:</b> <a href='$CI_PIPELINE_URL'>View Pipeline</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME"
+    NOTIFICATION_MESSAGE: "✅ Shareek App Deployment Successful%0A%0A🚀 Environment: Release%0A📱 Version: $VERSION%0A🔄 Pipeline: View Pipeline%0A👤 Triggered by: $GITLAB_USER_NAME"
     NOTIFICATION_PRIORITY: "5"
     NOTIFICATION_ICON: "🚀"
     EXTRACT_VERSION: true
@@ -513,7 +446,7 @@ notify-build-failure:
     - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Deployment Failure"
-    NOTIFICATION_MESSAGE: "❌ <b>Shareek App Deployment Failed</b>%0A%0A🚨 <b>Environment:</b> Release%0A📱 <b>Version:</b> $VERSION%0A🔧 <b>Failed Job:</b> <a href='$CI_JOB_URL'>View Failed Job</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME%0A%0A⚠️ Please check the pipeline logs immediately."
+    NOTIFICATION_MESSAGE: "❌ Shareek App Deployment Failed%0A%0A🚨 Environment: Release%0A📱 Version: $VERSION%0A🔧 Failed Job: View Failed Job%0A👤 Triggered by: $GITLAB_USER_NAME%0A%0A⚠️ Please check the pipeline logs immediately."
     NOTIFICATION_PRIORITY: "8"
     NOTIFICATION_ICON: "❌"
     EXTRACT_VERSION: true
@@ -528,7 +461,7 @@ notify-production-success:
     - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Production Deployment Success"
-    NOTIFICATION_MESSAGE: "🎉 <b>Shareek Production Deployment Successful</b>%0A%0A🌐 <b>Environment:</b> Production%0A📱 <b>Version:</b> $VERSION%0A🔄 <b>Pipeline:</b> <a href='$CI_PIPELINE_URL'>View Pipeline</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME%0A📅 <b>Time:</b> $(date '+%Y-%m-%d %H:%M UTC')"
+    NOTIFICATION_MESSAGE: "🎉 Shareek Production Deployment Successful%0A%0A🌐 Environment: Production%0A📱 Version: $VERSION%0A🔄 Pipeline: View Pipeline%0A👤 Triggered by: $GITLAB_USER_NAME%0A📅 Time: $(date '+%Y-%m-%d %H:%M UTC')"
     NOTIFICATION_PRIORITY: "8"
     NOTIFICATION_ICON: "🎉"
     EXTRACT_VERSION: true
@@ -543,7 +476,7 @@ notify-production-failure:
     - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Production Deployment Failure"
-    NOTIFICATION_MESSAGE: "🚨 <b>SHAREK PRODUCTION DEPLOYMENT FAILED</b>%0A%0A🔴 <b>Environment:</b> Production%0A📱 <b>Version:</b> $VERSION%0A🔧 <b>Failed Job:</b> <a href='$CI_JOB_URL'>View Failed Job</a>%0A👤 <b>Triggered by:</b> $GITLAB_USER_NAME%0A📅 <b>Time:</b> $(date '+%Y-%m-%d %H:%M UTC')%0A%0A🚨 <b>URGENT ATTENTION REQUIRED</b>%0AProduction deployment failed. Please investigate immediately!"
+    NOTIFICATION_MESSAGE: "🚨 SHAREK PRODUCTION DEPLOYMENT FAILED%0A%0A🔴 Environment: Production%0A📱 Version: $VERSION%0A🔧 Failed Job: View Failed Job%0A👤 Triggered by: $GITLAB_USER_NAME%0A📅 Time: $(date '+%Y-%m-%d %H:%M UTC')%0A%0A🚨 URGENT ATTENTION REQUIRED%0AProduction deployment failed. Please investigate immediately!"
     NOTIFICATION_PRIORITY: "10"
     NOTIFICATION_ICON: "🚨"
     EXTRACT_VERSION: true
