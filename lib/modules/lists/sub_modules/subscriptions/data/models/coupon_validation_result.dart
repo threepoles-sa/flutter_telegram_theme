@@ -1,0 +1,48 @@
+import 'package:equatable/equatable.dart';
+
+/// Result of coupon validation.
+class CouponValidationResult extends Equatable {
+  const CouponValidationResult({
+    required this.isValid,
+    required this.message,
+    this.discountType,
+    this.discountAmount,
+  });
+
+  final bool isValid;
+  final String message;
+  final String? discountType;
+  final double? discountAmount;
+
+  factory CouponValidationResult.fromJson(Map<String, dynamic> json) {
+    final Map<String, dynamic>? data =
+        json['data'] as Map<String, dynamic>?;
+
+    final bool isValid = json['valid'] == true ||
+        data?['valid'] == true ||
+        json['status'] == 'ok' ||
+        json['status'] == 'valid' ||
+        json['success'] == true;
+
+    final String message = json['message']?.toString() ??
+        data?['message']?.toString() ??
+        (isValid ? 'Coupon is valid' : 'Invalid coupon');
+
+    return CouponValidationResult(
+      isValid: isValid,
+      message: message,
+      discountType: data?['discount_type']?.toString() ??
+          json['discount_type']?.toString(),
+      discountAmount: double.tryParse(
+        (data?['discount_amount'] ?? json['discount_amount'] ?? 0).toString(),
+      ),
+    );
+  }
+
+  bool get isPercentage => discountType == 'percentage';
+  bool get isFixed => discountType == 'fixed';
+
+  @override
+  List<Object?> get props =>
+      <Object?>[isValid, message, discountType, discountAmount];
+}
