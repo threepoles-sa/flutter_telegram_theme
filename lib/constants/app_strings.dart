@@ -35,7 +35,7 @@ final class AppStrings {
   * Assets paths
   * */
   static const String appLogo = 'assets/images/Shareek_Light.png';
-  
+
   static const String personPlaceholder =
       'assets/images/person_placeholder.png';
   static const String salonPlaceholder = 'assets/images/salon_placeholder.png';
@@ -66,8 +66,7 @@ final class AppStrings {
   static const String faceIdImage = 'assets/images/face_id.svg';
   static const String googleMapBGImage = 'assets/images/google_maps.png';
   static const String successLottie = 'assets/images/success_lottie.json';
-  static const String newSpecialistLottie =
-      'assets/lottie/new_specialist.json';
+  static const String newSpecialistLottie = 'assets/lottie/new_specialist.json';
   static const String errorLottie = 'assets/images/error_lottie.json';
   static const String shareLottie = 'assets/lottie/share.json';
   static const String contactlessPaymentImage =
@@ -232,6 +231,8 @@ final class AppStrings {
   static const String usersGeneralReportsBoxName = 'usersGeneralReportsBoxName';
   static const String workingHoursBoxName = 'workingHoursBoxName';
   static const String helpCenterBoxName = 'helpCenterBoxName';
+  /// ModuleConfig storage box name used by `ShareekStoreDataService`
+  static const String moduleConfigStorageBoxName = 'module_config_storage';
 
   // Hive keys
   static const String currentUserKey = 'currentUser';
