@@ -80,7 +80,7 @@ abstract class ITimezoneService {
 @LazySingleton(as: ITimezoneService)
 class TimezoneService implements ITimezoneService {
   final TimezoneConfig config;
-  final DateFormat _serverDateFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
+  final DateFormat _serverDateFormat = DateFormat('yyyy-MM-dd HH:mm:ss', 'en_US');
 
   TimezoneService(this.config);
 
