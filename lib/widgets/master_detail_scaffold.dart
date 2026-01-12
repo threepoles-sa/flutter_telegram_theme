@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/models/pane_display_mode.dart';
@@ -143,7 +144,8 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
   late Animation<double> _blurAnimation; // Blur animation for resizing
   late Animation<double> _handleAnimation; // Handle height/color animation
   late Animation<double> _paneFadeAnimation; // Fade animation for panes
-  late Animation<Offset> _controlBarSlideAnimation; // Control bar slide animation
+  late Animation<Offset>
+  _controlBarSlideAnimation; // Control bar slide animation
 
   Widget? _currentShowingDetail;
 
@@ -168,7 +170,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
   void _handlePointerDown(PointerDownEvent event) {
     _pointerPositions[event.pointer] = event.position.dx;
-    
+
     // The first pointer down becomes the 'Lead' (mouse on emulator)
     if (_leadPointerId == null) {
       _leadPointerId = event.pointer;
@@ -185,7 +187,10 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
     // We only process swipes if at least 2 pointers are down
     // but we follow the 'Lead' pointer's delta to support emulator mirroring
-    if (_isSwiping && _pointerPositions.length >= 2 && _leadPointerId != null && _leadPointerStartDx != null) {
+    if (_isSwiping &&
+        _pointerPositions.length >= 2 &&
+        _leadPointerId != null &&
+        _leadPointerStartDx != null) {
       // Ensure the lead pointer is still down, if not, pick the next available one
       if (!_pointerPositions.containsKey(_leadPointerId)) {
         _leadPointerId = _pointerPositions.keys.first;
@@ -215,7 +220,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
             _handleExpand(PaneType.detail);
           }
         }
-        
+
         // Continuous Swipe: Update the anchor to current position
         _leadPointerStartDx = currentLeadX;
       }
@@ -224,7 +229,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
   void _handlePointerUp(PointerEvent event) {
     _pointerPositions.remove(event.pointer);
-    
+
     if (_pointerPositions.length < 2) {
       _isSwiping = false;
     }
@@ -273,7 +278,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
     // 1c. Blur Controller (Opening/Closing blur - ends 200ms before animation)
     _blurController = AnimationController(
       duration: const Duration(milliseconds: 250),
-      reverseDuration: const Duration(milliseconds: 100),  
+      reverseDuration: const Duration(milliseconds: 100),
       vsync: this,
     );
     _blurAnimation = CurvedAnimation(
@@ -330,15 +335,16 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       duration: const Duration(milliseconds: 600),
       vsync: this,
     );
-    _controlBarSlideAnimation = Tween<Offset>(
-      begin: const Offset(0, -1.0), // Start from top (off-screen)
-      end: Offset.zero, // End at normal position
-    ).animate(
-      CurvedAnimation(
-        parent: _controlBarSlideController,
-        curve: Curves.easeOutCubic,
-      ),
-    );
+    _controlBarSlideAnimation =
+        Tween<Offset>(
+          begin: const Offset(0, -1.0), // Start from top (off-screen)
+          end: Offset.zero, // End at normal position
+        ).animate(
+          CurvedAnimation(
+            parent: _controlBarSlideController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
 
     if (widget.hasSelection) {
       _widthController.value = 1.0;
@@ -379,7 +385,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       _radiusController.forward();
       _fadeController.value = 0.0;
       _fadeController.forward();
-      
+
       // Slide in control bar after a delay (200ms into 600ms animation)
       Future<void>.delayed(const Duration(milliseconds: 350), () {
         if (mounted) {
@@ -514,10 +520,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
       _ratioController.value = 0;
       _ratioAnimation = Tween<double>(begin: _targetSplitRatio, end: endRatio)
           .animate(
-            CurvedAnimation(
-              parent: _ratioController,
-              curve: Curves.slowMiddle,
-            ),
+            CurvedAnimation(parent: _ratioController, curve: Curves.slowMiddle),
           );
 
       _splitViewState = _splitViewState.copyWith(isTransitioning: true);
@@ -602,20 +605,17 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
 
       final Widget masterContent = widget.listWidgetBuilder(widget.selectedId);
 
-      return Listener(
-        onPointerDown: _handlePointerDown,
-        onPointerMove: _handlePointerMove,
-        onPointerUp: _handlePointerUp,
-        onPointerCancel: _handlePointerUp,
-        child: Container(
-          color: Colors.black,
-          child: SafeArea(
-            // Only apply top/bottom SafeArea when details are shown (Master + Detail view)
-            // Left/right are always false to prevent horizontal overflow in split-view
-            top: showDetail,
-            bottom: showDetail,
-            left: false,
-            right: false,
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+        ),
+        child: Listener(
+          onPointerDown: _handlePointerDown,
+          onPointerMove: _handlePointerMove,
+          onPointerUp: _handlePointerUp,
+          onPointerCancel: _handlePointerUp,
+          child: Container(
+            color: Colors.black,
             child: Row(
               children: <Widget>[
                 if (!isDetailMaximized)
@@ -702,7 +702,7 @@ class _AnimatedSplitViewState extends State<_AnimatedSplitView>
                     ),
                     borderRadius: isDetailMaximized ? 0 : currentBorderRadius,
                     showControlBars: widget.showControlBars && showDetail,
-                    blurSigma:  _blurAnimation.value * 25.0,
+                    blurSigma: _blurAnimation.value * 25.0,
                     onExpand: () => _handleExpand(PaneType.detail),
                     onClose: _handleCloseDetail,
                     onSplit: _handleSplit,
@@ -796,7 +796,9 @@ class _PaneScope extends StatelessWidget {
             children: <Widget>[
               if (showControlBars)
                 SlideTransition(
-                  position: controlBarSlideAnimation ?? const AlwaysStoppedAnimation(Offset.zero),
+                  position:
+                      controlBarSlideAnimation ??
+                      const AlwaysStoppedAnimation(Offset.zero),
                   child: PaneControlBar(
                     paneType: paneType,
                     currentMode: displayMode,
@@ -858,7 +860,8 @@ class _PaneScope extends StatelessWidget {
     // Detail: 0.88 (initial) -> 1.0 (scales up to full size, creates expansion feeling)
     if (layoutProgress != null) {
       final double scale = paneType == PaneType.detail
-          ? 0.88 + (0.12 * layoutProgress!) // Detail scales from 0.88 to 1.0
+          ? 0.88 +
+                (0.12 * layoutProgress!) // Detail scales from 0.88 to 1.0
           : 1.0; // Master stays at 1.0 (no scaling)
 
       paneContent = Transform.scale(
