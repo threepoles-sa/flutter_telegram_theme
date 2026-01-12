@@ -59,10 +59,6 @@ class _NavigationBarViewState extends State<NavigationBarView> {
           BlocProvider<AvailableRolesCubit>.value(
             value: GetIt.I<AvailableRolesCubit>(),
           ),
-        if (GetIt.I.isRegistered<ReservationManagementCubit>())
-          BlocProvider<ReservationManagementCubit>.value(
-            value: GetIt.I<ReservationManagementCubit>(),
-          ),
         BlocProvider<NavigationCubit>(
           create: (BuildContext context) {
             final NavigationCubit cubit = NavigationCubit(
