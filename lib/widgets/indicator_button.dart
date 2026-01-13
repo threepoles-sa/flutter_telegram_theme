@@ -102,7 +102,7 @@ class IndicatorButton extends StatelessWidget {
                             ),
                           ),
                   child: isLoading
-                      ? const _DotsLoader(
+                      ? const DotsLoader(
                           key: ValueKey('loader'),
                           count: 5,
                           dotSize: 6,
