@@ -908,6 +908,7 @@
   "sending_otp": "جاري إرسال كود التحقق...",
   "service_price": "السعر",
   "service_name_invoice": "الخدمة",
+  "times_shown_in_salon_timezone": "يتم عرض الأوقات بتوقيت الصالون ({})",
   "service_counter": "العداد",
   "discount": "الخصم",
   "total_credit": "مجموع البطاقة",
@@ -1426,5 +1427,5 @@
   "maximize": "تكبير",
   "split": "تقسيم",
   "loading_short": "يحدث",
-  "done":"تم"  
+  "done": "تم"
 }

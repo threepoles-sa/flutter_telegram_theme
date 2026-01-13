@@ -912,6 +912,7 @@
   "sending_otp": "Sending OTP...",
   "service_price": "Price",
   "service_name_invoice": "Service",
+  "times_shown_in_salon_timezone": "Times are shown in the salon timezone ({})",
   "service_counter": "Counter",
   "total_credit": "Total Credit",
   "total_cash": "Total Cash",

@@ -13,6 +13,7 @@ import 'package:salon_template/utilities/date_time_utils.dart'
     as LocalDateTimeUtils;
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
@@ -965,7 +966,15 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                 })
               >[];
 
-          updatedShiftsToReplace[specialistId] = operations.map((operation) {
+          updatedShiftsToReplace[specialistId] = operations.map((
+            ({
+              List<Period> customShifts,
+              int dayIndex,
+              String excludedShiftId,
+              bool isOpen,
+            })
+            operation,
+          ) {
             final String realShiftId =
                 allLocalToRealIdMap[operation.excludedShiftId] ??
                 operation.excludedShiftId;
@@ -1264,7 +1273,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       final Either<String, List<WeekDay>> refreshResult = await init();
       if (refreshResult.isLeft()) {
         return Left<String, void>(
-          refreshResult.fold((String l) => l, (r) => ''),
+          refreshResult.fold((String l) => l, (List<WeekDay> r) => ''),
         );
       }
 
@@ -1273,7 +1282,17 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           ? GetIt.I<AppServices>()
           : null;
 
-      if (appServices != null && appServices.isAbleToCompleteSetupProcess) {
+      final Salon? salon = appServices?.salon;
+      final List<WeekDay>? originalSalonWeekDays = salon?.weekDays;
+      bool updatedSalonSetupProgress = false;
+
+      if (originalSalonWeekDays == null ||
+          originalSalonWeekDays.isEmpty ||
+          originalSalonWeekDays.expand((WeekDay day) => day.periods).isEmpty) {
+        updatedSalonSetupProgress = true;
+      }
+
+      if (salon != null && updatedSalonSetupProgress) {
         GetIt.I<AppServices>()
           ..updateSalon(
             GetIt.I<AppServices>().salon!.copyWith(weekDays: state.weekDays),
@@ -1818,7 +1837,10 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           await _salonRepository.createWorkingHours(periodsToCreate);
       if (createResult.isLeft()) {
         return Left<String, Map<String, String>>(
-          createResult.fold((ApiException l) => l.message, (r) => ''),
+          createResult.fold(
+            (ApiException l) => l.message,
+            (List<Period> r) => '',
+          ),
         );
       }
 

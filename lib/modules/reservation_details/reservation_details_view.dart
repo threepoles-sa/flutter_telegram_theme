@@ -38,6 +38,7 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invoice_download_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/role_chips.dart';
+import 'package:salon_template/widgets/salon_timezone_notice.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/web_reservation_flag.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
@@ -863,6 +864,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.end,
                                       ),
+                                    ),
+                                  ),
+                                  const Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: SalonTimezoneNotice(
+                                      padding: EdgeInsets.fromLTRB(8, 0, 8, 14),
                                     ),
                                   ),
 
