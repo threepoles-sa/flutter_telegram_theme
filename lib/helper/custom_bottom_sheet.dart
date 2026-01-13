@@ -2326,7 +2326,7 @@ class CustomBottomSheet {
                         Expanded(
                           child: ElevatedButton(
                             style: kElevatedOutlinedButtonTheme,
-                            onPressed: () => appRouter.maybePop(),
+                            onPressed: () => Navigator.of(context).pop(),
                             child: Text(LocaleKeys.close.tr()),
                           ),
                         ),
