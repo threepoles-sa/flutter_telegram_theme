@@ -846,6 +846,15 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     ),
                                   ),
 
+                                  // Salon timezone notice
+                                  Container(
+                                    color: kWhiteColor100,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: const SalonTimezoneNotice(
+                                      padding: EdgeInsets.fromLTRB(8, 14, 8, 0),
+                                    ),
+                                  ),
+
                                   // Reservation date and time
                                   SimpleTableRow(
                                     title: LocaleKeys.reservation_date.tr(),
@@ -872,12 +881,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.end,
                                       ),
-                                    ),
-                                  ),
-                                  const Align(
-                                    alignment: AlignmentDirectional.centerStart,
-                                    child: SalonTimezoneNotice(
-                                      padding: EdgeInsets.fromLTRB(8, 0, 8, 14),
                                     ),
                                   ),
 

@@ -7,6 +7,7 @@ import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/reservation_period.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// Class for handling date and time related operations
@@ -434,6 +435,9 @@ final class DateTimeUtils {
       // Return the timezone-aware TZDateTime so its offset represents the salon timezone
       final tz.TZDateTime salonTime = _timezoneService.nowInTimezone(
         countryCode,
+      );
+      logger.d(
+        'Current salon time: ${salonTime.isUtc} (countryCode: $countryCode)',
       );
       return salonTime;
     } catch (_) {
