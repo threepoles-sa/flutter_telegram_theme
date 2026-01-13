@@ -6,7 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:nested/nested.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -14,10 +16,13 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/cubit/switch_account_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -68,7 +73,6 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.appRouter;
 
     return Container(
@@ -76,36 +80,61 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.switch_account.tr()),
+          leading: appServices.user != null && appRouter.canPop()
+              ? NavigationHelper.buildBackButton(context)
+              : null,
           actions: <Widget>[
             // Logout button
             // If the user is not logged in, the logout button will not be displayed.
             if (appServices.user == null)
               IconButton(
                 icon: const Icon(Icons.logout, color: kRedColor),
-                onPressed: () async => Future.wait(<Future<Object?>>[
-                  appServices.signOut(isLogoutPermanently: true),
-                  appRouter.replace(OnboardingRoute(isLoginMode: true)),
-                ]),
+                onPressed: () async {
+                  try {
+                    final BaseViewCubit? baseViewCubit =
+                        GetIt.I.isRegistered<BaseViewCubit>()
+                        ? GetIt.I<BaseViewCubit>()
+                        : null;
+                    baseViewCubit?.setSuppressExitConfirmation(true);
+                    await appServices.signOut(isLogoutPermanently: true);
+                  } finally {
+                    await appRouter.replaceAll(<PageRouteInfo<dynamic>>[
+                      OnboardingRoute(isLoginMode: true),
+                    ]);
+                    final BaseViewCubit? baseViewCubit =
+                        GetIt.I.isRegistered<BaseViewCubit>()
+                        ? GetIt.I<BaseViewCubit>()
+                        : null;
+                    baseViewCubit?.setSuppressExitConfirmation(false);
+                  }
+                },
               ),
           ],
         ),
         body: Padding(
           padding: kScaffoldPadding,
-          child: BlocProvider<SwitchAccountCubit>(
-            create: (_) {
-              final SwitchAccountCubit cubit = SwitchAccountCubit(
-                userRepository,
-              );
-              cubit
-                  .getUsers(expectedUserId: currentUser?.id)
-                  .then(
-                    (String? value) => value != null
-                        ? CustomSnackBar.error(context, message: value)
-                        : null,
+          child: MultiBlocProvider(
+            providers: <SingleChildWidget>[
+              BlocProvider<SwitchAccountCubit>(
+                create: (_) {
+                  final SwitchAccountCubit cubit = SwitchAccountCubit(
+                    userRepository,
                   );
+                  cubit
+                      .getUsers(expectedUserId: currentUser?.id)
+                      .then(
+                        (String? value) => value != null
+                            ? CustomSnackBar.error(context, message: value)
+                            : null,
+                      );
 
-              return cubit;
-            },
+                  return cubit;
+                },
+              ),
+              BlocProvider<AvailableRolesCubit>.value(
+                value: GetIt.I<AvailableRolesCubit>(),
+              ),
+            ],
             child: BlocBuilder<SwitchAccountCubit, SwitchAccountState>(
               builder: (BuildContext context, SwitchAccountState state) =>
                   state.moduleStatus.isLoading
@@ -295,6 +324,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                   ),
                                 ),
                                 child: Column(
+                                  spacing: 10,
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -356,69 +386,15 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                           ),
                                       ],
                                     ),
-                                    verticalSpace,
 
                                     // Name
                                     Text(
                                       user.name,
-                                      style: context.textTheme.titleSmall
-                                          ?.copyWith(color: kBlackColor900),
-                                    ),
-                                    verticalSpace,
-
-                                    // User position either is owner, supervisor or specialist
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: user.role.isAdmin
-                                          ? <Widget>[
-                                              Image.asset(
-                                                AppStrings.ownerIcon,
-                                                width: 20,
-                                                height: 20,
-                                              ),
-                                              horizontalSpace,
-                                              Text(
-                                                LocaleKeys.salon_manager.tr(),
-                                                style: textTheme.bodyMedium
-                                                    ?.copyWith(
-                                                      color: kOrangeColor,
-                                                    ),
-                                              ),
-                                            ]
-                                          : user.role.isSupervisor
-                                          ? <Widget>[
-                                              Image.asset(
-                                                AppStrings.supervisorIcon,
-                                                width: 20,
-                                                height: 20,
-                                              ),
-                                              horizontalSpace,
-                                              Text(
-                                                LocaleKeys.supervisor.tr(),
-                                                style: textTheme.bodyMedium
-                                                    ?.copyWith(
-                                                      color: kRedColor,
-                                                    ),
-                                              ),
-                                            ]
-                                          : <Widget>[
-                                              Image.asset(
-                                                AppStrings.specialistIcon,
-                                                width: 20,
-                                                height: 20,
-                                              ),
-                                              horizontalSpace,
-                                              Text(
-                                                LocaleKeys.specialist.tr(),
-                                                style: textTheme.bodyMedium
-                                                    ?.copyWith(
-                                                      color: kBlackColor900,
-                                                    ),
-                                              ),
-                                            ],
+                                      style: context.textTheme.titleSmall,
                                     ),
 
+                                    // User position - display role from backend
+                                    RoleChips(roles: user.roles),
                                     // kVerticalSpace,
                                   ],
                                 ),

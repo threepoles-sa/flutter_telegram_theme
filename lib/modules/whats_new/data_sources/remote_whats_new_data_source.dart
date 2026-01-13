@@ -16,6 +16,11 @@ class RemoteWhatsNewDataSource extends AbstractRepository {
     try {
       final Response<dynamic> response = await apiBaseHelper.get(
         endpoint: endpoint,
+        cacheOptions: CacheOptions(
+          store: MemCacheStore(),
+          policy: CachePolicy.forceCache,
+          maxStale: const Duration(minutes: 5),
+        )
       );
 
       try {

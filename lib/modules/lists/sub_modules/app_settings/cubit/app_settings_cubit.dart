@@ -72,7 +72,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
       final AuthSettings updatedAuthSettings = oldAuthSettings.customCopyWith(
         quickLoginUserPhoneNumber: state.user.phoneNumber,
-        isQuickLoginOwner: state.user.role.isAdmin,
+        isQuickLoginOwner: state.user.roles.any((r) => r.isAdmin),
         removeQuickLoginUserId: !status,
       );
 

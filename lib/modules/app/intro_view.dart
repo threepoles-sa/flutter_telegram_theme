@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:dynamic_page/dynamic_page.dart' as dp;
@@ -29,6 +31,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/injections/injection.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_dummy_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_remote_data_source.dart';
@@ -39,8 +42,13 @@ import 'package:salon_template/modules/whats_new/whats_new_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/services/app_update_service.dart';
+import 'package:salon_template/services/event_providers/mixpanel_provider.dart';
+import 'package:salon_template/services/event_providers/posthog_provider.dart';
+import 'package:salon_template/services/quick_actions_service.dart';
+import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -50,7 +58,9 @@ import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -79,6 +89,10 @@ class _IntroViewState extends State<IntroView>
   final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
   String? appVersion;
   // (App name and slogan removed - no fade animations needed)
+
+  Timer? _loadWatchdogTimer;
+  bool _didNavigateAway = false;
+  String? _errorMessage;
 
   // EventSender eventSender = EventSender(
   //   postHogApiKey: Env.postHogApiKey,
@@ -145,11 +159,11 @@ class _IntroViewState extends State<IntroView>
         });
       }
       final String? oldVersion = appSettings.appVersion;
-      final String newVersion = packageInfo.version;
+      final String currentVersion = packageInfo.version;
 
       // If versions differ, attempt to fetch remote 'What's New' widgets first.
       final bool versionsDiffer =
-          oldVersion != null && oldVersion != newVersion;
+          oldVersion != null && oldVersion != currentVersion;
 
       if (versionsDiffer) {
         final WhatsNewRepository repo = WhatsNewRepository(
@@ -183,7 +197,7 @@ class _IntroViewState extends State<IntroView>
             });
             // Persist the new version in app settings so the sheet won't show again
             final AppSettings updated = appSettings.copyWith(
-              appVersion: newVersion,
+              appVersion: currentVersion,
             );
             if (appServices != null) {
               await appServices.updateAppSettings(updated);
@@ -191,18 +205,118 @@ class _IntroViewState extends State<IntroView>
           }
         });
       }
+
+      // If oldVersion is null (first launch), just store the current version
+      // to avoid showing "What's New" on first install.
+      // Also to show "What's New" to the next time the app is updated.
+      if (oldVersion == null) {
+        final AppSettings updated = appSettings.copyWith(
+          appVersion: currentVersion,
+        );
+        if (appServices != null) {
+          await appServices.updateAppSettings(updated);
+        }
+      }
     } catch (e, s) {
       logger.e('Failed to show Whats New sheet', error: e, stackTrace: s);
+      // Non-critical error, just report to Sentry
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap(<String, dynamic>{
+          'context': 'IntroView._maybeShowWhatsNewSheet',
+        }),
+      );
     }
   }
 
   @override
   void dispose() {
+    _loadWatchdogTimer?.cancel();
     _animationController.dispose();
     newPasswordController.dispose();
     confirmPasswordController.dispose();
     confirmPasswordFocusNode.dispose();
     super.dispose();
+  }
+
+  void _markNavigatedAway() {
+    _didNavigateAway = true;
+    _loadWatchdogTimer?.cancel();
+  }
+
+  Future<void> _fallbackToLogin(
+    String reason, {
+    Object? error,
+    StackTrace? stackTrace,
+  }) async {
+    logger.w(
+      'IntroView fallback to login. Reason: $reason',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    await Sentry.captureMessage(
+      'IntroView fallback to login: $reason (routeTo: ${widget.routeTo})',
+      level: SentryLevel.warning,
+    );
+
+    if (!context.mounted) {
+      return;
+    }
+    try {
+      _markNavigatedAway();
+      context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+        OnboardingRoute(isLoginMode: true),
+      ]);
+    } catch (navError, navStack) {
+      logger.e(
+        'Failed to navigate to login in fallback',
+        error: navError,
+        stackTrace: navStack,
+      );
+      await Sentry.captureException(
+        navError,
+        stackTrace: navStack,
+        hint: Hint.withMap(<String, dynamic>{
+          'context': 'IntroView._fallbackToLogin',
+        }),
+      );
+    }
+  }
+
+  void _showErrorOnScreen(Object? error, StackTrace? stack, {String? title}) {
+    // Don't show detailed overlay in production flavors, but always log and report.
+    final String errorText = error?.toString() ?? 'Unknown error';
+    final String stackText = stack != null
+        ? '\n${stack.toString().split('\n').take(8).join('\n')}'
+        : '';
+
+    // Always log and send to Sentry for visibility
+    logger.e(
+      'Showing error on screen: $errorText',
+      error: error,
+      stackTrace: stack,
+    );
+    Sentry.captureException(
+      error ?? 'Unknown error',
+      stackTrace: stack,
+      hint: Hint.withMap(<String, dynamic>{
+        'context': 'IntroView._showErrorOnScreen',
+        'title': title,
+      }),
+    );
+
+    if (flavor.isProduction) return;
+
+    // If we're not mounted, we can't update the UI, but the error is still reported above.
+    if (!mounted) return;
+
+    final String display =
+        (title != null ? '$title\n' : '') + errorText + stackText;
+    setState(() {
+      _errorMessage = display;
+    });
+    _loadWatchdogTimer?.cancel();
   }
 
   /// Initializes core services (CacheBase, ApiBaseHelper) and returns auth settings
@@ -217,7 +331,21 @@ class _IntroViewState extends State<IntroView>
   _initializeCoreServices() async {
     final AuthCache authCache = const AuthCache();
     final AuthSettings? authSettings = await authCache.getAuthSettings;
-    final UserToken? activeToken = authSettings?.getActiveUser;
+
+    final UserToken? activeToken =
+        authSettings?.loggedUserData.entries
+            .firstWhereOrNull(
+              (MapEntry<String, UserToken> element) =>
+                  element.value.salonId == authSettings.activeSalonId &&
+                  element.key == authSettings.activeUserId,
+            )
+            ?.value ??
+        authSettings?.loggedUserData.entries
+            .firstWhereOrNull(
+              (MapEntry<String, UserToken> element) =>
+                  element.value.salonId == authSettings.activeSalonId,
+            )
+            ?.value;
 
     final CacheBase cacheBase = await CacheBase.getInstance();
     final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
@@ -277,90 +405,129 @@ class _IntroViewState extends State<IntroView>
     Salon? salon;
     SalonSettings? salonSettings;
 
+    logger.i(
+      'Salon: ${authSettings?.activeSalonId}, User: ${authSettings?.activeUserId} activeToken: $activeToken',
+    );
+
     if (activeToken != null) {
-      await Future.wait(<Future<bool>>[
-        // Get user data & salon data
-        userRepository.getCurrentUser().then(
-          (Either<ApiException, Tuple2<Salon, User>> value) => value.fold(
-            (ApiException l) async => userRepository.refreshToken().then(
-              (Either<ApiException, String> value) => value.fold(
-                (ApiException l) async {
-                  // Close old token - Updating auth settings
-                  final Map<String, UserToken> authUserData =
-                      Map<String, UserToken>.from(authSettings!.loggedUserData);
-                  authUserData[user?.id ?? '1'] = UserToken(
-                    salonId: authSettings.activeSalonId ?? '',
-                    token: user?.token ?? '',
-                    isAbleToRefresh: false,
-                    lastUpdated: DateTime.now(),
-                  );
-                  final AuthSettings updated = authSettings.copyWith(
-                    activeUserId: user?.id,
-                    loggedUserData: authUserData,
-                  );
-                  await authCache.putAuthSettings(updated);
-                  return false;
-                },
-                (String r) async {
-                  logger.i('Token refreshed successfully: $r');
-                  apiBaseHelper.updateToken(AppStrings.tokenKey(r));
-
-                  authSettings?.loggedUserData[authSettings.activeUserId ??
-                      ''] = activeToken.copyWith(
-                    token: r,
-                  );
-                  await authCache.putAuthSettings(authSettings!);
-
-                  // Retry the request
-                  return userRepository.getCurrentUser().then(
-                    (
-                      Either<ApiException, Tuple2<Salon, User>> value,
-                    ) => value.fold(
-                      (ApiException l) {
-                        logger.e(
-                          'Error occurred while loading user data: ${l.message}',
+      try {
+        await Future.wait(<Future<bool>>[
+          // Get user data & salon data
+          userRepository.getCurrentUser().then(
+            (Either<ApiException, Tuple2<Salon, User>> value) => value.fold(
+              (ApiException l) async => userRepository.refreshToken().then(
+                (Either<ApiException, String> value) => value.fold(
+                  (ApiException l) async {
+                    // Close old token - Updating auth settings
+                    final Map<String, UserToken> authUserData =
+                        Map<String, UserToken>.from(
+                          authSettings!.loggedUserData,
                         );
-                        return false;
-                      },
-                      (Tuple2<Salon, User> r) {
-                        salon = r.value1;
-                        user = r.value2;
-                        return true;
-                      },
-                    ),
-                  );
-                },
-              ),
-            ),
-            (Tuple2<Salon, User> r) {
-              logger.i('User: ${r.value2}\nSalon: ${r.value1}');
-              salon = r.value1;
-              user = r.value2;
-              return true;
-            },
-          ),
-        ),
+                    authUserData[user?.id ?? '1'] = UserToken(
+                      salonId: authSettings.activeSalonId ?? '',
+                      token: user?.token ?? '',
+                      isAbleToRefresh: false,
+                      lastUpdated: DateTime.now(),
+                    );
+                    final AuthSettings updated = authSettings.copyWith(
+                      activeUserId: user?.id,
+                      loggedUserData: authUserData,
+                    );
+                    await authCache.putAuthSettings(updated);
+                    return false;
+                  },
+                  (String r) async {
+                    logger.i('Token refreshed successfully: $r');
+                    apiBaseHelper.updateToken(AppStrings.tokenKey(r));
 
-        // Get salon settings
-        salonRepository.getSalonSettings().then(
-          (Either<ApiException, SalonSettings> value) => value.fold(
-            (ApiException l) {
-              logger.e(
-                'Error occurred while loading salon settings: ${l.message}',
-              );
-              salonSettings = const SalonSettings();
-              return false;
-            },
-            (SalonSettings result) {
-              salonSettings = result;
-              return true;
-            },
+                    authSettings?.loggedUserData[authSettings.activeUserId ??
+                        ''] = activeToken.copyWith(
+                      token: r,
+                    );
+                    await authCache.putAuthSettings(authSettings!);
+
+                    // Retry the request
+                    return userRepository.getCurrentUser().then(
+                      (
+                        Either<ApiException, Tuple2<Salon, User>> value,
+                      ) => value.fold(
+                        (ApiException l) {
+                          logger.e(
+                            'Error occurred while loading user data: ${l.message}',
+                          );
+                          Sentry.captureException(
+                            l,
+                            hint: Hint.withMap(<String, dynamic>{
+                              'context':
+                                  'IntroView._loadUserAndSalonData.retryGetCurrentUser',
+                            }),
+                          );
+                          return false;
+                        },
+                        (Tuple2<Salon, User> r) {
+                          salon = r.value1;
+                          user = r.value2;
+                          return true;
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+              (Tuple2<Salon, User> r) {
+                logger.i('User: ${r.value2}\nSalon: ${r.value1}');
+                salon = r.value1;
+                user = r.value2;
+                return true;
+              },
+            ),
           ),
-        ),
-      ]);
+
+          // Get salon settings
+          salonRepository.getSalonSettings().then(
+            (Either<ApiException, SalonSettings> value) => value.fold(
+              (ApiException l) {
+                logger.e(
+                  'Error occurred while loading salon settings: ${l.message}',
+                );
+                Sentry.captureException(
+                  l,
+                  hint: Hint.withMap(<String, dynamic>{
+                    'context':
+                        'IntroView._loadUserAndSalonData.getSalonSettings',
+                  }),
+                );
+                salonSettings = const SalonSettings();
+                return false;
+              },
+              (SalonSettings result) {
+                salonSettings = result;
+                return true;
+              },
+            ),
+          ),
+        ]).timeout(const Duration(seconds: 25));
+      } on TimeoutException catch (e, s) {
+        logger.w(
+          'Timed out while loading user/salon data',
+          error: e,
+          stackTrace: s,
+        );
+        await Sentry.captureException(
+          e,
+          stackTrace: s,
+          hint: Hint.withMap(<String, dynamic>{
+            'context': 'IntroView._loadUserAndSalonData.timeout',
+          }),
+        );
+      }
     }
 
-    return (user: user, salon: salon, salonSettings: salonSettings);
+    return (
+      user: authSettings?.activeUserId.isNotBlank ?? false ? user : null,
+      salon: salon,
+      salonSettings: salonSettings,
+    );
   }
 
   /// Registers all dependency injection singletons
@@ -372,6 +539,32 @@ class _IntroViewState extends State<IntroView>
     GetIt.I.registerSingleton<ApiBaseHelper>(apiBaseHelper);
     GetIt.I.registerSingleton<CacheBase>(cacheBase);
     GetIt.I.registerSingleton<AppServices>(appServices);
+
+    // Provide a concrete TimezoneConfig so injectable-generated TimezoneService
+    // won't try to resolve primitive String/Map dependencies that are not
+    // registered. Use salon countryCode when available to choose sensible
+    // defaults.
+    final String defaultCountryCode =
+        appServices.salon?.countryCode?.toUpperCase() ?? 'SA';
+    final Map<String, String> mergedMap = TimezoneConfig().effectiveMap;
+    final String defaultTimezone =
+        mergedMap[defaultCountryCode] ?? TimezoneConfig().defaultTimezone;
+    GetIt.I.registerSingleton<TimezoneConfig>(
+      TimezoneConfig(
+        defaultCountryCode: defaultCountryCode,
+        defaultTimezone: defaultTimezone,
+        countryToTimezoneMap: mergedMap,
+      ),
+    );
+
+    // Register UserRepository for injectable dependencies
+    GetIt.I.registerSingleton<UserRepository>(
+      UserRepository(
+        apiBaseHelper: apiBaseHelper,
+        userId: appServices.user?.id,
+        salonId: appServices.salon?.id,
+      ),
+    );
 
     // Register repositories
     GetIt.I.registerSingleton<PosRepository>(
@@ -390,7 +583,22 @@ class _IntroViewState extends State<IntroView>
       GetIt.I.registerSingleton<AppUpdateService>(AppUpdateService());
     }
 
-    await GetIt.I.allReady();
+    // Avoid hanging forever if there are pending async singletons registered elsewhere.
+    try {
+      await GetIt.I.allReady(
+        timeout: const Duration(seconds: 5),
+        ignorePendingAsyncCreation: true,
+      );
+    } catch (e, s) {
+      logger.w('GetIt.allReady timed out/failed', error: e, stackTrace: s);
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap(<String, dynamic>{
+          'context': 'IntroView._registerDependencies.allReady',
+        }),
+      );
+    }
   }
 
   /// Sets up event sender with user properties
@@ -406,7 +614,6 @@ class _IntroViewState extends State<IntroView>
           ),
         ],
         flavor: flavor.name,
-        deviceId: appServices?.deviceId ?? '',
         userId: appServices?.user?.id ?? '',
         currentPathGetter: () {
           final String currentPath = globalAppRouter.currentPath;
@@ -431,25 +638,66 @@ class _IntroViewState extends State<IntroView>
     required EventSender eventSender,
     required AppServicesImplementation? appServices,
   }) async {
-    if (appServices?.salon != null && appServices?.user == null) {
-      // If we have a salon but no user, push to switch account page
-      eventSender.addRouteToEvent(
-        SwitchAccountRoute.name,
-        properties: <String, dynamic>{
-          AppStrings.salonName: appServices?.salon?.id ?? '',
-          AppStrings.salonId: appServices?.salon?.id ?? '',
-        },
-      );
-      if (!context.mounted) return;
+    try {
+      // Check if routeTo is the intro screen itself (e.g., from browser back button)
+      // In this case, treat it as if there's no routeTo and navigate based on auth state
+      final bool isIntroRoute =
+          widget.routeTo == null ||
+          widget.routeTo == DeepLinks.introScreen ||
+          widget.routeTo!.contains('intro_screen');
 
-      context.appRouter.replace(const SwitchAccountRoute());
-    } else if (widget.routeTo != null) {
-      await routeToNextScreen(
-        routeTo: widget.routeTo ?? '',
-        isUserLoggedIn: appServices?.user != null,
+      final AuthSettings? authSettings = appServices?.authSettings;
+
+      if (authSettings?.activeUserId == null &&
+          authSettings?.activeSalonId != null &&
+          (authSettings?.isSwitchUserEnable ?? false)) {
+        // If we have a salon but no user, push to switch account page
+        eventSender.addRouteToEvent(
+          SwitchAccountRoute.name,
+          properties: <String, dynamic>{
+            AppStrings.salonName: appServices?.salon?.id ?? '',
+            AppStrings.salonId: appServices?.salon?.id ?? '',
+          },
+        );
+        if (!context.mounted) {
+          return;
+        }
+
+        context.appRouter.replace(const SwitchAccountRoute());
+      } else if (widget.routeTo != null && !isIntroRoute) {
+        await routeToNextScreen(
+          routeTo: widget.routeTo ?? '',
+          isUserLoggedIn: appServices?.user != null,
+        );
+      } else {
+        await _navigateToHome(
+          eventSender: eventSender,
+          appServices: appServices,
+        );
+      }
+    } catch (e, s) {
+      logger.e('Error in _handleNavigation', error: e, stackTrace: s);
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap(<String, dynamic>{
+          'context': 'IntroView._handleNavigation',
+          'hasUser': appServices?.user != null,
+          'hasSalon': appServices?.salon != null,
+        }),
       );
-    } else {
-      await _navigateToHome(eventSender: eventSender, appServices: appServices);
+
+      // Fallback: navigate to login
+      if (context.mounted) {
+        if (flavor.isProduction) {
+          context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+            OnboardingRoute(isLoginMode: true),
+          ]);
+        } else {
+          _showErrorOnScreen(e, s);
+          return;
+        }
+      }
     }
   }
 
@@ -458,34 +706,73 @@ class _IntroViewState extends State<IntroView>
     required EventSender eventSender,
     required AppServicesImplementation? appServices,
   }) async {
-    final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
-    final AppSettings appSettings = userSettingsCubit.state.appSettings;
-    final User? user = appServices?.user;
+    try {
+      final User? user = appServices?.user;
 
-    // Show password sheet if the user doesn't have a password
-    if (!(user?.hasPassword ?? true) && !appSettings.isPasswordSheetShown) {
-      await GetIt.I<AppServices>().updateAppSettings(
-        appSettings.copyWith(isPasswordSheetShown: user?.hasPassword ?? false),
+      // If user is not logged in, redirect to login instead of home
+      if (user == null) {
+        logger.w('User is null in _navigateToHome, redirecting to login');
+        if (!context.mounted) {
+          return;
+        }
+        context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+          OnboardingRoute(isLoginMode: true),
+        ]);
+        return;
+      }
+
+      final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
+      final AppSettings appSettings = userSettingsCubit.state.appSettings;
+
+      // Show password sheet if the user doesn't have a password
+      if (!user.hasPassword && !appSettings.isPasswordSheetShown) {
+        await GetIt.I<AppServices>().updateAppSettings(
+          appSettings.copyWith(isPasswordSheetShown: user.hasPassword),
+        );
+      }
+
+      eventSender.addRouteToEvent(
+        NavigationBarRoute.name,
+        properties: <String, dynamic>{
+          AppStrings.userId: user.id ?? '',
+          AppStrings.salonId: appServices?.salon?.id ?? '',
+          AppStrings.salonName: appServices?.salon?.name ?? '',
+          AppStrings.userName: user.name,
+        },
       );
+
+      if (!context.mounted) {
+        return;
+      }
+
+      context.appRouter.replace(
+        NavigationBarRoute(
+          onInit: () => _handleNavigationBarInit(appServices, appSettings),
+        ),
+      );
+    } catch (e, s) {
+      logger.e('Error in _navigateToHome', error: e, stackTrace: s);
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap(<String, dynamic>{
+          'context': 'IntroView._navigateToHome',
+          'hasUser': appServices?.user != null,
+        }),
+      );
+
+      // Fallback: try to navigate to login
+      if (context.mounted) {
+        if (flavor.isProduction) {
+          context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+            OnboardingRoute(isLoginMode: true),
+          ]);
+        } else {
+          _showErrorOnScreen(e, s);
+          return;
+        }
+      }
     }
-
-    eventSender.addRouteToEvent(
-      NavigationBarRoute.name,
-      properties: <String, dynamic>{
-        AppStrings.userId: user?.id ?? '',
-        AppStrings.salonId: appServices?.salon?.id ?? '',
-        AppStrings.salonName: appServices?.salon?.name ?? '',
-        AppStrings.userName: user?.name ?? '',
-      },
-    );
-
-    if (!context.mounted) return;
-
-    context.appRouter.replace(
-      NavigationBarRoute(
-        onInit: () => _handleNavigationBarInit(appServices, appSettings),
-      ),
-    );
   }
 
   /// Handles initialization logic after NavigationBar is mounted
@@ -493,7 +780,9 @@ class _IntroViewState extends State<IntroView>
     AppServicesImplementation? appServices,
     AppSettings appSettings,
   ) {
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      return;
+    }
 
     if (appServices?.salon?.status.isSubscriptionExpired ?? false) {
       CustomBottomSheet.showSubscriptionBottomSheet(context);
@@ -520,7 +809,9 @@ class _IntroViewState extends State<IntroView>
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
     bool isLoading = false;
 
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      return;
+    }
 
     CustomBottomSheet.show(
       context,
@@ -739,13 +1030,52 @@ class _IntroViewState extends State<IntroView>
   }
 
   Future<void> loadData() async {
+    _loadWatchdogTimer?.cancel();
+    _loadWatchdogTimer = Timer(const Duration(seconds: 35), () {
+      if (!_didNavigateAway && context.mounted) {
+        _fallbackToLogin('loadData watchdog timeout');
+      }
+    });
+
     try {
       CountryHelper.getCountryCode();
 
-      // Skip initialization if services are already registered
+      // Handle case when services are already registered (e.g., browser back after logout)
       if (GetIt.I.isRegistered<AppServices>() &&
           GetIt.I.isRegistered<ApiBaseHelper>() &&
           GetIt.I.isRegistered<CacheBase>()) {
+        final AppServices appServices = GetIt.I<AppServices>();
+
+        // If user is logged out, redirect to login
+        if (appServices.user == null && appServices.salon == null) {
+          if (context.mounted) {
+            context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+              OnboardingRoute(isLoginMode: true),
+            ]);
+          }
+          return;
+        }
+
+        // If user is logged in, redirect to home
+        if (appServices.user != null) {
+          if (context.mounted) {
+            context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+              NavigationBarRoute(),
+            ]);
+          }
+          return;
+        }
+
+        // If only salon exists (switch account scenario)
+        if (appServices.salon != null) {
+          if (context.mounted) {
+            context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+              const SwitchAccountRoute(),
+            ]);
+          }
+          return;
+        }
+
         return;
       }
 
@@ -772,20 +1102,64 @@ class _IntroViewState extends State<IntroView>
       );
 
       // Step 3: Load user and salon data
+      // Get the active token for the active current salon
+      final UserToken? activeToken =
+          coreServices.activeToken ??
+          coreServices.authSettings?.loggedUserData.entries
+              .firstWhereOrNull(
+                (MapEntry<String, UserToken> element) =>
+                    element.value.salonId ==
+                        coreServices.authSettings?.activeSalonId &&
+                    element.key == coreServices.authSettings?.activeUserId,
+              )
+              ?.value;
+
+      logger.i(
+        'ActiveToken for data load: ${coreServices.authSettings?.loggedUserData.entries.where((MapEntry<String, UserToken> element) => element.value.salonId == coreServices.authSettings?.activeSalonId && element.key == coreServices.authSettings?.activeUserId).toList()}',
+      );
       final ({Salon? salon, SalonSettings? salonSettings, User? user})
       userData = await _loadUserAndSalonData(
         userRepository: userRepository,
         salonRepository: salonRepository,
         authSettings: coreServices.authSettings,
-        activeToken: coreServices.activeToken,
+        activeToken: activeToken,
         apiBaseHelper: coreServices.apiBaseHelper,
         authCache: authCache,
       );
 
       // Step 4: Create AppServices instance
+      String? deviceId;
+      if (!kIsWeb) {
+        try {
+          deviceId = await FlutterUdid.consistentUdid.timeout(
+            const Duration(seconds: 4),
+          );
+        } on TimeoutException catch (e, s) {
+          logger.w('Timed out while reading deviceId', error: e, stackTrace: s);
+          await Sentry.captureException(
+            e,
+            stackTrace: s,
+            hint: Hint.withMap(<String, dynamic>{
+              'context': 'IntroView.loadData.deviceIdTimeout',
+            }),
+          );
+          deviceId = null;
+        } catch (e, s) {
+          logger.w('Failed to read deviceId', error: e, stackTrace: s);
+          await Sentry.captureException(
+            e,
+            stackTrace: s,
+            hint: Hint.withMap(<String, dynamic>{
+              'context': 'IntroView.loadData.deviceIdError',
+            }),
+          );
+          deviceId = null;
+        }
+      }
+
       final AppServicesImplementation appServices = AppServicesImplementation(
         cacheBase: coreServices.cacheBase,
-        deviceId: kIsWeb ? null : await FlutterUdid.consistentUdid,
+        deviceId: deviceId,
         authSettings: coreServices.authSettings,
         user: userData.user,
         salon: userData.salon,
@@ -799,6 +1173,28 @@ class _IntroViewState extends State<IntroView>
         appServices: appServices,
       );
 
+      // Step 5b: Configure injectable dependencies (after manual registrations)
+      // Initialize timezone database before DI that may resolve TimezoneService
+      try {
+        tzdata.initializeTimeZones();
+        logger.i('Timezone database initialized');
+      } catch (e, s) {
+        logger.e(
+          'Failed to initialize timezone database',
+          error: e,
+          stackTrace: s,
+        );
+        // Non-critical but important to track
+        await Sentry.captureException(
+          e,
+          stackTrace: s,
+          hint: Hint.withMap(<String, dynamic>{
+            'context': 'IntroView.loadData.initializeTimeZones',
+          }),
+        );
+      }
+      configureDependencies();
+
       // Step 6: Check for app updates after all services are ready
       if (GetIt.I.isRegistered<AppUpdateService>() && context.mounted) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -811,7 +1207,8 @@ class _IntroViewState extends State<IntroView>
       // Step 7: Show "What's New" sheet if needed
       final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
       final AppSettings appSettings = userSettingsCubit.state.appSettings;
-      await _maybeShowWhatsNewSheet(appServices, appSettings);
+      // Non-critical; don't block navigation.
+      _maybeShowWhatsNewSheet(appServices, appSettings).ignore();
 
       // Step 8: Setup event sender
       final EventSender eventSender = _setupEventSender(appServices);
@@ -839,127 +1236,168 @@ class _IntroViewState extends State<IntroView>
         eventSender: eventSender,
         appServices: appServices,
       );
+
+      _markNavigatedAway();
+
+      // Step 10: Initialize Quick Actions after a short delay (After navigation)
+      Future<void>.delayed(const Duration(milliseconds: 200), () {
+        // Initialize Quick Actions for home screen shortcuts
+        QuickActionsService.instance.initialize();
+      });
     } catch (e, s) {
       logger.e('Error occurred while loading data', error: e, stackTrace: s);
-    }
-  }
 
-  /// Extracts the target path by removing the navigation_bar segment
-  String _extractTargetPath(String path) {
-    final List<String> segments = path
-        .split('/')
-        .where((String s) => s.isNotEmpty)
-        .toList();
-    segments.removeWhere(
-      (String segment) => segment == DeepLinks.navigationBar,
-    );
-    return segments.isEmpty ? '/' : '/${segments.join('/')}';
+      // Report to Sentry
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap(<String, dynamic>{
+          'context': 'IntroView.loadData',
+          'routeTo': widget.routeTo,
+        }),
+      );
+
+      // CRITICAL: In production, navigate to login as fallback.
+      if (context.mounted) {
+        if (flavor.isProduction) {
+          try {
+            _markNavigatedAway();
+            context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+              OnboardingRoute(isLoginMode: true),
+            ]);
+          } catch (navError, navStack) {
+            logger.e(
+              'Failed to navigate to login after error',
+              error: navError,
+              stackTrace: navStack,
+            );
+            await Sentry.captureException(
+              navError,
+              stackTrace: navStack,
+              hint: Hint.withMap(<String, dynamic>{
+                'context': 'IntroView.loadData.fallbackNavigation',
+              }),
+            );
+          }
+        } else {
+          // Non-production: show the error on-screen for debugging and allow retry
+          _showErrorOnScreen(e, s);
+          return;
+        }
+      }
+    } finally {
+      _loadWatchdogTimer?.cancel();
+    }
   }
 
   Future<void> routeToNextScreen({
     required String routeTo,
     required bool isUserLoggedIn,
   }) async {
-    // If navigating to onboarding, ensure prefetch and registration first
-    if (routeTo == '/onboarding' || routeTo == OnboardingRoute.name) {
-      // Prefetch already handled in loadData, so just navigate
-      context.appRouter.replace(OnboardingRoute());
-      return;
-    }
-
-    logger.i('Route to next screen: $routeTo');
-
-    if (GetIt.I.isRegistered<EventSender>() &&
-        GetIt.I.isRegistered<AppServices>()) {
-      final EventSender eventSender = GetIt.I<EventSender>();
-      final AppServices appServices = GetIt.I<AppServices>();
-
-      eventSender.addRouteToEvent(
-        routeTo,
-        properties: <String, dynamic>{
-          AppStrings.salonId: appServices.salon?.id ?? '',
-          AppStrings.userId: appServices.user?.id ?? '',
-          AppStrings.salonName: appServices.salon?.name ?? '',
-          AppStrings.userName: appServices.user?.name ?? '',
-        },
-      );
-    }
-
-    if ((routeTo.length) > 1) {
-      if (!context.mounted) {
+    try {
+      // If navigating to onboarding, ensure prefetch and registration first
+      if (routeTo == '/onboarding' || routeTo == OnboardingRoute.name) {
+        // Prefetch already handled in loadData, so just navigate
+        context.appRouter.replace(OnboardingRoute());
         return;
       }
 
-      // Check if the route contains navigation_bar
-      if (routeTo.contains(DeepLinks.navigationBar)) {
-        // Extract the actual target path without navigation_bar
-        final String targetPath = _extractTargetPath(routeTo);
+      logger.i('Route to next screen: $routeTo');
 
-        logger.i('Deep link contains navigation_bar. Target path: $targetPath');
+      if (GetIt.I.isRegistered<EventSender>() &&
+          GetIt.I.isRegistered<AppServices>()) {
+        final EventSender eventSender = GetIt.I<EventSender>();
+        final AppServices appServices = GetIt.I<AppServices>();
 
-        // Initialize NavigationBar first
-        context.appRouter.replace(
-          NavigationBarRoute(
-            onInit: () {
-              logger.i('NavigationBar initialized, navigating to: $targetPath');
-
-              if (!context.mounted) {
-                return;
-              }
-
-              // Navigate to the target route after navigation bar is ready
-              if (targetPath.isNotEmpty && targetPath != '/') {
-                // Use a small delay to ensure NavigationBar is fully initialized
-                Future.delayed(const Duration(milliseconds: 100), () {
-                  if (context.mounted) {
-                    final String cleanPath = targetPath;
-
-                    logger.i('Attempting to navigate to: $cleanPath');
-
-                    context.appRouter.navigateNamed(
-                      cleanPath,
-                      includePrefixMatches: true,
-                      onFailure: (NavigationFailure failure) {
-                        logger.e('Navigation failed: ${failure.toString()}');
-                      },
-                    );
-                  }
-                });
-              }
-            },
-          ),
-        );
-      } else {
-        // Direct navigation for non-navigation_bar routes
-        logger.i('Direct navigation to: $routeTo');
-
-        context.appRouter.replaceNamed(
+        eventSender.addRouteToEvent(
           routeTo,
-          includePrefixMatches: true,
-          onFailure: (NavigationFailure failure) {
-            logger.e(
-              'Failed to navigate to the next screen: ${failure.toString()}',
-            );
-            if (context.mounted) {
-              context.appRouter.replace(
-                isUserLoggedIn
-                    ? NavigationBarRoute() as PageRouteInfo
-                    : OnboardingRoute(),
-              );
-            }
+          properties: <String, dynamic>{
+            AppStrings.salonId: appServices.salon?.id ?? '',
+            AppStrings.userId: appServices.user?.id ?? '',
+            AppStrings.salonName: appServices.salon?.name ?? '',
+            AppStrings.userName: appServices.user?.name ?? '',
           },
         );
       }
-    } else {
-      if (!context.mounted) {
-        return;
-      }
 
-      context.appRouter.replace(
-        isUserLoggedIn
-            ? NavigationBarRoute() as PageRouteInfo
-            : OnboardingRoute(),
+      if ((routeTo.length) > 1) {
+        if (!context.mounted) {
+          return;
+        }
+
+        // Check if the route contains navigation_bar
+        if (routeTo.contains(DeepLinks.navigationBar)) {
+          logger.i(
+            'Deep link contains navigation_bar. Navigating to full path: $routeTo',
+          );
+
+          // Use single replaceNamed with full path to avoid URL sync issues on web
+          context.appRouter.replacePath(
+            routeTo,
+            includePrefixMatches: true,
+            onFailure: (NavigationFailure failure) {
+              logger.e('Failed to navigate to path: ${failure.toString()}');
+              if (context.mounted) {
+                // Fallback to NavigationBar on failure
+                context.appRouter.replace(NavigationBarRoute());
+              }
+            },
+          );
+        } else {
+          // Direct navigation for non-navigation_bar routes
+          logger.i('Direct navigation to: $routeTo');
+
+          context.appRouter.replacePath(
+            routeTo,
+            includePrefixMatches: true,
+            onFailure: (NavigationFailure failure) {
+              logger.e(
+                'Failed to navigate to the next screen: ${failure.toString()}',
+              );
+              if (context.mounted) {
+                context.appRouter.replace(
+                  isUserLoggedIn
+                      ? NavigationBarRoute() as PageRouteInfo
+                      : OnboardingRoute(),
+                );
+              }
+            },
+          );
+        }
+      } else {
+        if (!context.mounted) {
+          return;
+        }
+
+        context.appRouter.replace(
+          isUserLoggedIn
+              ? NavigationBarRoute() as PageRouteInfo
+              : OnboardingRoute(),
+        );
+      }
+    } catch (e, s) {
+      logger.e('Error in routeToNextScreen', error: e, stackTrace: s);
+      await Sentry.captureException(
+        e,
+        stackTrace: s,
+        hint: Hint.withMap(<String, dynamic>{
+          'context': 'IntroView.routeToNextScreen',
+          'routeTo': widget.routeTo,
+          'isUserLoggedIn': isUserLoggedIn,
+        }),
       );
+
+      // Fallback navigation
+      if (context.mounted) {
+        if (flavor.isProduction) {
+          context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+            OnboardingRoute(isLoginMode: true),
+          ]);
+        } else {
+          _showErrorOnScreen(e, s);
+          return;
+        }
+      }
     }
   }
 
@@ -1012,6 +1450,78 @@ class _IntroViewState extends State<IntroView>
                 ),
               ),
             ),
+
+            // Error overlay for non-production flavors
+            if (_errorMessage != null && !flavor.isProduction)
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black54,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 700),
+                      child: Card(
+                        elevation: 8,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const Text(
+                                'An error occurred',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              SizedBox(
+                                height: 180,
+                                child: SingleChildScrollView(
+                                  child: Text(
+                                    _errorMessage ?? '',
+                                    style: const TextStyle(
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: <Widget>[
+                                  TextButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        _errorMessage = null;
+                                      });
+                                      loadData();
+                                    },
+                                    child: const Text('Retry'),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  ElevatedButton(
+                                    onPressed: () {
+                                      _markNavigatedAway();
+                                      if (context.mounted) {
+                                        context.appRouter.replaceAll(
+                                          <PageRouteInfo<Object?>>[
+                                            OnboardingRoute(isLoginMode: true),
+                                          ],
+                                        );
+                                      }
+                                    },
+                                    child: const Text('Go to Login'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

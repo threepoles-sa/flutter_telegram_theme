@@ -25,10 +25,15 @@ class FilterSection extends StatelessWidget {
 
   void updateFilter(BuildContext context, FilterData filterData) {
     context.read<ReservationManagementCubit>().setFilterData(filterData);
-    easyRefreshController.callRefresh(
-      force: true,
-      scrollController: scrollController,
-    );
+
+    // In month/3-days views we fetch via cubit date-range loading.
+    // EasyRefresh is list-view specific and would otherwise fetch the wrong range.
+    if (state.viewMode == ReservationViewMode.list) {
+      easyRefreshController.callRefresh(
+        force: true,
+        scrollController: scrollController,
+      );
+    }
   }
 
   @override
@@ -58,7 +63,9 @@ class FilterSection extends StatelessWidget {
                 filterData.statuses.isEmpty &&
                     filterData.paymentMethods.isEmpty &&
                     (filterData.specialistsIds.isEmpty ||
-                        user.role.isSpecialist) &&
+                        !PermissionHelper.hasPermission(
+                          PermissionKey.viewAllAppointments,
+                        )) &&
                     filterData.servicesIds.isEmpty &&
                     filterData.servicesPackageIds.isEmpty &&
                     filterData.statuses.isEmpty &&
@@ -92,9 +99,12 @@ class FilterSection extends StatelessWidget {
                           context,
                           FilterData(
                             sortBy: SortBy.newest,
-                            specialistsIds: user.role.isSpecialist
-                                ? <String>[user.id ?? '']
-                                : <String>[],
+                            specialistsIds:
+                                PermissionHelper.hasPermission(
+                                  PermissionKey.viewAllAppointments,
+                                )
+                                ? <String>[]
+                                : <String>[user.id ?? ''],
                           ),
                         );
                       },
@@ -114,265 +124,269 @@ class FilterSection extends StatelessWidget {
               ),
               children: <Widget>[
                 // Sort by
-                FilterBox(
-                  title: filterData.sortBy != null
-                      ? filterData.sortBy!.title.tr()
-                      : LocaleKeys.sort.tr(),
-                  // appliedFiltersCount: filterData.sortBy != null ? 1 : 0,
-                  isEnabled: filterData.sortBy != null,
-                  margin: filterBoxMargin,
-                  onTap: () {
-                    eventSender?.addEvent(
-                      AnalyticsEvent(
-                        eventTag.itemClicked,
-                        properties: <String, dynamic>{
-                          'item_name': 'reservation_filter',
-                          'filter_type': 'sort_by',
-                        },
-                      ),
-                    );
-                    if (!isFunctionActionAccessible(
-                      action: FunctionAction.localAction,
-                    )) {
-                      return;
-                    }
-                    SortBy? sortBy = filterData.sortBy;
+                if (state.viewMode == ReservationViewMode.list)
+                  FilterBox(
+                    title: filterData.sortBy != null
+                        ? filterData.sortBy!.title.tr()
+                        : LocaleKeys.sort.tr(),
+                    // appliedFiltersCount: filterData.sortBy != null ? 1 : 0,
+                    isEnabled: filterData.sortBy != null,
+                    margin: filterBoxMargin,
+                    onTap: () {
+                      eventSender?.addEvent(
+                        AnalyticsEvent(
+                          eventTag.itemClicked,
+                          properties: <String, dynamic>{
+                            'item_name': 'reservation_filter',
+                            'filter_type': 'sort_by',
+                          },
+                        ),
+                      );
+                      if (!isFunctionActionAccessible(
+                        action: FunctionAction.localAction,
+                      )) {
+                        return;
+                      }
+                      SortBy? sortBy = filterData.sortBy;
 
-                    CustomBottomSheet.show(
-                      context,
-                      title: LocaleKeys.sort_by.tr(),
-                      height: 450,
-                      widget: (BuildContext sheetContext) => StatefulBuilder(
-                        builder: (BuildContext statefulContext, setState) =>
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  LocaleKeys.sort_purchases_by.tr(),
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: kDarkWhiteColor500,
+                      CustomBottomSheet.show(
+                        context,
+                        title: LocaleKeys.sort_by.tr(),
+                        height: 450,
+                        widget: (BuildContext sheetContext) => StatefulBuilder(
+                          builder: (BuildContext statefulContext, setState) =>
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    LocaleKeys.sort_purchases_by.tr(),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kDarkWhiteColor500,
+                                    ),
                                   ),
-                                ),
-                                kVerticalSpace,
+                                  kVerticalSpace,
 
-                                // Newer
-                                Container(
-                                  margin: const EdgeInsets.only(bottom: 16),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: sortBy == SortBy.newest
-                                          ? kPrimaryColor
-                                          : kLighterGrayColor,
-                                      width: 1.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: RadioListTile<SortBy>(
-                                    value: SortBy.newest,
-                                    groupValue: sortBy,
-                                    shape: InputBorder.none,
-                                    onChanged: (SortBy? value) =>
-                                        setState(() => sortBy = value),
-                                    title: Text(
-                                      LocaleKeys.newest.tr(),
-                                      style: textTheme.bodyLarge,
-                                    ),
-                                  ),
-                                ),
-
-                                // Oldest
-                                Container(
-                                  margin: const EdgeInsets.only(bottom: 16),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: sortBy == SortBy.oldest
-                                          ? kPrimaryColor
-                                          : kLighterGrayColor,
-                                      width: 1.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: RadioListTile<SortBy>(
-                                    value: SortBy.oldest,
-                                    groupValue: sortBy,
-                                    shape: InputBorder.none,
-                                    onChanged: (SortBy? value) =>
-                                        setState(() => sortBy = value),
-                                    title: Text(
-                                      LocaleKeys.oldest.tr(),
-                                      style: textTheme.bodyLarge,
-                                    ),
-                                  ),
-                                ),
-
-                                // High price
-                                Container(
-                                  margin: const EdgeInsets.only(bottom: 16),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: sortBy == SortBy.highest
-                                          ? kPrimaryColor
-                                          : kLighterGrayColor,
-                                      width: 1.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: RadioListTile<SortBy>(
-                                    value: SortBy.highest,
-                                    groupValue: sortBy,
-                                    shape: InputBorder.none,
-                                    onChanged: (SortBy? value) =>
-                                        setState(() => sortBy = value),
-                                    title: Text(
-                                      LocaleKeys.the_highest_cost.tr(),
-                                      style: textTheme.bodyLarge,
-                                    ),
-                                  ),
-                                ),
-
-                                // Low price
-                                Container(
-                                  margin: const EdgeInsets.only(bottom: 16),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: sortBy == SortBy.lowest
-                                          ? kPrimaryColor
-                                          : kLighterGrayColor,
-                                      width: 1.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: RadioListTile<SortBy>(
-                                    value: SortBy.lowest,
-                                    groupValue: sortBy,
-                                    shape: InputBorder.none,
-                                    onChanged: (SortBy? value) =>
-                                        setState(() => sortBy = value),
-                                    title: Text(
-                                      LocaleKeys.the_lowest_cost.tr(),
-                                      style: textTheme.bodyLarge,
-                                    ),
-                                  ),
-                                ),
-                                const Spacer(),
-
-                                SafeArea(
-                                  top: false,
-                                  child: Row(
-                                    children: <Widget>[
-                                      // Apply button
-                                      Expanded(
-                                      flex: 4,
-                                      child: ElevatedButton(
-                                        onPressed: () {
-                                        updateFilter(
-                                          context,
-                                          filterData.copyWith(
-                                          sortBy: sortBy,
-                                          ),
-                                        );
-                                        appRouter.maybePop(true);
-                                        },
-                                        child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.center,
-                                        child: Text(
-                                          LocaleKeys.show_results.tr(),
-                                          maxLines: 1,
-                                          softWrap: false,
-                                        ),
-                                        ),
+                                  // Newer
+                                  Container(
+                                    margin: const EdgeInsets.only(bottom: 16),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: sortBy == SortBy.newest
+                                            ? kPrimaryColor
+                                            : kLighterGrayColor,
+                                        width: 1.5,
                                       ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: RadioListTile<SortBy>(
+                                      value: SortBy.newest,
+                                      groupValue: sortBy,
+                                      shape: InputBorder.none,
+                                      onChanged: (SortBy? value) =>
+                                          setState(() => sortBy = value),
+                                      title: Text(
+                                        LocaleKeys.newest.tr(),
+                                        style: textTheme.bodyLarge,
                                       ),
-                                      kHorizontalSpace,
+                                    ),
+                                  ),
 
-                                      // Reset button
-                                      Expanded(
-                                      flex: 2,
-                                      child: ElevatedButton(
-                                        onPressed: () => setState(
-                                        () => sortBy = SortBy.newest,
-                                        ),
-                                        style: kElevatedOutlinedButtonTheme,
-                                        child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.center,
-                                        child: Text(
-                                          LocaleKeys.reset.tr(),
-                                          maxLines: 1,
-                                          softWrap: false,
-                                          style: elevatedButtonStyle
-                                            ?.textStyle
-                                            ?.resolve(
-                                            WidgetState.values.toSet(),
-                                            )
-                                            ?.copyWith(
-                                            color: kDarkWhiteColor500,
+                                  // Oldest
+                                  Container(
+                                    margin: const EdgeInsets.only(bottom: 16),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: sortBy == SortBy.oldest
+                                            ? kPrimaryColor
+                                            : kLighterGrayColor,
+                                        width: 1.5,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: RadioListTile<SortBy>(
+                                      value: SortBy.oldest,
+                                      groupValue: sortBy,
+                                      shape: InputBorder.none,
+                                      onChanged: (SortBy? value) =>
+                                          setState(() => sortBy = value),
+                                      title: Text(
+                                        LocaleKeys.oldest.tr(),
+                                        style: textTheme.bodyLarge,
+                                      ),
+                                    ),
+                                  ),
+
+                                  // High price
+                                  Container(
+                                    margin: const EdgeInsets.only(bottom: 16),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: sortBy == SortBy.highest
+                                            ? kPrimaryColor
+                                            : kLighterGrayColor,
+                                        width: 1.5,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: RadioListTile<SortBy>(
+                                      value: SortBy.highest,
+                                      groupValue: sortBy,
+                                      shape: InputBorder.none,
+                                      onChanged: (SortBy? value) =>
+                                          setState(() => sortBy = value),
+                                      title: Text(
+                                        LocaleKeys.the_highest_cost.tr(),
+                                        style: textTheme.bodyLarge,
+                                      ),
+                                    ),
+                                  ),
+
+                                  // Low price
+                                  Container(
+                                    margin: const EdgeInsets.only(bottom: 16),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: sortBy == SortBy.lowest
+                                            ? kPrimaryColor
+                                            : kLighterGrayColor,
+                                        width: 1.5,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: RadioListTile<SortBy>(
+                                      value: SortBy.lowest,
+                                      groupValue: sortBy,
+                                      shape: InputBorder.none,
+                                      onChanged: (SortBy? value) =>
+                                          setState(() => sortBy = value),
+                                      title: Text(
+                                        LocaleKeys.the_lowest_cost.tr(),
+                                        style: textTheme.bodyLarge,
+                                      ),
+                                    ),
+                                  ),
+                                  const Spacer(),
+
+                                  SafeArea(
+                                    top: false,
+                                    child: Row(
+                                      children: <Widget>[
+                                        // Apply button
+                                        Expanded(
+                                          flex: 4,
+                                          child: ElevatedButton(
+                                            onPressed: () {
+                                              updateFilter(
+                                                context,
+                                                filterData.copyWith(
+                                                  sortBy: sortBy,
+                                                ),
+                                              );
+                                              appRouter.maybePop(true);
+                                            },
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                LocaleKeys.show_results.tr(),
+                                                maxLines: 1,
+                                                softWrap: false,
+                                              ),
                                             ),
+                                          ),
                                         ),
+                                        kHorizontalSpace,
+
+                                        // Reset button
+                                        Expanded(
+                                          flex: 2,
+                                          child: ElevatedButton(
+                                            onPressed: () => setState(
+                                              () => sortBy = SortBy.newest,
+                                            ),
+                                            style: kElevatedOutlinedButtonTheme,
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                LocaleKeys.reset.tr(),
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: elevatedButtonStyle
+                                                    ?.textStyle
+                                                    ?.resolve(
+                                                      WidgetState.values
+                                                          .toSet(),
+                                                    )
+                                                    ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                    ),
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                      ),
-                    );
-                  },
-                ),
+                                ],
+                              ),
+                        ),
+                      );
+                    },
+                  ),
 
-                // Date
-                FilterBox(
-                  title: LocaleKeys.date.tr(),
-                  isEnabled:
-                      filterData.startDate != null ||
-                      filterData.endDate != null,
-                  margin: filterBoxMargin,
-                  onTap: () {
-                    eventSender?.addEvent(
-                      AnalyticsEvent(
-                        eventTag.itemClicked,
-                        properties: <String, dynamic>{
-                          'item_name': 'reservation_filter',
-                          'filter_type': 'date',
-                        },
-                      ),
-                    );
-                    if (!isFunctionActionAccessible(
-                      action: FunctionAction.localAction,
-                    )) {
-                      return;
-                    }
+                // Date (hidden when any calendar view is active)
+                if (state.viewMode == ReservationViewMode.list)
+                  FilterBox(
+                    title: LocaleKeys.date.tr(),
+                    isEnabled:
+                        filterData.startDate != null ||
+                        filterData.endDate != null,
+                    margin: filterBoxMargin,
+                    onTap: () {
+                      eventSender?.addEvent(
+                        AnalyticsEvent(
+                          eventTag.itemClicked,
+                          properties: <String, dynamic>{
+                            'item_name': 'reservation_filter',
+                            'filter_type': 'date',
+                          },
+                        ),
+                      );
+                      if (!isFunctionActionAccessible(
+                        action: FunctionAction.localAction,
+                      )) {
+                        return;
+                      }
 
-                    CustomBottomSheet.filterDatePicker(
-                      context: context,
-                      startDate: state.filterData.startDate,
-                      endDate: state.filterData.endDate,
-                      isAllMonthsSelected: state.filterData.isAllMonthsSelected,
-                      isDateFilterFixed: state.filterData.isDateFilterFixed,
-                      onConfirm:
-                          (
-                            DateTime? startDate,
-                            DateTime? endDate,
-                            PeriodFilter? periodFilter,
-                            bool isDateFilterFixed,
-                            bool isAllMonthsSelected,
-                          ) => updateFilter(
-                            context,
-                            state.filterData.copyWith(
-                              startDate: startDate,
-                              endDate: endDate,
-                              clearStartDate: startDate == null,
-                              clearEndDate: endDate == null,
-                              isDateFilterFixed: isDateFilterFixed,
-                              isAllMonthsSelected: isAllMonthsSelected,
+                      CustomBottomSheet.filterDatePicker(
+                        context: context,
+                        startDate: state.filterData.startDate,
+                        endDate: state.filterData.endDate,
+                        isAllMonthsSelected:
+                            state.filterData.isAllMonthsSelected,
+                        isDateFilterFixed: state.filterData.isDateFilterFixed,
+                        onConfirm:
+                            (
+                              DateTime? startDate,
+                              DateTime? endDate,
+                              PeriodFilter? periodFilter,
+                              bool isDateFilterFixed,
+                              bool isAllMonthsSelected,
+                            ) => updateFilter(
+                              context,
+                              state.filterData.copyWith(
+                                startDate: startDate,
+                                endDate: endDate,
+                                clearStartDate: startDate == null,
+                                clearEndDate: endDate == null,
+                                isDateFilterFixed: isDateFilterFixed,
+                                isAllMonthsSelected: isAllMonthsSelected,
+                              ),
                             ),
-                          ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
 
                 // Reservation status
                 FilterBox(
@@ -587,16 +601,22 @@ class FilterSection extends StatelessWidget {
                                             });
                                           },
                                           style: kElevatedOutlinedButtonTheme,
-                                          child: Text(
-                                            LocaleKeys.reset.tr(),
-                                            style: elevatedButtonStyle
-                                                ?.textStyle
-                                                ?.resolve(
-                                                  WidgetState.values.toSet(),
-                                                )
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              LocaleKeys.reset.tr(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: elevatedButtonStyle
+                                                  ?.textStyle
+                                                  ?.resolve(
+                                                    WidgetState.values.toSet(),
+                                                  )
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -749,16 +769,22 @@ class FilterSection extends StatelessWidget {
                                             });
                                           },
                                           style: kElevatedOutlinedButtonTheme,
-                                          child: Text(
-                                            LocaleKeys.reset.tr(),
-                                            style: elevatedButtonStyle
-                                                ?.textStyle
-                                                ?.resolve(
-                                                  WidgetState.values.toSet(),
-                                                )
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              LocaleKeys.reset.tr(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: elevatedButtonStyle
+                                                  ?.textStyle
+                                                  ?.resolve(
+                                                    WidgetState.values.toSet(),
+                                                  )
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -772,8 +798,10 @@ class FilterSection extends StatelessWidget {
                   },
                 ),
 
-                // Specialist (only for supervisor & salon owner)
-                if (user.role.isNotSpecialist)
+                // Specialist (only for users with viewAllAppointments permission)
+                if (PermissionHelper.hasPermission(
+                  PermissionKey.viewAllAppointments,
+                ))
                   FilterBox(
                     title: LocaleKeys.specialist.tr(),
                     appliedFiltersCount: filterData.specialistsIds.length,
@@ -794,7 +822,10 @@ class FilterSection extends StatelessWidget {
                         return;
                       }
                       final List<User> specialists = state.specialists
-                          .where((User specialist) => !specialist.role.isAdmin)
+                          .where(
+                            (User specialist) =>
+                                !specialist.roles.any((r) => r.isAdmin),
+                          )
                           .toList();
                       List<String> selectedSpecialistsIds = filterData
                           .specialistsIds
@@ -917,16 +948,23 @@ class FilterSection extends StatelessWidget {
                                               });
                                             },
                                             style: kElevatedOutlinedButtonTheme,
-                                            child: Text(
-                                              LocaleKeys.reset.tr(),
-                                              style: elevatedButtonStyle
-                                                  ?.textStyle
-                                                  ?.resolve(
-                                                    WidgetState.values.toSet(),
-                                                  )
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                  ),
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                LocaleKeys.reset.tr(),
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: elevatedButtonStyle
+                                                    ?.textStyle
+                                                    ?.resolve(
+                                                      WidgetState.values
+                                                          .toSet(),
+                                                    )
+                                                    ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                    ),
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -1136,25 +1174,52 @@ class FilterSection extends StatelessWidget {
                               ), // Confirm button
                               SafeArea(
                                 top: false,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 18.0,
-                                  ),
-                                  child: ElevatedButton(
-                                    child: Text(LocaleKeys.show_results.tr()),
-                                    onPressed: () {
-                                      appRouter.maybePop();
-                                      // First, update the local filter data.
-                                      updateFilter(
-                                        context,
-                                        filterData.copyWith(
-                                          servicesIds: selectedService,
-                                          servicesPackageIds:
-                                              selectedServicesPackages,
+                                child: Row(
+                                  spacing: 20,
+                                  children: <Widget>[
+                                    Expanded(
+                                      flex: 4,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          appRouter.maybePop();
+                                          // First, update the local filter data.
+                                          updateFilter(
+                                            context,
+                                            filterData.copyWith(
+                                              servicesIds: selectedService,
+                                              servicesPackageIds:
+                                                  selectedServicesPackages,
+                                            ),
+                                          );
+                                        },
+                                        child: Text(
+                                          LocaleKeys.show_results.tr(),
                                         ),
-                                      );
-                                    },
-                                  ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            selectedService.clear();
+                                            selectedServicesPackages.clear();
+                                          });
+                                        },
+                                        style: kElevatedOutlinedButtonTheme,
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.center,
+                                          child: Text(
+                                            LocaleKeys.reset.tr(),
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            style: textTheme.bodyLarge,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],

@@ -25,7 +25,7 @@ class SwitchAccountGuard extends AutoRouteGuard {
     } else if (isSalonSuspended) {
       // if the salon is suspended, we redirect to the suspended page.
       logger.i('Navigating to the suspended page.');
-      resolver.redirect(const SuspendedRoute());
+      resolver.redirectUntil(const SuspendedRoute());
     } else {
       // if we do not have a user yet, we resume navigation to the sign in page.
       logger.i('Navigating to the login page.');

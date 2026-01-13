@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_terminal_sdk/flutter_terminal_sdk.dart';
 import 'package:flutter_terminal_sdk/models/card_reader_callbacks.dart';
@@ -449,7 +450,7 @@ class NearpayHelperImpl implements NearpayHelper {
             amount: (amount * 100).toInt(),
             scheme: null,
             customerReferenceNumber: transactionUuid,
-            transactionUuid: transactionUuid,
+            intentUUID: transactionUuid,
             callbacks: PurchaseCallbacks(
               cardReaderCallbacks: CardReaderCallbacks(
                 onReadingStarted: () => logger.i('Reading started...'),
@@ -488,6 +489,15 @@ class NearpayHelperImpl implements NearpayHelper {
                     Exception('Card read failure: $message'),
                     stackTrace: StackTrace.current,
                   );
+                },
+                onReaderDismissed: () {
+                  // Handle reader dismissed if needed
+                  logger.i('Reader dismissed');
+                  onReaderFinished?.call();
+                  onSendTransactionFailure?.call(
+                    LocaleKeys.payment_was_cancelled_by_user.tr(),
+                  );
+                  isSuccess = false;
                 },
               ),
               onSendTransactionFailure: (String message) {
@@ -648,6 +658,11 @@ class NearpayHelperImpl implements NearpayHelper {
   @override
   Future<bool> isNfcEnabled() async {
     try {
+      // NFC is not supported on web
+      if (kIsWeb) {
+        return false;
+      }
+
       // Use nfc_manager to check NFC availability which reports whether
       // NFC is supported and enabled on the device.
       if (!Platform.isAndroid) {
@@ -671,6 +686,11 @@ class NearpayHelperImpl implements NearpayHelper {
     VoidCallback? onPhonePermissionDenied,
     VoidCallback? onLocationPermissionDenied,
   }) async {
+    // Web doesn't support these permissions
+    if (kIsWeb) {
+      return false;
+    }
+
     // 1- First, check if the platform is Android
     if (!Platform.isAndroid) {
       return false;

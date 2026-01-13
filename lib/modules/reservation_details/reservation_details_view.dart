@@ -17,6 +17,7 @@ import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/reservation_x.dart';
+import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -25,6 +26,8 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -34,7 +37,9 @@ import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invoice_download_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:salon_template/widgets/web_reservation_flag.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
@@ -242,22 +247,40 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         reservation.servicesPackage.getTotalPrice;
     final double actualPrice = totalServicesPrice + totalServicesPackagePrice;
 
-    // Check if device supports NearPay
-    bool enableNearpay = false;
-    try {
-      enableNearpay = await PaymentService.instance.isCurrentDevicePos(
-        context: context,
-      );
-    } catch (e) {
-      enableNearpay = false;
-    }
+    // Check if device supports NearPay (Shareek Pay)
+    // Initialize notifier to null (loading state) and refresh asynchronously
+    final ValueNotifier<bool?> enableNearpayNotifier = ValueNotifier<bool?>(
+      null,
+    );
+
+    // Refresh POS status asynchronously
+    PaymentService.instance
+        .isCurrentDevicePos(context: context)
+        .then((bool isPos) {
+          if (!context.mounted) return;
+          try {
+            enableNearpayNotifier.value = isPos;
+          } catch (_) {
+            // Notifier disposed before async callback completed; ignore.
+          }
+        })
+        .catchError((dynamic e) {
+          if (!context.mounted) return;
+          try {
+            enableNearpayNotifier.value = false;
+          } catch (_) {
+            // Notifier disposed before async callback completed; ignore.
+          }
+        });
 
     if (!context.mounted) {
+      enableNearpayNotifier.dispose();
       return;
     }
 
     // Check if the cubit is already in loading state to prevent multiple payment sheets
     if (context.read<ReservationDetailsCubit>().state.requestStatus.isLoading) {
+      enableNearpayNotifier.dispose();
       return;
     }
 
@@ -269,161 +292,254 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       actualPrice: actualPrice,
       defaultPaymentMethod:
           userSettingsCubit.state.userPreferences.defaultPaymentMethod,
-      enableNearpay: enableNearpay,
-      timeout: enableNearpay ? const Duration(minutes: 3) : null,
-      onConfirm:
-          (
-            BuildContext sheetContext,
-            Tuple5<PaymentMethod, double, double, bool, bool> result,
-          ) async {
-            // Use a completer to control sheet closing and return flow result
-            final Completer<bool> flowCompleter = Completer<bool>();
-            if (!context.mounted ||
-                context
-                    .read<ReservationDetailsCubit>()
-                    .state
-                    .requestStatus
-                    .isLoading) {
+      enableNearpayNotifier: enableNearpayNotifier,
+      onConfirm: (BuildContext sheetContext, Tuple5<PaymentMethod, double, double, bool, bool> result) async {
+        // Use a completer to control sheet closing and return flow result
+        final Completer<bool> flowCompleter = Completer<bool>();
+        if (!context.mounted ||
+            context
+                .read<ReservationDetailsCubit>()
+                .state
+                .requestStatus
+                .isLoading) {
+          if (!flowCompleter.isCompleted) {
+            flowCompleter.complete(false);
+          }
+          return false;
+        }
+
+        final PaymentMethod selectedPaymentMethod = result.value1;
+        final double cash = result.value2;
+        final double credit = result.value3;
+        bool useNearpay = result.value4;
+
+        // If user selected NearPay (Shareek Pay), validate POS activation first.
+        // If the POS is not activated, ask the user to continue without
+        // Shareek Pay or cancel the operation.
+        if (useNearpay) {
+          final bool? isPosActivated = await PaymentService.instance
+              .isCurrentDevicePos(context: context)
+              .catchError((dynamic e) => false);
+
+          if (isPosActivated != true) {
+            // Show confirmation sheet: continue without Shareek Pay or cancel
+            if (!sheetContext.mounted) {
               if (!flowCompleter.isCompleted) {
                 flowCompleter.complete(false);
               }
               return false;
             }
 
-            final PaymentMethod selectedPaymentMethod = result.value1;
-            final double cash = result.value2;
-            final double credit = result.value3;
-            final bool useNearpay = result.value4;
-            final bool isRetrying = result.value5;
+            final bool? userChoice =
+                await CustomBottomSheet.showNearpayNotConnectedConfirmationSheet(
+                  context: sheetContext,
+                );
 
-            // Update reservation payment details in cubit
-            cubit.changePaymentMethod(selectedPaymentMethod);
-            cubit.updateCashValue(cash);
-            cubit.updateCreditValue(credit);
+            if (userChoice == null || userChoice == false) {
+              // User canceled - keep payment sheet open
+              if (!flowCompleter.isCompleted) {
+                flowCompleter.complete(false);
+              }
+              return false;
+            }
 
-            // Complete the reservation with the selected payment details
-            final Either<String, Reservation> reservationResult = await cubit
-                .completeReservation(payViaNearpay: useNearpay);
+            // User chose to continue without Shareek Pay
+            useNearpay = false;
+          }
+        }
 
-            await reservationResult.fold(
-              (String error) async {
-                // Reservation update error: surface inline and complete
-                context.showErrorSnackBar(message: error);
-                if (!flowCompleter.isCompleted) {
-                  flowCompleter.complete(false);
-                }
-              },
-              (Reservation reservation) async {
-                if (useNearpay) {
-                  // Handle NearPay payment with proper state management.
-                  // Complete the completer from the callbacks below.
-                  _handleNearPayPayment(
-                    context: context,
-                    reservation: reservation,
-                    onReaderFinished: () {
-                      Future<void>.delayed(const Duration(seconds: 2), () {
-                        if (!flowCompleter.isCompleted) {
-                          flowCompleter.complete(false);
-                        }
+        // Update reservation payment details in cubit
+        cubit.changePaymentMethod(selectedPaymentMethod);
+        cubit.updateCashValue(cash);
+        cubit.updateCreditValue(credit);
 
-                        if (context.mounted) {
-                          PaymentRetryBottomSheet.show(
-                            context: context,
-                            reservation: reservation,
-                            errorMessage: LocaleKeys.payment_was_not_completed
-                                .tr(),
-                            onSuccess: () {
-                              context.showSuccessSnackBar(
-                                message: LocaleKeys.reservation_confirmed.tr(),
-                              );
-                              widget.onReservationUpdated?.call(reservation);
-                            },
-                          );
-                        }
-                      });
-                    },
-                    onSendTransactionCompleted: (PurchaseResponse result) async {
-                      if (!flowCompleter.isCompleted) {
-                        flowCompleter.complete(true);
-                        // Make sure the payment sheet is closed before showing success
-                        await Future<void>.delayed(kTransitionDuration, () {});
+        // Complete the reservation with the selected payment details
+        final Either<String, Reservation> reservationResult = await cubit
+            .completeReservation(payViaNearpay: useNearpay);
 
-                        if (context.mounted) {
-                          final Reservation completedReservation = reservation
-                              .copyWith(
-                                status: ElementStatus.completed,
-                                paymentStatus: PaymentStatus.succeeded,
-                              );
+        await reservationResult.fold(
+          (String error) async {
+            // Reservation update error: surface inline and complete
+            context.showErrorSnackBar(message: error);
+            if (!flowCompleter.isCompleted) {
+              flowCompleter.complete(false);
+            }
+          },
+          (Reservation reservation) async {
+            if (useNearpay) {
+              // Handle NearPay payment with proper state management.
+              // Complete the completer from the callbacks below.
+              _handleNearPayPayment(
+                context: context,
+                reservation: reservation,
+                // onReaderFinished: () {
+                //   Future<void>.delayed(const Duration(seconds: 2), () {
+                //     if (!flowCompleter.isCompleted) {
+                //       flowCompleter.complete(false);
+                //     }
 
-                          // Payment succeeded: show success sheet
-                          CustomBottomSheet.showReservationSuccessSheet(
-                            context: context,
-                            isEdit: false,
-                            appRouter: context.router,
-                            appServices: appServices,
-                            specialist: state.specialist ?? kNullUser,
-                            currency: currency,
-                            reservation: completedReservation,
-                          );
-
-                          // Reload reservation details
-                          await context.read<ReservationDetailsCubit>().init(
-                            id: completedReservation.id ?? '',
-                          );
-
-                          if (context.mounted &&
-                              !context
-                                  .read<ReservationDetailsCubit>()
-                                  .isClosed) {
-                            widget.onReservationUpdated?.call(
-                              context
-                                      .read<ReservationDetailsCubit>()
-                                      .state
-                                      .reservation ??
-                                  completedReservation,
-                            );
-                          } else {
-                            widget.onReservationUpdated?.call(
-                              completedReservation,
-                            );
-                          }
-                        }
-                      }
-                    },
-                    onSendTransactionFailure: (String message) async {
-                      if (!flowCompleter.isCompleted) {
-                        flowCompleter.complete(false);
-                      }
-                    },
-                  );
-                } else {
-                  // Normal payment (non-NearPay) - show success and complete
-                  if (context.mounted) {
-                    context.showSuccessSnackBar(
-                      message: LocaleKeys.reservation_confirmed.tr(),
-                    );
-                    widget.onReservationUpdated?.call(reservation);
-                  }
-
+                //     if (context.mounted) {
+                //       PaymentRetryBottomSheet.show(
+                //         context: context,
+                //         reservation: reservation,
+                //         errorMessage: LocaleKeys.payment_was_not_completed
+                //             .tr(),
+                //         onSuccess: () {
+                //           context.showSuccessSnackBar(
+                //             message: LocaleKeys.reservation_confirmed.tr(),
+                //           );
+                //           widget.onReservationUpdated?.call(reservation);
+                //         },
+                //       );
+                //     }
+                //   });
+                // },
+                onSendTransactionCompleted: (PurchaseResponse result) async {
                   if (!flowCompleter.isCompleted) {
                     flowCompleter.complete(true);
+                    // Make sure the payment sheet is closed before showing success
+                    await Future<void>.delayed(kTransitionDuration, () {});
+
+                    if (context.mounted) {
+                      final Reservation completedReservation = reservation
+                          .copyWith(
+                            status: ElementStatus.completed,
+                            paymentStatus: PaymentStatus.succeeded,
+                          );
+
+                      // Payment succeeded: show success sheet
+                      CustomBottomSheet.showReservationSuccessSheet(
+                        context: context,
+                        isEdit: false,
+                        appRouter: context.router,
+                        appServices: appServices,
+                        specialist: state.specialist ?? kNullUser,
+                        currency: currency,
+                        reservation: completedReservation,
+                      );
+
+                      // Reload reservation details
+                      await context.read<ReservationDetailsCubit>().init(
+                        id: completedReservation.id ?? '',
+                      );
+
+                      if (context.mounted &&
+                          !context.read<ReservationDetailsCubit>().isClosed) {
+                        widget.onReservationUpdated?.call(
+                          context
+                                  .read<ReservationDetailsCubit>()
+                                  .state
+                                  .reservation ??
+                              completedReservation,
+                        );
+                      } else {
+                        widget.onReservationUpdated?.call(completedReservation);
+                      }
+                    }
+                  }
+                },
+                onSendTransactionFailure: (String message) async {
+                  if (!flowCompleter.isCompleted) {
+                    // Keep the payment sheet visible. We'll show the retry sheet over it.
+                    flowCompleter.complete(false);
                   }
 
-                  // Close payment sheet will be handled by caller depending on completer
-                }
-              },
-            );
+                  // Defer showing the retry sheet so the payment sheet can exit
+                  // its loading state cleanly.
+                  Future<void>.delayed(kTransitionDuration, () {
+                    if (!context.mounted || !sheetContext.mounted) {
+                      return;
+                    }
 
-            // Wait for payment flow to complete (NearPay callbacks or immediate)
-            final bool flowResult = await flowCompleter.future;
-            return flowResult;
+                    PaymentRetryBottomSheet.show(
+                      context: sheetContext,
+                      actionContext: sheetContext,
+                      reservation: reservation,
+                      errorMessage: message,
+                      onSuccess: () async {
+                        // Payment succeeded after retry: close the payment sheet
+                        // (still open underneath), then proceed with success flow.
+                        try {
+                          if (sheetContext.mounted) {
+                            await Navigator.maybePop(sheetContext);
+                          }
+                        } catch (_) {}
+
+                        if (!context.mounted) {
+                          return;
+                        }
+
+                        final Reservation completedReservation = reservation
+                            .copyWith(
+                              status: ElementStatus.completed,
+                              paymentStatus: PaymentStatus.succeeded,
+                            );
+
+                        CustomBottomSheet.showReservationSuccessSheet(
+                          context: context,
+                          isEdit: false,
+                          appRouter: context.router,
+                          appServices: appServices,
+                          specialist: state.specialist ?? kNullUser,
+                          currency: currency,
+                          reservation: completedReservation,
+                        );
+
+                        // Reload reservation details
+                        await context.read<ReservationDetailsCubit>().init(
+                          id: completedReservation.id ?? '',
+                        );
+
+                        if (context.mounted &&
+                            !context.read<ReservationDetailsCubit>().isClosed) {
+                          widget.onReservationUpdated?.call(
+                            context
+                                    .read<ReservationDetailsCubit>()
+                                    .state
+                                    .reservation ??
+                                completedReservation,
+                          );
+                        } else {
+                          widget.onReservationUpdated?.call(
+                            completedReservation,
+                          );
+                        }
+                      },
+                    );
+                  });
+                },
+              );
+            } else {
+              // Normal payment (non-NearPay) - show success and complete
+              if (context.mounted) {
+                context.showSuccessSnackBar(
+                  message: LocaleKeys.reservation_confirmed.tr(),
+                );
+                widget.onReservationUpdated?.call(reservation);
+              }
+
+              if (!flowCompleter.isCompleted) {
+                flowCompleter.complete(true);
+              }
+
+              // Close payment sheet will be handled by caller depending on completer
+            }
           },
+        );
+
+        // Wait for payment flow to complete (NearPay callbacks or immediate)
+        final bool flowResult = await flowCompleter.future;
+        return flowResult;
+      },
     );
 
     // If user dismissed the sheet without confirming, abort
     if (result == null) {
+      enableNearpayNotifier.dispose();
       return;
     }
+
+    enableNearpayNotifier.dispose();
   }
 
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
@@ -500,6 +616,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: MultiBlocProvider(
+        // KEY: Force rebuild when ID changes to reinitialize the cubit
+        key: ValueKey<String>(widget.id),
         providers: <BlocProvider<dynamic>>[
           BlocProvider<ReservationDetailsCubit>(
             create: (_) =>
@@ -546,6 +664,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                 settings.value3?.code ?? settings.value3?.code ?? '';
             return Scaffold(
               appBar: AppBar(
+                automaticallyImplyLeading: context.isMobile,
+                leading: context.isMobile
+                    ? NavigationHelper.buildBackButton(context)
+                    : null,
                 title: Text(LocaleKeys.reservation_details.tr()),
                 actions: <Widget>[
                   // Edit button
@@ -657,7 +779,17 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             // Reservation details
                             InfoCard(
                               bodyPadding: EdgeInsets.zero,
-                              title: Text(LocaleKeys.reservation_details.tr()),
+                              title: Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    child: Text(
+                                      LocaleKeys.reservation_details.tr(),
+                                    ),
+                                  ),
+                                  if (reservation.isByCustomer)
+                                    const WebReservationFlag(),
+                                ],
+                              ),
                               body: Column(
                                 children: <Widget>[
                                   // Reservation number
@@ -802,13 +934,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       color: kBlackColor,
                                     ),
                                   ),
-                                  subtitle: Text(
-                                    state.specialist!.role.isSupervisor
-                                        ? LocaleKeys.supervisor.tr()
-                                        : LocaleKeys.specialist.tr(),
-                                    style: textTheme.titleMedium!.copyWith(
-                                      color: kDarkWhiteColor400,
-                                      fontWeight: FontWeight.w400,
+                                  subtitle: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                    ),
+                                    child: RoleChips(
+                                      roles: state.specialist!.roles,
                                     ),
                                   ),
                                 ),
@@ -1203,6 +1334,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                   // Reservation actions
                   SafeArea(
                     top: false,
+                    minimum: const EdgeInsets.fromLTRB(14, 8, 14, 18),
                     child: BlocBuilder<ReservationDetailsCubit, ReservationDetailsState>(
                       buildWhen:
                           (
@@ -1212,116 +1344,125 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                               previous.reservation != current.reservation ||
                               previous.specialist != current.specialist ||
                               previous.requestStatus != current.requestStatus,
-                      builder: (BuildContext context, ReservationDetailsState state) {
-                        final Reservation? reservation = state.reservation;
+                      builder:
+                          (
+                            BuildContext context,
+                            ReservationDetailsState state,
+                          ) {
+                            final Reservation? reservation = state.reservation;
 
-                        // Don't show actions if reservation is not loaded yet
-                        if (reservation == null) {
-                          return const SizedBox.shrink();
-                        }
+                            // Don't show actions if reservation is not loaded yet
+                            if (reservation == null) {
+                              return const SizedBox.shrink();
+                            }
 
-                        return Padding(
-                          padding: kScaffoldPadding,
-                          child: Row(
-                            spacing: 14,
-                            children: <Widget>[
-                              // Cancel button outline
-                              // Shows only if the reservation is active or completed and the user is admin.
-                              if ((currentUser.role.isAdmin &&
-                                      reservation.status.isCompleted) ||
-                                  reservation.status.isActive)
-                                Expanded(
-                                  flex: 2,
-                                  child: ElevatedButton(
-                                    style: kRedElevatedOutlinedButtonTheme,
-                                    onPressed: state.requestStatus.isLoading
-                                        ? null
-                                        : () {
-                                            _eventSender?.addItemClickEvent(
-                                              properties: <String, dynamic>{
-                                                'item_type':
-                                                    'reservation_action',
-                                                'action': 'cancel',
-                                                'reservation_id':
-                                                    reservation.id,
-                                                'specialist_id':
-                                                    reservation.specialistId,
-                                              },
-                                            );
+                            return Row(
+                              spacing: 14,
+                              children: <Widget>[
+                                // Cancel button outline
+                                // Shows only if the reservation is active, or if
+                                // the reservation is completed and the user has
+                                // the delete appointment permission.
+                                if ((PermissionHelper.canDeleteAppointment &&
+                                        reservation.status.isCompleted) ||
+                                    reservation.status.isActive)
+                                  Expanded(
+                                    flex: 2,
+                                    child: ElevatedButton(
+                                      style: kRedElevatedOutlinedButtonTheme,
+                                      onPressed: state.requestStatus.isLoading
+                                          ? null
+                                          : () {
+                                              _eventSender?.addItemClickEvent(
+                                                properties: <String, dynamic>{
+                                                  'item_type':
+                                                      'reservation_action',
+                                                  'action': 'cancel',
+                                                  'reservation_id':
+                                                      reservation.id,
+                                                  'specialist_id':
+                                                      reservation.specialistId,
+                                                },
+                                              );
 
-                                            if (isFunctionActionAccessible()) {
-                                              onCancel(context);
-                                            }
-                                          },
-                                    child: Text(
-                                      LocaleKeys.cancel_reservation.tr(),
-                                      textAlign: TextAlign.center,
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kRedColor,
-                                        fontWeight: FontWeight.bold,
+                                              if (isFunctionActionAccessible()) {
+                                                onCancel(context);
+                                              }
+                                            },
+                                      child: Text(
+                                        LocaleKeys.cancel_reservation.tr(),
+                                        textAlign: TextAlign.center,
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kRedColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
 
-                              // Confirm button or Print invoice button
-                              if ((reservation.status.isCompleted &&
-                                      isInvoiceGenerationEnabled) ||
-                                  reservation.status.isActive)
-                                Expanded(
-                                  flex: 3,
-                                  child:
-                                      reservation.status.isCompleted &&
-                                          isInvoiceGenerationEnabled
-                                      ? InvoiceDownloadButton(
-                                          reservationId: reservation.id ?? '',
-                                          onPressed: () {
-                                            _eventSender?.addItemClickEvent(
-                                              properties: <String, dynamic>{
-                                                'item_type':
-                                                    'reservation_action',
-                                                'action': 'print_invoice',
-                                                'reservation_id':
-                                                    reservation.id,
-                                                'specialist_id':
-                                                    reservation.specialistId,
-                                              },
-                                            );
-                                          },
-                                        )
-                                      : reservation.status.isActive
-                                      ? IndicatorButton(
-                                          text: LocaleKeys.confirm.tr(),
-                                          onLoadingText: LocaleKeys.confirming
-                                              .tr(),
-                                          isLoading:
-                                              state.requestStatus.isLoading,
-                                          onPressed: () {
-                                            if (state.requestStatus.isLoading) {
-                                              return;
-                                            }
-                                            _eventSender?.addItemClickEvent(
-                                              properties: <String, dynamic>{
-                                                'item_type':
-                                                    'confirm_reservation',
-                                                'action': 'confirm',
-                                                'reservation_id':
-                                                    reservation.id,
-                                                'specialist_id':
-                                                    reservation.specialistId,
-                                              },
-                                            );
-                                            if (isFunctionActionAccessible()) {
-                                              onConfirmReservation(context);
-                                            }
-                                          },
-                                        )
-                                      : kEmptyWidget,
-                                ),
-                            ],
-                          ),
-                        );
-                      },
+                                // Confirm button or Print invoice button
+                                if ((reservation.status.isCompleted &&
+                                        isInvoiceGenerationEnabled) ||
+                                    reservation.status.isActive)
+                                  Expanded(
+                                    flex: 3,
+                                    child:
+                                        reservation.status.isCompleted &&
+                                            isInvoiceGenerationEnabled
+                                        ? InvoiceDownloadButton(
+                                            reservationId: reservation.id ?? '',
+                                            onPressed: () {
+                                              _eventSender?.addItemClickEvent(
+                                                properties: <String, dynamic>{
+                                                  'item_type':
+                                                      'reservation_action',
+                                                  'action': 'print_invoice',
+                                                  'reservation_id':
+                                                      reservation.id,
+                                                  'specialist_id':
+                                                      reservation.specialistId,
+                                                },
+                                              );
+                                            },
+                                          )
+                                        : (reservation.status.isActive &&
+                                              PermissionHelper.hasPermission(
+                                                PermissionKey
+                                                    .confirmAppointment,
+                                              ))
+                                        ? IndicatorButton(
+                                            text: LocaleKeys.confirm.tr(),
+                                            onLoadingText: LocaleKeys.confirming
+                                                .tr(),
+                                            isLoading:
+                                                state.requestStatus.isLoading,
+                                            onPressed: () {
+                                              if (state
+                                                  .requestStatus
+                                                  .isLoading) {
+                                                return;
+                                              }
+                                              _eventSender?.addItemClickEvent(
+                                                properties: <String, dynamic>{
+                                                  'item_type':
+                                                      'confirm_reservation',
+                                                  'action': 'confirm',
+                                                  'reservation_id':
+                                                      reservation.id,
+                                                  'specialist_id':
+                                                      reservation.specialistId,
+                                                },
+                                              );
+                                              if (isFunctionActionAccessible()) {
+                                                onConfirmReservation(context);
+                                              }
+                                            },
+                                          )
+                                        : kEmptyWidget,
+                                  ),
+                              ],
+                            );
+                          },
                     ),
                   ),
                 ],
@@ -1337,41 +1478,78 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   Future<String?> _handleNearPayPayment({
     required BuildContext context,
     required Reservation reservation,
-    VoidCallback? onReaderFinished,
     Function(String message)? onSendTransactionFailure,
     Function(PurchaseResponse response)? onSendTransactionCompleted,
   }) async {
     // Set loading state when starting NearPay payment
     _updateRequestStatus(context, RequestStatus.loading);
 
+    final Completer<String?> resultCompleter = Completer<String?>();
+    bool didInvokeFailureCallback = false;
+    bool didInvokeSuccessCallback = false;
+    bool didInvokeReaderFinishedCallback = false;
+
     try {
-      final String? result = await PaymentService.instance
-          .processNearPayPayment(
-            context: context,
-            reservation: reservation,
-            onReaderFinished: () {
-              // Reset request status when reader is finished
-              onReaderFinished?.call();
-              _updateRequestStatus(context, RequestStatus.ready);
-            },
-            onSendTransactionFailure: (String message) {
-              // Set request status to ready on failure
-              _updateRequestStatus(context, RequestStatus.ready);
-              onSendTransactionFailure?.call(message);
-            },
-            onSendTransactionCompleted: (PurchaseResponse response) {
-              // Set request status to ready on success
-              _updateRequestStatus(context, RequestStatus.success);
-              onSendTransactionCompleted?.call(response);
-            },
-          );
+      // IMPORTANT: Do not await the NearPay SDK Future here.
+      // Some SDK paths can invoke callbacks but never complete the Future.
+      unawaited(
+        PaymentService.instance
+            .processNearPayPayment(
+              context: context,
+              reservation: reservation,
+              onSendTransactionFailure: (String message) {
+                didInvokeFailureCallback = true;
+                _updateRequestStatus(context, RequestStatus.ready);
+                onSendTransactionFailure?.call(message);
+                if (!resultCompleter.isCompleted) {
+                  resultCompleter.complete(message);
+                }
+              },
+              onSendTransactionCompleted: (PurchaseResponse response) {
+                didInvokeSuccessCallback = true;
+                _updateRequestStatus(context, RequestStatus.success);
+                onSendTransactionCompleted?.call(response);
+                if (!resultCompleter.isCompleted) {
+                  resultCompleter.complete(null);
+                }
+              },
+              timeout: const Duration(minutes: 3),
+            )
+            .then((String? result) {
+              // Fallback: handle immediate errors returned without callbacks.
+              if (result != null &&
+                  !didInvokeFailureCallback &&
+                  !didInvokeSuccessCallback &&
+                  !didInvokeReaderFinishedCallback) {
+                _updateRequestStatus(context, RequestStatus.ready);
+                onSendTransactionFailure?.call(result);
+                if (!resultCompleter.isCompleted) {
+                  resultCompleter.complete(result);
+                }
+              }
 
-      // Ensure request status is reset even if no callbacks were triggered
-      if (context.mounted) {
-        _updateRequestStatus(context, RequestStatus.ready);
-      }
+              // If it returned success without callbacks.
+              if (result == null && !resultCompleter.isCompleted) {
+                _updateRequestStatus(context, RequestStatus.success);
+                resultCompleter.complete(null);
+              }
+            })
+            .catchError((Object e, StackTrace s) {
+              logger.e('NearPay payment threw', error: e, stackTrace: s);
+              _updateRequestStatus(context, RequestStatus.ready);
+              if (!resultCompleter.isCompleted) {
+                resultCompleter.complete(LocaleKeys.error_happened.tr());
+              }
+            }),
+      );
 
-      return result;
+      return await resultCompleter.future.timeout(
+        const Duration(minutes: 3, seconds: 5),
+        onTimeout: () {
+          _updateRequestStatus(context, RequestStatus.ready);
+          return LocaleKeys.payment_was_not_completed.tr();
+        },
+      );
     } catch (e) {
       // Reset request status on exception
       if (context.mounted) {

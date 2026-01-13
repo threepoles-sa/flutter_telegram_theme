@@ -19,13 +19,11 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/purchase_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/purchase_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
@@ -44,7 +42,14 @@ part 'widgets/filter_section.dart';
 
 @RoutePage()
 class PurchasesManagementView extends StatefulWidget {
-  const PurchasesManagementView({super.key});
+
+  /// The ID of the currently selected purchase (for desktop highlighting).
+  final String? selectedPurchaseId;
+
+  const PurchasesManagementView({
+    this.selectedPurchaseId,
+    super.key,
+  });
 
   @override
   State<PurchasesManagementView> createState() =>
@@ -141,33 +146,8 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
           title: Text(LocaleKeys.purchases.tr()),
           automaticallyImplyLeading: true,
         ),
-        body: MultiBlocProvider(
-          providers: <BlocProvider>[
-            BlocProvider<PurchasesManagementCubit>(
-              create: (BuildContext context) {
-                final PurchasesManagementCubit cubit = PurchasesManagementCubit(
-                  PurchasesRepository(
-                    apiBaseHelper: apiBaseHelper,
-                    salonId: salon.id ?? '0',
-                    userId: user.id ?? '0',
-                  ),
-                  UserRepository(
-                    apiBaseHelper: apiBaseHelper,
-                    salonId: salon.id ?? '0',
-                    userId: user.id ?? '0',
-                  ),
-                  user,
-                );
-
-                // Initialize the cubit with data when created
-                cubit.init();
-                return cubit;
-              },
-            ),
-            BlocProvider<UserSettingsCubit>.value(
-              value: GetIt.I<UserSettingsCubit>(),
-            ),
-          ],
+        body: BlocProvider<UserSettingsCubit>.value(
+          value: GetIt.I<UserSettingsCubit>(),
           child: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
                 Tuple3<String, String, Currency?>(
@@ -212,7 +192,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                             state.dailyPurchases;
                         return EasyRefresh.builder(
                           controller: easyRefreshController,
-                          refreshOnStart: true,
+                          refreshOnStart: state.purchases.data.isEmpty,
                           scrollController: scrollController,
                           resetAfterRefresh: true,
                           callRefreshOverOffset: 100,
@@ -518,60 +498,67 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                               kVerticalGridMargin,
                                           horizontalGridMargin:
                                               kHorizontalGridSpacingRGL,
-                                          children: dailyPurchases[dayIndex]!
-                                              .asMap()
-                                              .entries
-                                              .map((
-                                                MapEntry<int, Purchase> entry,
-                                              ) {
-                                                final Purchase purchase =
-                                                    entry.value;
-                                                final User beneficiary =
-                                                    state.specialists
-                                                        .firstWhereOrNull(
-                                                          (User element) =>
-                                                              element.id ==
-                                                              purchase
-                                                                  .beneficiaryId,
-                                                        ) ??
-                                                    kNullUser;
-                                                return PurchaseCard(
-                                                  currency: currency,
-                                                  purchase: purchase,
-                                                  dateFormat: dateFormat,
-                                                  timeFormat: timeFormat,
-                                                  user: beneficiary,
-                                                  showDate: false,
-                                                  onTap: () {
-                                                    sendPurchaseCardClickEvent(
-                                                      purchase.id ?? '',
-                                                    );
-                                                    if (isFunctionActionAccessible(
-                                                      action: FunctionAction
-                                                          .localAction,
-                                                    )) {
-                                                      context.router.push(
-                                                        PurchaseDetailsRoute(
-                                                          id: purchase.id ?? '',
-                                                          purchase: purchase,
-                                                          onPurchaseUpdated:
-                                                              (
-                                                                Purchase
-                                                                updatedPurchase,
-                                                              ) => context
-                                                                  .read<
-                                                                    PurchasesManagementCubit
-                                                                  >()
-                                                                  .updatePurchase(
-                                                                    updatedPurchase,
-                                                                  ),
-                                                        ),
-                                                      );
-                                                    }
-                                                  },
+                                          children: dailyPurchases[dayIndex]!.asMap().entries.map((
+                                            MapEntry<int, Purchase> entry,
+                                          ) {
+                                            final Purchase purchase =
+                                                entry.value;
+                                            final User beneficiary =
+                                                state.specialists
+                                                    .firstWhereOrNull(
+                                                      (User element) =>
+                                                          element.id ==
+                                                          purchase
+                                                              .beneficiaryId,
+                                                    ) ??
+                                                kNullUser;
+                                            return PurchaseCard(
+                                              currency: currency,
+                                              purchase: purchase,
+                                              dateFormat: dateFormat,
+                                              timeFormat: timeFormat,
+                                              user: beneficiary,
+                                              showDate: false,
+                                              isSelected:
+                                                  purchase.id ==
+                                                  widget.selectedPurchaseId,
+                                              onTap: () {
+                                                sendPurchaseCardClickEvent(
+                                                  purchase.id ?? '',
                                                 );
-                                              })
-                                              .toList(),
+                                                if (isFunctionActionAccessible(
+                                                  action: FunctionAction
+                                                      .localAction,
+                                                )) {
+                                                  context.router.navigate(
+                                                    PurchaseDetailsRoute(
+                                                      id: purchase.id ?? '',
+                                                      purchase: purchase,
+                                                      onPurchaseAdded:
+                                                          (
+                                                            Purchase purchase,
+                                                          ) => context
+                                                              .read<
+                                                                PurchasesManagementCubit
+                                                              >()
+                                                              .updatePurchases(),
+                                                      onPurchaseUpdated:
+                                                          (
+                                                            Purchase
+                                                            updatedPurchase,
+                                                          ) => context
+                                                              .read<
+                                                                PurchasesManagementCubit
+                                                              >()
+                                                              .updatePurchase(
+                                                                updatedPurchase,
+                                                              ),
+                                                    ),
+                                                  );
+                                                }
+                                              },
+                                            );
+                                          }).toList(),
                                         ),
                                       ),
                                     )
@@ -604,6 +591,9 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                             timeFormat: timeFormat,
                                             user: beneficiary,
                                             showDate: true,
+                                            isSelected:
+                                                purchase.id ==
+                                                widget.selectedPurchaseId,
                                             onTap: () {
                                               sendPurchaseCardClickEvent(
                                                 purchase.id ?? '',
@@ -612,11 +602,19 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                 action:
                                                     FunctionAction.localAction,
                                               )) {
-                                                context.router.push(
+                                                context.router.navigate(
                                                   PurchaseDetailsRoute(
                                                     id: purchase.id ?? '',
                                                     purchase:
                                                         purchase, // Pass the purchase data for optimization
+                                                    onPurchaseAdded:
+                                                        (
+                                                          Purchase purchase,
+                                                        ) => context
+                                                            .read<
+                                                              PurchasesManagementCubit
+                                                            >()
+                                                            .updatePurchases(),
                                                     onPurchaseUpdated:
                                                         (
                                                           Purchase
@@ -645,49 +643,52 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                     ),
                   ),
 
-                  // New purchase button
-                  SafeArea(
-                    top: false,
-                    child:
-                        BlocBuilder<
-                          PurchasesManagementCubit,
-                          PurchasesManagementState
-                        >(
-                          builder:
-                              (
-                                BuildContext context,
-                                PurchasesManagementState state,
-                              ) => Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: ElevatedButton(
-                                  onPressed: () async {
-                                    sendAddPurchaseButtonClickEvent();
-                                    if (isFunctionActionAccessible(
-                                      action: FunctionAction.addPurchase,
-                                    )) {
-                                      await appRouter.push(
-                                        NewPurchaseRoute(
-                                          onPurchaseAdded:
-                                              (Purchase purchase) => context
-                                                  .read<
-                                                    PurchasesManagementCubit
-                                                  >()
-                                                  .updatePurchases(),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  child: Text(
-                                    LocaleKeys.add_purchase.tr(),
-                                    style: textTheme.titleLarge?.copyWith(
-                                      color: kWhiteColor,
-                                      fontWeight: FontWeight.w500,
+                  // New purchase button - only if has permission
+                  if (PermissionHelper.hasPermission(
+                    PermissionKey.createPurchase,
+                  ))
+                    SafeArea(
+                      top: false,
+                      child:
+                          BlocBuilder<
+                            PurchasesManagementCubit,
+                            PurchasesManagementState
+                          >(
+                            builder:
+                                (
+                                  BuildContext context,
+                                  PurchasesManagementState state,
+                                ) => Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: ElevatedButton(
+                                    onPressed: () async {
+                                      sendAddPurchaseButtonClickEvent();
+                                      if (isFunctionActionAccessible(
+                                        action: FunctionAction.addPurchase,
+                                      )) {
+                                        await appRouter.push(
+                                          NewPurchaseRoute(
+                                            onPurchaseAdded:
+                                                (Purchase purchase) => context
+                                                    .read<
+                                                      PurchasesManagementCubit
+                                                    >()
+                                                    .updatePurchases(),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    child: Text(
+                                      LocaleKeys.add_purchase.tr(),
+                                      style: textTheme.titleLarge?.copyWith(
+                                        color: kWhiteColor,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                        ),
-                  ),
+                          ),
+                    ),
                 ],
               );
             },

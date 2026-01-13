@@ -9,6 +9,17 @@
             "program": "lib/main_dev.dart",
             "args": [
                 "--flavor",
+                "dev"
+            ]
+        },
+        {
+            "name": "Sharik (dev environment, production flavor)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "program": "lib/main_dev.dart",
+            "args": [
+                "--flavor",
                 "production"
             ]
         },
@@ -20,7 +31,9 @@
             "program": "lib/main_staging.dart",
             "args": [
                 "--flavor",
-                "staging"
+                "staging",
+                "--web-port",
+                "5000"
             ]
         },
         {
@@ -31,7 +44,9 @@
             "program": "lib/main_production.dart",
             "args": [
                 "--flavor",
-                "production"
+                "production",
+                "--web-port",
+                "5000"
             ]
         },
         {
@@ -39,10 +54,12 @@
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile",
-            "program": "lib/main_production.dart",
+            "program": "lib/main_staging.dart",
             "args": [
                 "--flavor",
-                "production"
+                "staging",
+                "--web-port",
+                "5000"
             ]
         },
         {
@@ -53,7 +70,9 @@
             "program": "lib/main_production.dart",
             "args": [
                 "--flavor",
-                "production"
+                "production",
+                "--web-port",
+                "5000"
             ]
         }
     ]

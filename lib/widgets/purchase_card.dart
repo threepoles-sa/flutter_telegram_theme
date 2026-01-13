@@ -21,6 +21,7 @@ class PurchaseCard extends StatelessWidget {
   final String timeFormat;
   final String dateFormat;
   final bool showDate;
+  final bool isSelected;
   final Function()? onTap;
 
   const PurchaseCard({
@@ -31,6 +32,7 @@ class PurchaseCard extends StatelessWidget {
     required this.dateFormat,
     super.key,
     this.showDate = false,
+    this.isSelected = false,
     this.onTap,
   });
 
@@ -60,13 +62,18 @@ class PurchaseCard extends StatelessWidget {
       child: Container(
         decoration: const BoxDecoration(
           color: kWhiteColor,
+          borderRadius: radius,
+        ),
+        foregroundDecoration: BoxDecoration(
           border: GradientBoxBorder(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: <Color>[kPrimaryColor, kPrimaryColor200],
+              colors: isSelected
+                  ? <Color>[kPrimaryColor, kPrimaryColor]
+                  : <Color>[kPrimaryColor, kPrimaryColor200],
             ),
-            width: 1,
+            width: isSelected ? 2 : 1,
           ),
           borderRadius: radius,
         ),

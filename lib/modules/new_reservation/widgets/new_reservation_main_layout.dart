@@ -31,7 +31,7 @@ class NewReservationMainLayout extends StatelessWidget {
   final GlobalKey? specialistKey;
   final GlobalKey? clientKey;
 
-  const NewReservationMainLayout({
+  NewReservationMainLayout({
     required this.isTablet,
     required this.state,
     required this.user,
@@ -58,13 +58,15 @@ class NewReservationMainLayout extends StatelessWidget {
     super.key,
   });
 
+  final GlobalKey<TooltipState> cashierTooltipKey = GlobalKey<TooltipState>();
+
   List<Widget> _getListItems(
     BuildContext context,
     TextTheme textTheme,
   ) => <Widget>[
     // POS Readiness Card
     // Only show POS card if we have a POS profile or NearPay is being used
-    if (Platform.isAndroid)
+    if (!kIsWeb && Platform.isAndroid)
       BlocBuilder<NewReservationCubit, NewReservationState>(
         buildWhen:
             (NewReservationState previous, NewReservationState current) =>
@@ -79,10 +81,7 @@ class NewReservationMainLayout extends StatelessWidget {
                 context.read<NewReservationCubit>().nearpayHelper != null
             ? Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
-                child: PosReadinessCard(
-                  state: state,
-                  isCurrentUserAdmin: user.role.isAdmin,
-                ),
+                child: PosReadinessCard(state: state),
               )
             : const SizedBox.shrink(),
       ),
@@ -96,172 +95,72 @@ class NewReservationMainLayout extends StatelessWidget {
               (NewReservationState previous, NewReservationState current) =>
                   previous.cashierMode != current.cashierMode ||
                   previous.requestStatus != current.requestStatus,
-          builder: (BuildContext context, NewReservationState state) =>
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  if (state.requestStatus.isLoading) {
-                    return; // Block edits while loading
-                  }
-                  context.read<NewReservationCubit>().setCashierMode(
-                    !state.cashierMode,
-                  );
-                },
-                child: InfoCard(
-                  title: Row(
-                    spacing: 8,
-                    children: <Widget>[
-                      Checkbox(
-                        value: state.cashierMode,
-                        onChanged: state.requestStatus.isLoading
-                            ? null
-                            : (bool? value) {
-                                context
-                                    .read<NewReservationCubit>()
-                                    .setCashierMode(value ?? false);
-                              },
-                      ),
-                      Expanded(
-                        child: Text(
-                          LocaleKeys.cashier_mode.tr(),
-                          style: textTheme.titleMedium,
-                        ),
-                      ),
-                    ],
-                  ),
-                  body: Row(
-                    spacing: 12,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      const Icon(
-                        Icons.info_outline_rounded,
-                        color: kPrimaryColor,
-                      ),
-                      Flexible(
-                        child: Text(
-                          LocaleKeys.cashier_mode_description.tr(),
-                          softWrap: true,
-                          style: context.textTheme.bodyMedium?.copyWith(
-                            color: kDarkWhiteColor400,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+          builder: (BuildContext context, NewReservationState state) => Builder(
+            builder: (BuildContext context) => FeatureToggleCard(
+              availabilityNotifier: ValueNotifier<bool?>(true),
+              isContextEnabled: true,
+              value: state.cashierMode,
+              isLoading: state.requestStatus.isLoading,
+              onChanged: (bool val) {
+                if (val) {
+                  cashierTooltipKey.currentState?.ensureTooltipVisible();
+                }
+              },
+              title: LocaleKeys.cashier_mode.tr(),
+              headerSuffix: CustomTooltip(
+                tooltipKey: cashierTooltipKey,
+                message: LocaleKeys.cashier_mode_description.tr(),
+                showDuration: const Duration(seconds: 2),
+                size: 26,
               ),
-        ),
-      ),
-
+              onTap: () {
+                context.read<NewReservationCubit>().setCashierMode(
+                  !state.cashierMode,
+                );
+              },
+              icon: const Icon(Icons.point_of_sale),
+              // subtitleResolver:
+              //     (bool canUse, bool isAvailable, bool isChecking) =>
+              //         LocaleKeys.cashier_mode_description.tr(),
+            ),
+          ),
+        ), // close BlocBuilder
+      ), // close Padding
     // Client
     Padding(
-      key: clientKey,
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
       child: BlocBuilder<NewReservationCubit, NewReservationState>(
         buildWhen:
             (NewReservationState previous, NewReservationState current) =>
-                previous.isClintDataEnabled != current.isClintDataEnabled ||
                 previous.requestStatus != current.requestStatus,
-        builder: (BuildContext context, NewReservationState state) =>
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                if (state.requestStatus.isLoading) {
-                  return; // Block edits while loading
-                }
-                context.read<NewReservationCubit>().updateClintAvailability();
-              },
-              child: InfoCard(
-                title: Row(
-                  spacing: 8,
-                  children: <Widget>[
-                    Checkbox(
-                      value: state.isClintDataEnabled,
-                      onChanged: state.requestStatus.isLoading
-                          ? null
-                          : (bool? value) {
-                              context
-                                  .read<NewReservationCubit>()
-                                  .updateClintAvailability();
-                            },
-                    ),
-                    Expanded(
-                      child: Text(
-                        LocaleKeys.customer_information.tr(),
-                        style: textTheme.titleMedium,
-                      ),
-                    ),
-                  ],
-                ),
-                body: AnimatedSize(
-                  duration: kFastAnimationDuration,
-                  curve: Curves.linear,
-                  child: AnimatedSwitcher(
-                    duration: kFastAnimationDuration,
-                    transitionBuilder:
-                        (Widget child, Animation<double> animation) =>
-                            FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position:
-                                    Tween<Offset>(
-                                      begin: const Offset(0, -0.3),
-                                      end: Offset.zero,
-                                    ).animate(
-                                      CurvedAnimation(
-                                        parent: animation,
-                                        curve: Curves.easeInOut,
-                                      ),
-                                    ),
-                                child: child,
-                              ),
-                            ),
-                    child: state.isClintDataEnabled
-                        ? ClientForm(
-                            key: const ValueKey('client_form'),
-                            clientFormKey: clientFormKey,
-                            clientNameController: clientNameController,
-                            clientPhoneController: clientPhoneController,
-                            clientPhoneFocusNode: clientPhoneFocusNode,
-                          )
-                        : Container(
-                            key: const ValueKey('client_description'),
-                            alignment: Alignment.topCenter,
-                            child: Row(
-                              spacing: 12,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                const Icon(
-                                  Icons.info_outline_rounded,
-                                  color: kPrimaryColor,
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    LocaleKeys
-                                        .add_customer_information_description
-                                        .tr(),
-                                    softWrap: true,
-                                    style: context.textTheme.bodyMedium
-                                        ?.copyWith(color: kDarkWhiteColor400),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                  ),
-                ),
-              ),
-            ),
+        builder: (BuildContext context, NewReservationState state) => InfoCard(
+          key: clientKey,
+          title: Text(
+            LocaleKeys.customer_information.tr(),
+            style: textTheme.titleMedium,
+          ),
+          body: ClientForm(
+            clientFormKey: clientFormKey,
+            clientNameController: clientNameController,
+            clientPhoneController: clientPhoneController,
+            clientPhoneFocusNode: clientPhoneFocusNode,
+          ),
+        ),
       ),
     ),
 
     // Specialist selection
-    if (user.role.isNotSpecialist)
+    // Show specialist selector when creation isn't restricted to the creating user.
+    // Parts cannot import libraries, so this relies on the parent library
+    // (`new_reservation_view.dart`) to import `PermissionHelper`.
+    if (PermissionHelper.hasPermission(
+      PermissionKey.createAppointmentForAllUsers,
+    ))
       Padding(
-        key: specialistKey,
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         child: InfoCard(
           title: RichText(
+            key: specialistKey,
             text: TextSpan(
               text: LocaleKeys.select_specialist.tr(),
               style: textTheme.titleMedium?.copyWith(color: kBlackColor),
@@ -320,7 +219,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                       context,
                                       availableServices:
                                           state.availableServices,
-                                      availableUsers: <User>[],
+                                      availableUsers: state.availableUsers,
                                     ),
                                 icon: const Icon(
                                   Icons.person_add_alt_1_outlined,
@@ -362,7 +261,6 @@ class NewReservationMainLayout extends StatelessWidget {
     // Services picker
     if (!isTablet)
       Padding(
-        key: servicesKey,
         padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         child: BlocBuilder<NewReservationCubit, NewReservationState>(
           buildWhen:
@@ -385,6 +283,7 @@ class NewReservationMainLayout extends StatelessWidget {
             ];
 
             return InfoCard(
+              key: servicesKey,
               bodyPadding: EdgeInsets.zero,
               title: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -589,7 +488,8 @@ class NewReservationMainLayout extends StatelessWidget {
                                           context,
                                           availableServices:
                                               state.availableServices,
-                                          availableUsers: <User>[],
+                                          availableUsers: state.availableUsers,
+                                          isServiceFirst: true,
                                         ),
                                   icon: const Icon(Icons.content_cut_rounded),
                                   label: Text(LocaleKeys.add_services.tr()),
@@ -908,11 +808,13 @@ class NewReservationMainLayout extends StatelessWidget {
                                 return;
                               }
 
-                              // Check if the client data is enabled and validate the form
-                              if (state.isClintDataEnabled) {
-                                if (!clientFormKey.currentState!.validate()) {
-                                  return;
-                                }
+                              final bool hasAnyClientInput =
+                                  clientNameController.text.trim().isNotEmpty ||
+                                  clientPhoneController.text.trim().isNotEmpty;
+                              if (hasAnyClientInput &&
+                                  !(clientFormKey.currentState?.validate() ??
+                                      true)) {
+                                return;
                               }
                               onConfirmReservation(
                                 context,
@@ -939,11 +841,12 @@ class NewReservationMainLayout extends StatelessWidget {
                           return;
                         }
 
-                        // Check if the client data is enabled and validate the form
-                        if (state.isClintDataEnabled) {
-                          if (!clientFormKey.currentState!.validate()) {
-                            return;
-                          }
+                        final bool hasAnyClientInput =
+                            clientNameController.text.trim().isNotEmpty ||
+                            clientPhoneController.text.trim().isNotEmpty;
+                        if (hasAnyClientInput &&
+                            !(clientFormKey.currentState?.validate() ?? true)) {
+                          return;
                         }
                         onConfirmReservation(context, salonSettings);
                       },
@@ -980,116 +883,97 @@ class NewReservationMainLayout extends StatelessWidget {
                                   return;
                                 }
 
-                                // Check if the client data is enabled and validate the form
-                                if (state.isClintDataEnabled) {
-                                  if (!clientFormKey.currentState!.validate()) {
-                                    return;
-                                  }
+                                // Get the current state from the cubit to ensure we have the latest values
+                                final NewReservationState currentState = context
+                                    .read<NewReservationCubit>()
+                                    .state;
+
+                                final bool hasAnyClientInput =
+                                    clientNameController.text
+                                        .trim()
+                                        .isNotEmpty ||
+                                    clientPhoneController.text
+                                        .trim()
+                                        .isNotEmpty;
+                                if (hasAnyClientInput &&
+                                    !(clientFormKey.currentState?.validate() ??
+                                        true)) {
+                                  return;
                                 }
 
-                                // Check if the selected time is in the future
-                                // but don't show a warning if it's the same minute.
-                                final DateTime now = DateTime.now();
-                                final DateTime selectedTime =
-                                    state.selectedTime;
-
-                                // Truncate both times to the minute so that
-                                // any time within the same minute is treated as "not future"
-                                final DateTime nowTruncated = DateTime(
-                                  now.year,
-                                  now.month,
-                                  now.day,
-                                  now.hour,
-                                  now.minute,
-                                );
-                                final DateTime selectedTruncated = DateTime(
-                                  selectedTime.year,
-                                  selectedTime.month,
-                                  selectedTime.day,
-                                  selectedTime.hour,
-                                  selectedTime.minute,
-                                );
-
-                                if (selectedTruncated.isAfter(nowTruncated)) {
-                                  // Show confirmation sheet for future appointments
-                                  final bool?
-                                  confirmed = await CustomBottomSheet.show(
+                                // Validate required fields BEFORE checking time
+                                // Check if specialist is selected
+                                if (currentState.selectedSpecialistId == null) {
+                                  CustomSnackBar.warning(
                                     context,
-                                    title: LocaleKeys.warning.tr(),
-                                    height: 350,
-                                    widget: (BuildContext sheetContext) => Center(
-                                      child: Column(
-                                        spacing: 12,
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          kGap10,
-                                          const Icon(
-                                            Icons.warning_amber_rounded,
-                                            size: 60,
-                                            color: kYellow,
+                                    message: LocaleKeys.please_select_specialist
+                                        .tr(),
+                                    actionText: LocaleKeys.select.tr(),
+                                    callbacks: ToastificationCallbacks(
+                                      onTap: (ToastificationItem snackBar) async {
+                                        toastification.dismiss(snackBar);
+                                        await NewReservationHelpers._scrollToWidget(
+                                          itemScrollController:
+                                              itemScrollController,
+                                          widgetKey: specialistKey,
+                                          servicesKey: servicesKey,
+                                          specialistKey: specialistKey,
+                                          clientKey: clientKey,
+                                          isEdit: isEdit,
+                                          isAndroid:
+                                              !kIsWeb && Platform.isAndroid,
+                                          isTablet:
+                                              context.mediaQuery.size.width >
+                                              768,
+                                          isNotSpecialist: !user.roles.any(
+                                            (r) => r.isSpecialist,
                                           ),
-
-                                          Text(
-                                            LocaleKeys
-                                                .future_appointment_warning
-                                                .tr(),
-                                            textAlign: TextAlign.center,
-                                            style: Theme.of(
-                                              sheetContext,
-                                            ).textTheme.titleMedium,
-                                          ),
-                                          const Spacer(),
-
-                                          // Action buttons
-                                          Row(
-                                            spacing: 14,
-                                            children: <Widget>[
-                                              Expanded(
-                                                child: ElevatedButton(
-                                                  style:
-                                                      kElevatedOutlinedButtonTheme,
-                                                  onPressed: () {
-                                                    Navigator.of(
-                                                      sheetContext,
-                                                    ).pop(false);
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.back.tr(),
-                                                  ),
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    Navigator.of(
-                                                      sheetContext,
-                                                    ).pop(true);
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.confirm.tr(),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
+                                        );
+                                      },
                                     ),
-                                    // onConfirm: (BuildContext ctx) {
-                                    //   Navigator.of(ctx).pop(true);
-                                    // },
-                                    // onCancel: (BuildContext ctx) {
-                                    // },
-                                    // confirmText: LocaleKeys.confirm.tr(),
-                                    // cancelText: LocaleKeys.cancel.tr(),
                                   );
+                                  return;
+                                }
 
-                                  // If user cancelled, don't proceed
-                                  if (confirmed != true) {
-                                    return;
-                                  }
+                                // Check if services are required but not selected
+                                final bool isServiceRequiredButNotSelected =
+                                    !(salonSettings.enableBookWithoutService) &&
+                                    currentState.selectedServices.isEmpty &&
+                                    currentState
+                                        .selectedServicesPackages
+                                        .isEmpty;
+
+                                if (isServiceRequiredButNotSelected) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys
+                                        .you_should_select_service_or_package
+                                        .tr(),
+                                    actionText: LocaleKeys.select.tr(),
+                                    callbacks: ToastificationCallbacks(
+                                      onTap: (ToastificationItem snackBar) async {
+                                        toastification.dismiss(snackBar);
+                                        await NewReservationHelpers._scrollToWidget(
+                                          itemScrollController:
+                                              itemScrollController,
+                                          widgetKey: servicesKey,
+                                          servicesKey: servicesKey,
+                                          specialistKey: specialistKey,
+                                          clientKey: clientKey,
+                                          isEdit: isEdit,
+                                          isAndroid:
+                                              !kIsWeb && Platform.isAndroid,
+                                          isTablet:
+                                              context.mediaQuery.size.width >
+                                              768,
+                                          isNotSpecialist: !user.roles.any(
+                                            (r) => r.isSpecialist,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  );
+                                  return;
                                 }
 
                                 // Update reservation status to completed
@@ -1149,110 +1033,65 @@ class NewReservationMainLayout extends StatelessWidget {
                                   return;
                                 }
 
-                                // Check if the client data is enabled and validate the form
-                                if (state.isClintDataEnabled) {
-                                  if (!clientFormKey.currentState!.validate()) {
-                                    return;
-                                  }
+                                // Get the current state from the cubit to ensure we have the latest values
+                                final NewReservationState currentState = context
+                                    .read<NewReservationCubit>()
+                                    .state;
+
+                                final bool hasAnyClientInput =
+                                    clientNameController.text
+                                        .trim()
+                                        .isNotEmpty ||
+                                    clientPhoneController.text
+                                        .trim()
+                                        .isNotEmpty;
+                                if (hasAnyClientInput &&
+                                    !(clientFormKey.currentState?.validate() ??
+                                        true)) {
+                                  return;
                                 }
 
-                                // If the selected time is in the past and the
-                                // appointment hasn't been completed yet, warn
-                                // the user before scheduling.
-                                final DateTime nowForSchedule = DateTime.now();
-                                final DateTime selectedForSchedule =
-                                    state.selectedTime;
-
-                                final DateTime nowTruncatedForSchedule =
-                                    DateTime(
-                                      nowForSchedule.year,
-                                      nowForSchedule.month,
-                                      nowForSchedule.day,
-                                      nowForSchedule.hour,
-                                      nowForSchedule.minute,
-                                    );
-                                final DateTime selectedTruncatedForSchedule =
-                                    DateTime(
-                                      selectedForSchedule.year,
-                                      selectedForSchedule.month,
-                                      selectedForSchedule.day,
-                                      selectedForSchedule.hour,
-                                      selectedForSchedule.minute,
-                                    );
-
-                                if (selectedTruncatedForSchedule.isBefore(
-                                  nowTruncatedForSchedule,
-                                )) {
-                                  final bool?
-                                  proceed = await CustomBottomSheet.show(
+                                // Validate required fields BEFORE checking time
+                                // Check if specialist is selected
+                                if (currentState.selectedSpecialistId == null) {
+                                  CustomSnackBar.warning(
                                     context,
-                                    title: LocaleKeys.warning.tr(),
-                                    height: 350,
-                                    widget: (BuildContext sheetContext) => Center(
-                                      child: Column(
-                                        spacing: 12,
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          kGap10,
-                                          const Icon(
-                                            Icons.warning_amber_rounded,
-                                            size: 60,
-                                            color: kYellow,
+                                    message: LocaleKeys.please_select_specialist
+                                        .tr(),
+                                    actionText: LocaleKeys.select.tr(),
+                                    callbacks: ToastificationCallbacks(
+                                      onTap: (ToastificationItem snackBar) async {
+                                        toastification.dismiss(snackBar);
+                                        await NewReservationHelpers._scrollToWidget(
+                                          itemScrollController:
+                                              itemScrollController,
+                                          widgetKey: specialistKey,
+                                          servicesKey: servicesKey,
+                                          specialistKey: specialistKey,
+                                          clientKey: clientKey,
+                                          isEdit: isEdit,
+                                          isAndroid:
+                                              !kIsWeb && Platform.isAndroid,
+                                          isTablet:
+                                              context.mediaQuery.size.width >
+                                              768,
+                                          isNotSpecialist: !user.roles.any(
+                                            (r) => r.isSpecialist,
                                           ),
-
-                                          Text(
-                                            LocaleKeys.past_appointment_warning
-                                                .tr(),
-                                            textAlign: TextAlign.center,
-                                            style: Theme.of(
-                                              sheetContext,
-                                            ).textTheme.titleMedium,
-                                          ),
-                                          const Spacer(),
-
-                                          // Action buttons
-                                          Row(
-                                            spacing: 14,
-                                            children: <Widget>[
-                                              Expanded(
-                                                child: ElevatedButton(
-                                                  style:
-                                                      kElevatedOutlinedButtonTheme,
-                                                  onPressed: () {
-                                                    Navigator.of(
-                                                      sheetContext,
-                                                    ).pop(false);
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.back.tr(),
-                                                  ),
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    Navigator.of(
-                                                      sheetContext,
-                                                    ).pop(true);
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.confirm.tr(),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
+                                        );
+                                      },
                                     ),
                                   );
-
-                                  if (proceed != true) {
-                                    return;
-                                  }
+                                  return;
                                 }
+
+                                // Time verification moved to
+                                // `NewReservationHelpers.onConfirmReservation`.
+                                // (Handled as the final verification step.)
+
+                                // Time verification moved to
+                                // `NewReservationHelpers.onConfirmReservation`.
+                                // (Handled as the final verification step.)
 
                                 // Update reservation status to scheduled (not completed)
                                 context

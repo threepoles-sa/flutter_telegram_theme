@@ -2,9 +2,8 @@ import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 
 class PremiumOverlay extends StatelessWidget {
@@ -12,7 +11,9 @@ class PremiumOverlay extends StatelessWidget {
 
   final bool isSubscribed = PremiumHelper.isPremiumUser;
 
-  final bool canSubscribe = GetIt.I<AppServices>().user?.role.isAdmin ?? false;
+  final bool canSubscribe = PermissionHelper.hasPermission(
+    PermissionKey.manageSubscription,
+  );
 
   PremiumOverlay({required this.child, super.key});
 

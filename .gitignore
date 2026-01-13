@@ -34,6 +34,7 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+.agent
 
 # Symbolication related
 app.*.symbols
@@ -53,3 +54,4 @@ app.*.map.json
 
 # Xcode related
 /ios/build/
+android/.kotlin/

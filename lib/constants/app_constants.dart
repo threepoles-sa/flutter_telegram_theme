@@ -15,6 +15,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/utilities/smooth_hero_shuttle.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
@@ -22,6 +23,8 @@ import 'package:three_poles_core_app/data/models/password_requirement.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 
 const String kAppFont = 'DinNext';
+const String kFallbackEmoji = 'FallbackEmoji';
+
 const String kEmailDomain = '@salon.com';
 const double kBorderRadius = 8.0;
 const double kInputBorderRadius = 8.0;
@@ -81,6 +84,7 @@ const Color kWhiteColor100 = Color(0xFFF8F8F8);
 const Color kWhiteColor200 = Color(0xFFEEEEEE);
 const Color kWhiteColor300 = Color(0xFFD6D6D6);
 const Color kWhiteColor400 = Color(0xFFFDFDFD);
+const Color kFieldFillColor = Color(0xbbffffff);
 
 // Dark White shades
 const Color kDarkWhiteColor = Color(0xFFA5A5A5);
@@ -163,14 +167,15 @@ const Color kCardBorderColor = Color(0xFFEEEDED);
 const ColorScheme kColorScheme = ColorScheme(
   brightness: Brightness.light,
   primary: kPrimaryColor,
-  onPrimary: kWhiteColor,
-  secondary: kPrimaryColor,
-  onSecondary: kPrimaryColor,
-  error: Colors.red,
-  onError: kWhiteColor,
+  onPrimary: kBlackColor,
+  secondary: kSecondaryColor,
+  onSecondary: kBlackColor,
+  error: kRedColor,
+  errorContainer: kRedBrighter,
+  onError: kBlackColor,
   surface: kWhiteColor,
-  outline: kCardBorderColor,
-  onSurface: Colors.black,
+  onSurface: kBlackColor,
+  outline: kBlackColor600,
 );
 
 const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(
@@ -440,16 +445,11 @@ Widget kFlightShuttleBuilder(
   HeroFlightDirection flightDirection,
   BuildContext fromHeroContext,
   BuildContext toHeroContext,
-) => DefaultTextStyle(
-  style: DefaultTextStyle.of(toHeroContext).style,
-  child: AnimatedBuilder(
-    animation: animation,
-    child: flightDirection == HeroFlightDirection.pop
-        ? fromHeroContext.widget
-        : toHeroContext.widget,
-    builder: (BuildContext context, Widget? child) =>
-        ClipRRect(borderRadius: BorderRadius.circular(kRadius), child: child),
-  ),
+) => SmoothHeroShuttle(
+  animation: animation,
+  flightDirection: flightDirection,
+  fromHeroContext: fromHeroContext,
+  toHeroContext: toHeroContext,
 );
 
 final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(

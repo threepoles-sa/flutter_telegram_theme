@@ -1,7 +1,9 @@
 import 'dart:io';
+
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -168,12 +170,16 @@ class _CommercialRegisterPickerState extends State<CommercialRegisterPicker> {
                     _isPickedRegisterPhoto = false;
                   } else {
                     _isPickedRegisterPhoto = true;
-                    final PlatformFile? compressedImage =
-                        await DeviceHelper.compressImage(
-                          imageFile: pickedFile.xFile,
-                          quality: 60,
-                        );
-                    pickedFile = compressedImage ?? pickedFile;
+                    // Skip compression on web - it uses path_provider which doesn't work
+                    if (!kIsWeb) {
+                      final PlatformFile? compressedImage =
+                          await DeviceHelper.compressImage(
+                            imageFile: pickedFile.xFile,
+
+                            quality: 60,
+                          );
+                      pickedFile = compressedImage ?? pickedFile;
+                    }
                   }
                   if (context.mounted) {
                     context.read<CompleteAccountCubit>().setCommercialRegister(

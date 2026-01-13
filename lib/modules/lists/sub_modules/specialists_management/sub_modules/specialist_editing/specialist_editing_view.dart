@@ -13,11 +13,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
@@ -26,16 +26,18 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/widgets/role_selection_section.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
-import 'package:sharik_app_core/widgets/custom_tooltip.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -274,6 +276,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
         appBar: isSetupFlow
             ? null
             : AppBar(
+                leading: NavigationHelper.buildBackButton(context),
                 title: Text(
                   widget.isEditing
                       ? LocaleKeys.edit_team_member_info.tr()
@@ -281,17 +284,23 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                 ),
               ),
         body: SafeArea(
-          child: BlocProvider<SpecialistEditingCubit>(
-            create: (BuildContext context) => SpecialistEditingCubit(
-              UserRepository(
-                userId: appServices.user?.id ?? '',
-                salonId: appServices.salon?.id ?? '',
-                apiBaseHelper: apiHelper,
+          child: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SpecialistEditingCubit>(
+                create: (BuildContext context) => SpecialistEditingCubit(
+                  UserRepository(
+                    userId: appServices.user?.id ?? '',
+                    salonId: appServices.salon?.id ?? '',
+                    apiBaseHelper: apiHelper,
+                  ),
+                  national: widget.specialist?.nationality,
+                  specialist: widget.specialist,
+                ),
               ),
-              isSupervisor: widget.specialist?.role.isSupervisor ?? false,
-              national: widget.specialist?.nationality,
-              specialist: widget.specialist,
-            ),
+              BlocProvider<AvailableRolesCubit>.value(
+                value: GetIt.I<AvailableRolesCubit>(),
+              ),
+            ],
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               child: Column(
@@ -994,111 +1003,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                             ),
                           ),
 
-                          // 8- Supervision status
-                          Padding(
-                            padding: itemPadding,
-                            child: BlocBuilder<SpecialistEditingCubit, SpecialistEditingState>(
-                              buildWhen:
-                                  (
-                                    SpecialistEditingState previous,
-                                    SpecialistEditingState current,
-                                  ) =>
-                                      previous.requestStatus !=
-                                          current.requestStatus ||
-                                      previous.isSupervisor !=
-                                          current.isSupervisor,
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    SpecialistEditingState state,
-                                  ) => ListTile(
-                                    tileColor: kTransparent,
-                                    shape: InputBorder.none,
-                                    leading: SvgPicture.asset(
-                                      AppStrings.crown,
-                                      height: 30,
-                                      width: 30,
-                                    ),
-                                    title: RichText(
-                                      text: TextSpan(
-                                        children: <InlineSpan>[
-                                          TextSpan(
-                                            text: LocaleKeys.supervisor.tr(),
-                                            style: textTheme.titleMedium,
-                                          ),
-                                          WidgetSpan(
-                                            alignment:
-                                                PlaceholderAlignment.middle,
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsetsDirectional.only(
-                                                    start: 6.0,
-                                                  ),
-                                              child: CustomTooltip(
-                                                message: LocaleKeys
-                                                    .supervisor_permission_list_hint_team
-                                                    .tr(),
-                                                showDuration: const Duration(
-                                                  seconds: 30,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    subtitle: Text(
-                                      LocaleKeys.what_is_team_supervision.tr(),
-                                      style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor500,
-                                      ),
-                                    ),
-                                    trailing: Switch(
-                                      thumbIcon:
-                                          WidgetStateProperty.resolveWith<
-                                            Icon?
-                                          >(
-                                            (Set<WidgetState> states) => Icon(
-                                              Icons.workspace_premium,
-                                              color:
-                                                  states.contains(
-                                                    WidgetState.selected,
-                                                  )
-                                                  ? kPrimaryColor
-                                                  : Colors.white,
-                                              size: 16,
-                                            ),
-                                          ),
-                                      thumbColor:
-                                          WidgetStateProperty.resolveWith<
-                                            Color
-                                          >(
-                                            (Set<WidgetState> states) =>
-                                                states.contains(
-                                                  WidgetState.selected,
-                                                )
-                                                ? kWhiteColor
-                                                : Colors.grey.shade400,
-                                          ),
-                                      value: state.isSupervisor,
-                                      onChanged: (bool value) =>
-                                          PremiumHelper.wrapMethodWithPremium(
-                                            () {
-                                              state.requestStatus.isLoading
-                                                  ? null
-                                                  : context
-                                                        .read<
-                                                          SpecialistEditingCubit
-                                                        >()
-                                                        .changeSupervisorStatus(
-                                                          value,
-                                                        );
-                                            },
-                                            context: context,
-                                          ),
-                                    ),
-                                  ),
-                            ),
+                          // 8- Role selection (only shown if user has manageTeamRoles permission)
+                          RoleSelectionSection(
+                            itemPadding: itemPadding,
+                            openManageDirect: isSetupFlow,
                           ),
                         ],
                       ),
@@ -1124,35 +1032,39 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 return Row(
                                   spacing: 16,
                                   children: <Widget>[
-                                    // Import from contacts button
-                                    Expanded(
-                                      child: ElevatedButton.icon(
-                                        style: kElevatedOutlinedButtonTheme,
-                                        icon: const Icon(Icons.import_contacts),
-                                        label: Row(
-                                          spacing: 8,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: <Widget>[
-                                            Flexible(
-                                              child: Text(
-                                                LocaleKeys.select_from_contacts
-                                                    .tr(),
-                                                softWrap: true,
-                                                textAlign: TextAlign.center,
-                                                maxLines: 2,
+                                    // Import from contacts button (hidden on web)
+                                    if (!kIsWeb)
+                                      Expanded(
+                                        child: ElevatedButton.icon(
+                                          style: kElevatedOutlinedButtonTheme,
+                                          icon: const Icon(
+                                            Icons.import_contacts,
+                                          ),
+                                          label: Row(
+                                            spacing: 8,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Flexible(
+                                                child: Text(
+                                                  LocaleKeys
+                                                      .select_from_contacts
+                                                      .tr(),
+                                                  softWrap: true,
+                                                  textAlign: TextAlign.center,
+                                                  maxLines: 2,
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
+                                          onPressed: () async =>
+                                              importFromContacts(
+                                                context,
+                                                selectedCountrySettings
+                                                        ?.maxLength ??
+                                                    0,
+                                              ),
                                         ),
-                                        onPressed: () async =>
-                                            importFromContacts(
-                                              context,
-                                              selectedCountrySettings
-                                                      ?.maxLength ??
-                                                  0,
-                                            ),
                                       ),
-                                    ),
 
                                     // Confirm button
                                     Expanded(
@@ -1177,7 +1089,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               ),
             ),
           ),
-        ),
+        ).webMax(),
       ),
     );
   }
@@ -1187,6 +1099,14 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
     SpecialistEditingState state,
   ) async {
     if (state.requestStatus.isLoading) {
+      return;
+    }
+
+    if (state.selectedRoles.isEmpty) {
+      CustomSnackBar.error(
+        context,
+        message: LocaleKeys.please_select_a_role_for_member.tr(),
+      );
       return;
     }
 
@@ -1258,9 +1178,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                 phoneNumber: phoneController.text,
                 aveTime: serviceTimeController.text,
                 nationality: state.national,
-                role: state.isSupervisor
-                    ? UserRole.supervisor
-                    : UserRole.specialist,
+                roles: state.selectedRoles,
                 email: emailController.text,
               ),
             )

@@ -1,0 +1,141 @@
+{
+    "sections": {
+        "roles": {
+            "enabled": true,
+            "data": {
+                "super-admin": {
+                    "icon": "0xf05ae",
+                    "color": "#7C78E6",
+                    "labels": {
+                        "en": "Salon Owner",
+                        "ar": "مالك الصالون",
+                        "fr": "Propriétaire du salon",
+                        "tr": "Salon Sahibi",
+                        "ur": "سیلون کا مالک",
+                        "tl": "May-ari ng Salon",
+                        "ceb": "Tag-iya sa Salon"
+                    },
+                    "descriptions": {
+                        "en": "Full control over all salon operations, settings, and team management",
+                        "ar": "تحكم كامل في جميع عمليات الصالون والإعدادات وإدارة الفريق",
+                        "fr": "Contrôle total de toutes les opérations du salon, paramètres et gestion d'équipe",
+                        "tr": "Tüm salon operasyonları, ayarlar ve ekip yönetimi üzerinde tam kontrol",
+                        "ur": "تمام سیلون کی کارروائیوں، ترتیبات اور ٹیم کے انتظام پر مکمل کنٹرول",
+                        "tl": "Buong kontrol sa lahat ng operasyon ng salon, mga setting, at pamamahala ng koponan",
+                        "ceb": "Hingpit nga pagpugong sa tanan nga operasyon sa salon, mga setting, ug pagdumala sa grupo"
+                    }
+                },
+                "specialist": {
+                    "icon": "0xe191",
+                    "color": "#AFD3CE",
+                    "labels": {
+                        "en": "Specialist",
+                        "ar": "أخصائي",
+                        "fr": "Spécialiste",
+                        "tr": "Uzman",
+                        "ur": "ماہر",
+                        "tl": "Espesyalista",
+                        "ceb": "Espesyalista"
+                    },
+                    "descriptions": {
+                        "en": "Can add their own reservations and purchases, and monitor their personal reports only",
+                        "ar": "يمكنه إضافة حجوزاته ومشترياته الخاصة، ومراقبة تقاريره الشخصية فقط",
+                        "fr": "Peut ajouter ses propres réservations et achats, et surveiller uniquement ses rapports personnels",
+                        "tr": "Kendi rezervasyonlarını ve satın alımlarını ekleyebilir ve yalnızca kişisel raporlarını izleyebilir",
+                        "ur": "اپنی بکنگ اور خریداری شامل کر سکتا ہے، اور صرف اپنی ذاتی رپورٹس دیکھ سکتا ہے",
+                        "tl": "Maaaring magdagdag ng sariling mga reserbasyon at pagbili, at sumubaybay sa kanilang mga personal na ulat lamang",
+                        "ceb": "Makadugang sa ilang kaugalingong mga reserbasyon ug pagpalit, ug makamonitor sa ilang personal nga mga taho lamang"
+                    }
+                },
+                "admin": {
+                    "icon": "0xe61f",
+                    "color": "#3A7BD5",
+                    "labels": {
+                        "en": "Supervisor",
+                        "ar": "مشرف",
+                        "fr": "Superviseur",
+                        "tr": "Süpervizör",
+                        "ur": "سپروائزر",
+                        "tl": "Superbisor",
+                        "ceb": "Superbisor"
+                    },
+                    "descriptions": {
+                        "en": "The supervisor will be able to manage appointments for specialists who exist in the salon and also can check their appointments history.",
+                        "ar": "سيتمكن المشرف من إدارة مواعيد المتخصصين المتواجدين في الصالون ويمكنه أيضًا التحقق من سجل مواعيدهم.",
+                        "fr": "Le superviseur pourra gérer les rendez-vous des spécialistes présents dans le salon et pourra également vérifier leur historique de rendez-vous.",
+                        "tr": "Süpervizör, salonda bulunan uzmanların randevularını yönetebilir ve randevu geçmişlerini kontrol edebilir.",
+                        "ur": "سپروائزر سیلون میں موجود ماہرین کے لیے اپائنٹمنٹس کا انتظام کر سکے گا اور ان کی اپائنٹمنٹس کی تاریخ بھی چیک کر سکے گا۔",
+                        "tl": "Magagawang pamahalaan ng supervisor ang mga appointment para sa mga espesyalista na nasa salon at maaari ring suriin ang kanilang kasaysayan ng mga appointment.",
+                        "ceb": "Ang superbisor makahimo sa pagdumala sa mga appointment alang sa mga espesyalista nga anaa sa salon ug mahimo usab nga susihon ang ilang kasaysayan sa mga appointment."
+                    }
+                },
+                "appointment-manager": {
+                    "icon": "0xe23f",
+                    "color": "#FF9526",
+                    "labels": {
+                        "en": "Appointments Manager",
+                        "ar": "مدير المواعيد",
+                        "fr": "Gestionnaire de rendez-vous",
+                        "tr": "Randevu Yöneticisi",
+                        "ur": "ملاقات مینیجر",
+                        "tl": "Manager ng mga Appointment",
+                        "ceb": "Manager sa mga Appointment"
+                    },
+                    "descriptions": {
+                        "en": "The appointments manager will be able to manage appointments for all specialists in the salon and check their appointment history.",
+                        "ar": "سيكون مدير المواعيد قادرًا على إدارة المواعيد لجميع المتخصصين في الصالون والتحقق من سجل المواعيد الخاص بهم.",
+                        "fr": "Le gestionnaire de rendez-vous pourra gérer les rendez-vous de tous les spécialistes du salon et vérifier leur historique de rendez-vous.",
+                        "tr": "Randevu yöneticisi, salondaki tüm uzmanlar için randevuları yönetebilecek ve randevu geçmişlerini kontrol edebilecektir.",
+                        "ur": "ملاقات مینیجر سیلون میں تمام ماہرین کے لیے ملاقاتوں کا انتظام کر سکے گا اور ان کی ملاقاتوں کی تاریخ دیکھ سکے گا۔",
+                        "tl": "Magagawang pamahalaan ng manager ng mga appointment ang lahat ng appointment para sa lahat ng espesyalista sa salon at suriin ang kanilang kasaysayan ng appointment.",
+                        "ceb": "Ang manager sa mga appointment makahimo sa pagdumala sa tanan nga appointment alang sa tanan nga espesyalista sa salon ug makacheck sa ilang kasaysayan sa appointment."
+                    }
+                },
+                "appointments-manager": {
+                    "icon": "0xe614",
+                    "color": "#FF9526",
+                    "labels": {
+                        "en": "Appointments Manager",
+                        "ar": "مدير المواعيد",
+                        "fr": "Gestionnaire de rendez-vous",
+                        "tr": "Randevu Yöneticisi",
+                        "ur": "ملاقات مینیجر",
+                        "tl": "Manager ng mga Appointment",
+                        "ceb": "Manager sa mga Appointment"
+                    },
+                    "descriptions": {
+                        "en": "The appointments manager will be able to manage appointments for all specialists in the salon and check their appointment history.",
+                        "ar": "سيكون مدير المواعيد قادرًا على إدارة المواعيد لجميع المتخصصين في الصالون والتحقق من سجل المواعيد الخاص بهم.",
+                        "fr": "Le gestionnaire de rendez-vous pourra gérer les rendez-vous de tous les spécialistes du salon et vérifier leur historique de rendez-vous.",
+                        "tr": "Randevu yöneticisi, salondaki tüm uzmanlar için randevuları yönetebilecek ve randevu geçmişlerini kontrol edebilecektir.",
+                        "ur": "ملاقات مینیجر سیلون میں تمام ماہرین کے لیے ملاقاتوں کا انتظام کر سکے گا اور ان کی ملاقاتوں کی تاریخ دیکھ سکے گا۔",
+                        "tl": "Magagawang pamahalaan ng manager ng mga appointment ang lahat ng appointment para sa lahat ng espesyalista sa salon at suriin ang kanilang kasaysayan ng appointment.",
+                        "ceb": "Ang manager sa mga appointment makahimo sa pagdumala sa tanan nga appointment alang sa tanan nga espesyalista sa salon ug makacheck sa ilang kasaysayan sa appointment."
+                    }
+                },
+                "purchases-manager": {
+                    "icon": "0xe59a",
+                    "color": "#2BC761",
+                    "labels": {
+                        "en": "Purchases Manager",
+                        "ar": "مدير المشتريات",
+                        "fr": "Gestionnaire des achats",
+                        "tr": "Satın Alma Yöneticisi",
+                        "ur": "خریداری مینیجر",
+                        "tl": "Manager ng mga Pagbili",
+                        "ceb": "Manager sa mga Pagpalit"
+                    },
+                    "descriptions": {
+                        "en": "The purchases manager will be able to manage purchases for all specialists in the salon and track inventory.",
+                        "ar": "سيكون مدير المشتريات قادرًا على إدارة المشتريات لجميع المتخصصين في الصالون وتتبع المخزون.",
+                        "fr": "Le gestionnaire des achats pourra gérer les achats de tous les spécialistes du salon et suivre l'inventaire.",
+                        "tr": "Satın alma yöneticisi, salondaki tüm uzmanlar için satın almaları yönetebilecek ve envanteri takip edebilecektir.",
+                        "ur": "خریداری مینیجر سیلون میں تمام ماہرین کے لیے خریداریوں کا انتظام کر سکے گا اور انوینٹری کو ٹریک کر سکے گا۔",
+                        "tl": "Magagawang pamahalaan ng manager ng mga pagbili ang lahat ng pagbili para sa lahat ng espesyalista sa salon at subaybayan ang imbentaryo.",
+                        "ceb": "Ang manager sa mga pagpalit makahimo sa pagdumala sa tanan nga pagpalit alang sa tanan nga espesyalista sa salon ug makatrack sa imbentaryo."
+                    }
+                }
+            }
+        }
+    }
+}

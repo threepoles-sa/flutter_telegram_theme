@@ -38,7 +38,8 @@ class CustomAnimatedBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bgColor = backgroundColor ??
+    final Color bgColor =
+        backgroundColor ??
         context.appTheme.bottomAppBarTheme.color ??
         Colors.white;
 
@@ -52,6 +53,7 @@ class CustomAnimatedBottomBar extends StatelessWidget {
         height: containerHeight,
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: mainAxisAlignment,
           children: items.map((BottomNavyBarItem item) {
             int index = items.indexOf(item);
@@ -111,15 +113,18 @@ class ItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
-    final TextStyle titleStyle = appTheme.textTheme.bodyMedium?.copyWith(
-          color:
-              isSelected ? kBlackColor : item.inactiveColor ?? item.activeColor,
+    final TextStyle titleStyle =
+        appTheme.textTheme.bodyMedium?.copyWith(
+          color: isSelected
+              ? kBlackColor
+              : item.inactiveColor ?? item.activeColor,
         ) ??
         TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w400,
-          color:
-              isSelected ? kBlackColor : item.inactiveColor ?? item.activeColor,
+          color: isSelected
+              ? kBlackColor
+              : item.inactiveColor ?? item.activeColor,
         );
 
     return isActionButton
@@ -127,16 +132,13 @@ class ItemWidget extends StatelessWidget {
             container: true,
             selected: false,
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 // Icon
                 IconTheme(
-                  data: IconThemeData(
-                    size: iconSize + 8,
-                    color: kBlackColor,
-                  ),
+                  data: IconThemeData(size: iconSize + 8, color: kBlackColor),
                   child: item.icon,
                 ),
 
@@ -164,7 +166,7 @@ class ItemWidget extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(
                 mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   IconTheme(

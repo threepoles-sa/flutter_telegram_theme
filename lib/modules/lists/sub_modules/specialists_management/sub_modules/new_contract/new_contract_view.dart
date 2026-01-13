@@ -12,10 +12,12 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_contract/cubit/new_contract_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -86,13 +88,12 @@ class _NewContractViewState extends State<NewContractView> {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final Size size = MediaQuery.of(context).size;
-    final double width = size.width;
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
+          leading: NavigationHelper.buildBackButton(context),
           title: Text(
             widget.isEditing
                 ? LocaleKeys.edit_contract.tr()
@@ -120,6 +121,9 @@ class _NewContractViewState extends State<NewContractView> {
             child: BlocBuilder<NewContractCubit, NewContractState>(
               builder: (BuildContext context, NewContractState state) {
                 final bool isEditingEnabled = !state.requestStatus.isLoading;
+                final Size size = WebMaxSize.of(context);
+                final double width = size.width;
+
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -141,7 +145,7 @@ class _NewContractViewState extends State<NewContractView> {
                               child: ToggleButtons(
                                 color: kRed100,
                                 constraints: BoxConstraints(
-                                  maxWidth: (size.width / 3) - 14,
+                                  maxWidth: (width / 3) - 14,
                                 ), // Remove minWidth constraint
                                 isSelected: <bool>[
                                   state.contractType.isSalaryOnly,
@@ -549,7 +553,7 @@ class _NewContractViewState extends State<NewContractView> {
               },
             ),
           ),
-        ),
+        ).webMax(),
       ),
     );
   }

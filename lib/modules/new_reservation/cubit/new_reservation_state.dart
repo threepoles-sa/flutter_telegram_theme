@@ -9,7 +9,6 @@ class NewReservationState extends Equatable {
   final String? selectedSpecialistId;
   final List<Service> selectedServices;
   final List<ServicesPackage> selectedServicesPackages;
-  final bool isClintDataEnabled;
   final Client? client;
 
   final Country selectedCountry;
@@ -24,6 +23,7 @@ class NewReservationState extends Equatable {
   final List<User> availableUsers;
   final Reservation? reservation;
   final List<Client> clients;
+  final bool isSearchingClients;
 
   final Reservation? originalReservation;
   final DateTime? originalSelectedTime;
@@ -51,6 +51,7 @@ class NewReservationState extends Equatable {
   final bool hasNfc;
   final bool isLocationPermissionGranted;
   final bool isPhonePermissionGranted;
+  final bool isDeveloperModeEnabled;
   bool get hasNecessaryPermissions =>
       isLocationPermissionGranted && isPhonePermissionGranted;
 
@@ -66,18 +67,19 @@ class NewReservationState extends Equatable {
     this.selectedServicesPackages = const <ServicesPackage>[],
     this.client,
     this.isDone = true,
-    this.isClintDataEnabled = false,
     this.availableServices = const <Service>[],
     this.availableServicesPackages = const <ServicesPackage>[],
     this.availableUsers = const <User>[],
     this.reservation,
     this.clients = const <Client>[],
+    this.isSearchingClients = false,
     this.posProfile,
     this.posReadinessStatus = RequestStatus.initial,
     this.isDeviceActivated = false,
     this.hasNfc = false,
     this.isLocationPermissionGranted = false,
     this.isPhonePermissionGranted = false,
+    this.isDeveloperModeEnabled = false,
     this.originalReservation,
     this.originalSelectedTime,
     this.originalSpecialistId,
@@ -108,10 +110,10 @@ class NewReservationState extends Equatable {
     List<Service>? availableServices,
     List<ServicesPackage>? availableServicesPackages,
     List<User>? availableUsers,
-    bool? isClintDataEnabled,
     Reservation? reservation,
     Country? selectedCountry,
     List<Client>? clients,
+    bool? isSearchingClients,
     Reservation? originalReservation,
     DateTime? originalSelectedTime,
     String? originalSpecialistId,
@@ -132,6 +134,7 @@ class NewReservationState extends Equatable {
     bool? hasNfc,
     bool? isLocationPermissionGranted,
     bool? isPhonePermissionGranted,
+    bool? isDeveloperModeEnabled,
   }) => NewReservationState(
     moduleStatus: moduleStatus ?? this.moduleStatus,
     requestStatus: requestStatus ?? this.requestStatus,
@@ -148,10 +151,10 @@ class NewReservationState extends Equatable {
     availableServicesPackages:
         availableServicesPackages ?? this.availableServicesPackages,
     availableUsers: availableUsers ?? this.availableUsers,
-    isClintDataEnabled: isClintDataEnabled ?? this.isClintDataEnabled,
     reservation: reservation ?? this.reservation,
     selectedCountry: selectedCountry ?? this.selectedCountry,
     clients: clients ?? this.clients,
+    isSearchingClients: isSearchingClients ?? this.isSearchingClients,
     originalReservation: originalReservation ?? this.originalReservation,
     originalSelectedTime: originalSelectedTime ?? this.originalSelectedTime,
     originalSpecialistId: originalSpecialistId ?? this.originalSpecialistId,
@@ -178,6 +181,8 @@ class NewReservationState extends Equatable {
         isLocationPermissionGranted ?? this.isLocationPermissionGranted,
     isPhonePermissionGranted:
         isPhonePermissionGranted ?? this.isPhonePermissionGranted,
+    isDeveloperModeEnabled:
+        isDeveloperModeEnabled ?? this.isDeveloperModeEnabled,
   );
 
   // If no data is selected, set time to now, otherwise keep as is
@@ -378,13 +383,13 @@ class NewReservationState extends Equatable {
     selectedServicesPackages,
     client,
     isDone,
-    isClintDataEnabled,
     availableServices,
     availableServicesPackages,
     availableUsers,
     reservation,
     selectedCountry,
     clients,
+    isSearchingClients,
     originalReservation,
     originalSelectedTime,
     originalSpecialistId,

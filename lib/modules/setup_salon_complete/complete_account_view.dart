@@ -9,6 +9,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/commercial_register_picker.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/location_section.dart';
@@ -20,6 +21,7 @@ import 'package:salon_template/modules/setup_salon_complete/widgets/submit_butto
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:salon_template/widgets/invitation_code_section.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
@@ -92,6 +94,13 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                                 ),
                                 onPressed: () async {
                                   context.router.root.maybePop();
+                                  final BaseViewCubit? baseViewCubit =
+                                      GetIt.I.isRegistered<BaseViewCubit>()
+                                      ? GetIt.I<BaseViewCubit>()
+                                      : null;
+                                  baseViewCubit?.setSuppressExitConfirmation(
+                                    true,
+                                  );
                                   try {
                                     await appServices.signOut();
                                   } finally {
@@ -100,10 +109,16 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                                     } catch (_) {}
                                   }
                                   if (!context.mounted) return;
-                                  // await appRouter.pushAndPopUntil(
-                                  //   const LoginRoute(),
-                                  //   predicate: (Route<dynamic> r) => false,
-                                  // );
+                                  // if (context.mounted) {
+                                  //     await appRouter.replaceAll(
+                                  //       <PageRouteInfo<dynamic>>[
+                                  //         const LoginRoute(),
+                                  //       ],
+                                  //     );
+                                  //   } else {}
+                                  //   baseViewCubit?.setSuppressExitConfirmation(
+                                  //     false,
+                                  //   );
                                 },
                                 child: Text(LocaleKeys.sign_out.tr()),
                               ),
@@ -212,7 +227,7 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
               );
             },
           ),
-        ),
+        ).webMax(),
       ),
     );
   }

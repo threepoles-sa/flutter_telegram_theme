@@ -1,8 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:event_tracker/data/analytics_provider.dart';
 import 'package:event_tracker/helper/event_sender.dart';
-import 'package:event_tracker/providers/mixpanel_provider.dart';
-import 'package:event_tracker/providers/posthog_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -22,10 +20,15 @@ import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:salon_template/services/event_providers/mixpanel_provider.dart';
+import 'package:salon_template/services/event_providers/posthog_provider.dart';
 import 'package:salon_template/services/one_signal_service.dart';
+import 'package:salon_template/services/quick_actions_service.dart';
+import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/temp_cache.dart';
@@ -133,6 +136,15 @@ abstract class AppServices {
     bool showSheet = false,
   });
 
+  /// Check if user has a specific permission
+  bool hasPermission(Object? permissionOrKey);
+
+  /// Check if user has any of the provided permissions
+  bool hasAnyPermission(Iterable<Object?> permissionOrKeys);
+
+  /// Check if user has all of the provided permissions
+  bool hasAllPermissions(Iterable<Object?> permissionOrKeys);
+
   /// Update the current salon with the provided salon object.
   /// If [updateSettings] is true, it will also fetch and update salon settings.
   Future<void> updateSalon(Salon salon, {bool updateSettings = true});
@@ -192,7 +204,7 @@ class AppServicesImplementation extends AppServices {
   bool get isAbleToCompleteSetupProcess =>
       !isSalonComplete &&
       _salon?.status == SalonStatus.active &&
-      user?.role.isAdmin == true;
+      user?.roles.any((r) => r.isAdmin) == true;
 
   @override
   void updateSetupProgress({
@@ -281,7 +293,6 @@ class AppServicesImplementation extends AppServices {
             'phone_number': fullPhoneNumber,
             'environment': flavor.name,
           },
-          deviceId: deviceId,
           currentPathGetter: () {
             final String currentPath = globalAppRouter.currentPath;
             return currentPath.split('/').last;
@@ -358,6 +369,9 @@ class AppServicesImplementation extends AppServices {
       ),
     ]);
 
+    // Ensure TimezoneConfig reflects the signed-in user's salon
+    _ensureTimezoneConfigForCountry(_salon?.countryCode);
+
     // Update user token
     this.user = this.user?.copyWith(token: user.token);
 
@@ -405,13 +419,22 @@ class AppServicesImplementation extends AppServices {
 
     // Updating user data in app services
     OneSignalService.setUserData(phoneNumber: user.phoneNumber);
+
+    // Initialize Quick Actions for home screen shortcuts
+    QuickActionsService.instance.initialize();
   }
 
   @override
   Future<void> signOut({bool isLogoutPermanently = false}) async {
+    logger.i(
+      'Signing out user: ${user?.id}, isLogoutPermanently: $isLogoutPermanently',
+    );
     final NearpayHelper? nearpayHelper = GetIt.I.getSafe<NearpayHelper>();
 
     await Future.wait(<Future<void>>[
+      // Clear quick actions
+      QuickActionsService.instance.clearShortcuts(),
+
       // Update [authSettings]
       updateAuthSettings(
         authSettings?.customCopyWith(
@@ -452,18 +475,22 @@ class AppServicesImplementation extends AppServices {
       _clearAllHiveBoxes(),
 
       // Send logout request to the server
-      UserRepository(
-        userId: user?.id ?? '',
-        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-        salonId: _salon?.id ?? '',
-      ).logout(),
+      if (isLogoutPermanently)
+        UserRepository(
+          userId: user?.id ?? '',
+          apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+          salonId: _salon?.id ?? '',
+        ).logout(),
 
       // Logout from NearPay SDK
-      if (nearpayHelper != null) nearpayHelper.logout(),
+      if (isLogoutPermanently)
+        if (nearpayHelper != null) nearpayHelper.logout(),
     ]);
 
     // Remove token from ApiBaseHelper
-    GetIt.I<ApiBaseHelper>().removeToken();
+    if (isLogoutPermanently) {
+      GetIt.I<ApiBaseHelper>().removeToken();
+    }
 
     // Clear EventSender user ID
     if (GetIt.I.isRegistered<EventSender>()) {
@@ -583,6 +610,38 @@ class AppServicesImplementation extends AppServices {
   }
 
   @override
+  bool hasPermission(Object? permissionOrKey) {
+    if (user == null) return false;
+
+    if (permissionOrKey is PermissionKey) {
+      return user!.permissions.contains(permissionOrKey);
+    } else if (permissionOrKey is String) {
+      return user!.hasPermission(permissionOrKey);
+    }
+    return false;
+  }
+
+  @override
+  bool hasAnyPermission(Iterable<Object?> permissionOrKeys) {
+    if (user == null) return false;
+
+    for (final Object? permission in permissionOrKeys) {
+      if (hasPermission(permission)) return true;
+    }
+    return false;
+  }
+
+  @override
+  bool hasAllPermissions(Iterable<Object?> permissionOrKeys) {
+    if (user == null) return false;
+
+    for (final Object? permission in permissionOrKeys) {
+      if (!hasPermission(permission)) return false;
+    }
+    return true;
+  }
+
+  @override
   Future<void> refreshToken({String? token}) async {
     if (token != null) {
       // Updating token in ApiBaseHelper
@@ -627,10 +686,43 @@ class AppServicesImplementation extends AppServices {
     }
   }
 
+  void _ensureTimezoneConfigForCountry(String? countryCode) {
+    try {
+      final String defaultCountryCode = countryCode?.toUpperCase() ?? 'SA';
+      final Map<String, String> mergedMap = TimezoneConfig().effectiveMap;
+      final String defaultTimezone =
+          mergedMap[defaultCountryCode] ?? TimezoneConfig().defaultTimezone;
+      final TimezoneConfig newConfig = TimezoneConfig(
+        defaultCountryCode: defaultCountryCode,
+        defaultTimezone: defaultTimezone,
+        countryToTimezoneMap: mergedMap,
+      );
+
+      final bool shouldUpdate =
+          !GetIt.I.isRegistered<TimezoneConfig>() ||
+          GetIt.I<TimezoneConfig>().defaultCountryCode.toUpperCase() !=
+              newConfig.defaultCountryCode.toUpperCase() ||
+          GetIt.I<TimezoneConfig>().defaultTimezone !=
+              newConfig.defaultTimezone;
+
+      if (shouldUpdate) {
+        if (GetIt.I.isRegistered<TimezoneConfig>()) {
+          GetIt.I.unregister<TimezoneConfig>();
+        }
+        GetIt.I.registerSingleton<TimezoneConfig>(newConfig);
+      }
+    } catch (_) {
+      // ignore
+    }
+  }
+
   @override
   Future<void> updateSalon(Salon salon, {bool updateSettings = false}) async {
     // Update salon property
     _salon = salon;
+
+    // Ensure TimezoneConfig reflects the updated salon
+    _ensureTimezoneConfigForCountry(salon.countryCode);
 
     // Update salon ID in auth settings if it exists
     if (authSettings != null) {

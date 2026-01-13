@@ -21,6 +21,7 @@ abstract class LocaleKeys {
   static const days_name_saturday = 'days_name_saturday';
   static const appointment = 'appointment';
   static const appointments = 'appointments';
+  static const reservation = 'reservation';
   static const address = 'address';
   static const about = 'about';
   static const available = 'available';
@@ -78,9 +79,15 @@ abstract class LocaleKeys {
   static const the_services = 'the_services';
   static const services = 'services';
   static const salon = 'salon';
+  static const as_salon = 'as_salon';
   static const salons = 'salons';
   static const specialist = 'specialist';
+  static const specialist_role_description = 'specialist_role_description';
   static const specialists = 'specialists';
+  static const select_role_for_team_member = 'select_role_for_team_member';
+  static const please_select_a_role_for_member = 'please_select_a_role_for_member';
+  static const role_updated_successfully = 'role_updated_successfully';
+  static const at_least_one_role_required = 'at_least_one_role_required';
   static const search = 'search';
   static const select = 'select';
   static const signup = 'signup';
@@ -163,8 +170,15 @@ abstract class LocaleKeys {
   static const success = 'success';
   static const opening_hours_updated = 'opening_hours_updated';
   static const edit_opening_hours = 'edit_opening_hours';
+  static const specialist_shift_exceeds_salon_boundary = 'specialist_shift_exceeds_salon_boundary';
+  static const update_salon_shift_question = 'update_salon_shift_question';
+  static const update_salon_shift = 'update_salon_shift';
+  static const specialist_hours_updated_successfully = 'specialist_hours_updated_successfully';
   static const waiting_time = 'waiting_time';
   static const you_should_fill_this_field = 'you_should_fill_this_field';
+  static const value_must_be_at_least_1 = 'value_must_be_at_least_1';
+  static const value_must_be_at_least = 'value_must_be_at_least';
+  static const value_must_be_at_most = 'value_must_be_at_most';
   static const add_new_service = 'add_new_service';
   static const edit_service = 'edit_service';
   static const average_waiting_time = 'average_waiting_time';
@@ -188,12 +202,9 @@ abstract class LocaleKeys {
   static const the_specialist = 'the_specialist';
   static const message = 'message';
   static const fail_to_book_an_appointment = 'fail_to_book_an_appointment';
-  static const you_have_to_add_at_least_service =
-      'you_have_to_add_at_least_service';
-  static const you_have_to_add_at_least_specialist =
-      'you_have_to_add_at_least_specialist';
-  static const this_place_doesnt_have_opening_hours =
-      'this_place_doesnt_have_opening_hours';
+  static const you_have_to_add_at_least_service = 'you_have_to_add_at_least_service';
+  static const you_have_to_add_at_least_specialist = 'you_have_to_add_at_least_specialist';
+  static const this_place_doesnt_have_opening_hours = 'this_place_doesnt_have_opening_hours';
   static const successfully_confirmed = 'successfully_confirmed';
   static const choose_service = 'choose_service';
   static const created_at = 'created_at';
@@ -241,8 +252,7 @@ abstract class LocaleKeys {
   static const are_you_sure_to_cancel_reservation =
       'are_you_sure_to_cancel_reservation';
   static const cancel_appointment = 'cancel_appointment';
-  static const the_reservation_successfully_canceled =
-      'the_reservation_successfully_canceled';
+  static const the_reservation_successfully_canceled = 'the_reservation_successfully_canceled';
   static const order_number = 'order_number';
   static const enter_otp_code = 'enter_otp_code';
   static const validation = 'validation';
@@ -267,8 +277,7 @@ abstract class LocaleKeys {
   static const there_is_work_shift_has_finish_time =
       'there_is_work_shift_has_finish_time';
   static const periods_equal_time_error = 'periods_equal_time_error';
-  static const cannot_add_period_after_midnight =
-      'cannot_add_period_after_midnight';
+  static const cannot_add_period_after_midnight = 'cannot_add_period_after_midnight';
   static const new_service = 'new_service';
   static const new_services_package = 'new_services_package';
   static const add_new_services_package = 'add_new_services_package';
@@ -394,8 +403,7 @@ abstract class LocaleKeys {
   static const appointment_summary = 'appointment_summary';
   static const old = 'old';
   static const close = 'close';
-  static const are_want_to_update_package_cost =
-      'are_want_to_update_package_cost';
+  static const are_want_to_update_package_cost = 'are_want_to_update_package_cost';
   static const packages_depends_on_service = 'packages_depends_on_service';
   static const are_sure_to_remove_service = 'are_sure_to_remove_service';
   static const are_sure_to_remove_package = 'are_sure_to_remove_package';
@@ -433,6 +441,13 @@ abstract class LocaleKeys {
   static const supervisor = 'supervisor';
   static const supervisor_tooltip = 'supervisor_tooltip';
   static const you_are_supervisor = 'you_are_supervisor';
+  static const appointments_manager = 'appointments_manager';
+  static const appointments_manager_tooltip = 'appointments_manager_tooltip';
+  static const purchases_manager = 'purchases_manager';
+  static const purchases_manager_tooltip = 'purchases_manager_tooltip';
+  static const specialist_role = 'specialist_role';
+  static const select_role = 'select_role';
+  static const team_member_role = 'team_member_role';
   static const created_by = 'created_by';
   static const you_signed_in_with_a_phone_account =
       'you_signed_in_with_a_phone_account';
@@ -546,6 +561,10 @@ abstract class LocaleKeys {
   static const paid_with_cards = 'paid_with_cards';
   static const paid_cash = 'paid_cash';
   static const paid_with_nearpay = 'paid_with_nearpay';
+  static const nearpay_not_connected_title = 'nearpay_not_connected_title';
+  static const nearpay_not_connected_message = 'nearpay_not_connected_message';
+  static const continue_without_nearpay = 'continue_without_nearpay';
+  static const nearpay_not_connected_hint = 'nearpay_not_connected_hint';
   static const income = 'income';
   static const net_income = 'net_income';
   static const contract_type = 'contract_type';
@@ -660,6 +679,9 @@ abstract class LocaleKeys {
       'search_by_service_or_package_name';
   static const save_options = 'save_options';
   static const add_reservation = 'add_reservation';
+  static const create_reservation_at_time = 'create_reservation_at_time';
+  static const create_reservation_confirmation = 'create_reservation_confirmation';
+  static const create_reservation = 'create_reservation';
   static const confirm_reservation = 'confirm_reservation';
   static const reservation_details = 'reservation_details';
   static const reservation_status = 'reservation_status';
@@ -754,6 +776,9 @@ abstract class LocaleKeys {
   static const past_appointment_warning = 'past_appointment_warning';
   static const refreshing = 'refreshing';
   static const refreshed_successfully = 'refreshed_successfully';
+  static const refresh = 'refresh';
+  static const expand = 'expand';
+  static const collapse = 'collapse';
   static const pull_to_refresh = 'pull_to_refresh';
   static const drop_to_refresh = 'drop_to_refresh';
   static const before_change = 'before_change';
@@ -772,10 +797,8 @@ abstract class LocaleKeys {
   static const yes_delete = 'yes_delete';
   static const undo = 'undo';
   static const add_contract_details = 'add_contract_details';
-  static const congratulations_added_successfully =
-      'congratulations_added_successfully';
-  static const a_new_specialist_has_been_added_you_can_add_contract =
-      'a_new_specialist_has_been_added_you_can_add_contract';
+  static const congratulations_added_successfully = 'congratulations_added_successfully';
+  static const a_new_specialist_has_been_added_you_can_add_contract = 'a_new_specialist_has_been_added_you_can_add_contract';
   static const add_contract = 'add_contract';
   static const named_specialist_added_successfully =
       'named_specialist_added_successfully';
@@ -828,14 +851,10 @@ abstract class LocaleKeys {
   static const complete_your_data_to_improve_your_experience =
       'complete_your_data_to_improve_your_experience';
   static const completing = 'completing';
-  static const your_device_not_enabled_locking_security =
-      'your_device_not_enabled_locking_security';
-  static const the_auth_process_was_not_completed =
-      'the_auth_process_was_not_completed';
-  static const quick_login_has_been_enabled_activated_by_another_account =
-      'quick_login_has_been_enabled_activated_by_another_account';
-  static const use_fingerprint_or_face_id_to_login =
-      'use_fingerprint_or_face_id_to_login';
+  static const your_device_not_enabled_locking_security = 'your_device_not_enabled_locking_security';
+  static const the_auth_process_was_not_completed = 'the_auth_process_was_not_completed';
+  static const quick_login_has_been_enabled_activated_by_another_account = 'quick_login_has_been_enabled_activated_by_another_account';
+  static const use_fingerprint_or_face_id_to_login = 'use_fingerprint_or_face_id_to_login';
   static const use_fingerprint_to_login = 'use_fingerprint_to_login';
   static const use_face_id_to_login = 'use_face_id_to_login';
   static const using_fingerprint = 'using_fingerprint';
@@ -1028,10 +1047,8 @@ abstract class LocaleKeys {
   static const products_count = 'products_count';
   static const contracts_record = 'contracts_record';
   static const update_contract_hint = 'update_contract_hint';
-  static const add_value_less_than_or_equal_100 =
-      'add_value_less_than_or_equal_100';
-  static const supervisor_permission_list_hint =
-      'supervisor_permission_list_hint';
+  static const add_value_less_than_or_equal_100 = 'add_value_less_than_or_equal_100';
+  static const supervisor_permission_list_hint = 'supervisor_permission_list_hint';
   static const cashier_mode = 'cashier_mode';
   static const cashier_mode_description = 'cashier_mode_description';
   static const no_incentives_or_deductions_in_this_period =
@@ -1040,17 +1057,13 @@ abstract class LocaleKeys {
       'there_are_no_prior_contract_changes_in_this_period';
   static const salon_purchases = 'salon_purchases';
   static const deduction_date = 'deduction_date';
-  static const specialist_name_should_be_at_least_3_characters =
-      'specialist_name_should_be_at_least_3_characters';
-  static const the_salon_name_must_be_at_least_3_characters =
-      'the_salon_name_must_be_at_least_3_characters';
-  static const the_name_must_be_at_least_3_characters =
-      'the_name_must_be_at_least_3_characters';
+  static const specialist_name_should_be_at_least_3_characters = 'specialist_name_should_be_at_least_3_characters';
+  static const the_salon_name_must_be_at_least_3_characters = 'the_salon_name_must_be_at_least_3_characters';
+  static const the_name_must_be_at_least_3_characters = 'the_name_must_be_at_least_3_characters';
   static const no_services_packages_found = 'no_services_packages_found';
   static const no_services_found = 'no_services_found';
   static const load_more_contract_changes = 'load_more_contract_changes';
-  static const from_and_to_times_cannot_be_equal =
-      'from_and_to_times_cannot_be_equal';
+  static const from_and_to_times_cannot_be_equal = 'from_and_to_times_cannot_be_equal';
   static const please_select_specialist = 'please_select_specialist';
   static const please_enter_client_phone_number =
       'please_enter_client_phone_number';
@@ -1125,6 +1138,9 @@ abstract class LocaleKeys {
   static const subscription_end_date = 'subscription_end_date';
   static const subscription_remaining_days = 'subscription_remaining_days';
   static const working_hours = 'working_hours';
+  static const working_now = 'working_now';
+  static const not_working = 'not_working';
+  static const reset_to_salon_defaults = 'reset_to_salon_defaults';
   static const add_services = 'add_services';
   static const add_customer_information_description =
       'add_customer_information_description';
@@ -1217,6 +1233,9 @@ abstract class LocaleKeys {
   static const nfc_enabled = 'nfc_enabled';
   static const nfc_available = 'nfc_available';
   static const nfc_not_available = 'nfc_not_available';
+  static const developer_mode_enabled_description = 'developer_mode_enabled_description';
+  static const disable_developer_mode_instruction = 'disable_developer_mode_instruction';
+  static const developer_mode_must_be_disabled = 'developer_mode_must_be_disabled';
   static const necessary_permissions = 'necessary_permissions';
   static const permissions_granted = 'permissions_granted';
   static const permissions_missing = 'permissions_missing';
@@ -1266,6 +1285,11 @@ abstract class LocaleKeys {
   static const url_copied = 'url_copied';
   static const code_copied = 'code_copied';
   static const copy_code = 'copy_code';
+  static const salon_path_required = 'salon_path_required';
+  static const salon_path_length_error = 'salon_path_length_error';
+  static const salon_path_invalid_chars = 'salon_path_invalid_chars';
+  static const salon_path_start_end_error = 'salon_path_start_end_error';
+  static const salon_path_numeric_only = 'salon_path_numeric_only';
   static const subscriptions_record = 'subscriptions_record';
   static const manage_subscription = 'manage_subscription';
   static const most_popular = 'most_popular';
@@ -1317,6 +1341,196 @@ abstract class LocaleKeys {
   static const start_now = 'start_now';
   static const the_easiest_app_to_manage_your_salon =
       'the_easiest_app_to_manage_your_salon';
+  static const salon_path = 'salon_path';
+  static const salon_path_info = 'salon_path_info';
+  static const no_previous_path_available = 'no_previous_path_available';
+  static const current_path = 'current_path';
+  static const copy_url = 'copy_url';
+  static const previous_path = 'previous_path';
+  static const reuse = 'reuse';
+  static const expiring_soon = 'expiring_soon';
+  static const expires_in_days = 'expires_in_days';
+  static const new_path = 'new_path';
+  static const not_available = 'not_available';
+  static const cancellation_policy_and_auto_ban = 'cancellation_policy_and_auto_ban';
+  static const allow_cancellation_until_hours = 'allow_cancellation_until_hours';
+  static const cancellations_before_ban = 'cancellations_before_ban';
+  static const auto_ban_window_days = 'auto_ban_window_days';
+  static const auto_ban_disabled_hint = 'auto_ban_disabled_hint';
+  static const cancellation_auto_ban_inline_hint = 'cancellation_auto_ban_inline_hint';
+  static const cancellation_policy_and_auto_ban_description = 'cancellation_policy_and_auto_ban_description';
+  static const availability_slot_duration = 'availability_slot_duration';
+  static const availability_slot_duration_hint = 'availability_slot_duration_hint';
   static const payment_was_not_completed = 'payment_was_not_completed';
+  static const payment_was_cancelled_by_user = 'payment_was_cancelled_by_user';
   static const whats_new = 'whats_new';
+  static const shareek_whats = 'shareek_whats';
+  static const no_chats_yet = 'no_chats_yet';
+  static const no_messages = 'no_messages';
+  static const send_message = 'send_message';
+  static const type_message = 'type_message';
+  static const bot_configuration = 'bot_configuration';
+  static const bot_token = 'bot_token';
+  static const webhook_url = 'webhook_url';
+  static const api_url = 'api_url';
+  static const save_configuration = 'save_configuration';
+  static const bot_status = 'bot_status';
+  static const bot_active = 'bot_active';
+  static const bot_inactive = 'bot_inactive';
+  static const configure_bot = 'configure_bot';
+  static const enter_bot_token = 'enter_bot_token';
+  static const enter_webhook_url = 'enter_webhook_url';
+  static const enter_api_url = 'enter_api_url';
+  static const bot_initialized_successfully = 'bot_initialized_successfully';
+  static const failed_to_initialize_bot = 'failed_to_initialize_bot';
+  static const message_sent = 'message_sent';
+  static const failed_to_send_message = 'failed_to_send_message';
+  static const in_app_whatsapp_app_title = 'in_app_whatsapp.app_title';
+  static const in_app_whatsapp_chat_list_error_prefix = 'in_app_whatsapp.chat_list.error_prefix';
+  static const in_app_whatsapp_chat_list_retry_button = 'in_app_whatsapp.chat_list.retry_button';
+  static const in_app_whatsapp_chat_list_no_chats_title = 'in_app_whatsapp.chat_list.no_chats_title';
+  static const in_app_whatsapp_chat_list_no_chats_subtitle = 'in_app_whatsapp.chat_list.no_chats_subtitle';
+  static const in_app_whatsapp_chat_list_yesterday = 'in_app_whatsapp.chat_list.yesterday';
+  static const in_app_whatsapp_chat_list_unread_count_max = 'in_app_whatsapp.chat_list.unread_count_max';
+  static const in_app_whatsapp_chat_list_last_message_image = 'in_app_whatsapp.chat_list.last_message.image';
+  static const in_app_whatsapp_chat_list_last_message_video = 'in_app_whatsapp.chat_list.last_message.video';
+  static const in_app_whatsapp_chat_list_last_message_audio = 'in_app_whatsapp.chat_list.last_message.audio';
+  static const in_app_whatsapp_chat_list_last_message_document = 'in_app_whatsapp.chat_list.last_message.document';
+  static const in_app_whatsapp_chat_list_last_message_location = 'in_app_whatsapp.chat_list.last_message.location';
+  static const in_app_whatsapp_chat_list_last_message_contact = 'in_app_whatsapp.chat_list.last_message.contact';
+  static const in_app_whatsapp_chat_list_last_message = 'in_app_whatsapp.chat_list.last_message';
+  static const in_app_whatsapp_chat_list = 'in_app_whatsapp.chat_list';
+  static const in_app_whatsapp_chat_error_prefix = 'in_app_whatsapp.chat.error_prefix';
+  static const in_app_whatsapp_chat_retry_button = 'in_app_whatsapp.chat.retry_button';
+  static const in_app_whatsapp_chat_no_messages_title = 'in_app_whatsapp.chat.no_messages_title';
+  static const in_app_whatsapp_chat_no_messages_subtitle = 'in_app_whatsapp.chat.no_messages_subtitle';
+  static const in_app_whatsapp_chat_date_today = 'in_app_whatsapp.chat.date_today';
+  static const in_app_whatsapp_chat_date_yesterday = 'in_app_whatsapp.chat.date_yesterday';
+  static const in_app_whatsapp_chat_syncing = 'in_app_whatsapp.chat.syncing';
+  static const in_app_whatsapp_chat = 'in_app_whatsapp.chat';
+  static const in_app_whatsapp_media_picker_contact = 'in_app_whatsapp.media_picker.contact';
+  static const in_app_whatsapp_media_picker_location = 'in_app_whatsapp.media_picker.location';
+  static const in_app_whatsapp_media_picker_camera = 'in_app_whatsapp.media_picker.camera';
+  static const in_app_whatsapp_media_picker_gallery = 'in_app_whatsapp.media_picker.gallery';
+  static const in_app_whatsapp_media_picker_audio = 'in_app_whatsapp.media_picker.audio';
+  static const in_app_whatsapp_media_picker_document = 'in_app_whatsapp.media_picker.document';
+  static const in_app_whatsapp_media_picker = 'in_app_whatsapp.media_picker';
+  static const in_app_whatsapp_media_preview_add_caption = 'in_app_whatsapp.media_preview.add_caption';
+  static const in_app_whatsapp_media_preview_send = 'in_app_whatsapp.media_preview.send';
+  static const in_app_whatsapp_media_preview_crop = 'in_app_whatsapp.media_preview.crop';
+  static const in_app_whatsapp_media_preview_edit = 'in_app_whatsapp.media_preview.edit';
+  static const in_app_whatsapp_media_preview = 'in_app_whatsapp.media_preview';
+  static const in_app_whatsapp_audio_recorder_recording = 'in_app_whatsapp.audio_recorder.recording';
+  static const in_app_whatsapp_audio_recorder_preview = 'in_app_whatsapp.audio_recorder.preview';
+  static const in_app_whatsapp_audio_recorder_tap_to_record = 'in_app_whatsapp.audio_recorder.tap_to_record';
+  static const in_app_whatsapp_audio_recorder = 'in_app_whatsapp.audio_recorder';
+  static const in_app_whatsapp_bot_config_title = 'in_app_whatsapp.bot_config.title';
+  static const in_app_whatsapp_bot_config_connection_success = 'in_app_whatsapp.bot_config.connection_success';
+  static const in_app_whatsapp_bot_config_bot_initialized = 'in_app_whatsapp.bot_config.bot_initialized';
+  static const in_app_whatsapp_bot_config_error_prefix = 'in_app_whatsapp.bot_config.error_prefix';
+  static const in_app_whatsapp_bot_config_bot_stopped = 'in_app_whatsapp.bot_config.bot_stopped';
+  static const in_app_whatsapp_bot_config_bot_connected = 'in_app_whatsapp.bot_config.bot_connected';
+  static const in_app_whatsapp_bot_config_disconnect_button = 'in_app_whatsapp.bot_config.disconnect_button';
+  static const in_app_whatsapp_bot_config_qr_dialog_title = 'in_app_whatsapp.bot_config.qr_dialog_title';
+  static const in_app_whatsapp_bot_config_qr_instruction_title = 'in_app_whatsapp.bot_config.qr_instruction_title';
+  static const in_app_whatsapp_bot_config_qr_instruction_step1 = 'in_app_whatsapp.bot_config.qr_instruction_step1';
+  static const in_app_whatsapp_bot_config_qr_instruction_step2 = 'in_app_whatsapp.bot_config.qr_instruction_step2';
+  static const in_app_whatsapp_bot_config_qr_instruction_step3 = 'in_app_whatsapp.bot_config.qr_instruction_step3';
+  static const in_app_whatsapp_bot_config_qr_waiting = 'in_app_whatsapp.bot_config.qr_waiting';
+  static const in_app_whatsapp_bot_config_phone_dialog_title = 'in_app_whatsapp.bot_config.phone_dialog_title';
+  static const in_app_whatsapp_bot_config_phone_instruction_title = 'in_app_whatsapp.bot_config.phone_instruction_title';
+  static const in_app_whatsapp_bot_config_phone_instruction_step1 = 'in_app_whatsapp.bot_config.phone_instruction_step1';
+  static const in_app_whatsapp_bot_config_phone_instruction_step2 = 'in_app_whatsapp.bot_config.phone_instruction_step2';
+  static const in_app_whatsapp_bot_config_phone_instruction_step3 = 'in_app_whatsapp.bot_config.phone_instruction_step3';
+  static const in_app_whatsapp_bot_config_phone_instruction_step4 = 'in_app_whatsapp.bot_config.phone_instruction_step4';
+  static const in_app_whatsapp_bot_config_phone_waiting = 'in_app_whatsapp.bot_config.phone_waiting';
+  static const in_app_whatsapp_bot_config_scan_qr_card_title = 'in_app_whatsapp.bot_config.scan_qr_card_title';
+  static const in_app_whatsapp_bot_config_scan_qr_card_subtitle = 'in_app_whatsapp.bot_config.scan_qr_card_subtitle';
+  static const in_app_whatsapp_bot_config_phone_code_card_title = 'in_app_whatsapp.bot_config.phone_code_card_title';
+  static const in_app_whatsapp_bot_config_link_with_phone_title = 'in_app_whatsapp.bot_config.link_with_phone_title';
+  static const in_app_whatsapp_bot_config_link_with_phone_subtitle = 'in_app_whatsapp.bot_config.link_with_phone_subtitle';
+  static const in_app_whatsapp_bot_config_connect_button = 'in_app_whatsapp.bot_config.connect_button';
+  static const in_app_whatsapp_bot_config_connected_button = 'in_app_whatsapp.bot_config.connected_button';
+  static const in_app_whatsapp_bot_config_connection_mode_title = 'in_app_whatsapp.bot_config.connection_mode_title';
+  static const in_app_whatsapp_bot_config_mode_qr = 'in_app_whatsapp.bot_config.mode_qr';
+  static const in_app_whatsapp_bot_config_mode_phone = 'in_app_whatsapp.bot_config.mode_phone';
+  static const in_app_whatsapp_bot_config_phone_input_title = 'in_app_whatsapp.bot_config.phone_input_title';
+  static const in_app_whatsapp_bot_config_country_code = 'in_app_whatsapp.bot_config.country_code';
+  static const in_app_whatsapp_bot_config_phone_number = 'in_app_whatsapp.bot_config.phone_number';
+  static const in_app_whatsapp_bot_config_phone_required = 'in_app_whatsapp.bot_config.phone_required';
+  static const in_app_whatsapp_bot_config_phone_invalid = 'in_app_whatsapp.bot_config.phone_invalid';
+  static const in_app_whatsapp_bot_config_phone_input_hint = 'in_app_whatsapp.bot_config.phone_input_hint';
+  static const in_app_whatsapp_bot_config_qr_mode_info = 'in_app_whatsapp.bot_config.qr_mode_info';
+  static const in_app_whatsapp_bot_config_connect_button_qr = 'in_app_whatsapp.bot_config.connect_button_qr';
+  static const in_app_whatsapp_bot_config_connect_button_phone = 'in_app_whatsapp.bot_config.connect_button_phone';
+  static const in_app_whatsapp_bot_config_info_title = 'in_app_whatsapp.bot_config.info_title';
+  static const in_app_whatsapp_bot_config_info_step1 = 'in_app_whatsapp.bot_config.info_step1';
+  static const in_app_whatsapp_bot_config_info_step2 = 'in_app_whatsapp.bot_config.info_step2';
+  static const in_app_whatsapp_bot_config_info_step3 = 'in_app_whatsapp.bot_config.info_step3';
+  static const in_app_whatsapp_bot_config_info_step4 = 'in_app_whatsapp.bot_config.info_step4';
+  static const in_app_whatsapp_bot_config_info_note = 'in_app_whatsapp.bot_config.info_note';
+  static const in_app_whatsapp_bot_config_copy_button_tooltip = 'in_app_whatsapp.bot_config.copy_button_tooltip';
+  static const in_app_whatsapp_bot_config_copy_code_success = 'in_app_whatsapp.bot_config.copy_code_success';
+  static const in_app_whatsapp_bot_config_copy_button = 'in_app_whatsapp.bot_config.copy_button';
+  static const in_app_whatsapp_bot_config_logout_button = 'in_app_whatsapp.bot_config.logout_button';
+  static const in_app_whatsapp_bot_config_logout_confirm_title = 'in_app_whatsapp.bot_config.logout_confirm_title';
+  static const in_app_whatsapp_bot_config_logout_confirm_body = 'in_app_whatsapp.bot_config.logout_confirm_body';
+  static const in_app_whatsapp_bot_config_logged_out_message = 'in_app_whatsapp.bot_config.logged_out_message';
+  static const in_app_whatsapp_bot_config_logout_failed = 'in_app_whatsapp.bot_config.logout_failed';
+  static const in_app_whatsapp_bot_config_cancel_button = 'in_app_whatsapp.bot_config.cancel_button';
+  static const in_app_whatsapp_bot_config_copy_code = 'in_app_whatsapp.bot_config.copy_code';
+  static const in_app_whatsapp_bot_config_code_copied = 'in_app_whatsapp.bot_config.code_copied';
+  static const in_app_whatsapp_bot_config_code_expires = 'in_app_whatsapp.bot_config.code_expires';
+  static const in_app_whatsapp_bot_config = 'in_app_whatsapp.bot_config';
+  static const in_app_whatsapp_message_input_placeholder = 'in_app_whatsapp.message_input.placeholder';
+  static const in_app_whatsapp_message_input_send_image = 'in_app_whatsapp.message_input.send_image';
+  static const in_app_whatsapp_message_input_send_video = 'in_app_whatsapp.message_input.send_video';
+  static const in_app_whatsapp_message_input_send_audio = 'in_app_whatsapp.message_input.send_audio';
+  static const in_app_whatsapp_message_input_send_document = 'in_app_whatsapp.message_input.send_document';
+  static const in_app_whatsapp_message_input_dialog_title_prefix = 'in_app_whatsapp.message_input.dialog_title_prefix';
+  static const in_app_whatsapp_message_input_media_url_label = 'in_app_whatsapp.message_input.media_url_label';
+  static const in_app_whatsapp_message_input_media_url_hint = 'in_app_whatsapp.message_input.media_url_hint';
+  static const in_app_whatsapp_message_input_caption_label = 'in_app_whatsapp.message_input.caption_label';
+  static const in_app_whatsapp_message_input_cancel_button = 'in_app_whatsapp.message_input.cancel_button';
+  static const in_app_whatsapp_message_input_send_button = 'in_app_whatsapp.message_input.send_button';
+  static const in_app_whatsapp_message_input = 'in_app_whatsapp.message_input';
+  static const in_app_whatsapp_message_bubble_document = 'in_app_whatsapp.message_bubble.document';
+  static const in_app_whatsapp_message_bubble_location = 'in_app_whatsapp.message_bubble.location';
+  static const in_app_whatsapp_message_bubble_contact = 'in_app_whatsapp.message_bubble.contact';
+  static const in_app_whatsapp_message_bubble = 'in_app_whatsapp.message_bubble';
+  static const in_app_whatsapp_log_error_receiving_message = 'in_app_whatsapp.log.error_receiving_message';
+  static const in_app_whatsapp_log_qr_image_received = 'in_app_whatsapp.log.qr_image_received';
+  static const in_app_whatsapp_log_phone_code_received = 'in_app_whatsapp.log.phone_code_received';
+  static const in_app_whatsapp_log_connection_successful = 'in_app_whatsapp.log.connection_successful';
+  static const in_app_whatsapp_log_showing_qr_dialog = 'in_app_whatsapp.log.showing_qr_dialog';
+  static const in_app_whatsapp_log_showing_phone_dialog = 'in_app_whatsapp.log.showing_phone_dialog';
+  static const in_app_whatsapp_log = 'in_app_whatsapp.log';
+  static const in_app_whatsapp = 'in_app_whatsapp';
+  static const add_another_member = 'add_another_member';
+  static const legend = 'legend';
+  static const calendar = 'calendar';
+  static const list = 'list';
+  static const week = 'week';
+  static const duplicate = 'duplicate';
+  static const financial_summary = 'financial_summary';
+  static const overview_of_key_metrics = 'overview_of_key_metrics';
+  static const revenue = 'revenue';
+  static const clients = 'clients';
+  static const today_sale = 'today_sale';
+  static const monthly_income = 'monthly_income';
+  static const pending_payments = 'pending_payments';
+  static const after_expenses = 'after_expenses';
+  static const this_month = 'this_month';
+  static const today_appointments = 'today_appointments';
+  static const monthly_appointments = 'monthly_appointments';
+  static const today_cancelled = 'today_cancelled';
+  static const monthly_cancelled = 'monthly_cancelled';
+  static const today_clients = 'today_clients';
+  static const monthly_clients = 'monthly_clients';
+  static const failed_to_load_data = 'failed_to_load_data';
+  static const web_reservation = 'web_reservation';
+  static const maximize = 'maximize';
+  static const split = 'split';
+  static const loading_short = 'loading_short';
+  static const done = 'done';
 }

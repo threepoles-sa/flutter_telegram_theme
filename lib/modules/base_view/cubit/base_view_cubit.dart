@@ -4,8 +4,10 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_state.dart';
+import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/global.dart';
 
 enum SetupStep { services, specialist, workingHours }
@@ -40,11 +42,10 @@ class BaseViewCubit extends Cubit<BaseViewState> {
 
       if (GetIt.I.isRegistered<AppServices>()) {
         final AppServices appServices = GetIt.I<AppServices>();
-        if (appServices.user?.role.isAdmin ?? false) {
+        if (appServices.user?.roles.any((UserRole r) => r.isAdmin) ?? false) {
           // Check if the salon setup is incomplete
           if (appServices.isAbleToCompleteSetupProcess) {
             int setupProgress = 0;
-
             if (appServices.salon?.hasSpecialists ?? false) {
               setupProgress++;
             }
@@ -53,6 +54,9 @@ class BaseViewCubit extends Cubit<BaseViewState> {
               setupProgress++;
             }
 
+            // Determine if salon working hours are configured by
+            // querying the server repository instead of relying on
+            // locally cached `auth/me` data.
             if (appServices.salon?.hasWeekDays ?? false) {
               setupProgress++;
             }
@@ -77,7 +81,8 @@ class BaseViewCubit extends Cubit<BaseViewState> {
 
   void _onConnectivityChanged(List<ConnectivityResult> results) {
     try {
-      final bool isConnected = results.isNotEmpty &&
+      final bool isConnected =
+          results.isNotEmpty &&
           results.any(
             (ConnectivityResult result) => result != ConnectivityResult.none,
           );
@@ -165,11 +170,7 @@ class BaseViewCubit extends Cubit<BaseViewState> {
 
   /// Hide salon setup banner
   void hideSalonSetupBanner() {
-    emit(
-      state.copyWith(
-        showSalonSetupBanner: false,
-      ),
-    );
+    emit(state.copyWith(showSalonSetupBanner: false));
   }
 
   /// Refactored method to finish a setup step by type
@@ -185,8 +186,9 @@ class BaseViewCubit extends Cubit<BaseViewState> {
     final bool isSetupComplete = progress >= totalSetupSteps;
 
     // Mark the step as completed
-    final List<SetupStep> updatedCompletedSteps =
-        List<SetupStep>.from(state.completedSteps)..add(stepType);
+    final List<SetupStep> updatedCompletedSteps = List<SetupStep>.from(
+      state.completedSteps,
+    )..add(stepType);
 
     if (isSetupComplete) {
       emit(
@@ -214,12 +216,12 @@ class BaseViewCubit extends Cubit<BaseViewState> {
 
   /// Hide setup snackbar and show banner instead
   void showSetupBanner() {
-    emit(
-      state.copyWith(
-        showSalonSetupBanner: true,
-      ),
-    );
+    emit(state.copyWith(showSalonSetupBanner: true));
   }
+
+  /// Temporarily suppress showing the exit confirmation dialog.
+  void setSuppressExitConfirmation(bool suppress) =>
+      safeEmit(state.copyWith(suppressExitConfirmation: suppress));
 
   @override
   Future<void> close() {

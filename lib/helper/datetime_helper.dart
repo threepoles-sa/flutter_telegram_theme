@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -21,7 +22,7 @@ class DateTimeHelper {
     String? title,
   }) async {
     final TextTheme textTheme = context.textTheme;
-    DateTime pickedDateTime = DateTime.now();
+    DateTime pickedDateTime = initialTime ?? DateTime.now();
     bool enableSaveButton = true;
     return await CustomBottomSheet.show(
       context,
@@ -36,9 +37,7 @@ class DateTimeHelper {
                   primaryColor: kPrimaryColor,
                   brightness: Brightness.light,
                   textTheme: CupertinoTextThemeData(
-                    textStyle: textTheme.titleLarge?.copyWith(
-                      color: kRedColor,
-                    ),
+                    textStyle: textTheme.titleLarge?.copyWith(color: kRedColor),
                     dateTimePickerTextStyle: textTheme.titleLarge?.copyWith(
                       color: kPrimaryColor,
                       decorationColor: kPrimaryColor,
@@ -76,10 +75,10 @@ class DateTimeHelper {
                         stater(() {
                           enableSaveButton =
                               value is ScrollUpdateNotification ||
-                                      value is ScrollStartNotification ||
-                                      value is OverscrollNotification
-                                  ? false
-                                  : true;
+                                  value is ScrollStartNotification ||
+                                  value is OverscrollNotification
+                              ? false
+                              : true;
                         });
                         return false;
                       },
@@ -140,7 +139,7 @@ class DateTimeHelper {
           ),
           const Spacer(),
           ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(pickedDateTime),
+            onPressed: () => sheetContext.router.pop(pickedDateTime),
             child: Text(LocaleKeys.confirm.tr()),
           ),
         ],

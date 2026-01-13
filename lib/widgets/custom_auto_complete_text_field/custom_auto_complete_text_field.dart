@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -15,7 +14,6 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final TextInputType keyboardType;
   final TextInputAction textInputAction;
-  final Function(String)? onChanged;
   final String? Function(String?)? validator;
   final Function()? onFocus;
   final Function()? onEditingComplete;
@@ -77,7 +75,6 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
     this.labelWidget,
     this.maxLength,
     this.inputFormatters,
-    this.onChanged,
     this.validator,
     this.onEditingComplete,
     this.onTap,

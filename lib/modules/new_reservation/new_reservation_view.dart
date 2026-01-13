@@ -1,16 +1,19 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app_settings/app_settings.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -25,6 +28,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/pos_profile_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -35,12 +39,13 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/new_reservation/widgets/time_picker_section.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:salon_template/services/payment_service.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
@@ -49,6 +54,7 @@ import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:salon_template/widgets/feature_toggle_card.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
@@ -74,6 +80,7 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
@@ -90,6 +97,10 @@ class NewReservationView extends StatefulWidget {
   final Reservation? initReservation;
   final bool isEdit;
 
+  /// Initial date/time for new reservation
+  final DateTime? initialDateTime;
+  final bool? isQuickTimeMode;
+
   /// On reservation created or updated.
   final void Function(Reservation)? onReservationCreated;
 
@@ -98,6 +109,8 @@ class NewReservationView extends StatefulWidget {
     this.reservationId,
     this.initReservation,
     this.onReservationCreated,
+    this.initialDateTime,
+    this.isQuickTimeMode,
   }) : isEdit = initReservation != null || reservationId != null;
 
   @override
@@ -108,9 +121,13 @@ class _NewReservationViewState extends State<NewReservationView>
     with WidgetsBindingObserver {
   final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
   late final TextEditingController dateFieldController = TextEditingController(
-    text: (widget.initReservation?.startTime ?? DateTime.now()).formatDate(
-      dateFormat: userSettingsCubit.state.userPreferences.dateFormat,
-    ),
+    text:
+        (widget.initialDateTime ??
+                widget.initReservation?.startTime ??
+                DateTimeUtils.getCurrentTimeInSalonTimezone())
+            .formatDate(
+              dateFormat: userSettingsCubit.state.userPreferences.dateFormat,
+            ),
   );
 
   late final TextEditingController clientNameController = TextEditingController(
@@ -203,7 +220,7 @@ class _NewReservationViewState extends State<NewReservationView>
                 ? LocaleKeys.editing_reservation.tr()
                 : LocaleKeys.adding_reservation.tr(),
           ),
-          automaticallyImplyLeading: true,
+          leading: NavigationHelper.buildBackButton(context),
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
@@ -239,22 +256,34 @@ class _NewReservationViewState extends State<NewReservationView>
                     .insertSalonData(
                       userPreferences:
                           GetIt.I<UserSettingsCubit>().state.userPreferences,
-                      currentSpecialistId: user.role.isSpecialist
-                          ? user.id
-                          : null,
+                      currentSpecialistId:
+                          PermissionHelper.hasPermission(
+                            PermissionKey.createAppointmentForAllUsers,
+                          )
+                          ? null
+                          : user.id,
                     )
                     .then(
                       (Either<String, NewReservationState> value) => value.fold(
                         (String l) => CustomSnackBar.error(context, message: l),
                         (NewReservationState state) {
                           // If the setup is not complete, show the setup required info sheet
-                          if (user.role.isAdmin &&
+                          if (PermissionHelper.hasAnyPermission([
+                                PermissionKey.createService,
+                                PermissionKey.addTeamMember,
+                              ]) &&
                               (state.availableUsers.isEmpty ||
                                   state.availableServices.isEmpty)) {
                             SalonSetupHelper.showSetupRequiredInfoSheet(
                               context,
                               availableServices: state.availableServices,
                               availableUsers: state.availableUsers,
+                            );
+                          }
+
+                          if (widget.isQuickTimeMode != null) {
+                            cubit.updateTimeMode(
+                              widget.isQuickTimeMode ?? true,
                             );
                           }
 
@@ -275,6 +304,10 @@ class _NewReservationViewState extends State<NewReservationView>
                               clientPhoneController.text =
                                   reservation.client?.phoneNumber ?? '';
                             }
+                          } else if (widget.initialDateTime != null) {
+                            // Set initial date/time from long-press
+                            cubit.updateSelectedDate(widget.initialDateTime!);
+                            cubit.updateSelectedTime(widget.initialDateTime!);
                           }
                         },
                       ),

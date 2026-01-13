@@ -56,7 +56,11 @@ class RegisterCubit extends Cubit<RegisterState> {
                : CountryHelper.getInitialPhoneCountry(),
            phoneNumber: initialPhoneNumber,
          ),
-       );
+       ) {
+    if (initialPhoneNumber.isNotBlank) {
+      validatePhoneNumber(initialPhoneNumber);
+    }
+  }
 
   /// Load salon logo
   ///
@@ -310,7 +314,7 @@ class RegisterCubit extends Cubit<RegisterState> {
             apiBaseHelper: GetIt.I<ApiBaseHelper>(),
           );
 
-          await salonRepository.updateOpeningHours(state.weekDays!);
+          await salonRepository.updateWorkingHours(state.weekDays!);
           logger.i('Opening hours updated successfully after registration');
 
           if (appServices.salon != null) {

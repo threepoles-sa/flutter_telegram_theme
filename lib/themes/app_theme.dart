@@ -5,6 +5,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 final class AppTheme {
   static const String _appFont = kAppFont;
+  static const String _fallbackEmojiFont = kFallbackEmoji;
 
   double extraFontSize;
 
@@ -45,16 +46,31 @@ final class AppTheme {
   AppTheme({this.extraFontSize = 0}) {
     headlineMediumStyle = headlineMediumStyle.copyWith(
       fontSize: 26 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
     );
-    bodyMediumStyle = bodyMediumStyle.copyWith(fontSize: 12 + extraFontSize);
-    bodyLargeStyle = bodyLargeStyle.copyWith(fontSize: 14 + extraFontSize);
-    bodySmallStyle = bodySmallStyle.copyWith(fontSize: 10 + extraFontSize);
-    titleLargeStyle = titleLargeStyle.copyWith(fontSize: 20 + extraFontSize);
+    bodyMediumStyle = bodyMediumStyle.copyWith(
+      fontSize: 12 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
+    );
+    bodyLargeStyle = bodyLargeStyle.copyWith(
+      fontSize: 14 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
+    );
+    bodySmallStyle = bodySmallStyle.copyWith(
+      fontSize: 10 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
+    );
+    titleLargeStyle = titleLargeStyle.copyWith(
+      fontSize: 20 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
+    );
     headlineSmallStyle = headlineSmallStyle.copyWith(
       fontSize: 22 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
     );
     headlineLargeStyle = headlineLargeStyle.copyWith(
       fontSize: 30 + extraFontSize,
+      fontFamilyFallback: <String>[_fallbackEmojiFont],
     );
   }
 
@@ -86,6 +102,10 @@ final class AppTheme {
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: kPrimaryColor,
       foregroundColor: kBlackColor,
+      smallSizeConstraints: BoxConstraints(
+        minHeight: 46,
+        minWidth: 46,
+      ),
     ),
 
     expansionTileTheme: const ExpansionTileThemeData(
@@ -152,7 +172,7 @@ final class AppTheme {
     switchTheme: SwitchThemeData(
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       thumbIcon: const WidgetStatePropertyAll<Icon>(
-        Icon(Icons.circle, size: 20),
+        Icon(Icons.circle, size: 20, color: kWhiteColor),
       ),
       thumbColor: WidgetStateProperty.all<Color>(kWhiteColor),
       overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor),
@@ -163,7 +183,38 @@ final class AppTheme {
             : kWhiteColor300,
       ),
     ),
-
+    // tabBarTheme: TabBarThemeData(
+    //   indicatorSize: TabBarIndicatorSize.tab,
+    //   labelStyle: bodyLargeStyle,
+    //   unselectedLabelStyle: bodyLargeStyle,
+    //   unselectedLabelColor: kBlackColor800,
+    //   labelColor: kBlackColor,
+    //   indicatorColor: kBlackColor,
+    //   // Use container decoration similar to the widget-level indicator
+    //   indicator: BoxDecoration(
+    //     borderRadius: BorderRadius.circular(8),
+    //     color: kPrimaryColor,
+    //     boxShadow: <BoxShadow>[
+    //       BoxShadow(
+    //         color: kPrimaryColor.withValues(alpha: 50),
+    //         blurRadius: 8,
+    //         offset: const Offset(0, 2),
+    //       ),
+    //     ],
+    //   ),
+    //   dividerColor: kTransparent,
+    // ),
+    tabBarTheme: TabBarThemeData(
+      indicatorSize: TabBarIndicatorSize.tab,
+      labelStyle: bodyLargeStyle,
+      unselectedLabelStyle: bodyLargeStyle,
+      unselectedLabelColor: kBlackColor900,
+      labelColor: kBlackColor,
+      indicatorColor: kBlackColor,
+      // Use container decoration similar to the widget-level indicator
+      indicator: kContainerDecoration.copyWith(color: kPrimaryColor),
+      dividerColor: kTransparent,
+    ),
     radioTheme: RadioThemeData(
       fillColor: WidgetStateProperty.resolveWith(
         (Set<WidgetState> states) => states.contains(WidgetState.selected)
@@ -240,6 +291,19 @@ final class AppTheme {
         elevation: WidgetStateProperty.all<double>(0),
       ),
     ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith<Color>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.selected)) {
+            return kPrimaryColor;
+          }
+          return kWhiteColor;
+        }),
+      ),
+      selectedIcon: const Icon(Icons.check, size: 16, color: kBlackColor),
+    ),
     inputDecorationTheme: kInputDecorationTheme,
 
     // Application transition
@@ -248,6 +312,8 @@ final class AppTheme {
         TargetPlatform.iOS: AppTransitions(),
         TargetPlatform.android: AppTransitions(),
         TargetPlatform.windows: AppTransitions(),
+        TargetPlatform.macOS: AppTransitions(),
+        TargetPlatform.linux: AppTransitions(),
       },
     ),
 

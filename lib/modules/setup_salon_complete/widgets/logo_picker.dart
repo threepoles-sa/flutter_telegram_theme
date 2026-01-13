@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+
+import 'package:dartz/dartz.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
@@ -13,56 +16,60 @@ class LogoPicker extends StatelessWidget {
   const LogoPicker({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<CompleteAccountCubit, CompleteAccountState>(
-        buildWhen: (CompleteAccountState p, CompleteAccountState c) =>
-            p.logo != c.logo || p.status != c.status,
-        builder: (BuildContext context, CompleteAccountState state) {
-          final PlatformFile? salonLogo = state.logo;
-          return GestureDetector(
-            onTap: () async => state.status.isLoading
-                ? null
-                : DeviceHelper.pickImage().then((
-                    Either<String, FilePickerResult?> value,
-                  ) {
-                    value.fold(
-                      (String error) =>
-                          CustomSnackBar.error(context, message: error),
-                      (FilePickerResult? result) async {
-                        PlatformFile? pickedFile = result?.files.first;
-                        if (pickedFile != null) {
-                          final PlatformFile? compressed =
-                              await DeviceHelper.compressImage(
-                                imageFile: pickedFile.xFile,
-                                quality: 60,
-                              );
-                          pickedFile = compressed ?? pickedFile;
-                          if (context.mounted) {
-                            context.read<CompleteAccountCubit>().setLogo(
-                              pickedFile,
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<CompleteAccountCubit, CompleteAccountState>(
+    buildWhen: (CompleteAccountState p, CompleteAccountState c) =>
+        p.logo != c.logo || p.status != c.status,
+    builder: (BuildContext context, CompleteAccountState state) {
+      final PlatformFile? salonLogo = state.logo;
+      return GestureDetector(
+        onTap: () async => state.status.isLoading
+            ? null
+            : DeviceHelper.pickImage().then((
+                Either<String, FilePickerResult?> value,
+              ) {
+                value.fold(
+                  (String error) =>
+                      CustomSnackBar.error(context, message: error),
+                  (FilePickerResult? result) async {
+                    PlatformFile? pickedFile = result?.files.first;
+                    if (pickedFile != null) {
+                      // Skip compression on web - it uses path_provider which doesn't work
+                      if (!kIsWeb) {
+                        final PlatformFile? compressed =
+                            await DeviceHelper.compressImage(
+                              imageFile: pickedFile.xFile,
+                              quality: 60,
                             );
-                          }
-                        }
-                      },
-                    );
-                  }),
-            child: CircleAvatar(
-              radius: 60,
-              backgroundColor: OnboardingStyles.cardColor,
-              backgroundImage: salonLogo != null
-                  ? (salonLogo.path == null
-                        ? MemoryImage(salonLogo.bytes!)
-                        : Image.file(File(salonLogo.path!)).image)
-                  : null,
-              child: salonLogo == null
-                  ? const Icon(
-                      Icons.add_photo_alternate_outlined,
-                      color: OnboardingStyles.secondaryText,
+                        pickedFile = compressed ?? pickedFile;
+                      }
+                      if (context.mounted) {
+                        context.read<CompleteAccountCubit>().setLogo(
+                          pickedFile,
+                        );
+                      }
+                    }
+                  },
+                );
+              }),
+        child: CircleAvatar(
+          radius: 60,
+          backgroundColor: OnboardingStyles.cardColor,
+          backgroundImage: salonLogo != null
+              ? (salonLogo.path == null
+                    ? MemoryImage(salonLogo.bytes!)
+                    : Image.file(File(salonLogo.path!)).image)
+              : null,
+          child: salonLogo == null
+              ? const Icon(
+                  Icons.add_photo_alternate_outlined,
+                  color: OnboardingStyles.secondaryText,
                       size: 40,
-                    )
-                  : null,
-            ),
-          );
-        },
+                )
+              : null,
+        ),
       );
+    },
+  );
 }

@@ -12,6 +12,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
@@ -25,40 +26,73 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   SpecialistEditingCubit(
     this._userRepository, {
     User? specialist,
-    bool isSupervisor = false,
     String? national,
   }) : super(
-          SpecialistEditingState(
-            specialist: specialist,
-            isSupervisor: specialist?.role.isSupervisor ?? false,
-            national: specialist?.nationality,
-            email: specialist?.email,
-            averageServiceTime: specialist?.aveTime,
-            phoneNumber: specialist?.phoneNumber,
-            name: specialist?.name,
-            selectedCountry:
-                CountryParser.tryParsePhoneCode(specialist?.dialCode ?? '') ??
-                    CountryHelper.getInitialPhoneCountry(),
-          ),
-        );
+         SpecialistEditingState(
+           specialist: specialist,
+           selectedRoles: _getUserRoles(specialist),
+           national: specialist?.nationality,
+           email: specialist?.email,
+           averageServiceTime: specialist?.aveTime,
+           phoneNumber: specialist?.phoneNumber,
+           name: specialist?.name,
+           selectedCountry:
+               CountryParser.tryParsePhoneCode(specialist?.dialCode ?? '') ??
+               CountryHelper.getInitialPhoneCountry(),
+         ),
+       );
+
+  static List<UserRole> _getUserRoles(User? specialist) {
+    // If specialist exists and has roles, return them; otherwise default to 'specialist'
+    final List<UserRole>? roles = specialist?.roles;
+    if (roles != null && roles.isNotEmpty) {
+      return roles;
+    }
+
+    return <UserRole>[const UserRole(value: 'specialist', name: 'specialist')];
+  }
+
+  static bool _rolesEqual(List<UserRole> roles1, List<UserRole> roles2) {
+    if (roles1.length != roles2.length) {
+      return false;
+    }
+    final Set<String> values1 = roles1.map((UserRole r) => r.value).toSet();
+    final Set<String> values2 = roles2.map((UserRole r) => r.value).toSet();
+    return values1.difference(values2).isEmpty &&
+        values2.difference(values1).isEmpty;
+  }
+
+  void onChangeRole(UserRole? role) {
+    if (role == null) {
+      return;
+    }
+
+    final List<UserRole> currentRoles = List<UserRole>.from(
+      state.selectedRoles,
+    );
+
+    if (currentRoles.any((UserRole r) => r.value == role.value)) {
+      // Prevent removing the last role - user must have at least one role
+      if (currentRoles.length <= 1) {
+        return;
+      }
+      // Remove role if already selected
+      currentRoles.removeWhere((UserRole r) => r.value == role.value);
+    } else {
+      // Add role if not selected
+      currentRoles.add(role);
+    }
+
+    emit(state.copyWith(selectedRoles: currentRoles));
+  }
 
   void setName(String? name) {
     final String? input = name?.trim(); // Trim input
 
     if (input == null || input.isBlank) {
-      emit(
-        state.copyWith(
-          name: input,
-          requestStatus: RequestStatus.initial,
-        ),
-      );
+      emit(state.copyWith(name: input, requestStatus: RequestStatus.initial));
     } else {
-      emit(
-        state.copyWith(
-          name: input,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+      emit(state.copyWith(name: input, requestStatus: RequestStatus.ready));
     }
   }
 
@@ -77,10 +111,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
       );
     } else {
       emit(
-        state.copyWith(
-          phoneNumber: input,
-          requestStatus: RequestStatus.ready,
-        ),
+        state.copyWith(phoneNumber: input, requestStatus: RequestStatus.ready),
       );
     }
   }
@@ -111,57 +142,34 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     final String input = email?.trim() ?? '';
 
     if (input.isEmail) {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.ready,
-          email: input,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.ready, email: input));
     } else {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.initial,
-          email: input,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.initial, email: input));
     }
   }
 
   /// Update current focus node.
   /// if [currentFocusNode] is null, the current focus node will be cleared.
   void updateCurrentFocusNode(String? currentFocusNode) => emit(
-        state.copyWith(
-          currentFocusNode: currentFocusNode,
-          clearCurrentFocusNode: currentFocusNode == null,
-        ),
-      );
+    state.copyWith(
+      currentFocusNode: currentFocusNode,
+      clearCurrentFocusNode: currentFocusNode == null,
+    ),
+  );
 
-  void setSelectedCountry(Country country) => emit(
-        state.copyWith(
-          selectedCountry: country,
-        ),
-      );
+  void setSelectedCountry(Country country) =>
+      emit(state.copyWith(selectedCountry: country));
 
   /// Load image
   ///
   void imageChanged(PlatformFile? image) =>
       emit(state.copyWith(image: image, requestStatus: RequestStatus.ready));
 
-  void changeSupervisorStatus(bool isSupervisor) => emit(
-        state.copyWith(
-          isSupervisor: isSupervisor,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
-
   void onChangeNationality(String value) =>
       emit(state.copyWith(national: value, requestStatus: RequestStatus.ready));
 
-  void resetState() => emit(
-        SpecialistEditingState(
-          selectedCountry: state.selectedCountry,
-        ),
-      );
+  void resetState() =>
+      emit(SpecialistEditingState(selectedCountry: state.selectedCountry));
 
   Future<Either<ApiException, User>> updateSpecialist({
     required User specialist,
@@ -169,70 +177,172 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   }) async {
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+      // Check if there are any user field changes
+      final bool phoneChanged =
+          state.specialist?.phoneNumber != specialist.phoneNumber;
+      final String prevEmailNorm = (state.specialist?.email ?? '').trim();
+      final String currEmailNorm = (specialist.email ?? '').trim();
+      final bool emailChanged = prevEmailNorm != currEmailNorm;
+      final bool aveTimeChanged =
+          state.specialist?.aveTime != specialist.aveTime;
+      final bool nameChanged = specialist.name != state.specialist?.name;
+      final bool isActiveChanged =
+          specialist.isActivated != state.specialist?.isActivated;
+      final bool nationalityChanged =
+          state.national != state.specialist?.nationality;
+      final bool hasImageChange = image != null;
+
+      final bool hasUserChanges =
+          phoneChanged ||
+          emailChanged ||
+          aveTimeChanged ||
+          nameChanged ||
+          isActiveChanged ||
+          nationalityChanged ||
+          hasImageChange;
+
+      // Check if roles changed
+      final bool rolesChanged =
+          state.selectedRoles.isNotEmpty &&
+          !_rolesEqual(state.selectedRoles, specialist.roles);
+
+      // If no changes at all, return early
+      if (!hasUserChanges && !rolesChanged) {
+        emit(state.copyWith(requestStatus: RequestStatus.success));
+        return Right<ApiException, User>(specialist);
+      }
+
       Either<ApiException, User>? result;
 
-      await Future.wait(<Future<Object?>>[
-        _userRepository
+      // If both user fields and roles changed, run both operations in parallel
+      if (hasUserChanges && rolesChanged) {
+        final Future<Either<ApiException, User>> userFuture = _userRepository
             .updateUser(
               userId: specialist.id ?? '',
-              dialCode: state.specialist?.phoneNumber != specialist.phoneNumber
-                  ? state.selectedCountry.phoneCode
-                  : null,
-              phoneNumber:
-                  state.specialist?.phoneNumber != specialist.phoneNumber
-                      ? specialist.phoneNumber
-                      : null,
-              email: state.specialist?.email != specialist.email
-                  ? specialist.email
-                  : null,
-              aveTime: state.specialist?.aveTime != specialist.aveTime
-                  ? specialist.aveTime
-                  : null,
-              name: specialist.name != state.specialist?.name
-                  ? specialist.name
-                  : null,
-              isActive: specialist.isActivated,
-              nationality: state.national,
+              dialCode: phoneChanged ? state.selectedCountry.phoneCode : null,
+              phoneNumber: phoneChanged ? specialist.phoneNumber : null,
+              email: emailChanged ? specialist.email : null,
+              aveTime: aveTimeChanged ? specialist.aveTime : null,
+              name: nameChanged ? specialist.name : null,
+              isActive: isActiveChanged ? specialist.isActivated : null,
+              nationality: nationalityChanged ? state.national : null,
               userImage: await image?.createMultipartFile(),
-            )
-            .then(
-              (Either<ApiException, User> value) => value.fold(
-                (ApiException l) {
-                  emit(state.copyWith(requestStatus: RequestStatus.failure));
-                  result = Left<ApiException, User>(l);
-                  return null;
-                },
-                (User user) async {
-                  emit(
-                    state.copyWith(
-                      requestStatus: RequestStatus.success,
-                      specialist: user,
-                    ),
-                  );
-                  result = Right<ApiException, User>(user);
-                  return null;
-                },
-              ),
-            ),
+            );
 
-        // Upgrade or downgrade the role, if is it changed
-        if (state.isSupervisor != specialist.role.isSupervisor)
-          _userRepository.changeRole(
-            userId: specialist.id ?? '',
-            isUpgrade: state.isSupervisor,
-          ),
-      ]).then(
-        (List<Object?> value) => result?.fold(
-          (ApiException l) =>
-              emit(state.copyWith(requestStatus: RequestStatus.failure)),
-          (User r) => emit(
-            state.copyWith(
-              requestStatus: RequestStatus.success,
-              specialist: r,
-            ),
-          ),
-        ),
-      );
+        final Future<Either<ApiException, void>> roleFuture = _userRepository
+            .setUserRole(
+              userId: specialist.id ?? '',
+              roles: state.selectedRoles,
+            );
+
+        final List<Object?> results = await Future.wait<Object?>(
+          <Future<Object?>>[userFuture, roleFuture],
+        );
+
+        final Either<ApiException, User> userRes =
+            results[0] as Either<ApiException, User>;
+        final Either<ApiException, void> roleRes =
+            results[1] as Either<ApiException, void>;
+
+        // Handle user result
+        Either<ApiException, User> userHandled = userRes.fold(
+          (ApiException l) {
+            emit(state.copyWith(requestStatus: RequestStatus.failure));
+            return Left<ApiException, User>(l);
+          },
+          (User user) {
+            // update specialist with returned user
+            emit(
+              state.copyWith(
+                requestStatus: RequestStatus.success,
+                specialist: user,
+              ),
+            );
+            return Right<ApiException, User>(user);
+          },
+        );
+
+        if (userHandled.isLeft()) {
+          return userHandled;
+        }
+
+        // Handle role result and update specialist roles on success
+        roleRes.fold(
+          (ApiException l) {
+            emit(state.copyWith(requestStatus: RequestStatus.failure));
+            // keep userHandled as result
+          },
+          (_) {
+            final User updatedUser = userHandled
+                .fold((_) => specialist, (User u) => u)
+                .copyWith(roles: state.selectedRoles);
+            emit(
+              state.copyWith(
+                requestStatus: RequestStatus.success,
+                specialist: updatedUser,
+              ),
+            );
+            result = Right<ApiException, User>(updatedUser);
+          },
+        );
+      } else if (hasUserChanges) {
+        // Only user changes
+        final Either<ApiException, User> updateResult = await _userRepository
+            .updateUser(
+              userId: specialist.id ?? '',
+              dialCode: phoneChanged ? state.selectedCountry.phoneCode : null,
+              phoneNumber: phoneChanged ? specialist.phoneNumber : null,
+              email: emailChanged ? specialist.email : null,
+              aveTime: aveTimeChanged ? specialist.aveTime : null,
+              name: nameChanged ? specialist.name : null,
+              isActive: isActiveChanged ? specialist.isActivated : null,
+              nationality: nationalityChanged ? state.national : null,
+              userImage: await image?.createMultipartFile(),
+            );
+
+        result = updateResult.fold(
+          (ApiException l) {
+            emit(state.copyWith(requestStatus: RequestStatus.failure));
+            return Left<ApiException, User>(l);
+          },
+          (User user) {
+            emit(
+              state.copyWith(
+                requestStatus: RequestStatus.success,
+                specialist: user,
+              ),
+            );
+            return Right<ApiException, User>(user);
+          },
+        );
+      } else if (rolesChanged) {
+        // Only roles changed
+        final Either<ApiException, void> roleResult = await _userRepository
+            .setUserRole(
+              userId: specialist.id ?? '',
+              roles: state.selectedRoles,
+            );
+
+        roleResult.fold(
+          (ApiException l) {
+            emit(state.copyWith(requestStatus: RequestStatus.failure));
+          },
+          (_) {
+            final User updated = specialist.copyWith(
+              roles: state.selectedRoles,
+            );
+            emit(
+              state.copyWith(
+                requestStatus: RequestStatus.success,
+                specialist: updated,
+              ),
+            );
+            result = Right<ApiException, User>(updated);
+          },
+        );
+      }
+
       return result ??
           Left<ApiException, User>(
             UnknownException(message: LocaleKeys.error_happened.tr()),
@@ -267,8 +377,8 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                 // Update local data
                 final AppServices? appServices =
                     GetIt.I.isRegistered<AppServices>()
-                        ? GetIt.I<AppServices>()
-                        : null;
+                    ? GetIt.I<AppServices>()
+                    : null;
 
                 if (appServices != null &&
                     appServices.isAbleToCompleteSetupProcess &&
@@ -282,9 +392,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                         ],
                       ),
                     )
-                    ..updateSetupProgress(
-                      isSpecialistsCompleted: true,
-                    );
+                    ..updateSetupProgress(isSpecialistsCompleted: true);
                 }
 
                 emit(

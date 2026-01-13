@@ -20,6 +20,18 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:world_countries/world_countries.dart';
 
+/// Custom ScrollBehavior to hide scrollbars globally for cleaner web UX.
+class NoScrollbarScrollBehavior extends MaterialScrollBehavior {
+  const NoScrollbarScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+}
+
 class MyApp extends StatefulWidget {
   final AppRouter appRouter;
 
@@ -122,6 +134,7 @@ class _MyAppState extends State<MyApp> {
         ];
 
     return ToastificationWrapper(
+      config: const ToastificationConfig(maxToastLimit: 3),
       child: MaterialApp.router(
         restorationScopeId: null,
         localizationsDelegates: localizationDelegates,
@@ -138,9 +151,7 @@ class _MyAppState extends State<MyApp> {
           navigatorObservers: () => <NavigatorObserver>[
             HeroController(),
             GlobalNavigationObserver(),
-            SentryNavigatorObserver(
-              setRouteNameAsTransaction: true,
-            ),
+            SentryNavigatorObserver(setRouteNameAsTransaction: true),
             if (GetIt.I.isRegistered<EventSender>())
               EventTrackingNavigationObserver(
                 eventSender: GetIt.I<EventSender>(),
@@ -149,66 +160,72 @@ class _MyAppState extends State<MyApp> {
           deepLinkBuilder: (PlatformDeepLink deepLink) =>
               DeeplinkHandler.handleDeeplink(deepLink),
         ),
-        // --- HERE IS THE FIX ---
-        builder: (BuildContext context, Widget? child) {
-          return Container(
-            // 1. We keep the background color OUTSIDE the animation 
-            // so it stays visible when content fades.
-            color: Colors.white,
-            
-            // 2. We animate only the content inside
-            child: AnimatedOpacity(
-              opacity: _opacity,
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-              child: ResponsiveBreakpoints.builder(
-                child: MaxWidthBox(
-                  maxWidth: 1920,
-                  child: Builder(
-                    builder: (BuildContext context) => ResponsiveScaledBox(
-                      width: ResponsiveValue<double?>(
-                        context,
-                        conditionalValues: <Condition<double?>>[
-                          const Condition<double?>.equals(name: MOBILE, value: 450),
-                          const Condition<double?>.between(
-                            start: 451,
-                            end: 800,
-                            value: 800,
-                          ),
-                          const Condition<double?>.between(
-                            start: 801,
-                            end: 1200,
-                            value: 1200,
-                          ),
-                          const Condition<double?>.between(
-                            start: 1201,
-                            end: 1920,
-                            value: 1920,
-                          ),
-                          const Condition<double?>.largerThan(
-                            name: '4K',
-                            value: 1920,
-                          ),
-                        ],
-                      ).value,
-                      child: BouncingScrollWrapper.builder(
-                        context,
-                        child!,
-                        dragWithMouse: kIsWeb ? true : false,
-                      ),
+        scrollBehavior: const NoScrollbarScrollBehavior(),
+        builder: (BuildContext context, Widget? child) => Container(
+          // 1. We keep the background color OUTSIDE the animation
+          // so it stays visible when content fades.
+          color: Colors.white,
+
+          // 2. We animate only the content inside
+          child: AnimatedOpacity(
+            opacity: _opacity,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            child: ResponsiveBreakpoints.builder(
+              child: MaxWidthBox(
+                maxWidth: 1920,
+                child: Builder(
+                  builder: (BuildContext context) => ResponsiveScaledBox(
+                    width: ResponsiveValue<double?>(
+                      context,
+                      conditionalValues: <Condition<double?>>[
+                        const Condition<double?>.equals(
+                          name: MOBILE,
+                          value: 450,
+                        ),
+                        const Condition<double?>.between(
+                          start: 451,
+                          end: 800,
+                          value: 800,
+                        ),
+                        const Condition<double?>.between(
+                          start: 801,
+                          end: 1200,
+                          value: 1200,
+                        ),
+                        const Condition<double?>.between(
+                          start: 1201,
+                          end: 1602,
+                          value: 1602,
+                        ),
+                        const Condition<double?>.between(
+                          start: 1603,
+                          end: 1920,
+                          value: 1920,
+                        ),
+                        const Condition<double?>.largerThan(
+                          name: '4K',
+                          value: 1920,
+                        ),
+                      ],
+                    ).value,
+                    child: BouncingScrollWrapper.builder(
+                      context,
+                      child!,
+                      dragWithMouse: kIsWeb ? true : false,
                     ),
                   ),
                 ),
-                breakpoints: <Breakpoint>[
-                  const Breakpoint(start: 0, end: 450, name: MOBILE),
-                  const Breakpoint(start: 451, end: 800, name: TABLET),
-                  const Breakpoint(start: 801, end: 1920, name: DESKTOP),
-                  const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
-                ],
               ),
+              breakpoints: <Breakpoint>[
+                const Breakpoint(start: 0, end: 450, name: MOBILE),
+                const Breakpoint(start: 451, end: 800, name: TABLET),
+                const Breakpoint(start: 801, end: 1920, name: DESKTOP),
+                const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

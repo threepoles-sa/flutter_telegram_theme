@@ -46,7 +46,11 @@ import 'package:salon_template/modules/reservation_confirm/reservation_confirm_v
 import 'package:salon_template/modules/reservation_details/reservation_details_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
+import 'package:salon_template/modules/salon_paths/views/salon_path_view.dart';
 import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_chat_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_config/shareek_whats_config_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
@@ -76,6 +80,9 @@ part 'app_router.gr.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'View,Route')
 class AppRouter extends RootStackRouter {
+  // Note: Route fallbacks are now centralized in NavigationFallbackHelper.
+  // See lib/helper/navigation_fallback_helper.dart for fallback definitions.
+
   @override
   List<AutoRoute> get routes => <AutoRoute>[
     AutoRoute(page: ForceUpdateRoute.page, path: DeepLinks.forceUpdateScreen),
@@ -89,10 +96,7 @@ class AppRouter extends RootStackRouter {
     // **************************
     // * Authentication Routes  *
     // **************************
-    AutoRoute(
-      page: OnboardingRoute.page,
-      path: DeepLinks.onboarding,
-    ),
+    AutoRoute(page: OnboardingRoute.page, path: DeepLinks.onboarding),
     CustomRoute(
       page: OtpRoute.page,
       path: DeepLinks.otp,
@@ -138,6 +142,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(
           page: NavigationBarRoute.page,
           path: DeepLinks.navigationBar,
+          initial: true,
           guards: <AutoRouteGuard>[CheckDataGuard(), AuthRouteGuard()],
           children: <AutoRoute>[
             // Reservation Management
@@ -162,6 +167,12 @@ class AppRouter extends RootStackRouter {
                   page: ReservationDetailsRoute.page,
                   path: '${DeepLinks.reservationDetails}/:id',
                 ),
+
+                // Calendar Day Detail
+                // AutoRoute(
+                //   page: CalendarDayDetailRoute.page,
+                //   path: 'calendar-day',
+                // ),
               ],
             ),
 
@@ -171,6 +182,13 @@ class AppRouter extends RootStackRouter {
               path: DeepLinks.purchasesManagement,
               children: <AutoRoute>[
                 AutoRoute(page: PurchasesManagementRoute.page, initial: true),
+                AutoRoute(
+                  restorationId: (RouteMatch route) =>
+                      '${route.name}-${route.params.get('id')}',
+                  page: PurchaseDetailsRoute.page,
+                  path: 'purchase_details/:id',
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
               ],
             ),
 
@@ -199,15 +217,8 @@ class AppRouter extends RootStackRouter {
         AutoRoute(
           page: NewPurchaseRoute.page,
           path: DeepLinks.newPurchase,
+          restorationId: (RouteMatch route) => route.name,
           guards: <AutoRouteGuard>[SubscriptionGuard()],
-        ),
-
-        AutoRoute(
-          restorationId: (RouteMatch route) =>
-              '${route.name}-${route.params.get('id')}',
-          page: PurchaseDetailsRoute.page,
-          path: '${DeepLinks.purchaseDetails}/:id',
-          guards: <AutoRouteGuard>[CheckDataGuard()],
         ),
 
         AutoRoute(page: SetupSalonRoute.page, path: DeepLinks.setupSalon),
@@ -269,7 +280,19 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: PosManagementRoute.page, path: DeepLinks.posManagement),
         AutoRoute(page: FeedbackRoute.page, path: DeepLinks.feedback),
         AutoRoute(page: CreatePostRoute.page, path: DeepLinks.newFeedback),
+        AutoRoute(
+          restorationId: (RouteMatch route) =>
+              '${route.name}-${route.params.get('chatId')}',
+          page: ShareekWhatsChatRoute.page,
+          path: '${DeepLinks.shareekWhatsChat}/:chatId',
+        ),
+        AutoRoute(
+          page: ShareekWhatsConfigRoute.page,
+          path: DeepLinks.shareekWhatsConfig,
+        ),
         AutoRoute(page: PostDetailsRoute.page),
+        AutoRoute(page: SalonPathRoute.page, path: DeepLinks.salonPath),
+        AutoRoute(page: ShareekWhatsRoute.page, path: DeepLinks.shareekWhats),
       ],
     ),
   ];
