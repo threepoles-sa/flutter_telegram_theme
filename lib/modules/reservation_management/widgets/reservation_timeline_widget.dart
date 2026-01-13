@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/reservation_x.dart';
+import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -422,6 +422,9 @@ class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
     final DateTime startTime = reservation.startTime;
     final DateTime endTime = reservation.finishTime;
 
+    final DateTime currentSalonTime =
+        DateTimeUtils.getCurrentTimeInSalonTimezone();
+
     // Calculate duration in minutes for display
     final int durationMinutes = endTime.difference(startTime).inMinutes;
     final bool isCompactMode = hourHeight < 40; // Collapsed mode detection
@@ -465,8 +468,10 @@ class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: <Color>[
-                reservation.badgeColor,
-                reservation.badgeColor.withOpacity(0.85),
+                reservation.badgeColor(referenceTime: currentSalonTime),
+                reservation
+                    .badgeColor(referenceTime: currentSalonTime)
+                    .withOpacity(0.85),
               ],
             ),
             borderRadius: BorderRadius.circular(isCompactMode ? 4 : 8),
@@ -476,7 +481,9 @@ class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
             ),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: reservation.badgeColor.withOpacity(0.4),
+                color: reservation
+                    .badgeColor(referenceTime: currentSalonTime)
+                    .withOpacity(0.4),
                 blurRadius: isCompactMode ? 2 : 6,
                 offset: Offset(0, isCompactMode ? 1 : 3),
               ),
@@ -499,46 +506,52 @@ class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
   }
 
   /// Compact reservation indicator for collapsed timeline
-  Widget _buildCompactReservationContent(Reservation reservation) => Container(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        colors: <Color>[
-          reservation.badgeColor,
-          reservation.badgeColor.withOpacity(0.9),
-        ],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ),
-    ),
-    child: Row(
-      children: <Widget>[
-        // Left accent bar
-        Container(
-          width: 3,
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.5),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(4),
-              bottomLeft: Radius.circular(4),
-            ),
-          ),
+  Widget _buildCompactReservationContent(Reservation reservation) {
+    final DateTime currentSalonTime =
+        DateTimeUtils.getCurrentTimeInSalonTimezone();
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: <Color>[
+            reservation.badgeColor(referenceTime: currentSalonTime),
+            reservation
+                .badgeColor(referenceTime: currentSalonTime)
+                .withOpacity(0.9),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ),
-        // Dot indicator for very compact view
-        Expanded(
-          child: Center(
-            child: Container(
-              width: 4,
-              height: 4,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
+      ),
+      child: Row(
+        children: <Widget>[
+          // Left accent bar
+          Container(
+            width: 3,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.5),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(4),
+                bottomLeft: Radius.circular(4),
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+          // Dot indicator for very compact view
+          Expanded(
+            child: Center(
+              child: Container(
+                width: 4,
+                height: 4,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   /// Expanded reservation content with full details
   Widget _buildExpandedReservationContent(
@@ -546,102 +559,108 @@ class _ReservationTimelineWidgetState extends State<ReservationTimelineWidget>
     TextTheme textTheme,
     DateTime startTime,
     int durationMinutes,
-  ) => LayoutBuilder(
-    builder: (BuildContext ctx, BoxConstraints constraints) {
-      final bool showDetails = constraints.maxHeight > 50;
+  ) {
+    final DateTime currentSalonTime =
+        DateTimeUtils.getCurrentTimeInSalonTimezone();
+    return LayoutBuilder(
+      builder: (BuildContext ctx, BoxConstraints constraints) {
+        final bool showDetails = constraints.maxHeight > 50;
 
-      return MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: <Color>[
-                reservation.badgeColor,
-                reservation.badgeColor.withOpacity(0.85),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+        return MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: <Color>[
+                  reservation.badgeColor(referenceTime: currentSalonTime),
+                  reservation
+                      .badgeColor(referenceTime: currentSalonTime)
+                      .withOpacity(0.85),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
             ),
-          ),
-          child: Row(
-            children: <Widget>[
-              // Left accent bar
-              Container(
-                width: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.4),
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(6),
-                    bottomLeft: Radius.circular(6),
+            child: Row(
+              children: <Widget>[
+                // Left accent bar
+                Container(
+                  width: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.4),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(6),
+                      bottomLeft: Radius.circular(6),
+                    ),
                   ),
                 ),
-              ),
-              // Content
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      // Time row
-                      Row(
-                        children: <Widget>[
-                          Container(
-                            width: 6,
-                            height: 6,
-                            margin: const EdgeInsets.only(right: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: <BoxShadow>[
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 2,
-                                ),
-                              ],
-                            ),
-                          ),
-                          Flexible(
-                            child: Text(
-                              startTime.formatDateToTimeWithLatinDigits(
-                                timeFormat: 'HH:mm',
-                                languageCode: context.languageCode,
-                              ),
-                              style: textTheme.bodySmall?.copyWith(
+                // Content
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        // Time row
+                        Row(
+                          children: <Widget>[
+                            Container(
+                              width: 6,
+                              height: 6,
+                              margin: const EdgeInsets.only(right: 6),
+                              decoration: BoxDecoration(
                                 color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 11,
+                                shape: BoxShape.circle,
+                                boxShadow: <BoxShadow>[
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    blurRadius: 2,
+                                  ),
+                                ],
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
+                            Flexible(
+                              child: Text(
+                                startTime.formatDateToTimeWithLatinDigits(
+                                  timeFormat: 'HH:mm',
+                                  languageCode: context.languageCode,
+                                ),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        // Duration (if space allows)
+                        if (showDetails) ...<Widget>[
+                          const SizedBox(height: 2),
+                          Text(
+                            '${durationMinutes}min',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 9,
+                            ),
+                            maxLines: 1,
                           ),
                         ],
-                      ),
-                      // Duration (if space allows)
-                      if (showDetails) ...<Widget>[
-                        const SizedBox(height: 2),
-                        Text(
-                          '${durationMinutes}min',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: Colors.white.withOpacity(0.8),
-                            fontSize: 9,
-                          ),
-                          maxLines: 1,
-                        ),
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
+  }
 }

@@ -16,7 +16,8 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/reservation_x.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -770,9 +771,16 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         final bool isCashCredit =
                             reservation.paymentMethod.isCashAndCredit;
 
+                        final DateTime currentSalonTime =
+                            DateTimeUtils.getCurrentTimeInSalonTimezone();
+
                         // badge variables
-                        final Color badgeColor = reservation.badgeColor;
-                        final String badgeString = reservation.badgeString;
+                        final Color badgeColor = reservation.badgeColor(
+                          referenceTime: currentSalonTime,
+                        );
+                        final String badgeString = reservation.badgeString(
+                          referenceTime: currentSalonTime,
+                        );
 
                         return ListView(
                           padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),

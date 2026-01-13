@@ -1523,7 +1523,10 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                               width: 8,
                               height: 8,
                               decoration: BoxDecoration(
-                                color: r.badgeColor,
+                                color: r.badgeColor(
+                                  referenceTime:
+                                      DateTimeUtils.getCurrentTimeInSalonTimezone(),
+                                ),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: Colors.white,
