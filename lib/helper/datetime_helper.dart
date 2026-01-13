@@ -27,14 +27,15 @@ class DateTimeHelper {
     bool enableSaveButton = true;
     return await CustomBottomSheet.show(
       context,
-      height: 420,
+      height: 440,
       title: title ?? LocaleKeys.select_time.tr(),
       widget: (BuildContext sheetContext) => StatefulBuilder(
         builder: (BuildContext context, stater) => Column(
           children: <Widget>[
-            const SizedBox(height: 8),
-            const SalonTimezoneNotice(),
-            const SizedBox(height: 8),
+            const SalonTimezoneNotice(
+              padding: EdgeInsets.symmetric(vertical: 8),
+            ),
+
             Theme(
               data: ThemeData(
                 cupertinoOverrideTheme: CupertinoThemeData(

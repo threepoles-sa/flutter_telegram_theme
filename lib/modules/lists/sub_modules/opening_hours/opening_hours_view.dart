@@ -42,6 +42,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/helpers.dart' hide DateTimeHelper;
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 
 /// The view for the opening hours module.
@@ -75,6 +76,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
         7,
         (int index) => GlobalKey(),
       );
+
+  // Prevent duplicate submissions when user taps multiple times
+  bool _isSubmitting = false;
 
   // Track the currently expanded salon day index locally
   int? _expandedSalonDayIndex;
@@ -270,7 +274,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                 children: <Widget>[
                   // Timezone notice, only if device timezone differs from salon timezone
                   const SalonTimezoneNotice(padding: EdgeInsets.all(8)),
-                  
+
                   // Main content
                   Expanded(
                     child:
@@ -315,14 +319,22 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                 BuildContext context,
                                 OpeningHoursState state,
                               ) => IndicatorButton(
-                                isLoading: state.requestStatus.isLoading,
+                                isLoading:
+                                    state.requestStatus.isLoading ||
+                                    _isSubmitting,
                                 text: LocaleKeys.save_changes.tr(),
                                 onLoadingText: LocaleKeys.saving_changes.tr(),
                                 onPressed: () async {
                                   if (!isFunctionActionAccessible(context) ||
-                                      state.requestStatus.isLoading) {
+                                      state.requestStatus.isLoading ||
+                                      _isSubmitting) {
                                     return;
                                   }
+
+                                  setState(() {
+                                    _isSubmitting = true;
+                                  });
+
                                   _eventSender?.addEvent(
                                     AnalyticsEvent(
                                       _eventTags.settingsChanged,
@@ -335,13 +347,20 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                       },
                                     ),
                                   );
-                                  await context.read<OpeningHoursCubit>().submitForm().then(
-                                    (Either<String, void> value) => value.fold(
+
+                                  try {
+                                    final Either<String, void> value =
+                                        await context
+                                            .read<OpeningHoursCubit>()
+                                            .submitForm();
+
+                                    value.fold(
                                       (String message) {
                                         final OpeningHoursCubit _cubit = context
                                             .read<OpeningHoursCubit>();
 
                                         if (message == AppStrings.noChanges) {
+                                          toastification.dismissAll();
                                           CustomSnackBar.warning(
                                             context,
                                             message: LocaleKeys
@@ -361,6 +380,8 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                                       .state
                                                       .pendingSalonForceUpdateData ==
                                                   null) {
+                                            toastification.dismissAll();
+
                                             context.showErrorSnackBar(
                                               message: message,
                                             );
@@ -368,6 +389,8 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                         }
                                       },
                                       (r) {
+                                        toastification.dismissAll();
+
                                         context.showSuccessSnackBar(
                                           message: LocaleKeys.changes_saved
                                               .tr(),
@@ -379,8 +402,14 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                           cubit.state.weekDays,
                                         );
                                       },
-                                    ),
-                                  );
+                                    );
+                                  } finally {
+                                    if (mounted) {
+                                      setState(() {
+                                        _isSubmitting = false;
+                                      });
+                                    }
+                                  }
                                 },
                               ),
                         ),
