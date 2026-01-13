@@ -255,6 +255,14 @@ class _PurchasesFilterHeader extends StatelessWidget {
                   periodFilter: filter.periodFilter,
                   startDate: filter.startDate,
                   endDate: filter.endDate,
+
+                  // Defaults to restore when Reset is tapped (cubit initial defaults)
+                  defaultIsDateFilterFixed: true,
+                  defaultIsAllMonthsSelected: true,
+                  defaultPeriodFilter: PeriodFilter.currentMonth,
+                  defaultStartDate: PeriodFilter.currentMonth.startDate,
+                  defaultEndDate: PeriodFilter.currentMonth.endDate,
+
                   onConfirm:
                       (
                         DateTime? startDate,
