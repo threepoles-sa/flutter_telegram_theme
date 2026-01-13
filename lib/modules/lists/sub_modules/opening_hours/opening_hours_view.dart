@@ -77,9 +77,6 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
         (int index) => GlobalKey(),
       );
 
-  // Prevent duplicate submissions when user taps multiple times
-  bool _isSubmitting = false;
-
   // Track the currently expanded salon day index locally
   int? _expandedSalonDayIndex;
 
@@ -319,21 +316,14 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                 BuildContext context,
                                 OpeningHoursState state,
                               ) => IndicatorButton(
-                                isLoading:
-                                    state.requestStatus.isLoading ||
-                                    _isSubmitting,
+                                isLoading: state.requestStatus.isLoading,
                                 text: LocaleKeys.save_changes.tr(),
                                 onLoadingText: LocaleKeys.saving_changes.tr(),
                                 onPressed: () async {
                                   if (!isFunctionActionAccessible(context) ||
-                                      state.requestStatus.isLoading ||
-                                      _isSubmitting) {
+                                      state.requestStatus.isLoading) {
                                     return;
                                   }
-
-                                  setState(() {
-                                    _isSubmitting = true;
-                                  });
 
                                   _eventSender?.addEvent(
                                     AnalyticsEvent(
@@ -348,68 +338,59 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                     ),
                                   );
 
-                                  try {
-                                    final Either<String, void> value =
-                                        await context
-                                            .read<OpeningHoursCubit>()
-                                            .submitForm();
+                                  final Either<String, void> value =
+                                      await context
+                                          .read<OpeningHoursCubit>()
+                                          .submitForm();
 
-                                    value.fold(
-                                      (String message) {
-                                        final OpeningHoursCubit _cubit = context
-                                            .read<OpeningHoursCubit>();
+                                  value.fold(
+                                    (String message) {
+                                      final OpeningHoursCubit _cubit = context
+                                          .read<OpeningHoursCubit>();
 
-                                        if (message == AppStrings.noChanges) {
-                                          toastification.dismissAll();
-                                          CustomSnackBar.warning(
-                                            context,
-                                            message: LocaleKeys
-                                                .there_are_no_changes_to_save
-                                                .tr(),
-                                          );
-                                        } else {
-                                          // If a pending force-update dialog is shown,
-                                          // suppress the error snackbar to avoid
-                                          // duplicate/conflicting UI (dialog already
-                                          // explains the issue and prompts the user).
-                                          if (_cubit
-                                                      .state
-                                                      .pendingForceUpdateData ==
-                                                  null &&
-                                              _cubit
-                                                      .state
-                                                      .pendingSalonForceUpdateData ==
-                                                  null) {
-                                            toastification.dismissAll();
-
-                                            context.showErrorSnackBar(
-                                              message: message,
-                                            );
-                                          }
-                                        }
-                                      },
-                                      (r) {
+                                      if (message == AppStrings.noChanges) {
                                         toastification.dismissAll();
-
-                                        context.showSuccessSnackBar(
-                                          message: LocaleKeys.changes_saved
+                                        CustomSnackBar.warning(
+                                          context,
+                                          message: LocaleKeys
+                                              .there_are_no_changes_to_save
                                               .tr(),
                                         );
+                                      } else {
+                                        // If a pending force-update dialog is shown,
+                                        // suppress the error snackbar to avoid
+                                        // duplicate/conflicting UI (dialog already
+                                        // explains the issue and prompts the user).
+                                        if (_cubit
+                                                    .state
+                                                    .pendingForceUpdateData ==
+                                                null &&
+                                            _cubit
+                                                    .state
+                                                    .pendingSalonForceUpdateData ==
+                                                null) {
+                                          toastification.dismissAll();
 
-                                        final OpeningHoursCubit cubit = context
-                                            .read<OpeningHoursCubit>();
-                                        widget.onWeekDaysChanged?.call(
-                                          cubit.state.weekDays,
-                                        );
-                                      },
-                                    );
-                                  } finally {
-                                    if (mounted) {
-                                      setState(() {
-                                        _isSubmitting = false;
-                                      });
-                                    }
-                                  }
+                                          context.showErrorSnackBar(
+                                            message: message,
+                                          );
+                                        }
+                                      }
+                                    },
+                                    (r) {
+                                      toastification.dismissAll();
+
+                                      context.showSuccessSnackBar(
+                                        message: LocaleKeys.changes_saved.tr(),
+                                      );
+
+                                      final OpeningHoursCubit cubit = context
+                                          .read<OpeningHoursCubit>();
+                                      widget.onWeekDaysChanged?.call(
+                                        cubit.state.weekDays,
+                                      );
+                                    },
+                                  );
                                 },
                               ),
                         ),
