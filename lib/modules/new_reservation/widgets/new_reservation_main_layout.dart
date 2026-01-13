@@ -677,7 +677,15 @@ class NewReservationMainLayout extends StatelessWidget {
     Padding(
       padding: EdgeInsets.fromLTRB(14, isEdit ? 14 : 0, 14, 14),
       child: InfoCard(
-        title: Text(LocaleKeys.reservation_date.tr()),
+        title: Column(
+          spacing: 6,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(LocaleKeys.reservation_date.tr()),
+            const SalonTimezoneNotice(),
+          ],
+        ),
+
         bodyPadding: EdgeInsets.zero,
         body: Column(
           children: <Widget>[

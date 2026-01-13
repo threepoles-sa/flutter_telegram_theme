@@ -30,6 +30,7 @@ import 'package:salon_template/modules/lists/sub_modules/opening_hours/widgets/s
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/field_container.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/salon_timezone_notice.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -190,7 +191,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
               title: Text(LocaleKeys.opening_hours.tr()),
               leading: NavigationHelper.buildBackButton(context),
               // TODO: Enable specialists working hours
-              bottom: isUserAdmin && flavor.isNotProduction 
+              bottom: isUserAdmin && flavor.isNotProduction
                   ? PreferredSize(
                       preferredSize: const Size.fromHeight(48),
                       child:
@@ -267,6 +268,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                   state.userPreferences.timeFormat,
               builder: (BuildContext context, String timeFormat) => Column(
                 children: <Widget>[
+                  // Timezone notice, only if device timezone differs from salon timezone
+                  const SalonTimezoneNotice(padding: EdgeInsets.all(8)),
+                  
                   // Main content
                   Expanded(
                     child:

@@ -912,6 +912,7 @@ abstract class  LocaleKeys {
   static const sending_otp = 'sending_otp';
   static const service_price = 'service_price';
   static const service_name_invoice = 'service_name_invoice';
+  static const times_shown_in_salon_timezone = 'times_shown_in_salon_timezone';
   static const service_counter = 'service_counter';
   static const discount = 'discount';
   static const total_credit = 'total_credit';

@@ -52,6 +52,7 @@ import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
+import 'package:salon_template/widgets/salon_timezone_notice.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:salon_template/widgets/feature_toggle_card.dart';

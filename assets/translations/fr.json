@@ -1380,5 +1380,6 @@
   "maximize": "Maximiser",
   "split": "Scinder",
   "loading_short": "Chargement",
+  "times_shown_in_salon_timezone": "Les heures sont affichées dans le fuseau horaire du salon ({})",
   "done": "Terminé"
 }

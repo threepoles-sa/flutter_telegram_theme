@@ -9,6 +9,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/widgets/salon_timezone_notice.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
@@ -31,6 +32,9 @@ class DateTimeHelper {
       widget: (BuildContext sheetContext) => StatefulBuilder(
         builder: (BuildContext context, stater) => Column(
           children: <Widget>[
+            const SizedBox(height: 8),
+            const SalonTimezoneNotice(),
+            const SizedBox(height: 8),
             Theme(
               data: ThemeData(
                 cupertinoOverrideTheme: CupertinoThemeData(
