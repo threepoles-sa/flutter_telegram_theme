@@ -79,7 +79,7 @@ class ListsCubit extends Cubit<ListsState> {
       .then((PackageInfo packageInfo) {
         String appVersion = packageInfo.version;
         if (flavor.isNotProduction) {
-          appVersion += '+${packageInfo.buildNumber}';
+          appVersion += ' + (${packageInfo.buildNumber})';
         }
         emit(state.copyWith(appVersion: appVersion));
       })
