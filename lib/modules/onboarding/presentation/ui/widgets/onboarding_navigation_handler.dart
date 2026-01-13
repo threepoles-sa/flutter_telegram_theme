@@ -10,7 +10,6 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
-import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
@@ -60,17 +59,8 @@ class OnboardingNavigationHandler {
               registerCubit2.validateStep2?.call() ?? false;
 
           if (isStep2Valid) {
-            final OnboardingAnswerModel? salonTypeAnswer =
-                cubit.state.answers['salon_type'];
-
-            print(
-              '---===--- salonType on register: ${salonTypeAnswer?.toJson()}',
-            );
-            // After building salonType, directly register with salonType only
-            await registerCubit2.registerSalon(
-              context,
-              salonType: salonTypeAnswer?.toJson(),
-            );
+            // Register without answers (answers will be submitted after OTP success)
+            await registerCubit2.registerSalon(context);
             // After successful registration, move to OTP screen
             if (registerCubit2.state.requestStatus == RequestStatus.success) {
               cubit.nextScreen();
@@ -109,15 +99,13 @@ class OnboardingNavigationHandler {
               completeAccountCubit2.validateStep2?.call() ?? false;
 
           if (isStep2Valid) {
-            final OnboardingAnswerModel? salonTypeAnswer =
-                cubit.state.answers['salon_type'];
-            print(
-              '---===--- salonType on complete: ${salonTypeAnswer?.toJson()}',
-            );
-
-            await completeAccountCubit2.submit(
-              salonType: salonTypeAnswer?.toJson(),
-            );
+            // Submit complete account without answers
+            await completeAccountCubit2.submit();
+            
+            // Submit onboarding answers after successful account completion
+            if (completeAccountCubit2.state.status == RequestStatus.success) {
+              await cubit.submitOnboarding();
+            }
           }
         } else {
           cubit.nextScreen();
@@ -171,7 +159,7 @@ class OnboardingNavigationHandler {
         // Skippable screens - clear if no selection
         if (!config.hasSelection(context.read<OnboardingCubit>().state)) {
           if (config.screenId != null) {
-            cubit.clearAnswer(screenId: config.screenId!);
+            cubit.clearAnswer(sectionKey: config.screenId!);
           }
         }
         cubit.nextScreen();
@@ -264,7 +252,7 @@ class OnboardingNavigationHandler {
 
     // Clear current screen answer when going back
     if (config.screenId != null) {
-      cubit.clearAnswer(screenId: config.screenId!);
+      cubit.clearAnswer(sectionKey: config.screenId!);
     }
 
     if (config.type == OnboardingScreenType.valueProposition &&

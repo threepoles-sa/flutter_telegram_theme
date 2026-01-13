@@ -29,9 +29,7 @@ class CompleteAccountRepository {
     PlaceGeometry? placeGeometry,
     PlatformFile? logo,
     PlatformFile? commercialRegister,
-    String? password,
     String? referralCode,
-    Map<String, dynamic>? salonType,
   }) async {
     try {
       MultipartFile? salonLogoFile;
@@ -56,7 +54,6 @@ class CompleteAccountRepository {
           'salon': salonName.trim(),
         },
         'currency': currencyCode,
-        if (password?.isNotEmpty ?? false) 'password': password,
         if (referralCode?.trim().isNotEmpty ?? false)
           'referral_code': referralCode!.trim(),
         if (placeGeometry != null)
@@ -65,7 +62,6 @@ class CompleteAccountRepository {
         if (salonLogoFile != null) 'image': salonLogoFile,
         if (commercialRegisterFile != null)
           'commercial_register': commercialRegisterFile,
-        if (salonType != null) 'salon_type': salonType,
       };
 
       final ApiBaseHelper api = GetIt.I<ApiBaseHelper>();

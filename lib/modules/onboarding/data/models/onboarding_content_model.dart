@@ -22,37 +22,49 @@ class OnboardingContentModel {
     required this.summary,
   });
 
-  /// Factory constructor from JSON
-  factory OnboardingContentModel.fromJson(Map<String, dynamic> json) =>
-      OnboardingContentModel(
-        welcome: OnboardingScreenModel.fromJson(
-          json['welcome'] as Map<String, dynamic>? ?? <String, dynamic>{},
-        ),
-        valueProp: OnboardingScreenModel.fromJson(
-          json['value_proposition'] as Map<String, dynamic>? ??
-              <String, dynamic>{},
-        ),
-        salonType: OnboardingScreenModel.fromJson(
-          json['salon_type'] as Map<String, dynamic>? ?? <String, dynamic>{},
-        ),
-        previousExperience: OnboardingScreenModel.fromJson(
-          json['previous_experience'] as Map<String, dynamic>? ??
-              <String, dynamic>{},
-        ),
-        priority: OnboardingScreenModel.fromJson(
-          json['priority'] as Map<String, dynamic>? ?? <String, dynamic>{},
-        ),
-        topFeatures: OnboardingScreenModel.fromJson(
-          json['top_features'] as Map<String, dynamic>? ?? <String, dynamic>{},
-        ),
-        supportAssignment: OnboardingScreenModel.fromJson(
-          json['support_assignment'] as Map<String, dynamic>? ??
-              <String, dynamic>{},
-        ),
-        summary: OnboardingScreenModel.fromJson(
-          json['summary'] as Map<String, dynamic>? ?? <String, dynamic>{},
-        ),
-      );
+  /// Factory constructor from backend JSON response.
+  /// The backend returns: { "data": [ { "section_key": "...", ... }, ... ] }
+  factory OnboardingContentModel.fromJson(Map<String, dynamic> json) {
+    // Convert array to map keyed by section_key
+    final List<dynamic> dataList = json['data'] as List<dynamic>? ?? <dynamic>[];
+    final Map<String, Map<String, dynamic>> sections = <String, Map<String, dynamic>>{};
+    
+    for (final dynamic item in dataList) {
+      if (item is Map<String, dynamic>) {
+        final String? sectionKey = item['section_key'] as String?;
+        if (sectionKey != null) {
+          sections[sectionKey] = item;
+        }
+      }
+    }
+
+    return OnboardingContentModel(
+      welcome: OnboardingScreenModel.fromJson(
+        sections['welcome'] ?? <String, dynamic>{},
+      ),
+      valueProp: OnboardingScreenModel.fromJson(
+        sections['value_proposition'] ?? <String, dynamic>{},
+      ),
+      salonType: OnboardingScreenModel.fromJson(
+        sections['salon_type'] ?? <String, dynamic>{},
+      ),
+      previousExperience: OnboardingScreenModel.fromJson(
+        sections['previous_experience'] ?? <String, dynamic>{},
+      ),
+      priority: OnboardingScreenModel.fromJson(
+        sections['priority'] ?? <String, dynamic>{},
+      ),
+      topFeatures: OnboardingScreenModel.fromJson(
+        sections['top_features'] ?? <String, dynamic>{},
+      ),
+      supportAssignment: OnboardingScreenModel.fromJson(
+        sections['support_assignment'] ?? <String, dynamic>{},
+      ),
+      summary: OnboardingScreenModel.fromJson(
+        sections['summary'] ?? <String, dynamic>{},
+      ),
+    );
+  }
 
   /// Convert to JSON
   Map<String, dynamic> toJson() => <String, dynamic>{

@@ -16,7 +16,7 @@ class OnboardingSubmissionModel {
             .toList(),
       );
 
-  /// Convert to JSON
+  /// Convert to JSON - produces the new API structure
   Map<String, dynamic> toJson() => <String, dynamic>{
     'answers': answers.map((OnboardingAnswerModel e) => e.toJson()).toList(),
   };

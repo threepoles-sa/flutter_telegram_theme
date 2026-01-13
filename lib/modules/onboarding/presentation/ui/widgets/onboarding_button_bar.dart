@@ -104,7 +104,7 @@ class OnboardingButtonBar extends StatelessWidget {
                   isLoading: isLoading,
                   bgColor: Colors.white,
                   textColor: Colors.black,
-                  isEnabled: true, // Always enabled since it's skippable
+                  isEnabled: canProceed,
                   onPressed: () => OnboardingNavigationHandler.handleNext(
                     context: context,
                     config: config,

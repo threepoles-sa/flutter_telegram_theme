@@ -57,20 +57,19 @@ class IndicatorButton extends StatelessWidget {
     return Align(
       alignment: alignment,
       child: AnimatedContainer(
-        // width: fullWidth,
         height: kButtonHeight,
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
           color: outlined
               ? Colors.transparent
-              : (isEnabled ? bgColor : bgColor),
+              : (isEnabled ? bgColor : bgColor.withValues(alpha: 0.5)),
           borderRadius: BorderRadius.circular(buttonRadius),
           border: outlined
               ? Border.all(
                   color: (isEnabled
                       ? (borderColor ?? effectiveTextColor)
-                      : (borderColor ?? effectiveTextColor).withOpacity(0.6)),
+                      : (borderColor ?? effectiveTextColor).withValues(alpha: 0.6)),
                   width: 2,
                 )
               : null,
@@ -81,45 +80,55 @@ class IndicatorButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(buttonRadius),
             onTap: isEnabled && !isLoading ? onPressed : null,
             child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  switchInCurve: Curves.easeOutCubic,
-                  layoutBuilder:
-                      (Widget? currentChild, List<Widget> previousChildren) =>
-                          currentChild ?? const SizedBox.shrink(),
-                  transitionBuilder:
-                      (Widget child, Animation<double> animation) =>
-                          FadeTransition(
-                            opacity: animation,
-                            child: ScaleTransition(
-                              scale: Tween<double>(
-                                begin: 0.98,
-                                end: 1.0,
-                              ).animate(animation),
-                              child: child,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                switchInCurve: Curves.easeOutCubic,
+                layoutBuilder:
+                    (Widget? currentChild, List<Widget> previousChildren) =>
+                        currentChild ?? const SizedBox.shrink(),
+                transitionBuilder:
+                    (Widget child, Animation<double> animation) =>
+                        FadeTransition(
+                          opacity: animation,
+                          child: ScaleTransition(
+                            scale: Tween<double>(
+                              begin: 0.98,
+                              end: 1.0,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        ),
+                child: isLoading
+                    ? DotsLoader(
+                        key: const ValueKey<String>('loader'),
+                        count: 5,
+                        dotSize: 6,
+                        gap: 5,
+                        color: effectiveTextColor,
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          if (icon != null) ...<Widget>[
+                            icon!,
+                            const SizedBox(width: 8),
+                          ],
+                          Flexible(
+                            child: AutoSizeText(
+                              key: const ValueKey<String>('label'),
+                              text,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: textStyle,
+                              maxLines: 2,
+                              softWrap: true,
+                              minFontSize: 10,
+                              wrapWords: false,
                             ),
                           ),
-                  child: isLoading
-                      ? const DotsLoader(
-                          key: ValueKey('loader'),
-                          count: 5,
-                          dotSize: 6,
-                          gap: 5,
-                        )
-                      : AutoSizeText(
-                          key: const ValueKey('label'),
-                          text,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          style: textStyle,
-                          maxLines: 2,
-                          softWrap: true,
-                          minFontSize: 10,
-                          wrapWords: false,
-                        ),
-                ),
+                        ],
+                      ),
               ),
             ),
           ),

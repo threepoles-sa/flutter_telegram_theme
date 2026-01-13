@@ -156,10 +156,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// - context [BuildContext] is required to show error snackbar and push to OTP screen.
   /// - salonLogo [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
   /// - commercialRegister [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
-  Future<void> registerSalon(
-    BuildContext context, {
-    Map<String, dynamic>? salonType,
-  }) async {
+  Future<void> registerSalon(BuildContext context) async {
     eventSender?.addEvent(
       AnalyticsEvent(
         shareekEventTags.registrationAttempt,
@@ -197,7 +194,6 @@ class RegisterCubit extends Cubit<RegisterState> {
         'mobile_number': state.phoneNumber,
         'mobile_country_code': state.selectedCountry.phoneCode,
         'country_code': state.selectedCountry.countryCode,
-        'password': 'ahmed123',
         'name': state.salonName,
         'salon': state.salonName,
         'currency': currency?.code ?? 'USD',
@@ -216,8 +212,6 @@ class RegisterCubit extends Cubit<RegisterState> {
 
         if (commercialRegister != null)
           'commercial_register': commercialRegister,
-        
-        if (salonType != null) 'salon_type': salonType,
       };
 
       await _salonRepository

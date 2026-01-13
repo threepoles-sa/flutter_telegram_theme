@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/core/services/onboarding_prefetch_service.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_item_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
@@ -130,19 +131,21 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
   }
 
+  /// Save/update a selection for a section using answer IDs.
   void saveAnswer({
-    required String screenId,
-    required List<String> selectedOptionIds,
-    String? textInput,
+    required String sectionKey,
+    required int answerId,
+    String? optionText,
+    String? notes,
   }) {
     // Track answer selection
     eventSender?.addEvent(
       AnalyticsEvent(
         eventTags.onboardingAnswerSelected,
         properties: <String, dynamic>{
-          'screen_id': screenId,
-          'selected_options': selectedOptionIds,
-          'has_text_input': textInput != null && textInput.isNotEmpty,
+          'section_key': sectionKey,
+          'answer_id': answerId,
+          'has_text_input': optionText != null && optionText.isNotEmpty,
         },
       ),
     );
@@ -150,116 +153,132 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final Map<String, OnboardingAnswerModel> updatedAnswers =
         Map<String, OnboardingAnswerModel>.from(state.answers);
 
-    updatedAnswers[screenId] = OnboardingAnswerModel(
-      screenId: screenId,
-      selectedOptionIds: selectedOptionIds,
-      textInput: textInput,
+    final OnboardingAnswerModel existingAnswer = updatedAnswers[sectionKey] ??
+        OnboardingAnswerModel(
+          sectionKey: sectionKey,
+          items: <OnboardingAnswerItemModel>[],
+        );
+
+    final OnboardingAnswerItemModel newItem = OnboardingAnswerItemModel(
+      optionId: answerId,
+      optionText: optionText,
+      notes: notes,
     );
 
+    updatedAnswers[sectionKey] = existingAnswer.addOrUpdateItem(newItem);
     emit(state.copyWith(answers: updatedAnswers));
   }
 
-  void updateTextInput({required String screenId, required String textInput}) {
-    final OnboardingAnswerModel? existingAnswer = state.answers[screenId];
+  /// Update text input for a specific option in a section.
+  void updateTextInput({
+    required String sectionKey,
+    required int answerId,
+    required String textInput,
+  }) {
+    final OnboardingAnswerModel? existingAnswer = state.answers[sectionKey];
     if (existingAnswer == null) return;
 
+    final OnboardingAnswerItemModel? item = existingAnswer.getItem(answerId);
+    if (item == null) return;
+
     final Map<String, OnboardingAnswerModel> updatedAnswers =
         Map<String, OnboardingAnswerModel>.from(state.answers);
 
-    updatedAnswers[screenId] = existingAnswer.copyWith(textInput: textInput);
+    final OnboardingAnswerItemModel updatedItem =
+        item.copyWith(optionText: textInput);
+    updatedAnswers[sectionKey] = existingAnswer.addOrUpdateItem(updatedItem);
 
     emit(state.copyWith(answers: updatedAnswers));
   }
 
+  /// Toggle an option selection (for single or multi-select screens).
   void toggleSelection({
-    required String screenId,
-    required String optionId,
+    required String sectionKey,
+    required int answerId,
     int? maxSelections,
+    String? optionText,
+    String? notes,
   }) {
-    final OnboardingAnswerModel? existingAnswer = state.answers[screenId];
-    final List<String> currentSelections =
-        existingAnswer?.selectedOptionIds ?? <String>[];
+    final OnboardingAnswerModel? existingAnswer = state.answers[sectionKey];
+    final List<OnboardingAnswerItemModel> currentItems =
+        existingAnswer?.items ?? <OnboardingAnswerItemModel>[];
 
-    List<String> updatedSelections;
-
-    if (currentSelections.contains(optionId)) {
-      updatedSelections = List<String>.from(currentSelections)
-        ..remove(optionId);
-    } else {
-      if (maxSelections != null && currentSelections.length >= maxSelections) {
-        // Remove oldest selection when at max
-        updatedSelections = List<String>.from(currentSelections.skip(1))
-          ..add(optionId);
-      } else {
-        updatedSelections = List<String>.from(currentSelections)..add(optionId);
-      }
-    }
-
-    saveAnswer(
-      screenId: screenId,
-      selectedOptionIds: updatedSelections,
-      textInput: existingAnswer?.textInput,
-    );
-  }
-
-  /// Toggle a nested "other option" selection for a given parent option
-  void toggleOtherOptionSelection({
-    required String screenId,
-    required String parentOptionId,
-    required String otherOptionId,
-    int? maxSelections,
-  }) {
-    final OnboardingAnswerModel? existingAnswer = state.answers[screenId];
-
-    // Prepare current map of other selections
-    final Map<String, List<String>> currentMap =
-        existingAnswer?.otherOptionsSelections != null
-        ? Map<String, List<String>>.from(
-            existingAnswer!.otherOptionsSelections!,
-          )
-        : <String, List<String>>{};
-
-    final List<String> currentForParent = List<String>.from(
-      currentMap[parentOptionId] ?? <String>[],
-    );
-
-    List<String> updatedForParent;
-    if (currentForParent.contains(otherOptionId)) {
-      updatedForParent = List<String>.from(currentForParent)
-        ..remove(otherOptionId);
-    } else {
-      if (maxSelections != null && currentForParent.length >= maxSelections) {
-        // Remove oldest when at max
-        updatedForParent = List<String>.from(currentForParent.skip(1))
-          ..add(otherOptionId);
-      } else {
-        updatedForParent = List<String>.from(currentForParent)
-          ..add(otherOptionId);
-      }
-    }
-
-    // Update the map
-    final Map<String, List<String>> updatedMap = Map<String, List<String>>.from(
-      currentMap,
-    )..[parentOptionId] = updatedForParent;
-
-    // Persist by updating the existing answer (or creating a new one if missing)
     final Map<String, OnboardingAnswerModel> updatedAnswers =
         Map<String, OnboardingAnswerModel>.from(state.answers);
 
-    if (existingAnswer == null) {
-      updatedAnswers[screenId] = OnboardingAnswerModel(
-        screenId: screenId,
-        selectedOptionIds: <String>[],
-        otherOptionsSelections: updatedMap,
-      );
+    final bool isSelected = currentItems.any((e) => e.optionId == answerId);
+
+    if (isSelected) {
+      // Remove the selection
+      final OnboardingAnswerModel updated =
+          (existingAnswer ?? OnboardingAnswerModel(
+            sectionKey: sectionKey,
+            items: <OnboardingAnswerItemModel>[],
+          )).removeItem(answerId);
+      updatedAnswers[sectionKey] = updated;
     } else {
-      updatedAnswers[screenId] = existingAnswer.copyWith(
-        otherOptionsSelections: updatedMap,
+      // Add the selection
+      List<OnboardingAnswerItemModel> updatedItems =
+          List<OnboardingAnswerItemModel>.from(currentItems);
+
+      if (maxSelections != null && updatedItems.length >= maxSelections) {
+        // Remove oldest selection when at max
+        updatedItems = updatedItems.skip(1).toList();
+      }
+
+      updatedItems.add(OnboardingAnswerItemModel(
+        optionId: answerId,
+        optionText: optionText,
+        notes: notes,
+      ));
+
+      updatedAnswers[sectionKey] = OnboardingAnswerModel(
+        sectionKey: sectionKey,
+        items: updatedItems,
       );
     }
 
     emit(state.copyWith(answers: updatedAnswers));
+  }
+
+  /// Toggle selection for single-select screens (replaces previous selection).
+  void selectSingleOption({
+    required String sectionKey,
+    required int answerId,
+    String? optionText,
+    String? notes,
+  }) {
+    final Map<String, OnboardingAnswerModel> updatedAnswers =
+        Map<String, OnboardingAnswerModel>.from(state.answers);
+
+    updatedAnswers[sectionKey] = OnboardingAnswerModel(
+      sectionKey: sectionKey,
+      items: <OnboardingAnswerItemModel>[
+        OnboardingAnswerItemModel(
+          optionId: answerId,
+          optionText: optionText,
+          notes: notes,
+        ),
+      ],
+    );
+
+    emit(state.copyWith(answers: updatedAnswers));
+  }
+
+  /// Toggle a nested "other option" selection for a given parent option.
+  /// Other options are added as separate items in the same section.
+  void toggleOtherOptionSelection({
+    required String sectionKey,
+    required int otherOptionAnswerId,
+    int? maxSelections,
+    String? optionText,
+  }) {
+    toggleSelection(
+      sectionKey: sectionKey,
+      answerId: otherOptionAnswerId,
+      maxSelections: maxSelections,
+      optionText: optionText,
+    );
   }
 
   void nextScreen() {
@@ -316,11 +335,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     emit(state.copyWith(welcomeLoginMode: value));
   }
 
-  void clearAnswer({required String screenId}) {
-    if (!state.answers.containsKey(screenId)) return;
+  void clearAnswer({required String sectionKey}) {
+    if (!state.answers.containsKey(sectionKey)) return;
     final Map<String, OnboardingAnswerModel> updatedAnswers =
         Map<String, OnboardingAnswerModel>.from(state.answers)
-          ..remove(screenId);
+          ..remove(sectionKey);
     emit(state.copyWith(answers: updatedAnswers));
   }
 
@@ -337,37 +356,41 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
     emit(state.copyWith(isLoading: true));
     print('---===--- ${getSubmission().toJson()}');
-    try {
-      // TODO: Submit onboarding answers to backend
-      // For now, simulate a network call
-      await Future<void>.delayed(const Duration(seconds: 2));
 
-      // Track successful submission
-      eventSender?.addEvent(
-        AnalyticsEvent(
-          eventTags.onboardingSubmitSuccess,
-          properties: <String, dynamic>{
-            'answers_count': state.answers.length,
-          },
-        ),
-      );
+    // Submit onboarding answers to backend
+    final OnboardingSubmissionModel submission = getSubmission();
+    final result = await repository.submitOnboardingAnswers(submission);
 
-      emit(state.copyWith(isLoading: false, isCompleted: true));
-      return true;
-    } catch (e) {
-      // Track submission failure
-      eventSender?.addEvent(
-        AnalyticsEvent(
-          eventTags.onboardingSubmitFailed,
-          properties: <String, dynamic>{
-            'error': e.toString(),
-          },
-        ),
-      );
+    return result.fold(
+      (error) {
+        // Track submission failure
+        eventSender?.addEvent(
+          AnalyticsEvent(
+            eventTags.onboardingSubmitFailed,
+            properties: <String, dynamic>{
+              'error': error.message,
+            },
+          ),
+        );
 
-      emit(state.copyWith(isLoading: false, error: e.toString()));
-      return false;
-    }
+        emit(state.copyWith(isLoading: false, error: error.message));
+        return false;
+      },
+      (_) {
+        // Track successful submission
+        eventSender?.addEvent(
+          AnalyticsEvent(
+            eventTags.onboardingSubmitSuccess,
+            properties: <String, dynamic>{
+              'answers_count': state.answers.length,
+            },
+          ),
+        );
+
+        emit(state.copyWith(isLoading: false, isCompleted: true));
+        return true;
+      },
+    );
   }
 
   OnboardingSubmissionModel getSubmission() =>

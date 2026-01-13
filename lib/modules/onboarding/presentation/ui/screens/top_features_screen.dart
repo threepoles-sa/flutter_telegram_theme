@@ -17,9 +17,8 @@ class TopFeaturesScreen extends StatelessWidget {
     BuildContext context,
   ) => BlocBuilder<OnboardingCubit, OnboardingState>(
     builder: (BuildContext context, OnboardingState state) {
-      final String screenId = 'top_features';
-      final List<String> selectedIds =
-          state.answers[screenId]?.selectedOptionIds ?? <String>[];
+      const String sectionKey = 'top_features';
+      final List<int> selectedIds = state.getSelectedOptionIds(sectionKey);
       final int maxSelections = state.content?.topFeatures.maxSelections ?? 3;
 
       final String title =
@@ -63,8 +62,9 @@ class TopFeaturesScreen extends StatelessWidget {
                 itemBuilder: (BuildContext context, int index) {
                   final OnboardingOptionModel option =
                       state.content!.topFeatures.options![index];
-                  final String optionId = option.id;
-                  final bool isSelected = selectedIds.contains(optionId);
+                  final int? answerId = option.answerId;
+                  final bool isSelected = answerId != null &&
+                      selectedIds.contains(answerId);
 
                   final String optionText = option.getText(
                     context.locale.languageCode,
@@ -84,18 +84,13 @@ class TopFeaturesScreen extends StatelessWidget {
                         icon: iconData,
                         selected: isSelected,
                         onTap: () {
-                          final List<String> updatedIds = List<String>.from(
-                            selectedIds,
-                          );
-                          if (isSelected) {
-                            updatedIds.remove(optionId);
-                          } else if (updatedIds.length < maxSelections) {
-                            updatedIds.add(optionId);
+                          if (answerId != null) {
+                            context.read<OnboardingCubit>().toggleSelection(
+                              sectionKey: sectionKey,
+                              answerId: answerId,
+                              maxSelections: maxSelections,
+                            );
                           }
-                          context.read<OnboardingCubit>().saveAnswer(
-                            screenId: screenId,
-                            selectedOptionIds: updatedIds,
-                          );
                         },
                       ),
                     ),

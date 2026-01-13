@@ -35,6 +35,18 @@ class OnboardingState extends Equatable {
   bool get isLastScreen => currentScreenIndex >= totalScreens - 1;
   double get progress => (currentScreenIndex + 1) / totalScreens;
 
+  /// Get selected option IDs for a section (for UI display).
+  List<int> getSelectedOptionIds(String sectionKey) =>
+      answers[sectionKey]?.items.map((e) => e.optionId).toList() ?? <int>[];
+
+  /// Check if an option is selected in a section.
+  bool isOptionSelected(String sectionKey, int answerId) =>
+      answers[sectionKey]?.hasOption(answerId) ?? false;
+
+  /// Get the text input for a specific option in a section.
+  String? getOptionText(String sectionKey, int answerId) =>
+      answers[sectionKey]?.getItem(answerId)?.optionText;
+
   OnboardingState copyWith({
     bool? isCompleteAccount,
     int? currentScreenIndex,

@@ -103,7 +103,7 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
       state.commercialRegister != null ||
       (state.referralCode?.isNotEmpty ?? false);
 
-  Future<void> submit({Map<String, dynamic>? salonType}) async {
+  Future<void> submit() async {
     if (!isFormChanged) {
       emit(state.copyWith(status: RequestStatus.initial));
       return;
@@ -115,8 +115,6 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
       logo: state.logo,
       commercialRegister: state.commercialRegister,
       referralCode: state.referralCode,
-      password: 'ahmed123',
-      salonType: salonType,
     );
     result.fold(
       (String error) =>

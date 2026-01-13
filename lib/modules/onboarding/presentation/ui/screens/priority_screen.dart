@@ -16,9 +16,9 @@ class PriorityScreen extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<OnboardingCubit, OnboardingState>(
         builder: (BuildContext context, OnboardingState state) {
-          final String screenId = 'priority';
-          final String? selectedOptionId =
-              state.answers[screenId]?.selectedOptionIds.firstOrNull;
+          const String sectionKey = 'priority';
+          final List<int> selectedIds = state.getSelectedOptionIds(sectionKey);
+          final int? selectedAnswerId = selectedIds.firstOrNull;
 
           final String title =
               state.content?.priority.getTitle(context.locale.languageCode) ??
@@ -48,8 +48,9 @@ class PriorityScreen extends StatelessWidget {
                     itemBuilder: (BuildContext context, int index) {
                       final OnboardingOptionModel option =
                           state.content!.priority.options![index];
-                      final String optionId = option.id;
-                      final bool isSelected = selectedOptionId == optionId;
+                      final int? answerId = option.answerId;
+                      final bool isSelected = answerId != null &&
+                          selectedAnswerId == answerId;
 
                       final String optionText = option.getText(
                         context.locale.languageCode,
@@ -70,10 +71,12 @@ class PriorityScreen extends StatelessWidget {
                             icon: iconData,
                             selected: isSelected,
                             onTap: () {
-                              context.read<OnboardingCubit>().saveAnswer(
-                                screenId: screenId,
-                                selectedOptionIds: <String>[optionId],
-                              );
+                              if (answerId != null) {
+                                context.read<OnboardingCubit>().selectSingleOption(
+                                  sectionKey: sectionKey,
+                                  answerId: answerId,
+                                );
+                              }
                             },
                           ),
                         ),

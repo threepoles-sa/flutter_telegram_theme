@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-// import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_option_model.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
@@ -18,9 +17,9 @@ class PreviousExperienceScreen extends StatelessWidget {
     BuildContext context,
   ) => BlocBuilder<OnboardingCubit, OnboardingState>(
     builder: (BuildContext context, OnboardingState state) {
-      final String screenId = 'previous_experience';
-      final String? selectedOptionId =
-          state.answers[screenId]?.selectedOptionIds.firstOrNull;
+      const String sectionKey = 'previous_experience';
+      final List<int> selectedIds = state.getSelectedOptionIds(sectionKey);
+      final int? selectedAnswerId = selectedIds.firstOrNull;
 
       final String title =
           state.content?.previousExperience.getTitle(
@@ -58,8 +57,9 @@ class PreviousExperienceScreen extends StatelessWidget {
                       (int index) {
                         final OnboardingOptionModel option =
                             state.content!.previousExperience.options![index];
-                        final String optionId = option.id;
-                        final bool isSelected = selectedOptionId == optionId;
+                        final int? answerId = option.answerId;
+                        final bool isSelected = answerId != null &&
+                            selectedAnswerId == answerId;
                         final String optionText = option.getText(
                           context.locale.languageCode,
                         );
@@ -78,19 +78,21 @@ class PreviousExperienceScreen extends StatelessWidget {
                               icon: icon,
                               selected: isSelected,
                               onTap: () {
-                                context.read<OnboardingCubit>().saveAnswer(
-                                  screenId: screenId,
-                                  selectedOptionIds: <String>[optionId],
-                                );
+                                if (answerId != null) {
+                                  context.read<OnboardingCubit>().selectSingleOption(
+                                    sectionKey: sectionKey,
+                                    answerId: answerId,
+                                  );
+                                }
                               },
                             ),
                           ),
                         );
                       },
                     ),
-                    if (selectedOptionId != null)
+                    if (selectedAnswerId != null)
                       StaggeredAnimationItem(
-                        key: ValueKey(selectedOptionId),
+                        key: ValueKey(selectedAnswerId),
                         delay: const Duration(milliseconds: 700),
                         child: Builder(
                           builder: (BuildContext context) {
@@ -100,7 +102,7 @@ class PreviousExperienceScreen extends StatelessWidget {
                                 .options
                                 ?.firstWhere(
                                   (OnboardingOptionModel o) =>
-                                      o.id == selectedOptionId,
+                                      o.answerId == selectedAnswerId,
                                   orElse: () => const OnboardingOptionModel(
                                     id: '',
                                     text: <String, String>{},
@@ -118,12 +120,9 @@ class PreviousExperienceScreen extends StatelessWidget {
                               context.locale.languageCode,
                             );
 
-                            // Get currently selected other-options for this parent
-                            final List<String> selectedOthers =
-                                state
-                                    .answers[screenId]
-                                    ?.otherOptionsSelections?[selectedOptionId] ??
-                                <String>[];
+                            // Get currently selected other-options
+                            final List<int> allSelectedIds =
+                                state.getSelectedOptionIds(sectionKey);
 
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 12),
@@ -147,25 +146,26 @@ class PreviousExperienceScreen extends StatelessWidget {
                                         children: otherOptions.map((
                                           OnboardingOptionModel o,
                                         ) {
-                                          final String otherId = o.id;
-                                          final bool isSelected = selectedOthers
-                                              .contains(otherId);
+                                          final int? otherAnswerId = o.answerId;
+                                          final bool isOtherSelected =
+                                              otherAnswerId != null &&
+                                              allSelectedIds.contains(otherAnswerId);
                                           return OnboardingOptionCard(
                                             title: o.getText(
                                               context.locale.languageCode,
                                             ),
                                             icon: o.icon ?? Icons.help_outline,
-                                            selected: isSelected,
+                                            selected: isOtherSelected,
                                             dense: true,
                                             onTap: () {
-                                              context
-                                                  .read<OnboardingCubit>()
-                                                  .toggleOtherOptionSelection(
-                                                    screenId: screenId,
-                                                    parentOptionId:
-                                                        selectedOptionId,
-                                                    otherOptionId: otherId,
-                                                  );
+                                              if (otherAnswerId != null) {
+                                                context
+                                                    .read<OnboardingCubit>()
+                                                    .toggleOtherOptionSelection(
+                                                      sectionKey: sectionKey,
+                                                      otherOptionAnswerId: otherAnswerId,
+                                                    );
+                                              }
                                             },
                                           );
                                         }).toList(),
@@ -191,7 +191,8 @@ class PreviousExperienceScreen extends StatelessWidget {
                                     onChanged: (String v) => context
                                         .read<OnboardingCubit>()
                                         .updateTextInput(
-                                          screenId: screenId,
+                                          sectionKey: sectionKey,
+                                          answerId: selectedAnswerId,
                                           textInput: v,
                                         ),
                                     style: const TextStyle(

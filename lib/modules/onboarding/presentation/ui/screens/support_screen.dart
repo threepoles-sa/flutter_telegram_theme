@@ -17,9 +17,9 @@ class SupportScreen extends StatelessWidget {
     BuildContext context,
   ) => BlocBuilder<OnboardingCubit, OnboardingState>(
     builder: (BuildContext context, OnboardingState state) {
-      final String screenId = 'support_assignment';
-      final String? selectedOptionId =
-          state.answers[screenId]?.selectedOptionIds.firstOrNull;
+      const String sectionKey = 'support_assignment';
+      final List<int> selectedIds = state.getSelectedOptionIds(sectionKey);
+      final int? selectedAnswerId = selectedIds.firstOrNull;
 
       final String title =
           state.content?.supportAssignment.getTitle(
@@ -71,8 +71,9 @@ class SupportScreen extends StatelessWidget {
                       .map((MapEntry<int, OnboardingOptionModel> entry) {
                         final int index = entry.key;
                         final OnboardingOptionModel option = entry.value;
-                        final String optionId = option.id;
-                        final bool isSelected = selectedOptionId == optionId;
+                        final int? answerId = option.answerId;
+                        final bool isSelected = answerId != null &&
+                            selectedAnswerId == answerId;
                         final String optionText = option.getText(
                           context.locale.languageCode,
                         );
@@ -92,10 +93,12 @@ class SupportScreen extends StatelessWidget {
                               icon: iconData,
                               selected: isSelected,
                               onTap: () {
-                                context.read<OnboardingCubit>().saveAnswer(
-                                  screenId: screenId,
-                                  selectedOptionIds: <String>[optionId],
-                                );
+                                if (answerId != null) {
+                                  context.read<OnboardingCubit>().selectSingleOption(
+                                    sectionKey: sectionKey,
+                                    answerId: answerId,
+                                  );
+                                }
                               },
                             ),
                           ),

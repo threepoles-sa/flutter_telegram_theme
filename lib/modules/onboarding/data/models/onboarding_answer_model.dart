@@ -1,59 +1,78 @@
-/// Represents a user's answer to an onboarding question
-class OnboardingAnswerModel {
-  final String screenId;
-  final List<String> selectedOptionIds;
-  final String? textInput;
-  final Map<String, List<String>>? otherOptionsSelections;
+import 'package:equatable/equatable.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_item_model.dart';
+
+/// Represents a user's answer to an onboarding question section.
+///
+/// Maps to the new API structure with `section_key` and `items` array.
+class OnboardingAnswerModel extends Equatable {
+  final String sectionKey;
+  final List<OnboardingAnswerItemModel> items;
 
   const OnboardingAnswerModel({
-    required this.screenId,
-    required this.selectedOptionIds,
-    this.textInput,
-    this.otherOptionsSelections,
+    required this.sectionKey,
+    required this.items,
   });
 
-  /// Factory constructor from JSON
   factory OnboardingAnswerModel.fromJson(Map<String, dynamic> json) =>
       OnboardingAnswerModel(
-        screenId: json['screen_id'] as String,
-        selectedOptionIds: List<String>.from(
-          json['selected_option_ids'] as List,
-        ),
-        textInput: json['text_input'] as String?,
-        otherOptionsSelections: json['other_options_selections'] != null
-            ? Map<String, dynamic>.from(
-                json['other_options_selections'] as Map<String, dynamic>,
-              ).map(
-                (String k, v) =>
-                    MapEntry(k, List<String>.from(v as List<dynamic>)),
-              )
-            : null,
+        sectionKey: json['section_key'] as String,
+        items: (json['items'] as List)
+            .map(
+              (e) =>
+                  OnboardingAnswerItemModel.fromJson(e as Map<String, dynamic>),
+            )
+            .toList(),
       );
 
-  /// Convert to JSON
   Map<String, dynamic> toJson() => <String, dynamic>{
-    'screen_id': screenId,
-    'selected_option_ids': selectedOptionIds,
-    if (textInput != null) 'text_input': textInput,
-    if (otherOptionsSelections != null)
-      'other_options_selections': otherOptionsSelections,
+    'section_key': sectionKey,
+    'items': items.map((OnboardingAnswerItemModel e) => e.toJson()).toList(),
   };
 
-  /// Create a copy with updated values
   OnboardingAnswerModel copyWith({
-    String? screenId,
-    List<String>? selectedOptionIds,
-    String? textInput,
-    Map<String, List<String>>? otherOptionsSelections,
-  }) => OnboardingAnswerModel(
-    screenId: screenId ?? this.screenId,
-    selectedOptionIds: selectedOptionIds ?? this.selectedOptionIds,
-    textInput: textInput ?? this.textInput,
-    otherOptionsSelections:
-        otherOptionsSelections ?? this.otherOptionsSelections,
-  );
+    String? sectionKey,
+    List<OnboardingAnswerItemModel>? items,
+  }) =>
+      OnboardingAnswerModel(
+        sectionKey: sectionKey ?? this.sectionKey,
+        items: items ?? this.items,
+      );
+
+  /// Add or update an item in the items list by optionId.
+  OnboardingAnswerModel addOrUpdateItem(OnboardingAnswerItemModel newItem) {
+    final List<OnboardingAnswerItemModel> updatedItems =
+        List<OnboardingAnswerItemModel>.from(items);
+    final int existingIndex =
+        updatedItems.indexWhere((e) => e.optionId == newItem.optionId);
+    if (existingIndex >= 0) {
+      updatedItems[existingIndex] = newItem;
+    } else {
+      updatedItems.add(newItem);
+    }
+    return copyWith(items: updatedItems);
+  }
+
+  /// Remove an item from the items list by optionId.
+  OnboardingAnswerModel removeItem(int optionId) {
+    final List<OnboardingAnswerItemModel> updatedItems =
+        items.where((e) => e.optionId != optionId).toList();
+    return copyWith(items: updatedItems);
+  }
+
+  /// Check if an optionId is selected.
+  bool hasOption(int optionId) =>
+      items.any((e) => e.optionId == optionId);
+
+  /// Get item by optionId.
+  OnboardingAnswerItemModel? getItem(int optionId) {
+    final int index = items.indexWhere((e) => e.optionId == optionId);
+    return index >= 0 ? items[index] : null;
+  }
+
+  @override
+  List<Object?> get props => <Object?>[sectionKey, items];
 
   @override
   String toString() =>
-      'OnboardingAnswerModel(screenId: $screenId, selectedOptionIds: $selectedOptionIds, textInput: $textInput, otherOptionsSelections: $otherOptionsSelections)';
+      'OnboardingAnswerModel(sectionKey: $sectionKey, items: $items)';
 }

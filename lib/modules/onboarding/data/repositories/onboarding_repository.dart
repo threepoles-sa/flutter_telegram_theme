@@ -3,6 +3,7 @@ import 'package:salon_template/modules/onboarding/data/datasources/onboarding_du
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_remote_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_submission_model.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class OnboardingRepository {
@@ -44,5 +45,12 @@ class OnboardingRepository {
       },
     );
   }
-}
 
+  /// Submit onboarding answers to the backend.
+  /// Returns Either<Failure, void> for error handling.
+  Future<Either<ApiException, void>> submitOnboardingAnswers(
+    OnboardingSubmissionModel submission,
+  ) async {
+    return _remoteDataSource.submitOnboardingAnswers(submission);
+  }
+}

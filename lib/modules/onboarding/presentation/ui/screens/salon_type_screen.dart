@@ -18,9 +18,9 @@ class SalonTypeScreen extends StatelessWidget {
     BuildContext context,
   ) => BlocBuilder<OnboardingCubit, OnboardingState>(
     builder: (BuildContext context, OnboardingState state) {
-      final String screenId = 'salon_type';
-      final String? selectedOptionId =
-          state.answers[screenId]?.selectedOptionIds.firstOrNull;
+      const String sectionKey = 'salon_type';
+      final List<int> selectedIds = state.getSelectedOptionIds(sectionKey);
+      final int? selectedAnswerId = selectedIds.firstOrNull;
 
       final String title =
           state.content?.salonType.getTitle(context.locale.languageCode) ??
@@ -52,8 +52,9 @@ class SalonTypeScreen extends StatelessWidget {
                     (int index) {
                       final OnboardingOptionModel option =
                           state.content!.salonType.options![index];
-                      final String optionId = option.id;
-                      final bool isSelected = selectedOptionId == optionId;
+                      final int? answerId = option.answerId;
+                      final bool isSelected = answerId != null &&
+                          selectedAnswerId == answerId;
 
                       final String optionText = option.getText(
                         context.locale.languageCode,
@@ -73,19 +74,21 @@ class SalonTypeScreen extends StatelessWidget {
                             icon: iconData,
                             selected: isSelected,
                             onTap: () {
-                              context.read<OnboardingCubit>().saveAnswer(
-                                screenId: screenId,
-                                selectedOptionIds: <String>[optionId],
-                              );
+                              if (answerId != null) {
+                                context.read<OnboardingCubit>().selectSingleOption(
+                                  sectionKey: sectionKey,
+                                  answerId: answerId,
+                                );
+                              }
                             },
                           ),
                         ),
                       );
                     },
                   ),
-                  if (selectedOptionId != null)
+                  if (selectedAnswerId != null)
                     StaggeredAnimationItem(
-                      key: ValueKey(selectedOptionId),
+                      key: ValueKey(selectedAnswerId),
                       delay: const Duration(milliseconds: 700),
                       child: Builder(
                         builder: (BuildContext context) {
@@ -95,7 +98,7 @@ class SalonTypeScreen extends StatelessWidget {
                               .options
                               ?.firstWhere(
                                 (OnboardingOptionModel o) =>
-                                    o.id == selectedOptionId,
+                                    o.answerId == selectedAnswerId,
                                 orElse: () => const OnboardingOptionModel(
                                   id: '',
                                   text: <String, String>{},
@@ -131,7 +134,8 @@ class SalonTypeScreen extends StatelessWidget {
                                   onChanged: (String v) => context
                                       .read<OnboardingCubit>()
                                       .updateTextInput(
-                                        screenId: screenId,
+                                        sectionKey: sectionKey,
+                                        answerId: selectedAnswerId,
                                         textInput: v,
                                       ),
                                   style: const TextStyle(

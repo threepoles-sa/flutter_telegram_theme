@@ -225,6 +225,13 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
           // Complete registration (update opening hours)
           await registerCubit.completeRegistration();
 
+          // Submit onboarding answers after successful registration
+          // Fire and forget - don't block navigation
+          onboardingCubit.submitOnboarding().catchError((Object e) {
+            print('---===--- Submit onboarding failed: $e');
+            return false;
+          });
+
           // Move to next onboarding screen
           if (mounted) {
             GetIt.I.get<CacheBase>().putBool('onboarding_incomplete', true);
@@ -348,107 +355,97 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
             ),
             const SizedBox(height: 40),
 
-            // OTP input + Paste button grouped so paste button matches Pinput width
-            Center(
-              child: IntrinsicWidth(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    StaggeredAnimationItem(
-                      delay: const Duration(milliseconds: 400),
-                      child: Center(
-                        child: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: BlocBuilder<OtpCubit, OtpState>(
-                            buildWhen: (OtpState previous, OtpState current) =>
-                                current.isButtonEnabled !=
-                                    previous.isButtonEnabled ||
-                                current.requestStatus != previous.requestStatus,
-                            builder: (BuildContext context, OtpState state) {
-                              final PinTheme pinTheme = PinTheme(
-                                width: 56,
-                                height: 60,
-                                decoration: BoxDecoration(
-                                  color: OnboardingStyles.cardColor,
-                                  borderRadius: OnboardingStyles.cardRadius,
-                                  border: Border.all(
-                                    color: OnboardingStyles.cardStroke,
-                                    width: 1,
-                                  ),
-                                ),
-                                textStyle:
-                                    OnboardingStyles.headlineStyle(
-                                      context,
-                                    ).copyWith(
-                                      fontSize: 24,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                              );
-                              final PinTheme pinThemeFocused = pinTheme
-                                  .copyWith(
-                                    decoration: pinTheme.decoration?.copyWith(
-                                      border: Border.all(
-                                        color: Colors.white70,
-                                        width: 2,
-                                      ),
-                                    ),
-                                  );
-
-                              return Pinput(
-                                closeKeyboardWhenCompleted: true,
-                                callOnCompletedOnlyOnUnfocus: true,
-                                enableEditingInMiddle: true,
-                                showCursor: true,
-                                autofocus: true,
-                                length: otpLength,
-                                controller: otpController,
-                                defaultPinTheme: pinTheme,
-                                focusedPinTheme: pinThemeFocused,
-                                onCompleted: (String value) => _submitForm(),
-                                cursor: Container(
-                                  width: 2,
-                                  height: 20,
-                                  decoration: BoxDecoration(
-                                    color: kSecondaryColor,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                onChanged: (String value) {
-                                  _otpCubit?.changeButtonStatus(
-                                    otpController.text.length == otpLength,
-                                  );
-                                },
-                              );
-                            },
+            // OTP input
+            StaggeredAnimationItem(
+              delay: const Duration(milliseconds: 400),
+              child: Center(
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: BlocBuilder<OtpCubit, OtpState>(
+                    buildWhen: (OtpState previous, OtpState current) =>
+                        current.isButtonEnabled != previous.isButtonEnabled ||
+                        current.requestStatus != previous.requestStatus,
+                    builder: (BuildContext context, OtpState state) {
+                      final PinTheme pinTheme = PinTheme(
+                        width: 56,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: OnboardingStyles.cardColor,
+                          borderRadius: OnboardingStyles.cardRadius,
+                          border: Border.all(
+                            color: OnboardingStyles.cardStroke,
+                            width: 1,
                           ),
                         ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    StaggeredAnimationItem(
-                      delay: const Duration(milliseconds: 500),
-                      child: SizedBox(
-                        // Make the button expand to the IntrinsicWidth parent's width
-                        width: double.infinity,
-                        child: IndicatorButton(
-                          onPressed: _pasteCode,
-                          isLoading: false,
-                          text: LocaleKeys.paste.tr(),
-                          outlined: true,
-                          icon: const Icon(
-                            Icons.paste,
-                            size: 20,
-                            color: Colors.white,
-                          ),
-                          borderColor: Colors.white,
-                          textColor: Colors.white,
+                        textStyle: OnboardingStyles.headlineStyle(
+                          context,
+                        ).copyWith(
+                          fontSize: 24,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
                         ),
-                      ),
+                      );
+                      final PinTheme pinThemeFocused = pinTheme.copyWith(
+                        decoration: pinTheme.decoration?.copyWith(
+                          border: Border.all(
+                            color: Colors.white70,
+                            width: 2,
+                          ),
+                        ),
+                      );
+
+                      return Pinput(
+                        closeKeyboardWhenCompleted: true,
+                        callOnCompletedOnlyOnUnfocus: true,
+                        enableEditingInMiddle: true,
+                        showCursor: true,
+                        autofocus: true,
+                        length: otpLength,
+                        controller: otpController,
+                        defaultPinTheme: pinTheme,
+                        focusedPinTheme: pinThemeFocused,
+                        onCompleted: (String value) => _submitForm(),
+                        cursor: Container(
+                          width: 2,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: kSecondaryColor,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onChanged: (String value) {
+                          _otpCubit?.changeButtonStatus(
+                            otpController.text.length == otpLength,
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // Paste button - same width as Pinput (6 pins * 56 + 5 gaps * 8 = 376)
+            StaggeredAnimationItem(
+              delay: const Duration(milliseconds: 500),
+              child: Center(
+                child: SizedBox(
+                  width: 376,
+                  child: IndicatorButton(
+                    onPressed: _pasteCode,
+                    isLoading: false,
+                    text: LocaleKeys.paste.tr(),
+                    outlined: true,
+                    icon: const Icon(
+                      Icons.paste,
+                      size: 20,
+                      color: Colors.white,
                     ),
-                  ],
+                    borderColor: Colors.white,
+                    textColor: Colors.white,
+                  ),
                 ),
               ),
             ),

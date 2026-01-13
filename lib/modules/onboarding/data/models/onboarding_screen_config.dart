@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_option_model.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_model.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
 
 enum OnboardingScreenType {
@@ -43,20 +44,92 @@ class OnboardingScreenConfig {
       return true;
     }
 
+    // Default validation: Check if at least one option is selected
+    final List<int> selectedIds = state.getSelectedOptionIds(screenId!);
+    if (selectedIds.isEmpty) return false;
+
+    // Check if the selected option requires a text field or sub-options
+    final int selectedAnswerId = selectedIds.first;
+    final OnboardingScreenModel? screenModel = _getScreenModel(state);
+    final OnboardingOptionModel? selectedOption = screenModel?.options
+        ?.firstWhere((OnboardingOptionModel o) => o.answerId == selectedAnswerId,
+            orElse: () => const OnboardingOptionModel(
+                  id: '',
+                  text: <String, String>{},
+                ));
+
+    // Universal logic: If option requires text/field, it's satisfied by EITHER text OR sub-options
+    if (selectedOption != null &&
+        selectedOption.showField &&
+        selectedOption.isFieldRequired) {
+      final String? textInput = state.getOptionText(screenId!, selectedAnswerId);
+      final bool hasText = textInput != null && textInput.trim().isNotEmpty;
+      final bool hasSubOptionSelected = selectedIds.length > 1;
+
+      if (!hasText && !hasSubOptionSelected) {
+        return false; // Requirement not met
+      }
+    }
+
+    // If there's custom validation (like selection count), check it last
     if (customValidation != null) {
       return customValidation!(state);
     }
 
-    return state.answers[screenId]?.selectedOptionIds.isNotEmpty ?? false;
+    return true;
   }
 
-  bool canProceed(OnboardingState state) => hasSelection(state) || isSkippable;
+  /// Check if this screen is required based on the API response
+  /// Falls back to hardcoded requiresSelection if model not available
+  bool isRequired(OnboardingState state) {
+    final model = _getScreenModel(state);
+    if (model != null) {
+      return model.isRequired;
+    }
+    return requiresSelection;
+  }
+
+  /// Check if this screen can be skipped (not required by API)
+  bool canSkip(OnboardingState state) => !isRequired(state);
+
+  bool canProceed(OnboardingState state) {
+    // Use dynamic isRequired from model if available
+    if (!isRequired(state)) {
+      return true; // Not required, can always proceed
+    }
+    return hasSelection(state);
+  }
 
   String getButtonText(OnboardingState state) {
-    if (type == OnboardingScreenType.previousExperience) {
-      return hasSelection(state) ? LocaleKeys.next.tr() : LocaleKeys.later.tr();
+    // If screen has options and is not required, show "Later" when no selection
+    if (screenId != null && !isRequired(state) && !hasSelection(state)) {
+      return LocaleKeys.later.tr();
+    }
+    // If required or has selection, use "Next"
+    if (screenId != null && (isRequired(state) || hasSelection(state))) {
+      return LocaleKeys.next.tr();
     }
     return getNextButtonText();
+  }
+
+  /// Helper to get the corresponding screen model from state
+  OnboardingScreenModel? _getScreenModel(OnboardingState state) {
+    if (state.content == null || screenId == null) return null;
+    
+    switch (screenId) {
+      case 'salon_type':
+        return state.content?.salonType;
+      case 'previous_experience':
+        return state.content?.previousExperience;
+      case 'priority':
+        return state.content?.priority;
+      case 'top_features':
+        return state.content?.topFeatures;
+      case 'support_assignment':
+        return state.content?.supportAssignment;
+      default:
+        return null;
+    }
   }
 
   static final Map<int, OnboardingScreenConfig>
@@ -77,31 +150,6 @@ class OnboardingScreenConfig {
       screenId: 'salon_type',
       requiresSelection: true,
       getNextButtonText: _getNextText,
-      customValidation: (OnboardingState state) {
-        final String? selectedOptionId =
-            state.answers['salon_type']?.selectedOptionIds.firstOrNull;
-        if (selectedOptionId == null) return false;
-
-        try {
-          final OnboardingOptionModel? selectedOption = state
-              .content
-              ?.salonType
-              .options
-              ?.firstWhere(
-                (OnboardingOptionModel o) => o.id == selectedOptionId,
-              );
-
-          if (selectedOption?.showField == true &&
-              selectedOption?.isFieldRequired == true) {
-            final String? textInput = state.answers['salon_type']?.textInput;
-            return textInput != null && textInput.trim().isNotEmpty;
-          }
-        } catch (e) {
-          return false;
-        }
-
-        return true;
-      },
     ),
     3: const OnboardingScreenConfig(
       type: OnboardingScreenType.registerStep1,
@@ -125,32 +173,6 @@ class OnboardingScreenConfig {
       requiresSelection: true,
       isSkippable: true,
       getNextButtonText: _getLaterText,
-      customValidation: (OnboardingState state) {
-        final String? selectedOptionId =
-            state.answers['previous_experience']?.selectedOptionIds.firstOrNull;
-        if (selectedOptionId == null) return false;
-
-        try {
-          final OnboardingOptionModel? selectedOption = state
-              .content
-              ?.previousExperience
-              .options
-              ?.firstWhere(
-                (OnboardingOptionModel o) => o.id == selectedOptionId,
-              );
-
-          if (selectedOption?.showField == true &&
-              selectedOption?.isFieldRequired == true) {
-            final String? textInput =
-                state.answers['previous_experience']?.textInput;
-            return textInput != null && textInput.trim().isNotEmpty;
-          }
-        } catch (e) {
-          return false;
-        }
-
-        return true;
-      },
     ),
     7: const OnboardingScreenConfig(
       type: OnboardingScreenType.priority,
@@ -168,7 +190,7 @@ class OnboardingScreenConfig {
       customValidation: (OnboardingState state) {
         final int maxSelections = state.content?.topFeatures.maxSelections ?? 3;
         final int selectedCount =
-            state.answers['top_features']?.selectedOptionIds.length ?? 0;
+            state.getSelectedOptionIds('top_features').length;
         return selectedCount == maxSelections;
       },
     ),
