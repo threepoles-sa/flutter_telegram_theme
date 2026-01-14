@@ -88,7 +88,7 @@ class NewReservationMainLayout extends StatelessWidget {
       ),
 
     // Cashier mode
-    isEdit
+    reservationAction.isCreate
         ? Padding(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
             child: BlocBuilder<NewReservationCubit, NewReservationState>(
