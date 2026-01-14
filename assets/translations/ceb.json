@@ -1382,5 +1382,7 @@
   "split": "Bahinon",
   "loading_short": "Nag-load",
   "times_shown_in_salon_timezone": "Ang mga oras gipakita sa time zone sa salon ({})",
-  "done": "Humana"
+  "done": "Humana",
+  "hello": "Kumusta",
+  "my_purchases": "Akong mga gipamalit"
 }

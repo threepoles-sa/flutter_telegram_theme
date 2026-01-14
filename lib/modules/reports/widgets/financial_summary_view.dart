@@ -38,131 +38,66 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           _hasLoadedOnce = true;
         }
 
-        return Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 16, 10, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  // Header (always visible)
-                  Row(
-                    spacing: 16,
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: <Color>[
-                              kPrimaryColor,
-                              kPrimaryColor.withOpacity(0.7),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: kPrimaryColor.withOpacity(0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const FaIcon(
-                          FontAwesomeIcons.chartLine,
-                          color: kWhiteColor,
-                          size: 24,
-                        ),
-                      ),
-
-                      Expanded(
-                        child: Column(
-                          spacing: 4,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              LocaleKeys.financial_summary.tr(),
-                              style: textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-
-                            Text(
-                              LocaleKeys.overview_of_key_metrics.tr(),
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: kGrayColor500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+        // Financial summary content
+        return Padding(
+          padding: const EdgeInsets.only(top: 20),
+          child: CustomScrollView(
+            physics: widget.scrollPhysics,
+            
+            slivers: <Widget>[
+              const HeaderLocator.sliver(),
+          
+              if (isLoading)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    child: _buildLoadingSkeletonContent(context),
                   ),
-                  const Gap(24),
-                ],
-              ),
-            ),
-
-            // Financial summary content
-            Expanded(
-              child: CustomScrollView(
-                physics: widget.scrollPhysics,
-                slivers: <Widget>[
-                  const HeaderLocator.sliver(),
-
-                  if (isLoading)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
-                        child: _buildLoadingSkeletonContent(context),
-                      ),
-                    )
-                  else if (state.financialSummaryStatus.isFailure &&
-                      summary == null)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              FaIcon(
-                                FontAwesomeIcons.chartLine,
-                                size: 64,
-                                color: kGrayColor.withOpacity(0.3),
-                              ),
-                              const Gap(16),
-                              Text(
-                                LocaleKeys.failed_to_load_data.tr(),
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor500,
-                                ),
-                              ),
-                            ],
+                )
+              else if (state.financialSummaryStatus.isFailure && summary == null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          FaIcon(
+                            FontAwesomeIcons.chartLine,
+                            size: 64,
+                            color: kGrayColor.withOpacity(0.3),
                           ),
-                        ),
-                      ),
-                    )
-                  else
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: _buildSections(
-                            context,
-                            summary,
-                            widget.currency,
-                            valueStyle,
-                            animate: animate,
+                          const Gap(16),
+                          Text(
+                            LocaleKeys.failed_to_load_data.tr(),
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: kGrayColor500,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
-                ],
-              ),
-            ),
-          ],
+                  ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: _buildSections(
+                        context,
+                        summary,
+                        widget.currency,
+                        valueStyle,
+                        animate: animate,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );

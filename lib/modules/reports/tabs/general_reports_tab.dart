@@ -2,6 +2,7 @@ part of '../reports_view.dart';
 
 class GeneralReportsTab extends StatefulWidget {
   final bool isForSpecialist;
+  final bool showSalonPurchases;
   final String dateFormat;
   final String currency;
   final ShareekEventTags eventTags;
@@ -9,6 +10,7 @@ class GeneralReportsTab extends StatefulWidget {
 
   const GeneralReportsTab({
     required this.isForSpecialist,
+    required this.showSalonPurchases,
     required this.dateFormat,
     required this.currency,
     required this.eventTags,
@@ -23,6 +25,7 @@ class GeneralReportsTab extends StatefulWidget {
 class _GeneralReportsTabState extends State<GeneralReportsTab>
     with AutomaticKeepAliveClientMixin {
   late final bool isForSpecialist = widget.isForSpecialist;
+  late final bool showSalonPurchases = widget.showSalonPurchases;
   late String currency = widget.currency;
   late String dateFormat = widget.dateFormat;
   final EasyRefreshController easyRefreshController = EasyRefreshController();
@@ -83,7 +86,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                       fontWeight: FontWeight.w400,
                     ),
                 child: Text(
-                  (widget.isForSpecialist
+                  (isForSpecialist
                           ? LocaleKeys.overview_of_financial_and_purchases_data
                           : LocaleKeys
                                 .overview_of_financial_and_purchases_data_salon)
@@ -371,7 +374,9 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                         isShimmering: isShimmering,
                         bodyPadding: EdgeInsets.zero,
                         title: Text(
-                          LocaleKeys.purchases.tr(),
+                          showSalonPurchases
+                              ? LocaleKeys.salon_purchases.tr()
+                              : LocaleKeys.my_purchases.tr(),
                           style: textTheme.titleMedium,
                         ),
                         body: Column(children: purchaseRows),
@@ -486,9 +491,9 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                     actualReport?.totalPurchases != null)
                                 ? (_ReportsViewState().getItem)(
                                     textTheme: textTheme,
-                                    title: isForSpecialist
-                                        ? LocaleKeys.purchases.tr()
-                                        : LocaleKeys.salon_purchases.tr(),
+                                    title: showSalonPurchases
+                                        ? LocaleKeys.salon_purchases.tr()
+                                        : LocaleKeys.my_purchases.tr(),
                                     amount: displayReport.totalPurchases,
                                     currency: currency,
                                   )

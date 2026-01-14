@@ -36,6 +36,7 @@ import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/custom_tooltip.dart';
 import 'package:sharik_app_core/widgets/empty_data_widget.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -46,7 +47,7 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
-part 'tabs/financial_management_tab.dart';
+part 'tabs/team_reports_tab.dart';
 part 'tabs/financial_summary_tab.dart';
 part 'tabs/general_reports_tab.dart';
 part 'tabs/purchases_tab.dart';
@@ -110,6 +111,12 @@ class _ReportsViewState extends State<ReportsView>
     PermissionKey.viewSalonRevenue,
     PermissionKey.viewTeamReports,
   ]);
+  late final bool showSalonPurchases =
+      appServices.user?.roles.any(
+        (UserRole role) =>
+            role.isPurchasesManager || role.isAdmin || role.isSupervisor,
+      ) ??
+      false;
 
   late TabController tabController;
   int _lastVisibleTabCount = 4;
@@ -271,7 +278,7 @@ class _ReportsViewState extends State<ReportsView>
         Tab(
           child: Center(
             child: Text(
-              LocaleKeys.general_reports.tr(),
+              LocaleKeys.general.tr(),
               overflow: TextOverflow.ellipsis,
               softWrap: true,
               maxLines: 2,
@@ -303,7 +310,7 @@ class _ReportsViewState extends State<ReportsView>
         Tab(
           child: Center(
             child: Text(
-              LocaleKeys.team_reports.tr(),
+              LocaleKeys.team.tr(),
               overflow: TextOverflow.ellipsis,
               softWrap: true,
               maxLines: 2,
@@ -357,6 +364,7 @@ class _ReportsViewState extends State<ReportsView>
           padding: horizontalPadding,
           child: GeneralReportsTab(
             isForSpecialist: isForSpecialist,
+            showSalonPurchases: showSalonPurchases,
             dateFormat: dateFormat,
             currency: currency,
             eventTags: _eventTags,
@@ -557,12 +565,12 @@ class _ReportsViewState extends State<ReportsView>
     int index,
     int lastTabIndex,
   ) => computeTabBarBorderRadius(
-      isRtl: context.isRtl,
-      passedIndex: index,
-      lastTabIndex: lastTabIndex,
-      controllerLength: tabController.length,
-      controllerIndex: tabController.index,
-    );
+    isRtl: context.isRtl,
+    passedIndex: index,
+    lastTabIndex: lastTabIndex,
+    controllerLength: tabController.length,
+    controllerIndex: tabController.index,
+  );
 
   void _attachTabControllerListener(ReportsCubit cubit) {
     // Remove from previously attached controller

@@ -1382,5 +1382,7 @@
   "split": "Hatiin",
   "loading_short": "Naglo-load",
   "times_shown_in_salon_timezone": "Ipinapakita ang mga oras sa time zone ng salon ({})",
-  "done": "Tapos"
+  "done": "Tapos",
+  "hello": "Kumusta",
+  "my_purchases": "Aking mga pagbili"
 }
