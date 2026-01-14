@@ -1,6 +1,6 @@
 part of '../reports_view.dart';
 
-/// Financial summary widget with animated stat cards
+/// Financial summary widget with stat cards
 class FinancialSummaryView extends StatefulWidget {
   final String currency;
   final ScrollPhysics? scrollPhysics;
@@ -16,8 +16,6 @@ class FinancialSummaryView extends StatefulWidget {
 }
 
 class _FinancialSummaryViewState extends State<FinancialSummaryView> {
-  bool _hasLoadedOnce = false;
-
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
@@ -32,21 +30,15 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
             state.financialSummaryStatus == RequestStatus.initial;
         final FinancialSummary? summary = state.financialSummary;
 
-        // animate only on the very first successful load
-        final bool animate = !_hasLoadedOnce && summary != null;
-        if (summary != null) {
-          _hasLoadedOnce = true;
-        }
-
         // Financial summary content
         return Padding(
           padding: const EdgeInsets.only(top: 20),
           child: CustomScrollView(
             physics: widget.scrollPhysics,
-            
+
             slivers: <Widget>[
               const HeaderLocator.sliver(),
-          
+
               if (isLoading)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -54,7 +46,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                     child: _buildLoadingSkeletonContent(context),
                   ),
                 )
-              else if (state.financialSummaryStatus.isFailure && summary == null)
+              else if (state.financialSummaryStatus.isFailure &&
+                  summary == null)
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Padding(
@@ -91,7 +84,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                         summary,
                         widget.currency,
                         valueStyle,
-                        animate: animate,
                       ),
                     ),
                   ),
@@ -107,11 +99,9 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     BuildContext context,
     FinancialSummary? summary,
     String currency,
-    TextStyle? valueStyle, {
-    bool animate = false,
-  }) {
+    TextStyle? valueStyle,
+  ) {
     final List<Widget> sections = <Widget>[];
-    int cardDelay = 0;
 
     // Revenue Section
     final List<Widget> revenueCards = <Widget>[];
@@ -127,7 +117,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
           icon: FontAwesomeIcons.cashRegister,
           color: kGreenColor,
-          delay: animate ? cardDelay++ * 100 : 0,
         ),
       );
     }
@@ -143,7 +132,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
           icon: FontAwesomeIcons.sackDollar,
           color: kGreenColor,
-          delay: animate ? cardDelay++ * 100 : 0,
         ),
       );
     }
@@ -159,7 +147,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
           icon: FontAwesomeIcons.scaleBalanced,
           color: const Color(0xFF059669),
-          delay: animate ? cardDelay++ * 100 : 0,
           subtitle: LocaleKeys.after_expenses.tr(),
         ),
       );
@@ -176,7 +163,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
           icon: FontAwesomeIcons.clockRotateLeft,
           color: kOrangeColor,
-          delay: animate ? cardDelay++ * 100 : 0,
           subtitle: LocaleKeys.today.tr(),
         ),
       );
@@ -193,7 +179,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
           icon: FontAwesomeIcons.clockRotateLeft,
           color: kOrangeColor,
-          delay: animate ? cardDelay++ * 100 : 0,
           subtitle: LocaleKeys.this_month.tr(),
         ),
       );
@@ -222,7 +207,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.todayAppointments}',
           icon: FontAwesomeIcons.calendarDay,
           color: kPrimaryColor,
-          delay: animate ? cardDelay++ * 100 : 0,
         ),
       );
     }
@@ -233,7 +217,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.monthlyTotalAppointments}',
           icon: FontAwesomeIcons.calendar,
           color: const Color(0xFF3B82F6),
-          delay: cardDelay++ * 100,
         ),
       );
     }
@@ -244,7 +227,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.todayCancelledAppointments}',
           icon: FontAwesomeIcons.calendarXmark,
           color: kRedColor,
-          delay: cardDelay++ * 100,
         ),
       );
     }
@@ -255,7 +237,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.monthlyCancelledAppointments}',
           icon: FontAwesomeIcons.ban,
           color: const Color(0xFFEF4444),
-          delay: cardDelay++ * 100,
         ),
       );
     }
@@ -283,7 +264,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.todayTotalClients}',
           icon: FontAwesomeIcons.userPlus,
           color: const Color(0xFF8B5CF6),
-          delay: cardDelay++ * 100,
         ),
       );
     }
@@ -294,7 +274,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.monthlyTotalClients}',
           icon: FontAwesomeIcons.userGroup,
           color: const Color(0xFFA78BFA),
-          delay: cardDelay++ * 100,
         ),
       );
     }
