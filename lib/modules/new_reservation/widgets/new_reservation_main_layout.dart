@@ -13,7 +13,7 @@ class NewReservationMainLayout extends StatelessWidget {
   final TextEditingController clientPhoneController;
   final FocusNode clientPhoneFocusNode;
   final GlobalKey<FormState> clientFormKey;
-  final bool isEdit;
+  final ReservationAction reservationAction;
   final String dateFormat;
   final Future<void> Function({
     required BuildContext context,
@@ -30,6 +30,7 @@ class NewReservationMainLayout extends StatelessWidget {
   final GlobalKey? servicesKey;
   final GlobalKey? specialistKey;
   final GlobalKey? clientKey;
+  late final bool isEdit = reservationAction.isUpdate;
 
   NewReservationMainLayout({
     required this.isTablet,
@@ -45,7 +46,7 @@ class NewReservationMainLayout extends StatelessWidget {
     required this.clientPhoneFocusNode,
     required this.clientFormKey,
     required this.pickServices,
-    required this.isEdit,
+    required this.reservationAction,
     required this.dateFormat,
     required this.onConfirmReservation,
     required this.isFunctionActionAccessible,
@@ -87,46 +88,49 @@ class NewReservationMainLayout extends StatelessWidget {
       ),
 
     // Cashier mode
-    if (!isEdit)
-      Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-        child: BlocBuilder<NewReservationCubit, NewReservationState>(
-          buildWhen:
-              (NewReservationState previous, NewReservationState current) =>
-                  previous.cashierMode != current.cashierMode ||
-                  previous.requestStatus != current.requestStatus,
-          builder: (BuildContext context, NewReservationState state) => Builder(
-            builder: (BuildContext context) => FeatureToggleCard(
-              availabilityNotifier: ValueNotifier<bool?>(true),
-              isContextEnabled: true,
-              value: state.cashierMode,
-              isLoading: state.requestStatus.isLoading,
-              onChanged: (bool val) {
-                context.read<NewReservationCubit>().setCashierMode(
-                  !state.cashierMode,
-                );
-                if (val) {
-                  cashierTooltipKey.currentState?.ensureTooltipVisible();
-                }
-              },
-              title: LocaleKeys.cashier_mode.tr(),
-              headerSuffix: CustomTooltip(
-                tooltipKey: cashierTooltipKey,
-                message: LocaleKeys.cashier_mode_description.tr(),
-                showDuration: const Duration(seconds: 2),
-                size: 26,
-              ),
-              onTap: () => context.read<NewReservationCubit>().setCashierMode(
-                !state.cashierMode,
-              ),
-              icon: const Icon(Icons.point_of_sale),
-              // subtitleResolver:
-              //     (bool canUse, bool isAvailable, bool isChecking) =>
-              //         LocaleKeys.cashier_mode_description.tr(),
-            ),
-          ),
-        ), // close BlocBuilder
-      ), // close Padding
+    reservationAction.isCreate
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+            child: BlocBuilder<NewReservationCubit, NewReservationState>(
+              buildWhen:
+                  (NewReservationState previous, NewReservationState current) =>
+                      previous.cashierMode != current.cashierMode ||
+                      previous.requestStatus != current.requestStatus,
+              builder: (BuildContext context, NewReservationState state) =>
+                  Builder(
+                    builder: (BuildContext context) => FeatureToggleCard(
+                      availabilityNotifier: ValueNotifier<bool?>(true),
+                      isContextEnabled: true,
+                      value: state.cashierMode,
+                      isLoading: state.requestStatus.isLoading,
+                      onChanged: (bool val) {
+                        context.read<NewReservationCubit>().setCashierMode(
+                          !state.cashierMode,
+                        );
+                        if (val) {
+                          cashierTooltipKey.currentState
+                              ?.ensureTooltipVisible();
+                        }
+                      },
+                      title: LocaleKeys.cashier_mode.tr(),
+                      headerSuffix: CustomTooltip(
+                        tooltipKey: cashierTooltipKey,
+                        message: LocaleKeys.cashier_mode_description.tr(),
+                        showDuration: const Duration(seconds: 2),
+                        size: 26,
+                      ),
+                      onTap: () => context
+                          .read<NewReservationCubit>()
+                          .setCashierMode(!state.cashierMode),
+                      icon: const Icon(Icons.point_of_sale),
+                      // subtitleResolver:
+                      //     (bool canUse, bool isAvailable, bool isChecking) =>
+                      //         LocaleKeys.cashier_mode_description.tr(),
+                    ),
+                  ),
+            ), // close BlocBuilder
+          )
+        : kGap14, // close Padding
     // Client
     Padding(
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
@@ -294,7 +298,8 @@ class NewReservationMainLayout extends StatelessWidget {
                       children: <Widget>[
                         Text(LocaleKeys.services.tr()),
                         const Spacer(),
-                        if (isEdit && selectedServices.isNotEmpty) ...<Widget>[
+                        if (reservationAction.isUpdate &&
+                            selectedServices.isNotEmpty) ...<Widget>[
                           // Price update indicators
                           Builder(
                             builder: (BuildContext context) {
@@ -675,12 +680,12 @@ class NewReservationMainLayout extends StatelessWidget {
 
     // Date & Time picker
     Padding(
-      padding: EdgeInsets.fromLTRB(14, isEdit ? 14 : 0, 14, 14),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       child: InfoCard(
         title: Column(
           spacing: 6,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             Text(LocaleKeys.reservation_date.tr()),
             const SalonTimezoneNotice(),
           ],
@@ -760,6 +765,8 @@ class NewReservationMainLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
 
+    final List<Widget> viewListItems = _getListItems(context, textTheme);
+
     Widget mainContent = Column(
       children: <Widget>[
         Expanded(
@@ -768,9 +775,9 @@ class NewReservationMainLayout extends StatelessWidget {
             scrollOffsetController: scrollOffsetController,
             itemPositionsListener: itemPositionsListener,
             padding: const EdgeInsets.only(top: 20, bottom: 70),
-            itemCount: _getListItems(context, textTheme).length,
+            itemCount: viewListItems.length,
             itemBuilder: (BuildContext context, int index) =>
-                _getListItems(context, textTheme)[index],
+                viewListItems[index],
           ),
         ),
 
@@ -835,7 +842,7 @@ class NewReservationMainLayout extends StatelessWidget {
                         ),
                       ],
                     )
-                  : isEdit
+                  : reservationAction.isConfirm
                   ? IndicatorButton(
                       text: LocaleKeys.confirm.tr(),
                       isLoading: state.requestStatus.isLoading,
@@ -935,7 +942,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                               context.mediaQuery.size.width >
                                               768,
                                           isNotSpecialist: !user.roles.any(
-                                            (r) => r.isSpecialist,
+                                            (UserRole r) => r.isSpecialist,
                                           ),
                                         );
                                       },
@@ -976,7 +983,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                               context.mediaQuery.size.width >
                                               768,
                                           isNotSpecialist: !user.roles.any(
-                                            (r) => r.isSpecialist,
+                                            (UserRole r) => r.isSpecialist,
                                           ),
                                         );
                                       },
@@ -1085,7 +1092,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                               context.mediaQuery.size.width >
                                               768,
                                           isNotSpecialist: !user.roles.any(
-                                            (r) => r.isSpecialist,
+                                            (UserRole r) => r.isSpecialist,
                                           ),
                                         );
                                       },

@@ -68,19 +68,46 @@ abstract class ITimezoneService {
   tz.TZDateTime utcToLocalTime(DateTime utcTime, String? countryCode);
   DateTime localTimeToUtc(tz.TZDateTime localTime);
   tz.TZDateTime? parseToLocalTime(String? dateTimeString, String? countryCode);
+
+  /// Parses a server datetime string as a UTC instant.
+  ///
+  /// Supports ISO-8601 strings (with or without timezone) and the legacy
+  /// format `yyyy-MM-dd HH:mm:ss`.
+  ///
+  /// If the string has no timezone info, it is treated as UTC (not device-local).
+  DateTime? parseServerTimeToUtc(String? dateTimeString);
+
+  /// Parses a server datetime string and returns the corresponding time in the
+  /// salon's timezone.
+  tz.TZDateTime? parseServerTimeToLocal(
+    String? dateTimeString,
+    String? countryCode,
+  );
   int getLocalWeekdayIndex(DateTime utcTime, String? countryCode);
   String formatToServerTime(tz.TZDateTime localTime);
   tz.TZDateTime nowInTimezone(String? countryCode);
   String getTimezoneAbbreviation(String? countryCode);
   double getCurrentOffset(String? countryCode);
   bool isDaylightSavingTime(String? countryCode);
+
+  /// Compare two DateTime instances in UTC, returns true if [a] is before [b]
+  bool isBefore(DateTime a, DateTime b);
+
+  /// Compare two DateTime instances in UTC, returns true if [a] is after [b]
+  bool isAfter(DateTime a, DateTime b);
+
+  /// Compare two DateTime instances in UTC, returns true if they represent the same instant
+  bool isSameInstant(DateTime a, DateTime b);
 }
 
 /// Implementation of timezone service using the timezone package
 @LazySingleton(as: ITimezoneService)
 class TimezoneService implements ITimezoneService {
   final TimezoneConfig config;
-  final DateFormat _serverDateFormat = DateFormat('yyyy-MM-dd HH:mm:ss', 'en_US');
+  final DateFormat _serverDateFormat = DateFormat(
+    'yyyy-MM-dd HH:mm:ss',
+    'en_US',
+  );
 
   TimezoneService(this.config);
 
@@ -143,6 +170,59 @@ class TimezoneService implements ITimezoneService {
   }
 
   @override
+  DateTime? parseServerTimeToUtc(String? dateTimeString) {
+    if (dateTimeString == null || dateTimeString.trim().isEmpty) {
+      return null;
+    }
+
+    final String trimmed = dateTimeString.trim();
+    final bool hasZ = trimmed.toUpperCase().endsWith('Z');
+    final bool hasOffset = RegExp(r'[\+\-]\d{2}:?\d{2}$').hasMatch(trimmed);
+
+    // First try ISO parsing.
+    final DateTime? parsedIso = DateTime.tryParse(trimmed);
+    if (parsedIso != null) {
+      if (hasZ || hasOffset) {
+        return parsedIso.toUtc();
+      }
+
+      // No timezone info in string: treat it as UTC wall-time, not device-local.
+      return DateTime.utc(
+        parsedIso.year,
+        parsedIso.month,
+        parsedIso.day,
+        parsedIso.hour,
+        parsedIso.minute,
+        parsedIso.second,
+        parsedIso.millisecond,
+        parsedIso.microsecond,
+      );
+    }
+
+    // Fallback: legacy server format `yyyy-MM-dd HH:mm:ss` treated as UTC.
+    try {
+      return _serverDateFormat.parseUtc(trimmed);
+    } catch (e, s) {
+      logger.w(
+        'Unable to parse server datetime as UTC: $trimmed',
+        error: e,
+        stackTrace: s,
+      );
+      return null;
+    }
+  }
+
+  @override
+  tz.TZDateTime? parseServerTimeToLocal(
+    String? dateTimeString,
+    String? countryCode,
+  ) {
+    final DateTime? utc = parseServerTimeToUtc(dateTimeString);
+    if (utc == null) return null;
+    return utcToLocalTime(utc, countryCode);
+  }
+
+  @override
   int getLocalWeekdayIndex(DateTime utcTime, String? countryCode) {
     final tz.TZDateTime localTime = utcToLocalTime(utcTime, countryCode);
     return localTime.weekday % 7;
@@ -188,5 +268,20 @@ class TimezoneService implements ITimezoneService {
     final tz.Location location = getLocationForCountry(countryCode);
     final tz.TZDateTime now = tz.TZDateTime.now(location);
     return location.timeZone(now.millisecondsSinceEpoch).isDst;
+  }
+
+  @override
+  bool isBefore(DateTime a, DateTime b) {
+    return a.toUtc().isBefore(b.toUtc());
+  }
+
+  @override
+  bool isAfter(DateTime a, DateTime b) {
+    return a.toUtc().isAfter(b.toUtc());
+  }
+
+  @override
+  bool isSameInstant(DateTime a, DateTime b) {
+    return a.toUtc().isAtSameMomentAs(b.toUtc());
   }
 }

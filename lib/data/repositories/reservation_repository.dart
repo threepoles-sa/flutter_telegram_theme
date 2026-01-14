@@ -40,29 +40,28 @@ class ReservationRepository extends AbstractRepository {
   final String ordersCancel = '${Endpoints.orders}/cancel';
   final String ordersConfirm = '${Endpoints.orders}/confirm';
 
-  DateTime Function(String)? get getSalonLocalTimeFromUtc =>
-      (String utcDateTime) {
-        final String? salonCountryCode =
-            GetIt.I<AppServices>().salon?.countryCode;
-        if (salonCountryCode == null) {
-          return DateTime.parse(utcDateTime).toLocal();
-        }
+  DateTime Function(String)?
+  get getSalonLocalTimeFromUtc => (String utcDateTime) {
+    final String? salonCountryCode = GetIt.I<AppServices>().salon?.countryCode;
+    final ITimezoneService timezoneService = GetIt.I<ITimezoneService>();
 
-        final ITimezoneService timezoneService = GetIt.I<ITimezoneService>();
-        final tz.TZDateTime salonTime = timezoneService.utcToLocalTime(
-          DateTime.parse(utcDateTime).toUtc(),
-          salonCountryCode,
-        );
+    final DateTime? utc = timezoneService.parseServerTimeToUtc(utcDateTime);
+    if (utc == null) {
+      // Keep previous behavior as a last resort.
+      try {
+        return DateTime.parse(utcDateTime).toLocal();
+      } catch (_) {
+        return DateTime.now();
+      }
+    }
 
-        return DateTime(
-          salonTime.year,
-          salonTime.month,
-          salonTime.day,
-          salonTime.hour,
-          salonTime.minute,
-          salonTime.second,
-        );
-      };
+    if (salonCountryCode == null) {
+      return utc.toLocal();
+    }
+
+    // IMPORTANT: return the TZDateTime so the instance carries the salon timezone.
+    return timezoneService.utcToLocalTime(utc, salonCountryCode);
+  };
 
   final LocalReservationDataSource _localReservationDataSource =
       LocalReservationDataSource();
@@ -696,7 +695,7 @@ class ReservationRepository extends AbstractRepository {
             body: <String, dynamic>{
               'reservation_id': reservation.id,
               'user_id': reservation.specialistId,
-              'created_by_id': reservation.createdBy,
+              // 'created_by_id': reservation.createdBy,
               if (newClientId != null || clearClient)
                 'customer_id': newClientId,
               'amount': reservation.totalPrice,
