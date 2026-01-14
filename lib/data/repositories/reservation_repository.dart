@@ -695,7 +695,7 @@ class ReservationRepository extends AbstractRepository {
             body: <String, dynamic>{
               'reservation_id': reservation.id,
               'user_id': reservation.specialistId,
-              'created_by_id': reservation.createdBy,
+              // 'created_by_id': reservation.createdBy,
               if (newClientId != null || clearClient)
                 'customer_id': newClientId,
               'amount': reservation.totalPrice,

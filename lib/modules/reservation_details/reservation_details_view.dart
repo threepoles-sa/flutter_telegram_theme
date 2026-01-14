@@ -16,6 +16,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
@@ -235,6 +236,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       context.appRouter.push(
         NewReservationRoute(
           initReservation: reservation,
+          action: ReservationAction.confirm,
           onReservationCreated: (Reservation reservation) {
             cubit.init(id: reservation.id ?? '', reservation: reservation);
             widget.onReservationUpdated?.call(reservation);
@@ -692,6 +694,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     ? appRouter.push(
                                         NewReservationRoute(
                                           initReservation: state.reservation,
+                                          action: ReservationAction.update,
                                           onReservationCreated:
                                               (Reservation reservation) {
                                                 context

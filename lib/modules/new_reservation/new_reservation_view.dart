@@ -69,6 +69,7 @@ import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/indicator_button.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -92,11 +93,21 @@ part 'widgets/new_reservation_main_layout.dart';
 part 'widgets/pos_readiness_card.dart';
 part 'widgets/services_picker_widget.dart';
 
+enum ReservationAction {
+  create,
+  update,
+  confirm;
+
+  bool get isCreate => this == ReservationAction.create;
+  bool get isUpdate => this == ReservationAction.update;
+  bool get isConfirm => this == ReservationAction.confirm;
+}
+
 @RoutePage()
 class NewReservationView extends StatefulWidget {
   final String? reservationId;
   final Reservation? initReservation;
-  final bool isEdit;
+  final ReservationAction action;
 
   /// Initial date/time for new reservation
   final DateTime? initialDateTime;
@@ -112,7 +123,9 @@ class NewReservationView extends StatefulWidget {
     this.onReservationCreated,
     this.initialDateTime,
     this.isQuickTimeMode,
-  }) : isEdit = initReservation != null || reservationId != null;
+    this.action = ReservationAction.create,
+  });
+
 
   @override
   State<NewReservationView> createState() => _NewReservationViewState();
@@ -120,6 +133,8 @@ class NewReservationView extends StatefulWidget {
 
 class _NewReservationViewState extends State<NewReservationView>
     with WidgetsBindingObserver {
+  late final ReservationAction reservationAction = widget.action;
+  late bool isEdit = reservationAction.isUpdate;
   final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
   late final TextEditingController dateFieldController = TextEditingController(
     text:
@@ -160,7 +175,6 @@ class _NewReservationViewState extends State<NewReservationView>
   final ItemPositionsListener itemPositionsListener =
       ItemPositionsListener.create();
 
-  late bool isEdit = widget.isEdit;
 
   @override
   void initState() {
@@ -217,8 +231,10 @@ class _NewReservationViewState extends State<NewReservationView>
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            widget.isEdit
+            reservationAction.isUpdate
                 ? LocaleKeys.editing_reservation.tr()
+                : reservationAction.isConfirm
+                ? LocaleKeys.confirming_reservation.tr()
                 : LocaleKeys.adding_reservation.tr(),
           ),
           leading: NavigationHelper.buildBackButton(context),
@@ -354,7 +370,7 @@ class _NewReservationViewState extends State<NewReservationView>
                         ) => state.moduleStatus.isLoading
                         ? const Center(child: CircularProgressIndicator())
                         : NewReservationMainLayout(
-                            isEdit: isEdit,
+                            reservationAction: reservationAction,
                             dateFormat: dateFormat,
                             isFunctionActionAccessible:
                                 isFunctionActionAccessible,
@@ -398,7 +414,7 @@ class _NewReservationViewState extends State<NewReservationView>
                                 }) => NewReservationHelpers.onConfirmReservation(
                                   context: ctx,
                                   salonSettings: salonSettings,
-                                  isEdit: isEdit,
+                                  isEdit: reservationAction.isUpdate,
                                   appServices: appServices,
                                   clientNameController: clientNameController,
                                   clientPhoneController: clientPhoneController,
@@ -435,7 +451,7 @@ class _NewReservationViewState extends State<NewReservationView>
                                         specialist: specialist,
                                         currency: currency,
                                         reservation: reservation,
-                                        isEdit: isEdit,
+                                        isEdit: reservationAction.isUpdate,
                                         onReservationCreated:
                                             (Reservation reservation) async {
                                               if (reservation.paymentStatus !=

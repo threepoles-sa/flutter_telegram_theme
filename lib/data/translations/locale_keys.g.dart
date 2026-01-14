@@ -612,6 +612,7 @@ abstract class  LocaleKeys {
   static const the_list = 'the_list';
   static const no_reservations_added_yet = 'no_reservations_added_yet';
   static const adding_reservation = 'adding_reservation';
+  static const confirming_reservation = 'confirming_reservation';
   static const the_reservations = 'the_reservations';
   static const hijri = 'hijri';
   static const gregorian = 'gregorian';

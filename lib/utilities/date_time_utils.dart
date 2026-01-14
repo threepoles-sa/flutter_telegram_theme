@@ -436,9 +436,7 @@ final class DateTimeUtils {
       final tz.TZDateTime salonTime = _timezoneService.nowInTimezone(
         countryCode,
       );
-      logger.d(
-        'Current salon time: ${salonTime.isUtc} (countryCode: $countryCode)',
-      );
+      
       return salonTime;
     } catch (_) {
       // Fallback to device local time if salon info or service is unavailable
