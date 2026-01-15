@@ -63,19 +63,33 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
     super.initState();
     user = widget.user;
     salon = widget.salon;
-    _currentIndex = widget.currentIndex;
+    // widget.currentIndex is a page index (TabsRouter index). Convert it to the
+    // selected index used by the bottom bar (which may include an action item).
+    _currentIndex = _selectedIndexFromPage(widget.currentIndex);
   }
 
   bool get _shouldShowActionButton =>
       widget.canViewAppointments && widget.canViewPurchases;
 
-  void _updateIndex(int index) {
-    widget.onChanged?.call(index);
-    if (_shouldShowActionButton) {
-      widget.pageController.setActiveIndex(index > 1 ? index - 1 : index);
-    } else {
-      widget.pageController.setActiveIndex(index);
+  int _pageIndexFromSelected(int selected) => _shouldShowActionButton
+      ? (selected > 1 ? selected - 1 : selected)
+      : selected;
+
+  int _selectedIndexFromPage(int page) =>
+      _shouldShowActionButton ? (page > 1 ? page + 1 : page) : page;
+
+  void _updateIndex(int selectedIndex) {
+    final int pageIndex = _pageIndexFromSelected(selectedIndex);
+    // Notify parent with page index
+    widget.onChanged?.call(pageIndex);
+    try {
+      widget.pageController.setActiveIndex(pageIndex);
+    } catch (_) {
+      // ignore
     }
+    setState(() {
+      _currentIndex = selectedIndex;
+    });
   }
 
   @override
@@ -89,7 +103,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
     }
     if (widget.currentIndex != oldWidget.currentIndex) {
       setState(() {
-        _currentIndex = widget.currentIndex;
+        _currentIndex = _selectedIndexFromPage(widget.currentIndex);
       });
     }
   }

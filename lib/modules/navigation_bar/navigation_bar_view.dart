@@ -133,9 +133,9 @@ class _NavigationBarViewState extends State<NavigationBarView> {
                 canViewAppointments: canViewAppointments,
                 canViewPurchases: canViewPurchases,
                 isNavBarVisible: visible,
-                currentIndex: (canViewAppointments && canViewPurchases)
-                    ? (index > 1 ? index + 1 : index)
-                    : index,
+                // Pass TabsRouter's page index (0-based) to children; they
+                // will map it to their own selected index/display as needed.
+                currentIndex: index,
                 pageController: tabsRouter,
                 onIndexChanged: (int newIndex) =>
                     context.read<NavigationCubit>().changePage(newIndex),
