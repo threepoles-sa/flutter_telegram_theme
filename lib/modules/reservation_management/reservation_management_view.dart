@@ -330,6 +330,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                       NewReservationRoute(
                         initialDateTime: selectedDateTime,
                         isQuickTimeMode: !hasTime,
+                        onReservationCreated: (Reservation value) {
+                          final cubit = context
+                              .read<ReservationManagementCubit>();
+                          if (cubit.isClosed) return;
+                          cubit.upsertReservation(value, refreshAfter: true);
+                        },
                       ),
                     );
                   },
@@ -1069,18 +1075,18 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                       )
                                       ? appRouter.push(
                                           NewReservationRoute(
-                                            onReservationCreated: (Reservation value) =>
-                                                context
-                                                    .read<
-                                                      ReservationManagementCubit
-                                                    >()
-                                                    .isClosed
-                                                ? null
-                                                : context
+                                            onReservationCreated:
+                                                (Reservation value) {
+                                                  final cubit = context
                                                       .read<
                                                         ReservationManagementCubit
-                                                      >()
-                                                      .updateReservationGroup(),
+                                                      >();
+                                                  if (cubit.isClosed) return;
+                                                  cubit.upsertReservation(
+                                                    value,
+                                                    refreshAfter: true,
+                                                  );
+                                                },
                                           ),
                                         )
                                       : null,

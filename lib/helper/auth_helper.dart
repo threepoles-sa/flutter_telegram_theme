@@ -346,7 +346,7 @@ class AuthHelper {
                                       otpRequestStatus.isLoading) {
                                     return;
                                   }
-                                  if (passwordController.text.isEmpty) {
+                                  if (!(formKey.currentState?.validate() ?? false)) {
                                     return;
                                   }
                                   handleSubmit();
