@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -77,11 +75,11 @@ class _PaneControlBarState extends State<PaneControlBar>
 
     final RenderBox? handleBox =
         _handleKey.currentContext?.findRenderObject() as RenderBox?;
-    final OverlayState? overlay = Overlay.of(context);
+    final OverlayState overlay = Overlay.of(context);
     final RenderBox? overlayBox =
-        overlay?.context.findRenderObject() as RenderBox?;
+        overlay.context.findRenderObject() as RenderBox?;
 
-    if (handleBox == null || overlayBox == null || overlay == null) return;
+    if (handleBox == null || overlayBox == null) return;
 
     final Offset targetPosition = handleBox.localToGlobal(
       Offset.zero,
@@ -141,9 +139,7 @@ class _PaneControlBarState extends State<PaneControlBar>
                     decoration: BoxDecoration(
                       color: Theme.of(context).cardColor,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Theme.of(context).dividerColor,
-                      ),
+                      border: Border.all(color: Theme.of(context).dividerColor),
                       boxShadow: <BoxShadow>[
                         BoxShadow(
                           color: Colors.black.withOpacity(0.15),
@@ -289,11 +285,12 @@ class _PaneControlBarState extends State<PaneControlBar>
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final double topPadding = MediaQuery.of(context).padding.top;
 
     return SizedBox(
-      height: 36,
+      height: 36 + topPadding,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: EdgeInsets.only(top: topPadding, left: 12, right: 12),
         child: Row(
           children: <Widget>[
             // Close icon at the start (detail pane only)
