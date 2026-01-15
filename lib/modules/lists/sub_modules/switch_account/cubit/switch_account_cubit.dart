@@ -169,7 +169,11 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                       try {
                         await context.appRouter.replaceAll(
                           <PageRouteInfo<Object?>>[
-                            NavigationBarRoute(key: UniqueKey()),
+                            BaseRoute(
+                              children: <PageRouteInfo<Object?>>[
+                                NavigationBarRoute(key: UniqueKey()),
+                              ],
+                            ),
                           ],
                         );
                       } finally {
