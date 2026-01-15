@@ -1382,5 +1382,7 @@
   "split": "Böl",
   "loading_short": "Yükleniyor",
   "times_shown_in_salon_timezone": "Saatler salonun saat diliminde gösterilir ({})",
-  "done": "Tamam"
+  "done": "Tamam",
+  "hello": "Merhaba",
+  "my_purchases": "Satın alımlarım"
 }

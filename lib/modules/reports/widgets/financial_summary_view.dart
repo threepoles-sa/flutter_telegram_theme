@@ -1,6 +1,6 @@
 part of '../reports_view.dart';
 
-/// Financial summary widget with animated stat cards
+/// Financial summary widget with stat cards
 class FinancialSummaryView extends StatefulWidget {
   final String currency;
   final ScrollPhysics? scrollPhysics;
@@ -16,8 +16,6 @@ class FinancialSummaryView extends StatefulWidget {
 }
 
 class _FinancialSummaryViewState extends State<FinancialSummaryView> {
-  bool _hasLoadedOnce = false;
-
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
@@ -32,137 +30,66 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
             state.financialSummaryStatus == RequestStatus.initial;
         final FinancialSummary? summary = state.financialSummary;
 
-        // animate only on the very first successful load
-        final bool animate = !_hasLoadedOnce && summary != null;
-        if (summary != null) {
-          _hasLoadedOnce = true;
-        }
+        // Financial summary content
+        return Padding(
+          padding: const EdgeInsets.only(top: 20),
+          child: CustomScrollView(
+            physics: widget.scrollPhysics,
 
-        return Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 16, 10, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  // Header (always visible)
-                  Row(
-                    spacing: 16,
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: <Color>[
-                              kPrimaryColor,
-                              kPrimaryColor.withOpacity(0.7),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: kPrimaryColor.withOpacity(0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const FaIcon(
-                          FontAwesomeIcons.chartLine,
-                          color: kWhiteColor,
-                          size: 24,
-                        ),
-                      ),
+            slivers: <Widget>[
+              const HeaderLocator.sliver(),
 
-                      Expanded(
-                        child: Column(
-                          spacing: 4,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              LocaleKeys.financial_summary.tr(),
-                              style: textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-
-                            Text(
-                              LocaleKeys.overview_of_key_metrics.tr(),
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: kGrayColor500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+              if (isLoading)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    child: _buildLoadingSkeletonContent(context),
                   ),
-                  const Gap(24),
-                ],
-              ),
-            ),
-
-            // Financial summary content
-            Expanded(
-              child: CustomScrollView(
-                physics: widget.scrollPhysics,
-                slivers: <Widget>[
-                  const HeaderLocator.sliver(),
-
-                  if (isLoading)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
-                        child: _buildLoadingSkeletonContent(context),
-                      ),
-                    )
-                  else if (state.financialSummaryStatus.isFailure &&
-                      summary == null)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              FaIcon(
-                                FontAwesomeIcons.chartLine,
-                                size: 64,
-                                color: kGrayColor.withOpacity(0.3),
-                              ),
-                              const Gap(16),
-                              Text(
-                                LocaleKeys.failed_to_load_data.tr(),
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor500,
-                                ),
-                              ),
-                            ],
+                )
+              else if (state.financialSummaryStatus.isFailure &&
+                  summary == null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          FaIcon(
+                            FontAwesomeIcons.chartLine,
+                            size: 64,
+                            color: kGrayColor.withOpacity(0.3),
                           ),
-                        ),
-                      ),
-                    )
-                  else
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: _buildSections(
-                            context,
-                            summary,
-                            widget.currency,
-                            valueStyle,
-                            animate: animate,
+                          const Gap(16),
+                          Text(
+                            LocaleKeys.failed_to_load_data.tr(),
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: kGrayColor500,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
-                ],
-              ),
-            ),
-          ],
+                  ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: _buildSections(
+                        context,
+                        summary,
+                        widget.currency,
+                        valueStyle,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );
@@ -172,11 +99,9 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     BuildContext context,
     FinancialSummary? summary,
     String currency,
-    TextStyle? valueStyle, {
-    bool animate = false,
-  }) {
+    TextStyle? valueStyle,
+  ) {
     final List<Widget> sections = <Widget>[];
-    int cardDelay = 0;
 
     // Revenue Section
     final List<Widget> revenueCards = <Widget>[];
@@ -192,7 +117,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
           icon: FontAwesomeIcons.cashRegister,
           color: kGreenColor,
-          delay: animate ? cardDelay++ * 100 : 0,
         ),
       );
     }
@@ -208,7 +132,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
           icon: FontAwesomeIcons.sackDollar,
           color: kGreenColor,
-          delay: animate ? cardDelay++ * 100 : 0,
         ),
       );
     }
@@ -224,7 +147,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
           icon: FontAwesomeIcons.scaleBalanced,
           color: const Color(0xFF059669),
-          delay: animate ? cardDelay++ * 100 : 0,
           subtitle: LocaleKeys.after_expenses.tr(),
         ),
       );
@@ -241,7 +163,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
           icon: FontAwesomeIcons.clockRotateLeft,
           color: kOrangeColor,
-          delay: animate ? cardDelay++ * 100 : 0,
           subtitle: LocaleKeys.today.tr(),
         ),
       );
@@ -258,7 +179,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
           icon: FontAwesomeIcons.clockRotateLeft,
           color: kOrangeColor,
-          delay: animate ? cardDelay++ * 100 : 0,
           subtitle: LocaleKeys.this_month.tr(),
         ),
       );
@@ -287,7 +207,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.todayAppointments}',
           icon: FontAwesomeIcons.calendarDay,
           color: kPrimaryColor,
-          delay: animate ? cardDelay++ * 100 : 0,
         ),
       );
     }
@@ -298,7 +217,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.monthlyTotalAppointments}',
           icon: FontAwesomeIcons.calendar,
           color: const Color(0xFF3B82F6),
-          delay: cardDelay++ * 100,
         ),
       );
     }
@@ -309,7 +227,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.todayCancelledAppointments}',
           icon: FontAwesomeIcons.calendarXmark,
           color: kRedColor,
-          delay: cardDelay++ * 100,
         ),
       );
     }
@@ -320,7 +237,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.monthlyCancelledAppointments}',
           icon: FontAwesomeIcons.ban,
           color: const Color(0xFFEF4444),
-          delay: cardDelay++ * 100,
         ),
       );
     }
@@ -348,7 +264,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.todayTotalClients}',
           icon: FontAwesomeIcons.userPlus,
           color: const Color(0xFF8B5CF6),
-          delay: cardDelay++ * 100,
         ),
       );
     }
@@ -359,7 +274,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           value: '${summary!.monthlyTotalClients}',
           icon: FontAwesomeIcons.userGroup,
           color: const Color(0xFFA78BFA),
-          delay: cardDelay++ * 100,
         ),
       );
     }

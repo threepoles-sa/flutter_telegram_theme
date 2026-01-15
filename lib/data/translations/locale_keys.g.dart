@@ -1414,5 +1414,7 @@ abstract class  LocaleKeys {
   static const split = 'split';
   static const loading_short = 'loading_short';
   static const done = 'done';
+  static const hello = 'hello';
+  static const my_purchases = 'my_purchases';
 
 }

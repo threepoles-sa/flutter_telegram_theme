@@ -1431,5 +1431,7 @@
   "maximize": "Maximize",
   "split": "Split",
   "loading_short": "Loading",
-  "done": "Done"
+  "done": "Done",
+  "hello": "Hello",
+  "my_purchases": "My Purchases"
 }
