@@ -309,11 +309,25 @@ class ReservationRepository extends AbstractRepository {
           }
 
           // Prepend any reservations from the initially fetched first page
+          // and avoid duplicates by reservation id (preserve order: first page then remaining).
+          final Set<String?> seenIds = <String?>{};
           final List<Reservation> combined = <Reservation>[];
-          combined.addAll(newQueryList.data);
-          combined.addAll(allReservations);
 
-          // Update newQueryList with all reservations
+          // Add first page items and record ids
+          for (final Reservation r in newQueryList.data) {
+            combined.add(r);
+            seenIds.add(r.id);
+          }
+
+          // Add remaining reservations only if id not already present
+          for (final Reservation r in allReservations) {
+            if (!seenIds.contains(r.id)) {
+              combined.add(r);
+              seenIds.add(r.id);
+            }
+          }
+
+          // Update newQueryList with deduplicated combined reservations
           newQueryList = newQueryList.copyWith(
             data: combined,
             currentPage: totalPages,

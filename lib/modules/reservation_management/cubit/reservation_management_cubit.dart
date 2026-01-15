@@ -589,6 +589,79 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     );
   }
 
+  /// Insert or update a reservation in both list and calendar datasets and
+  /// update derived groupings. Optionally refresh from server afterwards.
+  void upsertReservation(Reservation reservation, {bool refreshAfter = true}) {
+    // Helper to insert or replace reservation in a QueryList
+    QueryList<Reservation> _upsertInQueryList(
+      QueryList<Reservation> queryList,
+      Reservation r,
+    ) {
+      final List<Reservation> data = queryList.data.toList();
+      final int idx = data.indexWhere(
+        (Reservation element) => element.id == r.id,
+      );
+      if (idx == -1) {
+        data.insert(0, r);
+      } else {
+        data[idx] = r;
+      }
+      return queryList.copyWith(data: data);
+    }
+
+    final QueryList<Reservation> updatedListReservations = _upsertInQueryList(
+      state.reservations,
+      reservation,
+    );
+    final QueryList<Reservation> updatedCalendarReservations =
+        _upsertInQueryList(state.calendarReservations, reservation);
+
+    // Update services and packages like updateReservation
+    List<Service> updatedAllServices = state.allServices.toList();
+    for (final Service reservationService in reservation.services) {
+      final int serviceIndex = updatedAllServices.indexWhere(
+        (Service s) => s.id == reservationService.id,
+      );
+      if (serviceIndex != -1) {
+        updatedAllServices[serviceIndex] = reservationService;
+      }
+    }
+
+    List<ServicesPackage> updatedAllPackages = state.allServicesPackages
+        .toList();
+    for (final ServicesPackage reservationPackage
+        in reservation.servicesPackage) {
+      final int packageIndex = updatedAllPackages.indexWhere(
+        (ServicesPackage p) => p.id == reservationPackage.id,
+      );
+      if (packageIndex != -1) {
+        updatedAllPackages[packageIndex] = reservationPackage;
+      }
+    }
+
+    if (isClosed) return;
+
+    emit(
+      state.copyWith(
+        reservations: updatedListReservations,
+        dailyReservations: updatedListReservations.data
+            .toList()
+            .groupIntoDays(),
+        calendarReservations: updatedCalendarReservations,
+        calendarDailyReservations: _groupReservationsByDay(
+          updatedCalendarReservations.data,
+        ),
+        allServices: updatedAllServices,
+        allServicesPackages: updatedAllPackages,
+      ),
+    );
+
+    if (refreshAfter) {
+      // Refresh in background to ensure server authoritative state
+      unawaited(updateReservationGroup(reloadAllData: false));
+    }
+  }
+
   void setServicesPackages(List<ServicesPackage> servicesPackages) {
     emit(state.copyWith(allServicesPackages: servicesPackages));
   }

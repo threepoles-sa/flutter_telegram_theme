@@ -208,12 +208,19 @@ final class NewReservationHelpers {
       return;
     }
 
-    // Non-cashier mode: close the reservation view, then show success sheet.
-    // Use the router's global context after popping to avoid using a context
-    // that may get unmounted by the pop.
+    // Non-cashier mode: close the reservation view and return the created
+    // reservation as the pop result. Use the router's global context after
+    // popping to show the success sheet (so we don't rely on a context
+    // that may be unmounted by the pop).
     try {
-      await appRouter.maybePop();
-    } catch (_) {}
+      // Pass the created reservation as the result for callers awaiting the route
+      // (some callers may rely on the callback, others may await the route result).
+      appRouter.pop(reservationWithSpecialist);
+    } catch (_) {
+      try {
+        await appRouter.maybePop();
+      } catch (_) {}
+    }
 
     final BuildContext? globalContext =
         appRouter.globalRouterKey.currentContext;

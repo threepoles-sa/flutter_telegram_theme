@@ -157,8 +157,12 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                           onReservationCreated: (Reservation value) {
                             if (GetIt.I
                                 .isRegistered<ReservationManagementCubit>()) {
-                              GetIt.I<ReservationManagementCubit>()
-                                  .updateReservationGroup();
+                              final cubit =
+                                  GetIt.I<ReservationManagementCubit>();
+                              cubit.upsertReservation(
+                                value,
+                                refreshAfter: true,
+                              );
                             }
                           },
                         ),

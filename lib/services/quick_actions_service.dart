@@ -6,6 +6,8 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -42,7 +44,7 @@ class QuickActionsService {
     if (_initialized == false) {
       // Listen for quick action triggers (register once)
       await _quickActions.initialize(_handleQuickAction);
-    } 
+    }
 
     if (GetIt.I.getSafe<AppServices>()?.user != null) {
       // Set up the quick actions (only when user is available)
@@ -94,7 +96,16 @@ class QuickActionsService {
   }
 
   void _navigateToNewReservation() {
-    globalAppRouter.push(NewReservationRoute());
+    globalAppRouter.push(
+      NewReservationRoute(
+        onReservationCreated: (Reservation value) {
+          if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
+            final cubit = GetIt.I<ReservationManagementCubit>();
+            cubit.upsertReservation(value, refreshAfter: true);
+          }
+        },
+      ),
+    );
   }
 
   void _navigateToNewPurchase() {
