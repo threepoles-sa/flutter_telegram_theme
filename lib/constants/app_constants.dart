@@ -110,7 +110,8 @@ const Color kBlackColor500 = Color(0xFFF7F7F7);
 const Color kGreenColor = Color(0xFF2BC761);
 const Color kGreenColor100 = Color(0xFFEAF9EF);
 const Color kLightGreenColor = Color(0xFFAFD3CE);
-const Color kDarkGreenColor = Color.fromARGB(255, 89, 160, 150);
+const Color kDarkGreenColor = Color(0xFF59A096);
+const Color kTealColor = Color(0xFF67B8AC);
 
 // Red shades
 const Color kRedColor = Color(0xFFFF3D35);

@@ -119,6 +119,8 @@ dependencies:
   blurrycontainer: ^2.1.0
   animated_toggle_switch: ^0.8.5
   flutter_markdown_plus: ^1.0.5
+  super_animations:
+    path: ../tp_flutter_packages/packages/widgets/super_animations
 
   # Networking Libraries
   dio: ^5.7.0

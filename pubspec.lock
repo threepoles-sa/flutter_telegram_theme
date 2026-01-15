@@ -2769,6 +2769,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  super_animations:
+    dependency: "direct main"
+    description:
+      path: "../tp_flutter_packages/packages/widgets/super_animations"
+      relative: true
+    source: path
+    version: "0.0.1"
   svg_path_parser:
     dependency: transitive
     description:
@@ -3290,5 +3297,5 @@ packages:
     source: hosted
     version: "0.2.4"
 sdks:
-  dart: ">=3.10.0 <4.0.0"
+  dart: ">=3.10.7 <4.0.0"
   flutter: ">=3.35.5"

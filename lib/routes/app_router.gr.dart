@@ -392,6 +392,22 @@ class HelpCenterRouteArgs {
 }
 
 /// generated route for
+/// [HomeView]
+class HomeRoute extends PageRouteInfo<void> {
+  const HomeRoute({List<PageRouteInfo>? children})
+    : super(HomeRoute.name, initialChildren: children);
+
+  static const String name = 'HomeRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const HomeView();
+    },
+  );
+}
+
+/// generated route for
 /// [IntroView]
 class IntroRoute extends PageRouteInfo<IntroRouteArgs> {
   IntroRoute({Key? key, String? routeTo, List<PageRouteInfo>? children})

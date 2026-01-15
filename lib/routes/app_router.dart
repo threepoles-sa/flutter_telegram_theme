@@ -15,6 +15,7 @@ import 'package:salon_template/modules/base_view/base_view.dart';
 import 'package:salon_template/modules/create_post/create_post_view.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/feedback_view.dart';
+import 'package:salon_template/modules/home/home_view.dart';
 import 'package:salon_template/modules/lists/help_center/help_center_view.dart';
 import 'package:salon_template/modules/lists/lists_view.dart';
 import 'package:salon_template/modules/lists/lists_view_base.dart';
@@ -144,6 +145,8 @@ class AppRouter extends RootStackRouter {
         CompleteAccountGuard(),
       ],
       children: <AutoRoute>[
+        AutoRoute(page: HomeRoute.page),
+
         AutoRoute(
           page: NewReservationRoute.page,
           path: DeepLinks.newReservation,
