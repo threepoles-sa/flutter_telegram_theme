@@ -57,8 +57,8 @@ dependencies:
   flutter_contacts: ^1.1.9+2
   dynamic_page:
     path: ../tp_flutter_packages/packages/dynamic_page
-  in_app_whatsapp:
-    path: ../tp_flutter_modules/modules/in_app_whatsapp
+  # in_app_whatsapp:
+  #   path: ../tp_flutter_modules/modules/in_app_whatsapp
   module_config:
     path: ../tp_flutter_modules/modules/module_config
   nfc_manager: ^4.1.1
