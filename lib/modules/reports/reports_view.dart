@@ -65,10 +65,17 @@ BorderRadius computeTabBarBorderRadius({
   required int passedIndex,
   required int lastTabIndex,
   required int controllerLength,
-  required int controllerIndex,
+  required double controllerValue,
 }) {
   final int safeLast = lastTabIndex < 0 ? 0 : lastTabIndex;
   final int visibleCount = safeLast + 1;
+
+  // Derive an int controller index from the (possibly fractional) animation value.
+  final int controllerIndex = controllerLength <= 0
+      ? 0
+      : controllerValue.isNaN
+      ? 0
+      : controllerValue.round().clamp(0, controllerLength - 1);
 
   final int selectedIndex = controllerLength == visibleCount
       ? (controllerIndex < 0
@@ -569,7 +576,8 @@ class _ReportsViewState extends State<ReportsView>
     passedIndex: index,
     lastTabIndex: lastTabIndex,
     controllerLength: tabController.length,
-    controllerIndex: tabController.index,
+    controllerValue:
+        tabController.animation?.value ?? tabController.index.toDouble(),
   );
 
   void _attachTabControllerListener(ReportsCubit cubit) {
@@ -582,20 +590,27 @@ class _ReportsViewState extends State<ReportsView>
     _attachedController = tabController;
 
     _tabAnimationListener ??= () {
-      // Use the TabController's current index (clamped to valid range) so
-      // we always notify the cubit with a stable, correct value instead of
-      // relying on animation.value which can be inconsistent during rebuilds.
+      // Use the TabController animation value if available and round it to
+      // determine the selected tab as soon as the animation starts moving.
+      // This allows the UI (radius) to update at animation start rather than
+      // waiting for the integer index to update when the animation completes.
       int idx = 0;
       if (tabController.length > 0) {
-        final int tcIndex = tabController.index;
-        if (tcIndex < 0) {
-          idx = 0;
-        } else if (tcIndex > tabController.length - 1) {
-          idx = tabController.length - 1;
+        final Animation<double>? anim = tabController.animation;
+        if (anim != null && !anim.value.isNaN) {
+          idx = anim.value.round().clamp(0, tabController.length - 1);
         } else {
-          idx = tcIndex;
+          final int tcIndex = tabController.index;
+          if (tcIndex < 0) {
+            idx = 0;
+          } else if (tcIndex > tabController.length - 1) {
+            idx = tabController.length - 1;
+          } else {
+            idx = tcIndex;
+          }
         }
       }
+
       cubit.onTabChanged(idx);
     };
 
