@@ -108,9 +108,9 @@ void main() async {
         supportedLocales: kSupportedLocales,
         fallbackLocale: kEnLocale,
         path: 'assets/translations',
-        extraAssetLoaders: <AssetLoader>[
-          const PackageJsonAssetLoader(packageName: 'in_app_whatsapp'),
-        ],
+        // extraAssetLoaders: <AssetLoader>[
+        //   const PackageJsonAssetLoader(packageName: 'in_app_whatsapp'),
+        // ],
         child: LanguageResolverInitializer(child: MyApp(appRouter: appRouter)),
       ),
     ),

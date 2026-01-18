@@ -83,6 +83,7 @@ final class AppStrings {
   static const String moonLottie = 'assets/lottie/moon.json';
   static const String warningLottie = 'assets/lottie/warning.json';
   static const String successV2Lottie = 'assets/lottie/success.json';
+  static const String updateLottie = 'assets/lottie/update.json';
 
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';

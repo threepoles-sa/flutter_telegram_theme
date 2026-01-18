@@ -89,7 +89,10 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
       PermissionKey.editWorkingHours,
     );
     // Only show specialists tab for admin
-    _tabController = TabController(length: isUserAdmin ? 2 : 1, vsync: this);
+    _tabController = TabController(
+      length: flavor.isNotProduction && isUserAdmin ? 2 : 1,
+      vsync: this,
+    );
   }
 
   @override
