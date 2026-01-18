@@ -1430,5 +1430,12 @@
   "loading_short": "يحدث",
   "done": "تم",
   "hello": "مرحبا",
-  "my_purchases": "مشترياتي"
+  "my_purchases": "مشترياتي",
+  "home_unread_messages": "لديك رسائل غير مقروءة",
+  "home_view_messages": "عرض",
+  "home_hide_messages": "إخفاء",
+  "home_salon_performance": "أداء الصالون",
+  "home_upcoming_appointments": "المواعيد القادمة",
+  "home_quick_booking": "حجز سريع",
+  "home_add_reservation_now": "أضف حجزًا الآن"
 }

@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
@@ -42,8 +41,7 @@ class _NavigationBarViewState extends State<NavigationBarView> {
 
     // Build routes based on user permissions/role
     final List<PageRouteInfo> routes = <PageRouteInfo>[
-      // Reservations - shown if user has permission
-      if (canViewAppointments) const ReservationManagementBaseRoute(),
+      const HomeRoute(),
       // Purchases - shown if user has permission
       if (canViewPurchases) const PurchasesManagementBaseRoute(),
       const ReportsRoute(),

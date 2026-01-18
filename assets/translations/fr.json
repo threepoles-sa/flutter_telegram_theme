@@ -1384,5 +1384,12 @@
   "times_shown_in_salon_timezone": "Les heures sont affichées dans le fuseau horaire du salon ({})",
   "done": "Terminé",
   "hello": "Bonjour",
-  "my_purchases": "Mes achats"
+  "my_purchases": "Mes achats",
+  "home_unread_messages": "Vous avez des messages non lus",
+  "home_view_messages": "Voir",
+  "home_hide_messages": "Masquer",
+  "home_salon_performance": "Performance du salon",
+  "home_upcoming_appointments": "Rendez-vous à venir",
+  "home_quick_booking": "Réservation rapide",
+  "home_add_reservation_now": "Ajoutez des réservations maintenant"
 }

@@ -1384,5 +1384,12 @@
   "times_shown_in_salon_timezone": "Ang mga oras gipakita sa time zone sa salon ({})",
   "done": "Humana",
   "hello": "Kumusta",
-  "my_purchases": "Akong mga gipamalit"
+  "my_purchases": "Akong mga gipamalit",
+  "home_unread_messages": "Adunay kay mga wala mabasang mensahe",
+  "home_view_messages": "Tan-awa",
+  "home_hide_messages": "Itago",
+  "home_salon_performance": "Pagporma sa salon",
+  "home_upcoming_appointments": "Umaabot nga mga appointment",
+  "home_quick_booking": "Paspas nga booking",
+  "home_add_reservation_now": "Idugang ang mga reserbasyon karon"
 }

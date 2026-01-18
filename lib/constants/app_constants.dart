@@ -112,6 +112,8 @@ const Color kGreenColor100 = Color(0xFFEAF9EF);
 const Color kLightGreenColor = Color(0xFFAFD3CE);
 const Color kDarkGreenColor = Color(0xFF59A096);
 const Color kTealColor = Color(0xFF67B8AC);
+const Color kTealColor100 = Color(0xFFD9EAE7);
+
 
 // Red shades
 const Color kRedColor = Color(0xFFFF3D35);

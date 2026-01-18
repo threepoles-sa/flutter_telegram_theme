@@ -1384,5 +1384,12 @@
   "times_shown_in_salon_timezone": "Saatler salonun saat diliminde gösterilir ({})",
   "done": "Tamam",
   "hello": "Merhaba",
-  "my_purchases": "Satın alımlarım"
+  "my_purchases": "Satın alımlarım",
+  "home_unread_messages": "Okunmamış mesajlarınız var",
+  "home_view_messages": "Görüntüle",
+  "home_hide_messages": "Gizle",
+  "home_salon_performance": "Salon performansı",
+  "home_upcoming_appointments": "Yaklaşan randevular",
+  "home_quick_booking": "Hızlı rezervasyon",
+  "home_add_reservation_now": "Şimdi rezervasyon ekleyin"
 }

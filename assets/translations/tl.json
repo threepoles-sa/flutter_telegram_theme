@@ -1384,5 +1384,12 @@
   "times_shown_in_salon_timezone": "Ipinapakita ang mga oras sa time zone ng salon ({})",
   "done": "Tapos",
   "hello": "Kumusta",
-  "my_purchases": "Aking mga pagbili"
+  "my_purchases": "Aking mga pagbili",
+  "home_unread_messages": "Mayroon kang mga hindi pa nababasang mensahe",
+  "home_view_messages": "Tingnan",
+  "home_hide_messages": "Itago",
+  "home_salon_performance": "Pagganap ng salon",
+  "home_upcoming_appointments": "Mga paparating na appointment",
+  "home_quick_booking": "Mabilis na booking",
+  "home_add_reservation_now": "Magdagdag ng mga reserbasyon ngayon"
 }

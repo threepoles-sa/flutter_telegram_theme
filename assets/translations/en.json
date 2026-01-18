@@ -1433,5 +1433,12 @@
   "loading_short": "Loading",
   "done": "Done",
   "hello": "Hello",
-  "my_purchases": "My Purchases"
+  "my_purchases": "My Purchases",
+  "home_unread_messages": "You have unread messages",
+  "home_view_messages": "View",
+  "home_hide_messages": "Hide",
+  "home_salon_performance": "Salon performance",
+  "home_upcoming_appointments": "Upcoming appointments",
+  "home_quick_booking": "Quick booking",
+  "home_add_reservation_now": "Add reservations now"
 }

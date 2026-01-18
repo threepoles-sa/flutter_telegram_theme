@@ -85,6 +85,9 @@ final class AppStrings {
   static const String successV2Lottie = 'assets/lottie/success.json';
   static const String updateLottie = 'assets/lottie/update.json';
 
+  // Icons
+  static const String notificationsIcon = 'assets/images/icons/notifications.svg';
+
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =

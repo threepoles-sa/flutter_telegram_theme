@@ -159,7 +159,10 @@ class AppRouter extends RootStackRouter {
           initial: true,
           guards: <AutoRouteGuard>[CheckDataGuard(), AuthRouteGuard()],
           children: <AutoRoute>[
-            // Reservation Management
+            // Home tab
+            AutoRoute(page: HomeRoute.page, path: 'home', initial: true),
+
+            // Reservation Management (not a nav tab)
             AutoRoute(
               page: ReservationManagementBaseRoute.page,
               path: DeepLinks.reservationManagement,
@@ -181,12 +184,6 @@ class AppRouter extends RootStackRouter {
                   page: ReservationDetailsRoute.page,
                   path: '${DeepLinks.reservationDetails}/:id',
                 ),
-
-                // Calendar Day Detail
-                // AutoRoute(
-                //   page: CalendarDayDetailRoute.page,
-                //   path: 'calendar-day',
-                // ),
               ],
             ),
 
@@ -234,7 +231,6 @@ class AppRouter extends RootStackRouter {
           restorationId: (RouteMatch route) => route.name,
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
-
 
         AutoRoute(page: SetupSalonRoute.page, path: DeepLinks.setupSalon),
         AutoRoute(page: AppSettingsRoute.page, path: DeepLinks.appSettings),

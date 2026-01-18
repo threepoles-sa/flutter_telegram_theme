@@ -121,6 +121,8 @@ dependencies:
   flutter_markdown_plus: ^1.0.5
   super_animations:
     path: ../tp_flutter_packages/packages/widgets/super_animations
+  banner_widget:
+    path: ../tp_flutter_packages/packages/widgets/banner_widget
 
   # Networking Libraries
   dio: ^5.7.0
@@ -208,6 +210,7 @@ flutter:
   assets:
     - assets/translations/
     - assets/images/
+    - assets/images/icons/
     - assets/templates/
     - assets/lottie/
 

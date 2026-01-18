@@ -51,8 +51,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   late int _currentIndex;
 
   int _pageCount() {
-    int count = 2; // Reports + Settings
-    if (widget.canViewAppointments) count += 1;
+    int count = 3; // Home + Reports + Settings
     if (widget.canViewPurchases) count += 1;
     return count;
   }
@@ -218,15 +217,13 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   List<NavigationRailDestination> _buildDestinations() {
     final List<NavigationRailDestination> list = <NavigationRailDestination>[];
 
-    if (widget.canViewAppointments) {
-      list.add(
-        NavigationRailDestination(
-          icon: const Icon(Icons.calendar_today_outlined),
-          selectedIcon: const Icon(Icons.calendar_today),
-          label: Text(LocaleKeys.bookings.tr()),
-        ),
-      );
-    }
+    list.add(
+      NavigationRailDestination(
+        icon: const Icon(Icons.home_outlined),
+        selectedIcon: const Icon(Icons.home_rounded),
+        label: Text(LocaleKeys.nav_buttons_home.tr()),
+      ),
+    );
 
     if (widget.canViewPurchases) {
       list.add(
