@@ -11,6 +11,7 @@ import 'package:lottie/lottie.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:playx_version_update/playx_version_update.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -45,7 +46,7 @@ enum AppUpdateType {
 /// - Improved error handling and logging
 /// - Fallback mechanisms when navigation context is not immediately available
 class AppUpdateService {
-  static const String _updateLottieAsset = 'assets/lottie/update.json';
+  static const String _updateLottieAsset = AppStrings.updateLottie;
   static const String _defaultMinimumVersion = '1.0.0';
 
   // Whether to show the sheet when flexible update reaches the 'downloaded' state (recommended for flexible updates)
