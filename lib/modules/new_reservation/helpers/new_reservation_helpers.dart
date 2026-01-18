@@ -8,6 +8,17 @@ final class NewReservationHelpers {
       ? GetIt.I<EventSender>()
       : null;
 
+  /// Compute finish time based on selected specialist's average time (in minutes).
+  static DateTime _computeFinishTimeFromState(NewReservationState s) {
+    final User specialist = s.availableUsers.firstWhere(
+      (User user) => user.id == s.selectedSpecialistId,
+      orElse: () => kNullUser,
+    );
+
+    final int minutes = int.tryParse(specialist.aveTime) ?? 30;
+    return s.selectedTime.add(Duration(minutes: minutes > 0 ? minutes : 30));
+  }
+
   /// Scrolls to a specific widget using its index in the ScrollablePositionedList
   static Future<void> _scrollToWidget({
     required ItemScrollController? itemScrollController,
@@ -197,12 +208,19 @@ final class NewReservationHelpers {
       return;
     }
 
-    // Non-cashier mode: close the reservation view, then show success sheet.
-    // Use the router's global context after popping to avoid using a context
-    // that may get unmounted by the pop.
+    // Non-cashier mode: close the reservation view and return the created
+    // reservation as the pop result. Use the router's global context after
+    // popping to show the success sheet (so we don't rely on a context
+    // that may be unmounted by the pop).
     try {
-      await appRouter.maybePop();
-    } catch (_) {}
+      // Pass the created reservation as the result for callers awaiting the route
+      // (some callers may rely on the callback, others may await the route result).
+      appRouter.pop(reservationWithSpecialist);
+    } catch (_) {
+      try {
+        await appRouter.maybePop();
+      } catch (_) {}
+    }
 
     final BuildContext? globalContext =
         appRouter.globalRouterKey.currentContext;
@@ -794,7 +812,7 @@ final class NewReservationHelpers {
           final Reservation updatedReservation = existingReservation.copyWith(
             specialistId: state.selectedSpecialistId,
             startTime: state.selectedTime,
-            finishTime: state.selectedTime.add(const Duration(minutes: 30)),
+            finishTime: _computeFinishTimeFromState(state),
             paidPrice: totalPrice,
             totalPrice: totalPrice,
             services: state.selectedServices,
@@ -1377,7 +1395,7 @@ final class NewReservationHelpers {
             ? state.reservation!.copyWith(
                 specialistId: state.selectedSpecialistId,
                 startTime: state.selectedTime,
-                finishTime: state.selectedTime.add(const Duration(minutes: 30)),
+                finishTime: _computeFinishTimeFromState(state),
                 paidPrice: totalPrice,
                 status: state.isDone
                     ? ElementStatus.completed
@@ -1397,7 +1415,7 @@ final class NewReservationHelpers {
                 totalTax: totalPrice * 0.15,
                 tax: 0.15,
                 startTime: state.selectedTime,
-                finishTime: state.selectedTime.add(const Duration(minutes: 30)),
+                finishTime: _computeFinishTimeFromState(state),
                 status: state.isDone
                     ? ElementStatus.completed
                     : ElementStatus.active,
@@ -1497,9 +1515,7 @@ final class NewReservationHelpers {
                               totalTax: totalPrice * 0.15,
                               tax: 0.15,
                               startTime: state.selectedTime,
-                              finishTime: state.selectedTime.add(
-                                const Duration(minutes: 30),
-                              ),
+                              finishTime: _computeFinishTimeFromState(state),
                               status: state.isDone
                                   ? ElementStatus.completed
                                   : ElementStatus.active,

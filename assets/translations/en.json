@@ -608,7 +608,8 @@
   "the_reports": "Reports",
   "the_list": "List",
   "no_reservations_added_yet": "No reservation has been added yet. Start managing and organizing your business and add the first reservation",
-  "adding_reservation": "Adding reservation",
+  "adding_reservation": "Add reservation",
+  "confirming_reservation": "Confirm reservation",
   "the_reservations": "The reservations",
   "hijri": "Hijri",
   "gregorian": "Gregorian",
@@ -812,7 +813,7 @@
   "you_should_specify_the_service": "You should specify the service",
   "enter_service_name_in_ar": "Enter the service name in Arabic",
   "enter_service_name_in_en": "Enter the service name in English",
-  "editing_reservation": "Editing reservation",
+  "editing_reservation": "Edit reservation",
   "login_short": "Log in",
   "enter_your_name": "Enter your name",
   "enter_your_salon_name": "Enter your salon name",
@@ -912,6 +913,7 @@
   "sending_otp": "Sending OTP...",
   "service_price": "Price",
   "service_name_invoice": "Service",
+  "times_shown_in_salon_timezone": "Times are shown in the salon timezone ({})",
   "service_counter": "Counter",
   "total_credit": "Total Credit",
   "total_cash": "Total Cash",
@@ -1429,5 +1431,7 @@
   "maximize": "Maximize",
   "split": "Split",
   "loading_short": "Loading",
-  "done": "Done"
+  "done": "Done",
+  "hello": "Hello",
+  "my_purchases": "My Purchases"
 }

@@ -607,7 +607,8 @@
   "the_reports": "التقارير",
   "the_list": "القائمة",
   "no_reservations_added_yet": "لم يتم إضافة اي حجز حتى الان، ابدء في ادارة وتنظيم اعمالك واضف الحجز الأول",
-  "adding_reservation": "إضافة حجز",
+  "adding_reservation": "أضف حجز",
+  "confirming_reservation": "تأكيد الحجز",
   "the_reservations": "الحجوزات",
   "hijri": "هجري",
   "gregorian": "ميلادي",
@@ -810,7 +811,7 @@
   "you_should_specify_the_service": "يجب عليك تحديد الخدمة",
   "enter_service_name_in_ar": "أدخل اسم الخدمة باللغة العربية",
   "enter_service_name_in_en": "أدخل اسم الخدمة باللغة الإنجليزية",
-  "editing_reservation": "تعديل الحجز",
+  "editing_reservation": "تحرير الحجز",
   "login_short": "تسجيل الدخول",
   "enter_your_name": "أدخل اسمك",
   "enter_your_salon_name": "أدخل اسم صالونك",
@@ -908,6 +909,7 @@
   "sending_otp": "جاري إرسال كود التحقق...",
   "service_price": "السعر",
   "service_name_invoice": "الخدمة",
+  "times_shown_in_salon_timezone": "يتم عرض الأوقات بتوقيت الصالون ({})",
   "service_counter": "العداد",
   "discount": "الخصم",
   "total_credit": "مجموع البطاقة",
@@ -1426,5 +1428,7 @@
   "maximize": "تكبير",
   "split": "تقسيم",
   "loading_short": "يحدث",
-  "done":"تم"  
+  "done": "تم",
+  "hello": "مرحبا",
+  "my_purchases": "مشترياتي"
 }

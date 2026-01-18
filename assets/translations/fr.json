@@ -607,7 +607,8 @@
   "the_reports": "Rapports",
   "the_list": "Liste",
   "no_reservations_added_yet": "Aucune réservation n'a encore été ajoutée. Commencez à gérer et organiser votre entreprise et ajoutez la première réservation",
-  "adding_reservation": "Ajout de réservation",
+  "adding_reservation": "Ajouter la réservation",
+  "confirming_reservation": "Confirmer la réservation",
   "the_reservations": "Les réservations",
   "hijri": "Hégirien",
   "gregorian": "Grégorien",
@@ -811,7 +812,7 @@
   "you_should_specify_the_service": "Vous devez spécifier le service",
   "enter_service_name_in_ar": "Saisir le nom du service en arabe",
   "enter_service_name_in_en": "Saisir le nom du service en anglais",
-  "editing_reservation": "Modification de la réservation",
+  "editing_reservation": "Modifier la réservation",
   "login_short": "Connexion",
   "enter_your_name": "Entrez votre nom",
   "enter_your_salon_name": "Entrez le nom de votre salon",
@@ -1380,5 +1381,8 @@
   "maximize": "Maximiser",
   "split": "Scinder",
   "loading_short": "Chargement",
-  "done": "Terminé"
+  "times_shown_in_salon_timezone": "Les heures sont affichées dans le fuseau horaire du salon ({})",
+  "done": "Terminé",
+  "hello": "Bonjour",
+  "my_purchases": "Mes achats"
 }

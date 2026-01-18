@@ -607,7 +607,8 @@
   "the_reports": "رپورٹس",
   "the_list": "فہرست",
   "no_reservations_added_yet": "ابھی تک کوئی ریزرویشن شامل نہیں کی گئی ہے۔ اپنے کاروبار کا انتظام اور تنظیم شروع کریں اور پہلی ریزرویشن شامل کریں۔",
-  "adding_reservation": "ریزرویشن شامل کرنا",
+  "adding_reservation": "ریزرویشن شامل کریں",
+  "confirming_reservation": "ریزرویشن کی تصدیق کریں",
   "the_reservations": "ریزرویشنز",
   "hijri": "ہجری",
   "gregorian": "عیسوی",
@@ -811,7 +812,7 @@
   "you_should_specify_the_service": "آپ کو سروس کی وضاحت کرنی چاہیے۔",
   "enter_service_name_in_ar": "عربی میں سروس کا نام درج کریں",
   "enter_service_name_in_en": "انگریزی میں سروس کا نام درج کریں",
-  "editing_reservation": "ریزرویشن میں ترمیم",
+  "editing_reservation": "ریزرویشن کو ایڈٹ کریں",
   "login_short": "لاگ ان",
   "enter_your_name": "اپنا نام درج کریں",
   "enter_your_salon_name": "اپنے سیلون کا نام درج کریں",
@@ -1380,5 +1381,8 @@
   "maximize": "بڑا کریں",
   "split": "تقسیم کریں",
   "loading_short": "لوڈ ہو رہا ہے",
-  "done": "مکمل"
+  "times_shown_in_salon_timezone": "اوقات سیلون کے ٹائم زون ({}) میں دکھائے جاتے ہیں",
+  "done": "مکمل",
+  "hello": "ہیلو",
+  "my_purchases": "میری خریداری"
 }

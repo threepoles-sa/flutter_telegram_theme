@@ -607,7 +607,8 @@
   "the_reports": "Mga Ulat",
   "the_list": "Listahan",
   "no_reservations_added_yet": "Wala pang reservation na naidagdag. Simulan ang pamamahala at pag-oorganisa ng iyong negosyo at idagdag ang unang reservation",
-  "adding_reservation": "Nagdaragdag ng reservation",
+  "adding_reservation": "Idagdag ang reservation",
+  "confirming_reservation": "Kumpirmahin ang reservation",
   "the_reservations": "Ang mga reservation",
   "hijri": "Hijri",
   "gregorian": "Gregorian",
@@ -811,7 +812,7 @@
   "you_should_specify_the_service": "Dapat mong tukuyin ang serbisyo",
   "enter_service_name_in_ar": "Ilagay ang pangalan ng serbisyo sa Arabic",
   "enter_service_name_in_en": "Ilagay ang pangalan ng serbisyo sa English",
-  "editing_reservation": "Ine-edit ang reservation",
+  "editing_reservation": "I-edit ang reservation",
   "login_short": "Mag-log in",
   "enter_your_name": "Ilagay ang iyong pangalan",
   "enter_your_salon_name": "Ilagay ang pangalan ng iyong salon",
@@ -1380,5 +1381,8 @@
   "maximize": "Palakihin",
   "split": "Hatiin",
   "loading_short": "Naglo-load",
-  "done": "Tapos"
+  "times_shown_in_salon_timezone": "Ipinapakita ang mga oras sa time zone ng salon ({})",
+  "done": "Tapos",
+  "hello": "Kumusta",
+  "my_purchases": "Aking mga pagbili"
 }

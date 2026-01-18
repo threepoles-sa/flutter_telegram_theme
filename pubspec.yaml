@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 1.8.0+140
+version: 1.8.0+144
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -57,8 +57,8 @@ dependencies:
   flutter_contacts: ^1.1.9+2
   dynamic_page:
     path: ../tp_flutter_packages/packages/dynamic_page
-  in_app_whatsapp:
-    path: ../tp_flutter_modules/modules/in_app_whatsapp
+  # in_app_whatsapp:
+  #   path: ../tp_flutter_modules/modules/in_app_whatsapp
   module_config:
     path: ../tp_flutter_modules/modules/module_config
   nfc_manager: ^4.1.1
@@ -93,7 +93,7 @@ dependencies:
   easy_refresh: ^3.4.0
   shimmer: ^3.0.0
   mirai_dropdown_menu: ^0.0.8+2
-  expansion_tile_group: ^2.2.0
+  expansion_tile_group: ^2.3.0
   flutter_staggered_grid_view: ^0.7.0
   app_settings: ^6.1.1
   system_settings_2: ^3.0.1

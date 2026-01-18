@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/reservation_x.dart';
+import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -569,6 +569,9 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
 
   /// Build reservation status dots with counts
   List<Widget> _buildReservationDots(List<Reservation> reservations) {
+    final DateTime currentSalonTime =
+        DateTimeUtils.getCurrentTimeInSalonTimezone();
+
     // Group by status
     final Map<String, int> statusCounts = <String, int>{};
     for (final Reservation reservation in reservations) {
@@ -590,10 +593,14 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
           margin: const EdgeInsets.only(bottom: 2),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
-            color: reservation.badgeColor.withOpacity(0.1),
+            color: reservation
+                .badgeColor(referenceTime: currentSalonTime)
+                .withOpacity(0.1),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: reservation.badgeColor.withOpacity(0.3),
+              color: reservation
+                  .badgeColor(referenceTime: currentSalonTime)
+                  .withOpacity(0.3),
               width: 0.5,
             ),
           ),
@@ -605,11 +612,15 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                 width: 6,
                 height: 6,
                 decoration: BoxDecoration(
-                  color: reservation.badgeColor,
+                  color: reservation.badgeColor(
+                    referenceTime: currentSalonTime,
+                  ),
                   shape: BoxShape.circle,
                   boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: reservation.badgeColor.withOpacity(0.5),
+                      color: reservation
+                          .badgeColor(referenceTime: currentSalonTime)
+                          .withOpacity(0.5),
                       blurRadius: 2,
                       spreadRadius: 0.5,
                     ),
@@ -623,7 +634,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.bold,
-                  color: reservation.badgeColor,
+                  color: reservation.badgeColor(referenceTime: currentSalonTime),
                   letterSpacing: 0.3,
                 ),
               ),

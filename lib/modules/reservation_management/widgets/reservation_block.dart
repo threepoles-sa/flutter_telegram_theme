@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:salon_template/data/extensions/reservation_x.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 
@@ -23,7 +24,9 @@ class ReservationBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color statusColor = reservation.badgeColor;
+    final Color statusColor = reservation.badgeColor(
+      referenceTime: DateTimeUtils.getCurrentTimeInSalonTimezone(),
+    );
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         // Heuristics for very small timeline blocks.
@@ -65,7 +68,9 @@ class ReservationBlock extends StatelessWidget {
                 ],
               ),
               child: Text(
-                reservation.badgeString,
+                reservation.badgeString(
+                  referenceTime: DateTimeUtils.getCurrentTimeInSalonTimezone(),
+                ),
                 style: statusStyle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

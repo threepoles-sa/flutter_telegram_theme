@@ -30,9 +30,9 @@ import 'package:salon_template/modules/reservation_management/calendar_day_detai
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_legend.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_view.dart';
+import 'package:salon_template/modules/reservation_management/widgets/reservation_floating_toolbar.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_three_days_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/view_mode_tab_bar.dart';
-import 'package:salon_template/modules/reservation_management/widgets/reservation_floating_toolbar.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -330,6 +330,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                       NewReservationRoute(
                         initialDateTime: selectedDateTime,
                         isQuickTimeMode: !hasTime,
+                        onReservationCreated: (Reservation value) {
+                          final cubit = context
+                              .read<ReservationManagementCubit>();
+                          if (cubit.isClosed) return;
+                          cubit.upsertReservation(value, refreshAfter: true);
+                        },
                       ),
                     );
                   },
@@ -1069,18 +1075,18 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                       )
                                       ? appRouter.push(
                                           NewReservationRoute(
-                                            onReservationCreated: (Reservation value) =>
-                                                context
-                                                    .read<
-                                                      ReservationManagementCubit
-                                                    >()
-                                                    .isClosed
-                                                ? null
-                                                : context
+                                            onReservationCreated:
+                                                (Reservation value) {
+                                                  final cubit = context
                                                       .read<
                                                         ReservationManagementCubit
-                                                      >()
-                                                      .updateReservationGroup(),
+                                                      >();
+                                                  if (cubit.isClosed) return;
+                                                  cubit.upsertReservation(
+                                                    value,
+                                                    refreshAfter: true,
+                                                  );
+                                                },
                                           ),
                                         )
                                       : null,
