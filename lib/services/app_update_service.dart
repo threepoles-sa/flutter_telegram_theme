@@ -75,6 +75,13 @@ class AppUpdateService {
   final List<String> _flowLogs = [];
 
   Future<void> checkAndShowPlayInAppUpdate() async {
+    // Skip automatic checks in debug mode unless a debug-simulation flag is set.
+    if (kDebugMode && !_debugForceShowForcePage) {
+      _flowLogs.clear();
+      _flowLogs.add('Skipped update check in debug mode');
+      return;
+    }
+
     if (_isCheckingForUpdate) {
       return;
     }
@@ -313,6 +320,12 @@ class AppUpdateService {
 
   /// Public method to check for updates with better timing
   Future<void> checkForUpdateWhenReady() async {
+    // In development keep checks off by default — simulations still work.
+    if (kDebugMode && !_debugForceShowForcePage) {
+      _flowLogs.add('Skipping scheduled update check in debug mode');
+      return;
+    }
+
     // Wait a bit for the app to stabilize
     await Future.delayed(const Duration(milliseconds: 500));
 
@@ -918,6 +931,12 @@ class AppUpdateService {
 
   Future<void> checkPendingFlexibleUpdateOnResume(BuildContext context) async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return;
+    }
+
+    // Don't run pending checks in debug unless explicitly simulating.
+    if (kDebugMode && !_debugForceShowForcePage) {
+      _flowLogs.add('Skipping pending flexible check in debug mode');
       return;
     }
 
