@@ -58,6 +58,7 @@ import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -266,7 +267,7 @@ class _IntroViewState extends State<IntroView>
     try {
       _markNavigatedAway();
       context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-        OnboardingRoute(isLoginMode: true),
+        OnboardingRoute(),
       ]);
     } catch (navError, navStack) {
       logger.e(
@@ -409,7 +410,9 @@ class _IntroViewState extends State<IntroView>
       'Salon: ${authSettings?.activeSalonId}, User: ${authSettings?.activeUserId} activeToken: $activeToken',
     );
 
-    if (activeToken != null) {
+    // Only load user/salon data if we have both a valid token AND an active user ID
+    // If activeUserId is null (after logout), skip API calls to avoid hanging on stale tokens
+    if (activeToken != null && authSettings?.activeUserId != null) {
       try {
         await Future.wait(<Future<bool>>[
           // Get user data & salon data
@@ -691,7 +694,7 @@ class _IntroViewState extends State<IntroView>
       if (context.mounted) {
         if (flavor.isProduction) {
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-            OnboardingRoute(isLoginMode: true),
+            OnboardingRoute(),
           ]);
         } else {
           _showErrorOnScreen(e, s);
@@ -765,7 +768,7 @@ class _IntroViewState extends State<IntroView>
       if (context.mounted) {
         if (flavor.isProduction) {
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-            OnboardingRoute(isLoginMode: true),
+            OnboardingRoute(),
           ]);
         } else {
           _showErrorOnScreen(e, s);
@@ -1040,7 +1043,6 @@ class _IntroViewState extends State<IntroView>
     try {
       CountryHelper.getCountryCode();
 
-      // Handle case when services are already registered (e.g., browser back after logout)
       if (GetIt.I.isRegistered<AppServices>() &&
           GetIt.I.isRegistered<ApiBaseHelper>() &&
           GetIt.I.isRegistered<CacheBase>()) {
@@ -1050,7 +1052,7 @@ class _IntroViewState extends State<IntroView>
         if (appServices.user == null && appServices.salon == null) {
           if (context.mounted) {
             context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-              OnboardingRoute(isLoginMode: true),
+              OnboardingRoute(),
             ]);
           }
           return;
@@ -1263,7 +1265,7 @@ class _IntroViewState extends State<IntroView>
           try {
             _markNavigatedAway();
             context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-              OnboardingRoute(isLoginMode: true),
+              OnboardingRoute(),
             ]);
           } catch (navError, navStack) {
             logger.e(
@@ -1295,10 +1297,22 @@ class _IntroViewState extends State<IntroView>
     required bool isUserLoggedIn,
   }) async {
     try {
-      // If navigating to onboarding, ensure prefetch and registration first
+      // If navigating to onboarding, check salon status to determine mode
       if (routeTo == '/onboarding' || routeTo == OnboardingRoute.name) {
-        // Prefetch already handled in loadData, so just navigate
-        context.appRouter.replace(OnboardingRoute());
+        // Check if we should open in complete account mode
+        final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+        final String? statusName = appServices?.salon?.status.name;
+        final String? cachedStatus = GetIt.I.getSafe<CacheBase>()?.getString(
+          'onboarding_status',
+        );
+        final bool isIncompleteOnboarding =
+            statusName == 'onboardingIncompleteBeforeReg' ||
+            statusName == 'onboardingIncompleteAfterReg' ||
+            cachedStatus == 'onboardingIncompleteBeforeReg' ||
+            cachedStatus == 'onboardingIncompleteAfterReg';
+        context.appRouter.replace(
+          OnboardingRoute(isCompleteAccount: isIncompleteOnboarding),
+        );
         return;
       }
 
@@ -1391,7 +1405,7 @@ class _IntroViewState extends State<IntroView>
       if (context.mounted) {
         if (flavor.isProduction) {
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-            OnboardingRoute(isLoginMode: true),
+            OnboardingRoute(),
           ]);
         } else {
           _showErrorOnScreen(e, s);
@@ -1505,7 +1519,7 @@ class _IntroViewState extends State<IntroView>
                                       if (context.mounted) {
                                         context.appRouter.replaceAll(
                                           <PageRouteInfo<Object?>>[
-                                            OnboardingRoute(isLoginMode: true),
+                                            OnboardingRoute(),
                                           ],
                                         );
                                       }

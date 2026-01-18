@@ -1385,5 +1385,7 @@
   "maximize": "Ekranı kapla",
   "split": "Böl",
   "loading_short": "Yükleniyor",
-  "done": "Tamam"
+  "done": "Tamam",
+  "welcome_fallback_title": "Sharik'e Hoş Geldiniz",
+  "welcome_fallback_subtitle": "Akıllı Salon Yönetimi"
 }

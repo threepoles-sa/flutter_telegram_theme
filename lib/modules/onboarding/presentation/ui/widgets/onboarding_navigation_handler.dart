@@ -13,10 +13,12 @@ import 'package:salon_template/modules/authentication/register/cubit/register_cu
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
+import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 
 class OnboardingNavigationHandler {
@@ -30,12 +32,9 @@ class OnboardingNavigationHandler {
   }) async {
     final OnboardingCubit cubit = context.read<OnboardingCubit>();
 
-    switch (config.type) {
-      case OnboardingScreenType.salonType:
-        // Move to register screen
-        cubit.nextScreen();
-        break;
 
+
+    switch (config.type) {
       case OnboardingScreenType.registerStep1:
         // Validate step 1 and move to step 2
         final RegisterCubit? registerCubit1 = context.read<RegisterCubit?>();
@@ -103,75 +102,82 @@ class OnboardingNavigationHandler {
             await completeAccountCubit2.submit();
             
             // Submit onboarding answers after successful account completion
+            // Fire and forget - don't block navigation or show errors
             if (completeAccountCubit2.state.status == RequestStatus.success) {
-              await cubit.submitOnboarding();
+              cubit.markAsRegistered();
+              cubit.nextScreen();
             }
           }
         } else {
           cubit.nextScreen();
         }
-        GetIt.I.get<CacheBase>().putBool('onboarding_incomplete', false);
-        break;
-
-      case OnboardingScreenType.summary:
-        // Submit onboarding
-        final bool success = await cubit.submitOnboarding();
-
-        if (!success) {
-          // Show error snackbar if submission failed
-          if (context.mounted) {
-            final String errorMessage =
-                cubit.state.error ?? LocaleKeys.error_happened.tr();
-            context.showErrorSnackBar(message: errorMessage);
-          }
-          return;
-        }
-
-        // On success, fade background to white then navigate
-        if (!context.mounted) {
-          return;
-        }
-        // Fade to white
-        setFadeToWhite(true);
-        await Future.delayed(const Duration(milliseconds: 450));
-
-        if (!context.mounted) {
-          return;
-        }
-
-        cubit.restoreDefaultSystemUi();
-
-        // Handle different flow types
-
-        // FirstLaunch or Register flows - show welcome sheet
-        final AppServices? appServices = GetIt.I.getSafe<AppServices>();
-        if (appServices == null) {
-          // Fallback to login if no app services
-          AutoRouter.of(context).replace(OnboardingRoute(isLoginMode: true));
-          return;
-        }
-        GetIt.I.get<CacheBase>().putBool('onboarding_incomplete', false);
-        context.router.replace(NavigationBarRoute());
-        break;
-
-      case OnboardingScreenType.previousExperience:
-      case OnboardingScreenType.support:
-        // Skippable screens - clear if no selection
-        if (!config.hasSelection(context.read<OnboardingCubit>().state)) {
-          if (config.screenId != null) {
-            cubit.clearAnswer(sectionKey: config.screenId!);
-          }
-        }
-        cubit.nextScreen();
         break;
 
       default:
-        // Normal navigation
-        cubit.nextScreen();
-        break;
-    }
-  }
+    // Generic check for last screen to trigger submission
+    if (cubit.state.isLastScreen) {
+      // Submit onboarding final active status
+      final bool success = await cubit.submitOnboarding(status: SalonStatus.active.value);
 
+      if (!success) {
+        // Show error snackbar if submission failed
+        if (context.mounted) {
+          final String errorMessage =
+              cubit.state.error ?? LocaleKeys.error_happened.tr();
+          context.showErrorSnackBar(message: errorMessage);
+        }
+        return;
+      }
+
+      // On success, fade background to white then navigate
+      if (!context.mounted) {
+        return;
+      }
+      // Fade to white
+      setFadeToWhite(true);
+      await Future.delayed(const Duration(milliseconds: 450));
+
+      if (!context.mounted) {
+        return;
+      }
+
+      cubit.restoreDefaultSystemUi();
+
+      // Handle different flow types
+
+      // FirstLaunch or Register flows - show welcome sheet
+      final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+      if (appServices == null) {
+        // Fallback to login if no app services
+        AutoRouter.of(context).replace(OnboardingRoute(isLoginMode: true));
+        return;
+      }
+      
+      // Update salon status to active in memory so guard doesn't redirect back
+      final Salon? currentSalon = appServices.salon;
+      if (currentSalon != null) {
+        await appServices.updateSalon(
+          currentSalon.copyWith(status: SalonStatus.active),
+        );
+      }
+      
+      GetIt.I.get<CacheBase>().removeKey('onboarding_status');
+      context.router.replace(NavigationBarRoute());
+      return;
+    }
+
+    // Skippable screens - clear if no selection
+    if (config.canSkip(cubit.state) && !config.hasSelection(cubit.state)) {
+        if (config.screenId != null) {
+          cubit.clearAnswer(sectionKey: config.screenId!);
+        }
+    }
+
+    // Normal navigation for everything else
+    cubit.nextScreen();
+  }
+}
+  
   /// Handle previous button press with screen-specific logic
   static Future<void> handlePrevious({
     required BuildContext context,
@@ -183,8 +189,20 @@ class OnboardingNavigationHandler {
     final OnboardingCubit cubit = context.read<OnboardingCubit>();
     final OnboardingState state = cubit.state;
 
-    // Handle special cases for first screen of complete account flow
-    if (state.currentScreenIndex == 0 && state.isCompleteAccount) {
+    // Handle special cases for first screen when user is logged in
+    // User is logged in when: isCompleteAccount OR skipRegistration (resumed after registration)
+    final bool isLoggedIn = state.isCompleteAccount || state.skipRegistration;
+    
+    // Check if this is first after-reg screen (user can't go back to OTP)
+    final String? firstAfterRegKey = OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(state.content);
+    final bool isFirstAfterRegScreen = config.screenId == firstAfterRegKey;
+    
+    // Show logout dialog when: first screen and logged in, OR first after-reg screen when resumed from after-reg status
+    // For onboardingIncompleteBeforeReg, resumedAfterReg=false, so no logout on first after-reg screen
+    final bool showLogoutDialog = (state.currentScreenIndex == 0 && isLoggedIn) ||
+        (isFirstAfterRegScreen && state.resumedAfterReg);
+    
+    if (showLogoutDialog) {
       final TextTheme textTheme = Theme.of(context).textTheme;
       CustomBottomSheet.show(
         context.router.root.navigatorKey.currentContext ?? context,
@@ -217,7 +235,9 @@ class OnboardingNavigationHandler {
                         context.router.root.maybePop();
 
                         try {
-                          await GetIt.I<AppServices>().signOut();
+                          await GetIt.I<AppServices>().signOut(
+                            isLogoutPermanently: true,
+                          );
                         } finally {
                           try {
                             await OneSignalService.logoutUser();
@@ -226,9 +246,9 @@ class OnboardingNavigationHandler {
                         if (!context.mounted) {
                           return;
                         }
-                        context.replaceRoute(
+                        context.router.root.replaceAll(<PageRouteInfo<Object?>>[
                           OnboardingRoute(isLoginMode: true, key: UniqueKey()),
-                        );
+                        ]);
                       },
                       child: Text(LocaleKeys.sign_out.tr()),
                     ),
@@ -255,8 +275,11 @@ class OnboardingNavigationHandler {
       cubit.clearAnswer(sectionKey: config.screenId!);
     }
 
-    if (config.type == OnboardingScreenType.valueProposition &&
-        !state.isCompleteAccount) {
+    // Check if we are at index 1 and going back to Welcome (index 0) in the standard flow
+    // Standard flow (!isCompleteAccount, !skipRegistration) starts with Welcome(0) -> ValueProp(1)
+    if (state.currentScreenIndex == 1 &&
+        !state.isCompleteAccount &&
+        !state.skipRegistration) {
       cubit.setBackFromValueProp(true);
 
       // Fade from gradient back to white when returning to welcome

@@ -29,14 +29,16 @@ class OnboardingButtonBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Map PageView index to config index based on flow type
-    final int configIndex = OnboardingScreenBuilder.getConfigIndex(
+    final String? sectionKey = OnboardingScreenBuilder.getSectionKeyAt(
       state.currentScreenIndex,
+      state.content,
       state.isCompleteAccount,
+      skipRegistration: state.skipRegistration,
     );
 
-    final OnboardingScreenConfig? config = OnboardingScreenConfig.getConfig(
-      configIndex,
-    );
+    final OnboardingScreenConfig? config = sectionKey != null
+        ? OnboardingScreenConfig.getConfigByKey(sectionKey)
+        : null;
 
     if (config == null) return const SizedBox.shrink();
 
@@ -79,53 +81,65 @@ class OnboardingButtonBar extends StatelessWidget {
     final String nextButtonText = config.getButtonText(state);
 
     final bool isLoading =
-      (config.type == OnboardingScreenType.summary && state.isLoading) ||
-      (isRegisterScreen && registerLoading) ||
-      (isCompleteAccountScreen && completeAccountLoading) ||
-      (config.type == OnboardingScreenType.otpVerification && state.otpSubmitting);
+        (state.isLastScreen && state.isLoading) ||
+        (isRegisterScreen && registerLoading) ||
+        (isCompleteAccountScreen && completeAccountLoading) ||
+        (config.type == OnboardingScreenType.otpVerification &&
+            state.otpSubmitting);
 
     // Determine previous button text based on flow and position
+    // Show logout button on first screen when user is logged in
+    // Also show logout on first after-reg screen (user can't go back to OTP)
+    final bool isLoggedIn = state.isCompleteAccount || state.skipRegistration;
+    final String? firstAfterRegKey = OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(state.content);
+    final bool isFirstAfterRegScreen = config.screenId == firstAfterRegKey;
+    
+    // Show logout button when: first screen and logged in, OR first after-reg screen when resumed from after-reg status
+    // For onboardingIncompleteBeforeReg, resumedAfterReg=false, so no logout on first after-reg screen
+    final bool showLogoutButton = (isLoggedIn && state.currentScreenIndex == 0) ||
+        (isFirstAfterRegScreen && state.resumedAfterReg);
+    
     String previousButtonText;
-    if (state.isCompleteAccount && state.currentScreenIndex == 0) {
+    if (showLogoutButton) {
       previousButtonText = LocaleKeys.sign_out.tr();
     } else {
       previousButtonText = LocaleKeys.previous.tr();
     }
 
+    // Determine button layout
+    // Show previous/logout button when: can navigate back OR showing logout
+    final bool showPrevious =
+        state.currentScreenIndex > 0 || isLoggedIn || showLogoutButton;
+    
+    // Single button only when there's truly nothing to go back to and not showing logout
+    final bool isSingleButton = !showPrevious;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-      child: config.type == OnboardingScreenType.previousExperience
-          ? // For previous experience, show single centered button
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 400),
-                child: IndicatorButton(
-                  text: nextButtonText,
-                  isLoading: isLoading,
-                  bgColor: Colors.white,
-                  textColor: Colors.black,
-                  isEnabled: canProceed,
-                  onPressed: () => OnboardingNavigationHandler.handleNext(
-                    context: context,
-                    config: config,
-                    collapseBackground: collapseBackground,
-                    reverseBackgroundAnimation: reverseBackgroundAnimation,
-                    setFadeToWhite: setFadeToWhite,
-                  ),
-                ),
+      child: isSingleButton
+          ? // Single centered button
+          Center(
+              child: _buildNextButton(
+                context,
+                config,
+                isLoading,
+                canProceed,
+                nextButtonText,
+                otpCubit,
+                registerCubit,
+                completeAccountCubit,
               ),
             )
-          : // For all other screens, show two buttons
-            Row(
+          : // Two buttons
+          Row(
               children: <Widget>[
                 Expanded(
                   child: IndicatorButton(
                     text: previousButtonText,
                     isLoading: false,
                     outlined: true,
-                    isEnabled:
-                        (config.type != OnboardingScreenType.summary ||
-                            !state.isLoading) &&
+                     isEnabled:
+                        (!state.isLastScreen || !state.isLoading) &&
                         (!isRegisterScreen || !registerLoading) &&
                         (!isCompleteAccountScreen || !completeAccountLoading),
                     onPressed: () => OnboardingNavigationHandler.handlePrevious(
@@ -139,114 +153,120 @@ class OnboardingButtonBar extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: isOtpScreen && otpCubit != null
-                      ? BlocBuilder<OtpCubit, OtpState>(
-                          bloc: otpCubit,
-                          builder: (BuildContext context, OtpState otpState) =>
-                              IndicatorButton(
-                                text: nextButtonText,
-                                isLoading: otpState.requestStatus.isLoading,
-                                onLoadingText: LocaleKeys.verifying_the_code
-                                    .tr(),
-                                bgColor: Colors.white,
-                                textColor: Colors.black,
-                                isEnabled:
-                                    otpState.isButtonEnabled &&
-                                    !otpState.requestStatus.isLoading,
-                                onPressed: () async {
-                                  // For OTP screen, call submitOtpValidation directly
-                                  // Find the OTP screen in the current context
-                                  final OtpOnboardingScreenState? otpScreenKey =
-                                      context
-                                          .findAncestorStateOfType<
-                                            OtpOnboardingScreenState
-                                          >();
-                                  if (otpScreenKey != null) {
-                                    await otpScreenKey.submitOtpValidation();
-                                  }
-                                },
-                              ),
-                        )
-                      : isRegisterScreen && registerCubit != null
-                      ? BlocBuilder<RegisterCubit, RegisterState>(
-                          bloc: registerCubit,
-                          builder:
-                              (
-                                BuildContext context,
-                                RegisterState registerState,
-                              ) => IndicatorButton(
-                                text: nextButtonText,
-                                isLoading:
-                                    registerState.requestStatus.isLoading,
-                                onLoadingText:
-                                    config.type ==
-                                        OnboardingScreenType.registerStep2
-                                    ? LocaleKeys.sending_verification_code.tr()
-                                    : nextButtonText,
-                                bgColor: Colors.white,
-                                textColor: Colors.black,
-                                // Always enabled for register screen - let form validation show errors
-                                isEnabled:
-                                    !registerState.requestStatus.isLoading,
-                                onPressed: () =>
-                                    OnboardingNavigationHandler.handleNext(
-                                      context: context,
-                                      config: config,
-                                      collapseBackground: collapseBackground,
-                                      reverseBackgroundAnimation:
-                                          reverseBackgroundAnimation,
-                                      setFadeToWhite: setFadeToWhite,
-                                    ),
-                              ),
-                        )
-                      : isCompleteAccountScreen && completeAccountCubit != null
-                      ? BlocBuilder<CompleteAccountCubit, CompleteAccountState>(
-                          bloc: completeAccountCubit,
-                          builder:
-                              (
-                                BuildContext context,
-                                CompleteAccountState completeAccountState,
-                              ) => IndicatorButton(
-                                text: nextButtonText,
-                                isLoading:
-                                    completeAccountState.status.isLoading,
-                                onLoadingText: LocaleKeys.saving_changes.tr(),
-                                bgColor: Colors.white,
-                                textColor: Colors.black,
-                                // Always enabled for complete account screen - let form validation show errors
-                                isEnabled:
-                                    !completeAccountState.status.isLoading,
-                                onPressed: () =>
-                                    OnboardingNavigationHandler.handleNext(
-                                      context: context,
-                                      config: config,
-                                      collapseBackground: collapseBackground,
-                                      reverseBackgroundAnimation:
-                                          reverseBackgroundAnimation,
-                                      setFadeToWhite: setFadeToWhite,
-                                    ),
-                              ),
-                        )
-                      : IndicatorButton(
-                          text: nextButtonText,
-                          isLoading: isLoading,
-                          onLoadingText: LocaleKeys.saving_changes.tr(),
-                          bgColor: Colors.white,
-                          textColor: Colors.black,
-                          isEnabled: canProceed,
-                          onPressed: () =>
-                              OnboardingNavigationHandler.handleNext(
-                                context: context,
-                                config: config,
-                                collapseBackground: collapseBackground,
-                                reverseBackgroundAnimation:
-                                    reverseBackgroundAnimation,
-                                setFadeToWhite: setFadeToWhite,
-                              ),
-                        ),
+                  child: _buildNextButton(
+                    context,
+                    config,
+                    isLoading,
+                    canProceed,
+                    nextButtonText,
+                    otpCubit,
+                    registerCubit,
+                    completeAccountCubit,
+                  ),
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _buildNextButton(
+    BuildContext context,
+    OnboardingScreenConfig config,
+    bool isLoading,
+    bool canProceed,
+    String nextButtonText,
+    OtpCubit? otpCubit,
+    RegisterCubit? registerCubit,
+    CompleteAccountCubit? completeAccountCubit,
+  ) {
+    if (config.type == OnboardingScreenType.otpVerification &&
+        otpCubit != null) {
+      return BlocBuilder<OtpCubit, OtpState>(
+        bloc: otpCubit,
+        builder: (BuildContext context, OtpState otpState) => IndicatorButton(
+          text: nextButtonText,
+          isLoading: otpState.requestStatus.isLoading,
+          onLoadingText: LocaleKeys.verifying_the_code.tr(),
+          bgColor: Colors.white,
+          textColor: Colors.black,
+          isEnabled:
+              otpState.isButtonEnabled && !otpState.requestStatus.isLoading,
+          onPressed: () async {
+            final OtpOnboardingScreenState? otpScreenKey =
+                context.findAncestorStateOfType<OtpOnboardingScreenState>();
+            if (otpScreenKey != null) {
+              await otpScreenKey.submitOtpValidation();
+            }
+          },
+        ),
+      );
+    }
+
+    if ((config.type == OnboardingScreenType.registerStep1 ||
+            config.type == OnboardingScreenType.registerStep2) &&
+        registerCubit != null) {
+      return BlocBuilder<RegisterCubit, RegisterState>(
+        bloc: registerCubit,
+        builder: (BuildContext context, RegisterState registerState) =>
+            IndicatorButton(
+              text: nextButtonText,
+              isLoading: registerState.requestStatus.isLoading,
+              onLoadingText: config.type == OnboardingScreenType.registerStep2
+                  ? LocaleKeys.sending_verification_code.tr()
+                  : nextButtonText,
+              bgColor: Colors.white,
+              textColor: Colors.black,
+              isEnabled: !registerState.requestStatus.isLoading,
+              onPressed: () => OnboardingNavigationHandler.handleNext(
+                context: context,
+                config: config,
+                collapseBackground: collapseBackground,
+                reverseBackgroundAnimation: reverseBackgroundAnimation,
+                setFadeToWhite: setFadeToWhite,
+              ),
+            ),
+      );
+    }
+
+    if ((config.type == OnboardingScreenType.completeAccountStep1 ||
+            config.type == OnboardingScreenType.completeAccountStep2) &&
+        completeAccountCubit != null) {
+      return BlocBuilder<CompleteAccountCubit, CompleteAccountState>(
+        bloc: completeAccountCubit,
+        builder:
+            (BuildContext context, CompleteAccountState completeAccountState) =>
+                IndicatorButton(
+                  text: nextButtonText,
+                  isLoading: completeAccountState.status.isLoading,
+                  onLoadingText: LocaleKeys.saving_changes.tr(),
+                  bgColor: Colors.white,
+                  textColor: Colors.black,
+                  isEnabled: !completeAccountState.status.isLoading,
+                  onPressed: () => OnboardingNavigationHandler.handleNext(
+                    context: context,
+                    config: config,
+                    collapseBackground: collapseBackground,
+                    reverseBackgroundAnimation: reverseBackgroundAnimation,
+                    setFadeToWhite: setFadeToWhite,
+                  ),
+                ),
+      );
+    }
+
+    return IndicatorButton(
+      text: nextButtonText,
+      isLoading: isLoading,
+      onLoadingText: LocaleKeys.saving_changes.tr(),
+      bgColor: Colors.white,
+      textColor: Colors.black,
+      isEnabled: canProceed,
+      onPressed: () => OnboardingNavigationHandler.handleNext(
+        context: context,
+        config: config,
+        collapseBackground: collapseBackground,
+        reverseBackgroundAnimation: reverseBackgroundAnimation,
+        setFadeToWhite: setFadeToWhite,
+      ),
     );
   }
 }

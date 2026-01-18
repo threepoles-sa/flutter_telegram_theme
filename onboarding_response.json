@@ -1,372 +1,951 @@
 {
-  "welcome": {
-    "title": {
-      "en": "Welcome to Shareek",
-      "ar": "مرحباً بك في شريك"
-    },
-    "subtitle": {
-      "en": "Smart Salon Management",
-      "ar": "إدارة ذكية للصالونات"
-    }
-  },
-  "value_proposition": {
-    "title": {
-      "en": "Welcome to Shareek!",
-      "ar": "مرحباً بك في شريك!"
-    },
-    "subtitle": {
-      "en": "Design your business to earn more",
-      "ar": "صمم عملك ليربح أكثر"
-    },
-    "description": {
-      "en": "Integrated management for your salon. We help you optimize operations, reduce errors, and increase profits.",
-      "ar": "إدارة متكاملة لصالونك. نساعدك على تحسين العمليات وتقليل الأخطاء وزيادة الأرباح."
-    }
-  },
-  "salon_type": {
-    "question_id": 1,
-    "title": {
-      "en": "What type of salon do you manage?",
-      "ar": "ما نوع الصالون الذي تديره؟"
-    },
-    "options": [
-      {
-        "id": "mens_salon",
-        "answer_id": 1,
-        "text": {
-          "en": "Men's Salon",
-          "ar": "صالون رجالي"
-        },
-        "icon": 58309
-      },
-      {
-        "id": "womens_salon",
-        "answer_id": 2,
-        "text": {
-          "en": "Women's Salon",
-          "ar": "صالون نسائي"
-        },
-        "icon": 57953
-      },
-      {
-        "id": "other_sector",
-        "answer_id": 3,
-        "text": {
-          "en": "Other Sector",
-          "ar": "قطاع آخر"
-        },
-        "icon": 58463,
-        "show_field": true,
-        "is_field_required": false,
-        "question_id": 2,
-        "field_hint": {
-          "en": "Sector name",
-          "ar": "اسم القطاع"
-        },
-        "field_title": {
-          "en": "Please specify your sector",
-          "ar": "يرجى تحديد القطاع"
-        }
-      }
-    ]
-  },
-  "previous_experience": {
-    "question_id": 3,
-    "title": {
-      "en": "Do you have previous experience with management systems?",
-      "ar": "هل لديك خبرة سابقة في استخدام أنظمة الإدارة؟"
-    },
-    "options": [
-      {
-        "id": "yes",
-        "answer_id": 4,
-        "text": {
-          "en": "Yes, I have experience",
-          "ar": "نعم لدي خبرة"
-        },
-        "icon": 57686,
-        "show_field": true,
-        "is_field_required": false,
-        "question_id": 4,
-        "field_hint": {
-          "en": "System name",
-          "ar": "اسم النظام"
-        },
-        "field_title": {
-          "en": "Please specify which system",
-          "ar": "يرجى تحديد اسم النظام"
-        },
-        "other_options": [
-          {
-            "id": "microsoft_excel",
-            "answer_id": 6,
-            "text": {
-              "en": "Microsoft Excel",
-              "ar": "مايكروسوفت إكسل"
+    "data": [
+        {
+            "id": 9,
+            "section_key": "welcome",
+            "type": "text",
+            "icon": null,
+            "image": null,
+            "max_selections": null,
+            "is_required": false,
+            "is_active": true,
+            "can_add_note": false,
+            "sort_order": 1,
+            "before_registeration": true,
+            "progress_tab_title": {
+                "en": "Account Info",
+                "ar": "بيانات الحساب",
+                "fr": "Informations du compte",
+                "tr": "Hesap Bilgileri",
+                "tl": "Impormasyon ng Account",
+                "ur": "اکاؤنٹ کی معلومات",
+                "ceb": "Impormasyon sa Account"
             },
-            "icon": 57706
-          },
-          {
-            "id": "manual_paper",
-            "answer_id": 7,
-            "text": {
-              "en": "Manual / Paper-based",
-              "ar": "يدوي / ورقي"
+            "title": {
+                "en": "Welcome to Shareek",
+                "ar": "مرحباً بك في شريك",
+                "fr": "Bienvenue sur Shareek",
+                "tr": "Shareek'e Hoş Geldiniz",
+                "tl": "Maligayang pagdating sa Shareek",
+                "ur": "Shareek میں خوش آمدید",
+                "ceb": "Maayong pag-abot sa Shareek"
             },
-            "icon": 58355
-          }
-        ]
-      },
-      {
-        "id": "no",
-        "answer_id": 5,
-        "text": {
-          "en": "No, this is my first time",
-          "ar": "لا، هذه أول مرة"
+            "subtitle": {
+                "en": "Smart Salon Management",
+                "ar": "إدارة ذكية للصالونات",
+                "fr": "Gestion intelligente des salons",
+                "tr": "Akıllı Salon Yönetimi",
+                "tl": "Matalinong Pamamahala ng Salon",
+                "ur": "سمارٹ سیلون مینجمنٹ",
+                "ceb": "Maalamon nga Pagdumala sa Salon"
+            }
         },
-        "icon": 57706
-      }
+        {
+            "id": 10,
+            "section_key": "value_proposition",
+            "type": "text",
+            "icon": 57628,
+            "image": null,
+            "max_selections": null,
+            "is_required": false,
+            "is_active": true,
+            "can_add_note": false,
+            "sort_order": 2,
+            "before_registeration": true,
+            "progress_tab_title": {
+                "en": "Account Info",
+                "ar": "بيانات الحساب",
+                "fr": "Informations du compte",
+                "tr": "Hesap Bilgileri",
+                "tl": "Impormasyon ng Account",
+                "ur": "اکاؤنٹ کی معلومات",
+                "ceb": "Impormasyon sa Account"
+            },
+            "title": {
+                "en": "Welcome to Shareek!",
+                "ar": "مرحباً بك في شريك!",
+                "fr": "Bienvenue sur Shareek !",
+                "tr": "Shareek'e Hoş Geldiniz!",
+                "tl": "Maligayang pagdating sa Shareek!",
+                "ur": "Shareek میں خوش آمدید!",
+                "ceb": "Maayong pag-abot sa Shareek!"
+            },
+            "subtitle": {
+                "en": "Design your business to earn more",
+                "ar": "صمم عملك ليربح أكثر",
+                "fr": "Structurez votre activité pour gagner plus",
+                "tr": "Daha fazla kazanmak için işinizi tasarlayın",
+                "tl": "Ayusin ang negosyo para kumita nang mas malaki",
+                "ur": "زیادہ کمانے کے لیے اپنے کاروبار کو بہتر بنائیں",
+                "ceb": "Ihulma ang imong negosyo aron mas makakwarta"
+            },
+            "description": {
+                "en": "Integrated management for your salon. We help you optimize operations, reduce errors, and increase profits.",
+                "ar": "إدارة متكاملة لصالونك. نساعدك على تحسين العمليات وتقليل الأخطاء وزيادة الأرباح.",
+                "fr": "Une gestion intégrée pour votre salon. Nous vous aidons à optimiser les opérations, réduire les erreurs et augmenter les profits.",
+                "tr": "Salonunuz için entegre yönetim. Operasyonları optimize etmenize, hataları azaltmanıza ve kârı artırmanıza yardımcı oluruz.",
+                "tl": "Pinagsamang pamamahala para sa iyong salon. Tinutulungan ka naming i-optimize ang operasyon, bawasan ang errors, at dagdagan ang kita.",
+                "ur": "آپ کے سیلون کے لیے مربوط مینجمنٹ۔ ہم آپ کو آپریشن بہتر کرنے، غلطیاں کم کرنے، اور منافع بڑھانے میں مدد دیتے ہیں۔",
+                "ceb": "Pinagsamang pagdumala para sa imong salon. Motabang mi sa pagpaayo sa operasyon, pagpakunhod sa sayop, ug pagdugang sa kita."
+            }
+        },
+        {
+            "id": 11,
+            "section_key": "salon_type",
+            "type": "single_choice",
+            "icon": null,
+            "image": null,
+            "max_selections": null,
+            "is_required": true,
+            "is_active": true,
+            "can_add_note": false,
+            "sort_order": 3,
+            "before_registeration": true,
+            "progress_tab_title": {
+                "en": "Account Info",
+                "ar": "بيانات الحساب",
+                "fr": "Informations du compte",
+                "tr": "Hesap Bilgileri",
+                "tl": "Impormasyon ng Account",
+                "ur": "اکاؤنٹ کی معلومات",
+                "ceb": "Impormasyon sa Account"
+            },
+            "title": {
+                "en": "What type of salon do you manage?",
+                "ar": "ما نوع الصالون الذي تديره؟",
+                "fr": "Quel type de salon gérez-vous ?",
+                "tr": "Hangi tür salon yönetiyorsunuz?",
+                "tl": "Anong uri ng salon ang pinamamahalaan mo?",
+                "ur": "آپ کس قسم کا سیلون چلاتے ہیں؟",
+                "ceb": "Unsa nga klase sa salon ang imong gidumala?"
+            },
+            "options": [
+                {
+                    "id": 23,
+                    "key": "mens_salon",
+                    "type": null,
+                    "icon": 58309,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 1,
+                    "text": {
+                        "en": "Men's Salon",
+                        "ar": "صالون رجالي",
+                        "fr": "Salon pour hommes",
+                        "tr": "Erkek Kuaförü",
+                        "tl": "Salon para sa Lalaki",
+                        "ur": "مردوں کا سیلون",
+                        "ceb": "Salon para sa Lalaki"
+                    }
+                },
+                {
+                    "id": 24,
+                    "key": "womens_salon",
+                    "type": null,
+                    "icon": 57953,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 2,
+                    "text": {
+                        "en": "Women's Salon",
+                        "ar": "صالون نسائي",
+                        "fr": "Salon pour femmes",
+                        "tr": "Kadın Kuaförü",
+                        "tl": "Salon para sa Babae",
+                        "ur": "خواتین کا سیلون",
+                        "ceb": "Salon para sa Babaye"
+                    }
+                },
+                {
+                    "id": 25,
+                    "key": "other_sector",
+                    "type": null,
+                    "icon": 58463,
+                    "image": null,
+                    "show_field": "text",
+                    "requires_text": true,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 3,
+                    "text": {
+                        "en": "Other Sector",
+                        "ar": "قطاع آخر",
+                        "fr": "Autre secteur",
+                        "tr": "Diğer Sektör",
+                        "tl": "Ibang Sektor",
+                        "ur": "دیگر شعبہ",
+                        "ceb": "Ubang Sektor"
+                    },
+                    "field_hint": {
+                        "en": "Sector name",
+                        "ar": "اسم القطاع",
+                        "fr": "Nom du secteur",
+                        "tr": "Sektör adı",
+                        "tl": "Pangalan ng sektor",
+                        "ur": "شعبے کا نام",
+                        "ceb": "Ngalan sa sektor"
+                    },
+                    "field_title": {
+                        "en": "Please specify your sector",
+                        "ar": "يرجى تحديد القطاع",
+                        "fr": "Veuillez préciser votre secteur",
+                        "tr": "Lütfen sektörünüzü belirtin",
+                        "tl": "Paki-tukoy ang iyong sektor",
+                        "ur": "براہِ کرم اپنا شعبہ بتائیں",
+                        "ceb": "Palihog isulti ang imong sektor"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "section_key": "previous_experience",
+            "type": "single_choice",
+            "icon": null,
+            "image": null,
+            "max_selections": null,
+            "is_required": true,
+            "is_active": true,
+            "can_add_note": false,
+            "sort_order": 4,
+            "before_registeration": false,
+            "progress_tab_title": {
+                "en": "Customize Experience",
+                "ar": "تخصيص التجربة",
+                "fr": "Personnaliser l'expérience",
+                "tr": "Deneyimi Özelleştir",
+                "tl": "I-customize ang Karanasan",
+                "ur": "تجربہ حسبِ ضرورت بنائیں",
+                "ceb": "I-personalize ang Kasinatian"
+            },
+            "title": {
+                "en": "Do you have previous experience with management systems?",
+                "ar": "هل لديك خبرة سابقة في استخدام أنظمة الإدارة؟",
+                "fr": "Avez-vous déjà utilisé des systèmes de gestion ?",
+                "tr": "Daha önce yönetim sistemleri kullandınız mı?",
+                "tl": "May karanasan ka na ba sa mga management system?",
+                "ur": "کیا آپ کو مینجمنٹ سسٹمز کا پہلے سے تجربہ ہے؟",
+                "ceb": "Naa ba kay naunang kasinatian sa management systems?"
+            },
+            "options": [
+                {
+                    "id": 26,
+                    "key": "yes",
+                    "type": null,
+                    "icon": 57686,
+                    "image": null,
+                    "show_field": "text",
+                    "requires_text": true,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 1,
+                    "text": {
+                        "en": "Yes, I have experience",
+                        "ar": "نعم لدي خبرة",
+                        "fr": "Oui, j'ai de l'expérience",
+                        "tr": "Evet, deneyimim var",
+                        "tl": "Oo, may karanasan ako",
+                        "ur": "جی ہاں، میرے پاس تجربہ ہے",
+                        "ceb": "Oo, naa koy kasinatian"
+                    },
+                    "field_hint": {
+                        "en": "System name",
+                        "ar": "اسم النظام",
+                        "fr": "Nom du système",
+                        "tr": "Sistem adı",
+                        "tl": "Pangalan ng system",
+                        "ur": "سسٹم کا نام",
+                        "ceb": "Ngalan sa sistema"
+                    },
+                    "field_title": {
+                        "en": "Please specify which system",
+                        "ar": "يرجى تحديد اسم النظام",
+                        "fr": "Veuillez préciser quel système",
+                        "tr": "Lütfen hangi sistemi belirtin",
+                        "tl": "Paki-tukoy kung anong system",
+                        "ur": "براہِ کرم بتائیں کون سا سسٹم",
+                        "ceb": "Palihog isulti kung unsang sistema"
+                    },
+                    "other_options": [
+                        {
+                            "id": 28,
+                            "key": "microsoft_excel",
+                            "type": "other_option",
+                            "icon": 57706,
+                            "image": null,
+                            "show_field": null,
+                            "requires_text": false,
+                            "is_field_required": false,
+                            "is_active": true,
+                            "sort_order": 3,
+                            "text": {
+                                "en": "Microsoft Excel",
+                                "ar": "مايكروسوفت إكسل",
+                                "fr": "Microsoft Excel",
+                                "tr": "Microsoft Excel",
+                                "tl": "Microsoft Excel",
+                                "ur": "مائیکروسافٹ ایکسل",
+                                "ceb": "Microsoft Excel"
+                            }
+                        },
+                        {
+                            "id": 29,
+                            "key": "manual_paper",
+                            "type": "other_option",
+                            "icon": 58355,
+                            "image": null,
+                            "show_field": null,
+                            "requires_text": false,
+                            "is_field_required": false,
+                            "is_active": true,
+                            "sort_order": 4,
+                            "text": {
+                                "en": "Manual / Paper-based",
+                                "ar": "يدوي / ورقي",
+                                "fr": "Manuel / Papier",
+                                "tr": "Manuel / Kâğıt",
+                                "tl": "Manual / Papel",
+                                "ur": "دستی / کاغذی",
+                                "ceb": "Manwal / Papel"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "id": 27,
+                    "key": "no",
+                    "type": null,
+                    "icon": 57706,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 2,
+                    "text": {
+                        "en": "No, this is my first time",
+                        "ar": "لا، هذه أول مرة",
+                        "fr": "Non, c'est la première fois",
+                        "tr": "Hayır, ilk kez kullanacağım",
+                        "tl": "Hindi, unang beses ko ito",
+                        "ur": "نہیں، یہ میری پہلی بار ہے",
+                        "ceb": "Dili, karon pa ni nako"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "section_key": "priority",
+            "type": "single_choice",
+            "icon": null,
+            "image": null,
+            "max_selections": null,
+            "is_required": true,
+            "is_active": true,
+            "can_add_note": false,
+            "sort_order": 5,
+            "before_registeration": false,
+            "progress_tab_title": {
+                "en": "Customize Experience",
+                "ar": "تخصيص التجربة",
+                "fr": "Personnaliser l'expérience",
+                "tr": "Deneyimi Özelleştir",
+                "tl": "I-customize ang Karanasan",
+                "ur": "تجربہ حسبِ ضرورت بنائیں",
+                "ceb": "I-personalize ang Kasinatian"
+            },
+            "title": {
+                "en": "What's your top priority for developing your business?",
+                "ar": "ما هي أولويتك القصوى لتطوير عملك؟",
+                "fr": "Quelle est votre priorité principale pour développer votre activité ?",
+                "tr": "İşinizi geliştirmek için en büyük önceliğiniz nedir?",
+                "tl": "Ano ang pangunahing prayoridad mo para palaguin ang negosyo?",
+                "ur": "اپنا کاروبار بڑھانے کے لیے آپ کی سب سے بڑی ترجیح کیا ہے؟",
+                "ceb": "Unsa ang imong pinakaunang prayoridad sa pagpauswag sa negosyo?"
+            },
+            "options": [
+                {
+                    "id": 30,
+                    "key": "increase_profits",
+                    "type": null,
+                    "icon": 59007,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 1,
+                    "text": {
+                        "en": "Increase Net Profits",
+                        "ar": "رفع الأرباح الصافية",
+                        "fr": "Augmenter les bénéfices nets",
+                        "tr": "Net Kârı Artırmak",
+                        "tl": "Dagdagan ang Net Profit",
+                        "ur": "خالص منافع بڑھانا",
+                        "ceb": "Padak-a ang Net Profit"
+                    },
+                    "description": {
+                        "en": "Focus on maximizing revenue and reducing costs",
+                        "ar": "التركيز على زيادة الإيرادات وتقليل التكاليف",
+                        "fr": "Se concentrer sur l'augmentation des revenus et la réduction des coûts",
+                        "tr": "Geliri artırmaya ve maliyetleri azaltmaya odaklanın",
+                        "tl": "Tumutok sa pagtaas ng kita at pagbawas ng gastos",
+                        "ur": "آمدنی بڑھانے اور اخراجات کم کرنے پر توجہ دیں",
+                        "ceb": "Tutok sa pagtaas sa kita ug pagkunhod sa gasto"
+                    }
+                },
+                {
+                    "id": 31,
+                    "key": "automate_operations",
+                    "type": null,
+                    "icon": 57527,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 2,
+                    "text": {
+                        "en": "Automate Operations & Reduce Errors",
+                        "ar": "أتمتة العمليات وتقليل الأخطاء",
+                        "fr": "Automatiser les opérations et réduire les erreurs",
+                        "tr": "Operasyonları Otomatikleştir ve Hataları Azalt",
+                        "tl": "I-automate ang Operasyon at Bawasan ang Errors",
+                        "ur": "آپریشن خودکار کریں اور غلطیاں کم کریں",
+                        "ceb": "I-automate ang operasyon ug pakunhod sa sayop"
+                    },
+                    "description": {
+                        "en": "Streamline processes and minimize mistakes",
+                        "ar": "تبسيط العمليات وتقليل الأخطاء",
+                        "fr": "Simplifier les processus et réduire les erreurs",
+                        "tr": "Süreçleri kolaylaştırın ve hataları en aza indirin",
+                        "tl": "Pasimplehin ang proseso at bawasan ang pagkakamali",
+                        "ur": "عمل کے طریقے آسان کریں اور غلطیاں کم کریں",
+                        "ceb": "Pahapsayon ang proseso ug pakunhuran ang sayop"
+                    }
+                },
+                {
+                    "id": 32,
+                    "key": "simple_interface",
+                    "type": null,
+                    "icon": 58768,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 3,
+                    "text": {
+                        "en": "Simple User Interface",
+                        "ar": "واجهة مستخدم بسيطة",
+                        "fr": "Interface utilisateur simple",
+                        "tr": "Basit Kullanıcı Arayüzü",
+                        "tl": "Simpleng User Interface",
+                        "ur": "سادہ یوزر انٹرفیس",
+                        "ceb": "Yano nga User Interface"
+                    },
+                    "description": {
+                        "en": "Easy to use for you and your team",
+                        "ar": "سهلة الاستخدام لك ولفريقك",
+                        "fr": "Facile à utiliser pour vous et votre équipe",
+                        "tr": "Siz ve ekibiniz için kullanımı kolay",
+                        "tl": "Madaling gamitin para sa'yo at sa team mo",
+                        "ur": "آپ اور آپ کی ٹیم کے لیے استعمال میں آسان",
+                        "ceb": "Sayon gamiton para nimo ug sa imong team"
+                    }
+                },
+                {
+                    "id": 33,
+                    "key": "innovative_features",
+                    "type": null,
+                    "icon": 58880,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 4,
+                    "text": {
+                        "en": "Innovative Features",
+                        "ar": "مزايا مبتكرة",
+                        "fr": "Fonctionnalités innovantes",
+                        "tr": "Yenilikçi Özellikler",
+                        "tl": "Makabagong Features",
+                        "ur": "جدید خصوصیات",
+                        "ceb": "Bag-ong Inobatibong Mga Feature"
+                    },
+                    "description": {
+                        "en": "Access to cutting-edge salon management tools",
+                        "ar": "الوصول إلى أدوات إدارة صالونات متقدمة",
+                        "fr": "Accès à des outils de gestion de salon de pointe",
+                        "tr": "En yeni salon yönetim araçlarına erişim",
+                        "tl": "Access sa advanced na salon management tools",
+                        "ur": "جدید ترین سیلون مینجمنٹ ٹولز تک رسائی",
+                        "ceb": "Access sa pinakabag-ong salon management tools"
+                    }
+                },
+                {
+                    "id": 34,
+                    "key": "solve_previous_issues",
+                    "type": null,
+                    "icon": 57622,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 5,
+                    "text": {
+                        "en": "Solve Previous System Issues",
+                        "ar": "حل مشكلات نظام سابق",
+                        "fr": "Résoudre les problèmes d'un système précédent",
+                        "tr": "Önceki Sistem Sorunlarını Çöz",
+                        "tl": "Ayusin ang Mga Isyu ng Dating System",
+                        "ur": "پچھلے سسٹم کے مسائل حل کریں",
+                        "ceb": "Sulbara ang Problema sa Karaan nga System"
+                    },
+                    "description": {
+                        "en": "Fix problems you faced with other platforms",
+                        "ar": "إصلاح المشاكل التي واجهتها مع منصات أخرى",
+                        "fr": "Corriger les problèmes rencontrés avec d'autres plateformes",
+                        "tr": "Diğer platformlarda yaşadığınız sorunları giderin",
+                        "tl": "Ayusin ang mga problemang naranasan mo sa ibang platform",
+                        "ur": "دیگر پلیٹ فارمز پر پیش آنے والے مسائل درست کریں",
+                        "ceb": "Ayuhon ang mga problema nga imong nasinati sa ubang plataporma"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "section_key": "top_features",
+            "type": "multi_choice",
+            "icon": null,
+            "image": null,
+            "max_selections": 3,
+            "is_required": true,
+            "is_active": true,
+            "can_add_note": false,
+            "sort_order": 6,
+            "before_registeration": false,
+            "progress_tab_title": {
+                "en": "Customize Experience",
+                "ar": "تخصيص التجربة",
+                "fr": "Personnaliser l'expérience",
+                "tr": "Deneyimi Özelleştir",
+                "tl": "I-customize ang Karanasan",
+                "ur": "تجربہ حسبِ ضرورت بنائیں",
+                "ceb": "I-personalize ang Kasinatian"
+            },
+            "title": {
+                "en": "Select your top 3 most needed features",
+                "ar": "اختر أهم 3 مزايا تحتاجها",
+                "fr": "Sélectionnez vos 3 fonctionnalités les plus nécessaires",
+                "tr": "En çok ihtiyaç duyduğunuz 3 özelliği seçin",
+                "tl": "Piliin ang top 3 na pinaka-kailangan mong features",
+                "ur": "اپنی سب سے ضروری 3 خصوصیات منتخب کریں",
+                "ceb": "Pilia ang top 3 nga pinakakinahanglan nga mga feature"
+            },
+            "options": [
+                {
+                    "id": 35,
+                    "key": "reservation_management",
+                    "type": null,
+                    "icon": 57634,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 1,
+                    "text": {
+                        "en": "Smart Reservation Management",
+                        "ar": "إدارة الحجوزات الذكية",
+                        "fr": "Gestion intelligente des réservations",
+                        "tr": "Akıllı Rezervasyon Yönetimi",
+                        "tl": "Matalinong Pamamahala ng Reservation",
+                        "ur": "سمارٹ ریزرویشن مینجمنٹ",
+                        "ceb": "Maalamon nga Pagdumala sa Reservation"
+                    },
+                    "description": {
+                        "en": "Efficiently manage appointments and bookings",
+                        "ar": "إدارة المواعيد والحجوزات بكفاءة",
+                        "fr": "Gérer efficacement les rendez-vous et les réservations",
+                        "tr": "Randevuları ve rezervasyonları verimli yönetin",
+                        "tl": "Mahusay na pamahalaan ang appointments at bookings",
+                        "ur": "اپائنٹمنٹس اور بکنگز مؤثر طریقے سے مینیج کریں",
+                        "ceb": "Maayo nga pagdumala sa appointments ug bookings"
+                    }
+                },
+                {
+                    "id": 36,
+                    "key": "staff_management",
+                    "type": null,
+                    "icon": 58502,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 2,
+                    "text": {
+                        "en": "Staff Management",
+                        "ar": "إدارة الموظفين",
+                        "fr": "Gestion du personnel",
+                        "tr": "Personel Yönetimi",
+                        "tl": "Pamamahala ng Staff",
+                        "ur": "اسٹاف مینجمنٹ",
+                        "ceb": "Pagdumala sa Staff"
+                    },
+                    "description": {
+                        "en": "Track staff schedules, performance, and commissions",
+                        "ar": "تتبع جداول الموظفين والأداء والعمولات",
+                        "fr": "Suivre les horaires, les performances et les commissions du personnel",
+                        "tr": "Personel programlarını, performansı ve komisyonları takip edin",
+                        "tl": "Subaybayan ang schedule, performance, at commissions ng staff",
+                        "ur": "اسٹاف کے شیڈول، کارکردگی اور کمیشنز ٹریک کریں",
+                        "ceb": "Subayon ang schedule, performance, ug komisyon sa staff"
+                    }
+                },
+                {
+                    "id": 37,
+                    "key": "financial_reports",
+                    "type": null,
+                    "icon": 57475,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 3,
+                    "text": {
+                        "en": "Financial Reports & Analytics",
+                        "ar": "التقارير المالية والتحليلات",
+                        "fr": "Rapports financiers et analyses",
+                        "tr": "Finansal Raporlar ve Analitik",
+                        "tl": "Financial Reports at Analytics",
+                        "ur": "مالی رپورٹس اور تجزیات",
+                        "ceb": "Financial Reports ug Analytics"
+                    },
+                    "description": {
+                        "en": "Track revenue, expenses, and profitability",
+                        "ar": "تتبع الإيرادات والمصروفات والربحية",
+                        "fr": "Suivre les revenus, les dépenses et la rentabilité",
+                        "tr": "Geliri, giderleri ve kârlılığı takip edin",
+                        "tl": "Subaybayan ang revenue, gastos, at profitability",
+                        "ur": "آمدنی، اخراجات اور منافعیت ٹریک کریں",
+                        "ceb": "Subayon ang revenue, gasto, ug profitability"
+                    }
+                },
+                {
+                    "id": 38,
+                    "key": "inventory_management",
+                    "type": null,
+                    "icon": 58185,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 4,
+                    "text": {
+                        "en": "Inventory Management",
+                        "ar": "إدارة المخزون",
+                        "fr": "Gestion des stocks",
+                        "tr": "Stok Yönetimi",
+                        "tl": "Pamamahala ng Inventory",
+                        "ur": "انوینٹری مینجمنٹ",
+                        "ceb": "Pagdumala sa Inventory"
+                    },
+                    "description": {
+                        "en": "Track products and supplies",
+                        "ar": "تتبع المنتجات والمستلزمات",
+                        "fr": "Suivre les produits et les fournitures",
+                        "tr": "Ürünleri ve malzemeleri takip edin",
+                        "tl": "Subaybayan ang products at supplies",
+                        "ur": "مصنوعات اور سامان ٹریک کریں",
+                        "ceb": "Subayon ang products ug supplies"
+                    }
+                },
+                {
+                    "id": 39,
+                    "key": "customer_management",
+                    "type": null,
+                    "icon": 58513,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 5,
+                    "text": {
+                        "en": "Customer Management (CRM)",
+                        "ar": "إدارة العملاء",
+                        "fr": "Gestion des clients (CRM)",
+                        "tr": "Müşteri Yönetimi (CRM)",
+                        "tl": "Customer Management (CRM)",
+                        "ur": "کسٹمر مینجمنٹ (CRM)",
+                        "ceb": "Customer Management (CRM)"
+                    },
+                    "description": {
+                        "en": "Build customer profiles and history",
+                        "ar": "بناء ملفات تعريف العملاء والتاريخ",
+                        "fr": "Créer des profils clients et un historique",
+                        "tr": "Müşteri profilleri ve geçmişi oluşturun",
+                        "tl": "Bumuo ng customer profiles at history",
+                        "ur": "کسٹمر پروفائلز اور ہسٹری بنائیں",
+                        "ceb": "Himoa ang customer profiles ug history"
+                    }
+                },
+                {
+                    "id": 40,
+                    "key": "pos_payments",
+                    "type": null,
+                    "icon": 58497,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 6,
+                    "text": {
+                        "en": "Point of Sale & Payments",
+                        "ar": "نقاط البيع والمدفوعات",
+                        "fr": "Caisse (POS) et paiements",
+                        "tr": "POS ve Ödemeler",
+                        "tl": "Point of Sale at Payments",
+                        "ur": "پوائنٹ آف سیل اور ادائیگیاں",
+                        "ceb": "Point of Sale ug Payments"
+                    },
+                    "description": {
+                        "en": "Quick checkout and multiple payment methods",
+                        "ar": "دفع سريع وطرق دفع متعددة",
+                        "fr": "Encaissement rapide et plusieurs moyens de paiement",
+                        "tr": "Hızlı ödeme ve çoklu ödeme yöntemleri",
+                        "tl": "Mabilis na checkout at maraming paraan ng bayad",
+                        "ur": "تیز چیک آؤٹ اور متعدد ادائیگی کے طریقے",
+                        "ceb": "Paspas nga checkout ug daghang paagi sa bayad"
+                    }
+                },
+                {
+                    "id": 41,
+                    "key": "marketing_tools",
+                    "type": null,
+                    "icon": 57656,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 7,
+                    "text": {
+                        "en": "Marketing & Promotions",
+                        "ar": "التسويق والعروض الترويجية",
+                        "fr": "Marketing et promotions",
+                        "tr": "Pazarlama ve Kampanyalar",
+                        "tl": "Marketing at Promotions",
+                        "ur": "مارکیٹنگ اور پروموشنز",
+                        "ceb": "Marketing ug Promotions"
+                    },
+                    "description": {
+                        "en": "SMS, notifications, and special offers",
+                        "ar": "رسائل نصية وإشعارات وعروض خاصة",
+                        "fr": "SMS, notifications et offres spéciales",
+                        "tr": "SMS, bildirimler ve özel teklifler",
+                        "tl": "SMS, notifications, at special offers",
+                        "ur": "ایس ایم ایس، نوٹیفکیشنز اور خصوصی آفرز",
+                        "ceb": "SMS, notifications, ug special offers"
+                    }
+                },
+                {
+                    "id": 42,
+                    "key": "online_booking",
+                    "type": null,
+                    "icon": 59101,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 8,
+                    "text": {
+                        "en": "Online Booking Portal",
+                        "ar": "بوابة الحجز عبر الإنترنت",
+                        "fr": "Portail de réservation en ligne",
+                        "tr": "Online Rezervasyon Portalı",
+                        "tl": "Online Booking Portal",
+                        "ur": "آن لائن بکنگ پورٹل",
+                        "ceb": "Online Booking Portal"
+                    },
+                    "description": {
+                        "en": "Let customers book online 24/7",
+                        "ar": "السماح للعملاء بالحجز عبر الإنترنت على مدار الساعة",
+                        "fr": "Permettre aux clients de réserver en ligne 24h/24 et 7j/7",
+                        "tr": "Müşterilerin 7/24 online rezervasyon yapmasını sağlayın",
+                        "tl": "Hayaan ang customers na mag-book online 24/7",
+                        "ur": "کسٹمرز کو 24/7 آن لائن بک کرنے دیں",
+                        "ceb": "Tugoti ang customers nga mag-book online 24/7"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "section_key": "support_assignment",
+            "type": "single_choice",
+            "icon": 58913,
+            "image": null,
+            "max_selections": null,
+            "is_required": false,
+            "is_active": true,
+            "can_add_note": false,
+            "sort_order": 7,
+            "before_registeration": false,
+            "progress_tab_title": {
+                "en": "Support & Finish",
+                "ar": "الدعم و الانهاء",
+                "fr": "Support et finalisation",
+                "tr": "Destek ve Bitir",
+                "tl": "Suporta at Pagtatapos",
+                "ur": "سپورٹ اور اختتام",
+                "ceb": "Suporta ug Pagtapos"
+            },
+            "title": {
+                "en": "Would you like to schedule a support call?",
+                "ar": "هل ترغب في جدولة مكالمة دعم؟",
+                "fr": "Souhaitez-vous planifier un appel de support ?",
+                "tr": "Destek görüşmesi planlamak ister misiniz?",
+                "tl": "Gusto mo bang mag-schedule ng support call?",
+                "ur": "کیا آپ سپورٹ کال شیڈول کرنا چاہتے ہیں؟",
+                "ceb": "Gusto ba nimo mag-iskedyul og support call?"
+            },
+            "subtitle": {
+                "en": "Shareek team is ready to help you get started",
+                "ar": "فريق شريك مستعد لمساعدتك على الانطلاق",
+                "fr": "L'équipe Shareek est prête à vous aider à démarrer",
+                "tr": "Shareek ekibi başlamanıza yardımcı olmaya hazır",
+                "tl": "Handang tumulong ang Shareek team para makapagsimula ka",
+                "ur": "Shareek ٹیم آپ کو شروع کرنے میں مدد کے لیے تیار ہے",
+                "ceb": "Andam ang Shareek team nga motabang nimo pagsugod"
+            },
+            "options": [
+                {
+                    "id": 43,
+                    "key": "schedule_support",
+                    "type": null,
+                    "icon": 57686,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 1,
+                    "text": {
+                        "en": "Yes",
+                        "ar": "نعم",
+                        "fr": "Oui",
+                        "tr": "Evet",
+                        "tl": "Oo",
+                        "ur": "ہاں",
+                        "ceb": "Oo"
+                    },
+                    "description": {
+                        "en": "Get personalized guidance from our team",
+                        "ar": "احصل على إرشادات شخصية من فريقنا",
+                        "fr": "Obtenez un accompagnement personnalisé de notre équipe",
+                        "tr": "Ekibimizden kişiselleştirilmiş destek alın",
+                        "tl": "Makakuha ng personal na gabay mula sa team namin",
+                        "ur": "ہماری ٹیم سے ذاتی رہنمائی حاصل کریں",
+                        "ceb": "Makakuha og personal nga giya gikan sa among team"
+                    }
+                },
+                {
+                    "id": 44,
+                    "key": "no_support",
+                    "type": null,
+                    "icon": 57706,
+                    "image": null,
+                    "show_field": null,
+                    "requires_text": false,
+                    "is_field_required": false,
+                    "is_active": true,
+                    "sort_order": 2,
+                    "text": {
+                        "en": "No",
+                        "ar": "لا",
+                        "fr": "Non",
+                        "tr": "Hayır",
+                        "tl": "Hindi",
+                        "ur": "نہیں",
+                        "ceb": "Dili"
+                    },
+                    "description": {
+                        "en": "Skip for now and explore on your own",
+                        "ar": "تخطي الآن واستكشف بنفسك",
+                        "fr": "Passer pour le moment et explorer par vous-même",
+                        "tr": "Şimdilik geç ve kendi başına keşfet",
+                        "tl": "Laktawan muna at mag-explore ka mag-isa",
+                        "ur": "ابھی چھوڑ دیں اور خود دریافت کریں",
+                        "ceb": "Laktawi sa karon ug suwayi lang nimo"
+                    }
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "section_key": "summary",
+            "type": "text",
+            "icon": 57690,
+            "image": null,
+            "max_selections": null,
+            "is_required": false,
+            "is_active": true,
+            "can_add_note": false,
+            "sort_order": 8,
+            "before_registeration": false,
+            "progress_tab_title": {
+                "en": "Support & Finish",
+                "ar": "الدعم و الانهاء",
+                "fr": "Support et finalisation",
+                "tr": "Destek ve Bitir",
+                "tl": "Suporta at Pagtatapos",
+                "ur": "سپورٹ اور اختتام",
+                "ceb": "Suporta ug Pagtapos"
+            },
+            "title": {
+                "en": "Your expectations are our priority",
+                "ar": "توقعاتك أولويتنا",
+                "fr": "Vos attentes sont notre priorité",
+                "tr": "Beklentileriniz önceliğimiz",
+                "tl": "Ang mga inaasahan mo ang aming prayoridad",
+                "ur": "آپ کی توقعات ہماری ترجیح ہیں",
+                "ceb": "Ang imong gilauman mao among prayoridad"
+            },
+            "subtitle": {
+                "en": "Let's start turning them into profits",
+                "ar": "لنبدأ بتحويلها إلى أرباح",
+                "fr": "Commençons à les transformer en profits",
+                "tr": "Hadi bunları kâra dönüştürmeye başlayalım",
+                "tl": "Simulan na nating gawing kita ito",
+                "ur": "آئیے انہیں منافع میں بدلنا شروع کریں",
+                "ceb": "Sugdan na nato kini ug himoon nga kita"
+            },
+            "description": {
+                "en": "Review your selections and start your journey with Shareek",
+                "ar": "راجع اختياراتك وابدأ رحلتك مع شريك",
+                "fr": "Revoyez vos choix et commencez votre parcours avec Shareek",
+                "tr": "Seçimlerinizi gözden geçirin ve Shareek yolculuğunuza başlayın",
+                "tl": "I-review ang pinili mo at simulan ang journey mo kasama ang Shareek",
+                "ur": "اپنے انتخاب کا جائزہ لیں اور Shareek کے ساتھ اپنا سفر شروع کریں",
+                "ceb": "I-review ang imong gipili ug sugdi ang imong panaw uban ang Shareek"
+            }
+        }
     ]
-  },
-  "priority": {
-    "question_id": 5,
-    "title": {
-      "en": "What's your top priority for developing your business?",
-      "ar": "ما هي أولويتك القصوى لتطوير عملك؟"
-    },
-    "options": [
-      {
-        "id": "increase_profits",
-        "answer_id": 8,
-        "text": {
-          "en": "Increase Net Profits",
-          "ar": "رفع الأرباح الصافية"
-        },
-        "icon": 59007,
-        "description": {
-          "en": "Focus on maximizing revenue and reducing costs",
-          "ar": "التركيز على زيادة الإيرادات وتقليل التكاليف"
-        }
-      },
-      {
-        "id": "automate_operations",
-        "answer_id": 9,
-        "text": {
-          "en": "Automate Operations & Reduce Errors",
-          "ar": "أتمتة العمليات وتقليل الأخطاء"
-        },
-        "icon": 57527,
-        "description": {
-          "en": "Streamline processes and minimize mistakes",
-          "ar": "تبسيط العمليات وتقليل الأخطاء"
-        }
-      },
-      {
-        "id": "simple_interface",
-        "answer_id": 10,
-        "text": {
-          "en": "Simple User Interface",
-          "ar": "واجهة مستخدم بسيطة"
-        },
-        "icon": 58768,
-        "description": {
-          "en": "Easy to use for you and your team",
-          "ar": "سهلة الاستخدام لك ولفريقك"
-        }
-      },
-      {
-        "id": "innovative_features",
-        "answer_id": 11,
-        "text": {
-          "en": "Innovative Features",
-          "ar": "مزايا مبتكرة"
-        },
-        "icon": 58880,
-        "description": {
-          "en": "Access to cutting-edge salon management tools",
-          "ar": "الوصول إلى أدوات إدارة صالونات متقدمة"
-        }
-      },
-      {
-        "id": "solve_previous_issues",
-        "answer_id": 12,
-        "text": {
-          "en": "Solve Previous System Issues",
-          "ar": "حل مشكلات نظام سابق"
-        },
-        "icon": 57622,
-        "description": {
-          "en": "Fix problems you faced with other platforms",
-          "ar": "إصلاح المشاكل التي واجهتها مع منصات أخرى"
-        }
-      }
-    ]
-  },
-  "top_features": {
-    "question_id": 6,
-    "title": {
-      "en": "Select your top 3 most needed features",
-      "ar": "اختر أهم 3 مزايا تحتاجها"
-    },
-    "max_selections": 3,
-    "options": [
-      {
-        "id": "reservation_management",
-        "answer_id": 13,
-        "text": {
-          "en": "Smart Reservation Management",
-          "ar": "إدارة الحجوزات الذكية"
-        },
-        "icon": 57634,
-        "description": {
-          "en": "Efficiently manage appointments and bookings",
-          "ar": "إدارة المواعيد والحجوزات بكفاءة"
-        }
-      },
-      {
-        "id": "staff_management",
-        "answer_id": 14,
-        "text": {
-          "en": "Staff Management",
-          "ar": "إدارة الموظفين"
-        },
-        "icon": 58502,
-        "description": {
-          "en": "Track staff schedules, performance, and commissions",
-          "ar": "تتبع جداول الموظفين والأداء والعمولات"
-        }
-      },
-      {
-        "id": "financial_reports",
-        "answer_id": 15,
-        "text": {
-          "en": "Financial Reports & Analytics",
-          "ar": "التقارير المالية والتحليلات"
-        },
-        "icon": 57475,
-        "description": {
-          "en": "Track revenue, expenses, and profitability",
-          "ar": "تتبع الإيرادات والمصروفات والربحية"
-        }
-      },
-      {
-        "id": "inventory_management",
-        "answer_id": 16,
-        "text": {
-          "en": "Inventory Management",
-          "ar": "إدارة المخزون"
-        },
-        "icon": 58185,
-        "description": {
-          "en": "Track products and supplies",
-          "ar": "تتبع المنتجات والمستلزمات"
-        }
-      },
-      {
-        "id": "customer_management",
-        "answer_id": 17,
-        "text": {
-          "en": "Customer Management (CRM)",
-          "ar": "إدارة العملاء"
-        },
-        "icon": 58513,
-        "description": {
-          "en": "Build customer profiles and history",
-          "ar": "بناء ملفات تعريف العملاء والتاريخ"
-        }
-      },
-      {
-        "id": "pos_payments",
-        "answer_id": 18,
-        "text": {
-          "en": "Point of Sale & Payments",
-          "ar": "نقاط البيع والمدفوعات"
-        },
-        "icon": 58497,
-        "description": {
-          "en": "Quick checkout and multiple payment methods",
-          "ar": "دفع سريع وطرق دفع متعددة"
-        }
-      },
-      {
-        "id": "marketing_tools",
-        "answer_id": 19,
-        "text": {
-          "en": "Marketing & Promotions",
-          "ar": "التسويق والعروض الترويجية"
-        },
-        "icon": 57656,
-        "description": {
-          "en": "SMS, notifications, and special offers",
-          "ar": "رسائل نصية وإشعارات وعروض خاصة"
-        }
-      },
-      {
-        "id": "online_booking",
-        "answer_id": 20,
-        "text": {
-          "en": "Online Booking Portal",
-          "ar": "بوابة الحجز عبر الإنترنت"
-        },
-        "icon": 59101,
-        "description": {
-          "en": "Let customers book online 24/7",
-          "ar": "السماح للعملاء بالحجز عبر الإنترنت على مدار الساعة"
-        }
-      }
-    ]
-  },
-  "support_assignment": {
-    "question_id": 7,
-    "title": {
-      "en": "Would you like to schedule a support call?",
-      "ar": "هل ترغب في جدولة مكالمة دعم؟"
-    },
-    "subtitle": {
-      "en": "Shareek team is ready to help you get started",
-      "ar": "فريق شريك مستعد لمساعدتك على الانطلاق"
-    },
-    "options": [
-      {
-        "id": "schedule_support",
-        "answer_id": 21,
-        "text": {
-          "en": "Yes",
-          "ar": "نعم"
-        },
-        "icon": 57686,
-        "description": {
-          "en": "Get personalized guidance from our team",
-          "ar": "احصل على إرشادات شخصية من فريقنا"
-        }
-      },
-      {
-        "id": "no_support",
-        "answer_id": 22,
-        "text": {
-          "en": "No",
-          "ar": "لا"
-        },
-        "icon": 57706,
-        "description": {
-          "en": "Skip for now and explore on your own",
-          "ar": "تخطي الآن واستكشف بنفسك"
-        }
-      }
-    ]
-  },
-  "summary": {
-    "title": {
-      "en": "Your expectations are our priority",
-      "ar": "توقعاتك أولويتنا"
-    },
-    "subtitle": {
-      "en": "Let's start turning them into profits",
-      "ar": "لنبدأ بتحويلها إلى أرباح"
-    },
-    "description": {
-      "en": "Review your selections and start your journey with Shareek",
-      "ar": "راجع اختياراتك وابدأ رحلتك مع شريك"
-    }
-  }
 }

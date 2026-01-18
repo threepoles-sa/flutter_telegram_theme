@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
+import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
 
 class OnboardingState extends Equatable {
   final int currentScreenIndex;
@@ -13,7 +14,9 @@ class OnboardingState extends Equatable {
   final bool otpSubmitting;
   final bool isLoginMode;
   final bool isCompleteAccount;
+  final bool skipRegistration;
   final bool showBackgroundAnimation;
+  final bool resumedAfterReg;
 
   const OnboardingState({
     required this.isLoginMode,
@@ -25,11 +28,13 @@ class OnboardingState extends Equatable {
     this.isCompleted = false,
     this.backFromValueProp = false,
     this.isCompleteAccount = false,
+    this.skipRegistration = false,
     this.showBackgroundAnimation = true,
     this.otpSubmitting = false,
+    this.resumedAfterReg = false,
   });
 
-  int get totalScreens => isCompleteAccount ? 9 : 11;
+  int get totalScreens => OnboardingScreenBuilder.getScreenCount(content, isCompleteAccount, skipRegistration: skipRegistration);
 
   bool get canGoBack => currentScreenIndex > 0;
   bool get isLastScreen => currentScreenIndex >= totalScreens - 1;
@@ -59,6 +64,8 @@ class OnboardingState extends Equatable {
     bool? backFromValueProp,
     bool? welcomeLoginMode,
     bool? otpSubmitting,
+    bool? skipRegistration,
+    bool? resumedAfterReg,
   }) => OnboardingState(
     isCompleteAccount: isCompleteAccount ?? this.isCompleteAccount,
     currentScreenIndex: currentScreenIndex ?? this.currentScreenIndex,
@@ -72,6 +79,8 @@ class OnboardingState extends Equatable {
     backFromValueProp: backFromValueProp ?? this.backFromValueProp,
     isLoginMode: welcomeLoginMode ?? this.isLoginMode,
     otpSubmitting: otpSubmitting ?? this.otpSubmitting,
+    skipRegistration: skipRegistration ?? this.skipRegistration,
+    resumedAfterReg: resumedAfterReg ?? this.resumedAfterReg,
   );
 
   @override
@@ -87,5 +96,7 @@ class OnboardingState extends Equatable {
     backFromValueProp,
     isLoginMode,
     otpSubmitting,
+    skipRegistration,
+    resumedAfterReg,
   ];
 }

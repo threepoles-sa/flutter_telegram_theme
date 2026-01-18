@@ -1385,5 +1385,7 @@
   "maximize": "Maximiser",
   "split": "Scinder",
   "loading_short": "Chargement",
-  "done": "Terminé"
+  "done": "Terminé",
+  "welcome_fallback_title": "Bienvenue sur Sharik",
+  "welcome_fallback_subtitle": "Gestion Intelligente de Salon"
 }

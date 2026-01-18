@@ -1385,5 +1385,7 @@
   "maximize": "Padakuon",
   "split": "Bahinon",
   "loading_short": "Nag-load",
-  "done": "Humana"
+  "done": "Humana",
+  "welcome_fallback_title": "Malipayong pag-abot sa Sharik",
+  "welcome_fallback_subtitle": "Maalamon nga Pagdumala sa Salon"
 }

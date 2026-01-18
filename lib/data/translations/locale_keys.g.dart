@@ -798,6 +798,8 @@ abstract class LocaleKeys {
   static const undo = 'undo';
   static const add_contract_details = 'add_contract_details';
   static const congratulations_added_successfully = 'congratulations_added_successfully';
+  static const welcome_fallback_title = 'welcome_fallback_title';
+  static const welcome_fallback_subtitle = 'welcome_fallback_subtitle';
   static const a_new_specialist_has_been_added_you_can_add_contract = 'a_new_specialist_has_been_added_you_can_add_contract';
   static const add_contract = 'add_contract';
   static const named_specialist_added_successfully =

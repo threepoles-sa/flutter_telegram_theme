@@ -1385,5 +1385,7 @@
   "maximize": "بڑا کریں",
   "split": "تقسیم کریں",
   "loading_short": "لوڈ ہو رہا ہے",
-  "done": "مکمل"
+  "done": "مکمل",
+  "welcome_fallback_title": "Sharik میں خوش آمدید",
+  "welcome_fallback_subtitle": "اسمارٹ سیلون مینجمنٹ"
 }

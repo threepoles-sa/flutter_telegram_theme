@@ -5,13 +5,13 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
+
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/staggered_animation_item.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/referral_code_field.dart';
 import 'package:salon_template/widgets/invitation_code_section.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
+
 
 class CompleteAccountStep2Screen extends StatefulWidget {
   const CompleteAccountStep2Screen({super.key});
@@ -73,13 +73,9 @@ class CompleteAccountStep2ScreenState
   @override
   Widget build(BuildContext context) =>
       BlocConsumer<CompleteAccountCubit, CompleteAccountState>(
-        listener: (BuildContext context, CompleteAccountState state) {
-          if (state.status == RequestStatus.success) {
-            final OnboardingCubit onboardingCubit = context
-                .read<OnboardingCubit>();
-            onboardingCubit.nextScreen();
-          }
-        },
+        // Navigation is handled in onboarding_navigation_handler.dart
+        // No listener needed here to avoid double navigation
+        listener: (BuildContext context, CompleteAccountState state) {},
         buildWhen: (CompleteAccountState p, CompleteAccountState c) =>
             p.status != c.status,
         builder: (BuildContext context, CompleteAccountState state) => Padding(

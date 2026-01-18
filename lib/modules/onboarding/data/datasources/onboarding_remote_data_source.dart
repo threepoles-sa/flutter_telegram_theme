@@ -11,8 +11,12 @@ class OnboardingRemoteDataSource {
   Future<Either<ApiException, OnboardingContentModel>>
   fetchOnboardingContent() async {
     try {
-      final Response response = await _apiBaseHelper.get(endpoint: '/onboarding/flow');
-      return Right(OnboardingContentModel.fromJson(response.data as Map<String, dynamic>));
+      final Response response = await _apiBaseHelper.get(
+        endpoint: '/onboarding/flow',
+      );
+      return Right(
+        OnboardingContentModel.fromJson(response.data as Map<String, dynamic>),
+      );
     } catch (e) {
       return Left<ApiException, OnboardingContentModel>(
         UnknownException(message: e.toString(), url: '/onboarding/flow'),
@@ -29,13 +33,11 @@ class OnboardingRemoteDataSource {
         endpoint: '/onboarding/answers',
         body: submission.toJson(),
       );
+      print('---===--- answers: ${submission.toJson()}');
       return const Right<ApiException, void>(null);
     } catch (e) {
       return Left<ApiException, void>(
-        UnknownException(
-          message: e.toString(),
-          url: '/onboarding/answers',
-        ),
+        UnknownException(message: e.toString(), url: '/onboarding/answers'),
       );
     }
   }

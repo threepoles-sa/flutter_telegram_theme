@@ -1385,5 +1385,7 @@
   "maximize": "Palakihin",
   "split": "Hatiin",
   "loading_short": "Naglo-load",
-  "done": "Tapos"
+  "done": "Tapos",
+  "welcome_fallback_title": "Maligayang pagdating sa Sharik",
+  "welcome_fallback_subtitle": "Matalinong Pamamahala ng Salon"
 }

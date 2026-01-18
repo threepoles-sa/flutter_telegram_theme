@@ -85,11 +85,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       builder: (BuildContext context, OnboardingState state) {
         final bool backFromValueProp = state.backFromValueProp;
         final String title =
-            state.content?.welcome.getTitle(context.locale.languageCode) ??
-            LocaleKeys.welcome.tr();
+            state.content?.welcome?.getTitle(context.locale.languageCode) ??
+            LocaleKeys.welcome_fallback_title.tr();
         final String subtitle =
-            state.content?.welcome.getSubtitle(context.locale.languageCode) ??
-            'Smart Salon Management';
+            state.content?.welcome?.getSubtitle(context.locale.languageCode) ??
+            LocaleKeys.welcome_fallback_subtitle.tr();
 
         return Scaffold(
           backgroundColor: Colors.transparent,
@@ -409,6 +409,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                           // run hide animation
                                           await _hideController.forward();
 
+                                          if (!context.mounted) {
+                                            return;
+                                          }
+
                                           // persist mode in cubit so returning preserves it
                                           context
                                               .read<OnboardingCubit>()
@@ -440,8 +444,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                         if (loginCubit
                                             .state
                                             .loginStatus
-                                            .isLoading)
+                                            .isLoading) {
                                           return;
+                                        }
 
                                         if (_phoneFormKey.currentState
                                                 ?.validate() ??
@@ -465,7 +470,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                               );
 
                                           if (isUserHasPassword != null) {
-                                            if (!context.mounted) return;
+                                            if (!context.mounted) {
+                                              return;
+                                            }
 
                                             await AuthHelper.startAuthProcess(
                                               context: context,
@@ -488,8 +495,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                                 >
                                                 result = await loginCubit
                                                     .sendOtp();
-                                                if (!context.mounted)
+                                                if (!context.mounted) {
                                                   return false;
+                                                }
 
                                                 return result.fold(
                                                   (ApiException error) async {

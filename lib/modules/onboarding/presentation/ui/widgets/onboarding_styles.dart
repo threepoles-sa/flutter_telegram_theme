@@ -44,6 +44,17 @@ class OnboardingStyles {
         fontWeight: FontWeight.w600,
       );
 
+  static TextStyle subtitleStyle(BuildContext context) =>
+      Theme.of(context).textTheme.titleMedium?.copyWith(
+        color: secondaryText,
+        fontWeight: FontWeight.w400,
+      ) ??
+      const TextStyle(
+        color: secondaryText,
+        fontSize: 18,
+        fontWeight: FontWeight.w400,
+      );
+
   static TextStyle bodyStyle(BuildContext context) =>
       Theme.of(context).textTheme.bodyLarge?.copyWith(color: secondaryText) ??
       const TextStyle(color: secondaryText, fontSize: 16);

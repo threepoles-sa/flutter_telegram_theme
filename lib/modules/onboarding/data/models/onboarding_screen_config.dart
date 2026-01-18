@@ -6,23 +6,15 @@ import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_
 
 enum OnboardingScreenType {
   welcome,
-  valueProposition,
-  salonType,
   registerStep1,
   registerStep2,
   otpVerification,
   completeAccountStep1,
   completeAccountStep2,
-  previousExperience,
-  priority,
-  topFeatures,
-  support,
-  summary,
 }
 
 class OnboardingScreenConfig {
-  final OnboardingScreenType type;
-  final int index;
+  final OnboardingScreenType? type;
   final String? screenId;
   final bool requiresSelection;
   final bool isSkippable;
@@ -30,8 +22,7 @@ class OnboardingScreenConfig {
   final bool Function(OnboardingState)? customValidation;
 
   const OnboardingScreenConfig({
-    required this.type,
-    required this.index,
+    this.type,
     required this.getNextButtonText,
     this.screenId,
     this.requiresSelection = false,
@@ -101,10 +92,38 @@ class OnboardingScreenConfig {
   }
 
   String getButtonText(OnboardingState state) {
+    // Check specific logic for Text screens
+    final OnboardingScreenModel? model = _getScreenModel(state);
+    final bool isTextScreen = model?.sectionType == OnboardingSectionType.text;
+
+    if (isTextScreen) {
+      if (state.isLastScreen) {
+        return LocaleKeys.confirm.tr();
+      }
+
+      // Check if it's the first dynamic screen (after welcome)
+      final String? firstGenericKey = state.content?.beforeRegistrationSections
+          .where((s) => s.sectionKey != 'welcome')
+          .firstOrNull
+          ?.sectionKey;
+      
+      if (screenId == firstGenericKey) {
+        return LocaleKeys.welcome_get_started.tr();
+      }
+
+      return LocaleKeys.next.tr();
+    }
+
     // If screen has options and is not required, show "Later" when no selection
     if (screenId != null && !isRequired(state) && !hasSelection(state)) {
       return LocaleKeys.later.tr();
     }
+    
+    // For non-text screens (Choice, etc.)
+    if (state.isLastScreen) {
+      return LocaleKeys.save.tr();
+    }
+
     // If required or has selection, use "Next"
     if (screenId != null && (isRequired(state) || hasSelection(state))) {
       return LocaleKeys.next.tr();
@@ -115,117 +134,73 @@ class OnboardingScreenConfig {
   /// Helper to get the corresponding screen model from state
   OnboardingScreenModel? _getScreenModel(OnboardingState state) {
     if (state.content == null || screenId == null) return null;
-    
-    switch (screenId) {
-      case 'salon_type':
-        return state.content?.salonType;
-      case 'previous_experience':
-        return state.content?.previousExperience;
-      case 'priority':
-        return state.content?.priority;
-      case 'top_features':
-        return state.content?.topFeatures;
-      case 'support_assignment':
-        return state.content?.supportAssignment;
-      default:
-        return null;
-    }
+    return state.content!.getSection(screenId!);
   }
 
-  static final Map<int, OnboardingScreenConfig>
-  screens = <int, OnboardingScreenConfig>{
-    0: const OnboardingScreenConfig(
+  static final Map<String, OnboardingScreenConfig>
+  _screenConfigs = <String, OnboardingScreenConfig>{
+    'welcome': const OnboardingScreenConfig(
       type: OnboardingScreenType.welcome,
-      index: 0,
       getNextButtonText: _getNextText,
     ),
-    1: const OnboardingScreenConfig(
-      type: OnboardingScreenType.valueProposition,
-      index: 1,
-      getNextButtonText: _getStartNowText,
-    ),
-    2: OnboardingScreenConfig(
-      type: OnboardingScreenType.salonType,
-      index: 2,
-      screenId: 'salon_type',
-      requiresSelection: true,
-      getNextButtonText: _getNextText,
-    ),
-    3: const OnboardingScreenConfig(
+    'register_step1': const OnboardingScreenConfig(
       type: OnboardingScreenType.registerStep1,
-      index: 3,
       getNextButtonText: _getNextText,
     ),
-    4: const OnboardingScreenConfig(
+    'register_step2': const OnboardingScreenConfig(
       type: OnboardingScreenType.registerStep2,
-      index: 4,
       getNextButtonText: _getSendVerificationCodeText,
     ),
-    5: const OnboardingScreenConfig(
+    'otp_verification': const OnboardingScreenConfig(
       type: OnboardingScreenType.otpVerification,
-      index: 5,
       getNextButtonText: _getVerifyText,
     ),
-    6: OnboardingScreenConfig(
-      type: OnboardingScreenType.previousExperience,
-      index: 6,
-      screenId: 'previous_experience',
-      requiresSelection: true,
-      isSkippable: true,
-      getNextButtonText: _getLaterText,
-    ),
-    7: const OnboardingScreenConfig(
-      type: OnboardingScreenType.priority,
-      index: 7,
-      screenId: 'priority',
-      requiresSelection: true,
-      getNextButtonText: _getNextText,
-    ),
-    8: OnboardingScreenConfig(
-      type: OnboardingScreenType.topFeatures,
-      index: 8,
-      screenId: 'top_features',
-      requiresSelection: true,
-      getNextButtonText: _getNextText,
-      customValidation: (OnboardingState state) {
-        final int maxSelections = state.content?.topFeatures.maxSelections ?? 3;
-        final int selectedCount =
-            state.getSelectedOptionIds('top_features').length;
-        return selectedCount == maxSelections;
-      },
-    ),
-    9: const OnboardingScreenConfig(
-      type: OnboardingScreenType.support,
-      index: 9,
-      screenId: 'support_assignment',
-      requiresSelection: true,
-      getNextButtonText: _getNextText,
-    ),
-    10: const OnboardingScreenConfig(
-      type: OnboardingScreenType.summary,
-      index: 10,
-      getNextButtonText: _getConfirmText,
-    ),
-    11: const OnboardingScreenConfig(
+    'complete_account_step1': const OnboardingScreenConfig(
       type: OnboardingScreenType.completeAccountStep1,
-      index: 11,
       getNextButtonText: _getNextText,
     ),
-    12: const OnboardingScreenConfig(
+    'complete_account_step2': const OnboardingScreenConfig(
       type: OnboardingScreenType.completeAccountStep2,
-      index: 12,
       getNextButtonText: _getSaveText,
     ),
   };
 
   static String _getNextText() => LocaleKeys.next.tr();
-  static String _getLaterText() => LocaleKeys.later.tr();
-  static String _getStartNowText() => LocaleKeys.start_now.tr();
-  static String _getConfirmText() => LocaleKeys.confirm.tr();
+
   static String _getSendVerificationCodeText() =>
       LocaleKeys.send_verification_code.tr();
   static String _getVerifyText() => LocaleKeys.confirm.tr();
   static String _getSaveText() => LocaleKeys.save.tr();
 
-  static OnboardingScreenConfig? getConfig(int index) => screens[index];
+  /// Gets the configuration by its section key.
+  static OnboardingScreenConfig? getConfigByKey(String key) {
+    // If it's a known fixed screen, return its config
+    if (_screenConfigs.containsKey(key)) {
+      return _screenConfigs[key];
+    }
+    
+    // Otherwise, create a generic config for dynamic sections
+    return OnboardingScreenConfig(
+      screenId: key,
+      requiresSelection: true, // Default to true, will be overridden by model.isRequired
+      getNextButtonText: _getNextText,
+      customValidation: (OnboardingState state) {
+        final OnboardingScreenModel? model = state.content?.getSection(key);
+        if (model == null) return true;
+        
+        // Dynamic multi-choice validation for any screen using maxSelections
+        if (model.sectionType == OnboardingSectionType.multiChoice && 
+            model.maxSelections != null) {
+          final int selectedCount = state.getSelectedOptionIds(key).length;
+          return selectedCount == model.maxSelections;
+        }
+        return true;
+      },
+    );
+  }
+
+  static OnboardingScreenConfig? getConfig(int index) {
+      // Deprecated
+      return _screenConfigs.values.first;
+  }
 }

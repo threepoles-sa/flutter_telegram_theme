@@ -27,13 +27,10 @@ import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_repository.dart';
-import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
-import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_background_scaffold.dart';
-import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_progress_widget.dart';
-import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -212,49 +209,20 @@ class _OtpViewState extends State<OtpView> {
     super.dispose();
   }
 
-  Widget _buildWebPinput(BuildContext context, bool useOnboardingTheme) =>
+  Widget _buildWebPinput(BuildContext context) =>
       BlocBuilder<OtpCubit, OtpState>(
         buildWhen: (OtpState previous, OtpState current) =>
             current.isButtonEnabled != previous.isButtonEnabled ||
             current.requestStatus != previous.requestStatus,
-        builder: (BuildContext blocContext, OtpState state) {
-          final PinTheme pinThemeBase = kDefaultPinTheme;
-                  final PinTheme pinThemeFocused = kFocusedPinTheme;
-                  final PinTheme pinThemeOnboarding = PinTheme(
-                    width: 56,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      color: OnboardingStyles.cardColor,
-                      borderRadius: OnboardingStyles.cardRadius,
-                      border: Border.all(
-                        color: OnboardingStyles.cardStroke,
-                        width: 1,
-                      ),
-                    ),
-                    textStyle: context.textTheme.headlineSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  );
-                  final PinTheme pinThemeOnboardingFocused = pinThemeOnboarding
-                      .copyWith(
-                        decoration: pinThemeOnboarding.decoration?.copyWith(
-                          border: Border.all(color: Colors.white70, width: 2),
-                        ),
-                      );
-          return Pinput(
-          
+        builder: (BuildContext blocContext, OtpState state) => Pinput(
           length: otpLength,
           controller: otpController,
-          defaultPinTheme: useOnboardingTheme
-                        ? pinThemeOnboarding
-                        : pinThemeBase,
-                    focusedPinTheme: useOnboardingTheme
-                        ? pinThemeOnboardingFocused
-                        : pinThemeFocused,
+          defaultPinTheme: kDefaultPinTheme,
+          focusedPinTheme: kFocusedPinTheme,
           autofocus: true,
           showCursor: true,
           pinputAutovalidateMode: PinputAutovalidateMode.disabled,
+          separatorBuilder: (int index) => const SizedBox(width: 8),
           cursor: Container(
             width: 2,
             height: 20,
@@ -269,41 +237,15 @@ class _OtpViewState extends State<OtpView> {
             );
           },
           onCompleted: (String value) => _submitForm(blocContext),
-        );
-        },
+        ),
       );
 
-  Widget _buildMobilePinput(BuildContext context, bool useOnboardingTheme) =>
+  Widget _buildMobilePinput(BuildContext context) =>
       BlocBuilder<OtpCubit, OtpState>(
         buildWhen: (OtpState previous, OtpState current) =>
             current.isButtonEnabled != previous.isButtonEnabled ||
             current.requestStatus != previous.requestStatus,
-        builder: (BuildContext context, OtpState state) {
-          final PinTheme pinThemeBase = kDefaultPinTheme;
-                  final PinTheme pinThemeFocused = kFocusedPinTheme;
-                  final PinTheme pinThemeOnboarding = PinTheme(
-                    width: 56,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      color: OnboardingStyles.cardColor,
-                      borderRadius: OnboardingStyles.cardRadius,
-                      border: Border.all(
-                        color: OnboardingStyles.cardStroke,
-                        width: 1,
-                      ),
-                    ),
-                    textStyle: context.textTheme.headlineSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  );
-                  final PinTheme pinThemeOnboardingFocused = pinThemeOnboarding
-                      .copyWith(
-                        decoration: pinThemeOnboarding.decoration?.copyWith(
-                          border: Border.all(color: Colors.white70, width: 2),
-                        ),
-                      );
-          return Pinput(
+        builder: (BuildContext context, OtpState state) => Pinput(
           closeKeyboardWhenCompleted: true,
           callOnCompletedOnlyOnUnfocus: true,
           enableEditingInMiddle: true,
@@ -311,12 +253,9 @@ class _OtpViewState extends State<OtpView> {
           autofocus: true,
           length: otpLength,
           controller: otpController,
-          defaultPinTheme: useOnboardingTheme
-                        ? pinThemeOnboarding
-                        : pinThemeBase,
-                    focusedPinTheme: useOnboardingTheme
-                        ? pinThemeOnboardingFocused
-                        : pinThemeFocused,
+          defaultPinTheme: kDefaultPinTheme,
+          focusedPinTheme: kFocusedPinTheme,
+          separatorBuilder: (int index) => const SizedBox(width: 8),
           onCompleted: (String value) => _submitForm(context),
           cursor: Container(
             width: 2,
@@ -329,8 +268,7 @@ class _OtpViewState extends State<OtpView> {
           onChanged: (String value) => context
               .read<OtpCubit>()
               .changeButtonStatus(otpController.text.length == otpLength),
-        );
-        },
+        ),
       );
 
   Future<void> _submitForm(BuildContext context) async {
@@ -535,9 +473,6 @@ class _OtpViewState extends State<OtpView> {
     final Size size = context.mediaQuery.size;
     final StackRouter appRouter = context.appRouter;
 
-    final bool useOnboardingTheme =
-        widget.verificationPurpose == VerificationPurpose.register;
-
     final Widget content = BlocProvider<OtpCubit>(
       create: (BuildContext context) {
         final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
@@ -593,29 +528,21 @@ class _OtpViewState extends State<OtpView> {
                 textAlign: TextAlign.center,
                 style: textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: useOnboardingTheme
-                      ? OnboardingStyles.primaryText
-                      : null,
                 ),
               ),
             ),
 
           // Subtitle
           Padding(
-            padding: EdgeInsets.only(
-              top: useOnboardingTheme ? 12.0 : 12.0,
-              bottom: useOnboardingTheme ? 40 : 30,
-            ),
+            padding: const EdgeInsets.only(top: 12.0, bottom: 30),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Text(
                   LocaleKeys.otp_code_sent.tr(),
-                  style: useOnboardingTheme
-                      ? OnboardingStyles.bodyStyle(context)
-                      : textTheme.bodyLarge?.copyWith(
-                          color: kDarkWhiteColor500,
-                        ),
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: kDarkWhiteColor500,
+                  ),
                 ),
 
                 // Phone number
@@ -624,7 +551,7 @@ class _OtpViewState extends State<OtpView> {
                   textDirection: TextDirection.ltr,
                   style: textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: useOnboardingTheme ? Colors.white : kBlackColor,
+                    color: kBlackColor,
                   ),
                 ),
 
@@ -636,7 +563,7 @@ class _OtpViewState extends State<OtpView> {
                     style: textTheme.bodyLarge?.copyWith(
                       decoration: TextDecoration.underline,
                       fontWeight: FontWeight.w500,
-                      color: useOnboardingTheme ? Colors.white : kBlackColor,
+                      color: kBlackColor,
                     ),
                   ),
                 ),
@@ -649,8 +576,24 @@ class _OtpViewState extends State<OtpView> {
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: kIsWeb
-                  ? _buildWebPinput(context, useOnboardingTheme)
-                  : _buildMobilePinput(context, useOnboardingTheme),
+                  ? _buildWebPinput(context)
+                  : _buildMobilePinput(context),
+            ),
+          ),
+          kVerticalSpace,
+          // Paste Button
+          Builder(
+            builder: (BuildContext context) => SizedBox(
+              width: 376,
+              child: IndicatorButton(
+                onPressed: () => _pasteCode(context),
+                isLoading: false,
+                text: LocaleKeys.paste.tr(),
+                outlined: true,
+                icon: const Icon(Icons.paste, size: 20, color: kBlackColor),
+                borderColor: kBlackColor,
+                textColor: kBlackColor,
+              ),
             ),
           ),
           kVerticalSpace,
@@ -666,8 +609,7 @@ class _OtpViewState extends State<OtpView> {
               isEnabled: state.isButtonEnabled,
               text: LocaleKeys.check_otp_code.tr(),
               onLoadingText: LocaleKeys.verifying_the_code.tr(),
-              bgColor: useOnboardingTheme ? Colors.white : Colors.black,
-              textColor: useOnboardingTheme ? Colors.black : null,
+              bgColor: Colors.black,
             ),
           ),
 
@@ -737,54 +679,22 @@ class _OtpViewState extends State<OtpView> {
                               style: textTheme.bodyLarge?.copyWith(
                                 decoration: TextDecoration.underline,
                                 fontWeight: FontWeight.w500,
-                                color: useOnboardingTheme
-                                    ? Colors.white
-                                    : kPrimaryColor,
-                                decorationColor: useOnboardingTheme
-                                    ? Colors.white
-                                    : kPrimaryColor,
+                                color: kPrimaryColor,
+                                decorationColor: kPrimaryColor,
                               ),
                             ),
                           )
                         : Text(
                             key: const ValueKey<int>(2),
                             DateTimeUtils.formatIntToTime(state.counterSec),
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: useOnboardingTheme
-                                  ? OnboardingStyles.secondaryText
-                                  : null,
-                            ),
+                            style: textTheme.bodyLarge?.copyWith(),
                           ),
                   ),
             ),
           ),
         ],
       ),
-    );
-
-    if (useOnboardingTheme) {
-      return OnboardingBackgroundScaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          centerTitle: true,
-          title: Text(
-            LocaleKeys.otp.tr(),
-            textAlign: TextAlign.center,
-            style: context.textTheme.titleLarge?.copyWith(color: kWhiteColor),
-          ),
-          iconTheme: const IconThemeData(color: kWhiteColor),
-          systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.light,
-          ),
-        ),
-        progressWidget: const OnboardingProgressWidget(
-          currentScreenType: OnboardingScreenType.registerStep2,
-          isCompleteAccount: false,
-        ),
-        body: Padding(padding: kScaffoldPadding, child: content),
-      );
-    }
+    ).webMax();
 
     return Container(
       padding: kScaffoldPadding,

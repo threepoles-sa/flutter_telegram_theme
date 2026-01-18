@@ -182,23 +182,26 @@ const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(
   physics: BouncingScrollPhysics(),
 );
 const PinTheme kDefaultPinTheme = PinTheme(
-  width: 250,
+  width: 56,
   height: 56,
-  textStyle: TextStyle(fontSize: 16, color: kBlackColor),
-  margin: EdgeInsets.symmetric(horizontal: 6),
+  textStyle: TextStyle(fontSize: 18, color: kBlackColor, fontWeight: FontWeight.w600),
+  margin: EdgeInsets.zero,
   decoration: BoxDecoration(
-    // border: Border.all(color: kGrayColor),
     color: kLighterGrayColor,
-    borderRadius: kDefaultRadius,
+    borderRadius: BorderRadius.all(Radius.circular(12)),
   ),
 );
 final PinTheme kSubmittedPinTheme = kDefaultPinTheme.copyWith(
+  width: 56,
+  height: 56,
   decoration: BoxDecoration(
     border: Border.all(color: kPrimaryColor, width: 2),
     borderRadius: BorderRadius.circular(12),
   ),
 );
 final PinTheme kFocusedPinTheme = kDefaultPinTheme.copyWith(
+  width: 56,
+  height: 56,
   decoration: BoxDecoration(
     border: Border.all(color: kPrimaryColor, width: 2),
     color: kWhiteColor,

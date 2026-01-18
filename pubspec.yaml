@@ -208,6 +208,7 @@ flutter:
     - assets/images/
     - assets/templates/
     - assets/lottie/
+    - onboarding_response.json
 
   fonts:
     - family: Almarai

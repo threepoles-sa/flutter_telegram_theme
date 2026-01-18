@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
@@ -6,6 +7,7 @@ class OnboardingOptionCard extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData icon;
+  final String? imageUrl;
   final bool selected;
   final VoidCallback onTap;
   final bool dense;
@@ -17,6 +19,7 @@ class OnboardingOptionCard extends StatelessWidget {
     required this.onTap,
     super.key,
     this.subtitle,
+    this.imageUrl,
     this.dense = false,
   });
 
@@ -45,19 +48,32 @@ class OnboardingOptionCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              Container(
-                decoration: BoxDecoration(
-                  color: selected
-                      ? kPrimaryColor.withOpacity(0.22)
-                      : Colors.white12,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding: const EdgeInsets.all(8),
-                child: Icon(
-                  icon,
-                  size: 24,
-                  color: selected ? kPrimaryColor : Colors.white70,
-                ),
+              SizedBox(
+                width: 44,
+                height: 44,
+                child: imageUrl != null && imageUrl!.isNotEmpty
+                    ? CachedNetworkImage(
+                        imageUrl: imageUrl!,
+                        imageBuilder:
+                            (
+                              BuildContext context,
+                              ImageProvider<Object> imageProvider,
+                            ) => Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                image: DecorationImage(
+                                  image: imageProvider,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                        placeholder: (BuildContext context, String url) =>
+                            _buildIcon(context),
+                        errorWidget:
+                            (BuildContext context, String url, Object error) =>
+                                _buildIcon(context),
+                      )
+                    : _buildIcon(context),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -111,4 +127,16 @@ class OnboardingOptionCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildIcon(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: selected ? kPrimaryColor.withOpacity(0.22) : Colors.white12,
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Icon(
+      icon,
+      size: 24,
+      color: selected ? kPrimaryColor : Colors.white70,
+    ),
+  );
 }

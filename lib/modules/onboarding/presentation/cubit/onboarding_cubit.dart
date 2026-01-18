@@ -10,12 +10,13 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_item_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
-import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
+
 import 'package:salon_template/modules/onboarding/data/models/onboarding_submission_model.dart';
 import 'package:salon_template/modules/onboarding/data/repositories/onboarding_repository.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 
 class OnboardingCubit extends Cubit<OnboardingState> {
@@ -89,7 +90,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     if (usedPrefetch) {
       emit(state.copyWith(content: prefetch!.getContent(), isLoading: false));
       // don't return here because we still need to check salon status
-      // (e.g. isOnboardingIncomplete) and possibly jump to the resume screen.
+      // (e.g. onboarding_incomplete_before_reg) and possibly jump to the resume screen.
     }
 
     try {
@@ -114,20 +115,37 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
     // Check if onboarding is incomplete (e.g. user registered but didn't finish flow)
     final AppServices? appServices = GetIt.I.getSafe<AppServices>();
-    if (appServices?.salon?.status.isOnboardingIncomplete == true ||
-        GetIt.I.get<CacheBase>().getBool('onboarding_incomplete')) {
-      final int index = OnboardingScreenBuilder.getIndexForType(
-        OnboardingScreenType.previousExperience,
-        isCompleteAccount,
-      );
+    final String? statusName = appServices?.salon?.status.name;
+    final String cachedStatus = GetIt.I.getSafe<CacheBase>()?.getString('onboarding_status') ?? '';
 
-      emit(state.copyWith(currentScreenIndex: index));
+    final bool isBeforeReg = statusName == SalonStatus.onboardingIncompleteBeforeReg.name ||
+        cachedStatus == SalonStatus.onboardingIncompleteBeforeReg.value;
+    final bool isAfterReg = statusName == SalonStatus.onboardingIncompleteAfterReg.name ||
+        cachedStatus == SalonStatus.onboardingIncompleteAfterReg.value;
+
+    if (isBeforeReg) {
+      // Resume from before registration, skip welcome screen
+      emit(state.copyWith(skipRegistration: true));
+    } else if (isAfterReg) {
+      // Resume from after registration, skip registration/welcome screens
+      emit(state.copyWith(skipRegistration: true, resumedAfterReg: true));
+      final String? targetKey = OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(state.content);
+      // Jumps to first after-registration dynamic screen
+      final int targetIndex = targetKey != null 
+          ? OnboardingScreenBuilder.getIndexForKey(
+              targetKey,
+              state.content,
+              state.isCompleteAccount,
+              skipRegistration: true,
+            )
+          : 0;
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (pageController.hasClients) {
-          pageController.jumpToPage(index);
+          pageController.jumpToPage(targetIndex);
         }
       });
+      emit(state.copyWith(currentScreenIndex: targetIndex));
     }
   }
 
@@ -217,14 +235,14 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           )).removeItem(answerId);
       updatedAnswers[sectionKey] = updated;
     } else {
-      // Add the selection
-      List<OnboardingAnswerItemModel> updatedItems =
-          List<OnboardingAnswerItemModel>.from(currentItems);
-
-      if (maxSelections != null && updatedItems.length >= maxSelections) {
-        // Remove oldest selection when at max
-        updatedItems = updatedItems.skip(1).toList();
+      // Check for max selections limit
+      if (maxSelections != null && currentItems.length >= maxSelections) {
+        return;
       }
+
+      // Add the selection
+      final List<OnboardingAnswerItemModel> updatedItems =
+          List<OnboardingAnswerItemModel>.from(currentItems);
 
       updatedItems.add(OnboardingAnswerItemModel(
         optionId: answerId,
@@ -301,7 +319,19 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       // Jump to avoid conflict with circular reveal animation
       pageController.jumpToPage(nextIndex);
 
-      emit(state.copyWith(currentScreenIndex: nextIndex));
+      // Check if we just passed OTP screen to mark as resumedAfterReg for future steps
+      final String? currentKey = OnboardingScreenBuilder.getSectionKeyAt(
+        state.currentScreenIndex,
+        state.content,
+        state.isCompleteAccount,
+        skipRegistration: state.skipRegistration,
+      );
+      final bool justFinishedOtp = currentKey == 'otp_verification';
+
+      emit(state.copyWith(
+        currentScreenIndex: nextIndex,
+        resumedAfterReg: state.resumedAfterReg || justFinishedOtp,
+      ));
     }
   }
 
@@ -342,8 +372,12 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           ..remove(sectionKey);
     emit(state.copyWith(answers: updatedAnswers));
   }
-
-  Future<bool> submitOnboarding() async {
+  /// Submit onboarding answers to backend.
+  /// When [silent] is true, don't emit loading/error states (for intermediate submissions).
+  Future<bool> submitOnboarding({
+    String status = 'active',
+    bool silent = false,
+  }) async {
     // Track submission attempt
     eventSender?.addEvent(
       AnalyticsEvent(
@@ -354,11 +388,12 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       ),
     );
 
-    emit(state.copyWith(isLoading: true));
-    print('---===--- ${getSubmission().toJson()}');
+    if (!silent) {
+      emit(state.copyWith(isLoading: true));
+    }
 
     // Submit onboarding answers to backend
-    final OnboardingSubmissionModel submission = getSubmission();
+    final OnboardingSubmissionModel submission = getSubmission(status: status);
     final result = await repository.submitOnboardingAnswers(submission);
 
     return result.fold(
@@ -373,7 +408,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           ),
         );
 
-        emit(state.copyWith(isLoading: false, error: error.message));
+        if (!silent) {
+          emit(state.copyWith(isLoading: false, error: error.message));
+        }
         return false;
       },
       (_) {
@@ -387,12 +424,38 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           ),
         );
 
-        emit(state.copyWith(isLoading: false, isCompleted: true));
+        if (!silent) {
+          emit(state.copyWith(isLoading: false, isCompleted: true));
+        }
         return true;
       },
     );
   }
 
-  OnboardingSubmissionModel getSubmission() =>
-      OnboardingSubmissionModel(answers: state.answers.values.toList());
+  OnboardingSubmissionModel getSubmission({String? status}) =>
+      OnboardingSubmissionModel(
+        answers: state.answers.values.toList(),
+        status: status,
+      );
+
+  /// Sets the status based on whether there are screens after registration.
+  /// If afterRegistrationSections is empty, sends 'active' status.
+  /// Otherwise, sends 'onboardingIncompleteAfterReg' status.
+  /// This is used after successful registration (OTP or Complete Account).
+  void markAsRegistered() {
+    final bool isLastScreen = 
+        state.content?.afterRegistrationSections.isEmpty ?? false;
+    
+    final String status = isLastScreen 
+        ? SalonStatus.active.value 
+        : SalonStatus.onboardingIncompleteAfterReg.value;
+    
+    // Mark as after-registration so logout button shows on first after-reg screen
+    emit(state.copyWith(resumedAfterReg: true));
+    
+    submitOnboarding(status: status, silent: true)
+        .catchError((Object e) => false);
+
+    GetIt.I.get<CacheBase>().putString('onboarding_status', status);
+  }
 }

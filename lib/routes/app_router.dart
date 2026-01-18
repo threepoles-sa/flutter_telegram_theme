@@ -96,7 +96,11 @@ class AppRouter extends RootStackRouter {
     // **************************
     // * Authentication Routes  *
     // **************************
-    AutoRoute(page: OnboardingRoute.page, path: DeepLinks.onboarding),
+    AutoRoute(
+      page: OnboardingRoute.page,
+      path: DeepLinks.onboarding,
+      guards: <AutoRouteGuard>[CheckDataGuard()],
+    ),
     CustomRoute(
       page: OtpRoute.page,
       path: DeepLinks.otp,

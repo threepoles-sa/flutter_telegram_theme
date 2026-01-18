@@ -2,79 +2,99 @@ import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_
 
 /// Main onboarding content model containing all screen data
 class OnboardingContentModel {
-  final OnboardingScreenModel welcome;
-  final OnboardingScreenModel valueProp;
-  final OnboardingScreenModel salonType;
-  final OnboardingScreenModel previousExperience;
-  final OnboardingScreenModel priority;
-  final OnboardingScreenModel topFeatures;
-  final OnboardingScreenModel supportAssignment;
-  final OnboardingScreenModel summary;
+  final List<OnboardingScreenModel> sections;
 
   const OnboardingContentModel({
-    required this.welcome,
-    required this.valueProp,
-    required this.salonType,
-    required this.previousExperience,
-    required this.priority,
-    required this.topFeatures,
-    required this.supportAssignment,
-    required this.summary,
+    required this.sections,
   });
 
   /// Factory constructor from backend JSON response.
   /// The backend returns: { "data": [ { "section_key": "...", ... }, ... ] }
   factory OnboardingContentModel.fromJson(Map<String, dynamic> json) {
-    // Convert array to map keyed by section_key
     final List<dynamic> dataList = json['data'] as List<dynamic>? ?? <dynamic>[];
-    final Map<String, Map<String, dynamic>> sections = <String, Map<String, dynamic>>{};
     
-    for (final dynamic item in dataList) {
-      if (item is Map<String, dynamic>) {
-        final String? sectionKey = item['section_key'] as String?;
-        if (sectionKey != null) {
-          sections[sectionKey] = item;
-        }
-      }
-    }
+    final List<OnboardingScreenModel> sectionsList = dataList
+        .map((dynamic item) => 
+            OnboardingScreenModel.fromJson(item as Map<String, dynamic>))
+        .toList()
+      ..sort((OnboardingScreenModel a, OnboardingScreenModel b) => 
+          (a.sortOrder).compareTo(b.sortOrder));
 
-    return OnboardingContentModel(
-      welcome: OnboardingScreenModel.fromJson(
-        sections['welcome'] ?? <String, dynamic>{},
-      ),
-      valueProp: OnboardingScreenModel.fromJson(
-        sections['value_proposition'] ?? <String, dynamic>{},
-      ),
-      salonType: OnboardingScreenModel.fromJson(
-        sections['salon_type'] ?? <String, dynamic>{},
-      ),
-      previousExperience: OnboardingScreenModel.fromJson(
-        sections['previous_experience'] ?? <String, dynamic>{},
-      ),
-      priority: OnboardingScreenModel.fromJson(
-        sections['priority'] ?? <String, dynamic>{},
-      ),
-      topFeatures: OnboardingScreenModel.fromJson(
-        sections['top_features'] ?? <String, dynamic>{},
-      ),
-      supportAssignment: OnboardingScreenModel.fromJson(
-        sections['support_assignment'] ?? <String, dynamic>{},
-      ),
-      summary: OnboardingScreenModel.fromJson(
-        sections['summary'] ?? <String, dynamic>{},
-      ),
-    );
+    return OnboardingContentModel(sections: sectionsList);
+  }
+
+  /// Get sections that should appear before registration/account completion
+  List<OnboardingScreenModel> get beforeRegistrationSections =>
+      sections.where((OnboardingScreenModel s) => s.beforeRegistration).toList();
+
+  /// Get sections that should appear after registration/account completion
+  List<OnboardingScreenModel> get afterRegistrationSections =>
+      sections.where((OnboardingScreenModel s) => !s.beforeRegistration).toList();
+
+  /// Helper to get a specific section by its key
+  OnboardingScreenModel? getSection(String key) {
+    try {
+      return sections.firstWhere((OnboardingScreenModel s) => s.sectionKey == key);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Convert to JSON
   Map<String, dynamic> toJson() => <String, dynamic>{
-    'welcome': welcome.toJson(),
-    'value_proposition': valueProp.toJson(),
-    'salon_type': salonType.toJson(),
-    'previous_experience': previousExperience.toJson(),
-    'priority': priority.toJson(),
-    'top_features': topFeatures.toJson(),
-    'support_assignment': supportAssignment.toJson(),
-    'summary': summary.toJson(),
+    'data': sections.map((OnboardingScreenModel s) => s.toJson()).toList(),
   };
+
+  // Keep old getters for backward compatibility during transition
+  OnboardingScreenModel? get welcome => getSection('welcome');
+
+  /// Returns an ordered list of unique progress tab titles from all sections.
+  /// The order is based on first occurrence (sorted by sortOrder).
+  /// Excludes the welcome section since it's not counted in progress.
+  List<String> getProgressTabs(String languageCode) {
+    final List<String> tabs = <String>[];
+    for (final OnboardingScreenModel section in sections) {
+      // Skip welcome section - it's not part of progress tracking
+      if (section.sectionKey == 'welcome') continue;
+      
+      final String? title = section.getProgressTabTitle(languageCode);
+      if (title != null && title.isNotEmpty && !tabs.contains(title)) {
+        tabs.add(title);
+      }
+    }
+    return tabs;
+  }
+
+  /// Returns the progress tab index (0-based) for a given section key.
+  /// Returns 0 if the section is not found or has no progress tab.
+  int getProgressTabIndex(String? sectionKey, String languageCode) {
+    if (sectionKey == null) return 0;
+    final OnboardingScreenModel? section = getSection(sectionKey);
+    if (section == null) return 0;
+    final String? title = section.getProgressTabTitle(languageCode);
+    if (title == null || title.isEmpty) return 0;
+    final int index = getProgressTabs(languageCode).indexOf(title);
+    return index >= 0 ? index : 0;
+  }
+
+  /// Returns the progress tab title for a given screen.
+  /// For dynamic screens, returns their progress_tab_title.
+  /// For static screens (register, OTP, complete), inherits from the last
+  /// before-registration section.
+  String? getProgressTabTitleForScreen(String? sectionKey, String languageCode) {
+    if (sectionKey == null) return null;
+    
+    // Try to get the section directly
+    final OnboardingScreenModel? section = getSection(sectionKey);
+    if (section != null) {
+      return section.getProgressTabTitle(languageCode);
+    }
+    
+    // For static screens, inherit from the last before-registration section
+    final List<OnboardingScreenModel> beforeReg = beforeRegistrationSections;
+    if (beforeReg.isNotEmpty) {
+      return beforeReg.last.getProgressTabTitle(languageCode);
+    }
+    return null;
+  }
 }

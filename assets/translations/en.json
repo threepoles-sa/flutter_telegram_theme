@@ -1434,5 +1434,7 @@
   "maximize": "Maximize",
   "split": "Split",
   "loading_short": "Loading",
-  "done": "Done"
+  "done": "Done",
+  "welcome_fallback_title": "Welcome to Sharik",
+  "welcome_fallback_subtitle": "Smart Salon Management"
 }

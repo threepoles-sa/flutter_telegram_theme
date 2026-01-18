@@ -1431,5 +1431,7 @@
   "maximize": "تكبير",
   "split": "تقسيم",
   "loading_short": "يحدث",
-  "done":"تم"  
+  "done":"تم",
+  "welcome_fallback_title": "مرحباً بك في شريك",
+  "welcome_fallback_subtitle": "أدر صالونك بذكاء"
 }
