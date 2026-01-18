@@ -31,6 +31,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/role_chips.dart';
+import 'package:salon_template/widgets/compact_setup_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -282,8 +283,8 @@ class ListsView extends StatelessWidget {
 
                               return state.isSalonSetupDone
                                   ? kEmptyWidget
-                                  : _CompactSetupCard(
-                                      progressPercentage: progressPercentage,
+                                  : CompactSetupCard(
+                                      progress: progressPercentage / 3.0,
                                       onTap: () {
                                         final ListsCubit cubit = context
                                             .read<ListsCubit>();
@@ -306,7 +307,6 @@ class ListsView extends StatelessWidget {
                                           state.isServicesCompleted,
                                       isWorkingHoursCompleted:
                                           state.isWorkingHoursCompleted,
-                                      textTheme: textTheme,
                                     );
                             },
                           )
@@ -904,247 +904,6 @@ class ListsView extends StatelessWidget {
               },
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-// Segmented progress bar (three contiguous pills) ---------------------------
-class _SetupSegmentsRow extends StatelessWidget {
-  const _SetupSegmentsRow({
-    required this.isSpecialistsCompleted,
-    required this.isServicesCompleted,
-    required this.isWorkingHoursCompleted,
-    this.showLabelsBelow = false,
-    this.makeAllSegmentsFullyRounded = false,
-  });
-
-  final bool isSpecialistsCompleted;
-  final bool isServicesCompleted;
-  final bool isWorkingHoursCompleted;
-  final bool showLabelsBelow;
-  final bool makeAllSegmentsFullyRounded;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isRtl = context.isRtl;
-    List<_SegmentMeta> metas = <_SegmentMeta>[
-      _SegmentMeta(LocaleKeys.team.tr(), isSpecialistsCompleted),
-      _SegmentMeta(LocaleKeys.services.tr(), isServicesCompleted),
-      _SegmentMeta(LocaleKeys.working_hours.tr(), isWorkingHoursCompleted),
-    ];
-
-    metas.sort((final _SegmentMeta a, final _SegmentMeta b) {
-      if (a.done == b.done) return 0;
-      return a.done ? -1 : 1; // completed first
-    });
-
-    // Build seamless segments: use a Stack with positioned overlay to avoid visible white gaps.
-    final BorderRadius baseRadius = BorderRadius.circular(12);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final double totalWidth = constraints.maxWidth;
-            const double gap = 2; // white gap width
-            final double adjustedWidth =
-                (totalWidth - gap * (metas.length - 1)) / metas.length;
-            return Container(
-              height: 14,
-              color: kTransparent, // background forms the gap color
-              child: Stack(
-                children: <Widget>[
-                  for (int i = 0; i < metas.length; i++)
-                    AnimatedPositioned(
-                      key: ValueKey<String>('seg_$i-${metas[i].done}'),
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                      left: isRtl ? null : i * (adjustedWidth + gap),
-                      right: isRtl ? i * (adjustedWidth + gap) : null,
-                      width: adjustedWidth,
-                      top: 0,
-                      height: 14,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                        decoration: BoxDecoration(
-                          color: metas[i].done ? kDarkGreenColor : kYellow,
-                          borderRadius: makeAllSegmentsFullyRounded
-                              ? baseRadius
-                              : BorderRadius.only(
-                                  topLeft: i == 0
-                                      ? baseRadius.topLeft
-                                      : Radius.zero,
-                                  bottomLeft: i == 0
-                                      ? baseRadius.bottomLeft
-                                      : Radius.zero,
-                                  topRight: i == metas.length - 1
-                                      ? baseRadius.topRight
-                                      : Radius.zero,
-                                  bottomRight: i == metas.length - 1
-                                      ? baseRadius.bottomRight
-                                      : Radius.zero,
-                                ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
-        ),
-        if (showLabelsBelow) ...<Widget>[
-          const SizedBox(height: 6),
-          Row(
-            children: <Widget>[
-              for (final _SegmentMeta m in metas)
-                Expanded(
-                  child: Text(
-                    m.label,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: m.done ? kDarkGreenColor : kYellow,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _SegmentMeta {
-  const _SegmentMeta(this.label, this.done);
-  final String label;
-  final bool done;
-}
-
-class _CompactSetupCard extends StatelessWidget {
-  const _CompactSetupCard({
-    required this.progressPercentage,
-    required this.onTap,
-    required this.isSpecialistsCompleted,
-    required this.isServicesCompleted,
-    required this.isWorkingHoursCompleted,
-    required this.textTheme,
-  });
-
-  final double progressPercentage;
-  final VoidCallback onTap;
-  final bool isSpecialistsCompleted;
-  final bool isServicesCompleted;
-  final bool isWorkingHoursCompleted;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    final int completed = progressPercentage.toInt();
-    final double percent =
-        progressPercentage / 3; // kept for percentage badge only
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: kWhiteColor100,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: kWhiteColor200, width: 1),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    LocaleKeys.complete_your_data.tr(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: kBlackColor,
-                    ),
-                  ),
-                ),
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  onPressed: onTap,
-                  icon: Icon(
-                    completed == 3
-                        ? Icons.remove_red_eye_outlined
-                        : Icons.edit_outlined,
-                    size: 24,
-                    color: kPrimaryColor,
-                  ),
-                  label: Text(
-                    completed == 3
-                        ? LocaleKeys.completed.tr()
-                        : LocaleKeys.complete.tr(),
-                    style: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: kPrimaryColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: kPrimaryColor.withOpacity(.08),
-                    borderRadius: BorderRadius.circular(40),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        '${(percent * 100).toStringAsFixed(0)}%',
-                        style: textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: kPrimaryColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _SetupSegmentsRow(
-                    isSpecialistsCompleted: isSpecialistsCompleted,
-                    isServicesCompleted: isServicesCompleted,
-                    isWorkingHoursCompleted: isWorkingHoursCompleted,
-                    showLabelsBelow: true,
-                    makeAllSegmentsFullyRounded: true,
-                  ),
-                ),
-              ],
-            ),
-          ],
         ),
       ),
     );

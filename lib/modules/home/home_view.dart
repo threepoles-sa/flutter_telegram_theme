@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:gap/gap.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -18,7 +19,6 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
     final ColorScheme colors = theme.colorScheme;
 
     return BlocProvider<HomeCubit>(
@@ -112,25 +112,32 @@ class HomeView extends StatelessWidget {
         body: SafeArea(
           child: BlocBuilder<HomeCubit, HomeState>(
             builder: (BuildContext context, HomeState state) => ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
               children: <Widget>[
                 HomeProfileCompletionCard(
                   progress: state.profileCompletion,
                   badgeText: state.profileBadgeText,
                 ),
-                const SizedBox(height: 16),
+                const Gap(16),
+
                 HomePromoCarousel(banners: state.promoBanners),
-                const SizedBox(height: 16),
+                const Gap(16),
+
                 HomeSummarySection(items: state.summaryItems),
-                const SizedBox(height: 16),
+                const Gap(16),
+
                 HomeUnreadMessagesCard(unreadCount: state.unreadMessagesCount),
-                const SizedBox(height: 16),
+                const Gap(16),
+
                 HomePerformanceSection(series: state.performanceSeries),
-                const SizedBox(height: 16),
+                const Gap(16),
+
                 HomeRevenueSection(series: state.revenueSeries),
-                const SizedBox(height: 16),
+                const Gap(16),
+
                 const HomeReservationsSection(),
-                const SizedBox(height: 16),
+                const Gap(16),
+
                 HomeUpcomingAppointmentsSection(
                   items: state.upcomingAppointments,
                 ),
