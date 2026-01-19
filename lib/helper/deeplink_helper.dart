@@ -19,6 +19,8 @@ class DeeplinkHandler {
     // Reservation nested routes
     '/reservation_details':
         '/navigation_bar/reservation_management/reservation_details',
+    '/purchase_details':
+        '/navigation_bar/purchases_management/purchase_details',
   };
 
   /// Expands a short path to its full internal path if a mapping exists.
