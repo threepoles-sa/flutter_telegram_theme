@@ -89,6 +89,14 @@ final class AppStrings {
   static const String notificationsIcon =
       'assets/images/icons/notifications.svg';
   static const String calendarIcon = 'assets/images/icons/calendar.svg';
+
+  static const String calendarMonthOutlineIcon =
+      'assets/images/icons/flowbite_calendar-month-outline.svg';
+  static const String listFilledIcon =
+      'assets/images/icons/fluent_list-16-filled.svg';
+  static const String viewDayIcon =
+      'assets/images/icons/material-symbols-light_view-day.svg';
+
   static const String packageReceiveIcon =
       'assets/images/icons/package-receive.svg';
   static const String peopleIcon = 'assets/images/icons/people.svg';

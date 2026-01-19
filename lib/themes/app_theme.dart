@@ -1,5 +1,3 @@
-import 'dart:ffi' hide Size;
-
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:sharik_app_core/utilities/app_transition.dart';
@@ -252,9 +250,7 @@ final class AppTheme {
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.all<Color>(kTransparent),
         shadowColor: WidgetStateProperty.all(kTransparent),
-        minimumSize: WidgetStateProperty.all<Size>(
-          const Size(0, 0),
-        ),
+        minimumSize: WidgetStateProperty.all<Size>(const Size(0, 0)),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         padding: WidgetStateProperty.all<EdgeInsets>(const EdgeInsets.all(8)),
         splashFactory: NoSplash.splashFactory,
@@ -336,6 +332,17 @@ final class AppTheme {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(4)),
         side: BorderSide(color: kPrimaryColor),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+
+        side: WidgetStateBorderSide.resolveWith((Set<WidgetState> states) {
+          if (states.contains(WidgetState.selected)) {
+            return const BorderSide(color: kPrimaryColor);
+          }
+          return const BorderSide(color: kWhiteColor200);
+        }),
       ),
     ),
 

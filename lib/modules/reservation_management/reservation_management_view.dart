@@ -93,6 +93,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
 
   // Preserve FAB across toolbar rebuilds so it doesn't reanimate unnecessarily
   final GlobalKey _fabKey = GlobalKey();
+  // Preserve ViewModeTabBar across view switches to keep animations stable
+  final GlobalKey _viewModeTabBarKey = GlobalKey();
 
   bool isFunctionActionAccessible({
     FunctionAction action = FunctionAction.other,
@@ -600,8 +602,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
 
                                             // TabBar
                                             ViewModeTabBar(
+                                              key: _viewModeTabBarKey,
                                               currentIndex:
                                                   state.viewMode.index,
+                                              groupId:
+                                                  'reservation_management_view',
                                               onTap: (int index) {
                                                 final ReservationViewMode mode =
                                                     ReservationViewMode
@@ -680,7 +685,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
 
                                         // TabBar
                                         ViewModeTabBar(
+                                          key: _viewModeTabBarKey,
                                           currentIndex: state.viewMode.index,
+                                          groupId:
+                                              'reservation_management_view',
                                           onTap: (int index) {
                                             final ReservationViewMode mode =
                                                 ReservationViewMode

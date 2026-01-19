@@ -150,10 +150,10 @@ const Color kBrownColor = Color(0xFF3F2305);
 const Color kBrownColorBrighter = Color(0xFFF2EAD3);
 
 // Blue shades
-const Color kBlueColor = Color(0xFF3A7BD5);
+const Color kBlueColor = Color(0xFF2283FA);
 const Color kBlueColor500 = Color(0xFF2193b0);
 const Color kBlue400 = Color.fromARGB(255, 99, 155, 219);
-const Color kBlue100 = Color(0xFFE6F0FA);
+const Color kBlue100 = Color(0xFFD2E6F7);
 
 // Purple shades
 const Color kPurpleColor = Color(0xFF5756D2);

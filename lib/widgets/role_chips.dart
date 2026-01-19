@@ -14,6 +14,8 @@ class RoleChips extends StatefulWidget {
     this.spacing = 6.0,
     this.runSpacing = 6.0,
     this.maxVisible,
+    this.textOnly = false,
+    this.textStyle,
   });
 
   final List<UserRole> roles;
@@ -23,6 +25,12 @@ class RoleChips extends StatefulWidget {
   /// Maximum number of visible chips. When null or >= roles.length, all are shown.
   /// When smaller, an overflow chip like "+3" will be shown.
   final int? maxVisible;
+
+  /// Render chips as plain text (no background/gradient/border) when true.
+  final bool textOnly;
+
+  /// Optional text style for the chip label (applies to both inline chips and overflow).
+  final TextStyle? textStyle;
 
   @override
   State<RoleChips> createState() => _RoleChipsState();
@@ -80,6 +88,7 @@ class _RoleChipsState extends State<RoleChips> {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final TextStyle baseTextStyle = textTheme.bodySmall ?? const TextStyle();
 
     if (_roleNames.isEmpty) {
       return Text(
@@ -88,6 +97,17 @@ class _RoleChipsState extends State<RoleChips> {
           color: kDarkWhiteColor500,
           fontWeight: FontWeight.w400,
         ),
+      );
+    }
+
+    // When textOnly is requested, show a comma-separated list like "Role1, Role2"
+    if (widget.textOnly) {
+      final String joined = _roleNames.join(', ');
+      return Text(
+        joined,
+        style: baseTextStyle
+            .copyWith(fontWeight: FontWeight.w600)
+            .merge(widget.textStyle),
       );
     }
 
@@ -111,6 +131,62 @@ class _RoleChipsState extends State<RoleChips> {
           ? kBlackColor
           : kWhiteColor;
 
+      Widget chipChild;
+      if (widget.textOnly) {
+        chipChild = Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Text(
+            roleName,
+            style: baseTextStyle
+                .copyWith(color: textColor, fontWeight: FontWeight.w600)
+                .merge(widget.textStyle),
+          ),
+        );
+      } else {
+        chipChild = Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: <Color>[backgroundColor, baseColor.withAlpha(140)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor.withAlpha(200), width: 1.5),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: baseColor.withAlpha(40),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (matchedRole?.icon != null) ...<Widget>[
+                Icon(
+                  matchedRole!.icon,
+                  size: 14,
+                  color: textColor.withAlpha(230),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                roleName,
+                style: baseTextStyle
+                    .copyWith(
+                      color: textColor,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.3,
+                    )
+                    .merge(widget.textStyle),
+              ),
+            ],
+          ),
+        );
+      }
+
       children.add(
         TweenAnimationBuilder<double>(
           duration: kAnimationDuration,
@@ -121,46 +197,7 @@ class _RoleChipsState extends State<RoleChips> {
                 scale: 0.85 + (0.15 * value),
                 child: Opacity(opacity: value, child: child),
               ),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: <Color>[backgroundColor, baseColor.withAlpha(140)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: borderColor.withAlpha(200), width: 1.5),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: baseColor.withAlpha(40),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (matchedRole?.icon != null) ...<Widget>[
-                  Icon(
-                    matchedRole!.icon,
-                    size: 14,
-                    color: textColor.withAlpha(230),
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                Text(
-                  roleName,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: textColor,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child: chipChild,
         ),
       );
     }
@@ -173,6 +210,45 @@ class _RoleChipsState extends State<RoleChips> {
           ? kBlackColor
           : kWhiteColor;
 
+      final Widget overflowChild = widget.textOnly
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Text(
+                '+$overflow',
+                style: baseTextStyle
+                    .copyWith(color: overflowText, fontWeight: FontWeight.w600)
+                    .merge(widget.textStyle),
+              ),
+            )
+          : Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: <Color>[overflowBg, overflowBase.withAlpha(140)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: overflowBase.withAlpha(200),
+                  width: 1.5,
+                ),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: overflowBase.withAlpha(30),
+                    blurRadius: 6,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: Text(
+                '+$overflow',
+                style: baseTextStyle
+                    .copyWith(color: overflowText, fontWeight: FontWeight.w600)
+                    .merge(widget.textStyle),
+              ),
+            );
+
       children.add(
         TweenAnimationBuilder<double>(
           duration: kAnimationDuration,
@@ -183,35 +259,7 @@ class _RoleChipsState extends State<RoleChips> {
                 scale: 0.85 + (0.15 * value),
                 child: Opacity(opacity: value, child: child),
               ),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: <Color>[overflowBg, overflowBase.withAlpha(140)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: overflowBase.withAlpha(200),
-                width: 1.5,
-              ),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: overflowBase.withAlpha(30),
-                  blurRadius: 6,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            child: Text(
-              '+$overflow',
-              style: textTheme.bodySmall?.copyWith(
-                color: overflowText,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
+          child: overflowChild,
         ),
       );
     }

@@ -1,25 +1,30 @@
 import 'package:flutter/material.dart';
+
 import 'package:salon_template/constants/app_constants.dart';
 
-/// A lightweight, animated choice chip that animates radius and colors
+/// A lightweight, animated choice chip that animates radius, colors, and size
 /// when selected / disabled. It respects the surrounding `ChipTheme` for
 /// colors and border side when available.
 class AppChoiceChip extends StatelessWidget {
   final Widget label;
+  final Widget? icon;
   final bool selected;
   final ValueChanged<bool>? onSelected;
   final Duration duration;
   final Curve curve;
   final EdgeInsets padding;
+  final bool hideLabelWhenUnselected;
 
   const AppChoiceChip({
     required this.label,
     required this.selected,
     required this.onSelected,
     super.key,
+    this.icon,
     this.duration = kAnimationDuration,
-    this.curve = Curves.linear,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    this.curve = Curves.easeInOutCubic,
+    this.padding = const EdgeInsets.all(12),
+    this.hideLabelWhenUnselected = false,
   });
 
   @override
@@ -40,39 +45,85 @@ class AppChoiceChip extends StatelessWidget {
     final BorderSide side =
         chipTheme.side ?? const BorderSide(color: Colors.transparent);
 
-    // Radius and shape depend on selected/disabled state as requested
-    // - disabled: circular shape (no borderRadius)
-    // - selected: use `kDefaultRadius` + rectangle
-    // - default: small rounded rectangle
-    // final BorderRadius borderRadius = selected
-    //     ? kDefaultRadius
-    //     : BorderRadius.circular(400);
+    final TextStyle labelStyle =
+        (selected
+                ? (chipTheme.secondaryLabelStyle ??
+                      chipTheme.labelStyle ??
+                      Theme.of(context).textTheme.bodyLarge!)
+                : (chipTheme.labelStyle ??
+                      Theme.of(context).textTheme.bodyMedium!))
+            .copyWith(height: 1);
 
-    final TextStyle labelStyle = (selected
-        ? (chipTheme.secondaryLabelStyle ??
-              chipTheme.labelStyle ??
-              Theme.of(context).textTheme.bodyLarge!)
-        : (chipTheme.labelStyle ?? Theme.of(context).textTheme.bodyMedium!));
+    // Determine if label should be shown
+    final bool showLabel = !hideLabelWhenUnselected || selected;
 
-    return InkWell(
-      // borderRadius: borderRadius,
-      onTap: disabled ? null : () => onSelected?.call(!selected),
-      child: AnimatedContainer(
-        duration: duration,
-        curve: curve,
-        padding: padding,
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: selected ? kDefaultRadius : BorderRadius.circular(100),
-          border: Border.fromBorderSide(side),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: AnimatedDefaultTextStyle(
-            duration: duration,
-            curve: curve,
-            style: labelStyle,
-            child: label,
+    final BorderRadius radius = BorderRadius.circular(8);
+
+    return AnimatedContainer(
+      duration: duration,
+      curve: curve,
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: selected ? radius : BorderRadius.circular(100),
+        border: Border.fromBorderSide(side),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: selected ? radius : BorderRadius.circular(100),
+          onTap: disabled ? null : () => onSelected?.call(!selected),
+          child: Padding(
+            padding: padding,
+            child: Row(
+              spacing: 6,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                // Icon with fade animation
+                if (icon != null)
+                  AnimatedDefaultTextStyle(
+                    duration: duration,
+                    curve: curve,
+                    style: labelStyle,
+                    child: IconTheme(
+                      data: IconThemeData(
+                        color: labelStyle.color,
+                        size: labelStyle.fontSize,
+                      ),
+                      child: icon!,
+                    ),
+                  ),
+
+                // Label with smooth show/hide animation
+                AnimatedSize(
+                  duration: duration,
+                  curve: curve,
+                  alignment: Alignment.centerLeft,
+                  child: AnimatedSwitcher(
+                    duration: duration,
+                    switchInCurve: curve,
+                    switchOutCurve: curve,
+                    transitionBuilder:
+                        (Widget child, Animation<double> animation) =>
+                            FadeTransition(
+                              opacity: animation,
+                              child: SizeTransition(
+                                sizeFactor: animation,
+                                child: child,
+                              ),
+                            ),
+                    child: showLabel
+                        ? AnimatedDefaultTextStyle(
+                            duration: duration,
+                            curve: curve,
+                            style: labelStyle,
+                            child: label,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
