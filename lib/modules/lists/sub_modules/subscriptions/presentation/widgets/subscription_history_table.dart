@@ -65,39 +65,45 @@ class SubscriptionHistoryTable extends StatelessWidget {
               ),
             ),
           ),
-          if (isLoading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(32),
-                child: CircularProgressIndicator(),
-              ),
-            )
-          else if (history == null || history!.items.isEmpty)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(
-                  LocaleKeys.there_is_no_data.tr(),
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-              ),
-            )
-          else ...<Widget>[_buildTable(context), _buildPagination(context)],
+          Skeletonizer(
+            enabled: isLoading,
+            child: (history == null || history!.items.isEmpty) && isLoading
+                ? _buildTable(context, isDummy: true)
+                : (history == null || history!.items.isEmpty)
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Text(
+                            LocaleKeys.there_is_no_data.tr(),
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ),
+                      )
+                    : Column(
+                        children: <Widget>[
+                          _buildTable(context),
+                          _buildPagination(context)
+                        ],
+                      ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildTable(BuildContext context) {
+  Widget _buildTable(BuildContext context, {bool isDummy = false}) {
     final ThemeData theme = Theme.of(context);
+    final List<Subscription> items = isDummy
+        ? List<Subscription>.generate(5, (_) => Subscription.dummy())
+        : history!.items;
+
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         // Handle infinite width gracefully
-        final double minWidth = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : 1000.0;
+        final double minWidth =
+            constraints.maxWidth.isFinite ? constraints.maxWidth : 1000.0;
 
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -146,7 +152,7 @@ class SubscriptionHistoryTable extends StatelessWidget {
                   DataColumn(label: Text(LocaleKeys.invoice.tr())),
                   DataColumn(label: Text(LocaleKeys.quick_actions.tr())),
                 ],
-                rows: history!.items
+                rows: items
                     .map(
                       (Subscription sub) => DataRow(
                         cells: <DataCell>[
@@ -319,8 +325,11 @@ class SubscriptionHistoryTable extends StatelessWidget {
             child: OutlinedButton(
               onPressed: history!.hasPreviousPage ? onPreviousPage : null,
               style: OutlinedButton.styleFrom(
-                foregroundColor: greyColor,
-                side: BorderSide(color: borderColor),
+                foregroundColor:
+                    history!.hasPreviousPage ? Colors.black : greyColor,
+                side: BorderSide(
+                  color: history!.hasPreviousPage ? Colors.black : borderColor,
+                ),
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(kBorderRadius),
@@ -346,8 +355,11 @@ class SubscriptionHistoryTable extends StatelessWidget {
             child: OutlinedButton(
               onPressed: history!.hasNextPage ? onNextPage : null,
               style: OutlinedButton.styleFrom(
-                foregroundColor: greyColor,
-                side: BorderSide(color: borderColor),
+                foregroundColor:
+                    history!.hasNextPage ? Colors.black : greyColor,
+                side: BorderSide(
+                  color: history!.hasNextPage ? Colors.black : borderColor,
+                ),
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(kBorderRadius),

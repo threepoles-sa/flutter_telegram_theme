@@ -20,6 +20,8 @@ class IndicatorButton extends StatelessWidget {
 
   final double maxWidth;
   final Color bgColor;
+  final Color textColor;
+  final Color? borderColor;
 
   const IndicatorButton({
     required this.onPressed,
@@ -32,12 +34,14 @@ class IndicatorButton extends StatelessWidget {
     this.onLoadingText = '',
     this.maxWidth = double.maxFinite,
     this.bgColor = kBlackColor,
+    this.textColor = kWhiteColor,
+    this.borderColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final TextStyle textStyle = context.textTheme.titleMedium!.copyWith(
-      color: kWhiteColor,
+      color: textColor,
       fontWeight: FontWeight.w500,
     );
 
@@ -52,6 +56,9 @@ class IndicatorButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(buttonRadius),
+            border: borderColor != null
+                ? Border.all(color: borderColor!, width: 1.5)
+                : null,
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -80,11 +87,12 @@ class IndicatorButton extends StatelessWidget {
                               ),
                             ),
                     child: isLoading
-                        ? const _DotsLoader(
-                            key: ValueKey('loader'),
+                        ? _DotsLoader(
+                            key: const ValueKey('loader'),
                             count: 5,
                             dotSize: 6,
                             gap: 5,
+                            textColor: textColor,
                           )
                         : AutoSizeText(
                             key: const ValueKey('label'),
@@ -112,8 +120,10 @@ class _DotsLoader extends StatefulWidget {
   final int count;
   final double dotSize;
   final double gap;
+  final Color textColor;
 
   const _DotsLoader({
+    required this.textColor,
     super.key,
     this.count = 5,
     this.dotSize = 6,
@@ -161,8 +171,8 @@ class _DotsLoaderState extends State<_DotsLoader>
             child: Container(
               width: widget.dotSize,
               height: widget.dotSize,
-              decoration: const BoxDecoration(
-                color: kWhiteColor,
+              decoration: BoxDecoration(
+                color: widget.textColor,
                 shape: BoxShape.circle,
               ),
             ),

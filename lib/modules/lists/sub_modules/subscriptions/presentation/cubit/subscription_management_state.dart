@@ -59,6 +59,11 @@ class SubscriptionManagementState extends Equatable {
       currentSubscriptionStatus.isLoading ||
       historyStatus.isLoading;
 
+  bool get isInitialLoading =>
+      (plans.isEmpty && plansStatus.isLoading) ||
+      (currentSubscription == null && currentSubscriptionStatus.isLoading) ||
+      (history == null && historyStatus.isLoading);
+
   bool get allLoadingComplete =>
       !plansStatus.isLoading &&
       !currentSubscriptionStatus.isLoading &&

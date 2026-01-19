@@ -281,6 +281,7 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
       (_) {
         emit(state.copyWith(refundStatus: RequestStatus.success));
         loadCurrentSubscription();
+        loadSubscriptionHistory(page: state.history?.page ?? 1);
         return true;
       },
     );

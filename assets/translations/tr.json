@@ -1429,5 +1429,7 @@
   "download": "İndir",
   "refund": "İade",
   "cancellation_date": "İptal Tarihi",
-  "next_billing": "Sonraki Faturalandırma"
+  "next_billing": "Sonraki Faturalandırma",
+  "confirm_refund": "İadeyi Onayla",
+  "refund_confirmation_subtitle": "Bu abonelik için iade talebinde bulunmak istediğinizden emin misiniz?"
 }

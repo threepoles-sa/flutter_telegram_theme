@@ -1429,5 +1429,7 @@
   "download": "Télécharger",
   "refund": "Remboursement",
   "cancellation_date": "Date d'annulation",
-  "next_billing": "Prochaine facturation"
+  "next_billing": "Prochaine facturation",
+  "confirm_refund": "Confirmer le remboursement",
+  "refund_confirmation_subtitle": "Êtes-vous sûr de vouloir demander un remboursement pour cet abonnement ?"
 }

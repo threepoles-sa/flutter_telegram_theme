@@ -1463,4 +1463,6 @@ abstract class  LocaleKeys {
   static const refund = 'refund';
   static const cancellation_date = 'cancellation_date';
   static const next_billing = 'next_billing';
+  static const confirm_refund = 'confirm_refund';
+  static const refund_confirmation_subtitle = 'refund_confirmation_subtitle';
 }

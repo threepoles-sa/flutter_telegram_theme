@@ -1429,5 +1429,7 @@
   "download": "ڈاؤن لوڈ",
   "refund": "ری فنڈ",
   "cancellation_date": "منسوخی کی تاریخ",
-  "next_billing": "اگلا بلنگ"
+  "next_billing": "اگلا بلنگ",
+  "confirm_refund": "واپسی کی تصدیق کریں",
+  "refund_confirmation_subtitle": "کیا آپ واقعی اس سبسکرپشن کے لیے رقم کی واپسی کی درخواست کرنا چاہتے ہیں؟"
 }

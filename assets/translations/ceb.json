@@ -1429,5 +1429,7 @@
   "download": "Download",
   "refund": "Refund",
   "cancellation_date": "Petsa sa Pagkansela",
-  "next_billing": "Sunod nga Billing"
+  "next_billing": "Sunod nga Billing",
+  "confirm_refund": "Konpirmaha ang Refund",
+  "refund_confirmation_subtitle": "Sigurado ka ba nga gusto nimo mangayo og refund para ani nga subscription?"
 }
