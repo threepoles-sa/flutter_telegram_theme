@@ -23,8 +23,8 @@ class HomeSectionHeader extends StatelessWidget {
       children: <Widget>[
         Text(
           title,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+          style: textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.normal,
             color: colors.onSurface,
           ),
         ),

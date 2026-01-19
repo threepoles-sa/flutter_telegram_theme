@@ -104,6 +104,7 @@
   "summary": "Sumaryo",
   "total_revenue": "Kinatibuk-ang kita",
   "details": "Mga Detalye",
+  "more_reports": "Daghang mga ulat",
   "specialists_income_details": "Mga detalye sa kita",
   "custom": "Pinasahi",
   "select_date_range": "Pilia ang gidak-on sa petsa",
@@ -1385,11 +1386,12 @@
   "done": "Humana",
   "hello": "Kumusta",
   "my_purchases": "Akong mga gipamalit",
-  "home_unread_messages": "Adunay kay mga wala mabasang mensahe",
+  "home_unread_messages": "Adunay kay {} nga wala mabasang mensahe",
   "home_view_messages": "Tan-awa",
   "home_hide_messages": "Itago",
   "home_salon_performance": "Pagporma sa salon",
   "home_upcoming_appointments": "Umaabot nga mga appointment",
+  "summary_for_salon": "Sumaryo para sa salon",
   "home_quick_booking": "Paspas nga booking",
   "home_add_reservation_now": "Idugang ang mga reserbasyon karon"
 }

@@ -100,6 +100,7 @@
   "summary": "Summary",
   "total_revenue": "Total revenue",
   "details": "Details",
+  "more_reports": "More reports",
   "specialists_income_details": "Income details ",
   "custom": "Custom",
   "select_date_range": "Select date range",
@@ -1434,11 +1435,12 @@
   "done": "Done",
   "hello": "Hello",
   "my_purchases": "My Purchases",
-  "home_unread_messages": "You have unread messages",
+  "home_unread_messages": "You have {} unread messages",
   "home_view_messages": "View",
   "home_hide_messages": "Hide",
   "home_salon_performance": "Salon performance",
   "home_upcoming_appointments": "Upcoming appointments",
+  "summary_for_salon": "Summary for salon",
   "home_quick_booking": "Quick booking",
   "home_add_reservation_now": "Add reservations now"
 }

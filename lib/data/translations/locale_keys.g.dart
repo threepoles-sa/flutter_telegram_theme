@@ -107,6 +107,7 @@ abstract class LocaleKeys {
   static const summary = 'summary';
   static const total_revenue = 'total_revenue';
   static const details = 'details';
+  static const more_reports = 'more_reports';
   static const specialists_income_details = 'specialists_income_details';
   static const custom = 'custom';
   static const select_date_range = 'select_date_range';
@@ -1678,6 +1679,7 @@ abstract class LocaleKeys {
   static const home_hide_messages = 'home_hide_messages';
   static const home_salon_performance = 'home_salon_performance';
   static const home_upcoming_appointments = 'home_upcoming_appointments';
+  static const summary_for_salon = 'summary_for_salon';
   static const home_quick_booking = 'home_quick_booking';
   static const home_add_reservation_now = 'home_add_reservation_now';
 }

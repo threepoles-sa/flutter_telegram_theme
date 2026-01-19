@@ -1,5 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class HomeUnreadMessagesCard extends StatelessWidget {
@@ -12,56 +15,58 @@ class HomeUnreadMessagesCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
     final ColorScheme colors = theme.colorScheme;
+    const EdgeInsets textButtonPadding = EdgeInsets.fromLTRB(12, 12, 12, 4);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.outline.withOpacity(0.3)),
+        borderRadius: BorderRadius.circular(kRadius),
+        border: Border.all(color: colors.outline),
       ),
-      child: Row(
+      child: Column(
         children: <Widget>[
-          Icon(Icons.chat_bubble_outline, color: colors.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              LocaleKeys.home_unread_messages.tr(),
-              style: textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+          //Title and icon
+          Row(
+            spacing: 8,
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: <Widget>[
+              SvgPicture.asset(
+                AppStrings.chatNotificationsIcon,
+                width: 24,
+                height: 24,
+                colorFilter: ColorFilter.mode(colors.tertiary, BlendMode.srcIn),
               ),
-            ),
+
+              Text(
+                LocaleKeys.home_unread_messages.tr(
+                  args: <String>[unreadCount.toString()],
+                ),
+                style: textTheme.bodyLarge,
+              ),
+            ],
           ),
-          if (unreadCount > 0)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                unreadCount.toString(),
-                style: textTheme.bodySmall?.copyWith(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w600,
+
+          Row(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: <Widget>[
+              TextButton(
+                onPressed: () {},
+                style: TextButton.styleFrom(padding: textButtonPadding),
+                child: Text(
+                  LocaleKeys.home_hide_messages.tr(),
+                  style: TextStyle(color: colors.surfaceBright),
                 ),
               ),
-            ),
-          TextButton(
-            onPressed: () {},
-            child: Text(
-              LocaleKeys.home_view_messages.tr(),
-              style: textTheme.bodySmall?.copyWith(color: colors.primary),
-            ),
-          ),
-          TextButton(
-            onPressed: () {},
-            child: Text(
-              LocaleKeys.home_hide_messages.tr(),
-              style: textTheme.bodySmall?.copyWith(
-                color: colors.onSurface.withOpacity(0.6),
+
+              TextButton(
+                onPressed: () {},
+                style: TextButton.styleFrom(padding: textButtonPadding),
+                child: Text(LocaleKeys.home_view_messages.tr()),
               ),
-            ),
+            ],
           ),
         ],
       ),

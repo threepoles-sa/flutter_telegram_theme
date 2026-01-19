@@ -129,10 +129,7 @@ class HomeView extends StatelessWidget {
                 HomeUnreadMessagesCard(unreadCount: state.unreadMessagesCount),
                 const Gap(16),
 
-                HomePerformanceSection(series: state.performanceSeries),
-                const Gap(16),
-
-                HomeRevenueSection(series: state.revenueSeries),
+                HomeRevenueSection(users: state.revenueUsers),
                 const Gap(16),
 
                 const HomeReservationsSection(),

@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 part 'home_state.dart';
@@ -24,25 +24,25 @@ class HomeCubit extends Cubit<HomeState> {
             'assets/images/Shareek_Dark.png',
           ],
           summaryItems: <HomeSummaryItem>[
-            HomeSummaryItem(
+            const HomeSummaryItem(
               titleKey: LocaleKeys.appointments,
               value: '700',
-              icon: Icons.calendar_today_outlined,
+              icon: AppStrings.calendarIcon,
             ),
-            HomeSummaryItem(
+            const HomeSummaryItem(
               titleKey: LocaleKeys.bookings,
               value: '200',
-              icon: Icons.event_available_outlined,
+              icon: AppStrings.packageReceiveIcon,
             ),
-            HomeSummaryItem(
+            const HomeSummaryItem(
               titleKey: LocaleKeys.clients,
               value: '1902',
-              icon: Icons.people_outline,
+              icon: AppStrings.peopleIcon,
             ),
-            HomeSummaryItem(
+            const HomeSummaryItem(
               titleKey: LocaleKeys.total_revenue,
               value: '20',
-              icon: Icons.payments_outlined,
+              icon: AppStrings.sarIcon,
             ),
           ],
           performanceSeries: const <List<double>>[
@@ -50,11 +50,99 @@ class HomeCubit extends Cubit<HomeState> {
             <double>[3, 6, 8, 11, 9, 7],
             <double>[6, 8, 7, 10, 12, 9],
           ],
-          revenueSeries: const <List<double>>[
-            <double>[2, 4, 6, 5, 7, 8],
-            <double>[3, 5, 4, 6, 5, 7],
-            <double>[4, 6, 5, 7, 6, 8],
+          revenueUsers: <RevenueUserData>[
+            RevenueUserData(
+              name: 'Aisha',
+              series: <RevenuePoint>[
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 1, 1),
+                  value: 2000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 2, 1),
+                  value: 4000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 3, 1),
+                  value: 6000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 4, 1),
+                  value: 5000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 5, 1),
+                  value: 7000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 6, 1),
+                  value: 8000,
+                ),
+              ],
+              avatarUrl: '',
+            ),
+            RevenueUserData(
+              name: 'Rami',
+              series: <RevenuePoint>[
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 1, 1),
+                  value: 3000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 2, 1),
+                  value: 5000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 3, 1),
+                  value: 4000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 4, 1),
+                  value: 6000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 5, 1),
+                  value: 5000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 6, 1),
+                  value: 7000,
+                ),
+              ],
+              avatarUrl: '',
+            ),
+            RevenueUserData(
+              name: 'Lina',
+              series: <RevenuePoint>[
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 1, 1),
+                  value: 4000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 2, 1),
+                  value: 6000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 3, 1),
+                  value: 5000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 4, 1),
+                  value: 7000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 5, 1),
+                  value: 6000,
+                ),
+                RevenuePoint(
+                  time: DateTime(DateTime.now().year, 6, 1),
+                  value: 8000,
+                ),
+              ],
+              avatarUrl: '',
+            ),
           ],
+
           unreadMessagesCount: 2,
           upcomingAppointments: const <HomeAppointmentItem>[
             HomeAppointmentItem(

@@ -1,7 +1,9 @@
+import 'dart:ffi' hide Size;
+
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:sharik_app_core/utilities/app_transition.dart';
-import 'package:skeletonizer/skeletonizer.dart';
+import 'package:skeletonizer/skeletonizer.dart' hide Size;
 
 final class AppTheme {
   static const String _appFont = kAppFont;
@@ -81,6 +83,8 @@ final class AppTheme {
       onTertiary: kTealColor100,
       tertiaryContainer: const Color(0xFFD9D9D9),
       onError: kBlackColor,
+      outline: kWhiteColor200,
+      surfaceBright: kDarkWhiteColor400,
     ),
     splashColor: kTransparent,
     /*
@@ -244,6 +248,54 @@ final class AppTheme {
       ),
     ),
     inputDecorationTheme: kInputDecorationTheme,
+    textButtonTheme: TextButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.all<Color>(kTransparent),
+        shadowColor: WidgetStateProperty.all(kTransparent),
+        minimumSize: WidgetStateProperty.all<Size>(
+          const Size(0, 0),
+        ),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: WidgetStateProperty.all<EdgeInsets>(const EdgeInsets.all(8)),
+        splashFactory: NoSplash.splashFactory,
+        textStyle: WidgetStateProperty.all<TextStyle>(
+          const TextStyle(
+            fontFamily: _appFont,
+            fontSize: 14,
+            fontWeight: FontWeight.normal,
+            color: kTealColor,
+          ),
+        ),
+        foregroundColor: WidgetStateProperty.all<Color>(
+          kTealColor,
+        ), //text (and icon)
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: kWhiteColor300,
+      selectedColor: kPrimaryColor,
+      disabledColor: kPrimaryColor200,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: kTransparent),
+      ),
+      labelStyle: const TextStyle(
+        fontFamily: _appFont,
+        fontSize: 14,
+        fontWeight: FontWeight.normal,
+        color: kBlackColor,
+      ),
+      secondaryLabelStyle: const TextStyle(
+        fontFamily: _appFont,
+        fontSize: 14,
+        fontWeight: FontWeight.normal,
+        color: kBlackColor,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      secondarySelectedColor: kPrimaryColor,
+      brightness: Brightness.light,
+      showCheckmark: false,
+    ),
 
     // Application transition
     pageTransitionsTheme: PageTransitionsTheme(

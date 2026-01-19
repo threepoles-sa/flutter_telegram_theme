@@ -7,7 +7,7 @@ class HomeState extends Equatable {
   final List<String> promoBanners;
   final List<HomeSummaryItem> summaryItems;
   final List<List<double>> performanceSeries;
-  final List<List<double>> revenueSeries;
+  final List<RevenueUserData> revenueUsers;
   final int unreadMessagesCount;
   final List<HomeAppointmentItem> upcomingAppointments;
 
@@ -18,7 +18,7 @@ class HomeState extends Equatable {
     this.promoBanners = const <String>[],
     this.summaryItems = const <HomeSummaryItem>[],
     this.performanceSeries = const <List<double>>[],
-    this.revenueSeries = const <List<double>>[],
+    this.revenueUsers = const <RevenueUserData>[],
     this.unreadMessagesCount = 0,
     this.upcomingAppointments = const <HomeAppointmentItem>[],
   });
@@ -30,7 +30,7 @@ class HomeState extends Equatable {
     List<String>? promoBanners,
     List<HomeSummaryItem>? summaryItems,
     List<List<double>>? performanceSeries,
-    List<List<double>>? revenueSeries,
+    List<RevenueUserData>? revenueUsers,
     int? unreadMessagesCount,
     List<HomeAppointmentItem>? upcomingAppointments,
   }) => HomeState(
@@ -40,7 +40,7 @@ class HomeState extends Equatable {
     promoBanners: promoBanners ?? this.promoBanners,
     summaryItems: summaryItems ?? this.summaryItems,
     performanceSeries: performanceSeries ?? this.performanceSeries,
-    revenueSeries: revenueSeries ?? this.revenueSeries,
+    revenueUsers: revenueUsers ?? this.revenueUsers,
     unreadMessagesCount: unreadMessagesCount ?? this.unreadMessagesCount,
     upcomingAppointments: upcomingAppointments ?? this.upcomingAppointments,
   );
@@ -53,7 +53,7 @@ class HomeState extends Equatable {
     promoBanners,
     summaryItems,
     performanceSeries,
-    revenueSeries,
+    revenueUsers,
     unreadMessagesCount,
     upcomingAppointments,
   ];
@@ -62,7 +62,9 @@ class HomeState extends Equatable {
 class HomeSummaryItem extends Equatable {
   final String titleKey;
   final String value;
-  final IconData icon;
+
+  /// Asset path for the icon (use `AppStrings` constants).
+  final String icon;
 
   const HomeSummaryItem({
     required this.titleKey,
@@ -89,4 +91,29 @@ class HomeAppointmentItem extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[name, timeLabel, dayKey, avatarAsset];
+}
+
+class RevenuePoint extends Equatable {
+  final DateTime time;
+  final double value;
+
+  const RevenuePoint({required this.time, required this.value});
+
+  @override
+  List<Object?> get props => <Object?>[time, value];
+}
+
+class RevenueUserData extends Equatable {
+  final String name;
+  final List<RevenuePoint> series;
+  final String? avatarUrl;
+
+  const RevenueUserData({
+    required this.name,
+    required this.series,
+    this.avatarUrl,
+  });
+
+  @override
+  List<Object?> get props => <Object?>[name, series, avatarUrl];
 }

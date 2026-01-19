@@ -43,7 +43,7 @@ final class AppStrings {
       'assets/images/salon_black_placeholder.png';
   static const String servicePlaceholder =
       'assets/images/service_placeholder.png';
-  static const String calenderImage = 'assets/images/calender.png';
+  static const String calenderImage = 'assets/images/calender.svg';
   static const String onlineShop = 'assets/images/online_shop.png';
   static const String offlineShop = 'assets/images/offline_shop.png';
   static const String crown = 'assets/images/crown.svg';
@@ -86,7 +86,15 @@ final class AppStrings {
   static const String updateLottie = 'assets/lottie/update.json';
 
   // Icons
-  static const String notificationsIcon = 'assets/images/icons/notifications.svg';
+  static const String notificationsIcon =
+      'assets/images/icons/notifications.svg';
+  static const String calendarIcon = 'assets/images/icons/calendar.svg';
+  static const String packageReceiveIcon =
+      'assets/images/icons/package-receive.svg';
+  static const String peopleIcon = 'assets/images/icons/people.svg';
+  static const String sarIcon = 'assets/images/icons/sar.svg';
+  static const String chatNotificationsIcon =
+      'assets/images/icons/chat-notifications.svg';
 
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
@@ -235,6 +243,7 @@ final class AppStrings {
   static const String usersGeneralReportsBoxName = 'usersGeneralReportsBoxName';
   static const String workingHoursBoxName = 'workingHoursBoxName';
   static const String helpCenterBoxName = 'helpCenterBoxName';
+
   /// ModuleConfig storage box name used by `ShareekStoreDataService`
   static const String moduleConfigStorageBoxName = 'module_config_storage';
 

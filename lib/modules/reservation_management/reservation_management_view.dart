@@ -8,6 +8,7 @@ import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
@@ -1026,7 +1027,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             // Image
                             Padding(
                               padding: const EdgeInsets.all(10.0),
-                              child: Image.asset(
+                              child: SvgPicture.asset(
                                 AppStrings.calenderImage,
                                 width: 130,
                               ),

@@ -104,6 +104,7 @@
   "summary": "Özet",
   "total_revenue": "Toplam Gelir",
   "details": "Detaylar",
+  "more_reports": "Daha fazla rapor",
   "specialists_income_details": "Gelir detayları",
   "custom": "Özel",
   "select_date_range": "Tarih aralığı seçin",
@@ -1385,11 +1386,12 @@
   "done": "Tamam",
   "hello": "Merhaba",
   "my_purchases": "Satın alımlarım",
-  "home_unread_messages": "Okunmamış mesajlarınız var",
+  "home_unread_messages": "Okunmamış {} mesajınız var",
   "home_view_messages": "Görüntüle",
   "home_hide_messages": "Gizle",
   "home_salon_performance": "Salon performansı",
   "home_upcoming_appointments": "Yaklaşan randevular",
+  "summary_for_salon": "Salon özeti",
   "home_quick_booking": "Hızlı rezervasyon",
   "home_add_reservation_now": "Şimdi rezervasyon ekleyin"
 }

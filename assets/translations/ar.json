@@ -101,6 +101,7 @@
   "summary": "ملخص",
   "total_revenue": "إجمالي الإيرادات",
   "details": "التفاصيل",
+  "more_reports": "المزيد من التقارير",
   "specialists_income_details": "تفاصيل الدخل",
   "custom": "مخصص",
   "select_date_range": "حدد النطاق الزمني",
@@ -1431,11 +1432,12 @@
   "done": "تم",
   "hello": "مرحبا",
   "my_purchases": "مشترياتي",
-  "home_unread_messages": "لديك رسائل غير مقروءة",
+  "home_unread_messages": "لديك {} رسائل غير مقروءة",
   "home_view_messages": "عرض",
   "home_hide_messages": "إخفاء",
   "home_salon_performance": "أداء الصالون",
   "home_upcoming_appointments": "المواعيد القادمة",
+  "summary_for_salon": "ملخص للصالون",
   "home_quick_booking": "حجز سريع",
   "home_add_reservation_now": "أضف حجزًا الآن"
 }

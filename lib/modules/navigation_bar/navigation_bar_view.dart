@@ -10,7 +10,6 @@ import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dar
 import 'package:salon_template/modules/navigation_bar/widgets/adaptive_navigation_scaffold.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class NavigationBarView extends StatefulWidget {
@@ -138,21 +137,6 @@ class _NavigationBarViewState extends State<NavigationBarView> {
                 onIndexChanged: (int newIndex) =>
                     context.read<NavigationCubit>().changePage(newIndex),
               );
-
-          bool effectiveNavBarVisible = true;
-          if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
-            try {
-              final resCubit = GetIt.I<ReservationManagementCubit>();
-              effectiveNavBarVisible =
-                  resCubit.state.viewMode == ReservationViewMode.list;
-            } catch (_) {
-              effectiveNavBarVisible = true;
-            }
-          }
-
-          logger.i(
-            'Building NavigationBarView with isNavBarVisible: $effectiveNavBarVisible (viewMode: ${GetIt.I.isRegistered<ReservationManagementCubit>() ? GetIt.I<ReservationManagementCubit>().state.viewMode : "N/A"})',
-          );
 
           if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
             final ReservationManagementCubit resCubit =

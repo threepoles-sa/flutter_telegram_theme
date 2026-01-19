@@ -104,6 +104,7 @@
   "summary": "Résumé",
   "total_revenue": "Revenu total",
   "details": "Détails",
+  "more_reports": "Plus de rapports",
   "specialists_income_details": "Détails des revenus",
   "custom": "Personnalisé",
   "select_date_range": "Sélectionner une plage de dates",
@@ -1385,11 +1386,12 @@
   "done": "Terminé",
   "hello": "Bonjour",
   "my_purchases": "Mes achats",
-  "home_unread_messages": "Vous avez des messages non lus",
+  "home_unread_messages": "Vous avez {} messages non lus",
   "home_view_messages": "Voir",
   "home_hide_messages": "Masquer",
   "home_salon_performance": "Performance du salon",
   "home_upcoming_appointments": "Rendez-vous à venir",
+  "summary_for_salon": "Résumé du salon",
   "home_quick_booking": "Réservation rapide",
   "home_add_reservation_now": "Ajoutez des réservations maintenant"
 }

@@ -104,6 +104,7 @@
   "summary": "Buod",
   "total_revenue": "Kabuuang kita",
   "details": "Mga Detalye",
+  "more_reports": "Higit pang mga ulat",
   "specialists_income_details": "Mga detalye ng kita ",
   "custom": "Custom",
   "select_date_range": "Pumili ng saklaw ng petsa",
@@ -1385,11 +1386,12 @@
   "done": "Tapos",
   "hello": "Kumusta",
   "my_purchases": "Aking mga pagbili",
-  "home_unread_messages": "Mayroon kang mga hindi pa nababasang mensahe",
+  "home_unread_messages": "Mayroon kang {} na hindi pa nababasang mensahe",
   "home_view_messages": "Tingnan",
   "home_hide_messages": "Itago",
   "home_salon_performance": "Pagganap ng salon",
   "home_upcoming_appointments": "Mga paparating na appointment",
+  "summary_for_salon": "Buod para sa salon",
   "home_quick_booking": "Mabilis na booking",
   "home_add_reservation_now": "Magdagdag ng mga reserbasyon ngayon"
 }

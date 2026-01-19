@@ -104,6 +104,7 @@
   "summary": "خلاصہ",
   "total_revenue": "کل آمدنی",
   "details": "تفصیلات",
+  "more_reports": "مزید رپورٹس",
   "specialists_income_details": "آمدنی کی تفصیلات",
   "custom": "حسب ضرورت",
   "select_date_range": "تاریخ کی حد منتخب کریں",
@@ -1385,11 +1386,12 @@
   "done": "مکمل",
   "hello": "ہیلو",
   "my_purchases": "میری خریداری",
-  "home_unread_messages": "آپ کے پاس غیر پڑھے گئے پیغامات ہیں",
+  "home_unread_messages": "آپ کے پاس {} غیر پڑھے گئے پیغامات ہیں",
   "home_view_messages": "دیکھیں",
   "home_hide_messages": "چھپائیں",
   "home_salon_performance": "سیلون کی کارکردگی",
   "home_upcoming_appointments": "آنے والی ملاقاتیں",
+  "summary_for_salon": "سیلون کا خلاصہ",
   "home_quick_booking": "فوری بکنگ",
   "home_add_reservation_now": "ابھی ریزرویشن شامل کریں"
 }
