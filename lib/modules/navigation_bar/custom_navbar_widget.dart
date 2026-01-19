@@ -181,14 +181,17 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                 }
               },
               items: <BottomNavyBarItem>[
-                // Home tab
-                BottomNavyBarItem(
-                  icon: const Icon(Icons.home_outlined),
-                  title: LocaleKeys.nav_buttons_home.tr(),
-                  activeColor: activeColor,
-                  inactiveColor: inactiveColor,
-                  textAlign: TextAlign.center,
-                ),
+                // Bookings tab - shown if user has permission
+                if (PermissionHelper.hasPermission(
+                  PermissionKey.viewAppointments,
+                ))
+                  BottomNavyBarItem(
+                    icon: const Icon(Icons.calendar_today_outlined),
+                    title: LocaleKeys.bookings.tr(),
+                    activeColor: activeColor,
+                    inactiveColor: inactiveColor,
+                    textAlign: TextAlign.center,
+                  ),
 
                 // Store tab - shown if user has permission
                 if (PermissionHelper.hasPermission(PermissionKey.viewPurchases))

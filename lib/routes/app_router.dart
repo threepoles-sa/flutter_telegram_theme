@@ -162,7 +162,7 @@ class AppRouter extends RootStackRouter {
             // Home tab
             AutoRoute(page: HomeRoute.page, path: 'home', initial: true),
 
-            // Reservation Management (not a nav tab)
+            // Reservation Management
             AutoRoute(
               page: ReservationManagementBaseRoute.page,
               path: DeepLinks.reservationManagement,

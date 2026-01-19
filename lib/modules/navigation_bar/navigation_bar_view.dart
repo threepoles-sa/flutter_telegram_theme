@@ -40,7 +40,9 @@ class _NavigationBarViewState extends State<NavigationBarView> {
 
     // Build routes based on user permissions/role
     final List<PageRouteInfo> routes = <PageRouteInfo>[
-      const HomeRoute(),
+      // Reservations - shown if user has permission
+      if (canViewAppointments) const ReservationManagementBaseRoute(),
+
       // Purchases - shown if user has permission
       if (canViewPurchases) const PurchasesManagementBaseRoute(),
       const ReportsRoute(),
