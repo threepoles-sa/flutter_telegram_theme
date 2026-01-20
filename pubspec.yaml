@@ -123,6 +123,7 @@ dependencies:
     path: ../tp_flutter_packages/packages/widgets/super_animations
   banner_widget:
     path: ../tp_flutter_packages/packages/widgets/banner_widget
+  fluentui_system_icons: ^1.1.273
 
   # Networking Libraries
   dio: ^5.7.0

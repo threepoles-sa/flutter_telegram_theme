@@ -298,6 +298,7 @@
   "clear_filter": "Effacer le filtre",
   "clear": "Effacer",
   "clear_all": "Tout effacer",
+  "filter_reservations": "Filtrer les réservations",
   "search_placeholder": "Rechercher ..",
   "filter_by_tags": "Filtrer par étiquettes",
   "order_posts_by": "Trier les demandes par",

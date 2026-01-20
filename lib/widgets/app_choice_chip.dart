@@ -6,21 +6,31 @@ import 'package:salon_template/constants/app_constants.dart';
 /// when selected / disabled. It respects the surrounding `ChipTheme` for
 /// colors and border side when available.
 class AppChoiceChip extends StatelessWidget {
-  final Widget label;
+  final Widget? label;
   final Widget? icon;
   final bool selected;
   final ValueChanged<bool>? onSelected;
+  final Color? backgroundColor;
+  final Color? selectedColor;
+  final Color? disabledColor;
+  final Color? borderColor;
+  final Color? labelColor;
   final Duration duration;
   final Curve curve;
   final EdgeInsets padding;
   final bool hideLabelWhenUnselected;
 
   const AppChoiceChip({
-    required this.label,
     required this.selected,
     required this.onSelected,
+    this.label,
     super.key,
     this.icon,
+    this.backgroundColor,
+    this.selectedColor,
+    this.disabledColor,
+    this.borderColor,
+    this.labelColor,
     this.duration = kAnimationDuration,
     this.curve = Curves.easeInOutCubic,
     this.padding = const EdgeInsets.all(12),
@@ -32,27 +42,34 @@ class AppChoiceChip extends StatelessWidget {
     final bool disabled = onSelected == null;
     final ChipThemeData chipTheme = ChipTheme.of(context);
 
-    // Resolve background color using chip theme or sensible defaults
-    final Color backgroundColor = disabled
-        ? (chipTheme.disabledColor ??
+    // Resolve background color using provided overrides, chip theme, or sensible defaults
+    final Color resolvedBackground = disabled
+        ? (this.disabledColor ??
+              chipTheme.disabledColor ??
               chipTheme.backgroundColor ??
               Colors.grey.shade300)
         : selected
-        ? (chipTheme.selectedColor ?? Theme.of(context).colorScheme.primary)
-        : (chipTheme.backgroundColor ?? Theme.of(context).colorScheme.surface);
+        ? (this.selectedColor ??
+              chipTheme.selectedColor ??
+              Theme.of(context).colorScheme.primary)
+        : (this.backgroundColor ??
+              chipTheme.backgroundColor ??
+              Theme.of(context).colorScheme.surface);
 
     // Try to preserve a themed side if provided, otherwise fallback to transparent
-    final BorderSide side =
+    BorderSide side =
         chipTheme.side ?? const BorderSide(color: Colors.transparent);
+    if (borderColor != null) side = BorderSide(color: borderColor!);
 
-    final TextStyle labelStyle =
-        (selected
-                ? (chipTheme.secondaryLabelStyle ??
-                      chipTheme.labelStyle ??
-                      Theme.of(context).textTheme.bodyLarge!)
-                : (chipTheme.labelStyle ??
-                      Theme.of(context).textTheme.bodyMedium!))
-            .copyWith(height: 1);
+    final TextStyle baseStyle = selected
+        ? (chipTheme.secondaryLabelStyle ??
+              chipTheme.labelStyle ??
+              Theme.of(context).textTheme.bodyLarge!)
+        : (chipTheme.labelStyle ?? Theme.of(context).textTheme.bodyMedium!);
+    final TextStyle labelStyle = baseStyle.copyWith(
+      height: 1,
+      color: labelColor ?? baseStyle.color,
+    );
 
     // Determine if label should be shown
     final bool showLabel = !hideLabelWhenUnselected || selected;
@@ -63,66 +80,88 @@ class AppChoiceChip extends StatelessWidget {
       duration: duration,
       curve: curve,
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: resolvedBackground,
         borderRadius: selected ? radius : BorderRadius.circular(100),
         border: Border.fromBorderSide(side),
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: selected ? radius : BorderRadius.circular(100),
-          onTap: disabled ? null : () => onSelected?.call(!selected),
-          child: Padding(
-            padding: padding,
-            child: Row(
-              spacing: 6,
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                // Icon with fade animation
-                if (icon != null)
-                  AnimatedDefaultTextStyle(
-                    duration: duration,
-                    curve: curve,
-                    style: labelStyle,
-                    child: IconTheme(
-                      data: IconThemeData(
-                        color: labelStyle.color,
-                        size: labelStyle.fontSize,
+      child: AnimatedSize(
+        duration: duration,
+        curve: curve,
+        alignment: Alignment.centerLeft,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: selected ? radius : BorderRadius.circular(100),
+            onTap: disabled ? null : () => onSelected?.call(!selected),
+            child: Padding(
+              padding: padding,
+              child: Row(
+                spacing: showLabel ? 6 : 0,
+                mainAxisSize: MainAxisSize.max,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: <Widget>[
+                  // Icon with fade animation
+                  if (icon != null)
+                    AnimatedDefaultTextStyle(
+                      duration: duration,
+                      curve: curve,
+                      style: labelStyle,
+                      child: IconTheme(
+                        data: IconThemeData(
+                          color: labelStyle.color,
+                          size: labelStyle.fontSize,
+                        ),
+                        child: icon!,
                       ),
-                      child: icon!,
                     ),
-                  ),
 
-                // Label with smooth show/hide animation
-                AnimatedSize(
-                  duration: duration,
-                  curve: curve,
-                  alignment: Alignment.centerLeft,
-                  child: AnimatedSwitcher(
-                    duration: duration,
-                    switchInCurve: curve,
-                    switchOutCurve: curve,
-                    transitionBuilder:
-                        (Widget child, Animation<double> animation) =>
-                            FadeTransition(
-                              opacity: animation,
-                              child: SizeTransition(
-                                sizeFactor: animation,
-                                child: child,
-                              ),
-                            ),
-                    child: showLabel
-                        ? AnimatedDefaultTextStyle(
-                            duration: duration,
-                            curve: curve,
-                            style: labelStyle,
-                            child: label,
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ),
-              ],
+                  // Label with smooth show/hide animation
+                  if (label != null)
+                    AnimatedSize(
+                      duration: duration,
+                      curve: curve,
+                      alignment: Alignment.centerLeft,
+                      child: AnimatedSwitcher(
+                        duration: duration,
+                        switchInCurve: curve,
+                        switchOutCurve: curve,
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) {
+                              final Animation<double> anim = CurvedAnimation(
+                                parent: animation,
+                                curve: curve,
+                              );
+                              return FadeTransition(
+                                opacity: anim,
+                                child: ScaleTransition(
+                                  scale: Tween<double>(
+                                    begin: 0.96,
+                                    end: 1.0,
+                                  ).animate(anim),
+                                  child: SizeTransition(
+                                    sizeFactor: animation,
+                                    axisAlignment: 0,
+                                    axis: Axis.horizontal,
+                                    fixedCrossAxisSizeFactor: 1.0,
+                                    child: child,
+                                  ),
+                                ),
+                              );
+                            },
+                        child: showLabel
+                            ? AnimatedDefaultTextStyle(
+                                key: const ValueKey<bool>(true),
+                                duration: duration,
+                                curve: curve,
+                                style: labelStyle,
+                                child: label!,
+                              )
+                            : const SizedBox.shrink(key: ValueKey<bool>(false)),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

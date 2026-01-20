@@ -31,6 +31,7 @@ import 'package:salon_template/modules/reservation_management/calendar_day_detai
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_legend.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_view.dart';
+import 'package:salon_template/modules/reservation_management/widgets/global_filter_button.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_floating_toolbar.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_three_days_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/view_mode_tab_bar.dart';
@@ -38,6 +39,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
+import 'package:salon_template/widgets/app_choice_chip.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
@@ -95,6 +97,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
   final GlobalKey _fabKey = GlobalKey();
   // Preserve ViewModeTabBar across view switches to keep animations stable
   final GlobalKey _viewModeTabBarKey = GlobalKey();
+  int _managementTabIndex = 0;
 
   bool isFunctionActionAccessible({
     FunctionAction action = FunctionAction.other,
@@ -266,6 +269,49 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
       // Ignore errors
     }
   }
+
+  int _activeFiltersCount(FilterData filterData) {
+    int count = 0;
+    if (filterData.sortBy != null) count += 1;
+    if (filterData.startDate != null || filterData.endDate != null) count += 1;
+    count += filterData.statuses.length;
+    count += filterData.paymentMethods.length;
+    count += filterData.specialistsIds.length;
+    count += filterData.servicesIds.length;
+    count += filterData.servicesPackageIds.length;
+    return count;
+  }
+
+  Widget _buildManagementTabs(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+    child: LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double itemWidth = (constraints.maxWidth - 8) / 2;
+        return ToggleButtons(
+          isSelected: <bool>[
+            _managementTabIndex == 0,
+            _managementTabIndex == 1,
+          ],
+          onPressed: (int index) {
+            setState(() {
+              _managementTabIndex = index;
+            });
+          },
+          constraints: BoxConstraints.expand(width: itemWidth),
+          children: <Widget>[
+            ToggleOption(
+              isSelected: _managementTabIndex == 0,
+              title: LocaleKeys.the_reservations.tr(),
+            ),
+            ToggleOption(
+              isSelected: _managementTabIndex == 1,
+              title: LocaleKeys.clients.tr(),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 
   /// Show confirmation dialog for creating a reservation at selected time
   void _showCreateReservationConfirmation(
@@ -585,38 +631,61 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                       flexibleSpace: FlexibleSpaceBar(
                                         background: Column(
                                           children: <Widget>[
-                                            // FilterSection
-                                            FilterSection(
-                                              state: state,
-                                              easyRefreshController:
-                                                  easyRefreshController,
-                                              scrollController:
-                                                  scrollController,
-                                              user: user,
-                                              isFunctionActionAccessible:
-                                                  isFunctionActionAccessible,
-                                              currency: currency,
-                                              eventTag: _eventTags,
-                                              eventSender: _eventSender,
-                                            ),
+                                            _buildManagementTabs(context),
+                                            const SizedBox(height: 8),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 16,
+                                                  ),
+                                              child: Row(
+                                                spacing: 8,
+                                                children: <Widget>[
+                                                  Expanded(
+                                                    child: ViewModeTabBar(
+                                                      key: _viewModeTabBarKey,
+                                                      currentIndex:
+                                                          state.viewMode.index,
+                                                      groupId:
+                                                          'reservation_management_view',
+                                                      onTap: (int index) {
+                                                        final ReservationViewMode
+                                                        mode =
+                                                            ReservationViewMode
+                                                                .values[index];
+                                                        context
+                                                            .read<
+                                                              ReservationManagementCubit
+                                                            >()
+                                                            .setViewMode(mode);
+                                                      },
+                                                    ),
+                                                  ),
 
-                                            // TabBar
-                                            ViewModeTabBar(
-                                              key: _viewModeTabBarKey,
-                                              currentIndex:
-                                                  state.viewMode.index,
-                                              groupId:
-                                                  'reservation_management_view',
-                                              onTap: (int index) {
-                                                final ReservationViewMode mode =
-                                                    ReservationViewMode
-                                                        .values[index];
-                                                context
-                                                    .read<
-                                                      ReservationManagementCubit
-                                                    >()
-                                                    .setViewMode(mode);
-                                              },
+                                                  GlobalFilterButton(
+                                                    activeCount:
+                                                        _activeFiltersCount(
+                                                          state.filterData,
+                                                        ),
+                                                    onTap: () => GlobalFiltersSheet.show(
+                                                      context: context,
+                                                      state: state,
+                                                      userPreferences:
+                                                          userPreferences,
+                                                      timeFormat: timeFormat,
+                                                      dateFormat: dateFormat,
+                                                      currency: currency,
+                                                      easyRefreshController:
+                                                          easyRefreshController,
+                                                      scrollController:
+                                                          scrollController,
+                                                      user: user,
+                                                      isFunctionActionAccessible:
+                                                          isFunctionActionAccessible,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -669,36 +738,58 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                   flexibleSpace: FlexibleSpaceBar(
                                     background: Column(
                                       children: <Widget>[
-                                        // FilterSection as Sliver
-                                        FilterSection(
-                                          state: state,
-                                          easyRefreshController:
-                                              easyRefreshController,
-                                          scrollController: scrollController,
-                                          user: user,
-                                          isFunctionActionAccessible:
-                                              isFunctionActionAccessible,
-                                          currency: currency,
-                                          eventTag: _eventTags,
-                                          eventSender: _eventSender,
-                                        ),
-
-                                        // TabBar
-                                        ViewModeTabBar(
-                                          key: _viewModeTabBarKey,
-                                          currentIndex: state.viewMode.index,
-                                          groupId:
-                                              'reservation_management_view',
-                                          onTap: (int index) {
-                                            final ReservationViewMode mode =
-                                                ReservationViewMode
-                                                    .values[index];
-                                            context
-                                                .read<
-                                                  ReservationManagementCubit
-                                                >()
-                                                .setViewMode(mode);
-                                          },
+                                        _buildManagementTabs(context),
+                                        const SizedBox(height: 8),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                          ),
+                                          child: Row(
+                                            spacing: 8,
+                                            children: <Widget>[
+                                              Expanded(
+                                                child: ViewModeTabBar(
+                                                  key: _viewModeTabBarKey,
+                                                  currentIndex:
+                                                      state.viewMode.index,
+                                                  groupId:
+                                                      'reservation_management_view',
+                                                  onTap: (int index) {
+                                                    final ReservationViewMode
+                                                    mode = ReservationViewMode
+                                                        .values[index];
+                                                    context
+                                                        .read<
+                                                          ReservationManagementCubit
+                                                        >()
+                                                        .setViewMode(mode);
+                                                  },
+                                                ),
+                                              ),
+                                              GlobalFilterButton(
+                                                activeCount:
+                                                    _activeFiltersCount(
+                                                      state.filterData,
+                                                    ),
+                                                onTap: () => GlobalFiltersSheet.show(
+                                                  context: context,
+                                                  state: state,
+                                                  userPreferences:
+                                                      userPreferences,
+                                                  timeFormat: timeFormat,
+                                                  dateFormat: dateFormat,
+                                                  currency: currency,
+                                                  easyRefreshController:
+                                                      easyRefreshController,
+                                                  scrollController:
+                                                      scrollController,
+                                                  user: user,
+                                                  isFunctionActionAccessible:
+                                                      isFunctionActionAccessible,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -1287,4 +1378,50 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
             ],
     ];
   }
+}
+
+class _GlobalFilterSection {
+  final String title;
+  final Widget Function() builder;
+
+  const _GlobalFilterSection({required this.title, required this.builder});
+}
+
+class _StatusTile extends StatelessWidget {
+  final String title;
+  final bool isSelected;
+  final ValueChanged<bool> onChanged;
+
+  const _StatusTile({
+    required this.title,
+    required this.isSelected,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 16),
+    decoration: BoxDecoration(
+      border: Border.all(
+        color: isSelected ? kPrimaryColor : kLighterGrayColor,
+        width: 1.5,
+      ),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onChanged(!isSelected),
+      child: ListTile(
+        horizontalTitleGap: 0,
+        shape: InputBorder.none,
+        title: Text(title),
+        leading: Checkbox(
+          value: isSelected,
+          onChanged: (bool? value) {
+            if (value != null) onChanged(value);
+          },
+        ),
+      ),
+    ),
+  );
 }

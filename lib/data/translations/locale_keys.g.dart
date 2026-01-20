@@ -329,6 +329,7 @@ abstract class LocaleKeys {
   static const clear_filter = 'clear_filter';
   static const clear = 'clear';
   static const clear_all = 'clear_all';
+  static const filter_reservations = 'filter_reservations';
   static const search_placeholder = 'search_placeholder';
   static const filter_by_tags = 'filter_by_tags';
   static const order_posts_by = 'order_posts_by';

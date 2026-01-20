@@ -299,6 +299,7 @@
   "clear_filter": "Clear filter",
   "clear": "Clear",
   "clear_all": "Clear all",
+  "filter_reservations": "Filter reservations",
   "search_placeholder": "Search ..",
   "filter_by_tags": "Filter by tags",
   "order_posts_by": "Order requests by",

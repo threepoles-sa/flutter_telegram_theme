@@ -268,7 +268,7 @@ final class AppTheme {
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: kWhiteColor300,
+      backgroundColor: kSoftGrayBlue,
       selectedColor: kPrimaryColor,
       disabledColor: kPrimaryColor200,
       shape: RoundedRectangleBorder(

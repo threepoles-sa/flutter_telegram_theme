@@ -174,13 +174,15 @@ class CustomBottomSheet {
     bool enableDrag = true,
     double? height,
     EdgeInsetsGeometry? margin,
+    EdgeInsetsGeometry? bodyPadding,
+
     bool useRootNavigator = false,
   }) async {
     const EdgeInsets actionPadding = EdgeInsets.symmetric(
       horizontal: 0,
       vertical: 15.0,
     );
-    const EdgeInsets sheetPadding = EdgeInsets.symmetric(
+    final EdgeInsetsGeometry sheetPadding = const EdgeInsets.symmetric(
       horizontal: 15,
       vertical: 8,
     );
@@ -209,6 +211,7 @@ class CustomBottomSheet {
               onCancel: onCancel,
               cancelText: cancelText,
               actionPadding: actionPadding,
+              bodyPadding: bodyPadding,
               sheetPadding: sheetPadding,
               height: height,
             ),
@@ -250,6 +253,7 @@ class CustomBottomSheet {
           cancelText: cancelText,
           actionPadding: actionPadding,
           sheetPadding: sheetPadding,
+          bodyPadding: bodyPadding,
           height: height,
         ),
       ),
@@ -269,60 +273,73 @@ class CustomBottomSheet {
     double? height,
     EdgeInsetsGeometry? sheetPadding,
     EdgeInsetsGeometry? actionPadding,
-  }) => Container(
-    padding: sheetPadding,
-    decoration: BoxDecoration(color: Colors.white, borderRadius: borderRadius),
-    child: SafeArea(
-      child: Material(
-        color: Colors.transparent,
-        child: SizedBox(
-          height: height,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (title != null)
-                      Container(
-                        color: kWhiteColor,
-                        child: SheetHeader(
-                          title: title,
-                          prefixWidget: prefixWidget,
-                          onCancel: () {
-                            if (onCancel != null) {
-                              onCancel(context);
-                            }
-                            Navigator.of(context).pop();
-                          },
-                          cancelText: cancelText,
-                          actionPadding: actionPadding ?? EdgeInsets.zero,
+    EdgeInsetsGeometry? bodyPadding,
+  }) {
+    final bool useBodyPadding = bodyPadding != null;
+    return Container(
+      padding: useBodyPadding ? null : sheetPadding,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: borderRadius,
+      ),
+      child: SafeArea(
+        child: Material(
+          color: Colors.transparent,
+          child: SizedBox(
+            height: height,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (title != null)
+                        Container(
+                          padding: useBodyPadding ? sheetPadding : null,
+                          color: kWhiteColor,
+                          child: SheetHeader(
+                            title: title,
+                            prefixWidget: prefixWidget,
+                            onCancel: () {
+                              if (onCancel != null) {
+                                onCancel(context);
+                              }
+                              Navigator.of(context).pop();
+                            },
+                            cancelText: cancelText,
+                            actionPadding: actionPadding ?? EdgeInsets.zero,
+                          ),
+                        ),
+                      Expanded(
+                        child: Padding(
+                          padding: bodyPadding ?? EdgeInsets.zero,
+                          child: widget.call(context),
                         ),
                       ),
-                    Expanded(child: widget.call(context)),
-                  ],
-                ),
-              ),
-              if (onConfirm != null)
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: actionPadding ?? EdgeInsets.zero,
-                    child: ElevatedButton(
-                      onPressed: () => onConfirm.call(context),
-                      child: Text(confirmText ?? LocaleKeys.confirm.tr()),
-                    ),
+                    ],
                   ),
                 ),
-            ],
+                if (onConfirm != null)
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: actionPadding ?? EdgeInsets.zero,
+                      child: ElevatedButton(
+                        onPressed: () => onConfirm.call(context),
+                        child: Text(confirmText ?? LocaleKeys.confirm.tr()),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   /// Shows the custom bottom sheet with full customization.
   ///
