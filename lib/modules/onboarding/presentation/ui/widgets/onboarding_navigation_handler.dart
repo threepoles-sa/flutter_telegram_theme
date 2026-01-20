@@ -270,10 +270,6 @@ class OnboardingNavigationHandler {
       return;
     }
 
-    // Clear current screen answer when going back
-    if (config.screenId != null) {
-      cubit.clearAnswer(sectionKey: config.screenId!);
-    }
 
     // Check if we are at index 1 and going back to Welcome (index 0) in the standard flow
     // Standard flow (!isCompleteAccount, !skipRegistration) starts with Welcome(0) -> ValueProp(1)

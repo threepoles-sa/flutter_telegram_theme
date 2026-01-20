@@ -60,6 +60,15 @@ class RegisterStep2ScreenState extends State<RegisterStep2Screen> {
       _cubit = context.read<RegisterCubit?>();
       if (_cubit != null) {
         _cubit!.validateStep2 = validateForm;
+        
+        // Initialize controllers with existing state values
+        final state = _cubit!.state;
+        if (state.phoneNumber != null && state.phoneNumber!.isNotEmpty) {
+          _phoneController.text = state.phoneNumber!;
+        }
+        if (state.referralCode != null && state.referralCode!.isNotEmpty) {
+          _referralCodeController.text = state.referralCode!;
+        }
       }
     });
   }

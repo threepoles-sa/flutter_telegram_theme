@@ -372,7 +372,8 @@ class GenericOnboardingScreen extends StatelessWidget {
                     ).copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-              TextField(
+              TextFormField(
+                initialValue: state.getOptionText(sectionKey, selectedAnswerId) ?? '',
                 style: const TextStyle(color: Colors.white),
                 cursorColor: kSecondaryColor,
                 onChanged: (String v) =>
