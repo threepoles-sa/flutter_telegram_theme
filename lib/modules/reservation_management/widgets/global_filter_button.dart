@@ -275,7 +275,12 @@ class GlobalFiltersSheet {
                             onSelectionChanged:
                                 (DateRangePickerSelectionChangedArgs args) {
                                   if (args.value is PickerDateRange) {
-                                    dateRange = args.value as PickerDateRange;
+                                    final PickerDateRange picked =
+                                        args.value as PickerDateRange;
+                                    // Update both controller and local state so UI (badge)
+                                    // and other logic react immediately.
+                                    dateRangeController.selectedRange = picked;
+                                    setState(() => dateRange = picked);
                                   }
                                 },
                           ),
@@ -321,14 +326,21 @@ class GlobalFiltersSheet {
                                                       (dateTimeRange.value
                                                               as DateTime)
                                                           .year;
-                                                  selectedYear.text = year
-                                                      .toString();
-                                                  dateRange = PickerDateRange(
-                                                    dateRange?.startDate
-                                                        ?.copyWith(year: year),
-                                                    dateRange?.endDate
-                                                        ?.copyWith(year: year),
-                                                  );
+                                                  // Update local state so the outer sheet reflects change
+                                                  setState(() {
+                                                    selectedYear.text = year
+                                                        .toString();
+                                                    dateRange = PickerDateRange(
+                                                      dateRange?.startDate
+                                                          ?.copyWith(
+                                                            year: year,
+                                                          ),
+                                                      dateRange?.endDate
+                                                          ?.copyWith(
+                                                            year: year,
+                                                          ),
+                                                    );
+                                                  });
                                                   Navigator.of(
                                                     statefulContext,
                                                   ).maybePop();
@@ -905,23 +917,43 @@ class GlobalFiltersSheet {
 
                     // Map section id -> Fluent UI icon and compute active count
                     if (sections[index].id == LocaleKeys.date) {
-                      iconWidget = const Icon(FluentIcons.calendar_24_regular);
+                      iconWidget = const Icon(
+                        FluentIcons.calendar_month_24_regular,
+                      );
+
+                      // Consider date filter active if any of the date-related
+                      // selections differ from the baseline `filterData` or
+                      // if a start/end date is selected locally.
+                      final bool hasSelectedRange =
+                          dateRangeController.selectedRange?.startDate !=
+                              null ||
+                          dateRangeController.selectedRange?.endDate != null;
+                      final bool hasBaselineRange =
+                          dateRange?.startDate != null ||
+                          dateRange?.endDate != null;
+                      final bool flagsDiffer =
+                          currentIsDateFilterFixed !=
+                              filterData.isDateFilterFixed ||
+                          currentIsAllMonthsSelected !=
+                              filterData.isAllMonthsSelected ||
+                          currentPeriodFilter != filterData.periodFilter;
+
                       activeCount =
-                          (dateRangeController.selectedRange?.startDate !=
-                                  null ||
-                              dateRange != null)
+                          (hasSelectedRange || hasBaselineRange || flagsDiffer)
                           ? 1
                           : 0;
                     } else if (sections[index].id ==
                         LocaleKeys.reservation_status) {
-                      iconWidget = const Icon(FluentIcons.checkmark_lock_20_filled);
+                      iconWidget = const Icon(FluentIcons.clipboard_24_regular);
                       activeCount = reservationStatus.length;
                     } else if (sections[index].id ==
                         LocaleKeys.payment_method) {
                       iconWidget = const Icon(FluentIcons.wallet_24_regular);
                       activeCount = selectedPaymentMethods.length;
                     } else if (sections[index].id == LocaleKeys.specialist) {
-                      iconWidget = const Icon(FluentIcons.people_audience_32_regular);
+                      iconWidget = const Icon(
+                        FluentIcons.people_audience_32_regular,
+                      );
                       activeCount = selectedSpecialistsIds.length;
                     } else if (sections[index].id ==
                         LocaleKeys.services_and_packages_slash) {
@@ -1021,7 +1053,7 @@ class GlobalFiltersSheet {
               SafeArea(
                 bottom: true,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colorScheme.primary,
