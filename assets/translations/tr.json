@@ -1431,5 +1431,22 @@
   "cancellation_date": "İptal Tarihi",
   "next_billing": "Sonraki Faturalandırma",
   "confirm_refund": "İadeyi Onayla",
-  "refund_confirmation_subtitle": "Bu abonelik için iade talebinde bulunmak istediğinizden emin misiniz?"
+  "refund_confirmation_subtitle": "Bu abonelik için iade talebinde bulunmak istediğinizden emin misiniz?",
+  "payment": "Ödeme",
+  "resend_code": "Kodu tekrar gönder",
+  "preparing_checkout": "Ödeme hazırlanıyor...",
+  "install_app_message": "Abone olmak için Sharik uygulamasını indirmeniz gerekecek.",
+  "premium_plan": "Premium Plan",
+  "free_plan": "Ücretsiz Plan",
+  "toggle_auto_renew_hint": "You can toggle auto-renew below",
+  "renews_automatically": "Renews automatically",
+  "notify_before_renew": "We will notify you before your subscription auto-renews",
+  "plan_price": "Plan price",
+  "secure_data_title": "Your data is safe & secure",
+  "secure_data_subtitle": "We use the latest encryption technology to protect your information",
+  "stop_auto_renew_title": "Stop auto-renewal at any time",
+  "stop_auto_renew_subtitle": "You can stop or resume auto-renewal from your account settings without losing your data",
+  "per_year": "yıllık",
+  "save_amount_per_year": "Yılda {} tasarruf edin",
+  "monthly_equivalent": "~{} / month"
 }

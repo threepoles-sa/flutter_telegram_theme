@@ -6,44 +6,35 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 /// Badge widget to display subscription status.
 class SubscriptionStatusBadge extends StatelessWidget {
-  const SubscriptionStatusBadge({
-    required this.status,
-    super.key,
-  });
+  const SubscriptionStatusBadge({required this.status, super.key});
 
   final SubscriptionStatus status;
 
   @override
-  Widget build(BuildContext context) {
-    return Skeleton.leaf(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: _backgroundColor(context),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              _icon,
-              size: 14,
-              color: _foregroundColor(context),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              _label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: _foregroundColor(context),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => Skeleton.leaf(
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: _backgroundColor(context),
+        borderRadius: BorderRadius.circular(16),
       ),
-    );
-  }
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(_icon, size: 14, color: _foregroundColor(context)),
+          const SizedBox(width: 6),
+          Text(
+            _label,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: _foregroundColor(context),
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   String get _label {
     switch (status) {

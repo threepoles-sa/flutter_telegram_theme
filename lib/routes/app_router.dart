@@ -37,6 +37,8 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_incentive/new_incentive_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/specialist_details_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/views/subscription_checkout_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/views/subscriptions_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
@@ -282,6 +284,7 @@ class AppRouter extends RootStackRouter {
         ),
         AutoRoute(page: OpeningHoursRoute.page, path: DeepLinks.openingHours),
         AutoRoute(page: SubscriptionsRoute.page, path: DeepLinks.subscriptions),
+        AutoRoute(page: SubscriptionCheckoutRoute.page, path: '${DeepLinks.checkout}/:planId'),
         AutoRoute(
           page: TermsAndConditionsRoute.page,
           path: DeepLinks.termsAndConditions,

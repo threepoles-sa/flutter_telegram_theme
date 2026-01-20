@@ -1,3 +1,5 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,8 +7,8 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscription_management_cubit.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 
 /// Dialog widget for selecting subscription plans.
 class SubscriptionPlansDialog extends StatefulWidget {
@@ -27,9 +29,6 @@ class SubscriptionPlansDialog extends StatefulWidget {
 }
 
 class _SubscriptionPlansDialogState extends State<SubscriptionPlansDialog> {
-  String? _selectedPlanId;
-  bool _isLoading = false;
-
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -44,9 +43,9 @@ class _SubscriptionPlansDialogState extends State<SubscriptionPlansDialog> {
               borderRadius: BorderRadius.circular(16),
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
+              constraints: const BoxConstraints(maxWidth: 600),
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(32),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
@@ -66,7 +65,7 @@ class _SubscriptionPlansDialogState extends State<SubscriptionPlansDialog> {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 32),
                     // Plans
                     if (state.plansStatus.isLoading)
                       const Padding(
@@ -81,32 +80,45 @@ class _SubscriptionPlansDialogState extends State<SubscriptionPlansDialog> {
                           style: theme.textTheme.bodyLarge,
                         ),
                       )
-                    else
+                    else ...<Widget>[
                       ...state.plans.map((SubscriptionPlan plan) {
-                        final bool isSelected = _selectedPlanId == plan.id;
+                        // Calculate savings
+                        double savings = 0;
+                        if (plan.isYearly) {
+                          final SubscriptionPlan? monthlyPlan = state.plans
+                              .firstWhereOrNull(
+                                (SubscriptionPlan p) => p.isMonthly,
+                              );
+                          if (monthlyPlan != null) {
+                            final double yearlyCostOfMonthly =
+                                monthlyPlan.price * 12;
+                            savings = yearlyCostOfMonthly - plan.price;
+                          }
+                        }
+
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.only(bottom: 16),
                           child: _PlanOptionCard(
                             plan: plan,
-                            isSelected: isSelected,
-                            onTap: () =>
-                                setState(() => _selectedPlanId = plan.id),
+                            savings: savings > 0 ? savings : null,
+                            onTap: () {
+                              _handleCheckout(plan);
+                            },
                           ),
                         );
                       }),
-                    const SizedBox(height: 16),
-                    // Actions
-                    if (_selectedPlanId != null)
-                      IndicatorButton(
-                        onPressed: _handleCheckout,
-                        isLoading: _isLoading,
-                        text: LocaleKeys.proceed_to_checkout.tr(),
+                      const SizedBox(height: 16),
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(
+                          LocaleKeys.cancel.tr(),
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 16,
+                          ),
+                        ),
                       ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(LocaleKeys.cancel.tr()),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -115,59 +127,53 @@ class _SubscriptionPlansDialogState extends State<SubscriptionPlansDialog> {
     );
   }
 
-  Future<void> _handleCheckout() async {
-    if (_selectedPlanId == null) return;
+  Future<void> _handleCheckout(SubscriptionPlan plan) async {
+    // Close the dialog
+    Navigator.of(context).pop();
 
-    setState(() => _isLoading = true);
-
-    context.read<SubscriptionManagementCubit>().selectPlan(_selectedPlanId!);
-    final String? checkoutUrl = await context
-        .read<SubscriptionManagementCubit>()
-        .createCheckout();
-
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-
-    if (checkoutUrl != null) {
-      final Uri uri = Uri.parse(checkoutUrl);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
-      if (mounted) {
-        Navigator.of(context).pop();
-      }
-    }
+    // Navigate to the checkout view
+    context.router.navigate(SubscriptionCheckoutRoute(planId: plan.id, plan: plan));
   }
 }
 
 class _PlanOptionCard extends StatelessWidget {
   const _PlanOptionCard({
     required this.plan,
-    required this.isSelected,
     required this.onTap,
+    this.savings,
   });
 
   final SubscriptionPlan plan;
-  final bool isSelected;
   final VoidCallback onTap;
+  final double? savings;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final bool isYearly = plan.isYearly;
+    final bool isHighlighted = savings != null;
 
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(kBorderRadius),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: isSelected ? kDarkGreenColor : Colors.white,
+          color: isHighlighted ? kDarkGreenColor : Colors.white,
           borderRadius: BorderRadius.circular(kBorderRadius),
           border: Border.all(
-            color: isSelected ? kDarkGreenColor : Colors.grey.shade300,
-            width: isSelected ? 2 : 1,
+            color: isHighlighted ? kDarkGreenColor : Colors.grey.shade300,
+            width: isHighlighted ? 2 : 1,
           ),
+          boxShadow: isHighlighted
+              ? <BoxShadow>[
+                  BoxShadow(
+                    color: kDarkGreenColor.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           children: <Widget>[
@@ -176,50 +182,88 @@ class _PlanOptionCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Text(
-                        _formatPrice(plan.price),
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: isSelected ? Colors.white : kDarkGreenColor,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        plan.currency,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: isSelected ? Colors.white70 : kDarkGreenColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
                   Text(
-                    isYearly ? LocaleKeys.year.tr() : LocaleKeys.monthly.tr(),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isSelected ? Colors.white70 : Colors.grey.shade600,
+                    plan.planName,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: isHighlighted ? Colors.white : Colors.black87,
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    isYearly
+                        ? LocaleKeys.per_year.tr()
+                        : LocaleKeys.per_month.tr(),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: isHighlighted
+                          ? Colors.white70
+                          : Colors.grey.shade600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  if (savings != null) ...<Widget>[
+                    const SizedBox(height: 8),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Row(
+                        children: <Widget>[
+                          Text(
+                            LocaleKeys.save.tr(),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          MoneyText(
+                            value: savings,
+                            currency: plan.currency,
+                            valueStyle: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                            currencyStyle: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 10,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            LocaleKeys.per_year.tr(),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
-            // Plan name
-            Text(
-              plan.planName,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : Colors.black87,
+            const SizedBox(width: 16),
+            // Price
+            MoneyText(
+              value: plan.price,
+              currency: plan.currency,
+              valueStyle: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: isHighlighted ? Colors.white : kDarkGreenColor,
+              ),
+              currencyStyle: theme.textTheme.titleMedium?.copyWith(
+                color: isHighlighted ? Colors.white70 : kDarkGreenColor,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ],
         ),
       ),
     );
-  }
-
-  String _formatPrice(double price) {
-    final NumberFormat formatter = NumberFormat.decimalPattern();
-    return formatter.format(price);
   }
 }

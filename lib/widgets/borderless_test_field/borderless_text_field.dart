@@ -48,6 +48,7 @@ class BorderlessTextField extends StatelessWidget {
   final TextStyle? style;
 
   final bool autofocus;
+  final double? height;
 
   final InputDecoration? inputDecoration;
 
@@ -82,6 +83,7 @@ class BorderlessTextField extends StatelessWidget {
     this.initialValue,
     this.style,
     this.autofocus = false,
+    this.height,
     this.inputDecoration,
     this.textDirection,
     this.textAlign = TextAlign.start,
@@ -126,6 +128,7 @@ class BorderlessTextField extends StatelessWidget {
               onTap: onTap,
               behavior: HitTestBehavior.opaque,
               child: Container(
+                height: height,
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 decoration: BoxDecoration(
                   color: kInputBackgroundColor,

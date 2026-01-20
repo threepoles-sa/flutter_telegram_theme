@@ -1431,5 +1431,22 @@
   "cancellation_date": "Date d'annulation",
   "next_billing": "Prochaine facturation",
   "confirm_refund": "Confirmer le remboursement",
-  "refund_confirmation_subtitle": "Êtes-vous sûr de vouloir demander un remboursement pour cet abonnement ?"
+  "refund_confirmation_subtitle": "Êtes-vous sûr de vouloir demander un remboursement pour cet abonnement ?",
+  "payment": "Paiement",
+  "resend_code": "Renvoyer le code",
+  "preparing_checkout": "Préparation du paiement...",
+  "install_app_message": "Pour vous abonner, vous devrez télécharger l'application Sharik.",
+  "premium_plan": "Plan Premium",
+  "free_plan": "Plan Gratuit",
+  "toggle_auto_renew_hint": "Vous pouvez activer/désactiver le renouvellement automatique ci-dessous",
+  "renews_automatically": "Se renouvelle automatiquement",
+  "notify_before_renew": "Nous vous informerons avant le renouvellement automatique de votre abonnement",
+  "plan_price": "Prix du plan",
+  "secure_data_title": "Vos données sont sûres et sécurisées",
+  "secure_data_subtitle": "Nous utilisons la dernière technologie de cryptage pour protéger vos informations",
+  "stop_auto_renew_title": "Arrêtez le renouvellement automatique à tout moment",
+  "stop_auto_renew_subtitle": "Vous pouvez arrêter ou reprendre le renouvellement automatique depuis les paramètres de votre compte sans perdre vos données",
+  "per_year": "par an",
+  "save_amount_per_year": "Économisez {} par an",
+  "monthly_equivalent": "~{} / mois"
 }

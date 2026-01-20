@@ -111,9 +111,7 @@ class SubscriptionHistoryTable extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minWidth: minWidth),
             child: Theme(
-              data: Theme.of(
-                context,
-              ).copyWith(
+              data: Theme.of(context).copyWith(
                 dividerColor: Colors.grey.shade100,
                 dividerTheme: DividerThemeData(
                   color: Colors.grey.shade100,
@@ -237,7 +235,6 @@ class SubscriptionHistoryTable extends StatelessWidget {
       );
 
   Widget _buildInvoiceButton(BuildContext context, Subscription sub) {
-
     final bool isDownloading = downloadingSubscriptionId == sub.id;
     final Color buttonColor = isDownloading
         ? kDarkGreenColor.withValues(alpha: 0.3)

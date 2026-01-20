@@ -88,6 +88,7 @@ abstract class  LocaleKeys {
   static const signup = 'signup';
   static const salon_name = 'salon_name';
   static const save = 'save';
+  static const save_amount_per_year = 'save_amount_per_year';
   static const time = 'time';
   static const total = 'total';
   static const to = 'to';
@@ -1465,4 +1466,36 @@ abstract class  LocaleKeys {
   static const next_billing = 'next_billing';
   static const confirm_refund = 'confirm_refund';
   static const refund_confirmation_subtitle = 'refund_confirmation_subtitle';
+
+  // Checkout flow
+  static const checkout = 'checkout';
+  static const plan_details = 'plan_details';
+  static const phone_verification = 'phone_verification';
+  static const order_summary = 'order_summary';
+  static const continue_to_checkout = 'continue_to_checkout';
+  static const promo_code = 'promo_code';
+  static const enter_promo_code = 'enter_promo_code';
+  static const validate = 'validate';
+  static const coupon_applied_successfully = 'coupon_applied_successfully';
+  static const verify = 'verify';
+  static const edit_number = 'edit_number';
+  static const secure_payment_redirect = 'secure_payment_redirect';
+  static const payment = 'payment';
+  static const resend_code = 'resend_code';
+  static const preparing_checkout = 'preparing_checkout';
+  static const install_app_message = 'install_app_message';
+  static const premium_plan = 'premium_plan';
+  static const free_plan = 'free_plan';
+  static const toggle_auto_renew_hint = 'toggle_auto_renew_hint';
+  static const renews_automatically = 'renews_automatically';
+  static const notify_before_renew = 'notify_before_renew';
+  static const plan_price = 'plan_price';
+  static const secure_data_title = 'secure_data_title';
+  static const secure_data_subtitle = 'secure_data_subtitle';
+  static const stop_auto_renew_title = 'stop_auto_renew_title';
+  static const stop_auto_renew_subtitle = 'stop_auto_renew_subtitle';
+  static const per_year = 'per_year';
+  static const monthly_equivalent = 'monthly_equivalent';
+  static const auto_renewal = 'auto_renewal';
+  static const secure = 'secure';
 }

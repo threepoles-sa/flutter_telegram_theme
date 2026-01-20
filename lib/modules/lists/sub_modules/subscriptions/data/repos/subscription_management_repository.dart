@@ -123,9 +123,26 @@ class SubscriptionManagementRepository extends AbstractRepository {
         },
       );
 
-      final String? redirectUrl = response.data?['redirect_url']?.toString() ??
-          (response.data?['data'] as Map<String, dynamic>?)?['redirect_url']
-              ?.toString();
+      // Try multiple paths for the redirect URL
+      final Map<String, dynamic>? data = response.data;
+      final Map<String, dynamic>? innerData = 
+          data?['data'] is Map<String, dynamic> 
+              ? data!['data'] as Map<String, dynamic> 
+              : null;
+      final Map<String, dynamic>? transaction = 
+          data?['transaction'] is Map<String, dynamic>
+              ? data!['transaction'] as Map<String, dynamic>
+              : innerData?['transaction'] is Map<String, dynamic>
+                  ? innerData!['transaction'] as Map<String, dynamic>
+                  : null;
+
+      // Check various paths where the URL might be
+      final String? redirectUrl = 
+          transaction?['url']?.toString() ??
+          data?['redirect_url']?.toString() ??
+          innerData?['redirect_url']?.toString() ??
+          data?['url']?.toString() ??
+          innerData?['url']?.toString();
 
       if (redirectUrl == null || redirectUrl.isEmpty) {
         return Left<ApiException, String>(

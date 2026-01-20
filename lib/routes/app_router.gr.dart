@@ -2405,6 +2405,75 @@ class StoreRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [SubscriptionCheckoutView]
+class SubscriptionCheckoutRoute
+    extends PageRouteInfo<SubscriptionCheckoutRouteArgs> {
+  SubscriptionCheckoutRoute({
+    required String planId,
+    SubscriptionPlan? plan,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         SubscriptionCheckoutRoute.name,
+         args: SubscriptionCheckoutRouteArgs(
+           planId: planId,
+           plan: plan,
+           key: key,
+         ),
+         rawPathParams: {'planId': planId},
+         initialChildren: children,
+       );
+
+  static const String name = 'SubscriptionCheckoutRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<SubscriptionCheckoutRouteArgs>(
+        orElse: () => SubscriptionCheckoutRouteArgs(
+          planId: pathParams.getString('planId'),
+        ),
+      );
+      return SubscriptionCheckoutView(
+        planId: args.planId,
+        plan: args.plan,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class SubscriptionCheckoutRouteArgs {
+  const SubscriptionCheckoutRouteArgs({
+    required this.planId,
+    this.plan,
+    this.key,
+  });
+
+  final String planId;
+
+  final SubscriptionPlan? plan;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'SubscriptionCheckoutRouteArgs{planId: $planId, plan: $plan, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SubscriptionCheckoutRouteArgs) return false;
+    return planId == other.planId && plan == other.plan && key == other.key;
+  }
+
+  @override
+  int get hashCode => planId.hashCode ^ plan.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [SubscriptionsView]
 class SubscriptionsRoute extends PageRouteInfo<void> {
   const SubscriptionsRoute({List<PageRouteInfo>? children})

@@ -118,10 +118,7 @@ class AccountInfoCard extends StatelessWidget {
 
   void _copyToClipboard(BuildContext context, String text) {
     Clipboard.setData(ClipboardData(text: text));
-    CustomSnackBar.successful(
-      context,
-      message: LocaleKeys.code_copied.tr(),
-    );
+    CustomSnackBar.successful(context, message: LocaleKeys.code_copied.tr());
   }
 }
 

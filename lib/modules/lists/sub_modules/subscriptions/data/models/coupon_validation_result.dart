@@ -20,6 +20,8 @@ class CouponValidationResult extends Equatable {
 
     final bool isValid = json['valid'] == true ||
         data?['valid'] == true ||
+        json['can_proceed'] == true ||
+        data?['can_proceed'] == true ||
         json['status'] == 'ok' ||
         json['status'] == 'valid' ||
         json['success'] == true;

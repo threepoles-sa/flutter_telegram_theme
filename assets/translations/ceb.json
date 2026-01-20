@@ -1431,5 +1431,22 @@
   "cancellation_date": "Petsa sa Pagkansela",
   "next_billing": "Sunod nga Billing",
   "confirm_refund": "Konpirmaha ang Refund",
-  "refund_confirmation_subtitle": "Sigurado ka ba nga gusto nimo mangayo og refund para ani nga subscription?"
+  "refund_confirmation_subtitle": "Sigurado ka ba nga gusto nimo mangayo og refund para ani nga subscription?",
+  "payment": "Pagbayad",
+  "resend_code": "Ipadala pag-usab ang code",
+  "preparing_checkout": "Giandam ang checkout...",
+  "install_app_message": "Aron mag-subscribe, kinahanglan nimong i-download ang Sharik app.",
+  "premium_plan": "Premium Plan",
+  "free_plan": "Libre nga Plan",
+  "toggle_auto_renew_hint": "You can toggle auto-renew below",
+  "renews_automatically": "Renews automatically",
+  "notify_before_renew": "We will notify you before your subscription auto-renews",
+  "plan_price": "Plan price",
+  "secure_data_title": "Your data is safe & secure",
+  "secure_data_subtitle": "We use the latest encryption technology to protect your information",
+  "stop_auto_renew_title": "Stop auto-renewal at any time",
+  "stop_auto_renew_subtitle": "You can stop or resume auto-renewal from your account settings without losing your data",
+  "per_year": "matag tuig",
+  "save_amount_per_year": "Save {} per year",
+  "monthly_equivalent": "~{} / month"
 }

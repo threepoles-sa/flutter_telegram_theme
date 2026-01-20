@@ -214,10 +214,7 @@ class _SubscriptionManagementBodyState
         },
       );
     } else if (mounted) {
-      CustomSnackBar.error(
-        context,
-        message: LocaleKeys.error_happened.tr(),
-      );
+      CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
     }
   }
 

@@ -2,18 +2,18 @@ import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/coupon_validation_result.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/payment_verification_result.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
+
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
@@ -23,46 +23,46 @@ part 'subscription_management_state.dart';
 class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
   SubscriptionManagementCubit({
     SubscriptionManagementRepository? repository,
-  })  : _repository = repository ??
-            SubscriptionManagementRepository(
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              salonId: GetIt.I<AppServices>().salon?.id ?? '',
-              userId: GetIt.I<AppServices>().user?.id ?? '',
-            ),
-        super(const SubscriptionManagementState());
+  }) : _repository =
+           repository ??
+           SubscriptionManagementRepository(
+             apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+             salonId: GetIt.I<AppServices>().salon?.id ?? '',
+             userId: GetIt.I<AppServices>().user?.id ?? '',
+           ),
+       super(SubscriptionManagementState());
 
   final SubscriptionManagementRepository _repository;
 
   /// Loads all initial data: plans, current subscription, and referral code.
-  Future<void> loadInitialData({String countryCode = 'SA'}) async {
+  Future<void> loadInitialData() async {
     await Future.wait(<Future<void>>[
-      loadSubscriptionPlans(countryCode: countryCode),
+      loadSubscriptionPlans(),
       loadCurrentSubscription(),
       loadReferralCode(),
     ]);
   }
 
   /// Loads available subscription plans.
-  Future<void> loadSubscriptionPlans({String countryCode = 'SA'}) async {
+  Future<void> loadSubscriptionPlans() async {
     emit(state.copyWith(plansStatus: RequestStatus.loading));
 
     final Either<ApiException, List<SubscriptionPlan>> result =
-        await _repository.getSubscriptionPlans(countryCode: countryCode);
+        await _repository.getSubscriptionPlans(countryCode: 'SA');
 
     if (isClosed) return;
 
     result.fold(
       (ApiException error) {
-        emit(state.copyWith(
-          plansStatus: RequestStatus.failure,
-          plansError: error.message,
-        ));
+        emit(
+          state.copyWith(
+            plansStatus: RequestStatus.failure,
+            plansError: error.message,
+          ),
+        );
       },
       (List<SubscriptionPlan> plans) {
-        emit(state.copyWith(
-          plansStatus: RequestStatus.success,
-          plans: plans,
-        ));
+        emit(state.copyWith(plansStatus: RequestStatus.success, plans: plans));
       },
     );
   }
@@ -71,24 +71,28 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
   Future<void> loadCurrentSubscription() async {
     emit(state.copyWith(currentSubscriptionStatus: RequestStatus.loading));
 
-    final Either<ApiException, Subscription?> result =
-        await _repository.getCurrentSubscription();
+    final Either<ApiException, Subscription?> result = await _repository
+        .getCurrentSubscription();
 
     if (isClosed) return;
 
     result.fold(
       (ApiException error) {
-        emit(state.copyWith(
-          currentSubscriptionStatus: RequestStatus.failure,
-          currentSubscriptionError: error.message,
-        ));
+        emit(
+          state.copyWith(
+            currentSubscriptionStatus: RequestStatus.failure,
+            currentSubscriptionError: error.message,
+          ),
+        );
       },
       (Subscription? subscription) {
-        emit(state.copyWith(
-          currentSubscriptionStatus: RequestStatus.success,
-          currentSubscription: subscription,
-          clearCurrentSubscription: subscription == null,
-        ));
+        emit(
+          state.copyWith(
+            currentSubscriptionStatus: RequestStatus.success,
+            currentSubscription: subscription,
+            clearCurrentSubscription: subscription == null,
+          ),
+        );
       },
     );
   }
@@ -97,49 +101,78 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
   Future<void> loadSubscriptionHistory({int page = 1, int perPage = 5}) async {
     emit(state.copyWith(historyStatus: RequestStatus.loading));
 
-    final Either<ApiException, SubscriptionHistory> result =
-        await _repository.getSubscriptionHistory(page: page, perPage: perPage);
+    final Either<ApiException, SubscriptionHistory> result = await _repository
+        .getSubscriptionHistory(page: page, perPage: perPage);
 
     if (isClosed) return;
 
     result.fold(
       (ApiException error) {
-        emit(state.copyWith(
-          historyStatus: RequestStatus.failure,
-          historyError: error.message,
-        ));
+        emit(
+          state.copyWith(
+            historyStatus: RequestStatus.failure,
+            historyError: error.message,
+          ),
+        );
       },
       (SubscriptionHistory history) {
-        emit(state.copyWith(
-          historyStatus: RequestStatus.success,
-          history: history,
-        ));
+        emit(
+          state.copyWith(
+            historyStatus: RequestStatus.success,
+            history: history,
+          ),
+        );
       },
     );
   }
 
   /// Loads referral code.
   Future<void> loadReferralCode() async {
-    final Either<ApiException, String?> result =
-        await _repository.getReferralCode();
+    final Either<ApiException, String?> result = await _repository
+        .getReferralCode();
 
     if (isClosed) return;
 
-    result.fold(
-      (ApiException _) {},
-      (String? code) {
-        emit(state.copyWith(referralCode: code));
-      },
+    result.fold((ApiException _) {}, (String? code) {
+      emit(state.copyWith(referralCode: code));
+    });
+  }
+
+
+
+  /// Selects a subscription plan directly (for checkout view).
+  void selectPlanDirectly(SubscriptionPlan plan) {
+    emit(
+      state.copyWith(
+        plans: <SubscriptionPlan>[...state.plans, plan],
+        selectedPlanId: plan.id,
+        clearAppliedCoupon: true,
+        couponCode: '',
+      ),
     );
   }
 
-  /// Selects a subscription plan.
-  void selectPlan(String planId) {
-    emit(state.copyWith(
-      selectedPlanId: planId,
-      clearAppliedCoupon: true,
-      couponCode: '',
-    ));
+  /// Selects a subscription plan by ID.
+  Future<void> selectPlanById(String planId) async {
+    // If plans are already loaded, just select it.
+    final SubscriptionPlan? plan = state.plans.firstWhereOrNull(
+      (SubscriptionPlan p) => p.id == planId,
+    );
+
+    if (plan != null) {
+      selectPlanDirectly(plan);
+      return;
+    }
+
+    // Otherwise, load plans first.
+    await loadSubscriptionPlans();
+    final SubscriptionPlan? loadedPlan = state.plans.firstWhereOrNull(
+      (SubscriptionPlan p) => p.id == planId,
+    );
+
+    if (loadedPlan != null) {
+      selectPlanDirectly(loadedPlan);
+    }
   }
 
   /// Toggles auto-renew setting.
@@ -156,69 +189,84 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
   Future<void> validateCoupon() async {
     if (state.selectedPlanId == null || state.couponCode.isEmpty) return;
 
-    emit(state.copyWith(couponStatus: RequestStatus.loading));
+    emit(state.copyWith(
+      couponStatus: RequestStatus.loading,
+      clearCouponError: true,
+    ));
 
     final Either<ApiException, CouponValidationResult> result =
         await _repository.validateCoupon(
-      planId: state.selectedPlanId!,
-      couponCode: state.couponCode,
-    );
+          planId: state.selectedPlanId!,
+          couponCode: state.couponCode,
+        );
 
     if (isClosed) return;
 
     result.fold(
       (ApiException error) {
-        emit(state.copyWith(
-          couponStatus: RequestStatus.failure,
-          clearAppliedCoupon: true,
-        ));
+        emit(
+          state.copyWith(
+            couponStatus: RequestStatus.failure,
+            couponError: error.message,
+            clearAppliedCoupon: true,
+          ),
+        );
       },
       (CouponValidationResult coupon) {
-        emit(state.copyWith(
-          couponStatus:
-              coupon.isValid ? RequestStatus.success : RequestStatus.failure,
-          appliedCoupon: coupon.isValid ? coupon : null,
-        ));
+        emit(
+          state.copyWith(
+            couponStatus: coupon.isValid
+                ? RequestStatus.success
+                : RequestStatus.failure,
+            couponError: coupon.isValid ? null : coupon.message,
+            appliedCoupon: coupon.isValid ? coupon : null,
+          ),
+        );
       },
     );
   }
 
   /// Clears applied coupon.
   void clearCoupon() {
-    emit(state.copyWith(
-      clearAppliedCoupon: true,
-      couponCode: '',
-      couponStatus: RequestStatus.initial,
-    ));
+    emit(
+      state.copyWith(
+        clearAppliedCoupon: true,
+        couponCode: '',
+        couponStatus: RequestStatus.initial,
+        clearCouponError: true,
+      ),
+    );
   }
 
   /// Creates checkout and returns redirect URL.
   Future<String?> createCheckout() async {
-    if (state.selectedPlanId == null) return null;
+    if (state.selectedPlanId == null) {
+      return null;
+    }
 
     emit(state.copyWith(checkoutStatus: RequestStatus.loading));
 
-    final Either<ApiException, String> result =
-        await _repository.createSubscriptionCheckout(
-      planId: state.selectedPlanId!,
-      autoRenew: state.autoRenewEnabled,
-      couponCode: state.appliedCoupon != null ? state.couponCode : null,
-    );
+    final Either<ApiException, String> result = await _repository
+        .createSubscriptionCheckout(
+          planId: state.selectedPlanId!,
+          autoRenew: state.autoRenewEnabled,
+          couponCode: state.appliedCoupon != null ? state.couponCode : null,
+        );
 
     if (isClosed) return null;
 
     return result.fold(
       (ApiException error) {
-        emit(state.copyWith(
-          checkoutStatus: RequestStatus.failure,
-        ));
+        emit(state.copyWith(checkoutStatus: RequestStatus.failure));
         return null;
       },
       (String url) {
-        emit(state.copyWith(
-          checkoutStatus: RequestStatus.success,
-          checkoutUrl: url,
-        ));
+        emit(
+          state.copyWith(
+            checkoutStatus: RequestStatus.success,
+            checkoutUrl: url,
+          ),
+        );
         return url;
       },
     );
@@ -235,25 +283,27 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
 
     return result.fold(
       (ApiException error) {
-        emit(state.copyWith(
-          checkoutStatus: RequestStatus.failure,
-        ));
+        emit(state.copyWith(checkoutStatus: RequestStatus.failure));
         return null;
       },
       (PaymentVerificationResult verification) {
         if (verification.success) {
-          emit(state.copyWith(
-            checkoutStatus: RequestStatus.success,
-            currentSubscription: verification.subscription,
-            clearCheckoutUrl: true,
-            clearSelectedPlanId: true,
-            clearAppliedCoupon: true,
-          ));
+          emit(
+            state.copyWith(
+              checkoutStatus: RequestStatus.success,
+              currentSubscription: verification.subscription,
+              clearCheckoutUrl: true,
+              clearSelectedPlanId: true,
+              clearAppliedCoupon: true,
+            ),
+          );
         } else {
-          emit(state.copyWith(
-            checkoutStatus: RequestStatus.failure,
-            checkoutUrl: verification.retryUrl,
-          ));
+          emit(
+            state.copyWith(
+              checkoutStatus: RequestStatus.failure,
+              checkoutUrl: verification.retryUrl,
+            ),
+          );
         }
         return verification;
       },
@@ -273,9 +323,7 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
 
     return result.fold(
       (ApiException error) {
-        emit(state.copyWith(
-          refundStatus: RequestStatus.failure,
-        ));
+        emit(state.copyWith(refundStatus: RequestStatus.failure));
         return false;
       },
       (_) {
@@ -289,38 +337,41 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
 
   /// Downloads invoice bytes for a subscription.
   Future<Uint8List?> downloadInvoice(String subscriptionId) async {
-    emit(state.copyWith(
-      invoiceDownloadStatus: RequestStatus.loading,
-      downloadingSubscriptionId: subscriptionId,
-    ));
+    emit(
+      state.copyWith(
+        invoiceDownloadStatus: RequestStatus.loading,
+        downloadingSubscriptionId: subscriptionId,
+      ),
+    );
 
-    final Either<ApiException, Uint8List> result =
-        await _repository.downloadInvoiceByBytes(subscriptionId);
+    final Either<ApiException, Uint8List> result = await _repository
+        .downloadInvoiceByBytes(subscriptionId);
 
     if (isClosed) return null;
 
     return result.fold(
       (ApiException error) {
-        emit(state.copyWith(
-          invoiceDownloadStatus: RequestStatus.failure,
-          clearDownloadingSubscriptionId: true,
-        ));
+        emit(
+          state.copyWith(
+            invoiceDownloadStatus: RequestStatus.failure,
+            clearDownloadingSubscriptionId: true,
+          ),
+        );
         return null;
       },
       (Uint8List bytes) {
-        emit(state.copyWith(
-          invoiceDownloadStatus: RequestStatus.success,
-          clearDownloadingSubscriptionId: true,
-        ));
+        emit(
+          state.copyWith(
+            invoiceDownloadStatus: RequestStatus.success,
+            clearDownloadingSubscriptionId: true,
+          ),
+        );
         return bytes;
       },
     );
   }
 
-  /// Clears the downloading state.
-  void stopDownloading() {
-    emit(state.copyWith(clearDownloadingSubscriptionId: true));
-  }
+
 
   /// Retries all loading operations.
   void retryAllLoading() {
@@ -328,15 +379,5 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
     loadSubscriptionHistory();
   }
 
-  /// Resets the checkout state for a new purchase.
-  void resetCheckout() {
-    emit(state.copyWith(
-      checkoutStatus: RequestStatus.initial,
-      clearCheckoutUrl: true,
-      clearSelectedPlanId: true,
-      clearAppliedCoupon: true,
-      couponCode: '',
-      autoRenewEnabled: true,
-    ));
-  }
+
 }

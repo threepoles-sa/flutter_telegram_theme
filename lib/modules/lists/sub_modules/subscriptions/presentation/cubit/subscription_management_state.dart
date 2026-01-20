@@ -23,6 +23,7 @@ class SubscriptionManagementState extends Equatable {
     this.autoRenewEnabled = true,
     this.couponCode = '',
     this.downloadingSubscriptionId,
+    this.couponError,
   });
 
   final RequestStatus plansStatus;
@@ -46,10 +47,14 @@ class SubscriptionManagementState extends Equatable {
   final bool autoRenewEnabled;
   final String couponCode;
   final String? downloadingSubscriptionId;
+  final String? couponError;
+
+  /// Alias for autoRenewEnabled for cleaner API.
+  bool get autoRenew => autoRenewEnabled;
 
   SubscriptionPlan? get selectedPlan => plans.firstWhereOrNull(
-        (SubscriptionPlan plan) => plan.id == selectedPlanId,
-      );
+    (SubscriptionPlan plan) => plan.id == selectedPlanId,
+  );
 
   bool get hasActiveSubscription =>
       currentSubscription?.status.isActive ?? false;
@@ -60,9 +65,13 @@ class SubscriptionManagementState extends Equatable {
       historyStatus.isLoading;
 
   bool get isInitialLoading =>
-      (plans.isEmpty && plansStatus.isLoading) ||
-      (currentSubscription == null && currentSubscriptionStatus.isLoading) ||
-      (history == null && historyStatus.isLoading);
+      (plans.isEmpty &&
+          (plansStatus.isLoading || plansStatus == RequestStatus.initial)) ||
+      (currentSubscription == null &&
+          (currentSubscriptionStatus.isLoading ||
+              currentSubscriptionStatus == RequestStatus.initial)) ||
+      (history == null &&
+          (historyStatus.isLoading || historyStatus == RequestStatus.initial));
 
   bool get allLoadingComplete =>
       !plansStatus.isLoading &&
@@ -103,64 +112,67 @@ class SubscriptionManagementState extends Equatable {
     String? couponCode,
     String? downloadingSubscriptionId,
     bool clearDownloadingSubscriptionId = false,
-  }) {
-    return SubscriptionManagementState(
-      plansStatus: plansStatus ?? this.plansStatus,
-      currentSubscriptionStatus:
-          currentSubscriptionStatus ?? this.currentSubscriptionStatus,
-      historyStatus: historyStatus ?? this.historyStatus,
-      checkoutStatus: checkoutStatus ?? this.checkoutStatus,
-      couponStatus: couponStatus ?? this.couponStatus,
-      refundStatus: refundStatus ?? this.refundStatus,
-      invoiceDownloadStatus:
-          invoiceDownloadStatus ?? this.invoiceDownloadStatus,
-      plans: plans ?? this.plans,
-      currentSubscription: clearCurrentSubscription
-          ? null
-          : (currentSubscription ?? this.currentSubscription),
-      history: history ?? this.history,
-      appliedCoupon:
-          clearAppliedCoupon ? null : (appliedCoupon ?? this.appliedCoupon),
-      selectedPlanId:
-          clearSelectedPlanId ? null : (selectedPlanId ?? this.selectedPlanId),
-      checkoutUrl:
-          clearCheckoutUrl ? null : (checkoutUrl ?? this.checkoutUrl),
-      referralCode: referralCode ?? this.referralCode,
-      plansError: clearPlansError ? null : (plansError ?? this.plansError),
-      currentSubscriptionError: clearCurrentSubscriptionError
-          ? null
-          : (currentSubscriptionError ?? this.currentSubscriptionError),
-      historyError:
-          clearHistoryError ? null : (historyError ?? this.historyError),
-      autoRenewEnabled: autoRenewEnabled ?? this.autoRenewEnabled,
-      couponCode: couponCode ?? this.couponCode,
-      downloadingSubscriptionId: clearDownloadingSubscriptionId
-          ? null
-          : (downloadingSubscriptionId ?? this.downloadingSubscriptionId),
-    );
-  }
+    String? couponError,
+    bool clearCouponError = false,
+  }) => SubscriptionManagementState(
+    plansStatus: plansStatus ?? this.plansStatus,
+    currentSubscriptionStatus:
+        currentSubscriptionStatus ?? this.currentSubscriptionStatus,
+    historyStatus: historyStatus ?? this.historyStatus,
+    checkoutStatus: checkoutStatus ?? this.checkoutStatus,
+    couponStatus: couponStatus ?? this.couponStatus,
+    refundStatus: refundStatus ?? this.refundStatus,
+    invoiceDownloadStatus: invoiceDownloadStatus ?? this.invoiceDownloadStatus,
+    plans: plans ?? this.plans,
+    currentSubscription: clearCurrentSubscription
+        ? null
+        : (currentSubscription ?? this.currentSubscription),
+    history: history ?? this.history,
+    appliedCoupon: clearAppliedCoupon
+        ? null
+        : (appliedCoupon ?? this.appliedCoupon),
+    selectedPlanId: clearSelectedPlanId
+        ? null
+        : (selectedPlanId ?? this.selectedPlanId),
+    checkoutUrl: clearCheckoutUrl ? null : (checkoutUrl ?? this.checkoutUrl),
+    referralCode: referralCode ?? this.referralCode,
+    plansError: clearPlansError ? null : (plansError ?? this.plansError),
+    currentSubscriptionError: clearCurrentSubscriptionError
+        ? null
+        : (currentSubscriptionError ?? this.currentSubscriptionError),
+    historyError: clearHistoryError
+        ? null
+        : (historyError ?? this.historyError),
+    autoRenewEnabled: autoRenewEnabled ?? this.autoRenewEnabled,
+    couponCode: couponCode ?? this.couponCode,
+    downloadingSubscriptionId: clearDownloadingSubscriptionId
+        ? null
+        : (downloadingSubscriptionId ?? this.downloadingSubscriptionId),
+    couponError: clearCouponError ? null : (couponError ?? this.couponError),
+  );
 
   @override
   List<Object?> get props => <Object?>[
-        plansStatus,
-        currentSubscriptionStatus,
-        historyStatus,
-        checkoutStatus,
-        couponStatus,
-        refundStatus,
-        invoiceDownloadStatus,
-        plans,
-        currentSubscription,
-        history,
-        appliedCoupon,
-        selectedPlanId,
-        checkoutUrl,
-        referralCode,
-        plansError,
-        currentSubscriptionError,
-        historyError,
-        autoRenewEnabled,
-        couponCode,
-        downloadingSubscriptionId,
-      ];
+    plansStatus,
+    currentSubscriptionStatus,
+    historyStatus,
+    checkoutStatus,
+    couponStatus,
+    refundStatus,
+    invoiceDownloadStatus,
+    plans,
+    currentSubscription,
+    history,
+    appliedCoupon,
+    selectedPlanId,
+    checkoutUrl,
+    referralCode,
+    plansError,
+    currentSubscriptionError,
+    historyError,
+    autoRenewEnabled,
+    couponCode,
+    downloadingSubscriptionId,
+    couponError,
+  ];
 }
