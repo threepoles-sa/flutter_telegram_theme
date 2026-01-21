@@ -41,9 +41,17 @@ class _PendingForceUpdateData {
 
 /// Data class to hold pending force update information for salon working hours
 class _PendingSalonForceUpdateData {
+  final List<String> idsToDelete;
+  final List<WeekDay> periodsToCreate;
   final List<WeekDay> periodsToUpdate;
+  final String message;
 
-  const _PendingSalonForceUpdateData({required this.periodsToUpdate});
+  const _PendingSalonForceUpdateData({
+    required this.idsToDelete,
+    required this.periodsToCreate,
+    required this.periodsToUpdate,
+    required this.message,
+  });
 }
 
 class OpeningHoursCubit extends Cubit<OpeningHoursState> {
@@ -1558,6 +1566,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     required List<String> idsToDelete,
     required List<WeekDay> periodsToCreate,
     required List<WeekDay> periodsToUpdate,
+    bool forceUpdate = false,
   }) async {
     final Map<String, String> localToRealIdMap = <String, String>{};
 
@@ -1566,9 +1575,23 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       final Either<ApiException, void> deleteResult = await _salonRepository
           .deleteWorkingHours(idsToDelete);
       if (deleteResult.isLeft()) {
-        return Left<String, Map<String, String>>(
-          deleteResult.fold((ApiException l) => l.message, (r) => ''),
+        final ApiException error = deleteResult.fold(
+          (ApiException l) => l,
+          (_) => throw StateError('Expected deleteWorkingHours error'),
         );
+        if (error.statusNumber == 409 && !forceUpdate) {
+          emit(
+            state.copyWith(
+              pendingSalonForceUpdateData: _PendingSalonForceUpdateData(
+                idsToDelete: idsToDelete,
+                periodsToCreate: periodsToCreate,
+                periodsToUpdate: periodsToUpdate,
+                message: error.message,
+              ),
+            ),
+          );
+        }
+        return Left<String, Map<String, String>>(error.message);
       }
     }
 
@@ -1577,12 +1600,23 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       final Either<ApiException, List<Period>> createResult =
           await _salonRepository.createWorkingHours(periodsToCreate);
       if (createResult.isLeft()) {
-        return Left<String, Map<String, String>>(
-          createResult.fold(
-            (ApiException l) => l.message,
-            (List<Period> r) => '',
-          ),
+        final ApiException error = createResult.fold(
+          (ApiException l) => l,
+          (_) => throw StateError('Expected createWorkingHours error'),
         );
+        if (error.statusNumber == 409 && !forceUpdate) {
+          emit(
+            state.copyWith(
+              pendingSalonForceUpdateData: _PendingSalonForceUpdateData(
+                idsToDelete: idsToDelete,
+                periodsToCreate: periodsToCreate,
+                periodsToUpdate: periodsToUpdate,
+                message: error.message,
+              ),
+            ),
+          );
+        }
+        return Left<String, Map<String, String>>(error.message);
       }
 
       // Build mapping from local IDs to real IDs
@@ -1611,7 +1645,16 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     // Update existing periods
     if (periodsToUpdate.isNotEmpty) {
       final Either<ApiException, void> updateResult =
-          await _updateSalonWorkingHoursWithRetry(periodsToUpdate);
+          await _updateSalonWorkingHoursWithRetry(
+            periodsToUpdate,
+            forceUpdate: forceUpdate,
+            pendingData: _PendingSalonForceUpdateData(
+              idsToDelete: idsToDelete,
+              periodsToCreate: periodsToCreate,
+              periodsToUpdate: periodsToUpdate,
+              message: '',
+            ),
+          );
       if (updateResult.isLeft()) {
         return Left<String, Map<String, String>>(
           updateResult.fold((ApiException l) => l.message, (r) => ''),
@@ -1629,6 +1672,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   Future<Either<ApiException, void>> _updateSalonWorkingHoursWithRetry(
     List<WeekDay> periodsToUpdate, {
     bool forceUpdate = false,
+    _PendingSalonForceUpdateData? pendingData,
   }) async {
     final Either<ApiException, void> result = await _salonRepository
         .updateWorkingHours(periodsToUpdate, forceUpdate: forceUpdate);
@@ -1642,7 +1686,10 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         emit(
           state.copyWith(
             pendingSalonForceUpdateData: _PendingSalonForceUpdateData(
+              idsToDelete: pendingData?.idsToDelete ?? <String>[],
+              periodsToCreate: pendingData?.periodsToCreate ?? <WeekDay>[],
               periodsToUpdate: periodsToUpdate,
+              message: error.message,
             ),
           ),
         );
@@ -2792,15 +2839,17 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     // Clear pending data before retrying.
     emit(state.copyWith(clearPendingSalonForceUpdateData: true));
 
-    final Either<ApiException, void> salonUpdateResult =
-        await _updateSalonWorkingHoursWithRetry(
-          pendingData.periodsToUpdate,
+    final Either<String, Map<String, String>> salonUpdateResult =
+        await _processUserWorkingHours(
+          idsToDelete: pendingData.idsToDelete,
+          periodsToCreate: pendingData.periodsToCreate,
+          periodsToUpdate: pendingData.periodsToUpdate,
           forceUpdate: true,
         );
 
     return await salonUpdateResult.fold(
-      (ApiException error) => Left<String, void>(error.message),
-      (void _) async {
+      (String error) => Left<String, void>(error),
+      (Map<String, String> _) async {
         // Mark salon as successfully saved to prevent re-sending salon changes
         // on the follow-up submit.
         final Set<String?> updatedFailed = Set<String?>.from(
