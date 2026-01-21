@@ -104,6 +104,18 @@ final class AppStrings {
   static const String chatNotificationsIcon =
       'assets/images/icons/chat-notifications.svg';
 
+  // Additional icons present in assets/images/icons but not previously exposed
+  static const String clarityDateSolidIcon =
+      'assets/images/icons/clarity_date-solid.svg';
+  static const String homeFilledIcon = 'assets/images/icons/home_filled.svg';
+  static const String storeOutlinedIcon =
+      'assets/images/icons/store_outlined.svg';
+  static const String streamlinePlumpStore2SolidIcon =
+      'assets/images/icons/streamline-plump_store-2-solid.svg';
+  static const String uiwDateIcon = 'assets/images/icons/uiw_date.svg';
+  static const String homeOutlineIcon =
+      'assets/images/icons/home_outline.svg';
+
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =

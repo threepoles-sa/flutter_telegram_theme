@@ -19,6 +19,8 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:salon_template/constants/app_strings.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
@@ -180,143 +182,200 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                   _updateIndex(index);
                 }
               },
-              items: <BottomNavyBarItem>[
+              items: (() {
+                final List<BottomNavyBarItem> navItems = <BottomNavyBarItem>[];
                 // Bookings tab - shown if user has permission
                 if (PermissionHelper.hasPermission(
                   PermissionKey.viewAppointments,
-                ))
-                  BottomNavyBarItem(
-                    icon: const Icon(Icons.calendar_today_outlined),
-                    title: LocaleKeys.bookings.tr(),
-                    activeColor: activeColor,
-                    inactiveColor: inactiveColor,
-                    textAlign: TextAlign.center,
-                  ),
+                )) {
+                  final int idx = navItems.length;
+                  navItems.add(
+                    BottomNavyBarItem(
+                      icon: Builder(
+                        builder: (BuildContext ctx) {
+                          final String asset = _currentIndex == idx
+                              ? AppStrings.clarityDateSolidIcon
+                              : AppStrings.calendarMonthOutlineIcon;
+                          return SvgPicture.asset(
+                            asset,
+                            width: 24,
+                            height: 24,
+                            color: IconTheme.of(ctx).color,
+                          );
+                        },
+                      ),
+                      title: LocaleKeys.bookings.tr(),
+                      activeColor: activeColor,
+                      inactiveColor: inactiveColor,
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                }
 
                 // Store tab - shown if user has permission
-                if (PermissionHelper.hasPermission(PermissionKey.viewPurchases))
-                  BottomNavyBarItem(
-                    icon: const Icon(Icons.shopping_cart_outlined),
-                    title: LocaleKeys.purchases.tr(),
-                    activeColor: activeColor,
-                    inactiveColor: inactiveColor,
-                    textAlign: TextAlign.center,
-                  ),
+                if (PermissionHelper.hasPermission(
+                  PermissionKey.viewPurchases,
+                )) {
+                  final int idx = navItems.length;
+                  navItems.add(
+                    BottomNavyBarItem(
+                      icon: Builder(
+                        builder: (BuildContext ctx) {
+                          final bool selected = _currentIndex == idx;
+                          final String asset = selected
+                              ? AppStrings.streamlinePlumpStore2SolidIcon
+                              : AppStrings.storeOutlinedIcon;
+                          final double size = selected ? 24 : 22;
+                          return SvgPicture.asset(
+                            asset,
+                            width: size,
+                            height: size,
+                            color: IconTheme.of(ctx).color,
+                          );
+                        },
+                      ),
+                      title: LocaleKeys.purchases.tr(),
+                      activeColor: activeColor,
+                      inactiveColor: inactiveColor,
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                }
 
                 // Add new reservation button - only shown for 4-tab layout
-                if (_shouldShowActionButton)
-                  BottomNavyBarItem(
-                    icon: Container(
-                      alignment: Alignment.center,
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: kPrimaryColor,
-                        shape: BoxShape.circle,
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: kPrimaryColor.withOpacity(0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
+                if (_shouldShowActionButton) {
+                  final int idx = navItems.length;
+                  navItems.add(
+                    BottomNavyBarItem(
+                      icon: Container(
+                        alignment: Alignment.center,
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: kPrimaryColor,
+                          shape: BoxShape.circle,
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: kPrimaryColor.withOpacity(0.3),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.add_rounded,
+                          color: kBlackColor,
+                          size: 28,
+                        ),
+                      ),
+                      actionButton: true,
+                      activeColor: activeColor,
+                      inactiveColor: inactiveColor,
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                }
+
+                // Reports tab
+                {
+                  navItems.add(
+                    BottomNavyBarItem(
+                      icon: const Icon(Icons.bar_chart_rounded),
+                      title: LocaleKeys.the_reports.tr(),
+                      activeColor: activeColor,
+                      inactiveColor: inactiveColor,
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                }
+
+                // Lists tab
+                {
+                  navItems.add(
+                    BottomNavyBarItem(
+                      icon: Stack(
+                        children: <Widget>[
+                          // Use salon image if user has salon settings permission, otherwise user image
+                          user.imgUrl.isBlank
+                              ? const Icon(Icons.person)
+                              : CircleAvatar(
+                                  radius: 12,
+                                  backgroundColor: kWhiteColor100,
+                                  backgroundImage: CachedNetworkImageProvider(
+                                    user.imgUrl ?? '',
+                                  ),
+                                ),
+
+                          // Tag for users with elevated permissions
+                          Positioned(
+                            // right: -10,
+                            // width: 30,
+                            bottom: 4,
+                            child: Container(
+                              padding: const EdgeInsets.all(2),
+                              transform: Matrix4.translationValues(
+                                isRtl ? 8 : -8,
+                                0.0,
+                                0.0,
+                              ),
+                              decoration: const BoxDecoration(
+                                color: kWhiteColor,
+                                shape: BoxShape.circle,
+                              ),
+                              child:
+                                  BlocBuilder<
+                                    AvailableRolesCubit,
+                                    AvailableRolesState
+                                  >(
+                                    builder:
+                                        (
+                                          BuildContext ctx,
+                                          AvailableRolesState st,
+                                        ) {
+                                          UserRole? roleDef;
+                                          try {
+                                            roleDef = ctx
+                                                .read<AvailableRolesCubit>()
+                                                .getRoleByName(
+                                                  user.roles.isNotEmpty
+                                                      ? user.roles.first.value
+                                                      : '',
+                                                );
+                                          } catch (_) {
+                                            // AvailableRolesCubit not available in context
+                                          }
+
+                                          return roleDef?.icon == null
+                                              ? kEmptyWidget
+                                              : Center(
+                                                  child: Icon(
+                                                    roleDef?.icon ??
+                                                        (user.roles.isNotEmpty
+                                                            ? user
+                                                                  .roles
+                                                                  .first
+                                                                  .icon
+                                                            : null),
+                                                    size: 10,
+                                                    color: theme.primaryColor,
+                                                  ),
+                                                );
+                                        },
+                                  ),
+                            ),
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.add_rounded,
-                        color: kBlackColor,
-                        size: 28,
-                      ),
+                      title: LocaleKeys.settings.tr(),
+                      activeColor: activeColor,
+                      inactiveColor: inactiveColor,
+                      textAlign: TextAlign.center,
                     ),
-                    actionButton: true,
-                    activeColor: activeColor,
-                    inactiveColor: inactiveColor,
-                    textAlign: TextAlign.center,
-                  ),
+                  );
+                }
 
-                // Reports tab
-                BottomNavyBarItem(
-                  icon: const Icon(Icons.bar_chart_rounded),
-                  title: LocaleKeys.the_reports.tr(),
-                  activeColor: activeColor,
-                  inactiveColor: inactiveColor,
-                  textAlign: TextAlign.center,
-                ),
-
-                // Lists tab
-                BottomNavyBarItem(
-                  icon: Stack(
-                    children: <Widget>[
-                      // Use salon image if user has salon settings permission, otherwise user image
-                      user.imgUrl.isBlank
-                          ? const Icon(Icons.person)
-                          : CircleAvatar(
-                              radius: 12,
-                              backgroundColor: kWhiteColor100,
-                              backgroundImage: CachedNetworkImageProvider(
-                                user.imgUrl ?? '',
-                              ),
-                            ),
-
-                      // Tag for users with elevated permissions
-                      Positioned(
-                        // right: -10,
-                        // width: 30,
-                        bottom: 4,
-                        child: Container(
-                          padding: const EdgeInsets.all(2),
-                          transform: Matrix4.translationValues(
-                            isRtl ? 8 : -8,
-                            0.0,
-                            0.0,
-                          ),
-                          decoration: const BoxDecoration(
-                            color: kWhiteColor,
-                            shape: BoxShape.circle,
-                          ),
-                          child:
-                              BlocBuilder<
-                                AvailableRolesCubit,
-                                AvailableRolesState
-                              >(
-                                builder:
-                                    (BuildContext ctx, AvailableRolesState st) {
-                                      UserRole? roleDef;
-                                      try {
-                                        roleDef = ctx
-                                            .read<AvailableRolesCubit>()
-                                            .getRoleByName(
-                                              user.roles.isNotEmpty
-                                                  ? user.roles.first.value
-                                                  : '',
-                                            );
-                                      } catch (_) {
-                                        // AvailableRolesCubit not available in context
-                                      }
-
-                                      return roleDef?.icon == null
-                                          ? kEmptyWidget
-                                          : Center(
-                                              child: Icon(
-                                                roleDef?.icon ??
-                                                    (user.roles.isNotEmpty
-                                                        ? user.roles.first.icon
-                                                        : null),
-                                                size: 10,
-                                                color: theme.primaryColor,
-                                              ),
-                                            );
-                                    },
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  title: LocaleKeys.settings.tr(),
-                  activeColor: activeColor,
-                  inactiveColor: inactiveColor,
-                  textAlign: TextAlign.center,
-                ),
-              ],
+                return navItems;
+              })(),
             ),
           ],
         ),
