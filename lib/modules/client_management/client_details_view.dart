@@ -13,7 +13,7 @@ class ClientDetailsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ClientManagementCubit cubit = context.read<ClientManagementCubit>();
-    final Client? client = cubit.state.clients.firstWhereOrNull(
+    final Client? client = cubit.state.clients.data.firstWhereOrNull(
       (c) => c.id == id,
     );
 

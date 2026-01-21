@@ -40,6 +40,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'new_reservation_state.dart';
@@ -825,7 +826,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   /// Perform the actual client search via repository
   Future<void> _performClientSearch({String? name, String? phoneNumber}) async {
     try {
-      final Either<ApiException, List<Client>> result =
+      final Either<ApiException, QueryList<Client>> result =
           await _reservationRepository.getClients(
             name: name,
             phoneNumber: phoneNumber,
@@ -839,9 +840,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             emit(state.copyWith(isSearchingClients: false));
           }
         },
-        (List<Client> clients) {
+        (QueryList<Client> clients) {
           if (!isClosed) {
-            emit(state.copyWith(clients: clients, isSearchingClients: false));
+            emit(
+              state.copyWith(clients: clients.data, isSearchingClients: false),
+            );
           }
         },
       );

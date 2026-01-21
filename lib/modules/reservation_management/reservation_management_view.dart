@@ -128,10 +128,14 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     String currency,
   ) {
     final ReservationManagementState state = cubit.state;
-    if (state.expandedDay == null || state.expandedDayContext == null) return;
+    if (state.expandedDay == null || state.expandedDayContext == null) {
+      return;
+    }
     // If a dialog is already open, don't push another. Day changes will
     // be handled by the cubit and the already-open dialog will rebuild.
-    if (_lastExpandedDay != null) return;
+    if (_lastExpandedDay != null) {
+      return;
+    }
 
     _lastExpandedDay = state.expandedDay;
 
@@ -270,8 +274,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
 
   int _activeFiltersCount(FilterData filterData) {
     int count = 0;
-    if (filterData.sortBy != null) count += 1;
-    if (filterData.startDate != null || filterData.endDate != null) count += 1;
+    if (filterData.sortBy != null) {
+      count += 1;
+    }
+    if (filterData.startDate != null || filterData.endDate != null) {
+      count += 1;
+    }
     count += filterData.statuses.length;
     count += filterData.paymentMethods.length;
     count += filterData.specialistsIds.length;
@@ -347,9 +355,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                         initialDateTime: selectedDateTime,
                         isQuickTimeMode: !hasTime,
                         onReservationCreated: (Reservation value) {
-                          final cubit = context
+                          final ReservationManagementCubit cubit = context
                               .read<ReservationManagementCubit>();
-                          if (cubit.isClosed) return;
+                          if (cubit.isClosed) {
+                            return;
+                          }
                           cubit.upsertReservation(value, refreshAfter: true);
                         },
                       ),
@@ -1127,11 +1137,14 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                           NewReservationRoute(
                                             onReservationCreated:
                                                 (Reservation value) {
-                                                  final cubit = context
+                                                  final ReservationManagementCubit
+                                                  cubit = context
                                                       .read<
                                                         ReservationManagementCubit
                                                       >();
-                                                  if (cubit.isClosed) return;
+                                                  if (cubit.isClosed) {
+                                                    return;
+                                                  }
                                                   cubit.upsertReservation(
                                                     value,
                                                     refreshAfter: true,

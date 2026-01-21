@@ -69,71 +69,86 @@ class _ReservationManagementBaseViewState
   }
 
   @override
-  Widget build(BuildContext context) => MultiBlocProvider(
-    providers: <BlocProvider<dynamic>>[
-      BlocProvider<ReservationManagementCubit>(
-        create: (BuildContext context) => _createCubit(),
-      ),
-      BlocProvider<ClientManagementCubit>(
-        create: (BuildContext context) => _createClientCubit(),
-      ),
-    ],
-    child: AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-      ),
-      child: Builder(
-        builder: (BuildContext context) => Column(
-          children: <Widget>[
-            _buildManagementTabs(context),
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                physics: const NeverScrollableScrollPhysics(),
-                children: <Widget>[
-                  // On mobile we want to show the list view directly (AutoRouter
-                  // returns the routed child there which can result in the
-                  // reservation detail being shown for both tabs). For large
-                  // screens keep the MasterDetailScaffold behavior.
-                  Builder(
-                    builder: (BuildContext context) {
-                      if (context.isMobile) {
-                        return const ReservationManagementView(
-                          selectedReservationId: null,
+  Widget build(BuildContext context) => PopScope(
+    // Allow system pop only when we're on the first tab. When not on the
+    // first tab, intercept the pop and switch to tab 0 instead.
+    canPop: _managementTabIndex == 0,
+    onPopInvoked: (bool didPop) {
+      if (_managementTabIndex != 0) {
+        setState(() {
+          _managementTabIndex = 0;
+          _tabController.animateTo(0);
+        });
+      }
+    },
+    child: MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<ReservationManagementCubit>(
+          create: (BuildContext context) => _createCubit(),
+        ),
+        BlocProvider<ClientManagementCubit>(
+          create: (BuildContext context) => _createClientCubit(),
+        ),
+      ],
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
+        child: Builder(
+          builder: (BuildContext context) => Column(
+            children: <Widget>[
+              _buildManagementTabs(context),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: <Widget>[
+                    // On mobile we want to show the list view directly (AutoRouter
+                    // returns the routed child there which can result in the
+                    // reservation detail being shown for both tabs). For large
+                    // screens keep the MasterDetailScaffold behavior.
+                    Builder(
+                      builder: (BuildContext context) {
+                        if (context.isMobile) {
+                          return const ReservationManagementView(
+                            selectedReservationId: null,
+                          );
+                        }
+
+                        return MasterDetailScaffold(
+                          listWidgetBuilder: (String? selectedId) =>
+                              ReservationManagementView(
+                                selectedReservationId: selectedId,
+                              ),
+                          showControlBars: true,
+                          borderRadius: 16.0,
                         );
-                      }
+                      },
+                    ),
 
-                      return MasterDetailScaffold(
-                        listWidgetBuilder: (String? selectedId) =>
-                            ReservationManagementView(
-                              selectedReservationId: selectedId,
-                            ),
-                        showControlBars: true,
-                        borderRadius: 16.0,
-                      );
-                    },
-                  ),
+                    Builder(
+                      builder: (BuildContext context) {
+                        if (context.isMobile) {
+                          return const ClientManagementView();
+                        }
 
-                  Builder(
-                    builder: (BuildContext context) {
-                      if (context.isMobile) {
-                        return const ClientManagementView();
-                      }
-
-                      return MasterDetailScaffold(
-                        listWidgetBuilder: (String? selectedId) =>
-                            ClientManagementView(selectedClientId: selectedId),
-                        showControlBars: true,
-                        borderRadius: 16.0,
-                      );
-                    },
-                  ),
-                ],
+                        return MasterDetailScaffold(
+                          listWidgetBuilder: (String? selectedId) =>
+                              ClientManagementView(
+                                selectedClientId: selectedId,
+                              ),
+                          showControlBars: true,
+                          borderRadius: 16.0,
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
