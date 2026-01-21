@@ -17,6 +17,8 @@ class CouponValidationResult extends Equatable {
   factory CouponValidationResult.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic>? data =
         json['data'] as Map<String, dynamic>?;
+    final Map<String, dynamic>? appliedCoupon =
+        json['applied_coupon'] as Map<String, dynamic>?;
 
     final bool isValid = json['valid'] == true ||
         data?['valid'] == true ||
@@ -30,14 +32,29 @@ class CouponValidationResult extends Equatable {
         data?['message']?.toString() ??
         (isValid ? 'Coupon is valid' : 'Invalid coupon');
 
+    String? discountType = appliedCoupon?['type']?.toString() ??
+        data?['discount_type']?.toString() ??
+        json['discount_type']?.toString();
+
+    // Normalize 'percent' to 'percentage'
+    if (discountType == 'percent') {
+      discountType = 'percentage';
+    }
+
+    double? discountAmount;
+    if (appliedCoupon != null && appliedCoupon['value'] != null) {
+      discountAmount = double.tryParse(appliedCoupon['value'].toString());
+    } else {
+      discountAmount = double.tryParse(
+        (data?['discount_amount'] ?? json['discount_amount'] ?? 0).toString(),
+      );
+    }
+
     return CouponValidationResult(
       isValid: isValid,
       message: message,
-      discountType: data?['discount_type']?.toString() ??
-          json['discount_type']?.toString(),
-      discountAmount: double.tryParse(
-        (data?['discount_amount'] ?? json['discount_amount'] ?? 0).toString(),
-      ),
+      discountType: discountType,
+      discountAmount: discountAmount,
     );
   }
 

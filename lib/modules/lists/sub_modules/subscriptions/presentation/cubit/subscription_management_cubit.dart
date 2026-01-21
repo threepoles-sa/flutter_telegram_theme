@@ -231,7 +231,6 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
     emit(
       state.copyWith(
         clearAppliedCoupon: true,
-        couponCode: '',
         couponStatus: RequestStatus.initial,
         clearCouponError: true,
       ),
