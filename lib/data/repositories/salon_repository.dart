@@ -415,7 +415,7 @@ class SalonRepository extends AbstractRepository {
           if (period.id != null) {
             formBody['$prefix[id]'] = period.id;
           }
-          
+
           // Use salon-aware formatter to ensure timezone correctness
           formBody['$prefix[start_time]'] = _formatToServerTimezone(
             period.from,
@@ -630,7 +630,7 @@ class SalonRepository extends AbstractRepository {
   /// }
   Future<Either<ApiException, Map<String, dynamic>>>
   replaceSpecialistWorkingHours({
-    required List<Period> customShifts,
+    required List<WeekDay> specialistWeekDays,
     bool forceUpdate = false,
   }) async {
     final String endpoint = '/users/shifts/replace';
@@ -652,19 +652,15 @@ class SalonRepository extends AbstractRepository {
         'items': <Map<String, dynamic>>[],
       };
 
-      // Group custom shifts by (user_id, day) to allow same day for different users.
-      // Use Period.userId when present, otherwise fall back to the provided userId param.
+      // Build items per user/day and include day status for every day.
       final Map<String, Map<String, dynamic>> itemsByKey =
           <String, Map<String, dynamic>>{};
 
-      for (final Period p in customShifts) {
-        final String dayName = _dayNameFromDateTime(p.from);
+      for (final WeekDay day in specialistWeekDays) {
+        final String? periodUserId = day.userId;
+        if (periodUserId == null) continue;
 
-        final String? periodUserId = p.userId;
-        if (periodUserId == null) {
-          continue;
-        }
-
+        final String dayName = day.name.toString().toLowerCase();
         final String key = '$periodUserId|$dayName';
 
         final Map<String, dynamic> item = itemsByKey.putIfAbsent(
@@ -672,21 +668,20 @@ class SalonRepository extends AbstractRepository {
           () => <String, dynamic>{
             'user_id': periodUserId,
             'name_of_day': dayName,
+            'remove_day': !day.isOpen || day.periods.isEmpty,
             'custom_shifts': <Map<String, dynamic>>[],
           },
         );
 
-        final Map<String, dynamic> shift = <String, dynamic>{
-          'start_time': _formatToServerTimezone(p.from),
-          'end_time': _formatToServerTimezone(p.to),
-        };
+        for (final Period p in day.periods) {
+          final Map<String, dynamic> shift = <String, dynamic>{
+            'start_time': _formatToServerTimezone(p.from),
+            'end_time': _formatToServerTimezone(p.to),
+            'is_active': day.isOpen,
+          };
 
-        // If the Period already has an id, include it so server can match existing shifts
-        if (p.id != null) {
-          shift['id'] = p.id;
+          (item['custom_shifts'] as List).add(shift);
         }
-
-        (item['custom_shifts'] as List).add(shift);
       }
 
       body['items'] = itemsByKey.values.toList();
@@ -1031,7 +1026,7 @@ class SalonRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
             endpoint: endpoint,
-            queryParameters: <String, dynamic>{'type': 'custom_user_shift'},
+            // queryParameters: <String, dynamic>{'type': 'custom_user_shift'},
           )
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 

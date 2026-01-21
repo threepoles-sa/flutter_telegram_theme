@@ -181,7 +181,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             if (state.pendingForceUpdateData != null) {
               _showForceUpdateConfirmationDialog(
                 context,
-                state.pendingForceUpdateData!.specialistId,
+                state.pendingForceUpdateData!.firstSpecialistId ?? '',
               );
               return;
             }

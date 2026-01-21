@@ -28,13 +28,15 @@ part 'opening_hours_state.dart';
 
 /// Data class to hold pending force update information for specialist working hours
 class _PendingForceUpdateData {
-  final String specialistId;
-  final List<Period> customShifts;
+  final Map<String, List<WeekDay>> specialistWeekDaysMap;
 
-  const _PendingForceUpdateData({
-    required this.specialistId,
-    required this.customShifts,
-  });
+  const _PendingForceUpdateData({required this.specialistWeekDaysMap});
+
+  String? get firstSpecialistId => specialistWeekDaysMap.keys.isNotEmpty
+      ? specialistWeekDaysMap.keys.first
+      : null;
+
+  List<WeekDay>? forSpecialist(String id) => specialistWeekDaysMap[id];
 }
 
 /// Data class to hold pending force update information for salon working hours
@@ -1031,25 +1033,65 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           );
         }
 
-        for (final String specialistId in specialistsToUpdate) {
-          // Send full specialist schedule as a single replace payload
-          final Either<String, void> specialistResult =
-              await saveSpecialistWorkingHours(
-                specialistId,
-                skipStatusEmit: true,
-              );
+        // Build a combined payload for all specialists and send once.
+        final Map<String, List<WeekDay>> specialistPayload =
+            <String, List<WeekDay>>{};
 
-          // A specialist can end up in `specialistsToUpdate` due to placeholder
-          // refresh calculations, but after salon updates are applied there may
-          // be nothing to send for that specialist. Do not treat that as a
-          // failure; otherwise we surface a misleading "no changes" warning
-          // even though salon updates succeeded.
-          results[specialistId] = specialistResult.fold(
-            (String message) => message == AppStrings.noChanges
-                ? const Right<String, void>(null)
-                : Left<String, void>(message),
-            (_) => const Right<String, void>(null),
-          );
+        for (final String specialistId in specialistsToUpdate) {
+          final List<WeekDay>? currentDays =
+              state.specialistWeekDays[specialistId];
+          final List<WeekDay>? originalDays =
+              state.originalSpecialistWeekDays[specialistId];
+
+          if (currentDays == null) {
+            // No data for this specialist — treat as no-op success
+            results[specialistId] = const Right<String, void>(null);
+            continue;
+          }
+
+          if (!_hasWorkingHoursChanges(
+            currentDays,
+            originalDays ?? <WeekDay>[],
+          )) {
+            // Nothing to send for this specialist after salon updates
+            results[specialistId] = const Right<String, void>(null);
+            continue;
+          }
+
+          // Normalize periods and attach userId
+          final List<WeekDay> normalizedDays = currentDays.map((WeekDay day) {
+            final List<Period> normalized = day.periods
+                .map(
+                  (Period p) => _normalizePeriodToWeekDay(
+                    p,
+                    weekDay: day,
+                  ).copyWith(userId: specialistId),
+                )
+                .toList();
+            return day.copyWith(periods: normalized, userId: specialistId);
+          }).toList();
+
+          specialistPayload[specialistId] = normalizedDays;
+        }
+
+        if (specialistPayload.isNotEmpty) {
+          final Either<ApiException, void> batchResult =
+              await _replaceMultipleSpecialistsWithRetry(specialistPayload);
+
+          if (batchResult.isLeft()) {
+            final String err = batchResult.fold(
+              (ApiException e) => e.message,
+              (r) => '',
+            );
+            // Mark all included specialists as failed
+            for (final String id in specialistPayload.keys) {
+              results[id] = Left<String, void>(err);
+            }
+          } else {
+            for (final String id in specialistPayload.keys) {
+              results[id] = const Right<String, void>(null);
+            }
+          }
         }
       }
 
@@ -2093,22 +2135,23 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     }
 
     try {
-      // Send the full specialist schedule (all periods with user_id)
-      final List<Period> allShifts = currentDays
-          .expand(
-            (WeekDay day) => day.periods.map(
+      // Send the full specialist schedule (all days + their periods, with user_id)
+      final List<WeekDay> normalizedDays = currentDays.map((WeekDay day) {
+        final List<Period> normalized = day.periods
+            .map(
               (Period p) => _normalizePeriodToWeekDay(
                 p,
                 weekDay: day,
               ).copyWith(userId: specialistId),
-            ),
-          )
-          .toList();
+            )
+            .toList();
+        return day.copyWith(periods: normalized, userId: specialistId);
+      }).toList();
 
       final Either<ApiException, void> replaceResult =
           await _replaceSpecialistWorkingHoursWithRetry(
             specialistId: specialistId,
-            customShifts: allShifts,
+            specialistWeekDays: normalizedDays,
           );
 
       if (replaceResult.isLeft()) {
@@ -2618,12 +2661,12 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   /// On 409 error, emits state with showForceUpdateDialog flag
   Future<Either<ApiException, void>> _replaceSpecialistWorkingHoursWithRetry({
     required String specialistId,
-    required List<Period> customShifts,
+    required List<WeekDay> specialistWeekDays,
     bool forceUpdate = false,
   }) async {
     final Either<ApiException, Map<String, dynamic>> result =
         await _salonRepository.replaceSpecialistWorkingHours(
-          customShifts: customShifts,
+          specialistWeekDays: specialistWeekDays,
           forceUpdate: forceUpdate,
         );
 
@@ -2636,8 +2679,44 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           emit(
             state.copyWith(
               pendingForceUpdateData: _PendingForceUpdateData(
-                specialistId: specialistId,
-                customShifts: customShifts,
+                specialistWeekDaysMap: <String, List<WeekDay>>{
+                  specialistId: specialistWeekDays,
+                },
+              ),
+            ),
+          );
+        }
+        return Left<ApiException, void>(error);
+      },
+      (Map<String, dynamic> data) async =>
+          const Right<ApiException, void>(null),
+    );
+  }
+
+  /// Replace multiple specialists in a single batch call.
+  Future<Either<ApiException, void>> _replaceMultipleSpecialistsWithRetry(
+    Map<String, List<WeekDay>> specialistData, {
+    bool forceUpdate = false,
+  }) async {
+    // Combine all WeekDay lists into a single list; each WeekDay already has userId set.
+    final List<WeekDay> combined = <WeekDay>[];
+    for (final List<WeekDay> days in specialistData.values) {
+      combined.addAll(days);
+    }
+
+    final Either<ApiException, Map<String, dynamic>> result =
+        await _salonRepository.replaceSpecialistWorkingHours(
+          specialistWeekDays: combined,
+          forceUpdate: forceUpdate,
+        );
+
+    return await result.fold(
+      (ApiException error) {
+        if (error.statusNumber == 409 && !forceUpdate) {
+          emit(
+            state.copyWith(
+              pendingForceUpdateData: _PendingForceUpdateData(
+                specialistWeekDaysMap: specialistData,
               ),
             ),
           );
@@ -2663,13 +2742,21 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     // Clear pending data
     emit(state.copyWith(clearPendingForceUpdateData: true));
 
-    // Retry the replace operation with forceUpdate: true.
-    // The backend is responsible for handling force updates; we should not
-    // issue an extra updateWorkingHours request here.
+    // Retry the replace operation with forceUpdate: true for this specialist.
+    final List<WeekDay>? weekDaysForSpecialist = pendingData.forSpecialist(
+      specialistId,
+    );
+
+    if (weekDaysForSpecialist == null) {
+      return const Left<String, void>(
+        'No pending force update for this specialist',
+      );
+    }
+
     final Either<ApiException, void> replaceResult =
         await _replaceSpecialistWorkingHoursWithRetry(
-          specialistId: pendingData.specialistId,
-          customShifts: pendingData.customShifts,
+          specialistId: specialistId,
+          specialistWeekDays: weekDaysForSpecialist,
           forceUpdate: true,
         );
 
