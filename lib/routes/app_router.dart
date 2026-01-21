@@ -48,6 +48,7 @@ import 'package:salon_template/modules/reservation_confirm/reservation_confirm_v
 import 'package:salon_template/modules/reservation_details/reservation_details_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
+import 'package:salon_template/modules/client_management/client_details_view.dart';
 import 'package:salon_template/modules/salon_paths/views/salon_path_view.dart';
 import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
 import 'package:salon_template/modules/setup_salon_complete/complete_account_view.dart';
@@ -183,6 +184,14 @@ class AppRouter extends RootStackRouter {
                       '${route.name}-${route.params.get('id')}',
                   page: ReservationDetailsRoute.page,
                   path: '${DeepLinks.reservationDetails}/:id',
+                ),
+
+                // Client Details (for master-detail support)
+                AutoRoute(
+                  restorationId: (RouteMatch route) =>
+                      '${route.name}-${route.params.get('id')}',
+                  page: ClientDetailsRoute.page,
+                  path: 'client/:id',
                 ),
               ],
             ),

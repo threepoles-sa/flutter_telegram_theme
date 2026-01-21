@@ -138,7 +138,7 @@ class ReservationManagementState extends Equatable {
 
   @override
   String toString() =>
-      'ReservationManagementState{requestStatus: $requestStatus, reservations: $reservations, specialists: $specialists, dailyReservations: $dailyReservations, filterData: $filterData, allServices: $allServices, allServicesPackages: $allServicesPackages, allClients: $allClients, viewMode: $viewMode}';
+      'ReservationManagementState{requestStatus: $requestStatus, calendarRequestStatus: $calendarRequestStatus, reservations: $reservations, specialists: $specialists, dailyReservations: $dailyReservations, filterData: $filterData, allServices: $allServices, allServicesPackages: $allServicesPackages, allClients: $allClients, viewMode: $viewMode}';
 
   @override
   List<Object?> get props => <Object?>[

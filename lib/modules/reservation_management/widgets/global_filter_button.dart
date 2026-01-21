@@ -27,7 +27,6 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class GlobalFilterButton extends StatelessWidget {

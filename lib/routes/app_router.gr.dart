@@ -93,6 +93,53 @@ class BaseRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [ClientDetailsView]
+class ClientDetailsRoute extends PageRouteInfo<ClientDetailsRouteArgs> {
+  ClientDetailsRoute({
+    required String id,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ClientDetailsRoute.name,
+         args: ClientDetailsRouteArgs(id: id, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'ClientDetailsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ClientDetailsRouteArgs>();
+      return ClientDetailsView(id: args.id, key: args.key);
+    },
+  );
+}
+
+class ClientDetailsRouteArgs {
+  const ClientDetailsRouteArgs({required this.id, this.key});
+
+  final String id;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ClientDetailsRouteArgs{id: $id, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ClientDetailsRouteArgs) return false;
+    return id == other.id && key == other.key;
+  }
+
+  @override
+  int get hashCode => id.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [CompleteAccountView]
 class CompleteAccountRoute extends PageRouteInfo<void> {
   const CompleteAccountRoute({List<PageRouteInfo>? children})
