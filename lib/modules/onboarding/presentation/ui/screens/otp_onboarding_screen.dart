@@ -4,14 +4,13 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:otp_autofill/otp_autofill.dart';
 import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
-
+import 'package:salon_template/core/utils/otp_paste_util.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -83,7 +82,7 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
         logger.e('Your Application receive code - TimeOutException');
         _startListeningForUserConsent();
       },
-    )..startListenUserConsent(_extractCode);
+    )..startListenUserConsent(OtpPasteUtil.extractCode);
   }
 
   @override
@@ -121,14 +120,9 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
   void _startListeningForUserConsent() {
     if (_isAndroid && otpController is OTPTextEditController) {
       (otpController as OTPTextEditController).startListenUserConsent(
-        _extractCode,
+        OtpPasteUtil.extractCode,
       );
     }
-  }
-
-  String _extractCode(String? code) {
-    final RegExp exp = RegExp(r'(\d{6})');
-    return exp.stringMatch(code ?? '') ?? '';
   }
 
   /// Initialize OTP cubit with registration data
@@ -164,56 +158,17 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
   }
 
   Future<void> _pasteCode() async {
-    final ClipboardData? data = await Clipboard.getData(Clipboard.kTextPlain);
-    if (data?.text != null && data!.text!.isNotEmpty) {
-      final String code = _extractCode(data.text);
-      if (code.length == otpLength) {
-        // Unfocus to dismiss keyboard
-        FocusScope.of(context).unfocus();
-        await Future.delayed(const Duration(milliseconds: 100));
-
-        // Retry mechanism to ensure the code is set correctly
-        for (int i = 0; i < 3; i++) {
-          // Completely clear using value to reset both text and cursor
-          otpController.value = const TextEditingValue(
-            text: '',
-            selection: TextSelection.collapsed(offset: 0),
-          );
-
-          // Wait for Pinput to reset
-          await Future.delayed(const Duration(milliseconds: 50));
-
-          // Set the full code
-          otpController.value = TextEditingValue(
-            text: code,
-            selection: TextSelection.collapsed(offset: code.length),
-          );
-
-          // Wait for Pinput to process
-          await Future.delayed(const Duration(milliseconds: 100));
-
-          // Check if successful
-          if (otpController.text.length == otpLength) {
-            if (mounted) {
-              _otpCubit?.changeButtonStatus(true);
-              await _submitForm();
-            }
-            return; // Success, exit function
-          }
-
-          // If we are here, it failed (length != 6), so we loop again
-          debugPrint('Paste attempt ${i + 1} failed. Retrying...');
-        }
-      } else {
+    await OtpPasteUtil.pasteCode(
+      context: context,
+      otpController: otpController,
+      otpLength: otpLength,
+      onSuccess: () async {
         if (mounted) {
-          context.showErrorSnackBar(message: LocaleKeys.invalid_otp_code.tr());
+          _otpCubit?.changeButtonStatus(true);
+          await _submitForm();
         }
-      }
-    } else {
-      if (mounted) {
-        context.showErrorSnackBar(message: LocaleKeys.invalid_otp_code.tr());
-      }
-    }
+      },
+    );
   }
 
   Future<void> _submitForm() async {
@@ -367,13 +322,12 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
                     current.sentOtpCode != previous.sentOtpCode,
                 builder: (BuildContext context, OtpState state) =>
                     SelectableText(
-                  'OTP: ${state.sentOtpCode}',
-                  textAlign: TextAlign.center,
-                  style: OnboardingStyles.headlineStyle(context).copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 24,
-                  ),
-                ),
+                      'OTP: ${state.sentOtpCode}',
+                      textAlign: TextAlign.center,
+                      style: OnboardingStyles.headlineStyle(
+                        context,
+                      ).copyWith(fontWeight: FontWeight.bold, fontSize: 24),
+                    ),
               ),
 
             // Title
@@ -396,9 +350,9 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
                   children: <Widget>[
                     Text(
                       LocaleKeys.otp_code_sent.tr(),
-                      style: OnboardingStyles.bodyStyle(context).copyWith(
-                        color: Colors.white70,
-                      ),
+                      style: OnboardingStyles.bodyStyle(
+                        context,
+                      ).copyWith(color: Colors.white70),
                     ),
 
                     // Phone number
@@ -476,56 +430,56 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
                   buildWhen: (OtpState previous, OtpState current) =>
                       current.newOtpStatus != previous.newOtpStatus ||
                       current.counterSec != previous.counterSec,
-                  builder: (BuildContext context, OtpState state) {
-                    return AnimatedSwitcher(
-                      duration: kFastAnimationDuration,
-                      transitionBuilder:
-                          (Widget child, Animation<double> animation) =>
-                              FadeTransition(
-                                opacity: animation,
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0, 1),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-                                  child: child,
+                  builder: (BuildContext context, OtpState state) =>
+                      AnimatedSwitcher(
+                        duration: kFastAnimationDuration,
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) =>
+                                FadeTransition(
+                                  opacity: animation,
+                                  child: SlideTransition(
+                                    position: Tween<Offset>(
+                                      begin: const Offset(0, 1),
+                                      end: Offset.zero,
+                                    ).animate(animation),
+                                    child: child,
+                                  ),
                                 ),
+                        child: state.newOtpStatus.isLoading
+                            ? LoadingAnimationWidget.fourRotatingDots(
+                                key: const ValueKey<int>(0),
+                                size: 40,
+                                color: Colors.white,
+                              )
+                            : state.counterSec < 1
+                            ? TextButton(
+                                key: const ValueKey<int>(1),
+                                onPressed: () async {
+                                  await _otpCubit?.resendOtp(
+                                    dialCode: dialCode,
+                                    phoneNumber: phoneNumber,
+                                  );
+                                  _startListeningForUserConsent();
+                                },
+                                child: Text(
+                                  LocaleKeys.resend_otp.tr(),
+                                  style: OnboardingStyles.bodyStyle(context)
+                                      .copyWith(
+                                        color: kDarkGreenColor,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor: kDarkGreenColor,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                ),
+                              )
+                            : Text(
+                                key: const ValueKey<int>(2),
+                                DateTimeUtils.formatIntToTime(state.counterSec),
+                                style: OnboardingStyles.bodyStyle(
+                                  context,
+                                ).copyWith(color: Colors.white),
                               ),
-                      child: state.newOtpStatus.isLoading
-                          ? LoadingAnimationWidget.fourRotatingDots(
-                              key: const ValueKey<int>(0),
-                              size: 40,
-                              color: Colors.white,
-                            )
-                          : state.counterSec < 1
-                          ? TextButton(
-                              key: const ValueKey<int>(1),
-                              onPressed: () async {
-                                await _otpCubit?.resendOtp(
-                                  dialCode: dialCode,
-                                  phoneNumber: phoneNumber,
-                                );
-                                _startListeningForUserConsent();
-                              },
-                              child: Text(
-                                LocaleKeys.resend_otp.tr(),
-                                style: OnboardingStyles.bodyStyle(context)
-                                    .copyWith(
-                                      color: kDarkGreenColor,
-                                      decoration: TextDecoration.underline,
-                                      decorationColor: kDarkGreenColor,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                              ),
-                            )
-                          : Text(
-                              key: const ValueKey<int>(2),
-                              DateTimeUtils.formatIntToTime(state.counterSec),
-                              style: OnboardingStyles.bodyStyle(context)
-                                  .copyWith(color: Colors.white),
-                            ),
-                    );
-                  },
+                      ),
                 ),
               ),
             ),
@@ -536,96 +490,89 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
   }
 
   Widget _buildWebPinput() => BlocBuilder<OtpCubit, OtpState>(
-        buildWhen: (OtpState previous, OtpState current) =>
-            current.isButtonEnabled != previous.isButtonEnabled ||
-            current.requestStatus != previous.requestStatus,
-        builder: (BuildContext context, OtpState state) {
-          final PinTheme pinTheme = _getPinTheme(context);
-          final PinTheme pinThemeFocused = _getPinThemeFocused(pinTheme);
+    buildWhen: (OtpState previous, OtpState current) =>
+        current.isButtonEnabled != previous.isButtonEnabled ||
+        current.requestStatus != previous.requestStatus,
+    builder: (BuildContext context, OtpState state) {
+      final PinTheme pinTheme = _getPinTheme(context);
+      final PinTheme pinThemeFocused = _getPinThemeFocused(pinTheme);
 
-          return Pinput(
-            length: otpLength,
-            controller: otpController,
-            defaultPinTheme: pinTheme,
-            focusedPinTheme: pinThemeFocused,
-            autofocus: true,
-            showCursor: true,
-            pinputAutovalidateMode: PinputAutovalidateMode.disabled,
-            separatorBuilder: (int index) => const SizedBox(width: 8),
-            cursor: Container(
-              width: 2,
-              height: 20,
-              decoration: BoxDecoration(
-                color: kSecondaryColor,
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            onChanged: (String value) {
-              _otpCubit?.changeButtonStatus(
-                value.length == otpLength,
-              );
-            },
-            onCompleted: (String value) => _submitForm(),
-          );
-        },
-      );
-
-  Widget _buildMobilePinput() => BlocBuilder<OtpCubit, OtpState>(
-        buildWhen: (OtpState previous, OtpState current) =>
-            current.isButtonEnabled != previous.isButtonEnabled ||
-            current.requestStatus != previous.requestStatus,
-        builder: (BuildContext context, OtpState state) {
-          final PinTheme pinTheme = _getPinTheme(context);
-          final PinTheme pinThemeFocused = _getPinThemeFocused(pinTheme);
-
-          return Pinput(
-            closeKeyboardWhenCompleted: true,
-            callOnCompletedOnlyOnUnfocus: true,
-            enableEditingInMiddle: true,
-            showCursor: true,
-            autofocus: true,
-            length: otpLength,
-            controller: otpController,
-            defaultPinTheme: pinTheme,
-            focusedPinTheme: pinThemeFocused,
-            separatorBuilder: (int index) => const SizedBox(width: 8),
-            onCompleted: (String value) => _submitForm(),
-            cursor: Container(
-              width: 2,
-              height: 20,
-              decoration: BoxDecoration(
-                color: kSecondaryColor,
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            onChanged: (String value) => _otpCubit?.changeButtonStatus(
-              otpController.text.length == otpLength,
-            ),
-          );
-        },
-      );
-
-  PinTheme _getPinTheme(BuildContext context) => PinTheme(
-        width: 56,
-        height: 60,
-        decoration: BoxDecoration(
-          color: OnboardingStyles.cardColor,
-          borderRadius: OnboardingStyles.cardRadius,
-          border: Border.all(
-            color: OnboardingStyles.cardStroke,
-            width: 1,
+      return Pinput(
+        length: otpLength,
+        controller: otpController,
+        defaultPinTheme: pinTheme,
+        focusedPinTheme: pinThemeFocused,
+        autofocus: true,
+        showCursor: true,
+        pinputAutovalidateMode: PinputAutovalidateMode.disabled,
+        separatorBuilder: (int index) => const SizedBox(width: 8),
+        cursor: Container(
+          width: 2,
+          height: 20,
+          decoration: BoxDecoration(
+            color: kSecondaryColor,
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
-        textStyle: OnboardingStyles.headlineStyle(context).copyWith(
-          fontSize: 24,
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
+        onChanged: (String value) {
+          _otpCubit?.changeButtonStatus(value.length == otpLength);
+        },
+        onCompleted: (String value) => _submitForm(),
+      );
+    },
+  );
+
+  Widget _buildMobilePinput() => BlocBuilder<OtpCubit, OtpState>(
+    buildWhen: (OtpState previous, OtpState current) =>
+        current.isButtonEnabled != previous.isButtonEnabled ||
+        current.requestStatus != previous.requestStatus,
+    builder: (BuildContext context, OtpState state) {
+      final PinTheme pinTheme = _getPinTheme(context);
+      final PinTheme pinThemeFocused = _getPinThemeFocused(pinTheme);
+
+      return Pinput(
+        closeKeyboardWhenCompleted: true,
+        callOnCompletedOnlyOnUnfocus: true,
+        enableEditingInMiddle: true,
+        showCursor: true,
+        autofocus: true,
+        length: otpLength,
+        controller: otpController,
+        defaultPinTheme: pinTheme,
+        focusedPinTheme: pinThemeFocused,
+        separatorBuilder: (int index) => const SizedBox(width: 8),
+        onCompleted: (String value) => _submitForm(),
+        cursor: Container(
+          width: 2,
+          height: 20,
+          decoration: BoxDecoration(
+            color: kSecondaryColor,
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        onChanged: (String value) => _otpCubit?.changeButtonStatus(
+          otpController.text.length == otpLength,
         ),
       );
+    },
+  );
+
+  PinTheme _getPinTheme(BuildContext context) => PinTheme(
+    width: 56,
+    height: 60,
+    decoration: BoxDecoration(
+      color: OnboardingStyles.cardColor,
+      borderRadius: OnboardingStyles.cardRadius,
+      border: Border.all(color: OnboardingStyles.cardStroke, width: 1),
+    ),
+    textStyle: OnboardingStyles.headlineStyle(
+      context,
+    ).copyWith(fontSize: 24, color: Colors.white, fontWeight: FontWeight.w600),
+  );
 
   PinTheme _getPinThemeFocused(PinTheme pinTheme) => pinTheme.copyWith(
-        decoration: pinTheme.decoration?.copyWith(
-          border: Border.all(color: Colors.white70, width: 2),
-        ),
-      );
+    decoration: pinTheme.decoration?.copyWith(
+      border: Border.all(color: Colors.white70, width: 2),
+    ),
+  );
 }

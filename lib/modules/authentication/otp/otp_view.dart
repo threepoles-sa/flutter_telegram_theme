@@ -13,6 +13,7 @@ import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:otp_autofill/otp_autofill.dart';
 import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/core/utils/otp_paste_util.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
@@ -115,7 +116,7 @@ class _OtpViewState extends State<OtpView> {
         logger.e('Your Application receive code - TimeOutException');
         _startListeningForUserConsent();
       },
-    )..startListenUserConsent(_extractCode);
+    )..startListenUserConsent(OtpPasteUtil.extractCode);
   }
 
   void _initInteractor() {
@@ -127,77 +128,23 @@ class _OtpViewState extends State<OtpView> {
   void _startListeningForUserConsent() {
     if (_isAndroid && otpController is OTPTextEditController) {
       (otpController as OTPTextEditController).startListenUserConsent(
-        _extractCode,
+        OtpPasteUtil.extractCode,
       );
     }
   }
 
-  String _extractCode(String? code) {
-    final RegExp exp = RegExp(r'(\d{6})');
-    return exp.stringMatch(code ?? '') ?? '';
-  }
-
   Future<void> _pasteCode(BuildContext context) async {
-    final ClipboardData? data = await Clipboard.getData(Clipboard.kTextPlain);
-    if (data?.text != null && data!.text!.isNotEmpty) {
-      final String code = _extractCode(data.text);
-      if (code.length == otpLength) {
-        // Unfocus to dismiss keyboard
-        FocusScope.of(context).unfocus();
-        await Future.delayed(const Duration(milliseconds: 100));
-
-        // Retry mechanism to ensure the code is set correctly
-        for (int i = 0; i < 3; i++) {
-          // Completely clear using value to reset both text and cursor
-          otpController.value = const TextEditingValue(
-            text: '',
-            selection: TextSelection.collapsed(offset: 0),
-          );
-
-          // Wait for Pinput to reset
-          await Future.delayed(const Duration(milliseconds: 50));
-
-          // Set the full code
-          otpController.value = TextEditingValue(
-            text: code,
-            selection: TextSelection.collapsed(offset: code.length),
-          );
-
-          // Wait for Pinput to process
-          await Future.delayed(const Duration(milliseconds: 100));
-
-          // Check if successful
-          if (otpController.text.length == otpLength) {
-            if (mounted) {
-              context.read<OtpCubit>().changeButtonStatus(true);
-              _submitForm(context);
-            }
-            return; // Success, exit function
-          }
-
-          // If we are here, it failed (length != 6), so we loop again
-          debugPrint('Paste attempt ${i + 1} failed. Retrying...');
-        }
-      } else {
-        // Show error if code is invalid
+    await OtpPasteUtil.pasteCode(
+      context: context,
+      otpController: otpController,
+      otpLength: otpLength,
+      onSuccess: () {
         if (context.mounted) {
-          CustomSnackBar.error(
-            context,
-            message: LocaleKeys.invalid_otp_code.tr(),
-            clearOldSnack: true,
-          );
+          context.read<OtpCubit>().changeButtonStatus(true);
+          _submitForm(context);
         }
-      }
-    } else {
-      // Show error if clipboard is empty
-      if (context.mounted) {
-        CustomSnackBar.error(
-          context,
-          message: LocaleKeys.invalid_otp_code.tr(),
-          clearOldSnack: true,
-        );
-      }
-    }
+      },
+    );
   }
 
   @override

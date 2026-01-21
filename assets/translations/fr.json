@@ -5,6 +5,7 @@
   "onboarding_progress_step3": "Support et fin",
   "paste": "Coller",
   "invalid_otp_code": "Code OTP invalide",
+  "no_otp_copied_message": "Aucun OTP copié, veuillez d'abord le copier puis le coller à nouveau",
   "nav_buttons_home": "Accueil",
   "nav_buttons_profile": "Profil",
   "nav_buttons_scan": "Scanner",

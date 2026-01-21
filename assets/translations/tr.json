@@ -5,6 +5,7 @@
   "onboarding_progress_step3": "Destek ve Bitiş",
   "paste": "Yapıştır",
   "invalid_otp_code": "Geçersiz OTP kodu",
+  "no_otp_copied_message": "Kopyalanmış OTP yok, lütfen önce kopyalayın ve tekrar yapıştırın",
   "nav_buttons_home": "Ana Sayfa",
   "nav_buttons_profile": "Profil",
   "nav_buttons_scan": "Tara",

@@ -5,6 +5,7 @@
   "onboarding_progress_step3": "سپورٹ اور ختم",
   "paste": "چسپاں کریں",
   "invalid_otp_code": "غلط OTP کوڈ",
+  "no_otp_copied_message": "کوئی OTP کاپی نہیں ہوا، براہ کرم پہلے اسے کاپی کریں پھر دوبارہ پیسٹ کریں",
   "nav_buttons_home": "ہوم",
   "nav_buttons_profile": "پروفائل",
   "nav_buttons_scan": "اسکین کریں",

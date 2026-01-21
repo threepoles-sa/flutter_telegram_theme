@@ -9,6 +9,7 @@ abstract class LocaleKeys {
   static const onboarding_progress_step3 = 'onboarding_progress_step3';
   static const paste = 'paste';
   static const invalid_otp_code = 'invalid_otp_code';
+  static const no_otp_copied_message = 'no_otp_copied_message';
   static const nav_buttons_home = 'nav_buttons_home';
   static const nav_buttons_profile = 'nav_buttons_profile';
   static const nav_buttons_scan = 'nav_buttons_scan';

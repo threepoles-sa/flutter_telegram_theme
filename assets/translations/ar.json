@@ -5,6 +5,7 @@
   "onboarding_progress_step3": "الدعم والانهاء",
   "paste": "لصق",
   "invalid_otp_code": "رمز التحقق غير صالح",
+  "no_otp_copied_message": "لا يوجد رمز منسوخ، يرجى نسخه أولاً ثم اللصق مرة أخرى",
   "nav_buttons_home": "الرئيسية",
   "nav_buttons_profile": "الملف الشخصي",
   "nav_buttons_scan": "مسح الرمز",
