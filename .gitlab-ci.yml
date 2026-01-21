@@ -328,6 +328,8 @@ code_generation_production:
     - *setup_android_properties
     - *setup_keystore
     - *optimize_gradle
+    - echo "Regenerating localization keys"
+    - dart run easy_localization:generate -f keys -S .\assets\translations\ -O .\lib\data\translations\ -o locale_keys.g.dart
   script:
     - echo "Fetching environment variables from Infisical..."
     - infisical export --env=$INFISICAL_ENV --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
