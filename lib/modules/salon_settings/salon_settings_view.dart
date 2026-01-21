@@ -927,12 +927,15 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               PermissionKey.viewPosDevices,
                             ))
                               PatternGridTile(
-                                iconWidget: Image.asset(
-                                  context.isRtl
-                                      ? AppStrings.shareekPayArDarkImage
-                                      : AppStrings.shareekPayEnDarkImage,
-                                  width: 30,
-                                  height: 30,
+                                position: PatternGridTilePosition.first,
+                                iconWidget: Center(
+                                  child: Image.asset(
+                                    context.isRtl
+                                        ? AppStrings.shareekPayArDarkImage
+                                        : AppStrings.shareekPayEnDarkImage,
+                                    width: 28,
+                                    height: 28,
+                                  ),
                                 ),
                                 title: LocaleKeys.pos_management.tr(),
                                 onTap: () =>
@@ -942,6 +945,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               PermissionKey.manageSubscription,
                             ))
                               PatternGridTile(
+                                position: PatternGridTilePosition.middle,
                                 icon: Icons.subscriptions,
                                 title: LocaleKeys.subscriptions_record.tr(),
                                 onTap: () => context.router.push(
@@ -953,6 +957,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               PermissionKey.viewServices,
                             ))
                               PatternGridTile(
+                                position: PatternGridTilePosition.middle,
                                 key: _listsCubit.servicesKey,
                                 icon: Icons.playlist_add,
                                 title: LocaleKeys.services_and_packages.tr(),
@@ -972,6 +977,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               PermissionKey.viewWorkingHours,
                             ))
                               PatternGridTile(
+                                position: (canViewSettings && isCustomSiteManagementEnabled)
+                                    ? PatternGridTilePosition.middle
+                                    : PatternGridTilePosition.last,
                                 key: _listsCubit.workingHoursKey,
                                 icon: Icons.access_time_outlined,
                                 title: LocaleKeys.opening_hours.tr(),
@@ -988,6 +996,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               ),
                             if (canViewSettings && isCustomSiteManagementEnabled)
                               PatternGridTile(
+                                position: PatternGridTilePosition.last,
                                 icon: FontAwesomeIcons.link,
                                 title: LocaleKeys.salon_path.tr(),
                                 onTap: () =>

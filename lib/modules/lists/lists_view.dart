@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -156,6 +157,11 @@ class ListsView extends StatelessWidget {
     final TextTheme textTheme = theme.textTheme;
     final TextStyle? versionTitleStyle = textTheme.bodyLarge?.copyWith(
       color: kDarkWhiteColor500,
+    );
+    // Unified style for section titles used throughout this view
+    final TextStyle? sectionTitleStyle = textTheme.bodyLarge?.copyWith(
+      color: kDarkWhiteColor400,
+      fontWeight: FontWeight.w600,
     );
     final StackRouter appRouter = context.appRouter;
 
@@ -321,10 +327,7 @@ class ListsView extends StatelessWidget {
                       ),
                       child: Text(
                         LocaleKeys.main.tr(),
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: kDarkWhiteColor400,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: sectionTitleStyle,
                       ),
                     ),
 
@@ -333,7 +336,14 @@ class ListsView extends StatelessWidget {
                       child: PatternGrid(
                         children: <Widget>[
                           PatternGridTile(
-                            icon: Icons.person_2_outlined,
+                            position: PatternGridTilePosition.first,
+                            iconWidget: Center(
+                              child: SvgPicture.asset(
+                                AppStrings.groupIcon,
+                                width: 18,
+                                height: 18,
+                              ),
+                            ),
                             title: LocaleKeys.account_data.tr(),
                             onTap: () async => appRouter.push(
                               AccountInformationRoute(
@@ -356,6 +366,7 @@ class ListsView extends StatelessWidget {
                             ),
                           ),
                           PatternGridTile(
+                            position: PatternGridTilePosition.middle,
                             icon: Icons.settings_outlined,
                             title: LocaleKeys.app_settings.tr(),
                             onTap: () =>
@@ -365,24 +376,32 @@ class ListsView extends StatelessWidget {
                             PermissionKey.viewSalonSettings,
                           ))
                             PatternGridTile(
-                              icon: Icons.storefront_outlined,
+                              position: PatternGridTilePosition.middle,
+                              iconWidget: Center(
+                                child: SvgPicture.asset(
+                                  AppStrings.mapBeautySalonIcon,
+                                  width: 18,
+                                  height: 18,
+                                ),
+                              ),
                               title: LocaleKeys.salon_settings.tr(),
                               onTap: () =>
                                   appRouter.push(const SalonSettingsRoute()),
                             ),
-                          // Feedback tile
-                          PatternGridTile(
-                            icon: Icons.feedback_outlined,
-                            title: LocaleKeys.suggestions_and_complaints.tr(),
-                            onTap: () => appRouter.push(const FeedbackRoute()),
-                          ),
                           // Specialists management moved from Salon Settings
                           if (PermissionHelper.hasPermission(
                             PermissionKey.viewTeam,
                           ))
                             PatternGridTile(
+                              position: PatternGridTilePosition.middle,
                               key: context.read<ListsCubit>().specialistsKey,
-                              icon: Icons.person_add_alt_1_outlined,
+                              iconWidget: Center(
+                                child: SvgPicture.asset(
+                                  AppStrings.groupIcon,
+                                  width: 18,
+                                  height: 18,
+                                ),
+                              ),
                               title: LocaleKeys.team.tr(),
                               showIndicator:
                                   !state.isSpecialistsCompleted &&
@@ -402,6 +421,7 @@ class ListsView extends StatelessWidget {
                             PermissionKey.viewTeamContracts,
                           ))
                             PatternGridTile(
+                              position: PatternGridTilePosition.middle,
                               icon: Icons.account_balance_wallet_outlined,
                               title: LocaleKeys.contracts_record.tr(),
                               onTap: () => appRouter.push(
@@ -410,6 +430,19 @@ class ListsView extends StatelessWidget {
                                 ),
                               ),
                             ),
+                          // Feedback tile
+                          PatternGridTile(
+                            position: PatternGridTilePosition.last,
+                            iconWidget: Center(
+                              child: SvgPicture.asset(
+                                AppStrings.suggestionsIcon,
+                                width: 18,
+                                height: 18,
+                              ),
+                            ),
+                            title: LocaleKeys.suggestions_and_complaints.tr(),
+                            onTap: () => appRouter.push(const FeedbackRoute()),
+                          ),
                         ],
                       ),
                     ),
@@ -419,10 +452,7 @@ class ListsView extends StatelessWidget {
                       padding: const EdgeInsetsDirectional.all(16),
                       child: Text(
                         LocaleKeys.quick_actions.tr(),
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: kDarkWhiteColor400,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: sectionTitleStyle,
                       ),
                     ),
 
@@ -476,6 +506,8 @@ class ListsView extends StatelessWidget {
                                                   : '',
                                             );
                                         return PatternGridTile(
+                                          position:
+                                              PatternGridTilePosition.first,
                                           icon: Icons.fingerprint,
                                           title: LocaleKeys.enable_quick_login
                                               .tr(),
@@ -588,12 +620,17 @@ class ListsView extends StatelessWidget {
                               ),
                             ),
                           PatternGridTile(
+                            position: PatternGridTilePosition.last,
                             icon: Icons.share_outlined,
-                            iconColor: kBlackColor,
+                            iconColor: kWhiteColor100,
                             backgroundColor: kBlackColor,
-                            iconBackgroundColor: kWhiteColor,
-                            trailingIconColor: kWhiteColor,
-                            textStyle: textTheme.titleMedium?.copyWith(
+                            iconBackgroundColor: kLightGrayF2.withValues(
+                              alpha: 0.22,
+                            ),
+                            // trailingIconColor: kWhiteColor,
+                            textStyle: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.normal,
                               color: kWhiteColor,
                             ),
                             title: LocaleKeys.share_app_earn_reward.tr(),
@@ -620,10 +657,7 @@ class ListsView extends StatelessWidget {
                       padding: const EdgeInsetsDirectional.all(16),
                       child: Text(
                         LocaleKeys.support_and_help.tr(),
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: kDarkWhiteColor400,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: sectionTitleStyle,
                       ),
                     ),
                     Padding(
@@ -632,7 +666,14 @@ class ListsView extends StatelessWidget {
                         startWithTwo: false,
                         children: <Widget>[
                           PatternGridTile(
-                            icon: Icons.call_outlined,
+                            position: PatternGridTilePosition.first,
+                            iconWidget: Center(
+                              child: SvgPicture.asset(
+                                AppStrings.contactUsIcon,
+                                width: 18,
+                                height: 18,
+                              ),
+                            ),
                             title: LocaleKeys.contact_us.tr(),
                             onTap: () async => launchUrl(
                               Uri.parse(AppStrings.whatsappContactUrl),
@@ -640,7 +681,14 @@ class ListsView extends StatelessWidget {
                             ),
                           ),
                           PatternGridTile(
-                            icon: Icons.gavel,
+                            position: PatternGridTilePosition.middle,
+                            iconWidget: Center(
+                              child: SvgPicture.asset(
+                                AppStrings.termsConditionsIcon,
+                                width: 18,
+                                height: 18,
+                              ),
+                            ),
                             title: LocaleKeys.terms_and_conditions.tr(),
                             onTap: () {
                               logger.i(
@@ -654,6 +702,7 @@ class ListsView extends StatelessWidget {
 
                           if (_appFeaturesRepository.isHelpCenterEnabled)
                             PatternGridTile(
+                              position: PatternGridTilePosition.middle,
                               icon: Icons.help_outline,
                               title: LocaleKeys.help_center.tr(),
                               onTap: () => context.pushRoute(HelpCenterRoute()),
@@ -661,10 +710,11 @@ class ListsView extends StatelessWidget {
 
                           if (flavor.isNotProduction)
                             PatternGridTile(
+                              position: PatternGridTilePosition.last,
                               icon: FontAwesomeIcons.whatsapp,
                               title: LocaleKeys.shareek_whats.tr(),
                               onTap: () =>
-                                  context.pushRoute(ShareekWhatsRoute()),
+                                  context.pushRoute(const ShareekWhatsRoute()),
                             ),
                         ],
                       ),
@@ -675,10 +725,7 @@ class ListsView extends StatelessWidget {
                       padding: const EdgeInsetsDirectional.all(16),
                       child: Text(
                         LocaleKeys.account_management.tr(),
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: kDarkWhiteColor400,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: sectionTitleStyle,
                       ),
                     ),
                     Padding(
@@ -687,13 +734,21 @@ class ListsView extends StatelessWidget {
                         startWithTwo: false,
                         children: <Widget>[
                           PatternGridTile(
-                            icon: Icons.swap_horiz_outlined,
+                            position: PatternGridTilePosition.first,
+                            iconWidget: Center(
+                              child: SvgPicture.asset(
+                                AppStrings.switchIcon,
+                                width: 13,
+                                height: 13,
+                              ),
+                            ),
                             title: LocaleKeys.switch_account.tr(),
                             onTap: () => isFunctionAccessible(context)
                                 ? appRouter.push(const SwitchAccountRoute())
                                 : null,
                           ),
                           PatternGridTile(
+                            position: PatternGridTilePosition.last,
                             icon: Icons.logout_outlined,
                             title: LocaleKeys.sign_out.tr(),
                             danger: true,

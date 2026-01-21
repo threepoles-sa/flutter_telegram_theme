@@ -18,34 +18,11 @@ class PatternGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> rows = <Widget>[];
-    int index = 0;
-    bool expectTwo = startWithTwo;
-    while (index < children.length) {
-      if (expectTwo) {
-        final List<Widget> rowItems = children.skip(index).take(2).toList();
-        index += rowItems.length;
-        rows.add(
-          Row(
-            children: <Widget>[
-              Expanded(child: rowItems[0]),
-              if (rowItems.length == 2) SizedBox(width: spacing),
-              if (rowItems.length == 2) Expanded(child: rowItems[1]),
-            ],
-          ),
-        );
-      } else {
-        rows.add(children[index]);
-        index += 1;
-      }
-      expectTwo = !expectTwo;
-      if (index < children.length) {
-        rows.add(SizedBox(height: spacing));
-      }
-    }
-    return Column(children: rows);
+    return Column(children: children);
   }
 }
+
+enum PatternGridTilePosition { first, middle, last }
 
 class PatternGridTile extends StatelessWidget {
   final IconData? icon;
@@ -62,8 +39,11 @@ class PatternGridTile extends StatelessWidget {
   final String? indicatorLabel;
   final Widget? trailing;
   final Widget? titleWidget;
+  final PatternGridTilePosition position;
+
   const PatternGridTile({
     required this.title,
+    required this.position,
     this.iconWidget,
     this.icon,
     super.key,
@@ -84,35 +64,48 @@ class PatternGridTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final Color effectiveIconColor =
-        iconColor ?? (danger ? kRedColor : kPrimaryColor);
+        iconColor ?? (danger ? kRedColor : kTealColor);
     return GestureDetector(
       onTap: onTap,
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
           Container(
-            height: 90,
+            // height: 90,
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: backgroundColor ?? Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: <BoxShadow>[
-                const BoxShadow(
-                  color: kBlackColor700,
-                  blurRadius: 6,
-                  offset: Offset(0, 2),
+              border: Border(
+                top: position == PatternGridTilePosition.first
+                    ? const BorderSide(color: kLightGrayF2)
+                    : BorderSide.none,
+                left: const BorderSide(color: kLightGrayF2),
+                right: const BorderSide(color: kLightGrayF2),
+                bottom: const BorderSide(color: kLightGrayF2),
+              ),
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(
+                  position == PatternGridTilePosition.first ? 16 : 0,
                 ),
-              ],
+                bottom: Radius.circular(
+                  position == PatternGridTilePosition.last ? 16 : 0,
+                ),
+              ),
             ),
-            padding: const EdgeInsets.all(12),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  // padding: const EdgeInsets.all(10),
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color: iconBackgroundColor ?? kWhiteColor100,
+                    color: iconBackgroundColor ?? kLightGrayF2,
                     shape: BoxShape.circle,
                   ),
-                  child: iconWidget ?? Icon(icon, color: effectiveIconColor, size: 28),
+                  child:
+                      iconWidget ??
+                      Icon(icon, color: effectiveIconColor, size: 18),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -124,8 +117,9 @@ class PatternGridTile extends StatelessWidget {
                         wrapWords: false,
                         style:
                             textStyle ??
-                            textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
+                            TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.normal,
                               color: danger ? kRedColor : null,
                             ),
                       ),

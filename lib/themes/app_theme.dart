@@ -157,7 +157,7 @@ final class AppTheme {
     switchTheme: SwitchThemeData(
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       thumbIcon: const WidgetStatePropertyAll<Icon>(
-        Icon(Icons.circle, size: 20),
+        Icon(Icons.circle, size: 20, color: kWhiteColor),
       ),
       thumbColor: WidgetStateProperty.all<Color>(kWhiteColor),
       overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor),
@@ -336,7 +336,6 @@ final class AppTheme {
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
-
         side: WidgetStateBorderSide.resolveWith((Set<WidgetState> states) {
           if (states.contains(WidgetState.selected)) {
             return const BorderSide(color: kPrimaryColor);

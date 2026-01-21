@@ -90,6 +90,16 @@ final class AppStrings {
       'assets/images/icons/notifications.svg';
   static const String calendarIcon = 'assets/images/icons/calendar.svg';
 
+  // Added icons
+  static const String groupIcon = 'assets/images/icons/group.svg';
+  static const String contactUsIcon = 'assets/images/icons/contact_us.svg';
+  static const String mapBeautySalonIcon =
+      'assets/images/icons/map_beauty-salon.svg';
+  static const String suggestionsIcon = 'assets/images/icons/suggestions.svg';
+  static const String switchIcon = 'assets/images/icons/switch_icon.svg';
+  static const String termsConditionsIcon =
+      'assets/images/icons/terms_conditions.svg';
+
   static const String calendarMonthOutlineIcon =
       'assets/images/icons/flowbite_calendar-month-outline.svg';
   static const String listFilledIcon =
@@ -113,8 +123,7 @@ final class AppStrings {
   static const String streamlinePlumpStore2SolidIcon =
       'assets/images/icons/streamline-plump_store-2-solid.svg';
   static const String uiwDateIcon = 'assets/images/icons/uiw_date.svg';
-  static const String homeOutlineIcon =
-      'assets/images/icons/home_outline.svg';
+  static const String homeOutlineIcon = 'assets/images/icons/home_outline.svg';
 
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';

@@ -97,6 +97,8 @@ const Color kGrayColor500 = Color(0xFF727272);
 const Color kLightGrayColor = Color(0xFFC8C7C7);
 const Color kLighterGrayColor = Color(0xFFEFEFF0);
 
+const Color kLightGrayF2 = Color(0xFFF2F2F2);
+
 // Soft gray-blue used in UI accents
 const Color kSoftGrayBlue = Color(0xFFDEE5E5); // #DEE5E5
 
