@@ -668,7 +668,7 @@ class SalonRepository extends AbstractRepository {
           () => <String, dynamic>{
             'user_id': periodUserId,
             'name_of_day': dayName,
-            'remove_day': !day.isOpen || day.periods.isEmpty,
+            'remove_day': day.periods.isEmpty,
             'custom_shifts': <Map<String, dynamic>>[],
           },
         );
