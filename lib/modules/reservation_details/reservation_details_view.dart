@@ -16,9 +16,6 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
-import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -30,10 +27,12 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/payment_service.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -43,6 +42,8 @@ import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/salon_timezone_notice.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/web_reservation_flag.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
+import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
@@ -61,7 +62,6 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
-import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 
 @RoutePage()
 class ReservationDetailsView extends StatefulWidget {
@@ -107,12 +107,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
   Future<void> onCancel(BuildContext context) async {
     // Track cancel appointment button click
-    _eventSender?.addEvent(
-      AnalyticsEvent(
-        _eventTags.cancelAppointmentClicked,
-      ),
-    );
-    
+    _eventSender?.addEvent(AnalyticsEvent(_eventTags.cancelAppointmentClicked));
+
     final TextTheme textTheme = context.textTheme;
 
     CustomBottomSheet.show(
@@ -218,11 +214,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   Future<void> onConfirmReservation(BuildContext context) async {
     // Track confirm appointment button click
     _eventSender?.addEvent(
-      AnalyticsEvent(
-        _eventTags.confirmAppointmentClicked,
-      ),
+      AnalyticsEvent(_eventTags.confirmAppointmentClicked),
     );
-    
+
     final ReservationDetailsCubit cubit = context
         .read<ReservationDetailsCubit>();
     final ReservationDetailsState state = cubit.state;
@@ -284,7 +278,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
             // Notifier disposed before async callback completed; ignore.
           }
         })
-        .catchError((dynamic e) {
+        .catchError((e) {
           if (!context.mounted) return;
           try {
             enableNearpayNotifier.value = false;
@@ -337,9 +331,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         // If the POS is not activated, ask the user to continue without
         // Shareek Pay or cancel the operation.
         if (useNearpay) {
-          final bool? isPosActivated = await PaymentService.instance
+          final bool isPosActivated = await PaymentService.instance
               .isCurrentDevicePos(context: context)
-              .catchError((dynamic e) => false);
+              .catchError((e) => false);
 
           if (isPosActivated != true) {
             // Show confirmation sheet: continue without Shareek Pay or cancel
@@ -721,13 +715,16 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                         onReservationCreated:
                                             (Reservation reservation) {
                                               context
-                                                  .read<ReservationDetailsCubit>()
+                                                  .read<
+                                                    ReservationDetailsCubit
+                                                  >()
                                                   .init(
                                                     id: reservation.id ?? '',
                                                     reservation: reservation,
                                                   );
-                                              widget.onReservationUpdated
-                                                  ?.call(reservation);
+                                              widget.onReservationUpdated?.call(
+                                                reservation,
+                                              );
                                             },
                                       ),
                                     );
@@ -759,7 +756,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                               ),
                             ),
                           );
-
                         },
                   ),
                   kHorizontalSpace,
@@ -1113,7 +1109,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                     return false;
                                                   }
                                                 })
-                                                 .toList();
+                                                .toList();
 
                                             final bool
                                             hasServicesWithPriceUpdates =
@@ -1458,10 +1454,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                             onPressed: () {
                                               // Track generate invoice click
                                               _eventSender?.addEvent(
-                                                AnalyticsEvent(_eventTags.generateInvoiceClicked),
+                                                AnalyticsEvent(
+                                                  _eventTags
+                                                      .generateInvoiceClicked,
+                                                ),
                                               );
                                             },
-
                                           )
                                         : (reservation.status.isActive &&
                                               PermissionHelper.hasPermission(

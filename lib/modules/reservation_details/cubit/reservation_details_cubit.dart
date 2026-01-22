@@ -385,9 +385,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                 'Reservation completed successfully: \\${newReservation.toJson()}\\',
               );
               _eventSender?.addEvent(
-                AnalyticsEvent(
-                  _eventTags.confirmAppointmentSuccessfull,
-                ),
+                AnalyticsEvent(_eventTags.confirmAppointmentSuccessfull),
               );
 
               logger.i('rrr Reservation completed successfully: ${r.toJson()}');
@@ -435,9 +433,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                 ),
               );
               _eventSender?.addEvent(
-                AnalyticsEvent(
-                  _eventTags.confirmAppointmentSuccessfull,
-                ),
+                AnalyticsEvent(_eventTags.confirmAppointmentSuccessfull),
               );
               return Right<String, Reservation>(updatedReservation);
             },

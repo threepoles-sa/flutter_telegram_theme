@@ -133,12 +133,12 @@ class FilterSection extends StatelessWidget {
                     margin: filterBoxMargin,
                     onTap: () {
                       eventSender?.addEvent(
-                          AnalyticsEvent(
-                            eventTag.appointmentsFilterClicked,
-                            properties: <String, dynamic>{
-                              'filter_type': 'sort_by',
-                            },
-                          ),
+                        AnalyticsEvent(
+                          eventTag.appointmentsFilterClicked,
+                          properties: <String, dynamic>{
+                            'filter_type': 'sort_by',
+                          },
+                        ),
                       );
                       if (!isFunctionActionAccessible(
                         action: FunctionAction.localAction,
@@ -345,9 +345,7 @@ class FilterSection extends StatelessWidget {
                       eventSender?.addEvent(
                         AnalyticsEvent(
                           eventTag.appointmentsFilterClicked,
-                          properties: <String, dynamic>{
-                            'filter_type': 'date',
-                          },
+                          properties: <String, dynamic>{'filter_type': 'date'},
                         ),
                       );
                       if (!isFunctionActionAccessible(
@@ -819,8 +817,9 @@ class FilterSection extends StatelessWidget {
                       }
                       final List<User> specialists = state.specialists
                           .where(
-                            (User specialist) =>
-                                !specialist.roles.any((r) => r.isAdmin),
+                            (User specialist) => !specialist.roles.any(
+                              (UserRole r) => r.isAdmin,
+                            ),
                           )
                           .toList();
                       List<String> selectedSpecialistsIds = filterData

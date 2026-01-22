@@ -919,10 +919,6 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
   }
 
   void _trackEditPaidAmount() {
-    _eventSender?.addEvent(
-      AnalyticsEvent(
-        _eventTags.editPaidAmout,
-      ),
-    );
+    _eventSender?.addEvent(AnalyticsEvent(_eventTags.editPaidAmout));
   }
 }
