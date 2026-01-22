@@ -88,9 +88,8 @@ class FilterSection extends StatelessWidget {
                       onTap: () {
                         eventSender?.addEvent(
                           AnalyticsEvent(
-                            eventTag.itemClicked,
+                            eventTag.appointmentsFilterClicked,
                             properties: <String, dynamic>{
-                              'item_name': 'reservation_filter',
                               'filter_type': 'clear_all_filters',
                             },
                           ),
@@ -134,13 +133,12 @@ class FilterSection extends StatelessWidget {
                     margin: filterBoxMargin,
                     onTap: () {
                       eventSender?.addEvent(
-                        AnalyticsEvent(
-                          eventTag.itemClicked,
-                          properties: <String, dynamic>{
-                            'item_name': 'reservation_filter',
-                            'filter_type': 'sort_by',
-                          },
-                        ),
+                          AnalyticsEvent(
+                            eventTag.appointmentsFilterClicked,
+                            properties: <String, dynamic>{
+                              'filter_type': 'sort_by',
+                            },
+                          ),
                       );
                       if (!isFunctionActionAccessible(
                         action: FunctionAction.localAction,
@@ -346,9 +344,8 @@ class FilterSection extends StatelessWidget {
                     onTap: () {
                       eventSender?.addEvent(
                         AnalyticsEvent(
-                          eventTag.itemClicked,
+                          eventTag.appointmentsFilterClicked,
                           properties: <String, dynamic>{
-                            'item_name': 'reservation_filter',
                             'filter_type': 'date',
                           },
                         ),
@@ -396,9 +393,8 @@ class FilterSection extends StatelessWidget {
                   onTap: () {
                     eventSender?.addEvent(
                       AnalyticsEvent(
-                        eventTag.itemClicked,
+                        eventTag.appointmentsFilterClicked,
                         properties: <String, dynamic>{
-                          'item_name': 'reservation_filter',
                           'filter_type': 'reservation_status',
                         },
                       ),

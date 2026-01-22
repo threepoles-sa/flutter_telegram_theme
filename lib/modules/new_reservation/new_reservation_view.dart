@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-
+import 'package:collection/collection.dart';
 import 'package:app_settings/app_settings.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:country_picker/country_picker.dart';
@@ -47,6 +47,7 @@ import 'package:salon_template/modules/new_reservation/widgets/service_list_tile
 import 'package:salon_template/modules/new_reservation/widgets/time_picker_section.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/payment_service.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
@@ -57,7 +58,7 @@ import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:salon_template/widgets/feature_toggle_card.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
-import 'package:sharik_app_core/constants/shareek_event_tags.dart';
+
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
@@ -411,7 +412,52 @@ class _NewReservationViewState extends State<NewReservationView>
                                   BuildContext ctx,
                                   SalonSettings salonSettings, {
                                   bool isRetrying = false,
-                                }) => NewReservationHelpers.onConfirmReservation(
+                                }) {
+                                  // Track clicking the save/confirm button
+                                  if (reservationAction.isUpdate) {
+                                    final NewReservationState state = context.read<NewReservationCubit>().state;
+                                    final Reservation? r = state.reservation;
+                                    final User? specialist = state.availableUsers.firstWhereOrNull(
+                                      (User u) => u.id == r?.specialistId,
+                                    );
+                                    final User? createdBy = state.availableUsers.firstWhereOrNull(
+                                      (User u) => u.id == r?.createdBy,
+                                    );
+                                    final String dayName = r != null 
+                                        ? DateFormat('EEEE', 'en_US').format(state.selectedTime) 
+                                        : '';
+                                    GetIt.I<EventSender>().addEvent(
+                                      AnalyticsEvent(
+                                        ShareekEventTags.instance.saveClicked,
+                                        properties: <String, dynamic>{
+                                          'id': int.tryParse(r?.id ?? '') ?? (r?.id ?? ''),
+                                          'number': int.tryParse(r?.id ?? '') ?? (r?.id ?? ''),
+                                          'create_date': r != null ? DateFormat('yyyy-MM-dd').format(state.selectedTime) : '',
+                                          'date': DateFormat('yyyy-MM-dd').format(state.selectedTime),
+                                          'time': DateFormat('HH:mm').format(state.selectedTime),
+                                          'day_name': dayName,
+                                          'status': r?.status.name ?? '',
+                                          'amount': (state.selectedServices.fold<double>(0, (double sum, Service s) => sum + s.price) + 
+                                                     state.selectedServicesPackages.fold<double>(0, (double sum, ServicesPackage p) => sum + p.price)).toString(),
+                                          'specialist_name': specialist?.name ?? '',
+                                          'created_by': createdBy?.name ?? '',
+                                          'services': state.selectedServices.map((Service s) => s.name).toList(),
+                                          'customer_name': state.client?.name ?? '',
+                                          'customer_phone': state.client?.phoneNumber ?? '',
+                                          'customer_country_code': state.client?.dialCode ?? '',
+                                          'payment_method': r?.paymentMethod.name ?? '',
+                                        },
+                                      ),
+                                    );
+                                  } else {
+                                    GetIt.I<EventSender>().addEvent(
+                                      AnalyticsEvent(
+                                        ShareekEventTags.instance
+                                            .scheduleNewAppointmentClicked,
+                                      ),
+                                    );
+                                  }
+                                  return NewReservationHelpers.onConfirmReservation(
                                   context: ctx,
                                   salonSettings: salonSettings,
                                   isEdit: reservationAction.isUpdate,
@@ -481,7 +527,8 @@ class _NewReservationViewState extends State<NewReservationView>
                                             clientPhoneFocusNode,
                                         clientFormKey: clientFormKey,
                                       ),
-                                ),
+                                );
+                              },
                           ),
                   );
                 },

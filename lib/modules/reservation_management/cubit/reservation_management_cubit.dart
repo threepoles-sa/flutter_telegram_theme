@@ -112,6 +112,18 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     }
 
     final ReservationViewMode previousViewMode = state.viewMode;
+    
+    // Track view type change event
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        shareekEventTags.appointmentsViewTypeChanged,
+        properties: <String, dynamic>{
+          'view_type': _viewModeToString(viewMode),
+          'from_view_type': _viewModeToString(previousViewMode),
+        },
+      ),
+    );
+    
     emit(state.copyWith(viewMode: viewMode));
 
     // When returning to list view, reload list data so it is always fresh and
@@ -128,6 +140,18 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
     // Fetch data for the new view if needed
     _fetchDataForCurrentView();
+  }
+
+  /// Helper to convert view mode to string for analytics
+  String _viewModeToString(ReservationViewMode mode) {
+    switch (mode) {
+      case ReservationViewMode.list:
+        return 'list';
+      case ReservationViewMode.threeDays:
+        return '3days';
+      case ReservationViewMode.month:
+        return 'month';
+    }
   }
 
   QueryList<Reservation> _replaceReservationInQueryList(
@@ -270,16 +294,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   /// Initialize the cubit by loading initial data
   Future<void> init() async {
-    eventSender?.addEvent(
-      AnalyticsEvent(
-        shareekEventTags.reservationListLoadAttempt,
-        properties: <String, dynamic>{
-          'filter': state.filterData.toString(),
-          'action': 'refresh',
-        },
-      ),
-    );
-
     registerDevice();
 
     // Only initialize if we don't have data yet
@@ -302,15 +316,21 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     bool reloadAllData = false,
   }) async {
     try {
-      eventSender?.addEvent(
-        AnalyticsEvent(
-          shareekEventTags.reservationListLoadAttempt,
-          properties: <String, dynamic>{
-            'filter': state.filterData.toString(),
-            'action': reloadAllData ? 'reload' : 'update',
-          },
-        ),
-      );
+      if (reloadAllData) {
+        String? eventName;
+        switch (state.viewMode) {
+          case ReservationViewMode.list:
+            eventName = shareekEventTags.refreshAppointmentsList;
+            break;
+          case ReservationViewMode.threeDays:
+            eventName = shareekEventTags.refreshAppointments3days;
+            break;
+          case ReservationViewMode.month:
+            eventName = shareekEventTags.refreshAppointmentsMonth;
+            break;
+        }
+        eventSender?.addEvent(AnalyticsEvent(eventName));
+      }
       List<User> specialists = List<User>.from(state.specialists);
       List<Service> services = List<Service>.from(state.allServices);
       List<ServicesPackage> servicesPackages = List<ServicesPackage>.from(
@@ -346,10 +366,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               (ApiException error) {
                 eventSender?.addEvent(
                   AnalyticsEvent(
-                    shareekEventTags.reservationListLoadFailure,
+                    shareekEventTags.appointmentsLoadFailure,
                     properties: <String, dynamic>{
-                      'error': error.message,
-                      'filter': state.filterData.toString(),
+                      'failure_reason': error.message,
+                      'response_code': error.statusCode ?? '',
                     },
                   ),
                 );
@@ -372,11 +392,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 if (!isClosed) {
                   eventSender?.addEvent(
                     AnalyticsEvent(
-                      shareekEventTags.reservationListLoadSuccess,
-                      properties: <String, dynamic>{
-                        'count': value.data.length,
-                        'filter': state.filterData.toString(),
-                      },
+                      shareekEventTags.appointmentsLoadSuccessfull,
                     ),
                   );
                   emit(
@@ -400,10 +416,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     } catch (e, s) {
       eventSender?.addEvent(
         AnalyticsEvent(
-          shareekEventTags.reservationListLoadFailure,
+          shareekEventTags.appointmentsLoadFailure,
           properties: <String, dynamic>{
-            'error': e.toString(),
-            'filter': state.filterData.toString(),
+            'failure_reason': e.toString(),
+            'response_code': '',
           },
         ),
       );
@@ -415,15 +431,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
   Future<bool> loadMoreReservations() async {
     try {
-      eventSender?.addEvent(
-        AnalyticsEvent(
-          shareekEventTags.reservationListLoadMoreAttempt,
-          properties: <String, dynamic>{
-            'filter': state.filterData.toString(),
-            'action': 'loadMore',
-          },
-        ),
-      );
       if (state.reservations.isLastPage) {
         return false;
       }
@@ -438,28 +445,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           .then(
             (Either<ApiException, QueryList<Reservation>> value) => value.fold(
               (ApiException error) {
-                eventSender?.addEvent(
-                  AnalyticsEvent(
-                    shareekEventTags.reservationListLoadMoreFailure,
-                    properties: <String, dynamic>{
-                      'error': error.message,
-                      'filter': state.filterData.toString(),
-                    },
-                  ),
-                );
                 logger.e('Load more reservations error: $error');
                 return false;
               },
               (QueryList<Reservation> value) {
-                eventSender?.addEvent(
-                  AnalyticsEvent(
-                    shareekEventTags.reservationListLoadMoreSuccess,
-                    properties: <String, dynamic>{
-                      'count': value.data.length,
-                      'filter': state.filterData.toString(),
-                    },
-                  ),
-                );
 
                 final Map<String, List<Reservation>> newDailyReservations =
                     value.data.toList().groupIntoDays();

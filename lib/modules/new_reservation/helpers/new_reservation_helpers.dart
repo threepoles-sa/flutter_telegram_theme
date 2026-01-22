@@ -783,15 +783,6 @@ final class NewReservationHelpers {
     _updateRequestStatus(context, RequestStatus.loading);
 
     try {
-      // Send reservation create/update attempt event
-      _eventSender?.addEvent(
-        AnalyticsEvent(
-          isEdit
-              ? _eventTags.reservationUpdateAttempt
-              : _eventTags.reservationCreateAttempt,
-          properties: <String, dynamic>{'is_retrying': isRetrying},
-        ),
-      );
 
       final String currency = salonSettings.currency.code;
       final StackRouter appRouter = context.appRouter;
@@ -1045,8 +1036,8 @@ final class NewReservationHelpers {
           _eventSender?.addEvent(
             AnalyticsEvent(
               isEdit
-                  ? _eventTags.reservationUpdateFailure
-                  : _eventTags.reservationCreateFailure,
+                  ? _eventTags.editAppointmentFailure
+                  : _eventTags.scheduleNewAppointmentFailure,
               properties: <String, dynamic>{'reason': 'no_changes'},
             ),
           );
@@ -1090,9 +1081,12 @@ final class NewReservationHelpers {
           _eventSender?.addEvent(
             AnalyticsEvent(
               isEdit
-                  ? _eventTags.reservationUpdateFailure
-                  : _eventTags.reservationCreateFailure,
-              properties: <String, dynamic>{'reason': 'client_phone_missing'},
+                  ? _eventTags.editAppointmentFailure
+                  : _eventTags.scheduleNewAppointmentFailure,
+              properties: <String, dynamic>{
+                'failure_reason': 'client_phone_missing',
+                'response_code': '',
+              },
             ),
           );
           CustomSnackBar.warning(
@@ -1132,8 +1126,8 @@ final class NewReservationHelpers {
           _eventSender?.addEvent(
             AnalyticsEvent(
               isEdit
-                  ? _eventTags.reservationUpdateFailure
-                  : _eventTags.reservationCreateFailure,
+                  ? _eventTags.editAppointmentFailure
+                  : _eventTags.scheduleNewAppointmentFailure,
               properties: <String, dynamic>{
                 'reason': 'specialist_not_selected',
               },
@@ -1171,8 +1165,8 @@ final class NewReservationHelpers {
           _eventSender?.addEvent(
             AnalyticsEvent(
               isEdit
-                  ? _eventTags.reservationUpdateFailure
-                  : _eventTags.reservationCreateFailure,
+                  ? _eventTags.editAppointmentFailure
+                  : _eventTags.scheduleNewAppointmentFailure,
               properties: <String, dynamic>{
                 'reason': 'service_selection_invalid',
               },
@@ -1211,8 +1205,8 @@ final class NewReservationHelpers {
           _eventSender?.addEvent(
             AnalyticsEvent(
               isEdit
-                  ? _eventTags.reservationUpdateFailure
-                  : _eventTags.reservationCreateFailure,
+                  ? _eventTags.editAppointmentFailure
+                  : _eventTags.scheduleNewAppointmentFailure,
               properties: <String, dynamic>{
                 'reason': 'service_required_but_not_selected',
               },
@@ -2036,13 +2030,28 @@ final class NewReservationHelpers {
                                               Radius.circular(8),
                                             ),
                                           ),
-                                    onTap: () => setter(
-                                      () => isSelected
-                                          ? selectedService.removeWhere(
-                                              (Service s) => s.id == service.id,
-                                            )
-                                          : selectedService.add(service),
-                                    ),
+                                    onTap: () {
+                                      if (!isSelected) {
+                                        _eventSender?.addEvent(
+                                          AnalyticsEvent(
+                                            _eventTags
+                                                .addAppointmentServicesClicked,
+                                            properties: <String, dynamic>{
+                                              'services_count': selectedService.length + 1,
+                                              'services': [...selectedService.map((Service s) => s.name), service.name],
+                                            },
+                                          ),
+                                        );
+                                      }
+                                      setter(
+                                        () => isSelected
+                                            ? selectedService.removeWhere(
+                                                (Service s) =>
+                                                    s.id == service.id,
+                                              )
+                                            : selectedService.add(service),
+                                      );
+                                    },
                                   ),
                                 ),
                               ],
@@ -2218,17 +2227,31 @@ final class NewReservationHelpers {
                                     currency: currency,
                                     service: servicePackage,
                                     isSelected: isSelected,
-                                    onTap: () => setter(
-                                      () => isSelected
-                                          ? selectedServicesPackages
+                                    onTap: () {
+                                      if (!isSelected) {
+                                        _eventSender?.addEvent(
+                                          AnalyticsEvent(
+                                            _eventTags
+                                                .addAppointmentServicesClicked,
+                                            properties: <String, dynamic>{
+                                              'services_count': selectedServicesPackages.length + 1,
+                                              'services': [...selectedServicesPackages.map((ServicesPackage p) => p.name), servicePackage.name],
+                                            },
+                                          ),
+                                        );
+                                      }
+                                      setter(
+                                        () => isSelected
+                                            ? selectedServicesPackages
                                                 .removeWhere(
                                                   (ServicesPackage s) =>
                                                       s.id == servicePackage.id,
                                                 )
-                                          : selectedServicesPackages.add(
-                                              servicePackage,
-                                            ),
-                                    ),
+                                            : selectedServicesPackages.add(
+                                                servicePackage,
+                                              ),
+                                      );
+                                    },
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(0),
                                       side: servicePackage.hasNegativeDiscount
@@ -2254,11 +2277,26 @@ final class NewReservationHelpers {
                 padding: const EdgeInsets.symmetric(vertical: 18.0),
                 child: ElevatedButton(
                   child: Text(LocaleKeys.save_options.tr()),
-                  onPressed: () =>
-                      Navigator.pop(context, <String, List<Object>>{
-                        'selectedServices': selectedService,
-                        'selectedServicesPackages': selectedServicesPackages,
-                      }),
+                  onPressed: () {
+                    _eventSender?.addEvent(
+                      AnalyticsEvent(
+                        _eventTags.addAppointmentServicesConfirmedClicked,
+                        properties: <String, dynamic>{
+                          'services_count': selectedService.length +
+                              selectedServicesPackages.length,
+                          'services': <String>[
+                            ...selectedService.map((Service s) => s.name),
+                            ...selectedServicesPackages.map((ServicesPackage p) => p.name),
+                          ],
+                        },
+                      ),
+                    );
+
+                    Navigator.pop(context, <String, List<Object>>{
+                      'selectedServices': selectedService,
+                      'selectedServicesPackages': selectedServicesPackages,
+                    });
+                  },
                 ),
               ),
             ],

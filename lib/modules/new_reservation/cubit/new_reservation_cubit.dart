@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:collection/collection.dart';
 
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
@@ -41,6 +42,8 @@ import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:event_tracker/event_tracking.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 
 part 'new_reservation_state.dart';
 
@@ -60,6 +63,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   final Duration clientSearchDebounceDuration = const Duration(
     milliseconds: 800,
   );
+
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
 
   NewReservationCubit(
     this._appServices,
@@ -116,8 +124,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
     initNearPay();
 
+
     // After attempting initialization, check POS readiness
-    checkPosReadiness(askPermission: false);
+    checkPosReadiness(askPermission: false).then((_) => _trackScreenView());
   }
 
   Future<void> initNearPay() async {
@@ -957,9 +966,20 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             Either<ApiException, Tuple2<Reservation, Client?>> value,
           ) => value.fold(
             (ApiException l) {
+              // Track schedule failure
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  _eventTags.scheduleNewAppointmentFailure,
+                  properties: <String, dynamic>{
+                    'failure_reason': l.message,
+                    'response_code': l.statusCode ?? '',
+                  },
+                ),
+              );
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               return Left<String, Reservation>(l.message);
             },
+
             (Tuple2<Reservation, Client?> result) async {
               final Reservation newReservation = result.value1.copyWith(
                 services: state.selectedServices,
@@ -972,6 +992,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               }
 
               // Update the reservation management cubit with the new reservation
+              // Track schedule success
+              _eventSender?.addEvent(
+                AnalyticsEvent(_eventTags.scheduleNewAppointmentSuccessfull),
+              );
+              
               emit(
                 state.copyWith(
                   requestStatus: RequestStatus.success,
@@ -1119,9 +1144,20 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             Either<ApiException, Tuple2<Reservation, Client?>> value,
           ) => value.fold(
             (ApiException l) {
+              // Track update failure
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  _eventTags.editAppointmentFailure,
+                  properties: <String, dynamic>{
+                    'failure_reason': l.message,
+                    'response_code': l.statusCode ?? '',
+                  },
+                ),
+              );
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               return Left<String, Reservation>(l.message);
             },
+
             (Tuple2<Reservation, Client?> result) async {
               final Reservation newReservation = result.value1.copyWith(
                 services: state.selectedServices,
@@ -1134,6 +1170,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               }
 
               // Update the reservation management cubit with the new reservation
+              // Track update success
+              _eventSender?.addEvent(
+                AnalyticsEvent(_eventTags.editAppointmentSuccessfull),
+              );
+
               emit(
                 state.copyWith(
                   requestStatus: RequestStatus.success,
@@ -1141,14 +1182,23 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 ),
               );
               return Right<String, Reservation>(newReservation);
+
             },
           ),
         );
   }
 
   void setCashierMode(bool value) {
+    // Track cashier mode toggle
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        value ? _eventTags.cashierModeEnabled : _eventTags.cashierModeDisabled,
+      ),
+    );
+
     emit(state.copyWith(cashierMode: value));
     // Feature: If enabling cashier mode and no data is selected, set time to now
+
     if (value && !state.hasSelectedData) {
       final DateTime now = DateTimeUtils.getCurrentTimeInSalonTimezone();
       emit(
@@ -1235,6 +1285,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   );
 
   void setServicesPageIndex(int index, {bool resetSearch = false}) {
+    // Track services/packages filter click
+    if (index == 0) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(_eventTags.sheetServicesFilterClicked),
+      );
+    } else if (index == 1) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(_eventTags.sheetPackagesFilterClicked),
+      );
+    }
+
     if (resetSearch) {
       emit(
         state.copyWith(
@@ -1248,6 +1309,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       emit(state.copyWith(servicesPageIndex: index));
     }
   }
+
 
   void updateSearchQuery(String query) {
     final String trimmedQuery = query.trim();
@@ -1331,5 +1393,57 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
 
     return super.close();
+  }
+
+  bool _isScreenViewTracked = false;
+
+  void _trackScreenView() {
+    if (_isScreenViewTracked) return;
+    _isScreenViewTracked = true;
+
+    if (reservationId == null) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.addAppointmentScreen,
+          properties: <String, dynamic>{
+            'is_shareek_pay_enabled': state.isDeviceActivated,
+            'is_single_specialist': _appServices.salon?.specialists.length == 1,
+          },
+        ),
+      );
+    } else {
+      final Reservation? r = state.reservation;
+      final User? specialist = state.availableUsers.firstWhereOrNull(
+        (User u) => u.id == r?.specialistId,
+      );
+      final User? createdBy = state.availableUsers.firstWhereOrNull(
+        (User u) => u.id == r?.createdBy,
+      );
+      final String dayName = r != null 
+          ? DateFormat('EEEE', 'en_US').format(r.startTime) 
+          : '';
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.editAppointmentScreen,
+          properties: <String, dynamic>{
+            'id': r?.id ?? '',
+            'number': r?.id ?? '',
+            'create_date': r != null ? DateFormat('yyyy-MM-dd').format(r.startTime) : '',
+            'date': r != null ? DateFormat('yyyy-MM-dd').format(r.startTime) : '',
+            'time': r != null ? DateFormat('HH:mm').format(r.startTime) : '',
+            'day_name': dayName,
+            'status': r?.status.name ?? '',
+            'amount': r?.totalPrice.toString() ?? '0.0',
+            'specialist_name': specialist?.name ?? '',
+            'created_by': createdBy?.name ?? '',
+            'services': r?.services.map((Service s) => s.name).toList() ?? <String>[],
+            'customer_name': state.client?.name ?? '',
+            'customer_phone': state.client?.phoneNumber ?? '',
+            'customer_country_code': state.client?.dialCode ?? '',
+            'payment_method': r?.paymentMethod.name ?? '',
+          },
+        ),
+      );
+    }
   }
 }

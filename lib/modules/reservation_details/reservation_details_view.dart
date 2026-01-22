@@ -61,6 +61,7 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 
 @RoutePage()
 class ReservationDetailsView extends StatefulWidget {
@@ -94,6 +95,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
       : null;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
 
   final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
 
@@ -104,6 +106,13 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   }
 
   Future<void> onCancel(BuildContext context) async {
+    // Track cancel appointment button click
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.cancelAppointmentClicked,
+      ),
+    );
+    
     final TextTheme textTheme = context.textTheme;
 
     CustomBottomSheet.show(
@@ -207,6 +216,13 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   }
 
   Future<void> onConfirmReservation(BuildContext context) async {
+    // Track confirm appointment button click
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.confirmAppointmentClicked,
+      ),
+    );
+    
     final ReservationDetailsCubit cubit = context
         .read<ReservationDetailsCubit>();
     final ReservationDetailsState state = cubit.state;
@@ -690,27 +706,33 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                               ignoring: isLoading,
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
-                                onTap: () => isFunctionActionAccessible()
-                                    ? appRouter.push(
-                                        NewReservationRoute(
-                                          initReservation: state.reservation,
-                                          action: ReservationAction.update,
-                                          onReservationCreated:
-                                              (Reservation reservation) {
-                                                context
-                                                    .read<
-                                                      ReservationDetailsCubit
-                                                    >()
-                                                    .init(
-                                                      id: reservation.id ?? '',
-                                                      reservation: reservation,
-                                                    );
-                                                widget.onReservationUpdated
-                                                    ?.call(reservation);
-                                              },
-                                        ),
-                                      )
-                                    : null,
+                                onTap: () {
+                                  // Track edit appointment click
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.editAppointmentClicked,
+                                    ),
+                                  );
+                                  if (isFunctionActionAccessible()) {
+                                    appRouter.push(
+                                      NewReservationRoute(
+                                        initReservation: state.reservation,
+                                        action: ReservationAction.update,
+                                        onReservationCreated:
+                                            (Reservation reservation) {
+                                              context
+                                                  .read<ReservationDetailsCubit>()
+                                                  .init(
+                                                    id: reservation.id ?? '',
+                                                    reservation: reservation,
+                                                  );
+                                              widget.onReservationUpdated
+                                                  ?.call(reservation);
+                                            },
+                                      ),
+                                    );
+                                  }
+                                },
                                 child: RichText(
                                   text: TextSpan(
                                     children: <InlineSpan>[
@@ -737,6 +759,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                               ),
                             ),
                           );
+
                         },
                   ),
                   kHorizontalSpace,
@@ -1090,7 +1113,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                     return false;
                                                   }
                                                 })
-                                                .toList();
+                                                 .toList();
 
                                             final bool
                                             hasServicesWithPriceUpdates =
@@ -1433,18 +1456,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                         ? InvoiceDownloadButton(
                                             reservationId: reservation.id ?? '',
                                             onPressed: () {
-                                              _eventSender?.addItemClickEvent(
-                                                properties: <String, dynamic>{
-                                                  'item_type':
-                                                      'reservation_action',
-                                                  'action': 'print_invoice',
-                                                  'reservation_id':
-                                                      reservation.id,
-                                                  'specialist_id':
-                                                      reservation.specialistId,
-                                                },
+                                              // Track generate invoice click
+                                              _eventSender?.addEvent(
+                                                AnalyticsEvent(_eventTags.generateInvoiceClicked),
                                               );
                                             },
+
                                           )
                                         : (reservation.status.isActive &&
                                               PermissionHelper.hasPermission(

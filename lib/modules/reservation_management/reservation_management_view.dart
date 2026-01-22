@@ -222,17 +222,26 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         });
   }
 
-  void sendReservationCardClickEvent(String reservationId) =>
-      _eventSender?.addEvent(
-        AnalyticsEvent(
-          _eventTags.itemClicked,
-          properties: <String, dynamic>{
-            'item_name': 'reservation_card',
-            'reservation_id': reservationId,
-            'salon_id': salon.id,
-          },
-        ),
-      );
+  void sendReservationCardClickEvent(Reservation reservation, User specialist) {
+    final String dayName = DateFormat('EEEE').format(reservation.startTime);
+    
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.appointmentClicked,
+        properties: <String, dynamic>{
+          'id': int.tryParse(reservation.id ?? '') ?? (reservation.id ?? ''),
+          'number': int.tryParse(reservation.id ?? '') ?? (reservation.id ?? ''),
+          'date': DateFormat('yyyy-MM-dd').format(reservation.startTime),
+          'time': DateFormat('HH:mm').format(reservation.startTime),
+          'day_name': dayName,
+          'status': reservation.status.name,
+          'amount': reservation.totalPrice.toString(),
+          'specialist_name': specialist.name,
+          'services': reservation.services.map((s) => s.name).toList(),
+        },
+      ),
+    );
+  }
 
   void _dismissLegend(UserPreferences userPreferences) {
     // Hide the legend in state. Prefer the cubit registered in GetIt
@@ -1194,9 +1203,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             isSelected:
                                 widget.selectedReservationId == reservation.id,
                             onPress: () {
-                              sendReservationCardClickEvent(
-                                reservation.id ?? '',
-                              );
+                              sendReservationCardClickEvent(reservation, specialist);
                               // Always navigate using the router - URL is the source of truth
                               context.router.navigate(
                                 ReservationDetailsRoute(
@@ -1258,7 +1265,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                       isSelected:
                           widget.selectedReservationId == reservation.id,
                       onPress: () {
-                        sendReservationCardClickEvent(reservation.id ?? '');
+                        sendReservationCardClickEvent(reservation, specialist);
                         // Always navigate using the router - URL is the source of truth
                         context.router.navigate(
                           ReservationDetailsRoute(

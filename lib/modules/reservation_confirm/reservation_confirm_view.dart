@@ -2,6 +2,7 @@ import 'package:auto_route/annotations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,12 +17,13 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/reservation_confirm/cubit/reservation_confirm_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -29,6 +31,7 @@ import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
@@ -60,6 +63,52 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
 
   final FocusNode creditFocusNode = FocusNode();
 
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
+
+  @override
+  void initState() {
+    super.initState();
+    // Track screen view
+    final String dayName = DateFormat(
+      'EEEE',
+      'en_US',
+    ).format(widget.reservation.startTime);
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.confirmAppointmentScreen,
+        properties: <String, dynamic>{
+          'id':
+              int.tryParse(widget.reservation.id ?? '') ??
+              (widget.reservation.id ?? ''),
+          'number':
+              int.tryParse(widget.reservation.id ?? '') ??
+              (widget.reservation.id ?? ''),
+          'create_date': DateFormat(
+            'yyyy-MM-dd',
+          ).format(widget.reservation.startTime),
+          'date': DateFormat('yyyy-MM-dd').format(widget.reservation.startTime),
+          'time': DateFormat('HH:mm').format(widget.reservation.startTime),
+          'day_name': dayName,
+          'status': widget.reservation.status.name,
+          'amount': widget.reservation.totalPrice.toString(),
+          'specialist_name': widget.specialist.name,
+          'created_by': '',
+          'services': widget.services.map((Service e) => e.name).toList(),
+          'customer_name': widget.reservation.client?.name ?? '',
+          'customer_phone': widget.reservation.client?.phoneNumber ?? '',
+          'customer_country_code': widget.reservation.client?.dialCode ?? '',
+          'payment_method': widget.reservation.paymentMethod.name,
+          'is_shareek_pay_enabled': GetIt.I.isRegistered<NewReservationCubit>()
+              ? GetIt.I<NewReservationCubit>().state.isDeviceActivated
+              : false,
+        },
+      ),
+    );
+  }
+
   @override
   void dispose() {
     cashController.dispose();
@@ -90,30 +139,22 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
             value: GetIt.I<UserSettingsCubit>(),
           ),
         ],
-        child: BlocSelector<UserSettingsCubit, UserSettingsState,
-            Tuple2<String, SalonSettings>>(
+        child: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple2<String, SalonSettings>>(
           selector: (UserSettingsState state) => Tuple2<String, SalonSettings>(
             state.userPreferences.timeFormat,
             state.salonSettings ?? const SalonSettings(),
           ),
-          builder: (
-            BuildContext context,
-            Tuple2<String, SalonSettings> settings,
-          ) {
+          builder: (BuildContext context, Tuple2<String, SalonSettings> settings) {
             final String timeFormat = settings.value1;
             final SalonSettings salonSettings = settings.value2;
-            final String currency =
-                salonSettings.currency.code;
+            final String currency = salonSettings.currency.code;
 
-            return BlocBuilder<ReservationConfirmCubit,
-                ReservationConfirmState>(
-              builder: (BuildContext context, ReservationConfirmState state) =>
-                  Scaffold(
-                appBar: AppBar(
-                  title: Text(
-                    LocaleKeys.add_reservation.tr(),
-                  ),
-                ),
+            return BlocBuilder<
+              ReservationConfirmCubit,
+              ReservationConfirmState
+            >(
+              builder: (BuildContext context, ReservationConfirmState state) => Scaffold(
+                appBar: AppBar(title: Text(LocaleKeys.add_reservation.tr())),
                 body: Column(
                   children: <Widget>[
                     Expanded(
@@ -147,8 +188,8 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                       Text(
                                         widget.reservation.startTime
                                             .formatDateToTime(
-                                          timeFormat: timeFormat,
-                                        ),
+                                              timeFormat: timeFormat,
+                                            ),
                                         style: textTheme.bodyLarge?.copyWith(
                                           color: kGrayColor500,
                                         ),
@@ -166,8 +207,9 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                     children: <Widget>[
                                       Text(
                                         LocaleKeys.reservation_status.tr(),
-                                        style: textTheme.bodyLarge
-                                            ?.copyWith(color: kGrayColor500),
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kGrayColor500,
+                                        ),
                                       ),
                                       RichText(
                                         text: TextSpan(
@@ -178,13 +220,13 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                   PlaceholderAlignment.top,
                                               child: Padding(
                                                 padding:
-                                                    const EdgeInsetsDirectional
-                                                        .only(
-                                                  end: 6.0,
-                                                ),
+                                                    const EdgeInsetsDirectional.only(
+                                                      end: 6.0,
+                                                    ),
                                                 child: CircleAvatar(
                                                   radius: 5,
-                                                  backgroundColor: widget
+                                                  backgroundColor:
+                                                      widget
                                                           .reservation
                                                           .status
                                                           .isCompleted
@@ -196,11 +238,14 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
 
                                             // Status text
                                             TextSpan(
-                                              text: widget.reservation.status
+                                              text:
+                                                  widget
+                                                      .reservation
+                                                      .status
                                                       .isCompleted
                                                   ? LocaleKeys.completed.tr()
                                                   : LocaleKeys.not_completed
-                                                      .tr(),
+                                                        .tr(),
                                               style: textTheme.bodyLarge,
                                             ),
                                           ],
@@ -227,11 +272,11 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                       MoneyText(
                                         currency: currency,
                                         value: widget.reservation.paidPrice,
-                                        valueStyle:
-                                            textTheme.bodyLarge?.copyWith(
-                                          color: kGrayColor500,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                        valueStyle: textTheme.bodyLarge
+                                            ?.copyWith(
+                                              color: kGrayColor500,
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -259,10 +304,10 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                   backgroundColor: kWhiteColor100,
                                   backgroundImage:
                                       widget.specialist.imgUrl == null
-                                          ? kPersonPlaceholder.image
-                                          : CachedNetworkImageProvider(
-                                              widget.specialist.imgUrl!,
-                                            ),
+                                      ? kPersonPlaceholder.image
+                                      : CachedNetworkImageProvider(
+                                          widget.specialist.imgUrl!,
+                                        ),
                                 ),
 
                                 // Name & position
@@ -308,9 +353,9 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                               children: <Widget>[
                                 for (AbstractService service
                                     in <AbstractService>[
-                                  ...widget.services,
-                                  ...widget.servicesPackages,
-                                ])
+                                      ...widget.services,
+                                      ...widget.servicesPackages,
+                                    ])
                                   Container(
                                     decoration: kContainerDecoration,
                                     margin: rowPadding,
@@ -325,8 +370,11 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                         CircleAvatar(
                                           radius: 28,
                                           backgroundColor: kWhiteColor100,
-                                          backgroundImage: widget.specialist
-                                                      .imgUrl?.isBlank ??
+                                          backgroundImage:
+                                              widget
+                                                      .specialist
+                                                      .imgUrl
+                                                      ?.isBlank ??
                                                   true
                                               ? kServicePlaceholder.image
                                               : CachedNetworkImageProvider(
@@ -338,8 +386,8 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                         Padding(
                                           padding:
                                               const EdgeInsetsDirectional.only(
-                                            start: 12.0,
-                                          ),
+                                                start: 12.0,
+                                              ),
                                           child: Column(
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
@@ -354,9 +402,10 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                 valueStyle: textTheme
                                                     .titleMedium
                                                     ?.copyWith(
-                                                  color: kGrayColor500,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
+                                                      color: kGrayColor500,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                    ),
                                               ),
                                             ],
                                           ),
@@ -380,13 +429,43 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                         onLoadingText: LocaleKeys.saving_changes.tr(),
                         onPressed: () async {
                           if (!state.requestStatus.isLoading) {
+                            // Track confirm clicked
+                            _eventSender?.addEvent(
+                              AnalyticsEvent(_eventTags.confirmClicked),
+                            );
+
+                            // Track confirm new appointment clicked
+                            _eventSender?.addEvent(
+                              AnalyticsEvent(
+                                _eventTags.confirmNewAppointmentClicked,
+                              ),
+                            );
+
                             // Show payment sheet only if the reservation is accepted and not active(Is done).
                             if (widget.reservation.status.isCompleted) {
+                              // Track payment screen view
+                              _eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  _eventTags.payAppointmentScreen,
+                                  properties: <String, dynamic>{
+                                    'is_shareek_pay_enabled':
+                                        GetIt.I
+                                            .isRegistered<NewReservationCubit>()
+                                        ? GetIt.I<NewReservationCubit>()
+                                              .state
+                                              .isDeviceActivated
+                                        : false,
+                                    'selected_payment_method':
+                                        widget.reservation.paymentMethod.name,
+                                  },
+                                ),
+                              );
                               final double totalServicesPrice =
                                   widget.services.getTotalPrice;
                               final double totalServicesPackagePrice =
                                   widget.servicesPackages.getTotalPrice;
-                              final double actualPrice = totalServicesPrice +
+                              final double actualPrice =
+                                  totalServicesPrice +
                                   totalServicesPackagePrice;
                               PaymentMethod selectedPaymentMethod =
                                   PaymentMethod.credit;
@@ -400,10 +479,8 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                 context,
                                 title: LocaleKeys.payment_method.tr(),
                                 height: 500,
-                                widget: (BuildContext sheetContext) =>
-                                    StatefulBuilder(
-                                  builder: (BuildContext context, setState) =>
-                                      Column(
+                                widget: (BuildContext sheetContext) => StatefulBuilder(
+                                  builder: (BuildContext context, setState) => Column(
                                     children: <Widget>[
                                       // Payment methods
                                       Padding(
@@ -424,7 +501,7 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                             ) {
                                               final bool isSelected =
                                                   selectedPaymentMethod ==
-                                                      paymentMethod;
+                                                  paymentMethod;
 
                                               return GestureDetector(
                                                 behavior:
@@ -438,64 +515,89 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
 
                                                   selectedPaymentMethod =
                                                       paymentMethod;
+
+                                                  // Track payment method change
+                                                  _eventSender?.addEvent(
+                                                    AnalyticsEvent(
+                                                      _eventTags
+                                                          .changePaymentMethod,
+                                                      properties: <String, dynamic>{
+                                                        'selected_payment_method':
+                                                            paymentMethod.name,
+                                                      },
+                                                    ),
+                                                  );
                                                 }),
                                                 child: Container(
                                                   margin:
-                                                      const EdgeInsetsDirectional
-                                                          .only(
-                                                    bottom: 12.0,
-                                                    end: 8,
-                                                  ),
-                                                  decoration:
-                                                      kContainerDecoration
-                                                          .copyWith(
-                                                    color: isSelected
-                                                        ? kPrimaryColor100
-                                                        : kWhiteColor,
-                                                    border: Border.all(
-                                                      color: isSelected
-                                                          ? kPrimaryColor
-                                                          : kWhiteColor200,
-                                                    ),
-                                                  ),
+                                                      const EdgeInsetsDirectional.only(
+                                                        bottom: 12.0,
+                                                        end: 8,
+                                                      ),
+                                                  decoration: kContainerDecoration
+                                                      .copyWith(
+                                                        color: isSelected
+                                                            ? kPrimaryColor100
+                                                            : kWhiteColor,
+                                                        border: Border.all(
+                                                          color: isSelected
+                                                              ? kPrimaryColor
+                                                              : kWhiteColor200,
+                                                        ),
+                                                      ),
                                                   child: Row(
                                                     mainAxisSize:
                                                         MainAxisSize.min,
                                                     children: <Widget>[
                                                       // CheckBox widget
                                                       OutlineRadioButton<
-                                                          PaymentMethod>(
+                                                        PaymentMethod
+                                                      >(
                                                         value: paymentMethod,
                                                         groupValue:
                                                             selectedPaymentMethod,
-                                                        onChanged: (
-                                                          PaymentMethod?
+                                                        onChanged:
+                                                            (
+                                                              PaymentMethod?
                                                               paymentMethod,
-                                                        ) =>
-                                                            paymentMethod ==
-                                                                    null
-                                                                ? null
-                                                                : setState(() {
-                                                                    selectedPaymentMethod =
-                                                                        paymentMethod;
-                                                                  }),
+                                                            ) => paymentMethod == null
+                                                            ? null
+                                                            : setState(() {
+                                                                selectedPaymentMethod =
+                                                                    paymentMethod;
+
+                                                                // Track payment method change
+                                                                _eventSender?.addEvent(
+                                                                  AnalyticsEvent(
+                                                                    _eventTags
+                                                                        .changePaymentMethod,
+                                                                    properties:
+                                                                        <
+                                                                          String,
+                                                                          dynamic
+                                                                        >{
+                                                                          'selected_payment_method':
+                                                                              paymentMethod.name,
+                                                                        },
+                                                                  ),
+                                                                );
+                                                              }),
                                                       ),
 
                                                       Padding(
                                                         padding:
-                                                            const EdgeInsetsDirectional
-                                                                .only(
-                                                          end: 8.0,
-                                                        ),
+                                                            const EdgeInsetsDirectional.only(
+                                                              end: 8.0,
+                                                            ),
                                                         child: Text(
                                                           paymentMethod.name
                                                               .tr(),
                                                           style: textTheme
                                                               .titleMedium
                                                               ?.copyWith(
-                                                            color:
-                                                                kDarkWhiteColor500,
-                                                          ),
+                                                                color:
+                                                                    kDarkWhiteColor500,
+                                                              ),
                                                         ),
                                                       ),
                                                     ],
@@ -514,16 +616,15 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                         ),
                                         child: InfoCard(
                                           bodyPadding: EdgeInsets.zero,
-                                          title: Text(
-                                            LocaleKeys.details.tr(),
-                                          ),
+                                          title: Text(LocaleKeys.details.tr()),
                                           body: Column(
                                             children: <Widget>[
                                               SimpleTableRow(
                                                 title: LocaleKeys.discount.tr(),
                                                 valueWidget: MoneyText(
                                                   currency: currency,
-                                                  value: actualPrice -
+                                                  value:
+                                                      actualPrice -
                                                       (credit + cash),
                                                 ),
                                               ),
@@ -562,9 +663,9 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                             style: textTheme
                                                                 .titleMedium
                                                                 ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
-                                                            ),
+                                                                  color:
+                                                                      kDarkWhiteColor500,
+                                                                ),
                                                           ),
                                                           kMandatoryField,
                                                         ],
@@ -575,15 +676,14 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                       style: textTheme
                                                           .titleMedium
                                                           ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor500,
-                                                      ),
+                                                            color:
+                                                                kDarkWhiteColor500,
+                                                          ),
                                                     ),
                                                     keyboardType:
-                                                        const TextInputType
-                                                            .numberWithOptions(
-                                                      decimal: true,
-                                                    ),
+                                                        const TextInputType.numberWithOptions(
+                                                          decimal: true,
+                                                        ),
                                                     textInputAction:
                                                         TextInputAction.next,
                                                     onEditingComplete: () {
@@ -593,36 +693,24 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                     onChanged: (String value) {
                                                       final double cashValue =
                                                           double.tryParse(
-                                                                value,
-                                                              ) ??
-                                                              0;
-
-                                                      setState(
-                                                        () {
-                                                          if ((cashValue +
-                                                                  credit) >
-                                                              actualPrice) {
-                                                            cashController
-                                                                    .text =
-                                                                (actualPrice -
-                                                                        credit)
-                                                                    .toString();
-                                                            cash = actualPrice -
-                                                                credit;
-                                                          } else {
-                                                            cash = cashValue;
-                                                          }
-                                                        },
-                                                      );
+                                                            value,
+                                                          ) ??
+                                                          0;
+                                                      setState(() {
+                                                        cash = cashValue;
+                                                        credit =
+                                                            actualPrice - cash;
+                                                        creditController.text =
+                                                            credit.toString();
+                                                      });
+                                                      _trackEditPaidAmount();
                                                     },
-                                                    inputFormatters: <TextInputFormatter>[
-                                                      FilteringTextInputFormatter
-                                                          .allow(
-                                                        RegExp(
-                                                          r'[0-9.]',
-                                                        ),
-                                                      ),
-                                                    ],
+                                                    inputFormatters:
+                                                        <TextInputFormatter>[
+                                                          FilteringTextInputFormatter.allow(
+                                                            RegExp(r'[0-9.]'),
+                                                          ),
+                                                        ],
                                                   ),
                                                 ),
                                                 kHorizontalSpace,
@@ -644,9 +732,9 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                             style: textTheme
                                                                 .titleMedium
                                                                 ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
-                                                            ),
+                                                                  color:
+                                                                      kDarkWhiteColor500,
+                                                                ),
                                                           ),
                                                           kMandatoryField,
                                                         ],
@@ -657,50 +745,36 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                       style: textTheme
                                                           .titleMedium
                                                           ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor500,
-                                                      ),
+                                                            color:
+                                                                kDarkWhiteColor500,
+                                                          ),
                                                     ),
                                                     keyboardType:
-                                                        const TextInputType
-                                                            .numberWithOptions(
-                                                      decimal: true,
-                                                    ),
+                                                        const TextInputType.numberWithOptions(
+                                                          decimal: true,
+                                                        ),
                                                     onChanged: (String value) {
                                                       final double creditValue =
                                                           double.tryParse(
-                                                                value,
-                                                              ) ??
-                                                              0;
-
-                                                      setState(
-                                                        () {
-                                                          if ((cash +
-                                                                  creditValue) >
-                                                              actualPrice) {
-                                                            creditController
-                                                                    .text =
-                                                                (actualPrice -
-                                                                        cash)
-                                                                    .toString();
-                                                            credit =
-                                                                actualPrice -
-                                                                    cash;
-                                                          } else {
-                                                            credit =
-                                                                creditValue;
-                                                          }
-                                                        },
-                                                      );
+                                                            value,
+                                                          ) ??
+                                                          0;
+                                                      setState(() {
+                                                        credit = creditValue;
+                                                        cash =
+                                                            actualPrice -
+                                                            credit;
+                                                        cashController.text =
+                                                            cash.toString();
+                                                      });
+                                                      _trackEditPaidAmount();
                                                     },
-                                                    inputFormatters: <TextInputFormatter>[
-                                                      FilteringTextInputFormatter
-                                                          .allow(
-                                                        RegExp(
-                                                          r'[0-9.]',
-                                                        ),
-                                                      ),
-                                                    ],
+                                                    inputFormatters:
+                                                        <TextInputFormatter>[
+                                                          FilteringTextInputFormatter.allow(
+                                                            RegExp(r'[0-9.]'),
+                                                          ),
+                                                        ],
                                                   ),
                                                 ),
                                               ],
@@ -717,9 +791,9 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                       style: textTheme
                                                           .titleMedium
                                                           ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor500,
-                                                      ),
+                                                            color:
+                                                                kDarkWhiteColor500,
+                                                          ),
                                                     ),
                                                     kMandatoryField,
                                                   ],
@@ -727,39 +801,25 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                               ),
                                               onChanged: (String value) {
                                                 final double creditValue =
-                                                    double.tryParse(
-                                                          value,
-                                                        ) ??
-                                                        0;
-
-                                                setState(
-                                                  () {
-                                                    if (creditValue >
-                                                        actualPrice) {
-                                                      creditController.text =
-                                                          actualPrice
-                                                              .toString();
-                                                      credit = actualPrice;
-                                                    } else {
-                                                      credit = creditValue;
-                                                    }
-                                                  },
-                                                );
+                                                    double.tryParse(value) ?? 0;
+                                                setState(() {
+                                                  credit = creditValue;
+                                                });
+                                                _trackEditPaidAmount();
                                               },
-                                              keyboardType: const TextInputType
-                                                  .numberWithOptions(
-                                                decimal: true,
-                                              ),
+                                              keyboardType:
+                                                  const TextInputType.numberWithOptions(
+                                                    decimal: true,
+                                                  ),
                                               suffixWidget: Text(
                                                 currency,
                                                 style: textTheme.titleMedium
                                                     ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                                      color: kDarkWhiteColor500,
+                                                    ),
                                               ),
                                               inputFormatters: <TextInputFormatter>[
-                                                FilteringTextInputFormatter
-                                                    .allow(
+                                                FilteringTextInputFormatter.allow(
                                                   RegExp(r'[0-9.]'),
                                                 ),
                                               ],
@@ -775,13 +835,17 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                           onPressed: () {
                                             if (selectedPaymentMethod
                                                 .isCashAndCredit) {
-                                              isFormValid = cashController
-                                                      .text.isNotEmpty &&
+                                              isFormValid =
+                                                  cashController
+                                                      .text
+                                                      .isNotEmpty &&
                                                   creditController
-                                                      .text.isNotEmpty;
+                                                      .text
+                                                      .isNotEmpty;
                                             } else {
                                               isFormValid = creditController
-                                                  .text.isNotEmpty;
+                                                  .text
+                                                  .isNotEmpty;
                                             }
 
                                             if (isFormValid) {
@@ -794,38 +858,44 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                               );
                                             }
                                           },
-                                          child: Text(
-                                            LocaleKeys.confirm.tr(),
-                                          ),
+                                          child: Text(LocaleKeys.confirm.tr()),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                              ).then(
-                                (value) {
-                                  final double totalPaid = cash + credit;
-                                  return isFormValid
-                                      ? context
-                                          .read<ReservationConfirmCubit>()
-                                          .createReservation(
-                                            context,
-                                            widget.reservation.copyWith(
-                                              paymentMethod:
-                                                  selectedPaymentMethod,
-                                              totalPriceCash: cash,
-                                              totalPriceCredit: credit,
-                                              discount:
-                                                  actualPrice - (cash + credit),
-                                              totalPrice: totalPaid,
-                                              totalTax: totalPaid *
-                                                  (salonSettings.tax),
-                                              tax: salonSettings.tax,
-                                            ),
-                                          )
-                                      : null;
-                                },
-                              );
+                              ).then((value) {
+                                final double totalPaid = cash + credit;
+
+                                if (isFormValid) {
+                                  // Track confirm payment
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.confirmAppointmentPayment,
+                                    ),
+                                  );
+
+                                  if (context.mounted) {
+                                    context
+                                        .read<ReservationConfirmCubit>()
+                                        .createReservation(
+                                          context,
+                                          widget.reservation.copyWith(
+                                            paymentMethod:
+                                                selectedPaymentMethod,
+                                            totalPriceCash: cash,
+                                            totalPriceCredit: credit,
+                                            discount:
+                                                actualPrice - (cash + credit),
+                                            totalPrice: totalPaid,
+                                            totalTax:
+                                                totalPaid * (salonSettings.tax),
+                                            tax: salonSettings.tax,
+                                          ),
+                                        );
+                                  }
+                                }
+                              });
                             } else {
                               context
                                   .read<ReservationConfirmCubit>()
@@ -844,6 +914,14 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
             );
           },
         ),
+      ),
+    );
+  }
+
+  void _trackEditPaidAmount() {
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.editPaidAmout,
       ),
     );
   }
