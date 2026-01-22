@@ -356,8 +356,13 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
                                       if (message == AppStrings.noChanges) {
                                         toastification.dismissAll();
+                                        final BuildContext _snackCtx =
+                                            Navigator.of(
+                                              context,
+                                            ).overlay?.context ??
+                                            context;
                                         CustomSnackBar.warning(
-                                          context,
+                                          _snackCtx,
                                           message: LocaleKeys
                                               .there_are_no_changes_to_save
                                               .tr(),
@@ -617,7 +622,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
           ),
         ),
       ).then((dynamic value) {
-        if(context.mounted) {
+        if (context.mounted) {
           context.read<OpeningHoursCubit>().cancelSalonForceUpdate();
         }
       });
@@ -1241,8 +1246,11 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                 .addPeriod(weekDayIndex);
 
                             if (errorMessage != null) {
+                              final BuildContext _snackCtx =
+                                  Navigator.of(context).overlay?.context ??
+                                  context;
                               CustomSnackBar.warning(
-                                context,
+                                _snackCtx,
                                 message: errorMessage,
                                 clearOldSnack: true,
                               );
