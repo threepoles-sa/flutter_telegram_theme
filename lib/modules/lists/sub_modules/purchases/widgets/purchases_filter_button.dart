@@ -92,6 +92,7 @@ class PurchasesFiltersSheet {
     required EasyRefreshController easyRefreshController,
     required ScrollController scrollController,
     required User user,
+    ValueChanged<PurchaseDataFilter>? onFilterChanged,
   }) {
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
@@ -106,6 +107,7 @@ class PurchasesFiltersSheet {
         force: true,
         scrollController: scrollController,
       );
+      onFilterChanged?.call(newFilter);
     }
 
     final EdgeInsets sectionBodyPadding = const EdgeInsets.symmetric(
@@ -699,12 +701,7 @@ class PurchasesFiltersSheet {
                                       .toString();
                                   selectedCategories = <String>[];
                                   selectedPaymentMethods = <PaymentMethod>[];
-                                  selectedSpecialistsIds =
-                                      PermissionHelper.hasPermission(
-                                        PermissionKey.viewAllPurchases,
-                                      )
-                                      ? <String>[user.id ?? '']
-                                      : <String>[];
+                                  selectedSpecialistsIds = <String>[];
                                 });
                               },
                               child: Text(LocaleKeys.reset.tr()),

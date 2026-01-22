@@ -51,6 +51,7 @@
   "name": "Nom",
   "now": "Maintenant",
   "today": "Aujourd'hui",
+  "current_week": "Cette semaine",
   "yesterday": "Hier",
   "tomorrow": "Demain",
   "days_before": "Il y a {count} jours",

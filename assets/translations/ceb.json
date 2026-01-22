@@ -51,6 +51,7 @@
   "name": "Ngalan",
   "now": "Karon",
   "today": "Karon",
+  "current_week": "Karon nga semana",
   "yesterday": "Gahapon",
   "tomorrow": "Ugma",
   "days_before": "{count} ka adlaw ang milabay",

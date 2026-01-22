@@ -51,6 +51,7 @@
   "name": "İsim",
   "now": "Şimdi",
   "today": "Bugün",
+  "current_week": "Bu Hafta",
   "yesterday": "Dün",
   "tomorrow": "Yarın",
   "days_before": "{count} gün önce",

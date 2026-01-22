@@ -51,6 +51,7 @@
   "name": "Name",
   "now": "Now",
   "today": "Today",
+  "current_week": "Current Week",
   "yesterday": "Yesterday",
   "tomorrow": "Tomorrow",
   "days_before": "{count} days before",

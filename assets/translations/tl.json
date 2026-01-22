@@ -51,6 +51,7 @@
   "name": "Pangalan",
   "now": "Ngayon",
   "today": "Ngayon",
+  "current_week": "Ngayong Linggo",
   "yesterday": "Kahapon",
   "tomorrow": "Bukas",
   "days_before": "{count} araw ang nakalipas",

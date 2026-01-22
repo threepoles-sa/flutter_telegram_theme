@@ -23,15 +23,13 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
-import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_filter_button.dart';
+import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/purchase_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
-import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -106,19 +104,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
     context: context,
   );
 
-  int _activeFiltersCount(PurchaseDataFilter filterData) {
-    int count = 0;
-    if (filterData.sortBy != null && filterData.sortBy != SortBy.newest) {
-      count += 1;
-    }
-    if (filterData.startDate != null || filterData.endDate != null) {
-      count += 1;
-    }
-    count += filterData.categories.length;
-    count += filterData.paymentMethods.length;
-    count += filterData.specialistsIds.length;
-    return count;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -316,43 +301,15 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                 elevation: 0,
                                 stretch: false,
                                 flexibleSpace: FlexibleSpaceBar(
-                                  background: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                    ),
-                                    child: Row(
-                                      children: <Widget>[
-                                        BlocBuilder<
-                                          PurchasesManagementCubit,
-                                          PurchasesManagementState
-                                        >(
-                                          builder:
-                                              (
-                                                BuildContext context,
-                                                PurchasesManagementState state,
-                                              ) => PurchasesFilterButton(
-                                                activeCount:
-                                                    _activeFiltersCount(
-                                                      state.filterData,
-                                                    ),
-                                                onTap: () =>
-                                                    PurchasesFiltersSheet.show(
-                                                      context: context,
-                                                      state: state,
-                                                      easyRefreshController:
-                                                          easyRefreshController,
-                                                      scrollController:
-                                                          scrollController,
-                                                      user: user,
-                                                    ),
-                                              ),
-                                        ),
-                                      ],
-                                    ),
+                                  background: PurchasesQuickFilter(
+                                    easyRefreshController:
+                                        easyRefreshController,
+                                    scrollController: scrollController,
+                                    user: user,
                                   ),
                                 ),
                               ),
-                              const HeaderLocator.sliver(clearExtent: false),
+                              const HeaderLocator.sliver(),
 
                               ...dailyPurchases.isEmpty
                                   ? <Widget>[

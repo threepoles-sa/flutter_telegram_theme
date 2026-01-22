@@ -51,6 +51,7 @@
   "name": "الإسم",
   "now": "الآن",
   "today": "اليوم",
+  "current_week": "الأسبوع الحالي",
   "yesterday": "أمس",
   "tomorrow": "غداً",
   "days_before": "قبل {count} أيام",
