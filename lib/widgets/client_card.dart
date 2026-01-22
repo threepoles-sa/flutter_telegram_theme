@@ -68,7 +68,7 @@ class ClientCard extends StatelessWidget {
           child: Text(
             title,
             textDirection: TextDirection.ltr,
-            style: titleStyle,
+            style: titleStyle ?? const TextStyle(fontSize: 17),
           ),
         ),
         subtitle: subtitle.isNotEmpty
@@ -77,7 +77,9 @@ class ClientCard extends StatelessWidget {
                 child: Text(
                   subtitle.formatPhoneNumber,
                   textDirection: TextDirection.ltr,
-                  style: subtitleStyle,
+                  style:
+                      subtitleStyle ??
+                      const TextStyle(fontSize: 16, color: kDarkWhiteColor),
                 ),
               )
             : null,

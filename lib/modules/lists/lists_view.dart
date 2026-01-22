@@ -337,13 +337,7 @@ class ListsView extends StatelessWidget {
                         children: <Widget>[
                           PatternGridTile(
                             position: PatternGridTilePosition.first,
-                            iconWidget: Center(
-                              child: SvgPicture.asset(
-                                AppStrings.groupIcon,
-                                width: 18,
-                                height: 18,
-                              ),
-                            ),
+                            icon: Icons.person_2_outlined,
                             title: LocaleKeys.account_data.tr(),
                             onTap: () async => appRouter.push(
                               AccountInformationRoute(

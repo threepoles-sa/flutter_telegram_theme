@@ -49,13 +49,13 @@ class PurchasesRepository extends AbstractRepository {
     try {
       // Create supplier if not exists.
       if (newPurchase.supplier != null && newPurchase.supplier?.id == null) {
-        final Supplier supplier =
-            await createSupplier(newPurchase.supplier!).then(
-          (Either<ApiException, Supplier> value) => value.fold(
-            (ApiException error) => throw error,
-            (Supplier value) => value,
-          ),
-        );
+        final Supplier supplier = await createSupplier(newPurchase.supplier!)
+            .then(
+              (Either<ApiException, Supplier> value) => value.fold(
+                (ApiException error) => throw error,
+                (Supplier value) => value,
+              ),
+            );
         newPurchase = newPurchase.copyWith(supplier: supplier);
       }
 
@@ -65,8 +65,9 @@ class PurchasesRepository extends AbstractRepository {
           'name': 'purchase',
           'user_id': newPurchase.beneficiary?.id,
           'date': newPurchase.boughtAt.toServerDateTimeOnlyFormat,
-          'status':
-              newPurchase.status.isCompleted ? 'paid' : newPurchase.status,
+          'status': newPurchase.status.isCompleted
+              ? 'paid'
+              : newPurchase.status,
           'supplier_id': newPurchase.supplier?.id,
           'invoice_type': newPurchase.category,
           if (newPurchase.sourceInvoiceId.isNotBlank)
@@ -81,30 +82,30 @@ class PurchasesRepository extends AbstractRepository {
 
       // Update new purchase with the id of the purchase created.
       if (response.data != null) {
-        newPurchase = Purchase.fromResponse(response.data!['data']).copyWith(
-          supplier: newPurchase.supplier,
-        );
+        newPurchase = Purchase.fromResponse(
+          response.data!['data'],
+        ).copyWith(supplier: newPurchase.supplier);
       }
 
       // Then add products to the purchase.
       if (response.data != null) {
         final Response<Map<String, dynamic>> purchaseResponse =
             await apiBaseHelper.post(
-          endpoint: productEndpoint,
-          body: jsonEncode(<String, dynamic>{
-            'purchase': response.data!['data']['id'],
-            'product': purchase.products
-                .map(
-                  (Product product) => <String, dynamic>{
-                    'product_name': product.name,
-                    'product_type': product.category,
-                    'quantity': product.quantity,
-                    'price': product.cost,
-                  },
-                )
-                .toList(),
-          }),
-        );
+              endpoint: productEndpoint,
+              body: jsonEncode(<String, dynamic>{
+                'purchase': response.data!['data']['id'],
+                'product': purchase.products
+                    .map(
+                      (Product product) => <String, dynamic>{
+                        'product_name': product.name,
+                        'product_type': product.category,
+                        'quantity': product.quantity,
+                        'price': product.cost,
+                      },
+                    )
+                    .toList(),
+              }),
+            );
 
         if (purchaseResponse.data != null) {
           newPurchase = Purchase.fromResponse(
@@ -137,18 +138,12 @@ class PurchasesRepository extends AbstractRepository {
 
   /// Cancel purchase.
   /// - [purchaseId] is the purchase to be canceled.
-  Future<Either<ApiException, void>> cancelPurchase(
-    String purchaseId,
-  ) async {
+  Future<Either<ApiException, void>> cancelPurchase(String purchaseId) async {
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: '$purchasesEndpoint/$purchaseId',
-        queryParameters: <String, dynamic>{
-          '_method': 'PUT',
-        },
-        body: FormData.fromMap(<String, dynamic>{
-          'status': 'cancelled',
-        }),
+        queryParameters: <String, dynamic>{'_method': 'PUT'},
+        body: FormData.fromMap(<String, dynamic>{'status': 'cancelled'}),
       );
 
       if (response.isSuccessful) {
@@ -193,8 +188,9 @@ class PurchasesRepository extends AbstractRepository {
                 ? cachedData.data.filterBy(filterData: filterData)
                 : cachedData.data;
 
-            final QueryList<Purchase> filteredQueryList =
-                cachedData.copyWith(data: filteredPurchases);
+            final QueryList<Purchase> filteredQueryList = cachedData.copyWith(
+              data: filteredPurchases,
+            );
 
             return Right<ApiException, QueryList<Purchase>>(filteredQueryList);
           },
@@ -217,9 +213,11 @@ class PurchasesRepository extends AbstractRepository {
           // Payment Methods
           ...<String, dynamic>{
             if (filterData?.paymentMethods != null)
-              for (int index = 0;
-                  index < filterData!.paymentMethods.length;
-                  index++)
+              for (
+                int index = 0;
+                index < filterData!.paymentMethods.length;
+                index++
+              )
                 'payment[$index]': filterData.paymentMethods[index].name,
           },
 
@@ -227,9 +225,11 @@ class PurchasesRepository extends AbstractRepository {
           // Specialists
           if (filterData?.specialistsIds != null &&
               filterData!.specialistsIds.isNotEmpty)
-            for (int index = 0;
-                index < filterData.specialistsIds.length;
-                index++)
+            for (
+              int index = 0;
+              index < filterData.specialistsIds.length;
+              index++
+            )
               'specialist[$index]': filterData.specialistsIds[index]
           else if (userId != null)
             'specialist[0]': userId,
@@ -245,14 +245,15 @@ class PurchasesRepository extends AbstractRepository {
               'status[$index]': filterData.statuses[index].isCanceled
                   ? 'cancelled'
                   : filterData.statuses[index].isCompleted
-                      ? 'paid'
-                      : 'pending',
+                  ? 'paid'
+                  : 'pending',
         },
         body: <String, dynamic>{
           if (filterData?.sortBy != null) ...<String, dynamic>{
             'sort_by': filterData?.sortBy?.isCost ?? false ? 'amount' : 'date',
-            'sort_order':
-                (filterData?.sortBy?.isDescending ?? false) ? 'desc' : 'asc',
+            'sort_order': (filterData?.sortBy?.isDescending ?? false)
+                ? 'desc'
+                : 'asc',
           },
         },
       );
@@ -297,8 +298,9 @@ class PurchasesRepository extends AbstractRepository {
     Supplier supplier,
   ) async {
     try {
-      logger
-          .i('supplier name: ${supplier.name}\nphone: ${supplier.phoneNumber}');
+      logger.i(
+        'supplier name: ${supplier.name}\nphone: ${supplier.phoneNumber}',
+      );
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: suppliersEndpoint,
         body: FormData.fromMap(<String, dynamic>{
@@ -310,8 +312,8 @@ class PurchasesRepository extends AbstractRepository {
 
       final Map<String, dynamic> responseData =
           response.data is Map<String, dynamic>
-              ? response.data as Map<String, dynamic>
-              : <String, dynamic>{};
+          ? response.data as Map<String, dynamic>
+          : <String, dynamic>{};
 
       if (responseData['data'] != null) {
         return Right<ApiException, Supplier>(
@@ -346,15 +348,13 @@ class PurchasesRepository extends AbstractRepository {
       QueryList<Supplier> suppliers = const QueryList<Supplier>();
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         endpoint: suppliersEndpoint,
-        queryParameters: <String, dynamic>{
-          AppStrings.perPage: 10000,
-        },
+        queryParameters: <String, dynamic>{AppStrings.perPage: 10000},
       );
 
       final Map<String, dynamic> responseData =
           response.data is Map<String, dynamic>
-              ? response.data as Map<String, dynamic>
-              : <String, dynamic>{};
+          ? response.data as Map<String, dynamic>
+          : <String, dynamic>{};
 
       if (responseData['data'] != null) {
         suppliers = QueryList<Supplier>.fromResponse(
@@ -366,17 +366,17 @@ class PurchasesRepository extends AbstractRepository {
         while (suppliers.isNotLastPage) {
           final Response<Map<String, dynamic>> nextPageResponse =
               await apiBaseHelper.get(
-            endpoint: suppliersEndpoint,
-            queryParameters: <String, dynamic>{
-              AppStrings.perPage: 500,
-              AppStrings.page: suppliers.currentPage + 1,
-            },
-          );
+                endpoint: suppliersEndpoint,
+                queryParameters: <String, dynamic>{
+                  AppStrings.perPage: 500,
+                  AppStrings.page: suppliers.currentPage + 1,
+                },
+              );
 
           final Map<String, dynamic> nextPageData =
               nextPageResponse.data is Map<String, dynamic>
-                  ? nextPageResponse.data as Map<String, dynamic>
-                  : <String, dynamic>{};
+              ? nextPageResponse.data as Map<String, dynamic>
+              : <String, dynamic>{};
 
           if (nextPageData['data'] != null) {
             suppliers = suppliers.nextPage(
@@ -397,11 +397,72 @@ class PurchasesRepository extends AbstractRepository {
     }
   }
 
+  /// Get suppliers with pagination support.
+  Future<Either<ApiException, QueryList<Supplier>>> getSuppliersQueryList({
+    int page = 1,
+    int perPage = 20,
+  }) async {
+    try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected && page == 1) {
+        final Either<ApiException, List<Supplier>> cached =
+            await localPurchaseDataSource.getCachedSuppliers();
+        return cached.fold(
+          (ApiException error) =>
+              Left<ApiException, QueryList<Supplier>>(error),
+          (List<Supplier> suppliers) =>
+              Right<ApiException, QueryList<Supplier>>(
+                QueryList<Supplier>(
+                  data: suppliers,
+                  currentPage: 1,
+                  lastPage: 1,
+                ),
+              ),
+        );
+      }
+
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: suppliersEndpoint,
+        queryParameters: <String, dynamic>{
+          AppStrings.perPage: perPage,
+          AppStrings.page: page,
+        },
+      );
+
+      final Map<String, dynamic> responseData =
+          response.data is Map<String, dynamic>
+          ? response.data as Map<String, dynamic>
+          : <String, dynamic>{};
+
+      if (responseData['data'] != null) {
+        final QueryList<Supplier> suppliers = QueryList<Supplier>.fromResponse(
+          responseData,
+          (Map<String, dynamic> p0) => Supplier.fromResponse(p0),
+        );
+
+        // Cache first page
+        if (page == 1) {
+          await localPurchaseDataSource.cacheSuppliers(suppliers.data);
+        }
+
+        return Right<ApiException, QueryList<Supplier>>(suppliers);
+      }
+
+      return const Right<ApiException, QueryList<Supplier>>(
+        QueryList<Supplier>(data: <Supplier>[]),
+      );
+    } on ApiException catch (error) {
+      return Left<ApiException, QueryList<Supplier>>(error);
+    } catch (error) {
+      return Left<ApiException, QueryList<Supplier>>(
+        UnknownException(message: error.toString(), url: suppliersEndpoint),
+      );
+    }
+  }
+
   /// Get purchase by id.
   /// - [purchaseId] is the id of the purchase.
-  Future<Either<ApiException, Purchase>> getPurchase(
-    String purchaseId,
-  ) async {
+  Future<Either<ApiException, Purchase>> getPurchase(String purchaseId) async {
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         endpoint: '$purchasesEndpoint/$purchaseId',
@@ -409,8 +470,8 @@ class PurchasesRepository extends AbstractRepository {
 
       final Map<String, dynamic> responseData =
           response.data is Map<String, dynamic>
-              ? response.data as Map<String, dynamic>
-              : <String, dynamic>{};
+          ? response.data as Map<String, dynamic>
+          : <String, dynamic>{};
 
       if (responseData['data'] != null) {
         final Purchase purchase = Purchase.fromResponse(responseData['data']);
@@ -439,7 +500,7 @@ class PurchasesRepository extends AbstractRepository {
 
   /// Get all purchases categories.
   Future<Either<ApiException, List<PurchaseCategory>>>
-      getPurchasesCategories() async {
+  getPurchasesCategories() async {
     try {
       final List<PurchaseCategory> categories = <PurchaseCategory>[];
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
@@ -448,8 +509,8 @@ class PurchasesRepository extends AbstractRepository {
 
       final Map<String, dynamic> responseData =
           response.data is Map<String, dynamic>
-              ? response.data as Map<String, dynamic>
-              : <String, dynamic>{};
+          ? response.data as Map<String, dynamic>
+          : <String, dynamic>{};
 
       if (responseData['data'] != null) {
         for (final dynamic item in responseData['data']) {

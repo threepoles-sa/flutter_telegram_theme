@@ -22,7 +22,7 @@ class ViewModeTabBar extends StatelessWidget {
     return Container(
       key: ValueKey('view_mode_tab_bar_$keySeed'),
       height: 50,
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: const EdgeInsetsDirectional.only(end: 16),
       child: Row(
         spacing: 8,
         children: <Widget>[

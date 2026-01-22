@@ -22,10 +22,9 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
     final ColorScheme colorScheme = theme.colorScheme;
-    final Color labelColor =
-        textTheme.titleLarge?.color ?? colorScheme.onSurface;
+    final Color tertiaryColor = colorScheme.tertiary;
+    final Color labelColor =  tertiaryColor;
     final Color unselectedColor = colorScheme.surfaceBright;
     final TextStyle labelStyle = const TextStyle(fontSize: 25);
     final TextStyle unselectedStyle = TextStyle(
@@ -53,13 +52,14 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
                   indicatorSize: TabBarIndicatorSize.label,
                   splashFactory: NoSplash.splashFactory,
                   // remove extra start padding (directional so it respects RTL/LTR)
-                  labelPadding: const EdgeInsetsDirectional.only(end: 24),
+                  labelPadding: const EdgeInsetsDirectional.only(end: 24, bottom: 8),
                   dividerColor: unselectedColor.withValues(alpha: 0.3),
                   indicator: UnderlineTabIndicator(
+                    insets: const EdgeInsets.symmetric(horizontal: 8),
                     borderRadius: BorderRadius.circular(100),
                     borderSide: BorderSide(
-                      color: colorScheme.tertiary,
-                      width: 3.0,
+                      color: tertiaryColor,
+                      width: 4.0,
                     ),
                   ),
                   tabs: tabs

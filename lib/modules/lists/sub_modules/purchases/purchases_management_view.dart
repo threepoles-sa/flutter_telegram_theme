@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/svg.dart';
+// gap not required after replacing with AnimatedSize/SizedBox
 import 'package:get_it/get_it.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
@@ -18,14 +19,12 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_filter_button.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/purchase_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
@@ -36,21 +35,14 @@ import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:world_countries/world_countries.dart';
-
-part 'widgets/filter_section.dart';
 
 @RoutePage()
 class PurchasesManagementView extends StatefulWidget {
-
   /// The ID of the currently selected purchase (for desktop highlighting).
   final String? selectedPurchaseId;
 
-  const PurchasesManagementView({
-    this.selectedPurchaseId,
-    super.key,
-  });
+  const PurchasesManagementView({this.selectedPurchaseId, super.key});
 
   @override
   State<PurchasesManagementView> createState() =>
@@ -58,7 +50,6 @@ class PurchasesManagementView extends StatefulWidget {
 }
 
 class _PurchasesManagementViewState extends State<PurchasesManagementView> {
-  final TextEditingController selectedYear = TextEditingController();
   final AppServices appServices = GetIt.I<AppServices>();
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
@@ -68,9 +59,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
   late Salon salon;
   late User user;
 
-  final EdgeInsetsGeometry filterBoxMargin = const EdgeInsets.symmetric(
-    horizontal: 4,
-  );
   final ScrollController scrollController = ScrollController();
   final EasyRefreshController easyRefreshController = EasyRefreshController();
 
@@ -105,7 +93,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
 
   @override
   void dispose() {
-    selectedYear.dispose();
     easyRefreshController.dispose();
     scrollController.dispose();
     super.dispose();
@@ -118,6 +105,20 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
     showSheet: true,
     context: context,
   );
+
+  int _activeFiltersCount(PurchaseDataFilter filterData) {
+    int count = 0;
+    if (filterData.sortBy != null && filterData.sortBy != SortBy.newest) {
+      count += 1;
+    }
+    if (filterData.startDate != null || filterData.endDate != null) {
+      count += 1;
+    }
+    count += filterData.categories.length;
+    count += filterData.paymentMethods.length;
+    count += filterData.specialistsIds.length;
+    return count;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -140,16 +141,11 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
           radius: 1.2,
         ),
       ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: BlocProvider<UserSettingsCubit>.value(
+        value: GetIt.I<UserSettingsCubit>(),
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          title: Text(LocaleKeys.purchases.tr()),
-          automaticallyImplyLeading: true,
-        ),
-        body: BlocProvider<UserSettingsCubit>.value(
-          value: GetIt.I<UserSettingsCubit>(),
-          child: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple3<String, String, Currency?>>(
+          body: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
                 Tuple3<String, String, Currency?>(
                   state.userPreferences.timeFormat,
@@ -163,18 +159,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
 
               return Column(
                 children: <Widget>[
-                  // Filter
-                  FilterSection(
-                    easyRefreshController: easyRefreshController,
-                    scrollController: scrollController,
-                    selectedYear: selectedYear,
-                    user: user,
-                    isFunctionActionAccessible: isFunctionActionAccessible,
-                    currency: currency,
-                    eventTags: _eventTags,
-                    eventSender: _eventSender,
-                  ),
-
                   // List of purchases
                   Expanded(
                     child: BlocBuilder<PurchasesManagementCubit, PurchasesManagementState>(
@@ -320,7 +304,56 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                             physics: physics,
                             controller: scrollController,
                             slivers: <Widget>[
+                              SliverAppBar(
+                                expandedHeight: 1,
+                                stretchTriggerOffset: 1,
+                                toolbarHeight: 30,
+                                automaticallyImplyLeading: false,
+                                pinned: false,
+                                floating: true,
+                                snap: true,
+                                backgroundColor: kWhiteColor,
+                                elevation: 0,
+                                stretch: false,
+                                flexibleSpace: FlexibleSpaceBar(
+                                  background: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    child: Row(
+                                      children: <Widget>[
+                                        BlocBuilder<
+                                          PurchasesManagementCubit,
+                                          PurchasesManagementState
+                                        >(
+                                          builder:
+                                              (
+                                                BuildContext context,
+                                                PurchasesManagementState state,
+                                              ) => PurchasesFilterButton(
+                                                activeCount:
+                                                    _activeFiltersCount(
+                                                      state.filterData,
+                                                    ),
+                                                onTap: () =>
+                                                    PurchasesFiltersSheet.show(
+                                                      context: context,
+                                                      state: state,
+                                                      easyRefreshController:
+                                                          easyRefreshController,
+                                                      scrollController:
+                                                          scrollController,
+                                                      user: user,
+                                                    ),
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
                               const HeaderLocator.sliver(clearExtent: false),
+
                               ...dailyPurchases.isEmpty
                                   ? <Widget>[
                                       state.requestStatus.isLoading &&
@@ -471,10 +504,15 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                                       .w500,
                                                             ),
                                                       ),
+                                                      const Spacer(),
 
-                                                      // Numbers of purchases in this day
+                                                      // Numbers of purchases in this day (animated)
                                                       Text(
                                                         '(${dailyPurchases[dayIndex]!.length})',
+                                                        key: ValueKey<int>(
+                                                          dailyPurchases[dayIndex]!
+                                                              .length,
+                                                        ),
                                                         style: textTheme
                                                             .titleMedium
                                                             ?.copyWith(
