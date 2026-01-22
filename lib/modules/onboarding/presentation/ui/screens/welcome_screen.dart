@@ -60,7 +60,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     // and doesn't feel like a quick flicker.
     _hideController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 500),
     );
   }
 
@@ -319,7 +319,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                 'phone_${backFromValueProp ? 1 : 0}',
                               ),
                               delay: effectiveDelay(
-                                const Duration(milliseconds: 320),
+                                const Duration(milliseconds: 400),
                                 backFromValueProp,
                               ),
                               startAnimation: _isLoginMode,
@@ -331,11 +331,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             // mode so that after swapping the staggered delays match
                             // the visual order.
                             final Duration loginDelayBase = _isLoginMode
-                                ? const Duration(milliseconds: 200)
-                                : const Duration(milliseconds: 80);
+                                ? const Duration(milliseconds: 260)
+                                : const Duration(milliseconds: 100);
                             final Duration registerDelayBase = _isLoginMode
-                                ? const Duration(milliseconds: 80)
-                                : const Duration(milliseconds: 200);
+                                ? const Duration(milliseconds: 100)
+                                : const Duration(milliseconds: 260);
 
                             final Widget
                             registerButton = StaggeredAnimationItem(
@@ -657,7 +657,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                             final Widget incomingButtons = _isLoginMode
                                 ? AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 220),
+                                    duration: const Duration(milliseconds: 180),
                                     switchInCurve: Curves.easeOutCubic,
                                     switchOutCurve: Curves.easeInCubic,
                                     transitionBuilder:
