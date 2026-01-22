@@ -1373,6 +1373,8 @@ abstract class LocaleKeys {
   static const current_path = 'current_path';
   static const copy_url = 'copy_url';
   static const previous_path = 'previous_path';
+  static const previous_path_days_left_to_return =
+      'previous_path_days_left_to_return';
   static const reuse = 'reuse';
   static const expiring_soon = 'expiring_soon';
   static const expires_in_days = 'expires_in_days';

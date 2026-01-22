@@ -26,22 +26,37 @@ class SummaryStatsCard extends StatelessWidget {
             const double gap = 12;
             final double itemWidth = (constraints.maxWidth - gap) / 2;
 
+            final List<Widget> tiles = children
+                .map<Widget>(
+                  (SummaryStatTile e) => SizedBox(width: itemWidth, child: e),
+                )
+                .toList();
+
+            // If there's a moreButton and the number of tiles is odd,
+            // place the moreButton into the grid as the last tile so it
+            // fills the second column. Otherwise keep the existing
+            // behavior of rendering the moreButton below the grid.
+            if (moreButton != null && children.length.isOdd) {
+              tiles.add(
+                SizedBox(
+                  width: itemWidth,
+                  child: Center(child: moreButton!),
+                ),
+              );
+            }
+
             return Wrap(
               spacing: gap,
               runSpacing: gap,
               alignment: WrapAlignment.center,
-              children: children
-                  .map(
-                    (SummaryStatTile e) => SizedBox(
-                      width: itemWidth,
-                      child: e,
-                    ),
-                  )
-                  .toList(),
+              children: tiles,
             );
           },
         ),
-        if (moreButton != null) ...[const SizedBox(height: 18), moreButton!],
+        if (moreButton != null && children.length.isEven) ...<Widget>[
+          const SizedBox(height: 18),
+          moreButton!,
+        ],
       ],
     ),
   );

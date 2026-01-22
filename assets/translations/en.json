@@ -1234,6 +1234,7 @@
   "current_path": "Current path",
   "copy_url": "Copy URL",
   "previous_path": "Previous path",
+  "previous_path_days_left_to_return": "You have {} days left to return the previous path",
   "reuse": "Reuse",
   "expiring_soon": "Expiring soon",
   "expires_in_days": {

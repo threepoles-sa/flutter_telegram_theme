@@ -1222,6 +1222,7 @@
   "start_now": "Şimdi başla",
   "the_easiest_app_to_manage_your_salon": "Salonunuzu yönetmek için en kolay uygulama",
   "payment_was_not_completed": "Ödeme tamamlanmadı",
+  "previous_path_days_left_to_return": "Önceki yolu geri getirmek için {} gününüz kaldı",
   "whats_new": "Yenilikler",
   "in_app_whatsapp": {
     "app_title": "Shareek Whats",

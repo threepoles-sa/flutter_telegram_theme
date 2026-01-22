@@ -1232,6 +1232,7 @@
   "current_path": "المسار الحالي",
   "copy_url": "نسخ الرابط",
   "previous_path": "المسار السابق",
+  "previous_path_days_left_to_return": "تبقى لك {} يومًا لإرجاع المسار السابق",
   "reuse": "إعادة استخدام",
   "expiring_soon": "سينتهي قريبًا",
   "expires_in_days": {

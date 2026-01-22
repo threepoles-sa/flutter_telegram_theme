@@ -1222,6 +1222,7 @@
   "start_now": "Sugdi karon",
   "the_easiest_app_to_manage_your_salon": "Ang pinakasayon nga app sa pagdumala sa imong salon",
   "payment_was_not_completed": "Wala makompleto ang pagbayad",
+  "previous_path_days_left_to_return": "Naa pa kay {} ka adlaw aron ibalik ang miaging path",
   "payment_was_cancelled_by_user": "Gi-cancel sa tiggamit ang pagbayad",
   "whats_new": "Unsa'y Bag-o",
   "in_app_whatsapp": {

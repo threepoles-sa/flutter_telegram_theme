@@ -1223,6 +1223,7 @@
   "the_easiest_app_to_manage_your_salon": "L'application la plus simple pour gérer votre salon",
   "payment_was_not_completed": "Le paiement n'a pas été finalisé",
   "payment_was_cancelled_by_user": "Le paiement a été annulé par l'utilisateur",
+  "previous_path_days_left_to_return": "Il vous reste {} jours pour rétablir le chemin précédent",
   "whats_new": "Quoi de neuf ?",
   "in_app_whatsapp": {
     "app_title": "Shareek Whats",

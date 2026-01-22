@@ -5,10 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/reservation_website_management/cubit/salon_path_cubit.dart';
 import 'package:salon_template/modules/reservation_website_management/cubit/salon_path_state.dart';
 import 'package:salon_template/modules/reservation_website_management/data/salon_path_repository.dart';
@@ -16,9 +21,13 @@ import 'package:salon_template/modules/reservation_website_management/helper/pat
 import 'package:salon_template/modules/reservation_website_management/models/salon_path_model.dart';
 import 'package:salon_template/modules/reservation_website_management/widgets/path_input_field.dart';
 import 'package:salon_template/modules/reservation_website_management/widgets/previous_path_item.dart';
+import 'package:salon_template/modules/reservation_website_management/widgets/reservation_site_settings.dart';
+import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
+import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/services/remote_config_service.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/summary_card.dart';
+import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -29,29 +38,74 @@ class ReservationWebsiteManagementView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+    value: const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+    ),
+    child: Scaffold(
+      backgroundColor: kWhiteColor,
+      appBar: AppBar(
+        title: Text(LocaleKeys.reservation_website_management_title.tr()),
       ),
-      child: Scaffold(
-        backgroundColor: kWhiteColor,
-        appBar: AppBar(
-          title: Text(LocaleKeys.reservation_website_management_title.tr()),
-        ),
-        body: SafeArea(
-          child: BlocProvider<SalonPathCubit>(
-            create: (_) {
-              final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
-              return SalonPathCubit(
-                SalonPathRepository(apiBaseHelper: apiBaseHelper),
-              );
-            },
-            child: const ReservationWebsiteManagementBody(),
-          ),
+      body: SafeArea(
+        child: MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<SalonPathCubit>(
+              create: (_) {
+                final ApiBaseHelper apiBaseHelper = GetIt.I
+                    .get<ApiBaseHelper>();
+                return SalonPathCubit(
+                  SalonPathRepository(apiBaseHelper: apiBaseHelper),
+                );
+              },
+            ),
+            BlocProvider<SalonSettingsCubit>(
+              create: (_) {
+                final AppServices appServices = GetIt.I.get<AppServices>();
+                final UserSettingsState userSettings = GetIt.I
+                    .get<UserSettingsCubit>()
+                    .state;
+                final ApiBaseHelper apiBaseHelper = GetIt.I
+                    .get<ApiBaseHelper>();
+                final String languageCode =
+                    userSettings.userPreferences.language ??
+                    WidgetsBinding
+                        .instance
+                        .platformDispatcher
+                        .locale
+                        .languageCode;
+                final SalonSettings salonSettings =
+                    userSettings.salonSettings ?? const SalonSettings();
+
+                return SalonSettingsCubit(
+                  salonSettings: salonSettings,
+                  appSettings: userSettings.appSettings,
+                  salon: appServices.salon!,
+                  user: appServices.user!,
+                  authSettings: appServices.authSettings,
+                  userPreferences: userSettings.userPreferences.copyWith(
+                    language: languageCode,
+                  ),
+                  userRepository: UserRepository(
+                    userId: appServices.user!.id,
+                    salonId: appServices.salon!.id,
+                    apiBaseHelper: apiBaseHelper,
+                  ),
+                  salonRepository: SalonRepository(
+                    userId: appServices.user!.id,
+                    salonId: appServices.salon!.id,
+                    apiBaseHelper: apiBaseHelper,
+                  ),
+                );
+              },
+            ),
+          ],
+          child: const ReservationWebsiteManagementBody(),
         ),
       ),
-    );
+    ),
+  );
 }
 
 class ReservationWebsiteManagementBody extends StatefulWidget {
@@ -66,16 +120,40 @@ class _ReservationWebsiteManagementBodyState
     extends State<ReservationWebsiteManagementBody> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
+  late final TextEditingController _cancellationHoursController;
+  late final TextEditingController _autoBanTimesController;
+  late final TextEditingController _autoBanDaysController;
+  late final TextEditingController _availabilitySlotDurationController;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController();
+    final SalonSettings settings = context
+        .read<SalonSettingsCubit>()
+        .state
+        .salonSettings;
+    _cancellationHoursController = TextEditingController(
+      text: settings.userCancellationHours.toString(),
+    );
+    _autoBanTimesController = TextEditingController(
+      text: settings.autoBanTimes.toString(),
+    );
+    _autoBanDaysController = TextEditingController(
+      text: settings.autoBanDays.toString(),
+    );
+    _availabilitySlotDurationController = TextEditingController(
+      text: settings.availabilitySlotDuration.toString(),
+    );
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _cancellationHoursController.dispose();
+    _autoBanTimesController.dispose();
+    _autoBanDaysController.dispose();
+    _availabilitySlotDurationController.dispose();
     super.dispose();
   }
 
@@ -85,6 +163,13 @@ class _ReservationWebsiteManagementBodyState
     final ColorScheme colors = theme.colorScheme;
     final TextTheme textTheme = context.textTheme;
     final String base = RemoteConfigService().getClientSiteBaseUrl();
+    final bool canEditSettings = PermissionHelper.canEditSalonSettings;
+    final bool isCustomSiteManagementEnabled =
+        FeatureControl.instance.isCustomerSiteManagementEnabled;
+    const EdgeInsetsDirectional tooltipPadding = EdgeInsetsDirectional.only(
+      start: 6.0,
+    );
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: BlocConsumer<SalonPathCubit, SalonPathState>(
@@ -145,40 +230,6 @@ class _ReservationWebsiteManagementBodyState
                   child: ListView(
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     children: <Widget>[
-                      // Informational row with an info icon and descriptive text
-                      // Explains how salon path works and what the user can do here.
-                      Row(
-                        spacing: 16,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: <Widget>[
-                          Icon(
-                            Icons.info_outline,
-                            color: colors.tertiary,
-                            size: 30,
-                          ),
-
-                          Expanded(
-                            child: Text(
-                              LocaleKeys.salon_path_info.tr(),
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                          ),
-                        ],
-                      ),
-                      kGap20,
-
-                      if (data.previous != null &&
-                          data.previousExpiresAt != null &&
-                          data.isPreviousActive)
-                        PreviousPathItem(
-                          path: data.previous!,
-                          expiresAt: data.previousExpiresAt!,
-                          onReuse: () =>
-                              context.read<SalonPathCubit>().reusePrevious(),
-                          isLoading: state.requestStatus.isLoading,
-                        ),
-                      kGap20,
-
                       Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
@@ -293,6 +344,20 @@ class _ReservationWebsiteManagementBodyState
                       ),
                       kGap20,
 
+                      // Previous path
+                      if (data.previous != null &&
+                          data.previousExpiresAt != null &&
+                          data.isPreviousActive)
+                        PreviousPathItem(
+                          path: data.previous!,
+                          expiresAt: data.previousExpiresAt!,
+                          onReuse: () =>
+                              context.read<SalonPathCubit>().reusePrevious(),
+                          isLoading: state.requestStatus.isLoading,
+                        ),
+
+                      kGap25,
+
                       // Customize appointment site
                       PatternGridTile(
                         title: LocaleKeys
@@ -314,42 +379,39 @@ class _ReservationWebsiteManagementBodyState
                             .tr(),
                         style: const TextStyle(fontSize: 25),
                       ),
-                      kGap14,
+                      kGap20,
 
                       SummaryStatsCard(
-                        moreButton: Align(
-                          alignment: Alignment.center,
-                          child: TextButton(
-                            onPressed: () {
-                              // TODO: navigate to detailed reports
-                            },
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize: const Size(0, 0),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              foregroundColor: colors.onSurface,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: context.isLtr
-                                  ? <Widget>[
-                                      const Icon(Icons.chevron_left, size: 20),
+                        moreButton: TextButton(
+                          onPressed: () {
+                            // TODO: navigate to detailed reports
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(0, 60),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            foregroundColor: colors.onSurface,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: context.isLtr
+                                ? <Widget>[
+                                    const Icon(Icons.chevron_left, size: 20),
 
-                                      Text(
-                                        LocaleKeys.more_reports.tr(),
-                                        style: theme.textTheme.bodyMedium,
-                                      ),
-                                    ]
-                                  : <Widget>[
-                                      Text(
-                                        LocaleKeys.more_reports.tr(),
-                                        style: theme.textTheme.bodyMedium,
-                                      ),
+                                    Text(
+                                      LocaleKeys.more_reports.tr(),
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
+                                  ]
+                                : <Widget>[
+                                    Text(
+                                      LocaleKeys.more_reports.tr(),
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
 
-                                      const Icon(Icons.chevron_right, size: 20),
-                                    ],
-                            ),
+                                    const Icon(Icons.chevron_right, size: 20),
+                                  ],
                           ),
                         ),
                         children: <SummaryStatTile>[
@@ -400,36 +462,70 @@ class _ReservationWebsiteManagementBodyState
                           ),
                         ],
                       ),
+
+                      if (isCustomSiteManagementEnabled) ...<Widget>[
+                        kGap25,
+                        ReservationSiteSettings(
+                          canEdit: canEditSettings,
+                          tooltipPadding: tooltipPadding,
+                          cancellationHoursController:
+                              _cancellationHoursController,
+                          autoBanTimesController: _autoBanTimesController,
+                          autoBanDaysController: _autoBanDaysController,
+                          availabilitySlotDurationController:
+                              _availabilitySlotDurationController,
+                        ),
+                      ],
+
+                      kGap25,
                     ],
                   ),
                 ),
 
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: kBlackColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  onPressed: () {
-                    final bool valid =
-                        _formKey.currentState?.validate() ?? false;
-                    if (!valid) {
-                      return;
-                    }
-                    final String candidate = state.candidate ?? '';
-                    context
-                        .read<SalonPathCubit>()
-                        .save(candidate.trim())
-                        .then((bool success) {});
-                  },
-                  child: Text(
-                    LocaleKeys.reservation_website_management_confirm.tr(),
-                    style: textTheme.titleMedium?.copyWith(
-                      color: kWhiteColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
+                  builder:
+                      (
+                        BuildContext context,
+                        SalonSettingsState settingsState,
+                      ) => ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: kBlackColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed:
+                            settingsState.requestStatus.isLoading ||
+                                state.requestStatus.isLoading
+                            ? null
+                            : () async {
+                                final bool valid =
+                                    _formKey.currentState?.validate() ?? false;
+                                if (!valid) {
+                                  return;
+                                }
+                                final String candidate = state.candidate ?? '';
+                                await context.read<SalonPathCubit>().save(
+                                  candidate.trim(),
+                                );
+
+                                if (isCustomSiteManagementEnabled &&
+                                    canEditSettings &&
+                                    settingsState.isThereAnyChanges) {
+                                  await context
+                                      .read<SalonSettingsCubit>()
+                                      .submit(context: context);
+                                }
+                              },
+                        child: Text(
+                          LocaleKeys.reservation_website_management_confirm
+                              .tr(),
+                          style: textTheme.titleMedium?.copyWith(
+                            color: kWhiteColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                 ),
               ],
             ),
