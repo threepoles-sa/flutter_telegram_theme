@@ -16,10 +16,6 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:event_tracker/helper/event_sender.dart';
-import 'package:sharik_app_core/constants/shareek_event_tags.dart';
-import 'package:event_tracker/data/analytics_event.dart';
-import 'package:get_it/get_it.dart';
 
 class ReservationFloatingToolbar extends StatelessWidget {
   const ReservationFloatingToolbar({
@@ -91,20 +87,12 @@ class ReservationFloatingToolbar extends StatelessWidget {
                           action: FunctionAction.addReservation,
                         )
                         ? () {
-                            // Track add new appointment click
-                            if (GetIt.I.isRegistered<EventSender>()) {
-                              GetIt.I<EventSender>().addEvent(
-                                AnalyticsEvent(
-                                  ShareekEventTags.instance.scheduleNewAppointmentClicked,
-                                ),
-                              );
-                            }
-                            
                             appRouter.push(
                               NewReservationRoute(
                                 onReservationCreated: (Reservation value) {
-                                  final cubit = context
-                                      .read<ReservationManagementCubit>();
+                                  final ReservationManagementCubit cubit =
+                                      context
+                                          .read<ReservationManagementCubit>();
                                   if (cubit.isClosed) return;
                                   cubit.upsertReservation(
                                     value,

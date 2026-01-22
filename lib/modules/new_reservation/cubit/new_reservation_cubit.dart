@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:collection/collection.dart';
 
+import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
-import 'package:salon_template/helper/dev_mode_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -21,9 +21,11 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/helper/dev_mode_helper.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
@@ -42,8 +44,6 @@ import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:event_tracker/event_tracking.dart';
-import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 
 part 'new_reservation_state.dart';
 
@@ -123,7 +123,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
 
     initNearPay();
-
 
     // After attempting initialization, check POS readiness
     checkPosReadiness(askPermission: false).then((_) => _trackScreenView());
@@ -962,51 +961,55 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           payViaNearpay: payViaNearpay,
         )
         .then(
-          (
-            Either<ApiException, Tuple2<Reservation, Client?>> value,
-          ) => value.fold(
-            (ApiException l) {
-              // Track schedule failure
-              _eventSender?.addEvent(
-                AnalyticsEvent(
-                  _eventTags.scheduleNewAppointmentFailure,
-                  properties: <String, dynamic>{
-                    'failure_reason': l.message,
-                    'response_code': l.statusCode ?? '',
-                  },
-                ),
-              );
-              emit(state.copyWith(requestStatus: RequestStatus.failure));
-              return Left<String, Reservation>(l.message);
-            },
+          (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
+              value.fold(
+                (ApiException l) {
+                  // Track failure based on flow type
+                  _eventSender?.addEvent(
+                    AnalyticsEvent(
+                      state.isDone
+                          ? _eventTags.confirmNewAppointmentFailure
+                          : _eventTags.scheduleNewAppointmentFailure,
+                      properties: <String, dynamic>{
+                        'failure_reason': l.message,
+                        'response_code': l.statusCode ?? '',
+                      },
+                    ),
+                  );
+                  emit(state.copyWith(requestStatus: RequestStatus.failure));
+                  return Left<String, Reservation>(l.message);
+                },
 
-            (Tuple2<Reservation, Client?> result) async {
-              final Reservation newReservation = result.value1.copyWith(
-                services: state.selectedServices,
-                servicesPackage: state.selectedServicesPackages,
-                paymentStatus: payViaNearpay ? PaymentStatus.pending : null,
-              );
-              final Client? client = result.value2;
-              if (client != null) {
-                addClientIfNotExist(client);
-              }
+                (Tuple2<Reservation, Client?> result) async {
+                  final Reservation newReservation = result.value1.copyWith(
+                    services: state.selectedServices,
+                    servicesPackage: state.selectedServicesPackages,
+                    paymentStatus: payViaNearpay ? PaymentStatus.pending : null,
+                  );
+                  final Client? client = result.value2;
+                  if (client != null) {
+                    addClientIfNotExist(client);
+                  }
 
-              // Update the reservation management cubit with the new reservation
-              // Track schedule success
-              _eventSender?.addEvent(
-                AnalyticsEvent(_eventTags.scheduleNewAppointmentSuccessfull),
-              );
-              
-              emit(
-                state.copyWith(
-                  requestStatus: RequestStatus.success,
-                  reservation: newReservation,
-                ),
-              );
+                  // Track success based on flow type
+                  _eventSender?.addEvent(
+                    AnalyticsEvent(
+                      state.isDone
+                          ? _eventTags.confirmNewAppointmentSuccessfull
+                          : _eventTags.scheduleNewAppointmentSuccessfull,
+                    ),
+                  );
 
-              return Right<String, Reservation>(newReservation);
-            },
-          ),
+                  emit(
+                    state.copyWith(
+                      requestStatus: RequestStatus.success,
+                      reservation: newReservation,
+                    ),
+                  );
+
+                  return Right<String, Reservation>(newReservation);
+                },
+              ),
         );
   }
 
@@ -1032,6 +1035,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     Reservation reservation, {
     required bool compareWithOriginal,
     required bool payViaNearpay,
+    bool isConfirm = false,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
@@ -1147,7 +1151,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               // Track update failure
               _eventSender?.addEvent(
                 AnalyticsEvent(
-                  _eventTags.editAppointmentFailure,
+                  isConfirm
+                      ? _eventTags.confirmAppointmentFailure
+                      : _eventTags.editAppointmentFailure,
                   properties: <String, dynamic>{
                     'failure_reason': l.message,
                     'response_code': l.statusCode ?? '',
@@ -1172,7 +1178,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               // Update the reservation management cubit with the new reservation
               // Track update success
               _eventSender?.addEvent(
-                AnalyticsEvent(_eventTags.editAppointmentSuccessfull),
+                AnalyticsEvent(
+                  isConfirm
+                      ? _eventTags.confirmAppointmentSuccessfull
+                      : _eventTags.editAppointmentSuccessfull,
+                ),
               );
 
               emit(
@@ -1182,7 +1192,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 ),
               );
               return Right<String, Reservation>(newReservation);
-
             },
           ),
         );
@@ -1310,7 +1319,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
   }
 
-
   void updateSearchQuery(String query) {
     final String trimmedQuery = query.trim();
     final List<Service> foundedServices = state.availableServices
@@ -1419,8 +1427,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       final User? createdBy = state.availableUsers.firstWhereOrNull(
         (User u) => u.id == r?.createdBy,
       );
-      final String dayName = r != null 
-          ? DateFormat('EEEE', 'en_US').format(r.startTime) 
+      final String dayName = r != null
+          ? DateFormat('EEEE', 'en_US').format(r.startTime)
           : '';
       _eventSender?.addEvent(
         AnalyticsEvent(
@@ -1428,15 +1436,20 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           properties: <String, dynamic>{
             'id': r?.id ?? '',
             'number': r?.id ?? '',
-            'create_date': r != null ? DateFormat('yyyy-MM-dd').format(r.startTime) : '',
-            'date': r != null ? DateFormat('yyyy-MM-dd').format(r.startTime) : '',
+            'create_date': r != null
+                ? DateFormat('yyyy-MM-dd').format(r.startTime)
+                : '',
+            'date': r != null
+                ? DateFormat('yyyy-MM-dd').format(r.startTime)
+                : '',
             'time': r != null ? DateFormat('HH:mm').format(r.startTime) : '',
             'day_name': dayName,
             'status': r?.status.name ?? '',
             'amount': r?.totalPrice.toString() ?? '0.0',
             'specialist_name': specialist?.name ?? '',
             'created_by': createdBy?.name ?? '',
-            'services': r?.services.map((Service s) => s.name).toList() ?? <String>[],
+            'services':
+                r?.services.map((Service s) => s.name).toList() ?? <String>[],
             'customer_name': state.client?.name ?? '',
             'customer_phone': state.client?.phoneNumber ?? '',
             'customer_country_code': state.client?.dialCode ?? '',

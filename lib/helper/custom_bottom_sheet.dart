@@ -395,6 +395,7 @@ class CustomBottomSheet {
     required String currency,
     required double actualPrice,
     String? reservationId,
+    bool isEdit = false,
 
     /// Optional: A ValueNotifier that allows dynamic updates to enableNearpay
     /// after the sheet is already open. This is useful when the value comes
@@ -421,7 +422,8 @@ class CustomBottomSheet {
           eventTags.payAppointmentScreen,
           properties: <String, dynamic>{
             'is_shareek_pay_enabled': enableNearpayNotifier?.value == true,
-            'selected_payment_method': (defaultPaymentMethod ?? PaymentMethod.credit).name,
+            'selected_payment_method':
+                (defaultPaymentMethod ?? PaymentMethod.credit).name,
           },
         ),
       );
@@ -811,17 +813,17 @@ class CustomBottomSheet {
                                   isLoading: isLoading,
                                   onToggle: (bool value) {
                                     setState(() => useNearpay = value);
-                                      if (reservationId != null) {
-                                        eventSender?.addEvent(
-                                          AnalyticsEvent(
-                                            value
-                                                ? eventTags
+                                    if (reservationId != null) {
+                                      eventSender?.addEvent(
+                                        AnalyticsEvent(
+                                          value
+                                              ? eventTags
                                                     .enableShareekPayClicked
-                                                : eventTags
+                                              : eventTags
                                                     .disableShareekPayClicked,
-                                          ),
-                                        );
-                                      }
+                                        ),
+                                      );
+                                    }
                                   },
                                 ),
                                 kGap30,
@@ -1264,6 +1266,15 @@ class CustomBottomSheet {
                                 return;
                               }
 
+                              // Track confirm button click (only for new appointments)
+                              if (!isEdit) {
+                                eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    eventTags.confirmNewAppointmentClicked,
+                                  ),
+                                );
+                              }
+
                               bool closeSheet = true;
 
                               final double finalCredit =
@@ -1274,6 +1285,18 @@ class CustomBottomSheet {
                                   showNearpay &&
                                   useNearpay &&
                                   finalCredit > 0;
+
+                              // Track confirm appointment payment (for existing appointments)
+                              if (isEdit && reservationId != null) {
+                                eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    shouldUseNearpay
+                                        ? eventTags
+                                              .confirmAppointmentPaymentWithShareekPay
+                                        : eventTags.confirmAppointmentPayment,
+                                  ),
+                                );
+                              }
 
                               Tuple5<PaymentMethod, double, double, bool, bool>
                               resultTuple =

@@ -411,15 +411,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
           (Either<ApiException, void> value) => value.fold(
             (ApiException l) {
               safeEmit(state.copyWith(requestStatus: RequestStatus.failure));
-              _eventSender?.addEvent(
-                AnalyticsEvent(
-                  _eventTags.confirmAppointmentFailure,
-                  properties: <String, dynamic>{
-                    'failure_reason': l.message,
-                    'response_code': l.statusCode.toString(),
-                  },
-                ),
-              );
               return Left<String, Reservation>(l.message);
             },
             (r) async {
@@ -431,9 +422,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                   requestStatus: RequestStatus.success,
                   reservation: updatedReservation,
                 ),
-              );
-              _eventSender?.addEvent(
-                AnalyticsEvent(_eventTags.confirmAppointmentSuccessfull),
               );
               return Right<String, Reservation>(updatedReservation);
             },

@@ -304,9 +304,11 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       context: context,
       currency: currency,
       actualPrice: actualPrice,
+      reservationId: reservation.id,
       defaultPaymentMethod:
           userSettingsCubit.state.userPreferences.defaultPaymentMethod,
       enableNearpayNotifier: enableNearpayNotifier,
+      isEdit: true,
       onConfirm: (BuildContext sheetContext, Tuple5<PaymentMethod, double, double, bool, bool> result) async {
         // Use a completer to control sheet closing and return flow result
         final Completer<bool> flowCompleter = Completer<bool>();
@@ -1413,18 +1415,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       onPressed: state.requestStatus.isLoading
                                           ? null
                                           : () {
-                                              _eventSender?.addItemClickEvent(
-                                                properties: <String, dynamic>{
-                                                  'item_type':
-                                                      'reservation_action',
-                                                  'action': 'cancel',
-                                                  'reservation_id':
-                                                      reservation.id,
-                                                  'specialist_id':
-                                                      reservation.specialistId,
-                                                },
-                                              );
-
                                               if (isFunctionActionAccessible()) {
                                                 onCancel(context);
                                               }
@@ -1478,17 +1468,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                   .isLoading) {
                                                 return;
                                               }
-                                              _eventSender?.addItemClickEvent(
-                                                properties: <String, dynamic>{
-                                                  'item_type':
-                                                      'confirm_reservation',
-                                                  'action': 'confirm',
-                                                  'reservation_id':
-                                                      reservation.id,
-                                                  'specialist_id':
-                                                      reservation.specialistId,
-                                                },
-                                              );
                                               if (isFunctionActionAccessible()) {
                                                 onConfirmReservation(context);
                                               }

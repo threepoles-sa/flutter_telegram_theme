@@ -112,7 +112,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     }
 
     final ReservationViewMode previousViewMode = state.viewMode;
-    
+
     // Track view type change event
     eventSender?.addEvent(
       AnalyticsEvent(
@@ -123,18 +123,21 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         },
       ),
     );
-    
+
     emit(state.copyWith(viewMode: viewMode));
 
-    // When returning to list view, reload list data so it is always fresh and
-    // to avoid the prior scenario where calendar loads overwrote list data.
+    // When returning to list view, only reload if list data is empty.
+    // List and calendar data are now stored separately, so switching views
+    // doesn't clobber data anymore.
     if (viewMode == ReservationViewMode.list &&
         previousViewMode != ReservationViewMode.list) {
-      if (!isClosed) {
-        emit(state.copyWith(requestStatus: RequestStatus.loading));
+      if (state.reservations.data.isEmpty) {
+        if (!isClosed) {
+          emit(state.copyWith(requestStatus: RequestStatus.loading));
+        }
+        // Fire and forget; UI already shows loading state.
+        unawaited(updateReservationGroup(reloadAllData: false));
       }
-      // Fire and forget; UI already shows loading state.
-      unawaited(updateReservationGroup(reloadAllData: false));
       return;
     }
 
@@ -254,6 +257,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       ),
     );
     if (refreshImmediately) {
+      // Track refresh event
+      eventSender?.addEvent(
+        AnalyticsEvent(shareekEventTags.refreshAppointmentsMonth),
+      );
       // Cancel any pending debounce and fetch immediately, forcing reload
       _dateRangeDebounceTimer?.cancel();
       unawaited(_fetchDataForCurrentView(forceReload: true));
@@ -271,6 +278,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       ),
     );
     if (refreshImmediately) {
+      // Track refresh event
+      eventSender?.addEvent(
+        AnalyticsEvent(shareekEventTags.refreshAppointments3days),
+      );
       _dateRangeDebounceTimer?.cancel();
       unawaited(_fetchDataForCurrentView(forceReload: true));
     } else {
@@ -449,7 +460,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 return false;
               },
               (QueryList<Reservation> value) {
-
                 final Map<String, List<Reservation>> newDailyReservations =
                     value.data.toList().groupIntoDays();
 
@@ -582,7 +592,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   /// update derived groupings. Optionally refresh from server afterwards.
   void upsertReservation(Reservation reservation, {bool refreshAfter = true}) {
     // Helper to insert or replace reservation in a QueryList
-    QueryList<Reservation> _upsertInQueryList(
+    QueryList<Reservation> upsertInQueryList(
       QueryList<Reservation> queryList,
       Reservation r,
     ) {
@@ -598,12 +608,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       return queryList.copyWith(data: data);
     }
 
-    final QueryList<Reservation> updatedListReservations = _upsertInQueryList(
+    final QueryList<Reservation> updatedListReservations = upsertInQueryList(
       state.reservations,
       reservation,
     );
     final QueryList<Reservation> updatedCalendarReservations =
-        _upsertInQueryList(state.calendarReservations, reservation);
+        upsertInQueryList(state.calendarReservations, reservation);
 
     // Update services and packages like updateReservation
     List<Service> updatedAllServices = state.allServices.toList();
