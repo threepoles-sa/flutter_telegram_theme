@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
+export 'summary_stats_card.dart';
 
 class SummaryCard extends StatelessWidget {
   final String title;
@@ -43,8 +44,9 @@ class SummaryCard extends StatelessWidget {
         children: <Widget>[
           if (isIconExist)
             Padding(
-              padding:
-                  EdgeInsets.only(bottom: isDescriptionExist ? 10 : spacing),
+              padding: EdgeInsets.only(
+                bottom: isDescriptionExist ? 10 : spacing,
+              ),
               child: icon ?? const SizedBox(),
             ),
           if (isDescriptionExist)
@@ -60,8 +62,9 @@ class SummaryCard extends StatelessWidget {
           FittedBox(
             child: Text(
               title,
-              style: textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],

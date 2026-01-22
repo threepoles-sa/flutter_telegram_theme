@@ -1172,6 +1172,7 @@
   "custom_time": "حسب ضرورت وقت",
   "invite_benefits": "شیئر کرنے کے فوائد",
   "url_copied": "یو آر ایل کاپی ہو گیا",
+  "invalid_url": "غلط URL",
   "code_copied": "کوڈ کاپی ہو گیا",
   "copy_code": "کوڈ کاپی کریں",
   "subscriptions_record": "سبسکرپشنز کا ریکارڈ",
@@ -1395,5 +1396,17 @@
   "home_upcoming_appointments": "آنے والی ملاقاتیں",
   "summary_for_salon": "سیلون کا خلاصہ",
   "home_quick_booking": "فوری بکنگ",
-  "home_add_reservation_now": "ابھی ریزرویشن شامل کریں"
+  "home_add_reservation_now": "ابھی ریزرویشن شامل کریں",
+  "reservation_website_management": {
+    "title": "ریزرویشن ویب سائٹ مینجمنٹ",
+    "current_link": "موجودہ لنک",
+    "copy_link": "لنک نقل کریں",
+    "open_link": "لنک کھولیں",
+    "appearance": "ظاہری شکل",
+    "salon_stats": "سیلون کے اعداد و شمار",
+    "reservations_count": "رزرویشنز کی تعداد",
+    "visitors_count": "زائرین کی تعداد",
+    "total_amount": "کل ریزرویشن رقم",
+    "confirm": "تصدیق کریں"
+  }
 }

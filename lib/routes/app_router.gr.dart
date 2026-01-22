@@ -1816,6 +1816,22 @@ class ReservationManagementRouteArgs {
 }
 
 /// generated route for
+/// [ReservationWebsiteManagementView]
+class ReservationWebsiteManagementRoute extends PageRouteInfo<void> {
+  const ReservationWebsiteManagementRoute({List<PageRouteInfo>? children})
+    : super(ReservationWebsiteManagementRoute.name, initialChildren: children);
+
+  static const String name = 'ReservationWebsiteManagementRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReservationWebsiteManagementView();
+    },
+  );
+}
+
+/// generated route for
 /// [SalonPathView]
 class SalonPathRoute extends PageRouteInfo<void> {
   const SalonPathRoute({List<PageRouteInfo>? children})

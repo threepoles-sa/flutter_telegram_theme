@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:salon_template/modules/salon_paths/models/salon_path_model.dart';
+import 'package:salon_template/modules/reservation_website_management/models/salon_path_model.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 
 class SalonPathState extends Equatable {

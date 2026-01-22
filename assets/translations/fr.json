@@ -1172,6 +1172,7 @@
   "custom_time": "Heure personnalisée",
   "invite_benefits": "Avantages du partage",
   "url_copied": "URL copiée",
+  "invalid_url": "URL invalide",
   "code_copied": "Code copié",
   "copy_code": "Copier le code",
   "subscriptions_record": "Historique des abonnements",
@@ -1395,5 +1396,17 @@
   "home_upcoming_appointments": "Rendez-vous à venir",
   "summary_for_salon": "Résumé du salon",
   "home_quick_booking": "Réservation rapide",
-  "home_add_reservation_now": "Ajoutez des réservations maintenant"
+  "home_add_reservation_now": "Ajoutez des réservations maintenant",
+  "reservation_website_management": {
+    "title": "Gestion du site de réservation",
+    "current_link": "Lien actuel",
+    "copy_link": "Copier le lien",
+    "open_link": "Ouvrir le lien",
+    "appearance": "Apparence",
+    "salon_stats": "Statistiques du salon",
+    "reservations_count": "Nombre de réservations",
+    "visitors_count": "Nombre de visiteurs",
+    "total_amount": "Montant total des réservations",
+    "confirm": "Confirmer"
+  }
 }

@@ -1174,6 +1174,7 @@
   "custom_time": "Custom time",
   "invite_benefits": "Benefits of Sharing",
   "url_copied": "URL Copied",
+  "invalid_url": "Invalid URL",
   "code_copied": "Code Copied",
   "copy_code": "Copy Code",
   "salon_path_required": "Path is required",
@@ -1444,5 +1445,17 @@
   "home_upcoming_appointments": "Upcoming appointments",
   "summary_for_salon": "Summary for salon",
   "home_quick_booking": "Quick booking",
-  "home_add_reservation_now": "Add reservations now"
+  "home_add_reservation_now": "Add reservations now",
+  "reservation_website_management": {
+    "title": "Reservation Website Management",
+    "current_link": "Current link",
+    "copy_link": "Copy link",
+    "open_link": "Open link",
+    "appearance": "Appearance",
+    "salon_stats": "Salon statistics",
+    "reservations_count": "Number of reservations",
+    "visitors_count": "Number of visitors",
+    "total_amount": "Total reservations amount",
+    "confirm": "Confirm"
+  }
 }

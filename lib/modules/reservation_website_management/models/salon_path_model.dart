@@ -7,10 +7,14 @@ class SalonPath {
   final bool canChangePath;
 
   bool get isPreviousActive =>
-      previousExpiresAt != null &&
-      DateTime.now().isBefore(previousExpiresAt!);
+      previousExpiresAt != null && DateTime.now().isBefore(previousExpiresAt!);
 
-  SalonPath({required this.current, this.previous, this.previousExpiresAt, this.canChangePath = true});
+  SalonPath({
+    required this.current,
+    this.previous,
+    this.previousExpiresAt,
+    this.canChangePath = true,
+  });
 
   factory SalonPath.fromResponse(Map<String, dynamic> json) {
     final Map<String, dynamic> item = json['data'] is Map<String, dynamic>
@@ -38,7 +42,7 @@ class SalonPath {
       current: current ?? '',
       previous: previous,
       previousExpiresAt: expires,
-      canChangePath: canChangePath,      
+      canChangePath: canChangePath,
     );
   }
 

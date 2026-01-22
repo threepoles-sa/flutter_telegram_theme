@@ -46,10 +46,11 @@ import 'package:salon_template/modules/post_details/post_details_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
 import 'package:salon_template/modules/reservation_confirm/reservation_confirm_view.dart';
 import 'package:salon_template/modules/reservation_details/reservation_details_view.dart';
+import 'package:salon_template/modules/reservation_website_management/reservation_website_management_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
 import 'package:salon_template/modules/client_management/client_details_view.dart';
-import 'package:salon_template/modules/salon_paths/views/salon_path_view.dart';
+import 'package:salon_template/modules/reservation_website_management/views/salon_path_view.dart';
 import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
 import 'package:salon_template/modules/setup_salon_complete/complete_account_view.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
@@ -240,7 +241,7 @@ class AppRouter extends RootStackRouter {
           restorationId: (RouteMatch route) => route.name,
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
-
+        
         AutoRoute(page: SetupSalonRoute.page, path: DeepLinks.setupSalon),
         AutoRoute(page: AppSettingsRoute.page, path: DeepLinks.appSettings),
         AutoRoute(page: SalonSettingsRoute.page, path: DeepLinks.salonSettings),
@@ -311,7 +312,7 @@ class AppRouter extends RootStackRouter {
           path: DeepLinks.shareekWhatsConfig,
         ),
         AutoRoute(page: PostDetailsRoute.page),
-        AutoRoute(page: SalonPathRoute.page, path: DeepLinks.salonPath),
+        AutoRoute(page: ReservationWebsiteManagementRoute.page, path: DeepLinks.reservationWebsiteManagement),
         AutoRoute(page: ShareekWhatsRoute.page, path: DeepLinks.shareekWhats),
       ],
     ),

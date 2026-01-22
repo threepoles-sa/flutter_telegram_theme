@@ -17,12 +17,10 @@ class PatternGrid extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Column(children: children);
-  }
+  Widget build(BuildContext context) => Column(children: children);
 }
 
-enum PatternGridTilePosition { first, middle, last }
+enum PatternGridTilePosition { first, middle, last, single }
 
 class PatternGridTile extends StatelessWidget {
   final IconData? icon;
@@ -76,7 +74,9 @@ class PatternGridTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: backgroundColor ?? Colors.white,
               border: Border(
-                top: position == PatternGridTilePosition.first
+                top:
+                    position == PatternGridTilePosition.first ||
+                        position == PatternGridTilePosition.single
                     ? const BorderSide(color: kLightGrayF2)
                     : BorderSide.none,
                 left: const BorderSide(color: kLightGrayF2),
@@ -85,10 +85,10 @@ class PatternGridTile extends StatelessWidget {
               ),
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(
-                  position == PatternGridTilePosition.first ? 16 : 0,
+                  position == PatternGridTilePosition.first || position == PatternGridTilePosition.single ? 16 : 0,
                 ),
                 bottom: Radius.circular(
-                  position == PatternGridTilePosition.last ? 16 : 0,
+                  position == PatternGridTilePosition.last || position == PatternGridTilePosition.single ? 16 : 0,
                 ),
               ),
             ),

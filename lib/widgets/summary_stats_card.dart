@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+
+import 'package:salon_template/constants/app_constants.dart';
+
+/// A card variant used to present a row of statistic tiles and an optional
+/// "more" action below them. This mirrors the layout used in the
+/// Reservation Website Management and Home summary sections.
+class SummaryStatsCard extends StatelessWidget {
+  final List<SummaryStatTile> children;
+  final Widget? moreButton;
+
+  const SummaryStatsCard({required this.children, this.moreButton, super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: kWhiteColor,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: kWhiteColor200),
+    ),
+    child: Column(
+      children: <Widget>[
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            const double gap = 12;
+            final double itemWidth = (constraints.maxWidth - gap) / 2;
+
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              alignment: WrapAlignment.center,
+              children: children
+                  .map(
+                    (SummaryStatTile e) => SizedBox(
+                      width: itemWidth,
+                      child: e,
+                    ),
+                  )
+                  .toList(),
+            );
+          },
+        ),
+        if (moreButton != null) ...[const SizedBox(height: 18), moreButton!],
+      ],
+    ),
+  );
+}
+
+class SummaryStatTile extends StatelessWidget {
+  final Widget? iconWidget;
+  final IconData? icon;
+  final String value;
+  final String label;
+
+  const SummaryStatTile({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.iconWidget,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
+    final ColorScheme colors = theme.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
+      child: Row(
+        spacing: 12,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(8),
+            margin: const EdgeInsets.only(top: 4),
+            decoration: BoxDecoration(
+              color: colors.onTertiary,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: iconWidget ?? Icon(icon, size: 18, color: Colors.black),
+          ),
+
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                value,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+
+              Text(
+                label,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.tertiary,
+                  height: 1,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -69,10 +69,7 @@ class HomeSummarySection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: context.isLtr
                         ? <Widget>[
-                            const Icon(
-                              Icons.chevron_left,
-                              size: 20,
-                            ),
+                            const Icon(Icons.chevron_left, size: 20),
 
                             Text(
                               LocaleKeys.more_reports.tr(),
@@ -85,10 +82,7 @@ class HomeSummarySection extends StatelessWidget {
                               style: theme.textTheme.bodyMedium,
                             ),
 
-                            const Icon(
-                              Icons.chevron_right,
-                              size: 20,
-                            ),
+                            const Icon(Icons.chevron_right, size: 20),
                           ],
                   ),
                 ),

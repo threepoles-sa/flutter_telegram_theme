@@ -104,7 +104,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
     context: context,
   );
 
-
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;

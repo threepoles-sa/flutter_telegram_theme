@@ -110,6 +110,8 @@ final class AppStrings {
   static const String packageReceiveIcon =
       'assets/images/icons/package-receive.svg';
   static const String peopleIcon = 'assets/images/icons/people.svg';
+  static const String copyIcon = 'assets/images/icons/copy_icon.svg';
+  static const String eyeIcon = 'assets/images/icons/eye_icon.svg';
   static const String sarIcon = 'assets/images/icons/sar.svg';
   static const String chatNotificationsIcon =
       'assets/images/icons/chat-notifications.svg';

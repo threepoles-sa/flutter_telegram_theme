@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
-import 'package:salon_template/modules/salon_paths/models/salon_path_model.dart';
+import 'package:salon_template/modules/reservation_website_management/models/salon_path_model.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';

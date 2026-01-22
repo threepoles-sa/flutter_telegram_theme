@@ -1172,6 +1172,7 @@
   "custom_time": "وقت مخصص",
   "invite_benefits": "فوائد المشاركة",
   "url_copied": "تم نسخ الرابط",
+  "invalid_url": "الرابط غير صالح",
   "code_copied": "تم نسخ الكود",
   "copy_code": "نسخ الكود",
   "salon_path_required": "الرجاء إدخال المسار",
@@ -1441,5 +1442,17 @@
   "home_upcoming_appointments": "المواعيد القادمة",
   "summary_for_salon": "ملخص للصالون",
   "home_quick_booking": "حجز سريع",
-  "home_add_reservation_now": "أضف حجزًا الآن"
+  "home_add_reservation_now": "أضف حجزًا الآن",
+  "reservation_website_management": {
+    "title": "إدارة موقع الحجوزات",
+    "current_link": "الرابط الحالي",
+    "copy_link": "نسخ الرابط",
+    "open_link": "فتح الرابط",
+    "appearance": "المظهر",
+    "salon_stats": "إحصائيات الصالون",
+    "reservations_count": "عدد الحجوزات",
+    "visitors_count": "عدد الزائرين",
+    "total_amount": "إجمالي مبلغ الحجوزات",
+    "confirm": "تأكيد"
+  }
 }
