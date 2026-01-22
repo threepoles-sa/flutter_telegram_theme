@@ -60,7 +60,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     // and doesn't feel like a quick flicker.
     _hideController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 650),
     );
   }
 
@@ -319,7 +319,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                 'phone_${backFromValueProp ? 1 : 0}',
                               ),
                               delay: effectiveDelay(
-                                const Duration(milliseconds: 250),
+                                const Duration(milliseconds: 320),
                                 backFromValueProp,
                               ),
                               startAnimation: _isLoginMode,
@@ -331,11 +331,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             // mode so that after swapping the staggered delays match
                             // the visual order.
                             final Duration loginDelayBase = _isLoginMode
-                                ? const Duration(milliseconds: 150)
-                                : const Duration(milliseconds: 50);
+                                ? const Duration(milliseconds: 200)
+                                : const Duration(milliseconds: 80);
                             final Duration registerDelayBase = _isLoginMode
-                                ? const Duration(milliseconds: 50)
-                                : const Duration(milliseconds: 150);
+                                ? const Duration(milliseconds: 80)
+                                : const Duration(milliseconds: 200);
 
                             final Widget
                             registerButton = StaggeredAnimationItem(
@@ -354,18 +354,19 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                     ) => Transform.scale(
                                       scale: _buttonScale,
                                       child: IndicatorButton(
-                                        text: LocaleKeys.create_new_salon_account.tr(),
+                                        text: LocaleKeys
+                                            .create_new_salon_account
+                                            .tr(),
                                         isLoading: false,
-                                        bgColor: kOnBoardingPrimaryColor,
-                                        textColor: Colors.white,
+                                        bgColor: Colors.white,
+                                        textColor: kOnBoardingPrimaryColor,
+                                        outlined: true,
+                                        borderColor: kOnBoardingPrimaryColor,
                                         isEnabled: !loginState.isLoading,
                                         onPressed: () {
                                           if (widget.onRegisterTap != null) {
                                             // Trigger fade animation instead of rect reveal
-                                            widget.onRegisterTap!(
-                                              Rect.zero,
-                                              0,
-                                            );
+                                            widget.onRegisterTap!(Rect.zero, 0);
                                           } else {
                                             context
                                                 .read<OnboardingCubit>()
@@ -391,206 +392,198 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   child: IndicatorButton(
                                     text: LocaleKeys.login.tr(),
                                     isLoading: loginState.isLoading,
-                                    bgColor: Colors.white,
-                                    textColor: kOnBoardingPrimaryColor,
-                                    outlined: true,
-                                    borderColor: kOnBoardingPrimaryColor,
+                                    bgColor: kOnBoardingPrimaryColor,
+                                    textColor: Colors.white,
                                     isEnabled: !loginState.isLoading,
                                     onPressed: () async {
-                                        // If not in login mode, animate into it by first
-                                        // hiding the current buttons (slide down + fade),
-                                        // then flipping the mode so staggered items run.
-                                        if (!_isLoginMode &&
-                                            !_isAnimatingMode) {
-                                          setState(() {
-                                            _isAnimatingMode = true;
-                                          });
+                                      // If not in login mode, animate into it by first
+                                      // hiding the current buttons (slide down + fade),
+                                      // then flipping the mode so staggered items run.
+                                      if (!_isLoginMode && !_isAnimatingMode) {
+                                        setState(() {
+                                          _isAnimatingMode = true;
+                                        });
 
-                                          // run hide animation
-                                          await _hideController.forward();
+                                        // run hide animation
+                                        await _hideController.forward();
 
+                                        if (!context.mounted) {
+                                          return;
+                                        }
+
+                                        // persist mode in cubit so returning preserves it
+                                        context
+                                            .read<OnboardingCubit>()
+                                            .setWelcomeLoginMode(true);
+                                        setState(() {
+                                          _isLoginMode = true;
+                                        });
+
+                                        // allow staggered phone/buttons to animate in
+                                        await Future<void>.delayed(
+                                          const Duration(milliseconds: 20),
+                                        );
+
+                                        setState(() {
+                                          _isAnimatingMode = false;
+                                        });
+
+                                        // reset controller so it can run again later
+                                        _hideController.reset();
+                                        return;
+                                      }
+                                      if (loginState.isLoading) {
+                                        return;
+                                      }
+
+                                      // In login mode: run the same logic as LoginView.login
+                                      final LoginCubit loginCubit = loginCtx
+                                          .read<LoginCubit>();
+                                      if (loginCubit
+                                          .state
+                                          .loginStatus
+                                          .isLoading) {
+                                        return;
+                                      }
+
+                                      if (_phoneFormKey.currentState
+                                              ?.validate() ??
+                                          false) {
+                                        loginCubit.startLoginProcess();
+
+                                        bool? isUserHasPassword;
+                                        await loginCubit
+                                            .checkUserPassword()
+                                            .then(
+                                              (Either<String, bool> value) =>
+                                                  value.fold(
+                                                    (String l) =>
+                                                        CustomSnackBar.error(
+                                                          context,
+                                                          message: l,
+                                                        ),
+                                                    (bool r) =>
+                                                        isUserHasPassword = r,
+                                                  ),
+                                            );
+
+                                        if (isUserHasPassword != null) {
                                           if (!context.mounted) {
                                             return;
                                           }
 
-                                          // persist mode in cubit so returning preserves it
-                                          context
-                                              .read<OnboardingCubit>()
-                                              .setWelcomeLoginMode(true);
-                                          setState(() {
-                                            _isLoginMode = true;
-                                          });
+                                          await AuthHelper.startAuthProcess(
+                                            context: context,
+                                            phoneNumber: _phoneController.text,
+                                            isPasswordExist:
+                                                isUserHasPassword ?? false,
+                                            authSettings: GetIt.I<AppServices>()
+                                                .authSettings,
+                                            onCancel: (_) =>
+                                                context.mounted &&
+                                                    !loginCubit.isClosed
+                                                ? loginCubit.endLoginProcess()
+                                                : null,
+                                            onMoveToOTP: () async {
+                                              final Either<
+                                                ApiException,
+                                                Map<String, dynamic>
+                                              >
+                                              result = await loginCubit
+                                                  .sendOtp();
+                                              if (!context.mounted) {
+                                                return false;
+                                              }
 
-                                          // allow staggered phone/buttons to animate in
-                                          await Future<void>.delayed(
-                                            const Duration(milliseconds: 260),
-                                          );
-
-                                          setState(() {
-                                            _isAnimatingMode = false;
-                                          });
-
-                                          // reset controller so it can run again later
-                                          _hideController.reset();
-                                          return;
-                                        }
-                                        if (loginState.isLoading) {
-                                          return;
-                                        }
-
-                                        // In login mode: run the same logic as LoginView.login
-                                        final LoginCubit loginCubit = loginCtx
-                                            .read<LoginCubit>();
-                                        if (loginCubit
-                                            .state
-                                            .loginStatus
-                                            .isLoading) {
-                                          return;
-                                        }
-
-                                        if (_phoneFormKey.currentState
-                                                ?.validate() ??
-                                            false) {
-                                          loginCubit.startLoginProcess();
-
-                                          bool? isUserHasPassword;
-                                          await loginCubit
-                                              .checkUserPassword()
-                                              .then(
-                                                (Either<String, bool> value) =>
-                                                    value.fold(
-                                                      (String l) =>
-                                                          CustomSnackBar.error(
-                                                            context,
-                                                            message: l,
-                                                          ),
-                                                      (bool r) =>
-                                                          isUserHasPassword = r,
-                                                    ),
-                                              );
-
-                                          if (isUserHasPassword != null) {
-                                            if (!context.mounted) {
-                                              return;
-                                            }
-
-                                            await AuthHelper.startAuthProcess(
-                                              context: context,
-                                              phoneNumber:
-                                                  _phoneController.text,
-                                              isPasswordExist:
-                                                  isUserHasPassword ?? false,
-                                              authSettings:
-                                                  GetIt.I<AppServices>()
-                                                      .authSettings,
-                                              onCancel: (_) =>
-                                                  context.mounted &&
-                                                      !loginCubit.isClosed
-                                                  ? loginCubit.endLoginProcess()
-                                                  : null,
-                                              onMoveToOTP: () async {
-                                                final Either<
-                                                  ApiException,
-                                                  Map<String, dynamic>
-                                                >
-                                                result = await loginCubit
-                                                    .sendOtp();
-                                                if (!context.mounted) {
-                                                  return false;
-                                                }
-
-                                                return result.fold(
-                                                  (ApiException error) async {
-                                                    logger.w(
-                                                      'Error occurred while sending OTP: ${error.statusCode}',
+                                              return result.fold(
+                                                (ApiException error) async {
+                                                  logger.w(
+                                                    'Error occurred while sending OTP: ${error.statusCode}',
+                                                  );
+                                                  if (error.statusNumber ==
+                                                      404) {
+                                                    CustomSnackBar.error(
+                                                      context,
+                                                      message: error.message,
                                                     );
-                                                    if (error.statusNumber ==
-                                                        404) {
-                                                      CustomSnackBar.error(
-                                                        context,
-                                                        message: error.message,
+                                                    // await context.appRouter.push(
+                                                    //   OnboardingRoute(
+                                                    //     flowTypeParam:
+                                                    //         OnboardingFlowType
+                                                    //             .register
+                                                    //             .getString(),
+                                                    //   ),
+                                                    // );
+                                                  } else {
+                                                    CustomSnackBar.warning(
+                                                      context,
+                                                      message: error.message,
+                                                    );
+                                                  }
+                                                  return false;
+                                                },
+                                                (Map<String, dynamic> data) {
+                                                  context.appRouter
+                                                      .push(
+                                                        OtpRoute(
+                                                          verificationPurpose:
+                                                              VerificationPurpose
+                                                                  .login,
+                                                          dialCode: loginCubit
+                                                              .state
+                                                              .selectedCountry
+                                                              .phoneCode,
+                                                          phoneNumber:
+                                                              _phoneController
+                                                                  .text,
+                                                          otp:
+                                                              data['otp'] ??
+                                                              data['code'] ??
+                                                              '',
+                                                          objectId:
+                                                              data['object_id'] ??
+                                                              '',
+                                                        ),
+                                                      )
+                                                      .whenComplete(
+                                                        () =>
+                                                            context.mounted &&
+                                                                !loginCubit
+                                                                    .isClosed
+                                                            ? loginCubit
+                                                                  .endLoginProcess()
+                                                            : null,
                                                       );
-                                                      // await context.appRouter.push(
-                                                      //   OnboardingRoute(
-                                                      //     flowTypeParam:
-                                                      //         OnboardingFlowType
-                                                      //             .register
-                                                      //             .getString(),
-                                                      //   ),
-                                                      // );
-                                                    } else {
-                                                      CustomSnackBar.warning(
-                                                        context,
-                                                        message: error.message,
-                                                      );
-                                                    }
-                                                    return false;
-                                                  },
-                                                  (Map<String, dynamic> data) {
-                                                    context.appRouter
-                                                        .push(
-                                                          OtpRoute(
-                                                            verificationPurpose:
-                                                                VerificationPurpose
-                                                                    .login,
-                                                            dialCode: loginCubit
-                                                                .state
-                                                                .selectedCountry
-                                                                .phoneCode,
-                                                            phoneNumber:
-                                                                _phoneController
-                                                                    .text,
-                                                            otp:
-                                                                data['otp'] ??
-                                                                data['code'] ??
-                                                                '',
-                                                            objectId:
-                                                                data['object_id'] ??
-                                                                '',
-                                                          ),
-                                                        )
-                                                        .whenComplete(
-                                                          () =>
-                                                              context.mounted &&
-                                                                  !loginCubit
-                                                                      .isClosed
-                                                              ? loginCubit
-                                                                    .endLoginProcess()
-                                                              : null,
-                                                        );
-                                                    return true;
-                                                  },
-                                                );
-                                              },
-                                              onSubmitForm:
-                                                  (
-                                                    String? password,
-                                                    bool isViaQuickLogin,
-                                                  ) async {
-                                                    if (context.mounted) {
-                                                      await loginCubit.login(
-                                                        context: context,
-                                                        password:
-                                                            password ?? '',
-                                                        isViaQuickLogin:
-                                                            isViaQuickLogin,
-                                                      );
-                                                    }
-                                                  },
-                                            );
-                                          } else {
-                                            if (context.mounted) {
-                                              loginCubit.endLoginProcess();
-                                            }
+                                                  return true;
+                                                },
+                                              );
+                                            },
+                                            onSubmitForm:
+                                                (
+                                                  String? password,
+                                                  bool isViaQuickLogin,
+                                                ) async {
+                                                  if (context.mounted) {
+                                                    await loginCubit.login(
+                                                      context: context,
+                                                      password: password ?? '',
+                                                      isViaQuickLogin:
+                                                          isViaQuickLogin,
+                                                    );
+                                                  }
+                                                },
+                                          );
+                                        } else {
+                                          if (context.mounted) {
+                                            loginCubit.endLoginProcess();
                                           }
                                         }
-                                      },
-                                    ),
+                                      }
+                                    },
                                   ),
                                 ),
-                              );
-
-
+                              ),
+                            );
 
                             // Keep a stable layout: compute ordered buttons and render
                             // them with a fixed gap so spacing remains identical.
@@ -664,7 +657,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                             final Widget incomingButtons = _isLoginMode
                                 ? AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 300),
+                                    duration: const Duration(milliseconds: 220),
                                     switchInCurve: Curves.easeOutCubic,
                                     switchOutCurve: Curves.easeInCubic,
                                     transitionBuilder:
