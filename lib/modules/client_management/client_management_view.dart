@@ -218,7 +218,7 @@ class _ClientManagementViewState extends State<ClientManagementView> {
                         controller: _scrollController,
                         slivers: <Widget>[
                           const HeaderLocator.sliver(),
-                          const SliverGap(50),
+                          const SliverGap(20),
 
                           SliverPadding(
                             padding: const EdgeInsets.symmetric(

@@ -22,7 +22,6 @@ class ClientManagementCubit extends Cubit<ClientManagementState> {
       emit(
         state.copyWith(
           requestStatus: RequestStatus.loading,
-          clients: const QueryList<Client>(data: <Client>[]),
         ),
       );
     }

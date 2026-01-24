@@ -210,7 +210,8 @@ class _SupplierManagementViewState extends State<SupplierManagementView> {
                         controller: _scrollController,
                         slivers: <Widget>[
                           const HeaderLocator.sliver(),
-                          const SliverGap(50),
+                          const SliverGap(20),
+                          
                           SliverPadding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,

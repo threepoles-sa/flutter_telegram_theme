@@ -29,7 +29,6 @@ class SupplierManagementCubit extends Cubit<SupplierManagementState> {
       emit(
         state.copyWith(
           requestStatus: RequestStatus.loading,
-          suppliers: const QueryList<Supplier>(data: <Supplier>[]),
           clearError: true,
         ),
       );
