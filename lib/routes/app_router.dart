@@ -155,6 +155,23 @@ class AppRouter extends RootStackRouter {
           restorationId: (RouteMatch route) => route.name,
           guards: <AutoRouteGuard>[NewReservationGuard(), SubscriptionGuard()],
         ),
+
+        // Reservation Details
+        AutoRoute(
+          restorationId: (RouteMatch route) =>
+              '${route.name}-${route.params.get('id')}',
+          page: ReservationDetailsRoute.page,
+          path: '${DeepLinks.reservationDetails}/:id',
+        ),
+
+        AutoRoute(
+          restorationId: (RouteMatch route) =>
+              '${route.name}-${route.params.get('id')}',
+          page: PurchaseDetailsRoute.page,
+          path: 'purchase_details/:id',
+          guards: <AutoRouteGuard>[CheckDataGuard()],
+        ),
+
         AutoRoute(
           page: NavigationBarRoute.page,
           path: DeepLinks.navigationBar,
@@ -241,7 +258,7 @@ class AppRouter extends RootStackRouter {
           restorationId: (RouteMatch route) => route.name,
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
-        
+
         AutoRoute(page: SetupSalonRoute.page, path: DeepLinks.setupSalon),
         AutoRoute(page: AppSettingsRoute.page, path: DeepLinks.appSettings),
         AutoRoute(page: SalonSettingsRoute.page, path: DeepLinks.salonSettings),
@@ -312,7 +329,10 @@ class AppRouter extends RootStackRouter {
           path: DeepLinks.shareekWhatsConfig,
         ),
         AutoRoute(page: PostDetailsRoute.page),
-        AutoRoute(page: ReservationWebsiteManagementRoute.page, path: DeepLinks.reservationWebsiteManagement),
+        AutoRoute(
+          page: ReservationWebsiteManagementRoute.page,
+          path: DeepLinks.reservationWebsiteManagement,
+        ),
         AutoRoute(page: ShareekWhatsRoute.page, path: DeepLinks.shareekWhats),
       ],
     ),
