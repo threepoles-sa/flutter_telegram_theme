@@ -1,9 +1,14 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:salon_template/constants/app_constants.dart';
-// build_context_x is not required here
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SupplierCard extends StatelessWidget {
   final Supplier? supplier;
@@ -28,7 +33,12 @@ class SupplierCard extends StatelessWidget {
     // Use a dummy supplier when requesting loading skeletons so the
     // same ListTile structure is shown by Skeletonizer.
     final Supplier displaySupplier =
-        supplier ?? const Supplier(name: 'Test Test', phoneNumber: '123456789', dialCode: '966');
+        supplier ??
+        const Supplier(
+          name: 'Test Test',
+          phoneNumber: '123456789',
+          dialCode: '966',
+        );
 
     final String name = displaySupplier.name.trim();
     final String phone = displaySupplier.fullPhoneNumber.trim();
@@ -47,6 +57,25 @@ class SupplierCard extends StatelessWidget {
               .join()
               .toUpperCase()
         : (phone.isNotEmpty ? phone.characters.first : '?');
+
+    // Normalize phone and action state
+    final String rawNumber = displaySupplier.fullPhoneNumber;
+    final String digitsOnly = rawNumber.replaceAll(RegExp(r'[^0-9+]'), '');
+    final String waNumber = digitsOnly.replaceAll('+', '');
+    final bool hasPhone = digitsOnly.isNotEmpty;
+    final bool actionsEnabled = !isLoading && hasPhone;
+
+    final ThemeData theme = Theme.of(context);
+    final ChipThemeData chipTheme = ChipTheme.of(context);
+    final Color actionBackgroundColor = isLoading
+        ? (chipTheme.disabledColor ??
+              chipTheme.backgroundColor ??
+              Colors.grey.shade300)
+        : (chipTheme.backgroundColor ?? theme.colorScheme.surface);
+
+    final Color iconColor = (isLoading || !hasPhone)
+        ? kDarkWhiteColor500.withOpacity(0.45)
+        : kBlackColor;
 
     const TextStyle defaultTitleStyle = TextStyle(fontSize: 17);
     const TextStyle defaultSubtitleStyle = TextStyle(
@@ -81,12 +110,134 @@ class SupplierCard extends StatelessWidget {
                 ),
               )
             : null,
-        trailing: const Skeleton.ignore(
-          child: Icon(Icons.chevron_right, color: kDarkWhiteColor500),
+        trailing: Skeleton.ignore(
+          child: Row(
+            spacing: 8,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _ActionBox(
+                backgroundColor: actionBackgroundColor,
+                icon: FaIcon(
+                  FontAwesomeIcons.whatsapp,
+                  size: 18,
+                  color: iconColor,
+                ),
+                onPressed: actionsEnabled
+                    ? () async {
+                        if (waNumber.isEmpty) {
+                          CustomSnackBar.error(
+                            context,
+                            message: LocaleKeys.invalid_url.tr(),
+                          );
+                          return;
+                        }
+                        final Uri uri = Uri.parse('https://wa.me/$waNumber');
+                        try {
+                          if (await canLaunchUrl(uri)) {
+                            await launchUrl(
+                              uri,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          } else {
+                            CustomSnackBar.error(
+                              context,
+                              message: LocaleKeys.invalid_url.tr(),
+                            );
+                          }
+                        } catch (_) {
+                          CustomSnackBar.error(
+                            context,
+                            message: LocaleKeys.invalid_url.tr(),
+                          );
+                        }
+                      }
+                    : null,
+              ),
+
+              _ActionBox(
+                backgroundColor: actionBackgroundColor,
+                icon: Icon(Icons.call, size: 18, color: iconColor),
+                onPressed: actionsEnabled
+                    ? () async {
+                        if (digitsOnly.isEmpty) {
+                          CustomSnackBar.error(
+                            context,
+                            message: LocaleKeys.invalid_url.tr(),
+                          );
+                          return;
+                        }
+                        final Uri uri = Uri(scheme: 'tel', path: digitsOnly);
+                        try {
+                          if (await canLaunchUrl(uri)) {
+                            await launchUrl(uri);
+                          } else {
+                            CustomSnackBar.error(
+                              context,
+                              message: LocaleKeys.invalid_url.tr(),
+                            );
+                          }
+                        } catch (_) {
+                          CustomSnackBar.error(
+                            context,
+                            message: LocaleKeys.invalid_url.tr(),
+                          );
+                        }
+                      }
+                    : null,
+              ),
+
+              _ActionBox(
+                backgroundColor: actionBackgroundColor,
+                icon: Icon(Icons.copy, size: 18, color: iconColor),
+                onPressed: actionsEnabled
+                    ? () async {
+                        await Clipboard.setData(
+                          ClipboardData(text: digitsOnly),
+                        );
+                        CustomSnackBar.successful(
+                          context,
+                          message: LocaleKeys.code_copied.tr(),
+                        );
+                      }
+                    : null,
+              ),
+            ],
+          ),
         ),
         shape: kUnSelectedCardShapeBorder,
         onTap: onTap,
       ),
     );
   }
+}
+
+class _ActionBox extends StatelessWidget {
+  final Color backgroundColor;
+  final Widget icon;
+  final VoidCallback? onPressed;
+
+  const _ActionBox({
+    required this.backgroundColor,
+    required this.icon,
+    this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 44,
+    height: 44,
+    decoration: BoxDecoration(
+      color: backgroundColor,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Center(
+      child: IconButton(
+        splashRadius: 20,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+        icon: icon,
+        onPressed: onPressed,
+      ),
+    ),
+  );
 }
