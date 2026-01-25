@@ -49,6 +49,7 @@ import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -94,6 +95,8 @@ class _IntroViewState extends State<IntroView>
   Timer? _loadWatchdogTimer;
   bool _didNavigateAway = false;
   String? _errorMessage;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  bool _introEventSent = false;
 
   // EventSender eventSender = EventSender(
   //   postHogApiKey: Env.postHogApiKey,
@@ -132,6 +135,10 @@ class _IntroViewState extends State<IntroView>
 
     // Start the animation and load data in parallel
     _animationController.forward();
+
+    // Track intro_screen event
+    _trackIntroScreen();
+
     // Fetch data when the splash screen initializes
     loadData();
 
@@ -241,6 +248,44 @@ class _IntroViewState extends State<IntroView>
     super.dispose();
   }
 
+  /// Track intro_screen event when splash screen loads
+  /// Note: This is called from initState but EventSender may not be registered yet.
+  /// The actual event is tracked after EventSender is registered in _setupEventSender.
+  void _trackIntroScreen() {
+    // No-op here - actual tracking happens in _trackIntroScreenEarly() or Step 8
+  }
+
+  /// Track intro_screen event early in loadData, before any early exits
+  void _trackIntroScreenEarly() {
+    if (_introEventSent) return;
+
+    // Try to get existing EventSender
+    if (GetIt.I.isRegistered<EventSender>()) {
+      _introEventSent = true;
+      GetIt.I<EventSender>().addEvent(AnalyticsEvent(_eventTags.introScreen));
+      return;
+    }
+
+    // Create a minimal EventSender just for tracking intro_screen
+    _introEventSent = true;
+    final EventSender eventSender = EventSender(
+      providers: <AnalyticsProvider>[
+        MixpanelProvider(token: Env.mixpanelToken),
+        PostHogProvider(
+          apiKey: Env.postHogApiKey,
+          host: Env.postHogHost,
+          debug: kDebugMode,
+        ),
+      ],
+      flavor: flavor.name,
+      userId: '',
+      currentPathGetter: () => 'intro_screen',
+      userProperties: <String, Object>{'environment': flavor.name},
+    );
+    GetIt.I.registerSingleton<EventSender>(eventSender);
+    eventSender.addEvent(AnalyticsEvent(_eventTags.introScreen));
+  }
+
   void _markNavigatedAway() {
     _didNavigateAway = true;
     _loadWatchdogTimer?.cancel();
@@ -266,9 +311,7 @@ class _IntroViewState extends State<IntroView>
     }
     try {
       _markNavigatedAway();
-      context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-        OnboardingRoute(),
-      ]);
+      context.appRouter.replaceAll(<PageRouteInfo<Object?>>[OnboardingRoute()]);
     } catch (navError, navStack) {
       logger.e(
         'Failed to navigate to login in fallback',
@@ -632,7 +675,20 @@ class _IntroViewState extends State<IntroView>
       GetIt.I.registerSingleton<EventSender>(eventSender);
       return eventSender;
     } else {
-      return GetIt.I<EventSender>();
+      // Update existing EventSender with user properties if available
+      final EventSender existingEventSender = GetIt.I<EventSender>();
+      if (appServices?.user != null) {
+        existingEventSender.setUserId(
+          appServices?.user?.id ?? '',
+          userProperties: <String, Object>{
+            'name': appServices?.user?.name ?? '',
+            'phone_number': appServices?.user?.fullPhoneNumber ?? '',
+            'salon_name': appServices?.salon?.name ?? '',
+            'environment': flavor.name,
+          },
+        );
+      }
+      return existingEventSender;
     }
   }
 
@@ -1041,6 +1097,9 @@ class _IntroViewState extends State<IntroView>
     });
 
     try {
+      // Track intro_screen event early (before any early exits)
+      _trackIntroScreenEarly();
+
       CountryHelper.getCountryCode();
 
       if (GetIt.I.isRegistered<AppServices>() &&
@@ -1214,6 +1273,12 @@ class _IntroViewState extends State<IntroView>
 
       // Step 8: Setup event sender
       final EventSender eventSender = _setupEventSender(appServices);
+
+      // Track intro_screen event now that EventSender is registered
+      if (!_introEventSent) {
+        _introEventSent = true;
+        eventSender.addEvent(AnalyticsEvent(_eventTags.introScreen));
+      }
 
       // Step 9: Prefetch onboarding content and register singleton
       final OnboardingRepository onboardingRepository = OnboardingRepository(

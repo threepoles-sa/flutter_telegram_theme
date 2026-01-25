@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
@@ -10,13 +11,15 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_item_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
-
+import 'package:salon_template/modules/onboarding/data/models/onboarding_option_model.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_submission_model.dart';
 import 'package:salon_template/modules/onboarding/data/repositories/onboarding_repository.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 
 class OnboardingCubit extends Cubit<OnboardingState> {
@@ -70,17 +73,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   Future<void> initialize() async {
-    // Track onboarding start event
-    eventSender?.addEvent(
-      AnalyticsEvent(
-        eventTags.onboardingStarted,
-        properties: <String, dynamic>{
-          'is_login_mode': isLoginMode,
-          'is_complete_account': isCompleteAccount,
-        },
-      ),
-    );
-
     emit(state.copyWith(isLoading: true, error: null));
 
     // If prefetch service has content (loaded while in intro view), use it
@@ -101,26 +93,20 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         emit(state.copyWith(content: content, isLoading: false));
       }
     } catch (e) {
-      // Track onboarding error
-      eventSender?.addEvent(
-        AnalyticsEvent(
-          eventTags.onboardingError,
-          properties: <String, dynamic>{
-            'error': e.toString(),
-          },
-        ),
-      );
       emit(state.copyWith(isLoading: false, error: e.toString()));
     }
 
     // Check if onboarding is incomplete (e.g. user registered but didn't finish flow)
     final AppServices? appServices = GetIt.I.getSafe<AppServices>();
     final String? statusName = appServices?.salon?.status.name;
-    final String cachedStatus = GetIt.I.getSafe<CacheBase>()?.getString('onboarding_status') ?? '';
+    final String cachedStatus =
+        GetIt.I.getSafe<CacheBase>()?.getString('onboarding_status') ?? '';
 
-    final bool isBeforeReg = statusName == SalonStatus.onboardingIncompleteBeforeReg.name ||
+    final bool isBeforeReg =
+        statusName == SalonStatus.onboardingIncompleteBeforeReg.name ||
         cachedStatus == SalonStatus.onboardingIncompleteBeforeReg.value;
-    final bool isAfterReg = statusName == SalonStatus.onboardingIncompleteAfterReg.name ||
+    final bool isAfterReg =
+        statusName == SalonStatus.onboardingIncompleteAfterReg.name ||
         cachedStatus == SalonStatus.onboardingIncompleteAfterReg.value;
 
     if (isBeforeReg) {
@@ -129,9 +115,12 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     } else if (isAfterReg) {
       // Resume from after registration, skip registration/welcome screens
       emit(state.copyWith(skipRegistration: true, resumedAfterReg: true));
-      final String? targetKey = OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(state.content);
+      final String? targetKey =
+          OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(
+            state.content,
+          );
       // Jumps to first after-registration dynamic screen
-      final int targetIndex = targetKey != null 
+      final int targetIndex = targetKey != null
           ? OnboardingScreenBuilder.getIndexForKey(
               targetKey,
               state.content,
@@ -156,22 +145,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     String? optionText,
     String? notes,
   }) {
-    // Track answer selection
-    eventSender?.addEvent(
-      AnalyticsEvent(
-        eventTags.onboardingAnswerSelected,
-        properties: <String, dynamic>{
-          'section_key': sectionKey,
-          'answer_id': answerId,
-          'has_text_input': optionText != null && optionText.isNotEmpty,
-        },
-      ),
-    );
-
     final Map<String, OnboardingAnswerModel> updatedAnswers =
         Map<String, OnboardingAnswerModel>.from(state.answers);
 
-    final OnboardingAnswerModel existingAnswer = updatedAnswers[sectionKey] ??
+    final OnboardingAnswerModel existingAnswer =
+        updatedAnswers[sectionKey] ??
         OnboardingAnswerModel(
           sectionKey: sectionKey,
           items: <OnboardingAnswerItemModel>[],
@@ -202,8 +180,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final Map<String, OnboardingAnswerModel> updatedAnswers =
         Map<String, OnboardingAnswerModel>.from(state.answers);
 
-    final OnboardingAnswerItemModel updatedItem =
-        item.copyWith(optionText: textInput);
+    final OnboardingAnswerItemModel updatedItem = item.copyWith(
+      optionText: textInput,
+    );
     updatedAnswers[sectionKey] = existingAnswer.addOrUpdateItem(updatedItem);
 
     emit(state.copyWith(answers: updatedAnswers));
@@ -224,15 +203,19 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final Map<String, OnboardingAnswerModel> updatedAnswers =
         Map<String, OnboardingAnswerModel>.from(state.answers);
 
-    final bool isSelected = currentItems.any((e) => e.optionId == answerId);
+    final bool isSelected = currentItems.any(
+      (OnboardingAnswerItemModel e) => e.optionId == answerId,
+    );
 
     if (isSelected) {
       // Remove the selection
       final OnboardingAnswerModel updated =
-          (existingAnswer ?? OnboardingAnswerModel(
-            sectionKey: sectionKey,
-            items: <OnboardingAnswerItemModel>[],
-          )).removeItem(answerId);
+          (existingAnswer ??
+                  OnboardingAnswerModel(
+                    sectionKey: sectionKey,
+                    items: <OnboardingAnswerItemModel>[],
+                  ))
+              .removeItem(answerId);
       updatedAnswers[sectionKey] = updated;
     } else {
       // Check for max selections limit
@@ -244,11 +227,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       final List<OnboardingAnswerItemModel> updatedItems =
           List<OnboardingAnswerItemModel>.from(currentItems);
 
-      updatedItems.add(OnboardingAnswerItemModel(
-        optionId: answerId,
-        optionText: optionText,
-        notes: notes,
-      ));
+      updatedItems.add(
+        OnboardingAnswerItemModel(
+          optionId: answerId,
+          optionText: optionText,
+          notes: notes,
+        ),
+      );
 
       updatedAnswers[sectionKey] = OnboardingAnswerModel(
         sectionKey: sectionKey,
@@ -301,16 +286,84 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   void nextScreen() {
     if (!state.isLastScreen) {
-      // Track screen navigation
-      eventSender?.addEvent(
-        AnalyticsEvent(
-          eventTags.onboardingNextScreen,
-          properties: <String, dynamic>{
-            'from_index': state.currentScreenIndex,
-            'to_index': state.currentScreenIndex + 1,
-          },
-        ),
+      // Get current section key for tracking
+      final String? currentKey = OnboardingScreenBuilder.getSectionKeyAt(
+        state.currentScreenIndex,
+        state.content,
+        state.isCompleteAccount,
+        skipRegistration: state.skipRegistration,
       );
+
+      // Track OnBoarding_Started:
+      // 1. When leaving welcome screen (index 0) in register flow
+      // 2. When on first screen (index 0) of complete account flow
+      if (state.currentScreenIndex == 0) {
+        if (!state.isCompleteAccount &&
+            !state.skipRegistration &&
+            currentKey == 'welcome') {
+          // Register flow: fire when leaving welcome screen
+          eventSender?.addEvent(AnalyticsEvent(eventTags.onBoardingStarted));
+        } else if (state.isCompleteAccount && currentKey != null) {
+          // Complete account flow: fire when on first screen
+          eventSender?.addEvent(AnalyticsEvent(eventTags.onBoardingStarted));
+        }
+      }
+
+      // Track next_click event with dynamic section name
+      // Skip 'welcome' (not part of onboarding), 'register_step1', 'register_step2',
+      // 'complete_account_step1', and 'complete_account_step2' (have specific events)
+      if (currentKey != null &&
+          currentKey.isNotEmpty &&
+          currentKey != 'welcome' &&
+          currentKey != 'register_step1' &&
+          currentKey != 'register_step2' &&
+          currentKey != 'complete_account_step1' &&
+          currentKey != 'complete_account_step2') {
+        // Get current answer for this section
+        final OnboardingAnswerModel? currentAnswer = state.answers[currentKey];
+        final List<int> answerIds =
+            currentAnswer?.items
+                .map((OnboardingAnswerItemModel e) => e.optionId)
+                .toList() ??
+            <int>[];
+
+        // Get answer texts by looking up option IDs in the section's options
+        final OnboardingScreenModel? section = state.content?.getSection(
+          currentKey,
+        );
+        final List<String> answerTexts = <String>[];
+        if (section != null && section.options != null) {
+          for (final int id in answerIds) {
+            final OnboardingOptionModel option = section.options!.firstWhere(
+              (OnboardingOptionModel o) => o.answerId == id,
+              orElse: () => OnboardingOptionModel(
+                id: id.toString(),
+                text: const <String, String>{},
+              ),
+            );
+            final String optionText = option.text['en'] ?? '';
+            if (optionText.isNotEmpty) {
+              answerTexts.add(optionText);
+            }
+          }
+        }
+
+        // Get the question text from content model
+        final String questionText =
+            state.content?.getSection(currentKey)?.getTitle('en') ?? currentKey;
+
+        eventSender?.addEvent(
+          AnalyticsEvent(
+            eventTags.onboardingSectionNextClicked(currentKey),
+            properties: <String, dynamic>{
+              'question_id': currentKey,
+              'question': questionText,
+              'Answer_id': answerIds.join(','),
+              'Answer': answerTexts.join(','),
+            },
+          ),
+        );
+      }
 
       // Dismiss keyboard before navigation to prevent it from appearing on next screen
       FocusManager.instance.primaryFocus?.unfocus();
@@ -320,38 +373,88 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       pageController.jumpToPage(nextIndex);
 
       // Check if we just passed OTP screen to mark as resumedAfterReg for future steps
+      final bool justFinishedOtp = currentKey == 'otp_verification';
+
+      emit(
+        state.copyWith(
+          currentScreenIndex: nextIndex,
+          resumedAfterReg: state.resumedAfterReg || justFinishedOtp,
+        ),
+      );
+
+      // Track the new screen event
+      _trackCurrentScreenEvent();
+    }
+  }
+
+  /// Track the current screen event with dynamic section name
+  void _trackCurrentScreenEvent() {
+    final String? currentKey = OnboardingScreenBuilder.getSectionKeyAt(
+      state.currentScreenIndex,
+      state.content,
+      state.isCompleteAccount,
+      skipRegistration: state.skipRegistration,
+    );
+
+    // Skip 'welcome' (not part of onboarding), 'register_step1', 'register_step2',
+    // 'complete_account_step1', and 'complete_account_step2' (have specific events)
+    if (currentKey != null &&
+        currentKey.isNotEmpty &&
+        currentKey != 'welcome' &&
+        currentKey != 'register_step1' &&
+        currentKey != 'register_step2' &&
+        currentKey != 'complete_account_step1' &&
+        currentKey != 'complete_account_step2') {
+      // Get sortOrder from backend model
+      final OnboardingScreenModel? section = state.content?.getSection(
+        currentKey,
+      );
+      final int order = section?.sortOrder ?? state.currentScreenIndex;
+
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.onboardingSectionScreen(currentKey),
+          properties: <String, dynamic>{'order': order},
+        ),
+      );
+    }
+  }
+
+  void previousScreen({bool skipTracking = false}) {
+    if (state.canGoBack) {
+      // Get current section key for tracking
       final String? currentKey = OnboardingScreenBuilder.getSectionKeyAt(
         state.currentScreenIndex,
         state.content,
         state.isCompleteAccount,
         skipRegistration: state.skipRegistration,
       );
-      final bool justFinishedOtp = currentKey == 'otp_verification';
 
-      emit(state.copyWith(
-        currentScreenIndex: nextIndex,
-        resumedAfterReg: state.resumedAfterReg || justFinishedOtp,
-      ));
-    }
-  }
-
-  void previousScreen() {
-    if (state.canGoBack) {
-      // Track back navigation
-      eventSender?.addEvent(
-        AnalyticsEvent(
-          eventTags.onboardingPreviousScreen,
-          properties: <String, dynamic>{
-            'from_index': state.currentScreenIndex,
-            'to_index': state.currentScreenIndex - 1,
-          },
-        ),
-      );
+      // Track previous_click event with dynamic section name (unless skipTracking is true)
+      // Skip 'welcome' (not part of onboarding), 'register_step1', 'register_step2',
+      // 'complete_account_step1', and 'complete_account_step2' (have specific events)
+      if (!skipTracking &&
+          currentKey != null &&
+          currentKey.isNotEmpty &&
+          currentKey != 'welcome' &&
+          currentKey != 'register_step1' &&
+          currentKey != 'register_step2' &&
+          currentKey != 'complete_account_step1' &&
+          currentKey != 'complete_account_step2') {
+        eventSender?.addEvent(
+          AnalyticsEvent(
+            eventTags.onboardingSectionPreviousClicked(currentKey),
+          ),
+        );
+      }
 
       final int prevIndex = state.currentScreenIndex - 1;
       // Jump to avoid conflict with collapse animation
       pageController.jumpToPage(prevIndex);
       emit(state.copyWith(currentScreenIndex: prevIndex));
+
+      // Track the new screen event
+      _trackCurrentScreenEvent();
     }
   }
 
@@ -372,57 +475,35 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           ..remove(sectionKey);
     emit(state.copyWith(answers: updatedAnswers));
   }
+
   /// Submit onboarding answers to backend.
   /// When [silent] is true, don't emit loading/error states (for intermediate submissions).
   Future<bool> submitOnboarding({
     String status = 'active',
     bool silent = false,
   }) async {
-    // Track submission attempt
-    eventSender?.addEvent(
-      AnalyticsEvent(
-        eventTags.onboardingSubmitAttempt,
-        properties: <String, dynamic>{
-          'answers_count': state.answers.length,
-        },
-      ),
-    );
-
     if (!silent) {
       emit(state.copyWith(isLoading: true));
     }
 
     // Submit onboarding answers to backend
     final OnboardingSubmissionModel submission = getSubmission(status: status);
-    final result = await repository.submitOnboardingAnswers(submission);
+    final Either<ApiException, void> result = await repository
+        .submitOnboardingAnswers(submission);
 
     return result.fold(
-      (error) {
-        // Track submission failure
-        eventSender?.addEvent(
-          AnalyticsEvent(
-            eventTags.onboardingSubmitFailed,
-            properties: <String, dynamic>{
-              'error': error.message,
-            },
-          ),
-        );
-
+      (ApiException error) {
         if (!silent) {
           emit(state.copyWith(isLoading: false, error: error.message));
         }
         return false;
       },
       (_) {
-        // Track successful submission
-        eventSender?.addEvent(
-          AnalyticsEvent(
-            eventTags.onboardingSubmitSuccess,
-            properties: <String, dynamic>{
-              'answers_count': state.answers.length,
-            },
-          ),
-        );
+        // Track OnBoarding_finished event on success
+        // Only fire when NOT silent (i.e., final submission, not intermediate registration)
+        if (!silent) {
+          eventSender?.addEvent(AnalyticsEvent(eventTags.onBoardingFinished));
+        }
 
         if (!silent) {
           emit(state.copyWith(isLoading: false, isCompleted: true));
@@ -443,18 +524,20 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// Otherwise, sends 'onboardingIncompleteAfterReg' status.
   /// This is used after successful registration (OTP or Complete Account).
   void markAsRegistered() {
-    final bool isLastScreen = 
+    final bool isLastScreen =
         state.content?.afterRegistrationSections.isEmpty ?? false;
-    
-    final String status = isLastScreen 
-        ? SalonStatus.active.value 
+
+    final String status = isLastScreen
+        ? SalonStatus.active.value
         : SalonStatus.onboardingIncompleteAfterReg.value;
-    
+
     // Mark as after-registration so logout button shows on first after-reg screen
     emit(state.copyWith(resumedAfterReg: true));
-    
-    submitOnboarding(status: status, silent: true)
-        .catchError((Object e) => false);
+
+    submitOnboarding(
+      status: status,
+      silent: true,
+    ).catchError((Object e) => false);
 
     GetIt.I.get<CacheBase>().putString('onboarding_status', status);
   }

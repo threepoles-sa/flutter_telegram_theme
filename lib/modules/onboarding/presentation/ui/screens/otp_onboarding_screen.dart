@@ -51,6 +51,9 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
 
   bool _isSubmitting = false;
 
+  /// Track if OTP was pasted
+  bool _isPasted = false;
+
   bool get _isAndroid => !kIsWeb && Platform.isAndroid;
 
   /// Public method to trigger OTP validation from outside
@@ -63,6 +66,8 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
   void initState() {
     super.initState();
     _init();
+    // Track screen event for registration OTP
+    eventSender?.addEvent(AnalyticsEvent(eventTags.createNewSalonOtpScreen));
   }
 
   void _init() {
@@ -158,6 +163,24 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
   }
 
   Future<void> _pasteCode() async {
+    _isPasted = true;
+
+    // Get referral code from RegisterCubit
+    final RegisterCubit? registerCubit = context.read<RegisterCubit?>();
+    final String referralCode = registerCubit?.state.referralCode ?? '';
+
+    // Track paste event for registration OTP
+    eventSender?.addEvent(
+      AnalyticsEvent(
+        eventTags.createNewSalonOtpPasteClicked,
+        properties: <String, dynamic>{
+          'is_pasted': true,
+          'otp_code': otpController.text,
+          'invetation_code': referralCode,
+        },
+      ),
+    );
+
     await OtpPasteUtil.pasteCode(
       context: context,
       otpController: otpController,
@@ -186,15 +209,16 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
     final RegisterState registerState = registerCubit.state;
     final String dialCode = registerState.otpDialCode ?? '';
     final String phoneNumber = registerState.otpPhoneNumber ?? '';
+    final String referralCode = registerState.referralCode ?? '';
 
-    // Track OTP submit event
+    // Track confirm click event for registration OTP
     eventSender?.addEvent(
       AnalyticsEvent(
-        eventTags.otpRequested,
+        eventTags.createNewSalonOtpConfirmClicked,
         properties: <String, dynamic>{
-          'dial_code': dialCode,
-          'phone_number': phoneNumber,
-          'verificationPurpose': VerificationPurpose.register.name,
+          'is_pasted': _isPasted,
+          'otp_code': otpController.text,
+          'invetation_code': referralCode,
         },
       ),
     );
@@ -219,16 +243,9 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
 
           // Move to next onboarding screen
           if (mounted) {
-            // Track OTP success event
+            // Track OTP validation success event for registration
             eventSender?.addEvent(
-              AnalyticsEvent(
-                eventTags.otpSent,
-                properties: <String, dynamic>{
-                  'dial_code': dialCode,
-                  'phone_number': phoneNumber,
-                  'verificationPurpose': VerificationPurpose.register.name,
-                },
-              ),
+              AnalyticsEvent(eventTags.createNewSalonOtpValidationSuccess),
             );
 
             onboardingCubit.markAsRegistered();
@@ -243,15 +260,13 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
     }
 
     if (errorMessage.isNotEmpty && mounted) {
-      // Track OTP failure event
+      // Track OTP validation failed event for registration
       eventSender?.addEvent(
         AnalyticsEvent(
-          eventTags.otpFailedToSend,
+          eventTags.createNewSalonOtpValidationFailed,
           properties: <String, dynamic>{
-            'dial_code': dialCode,
-            'phone_number': phoneNumber,
-            'verificationPurpose': VerificationPurpose.register.name,
-            'errorMessage': errorMessage,
+            'failure_reason': errorMessage,
+            'response_code': 'VALIDATION_FAILED',
           },
         ),
       );
@@ -367,8 +382,17 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
 
                     // Edit text button
                     GestureDetector(
-                      onTap: () =>
-                          context.read<OnboardingCubit>().previousScreen(),
+                      onTap: () {
+                        // Track edit phone click event for registration OTP
+                        eventSender?.addEvent(
+                          AnalyticsEvent(
+                            eventTags.createNewSalonOtpEditPhoneClicked,
+                          ),
+                        );
+                        
+                        // Navigate back using previousScreen with skipTracking to avoid generic event
+                        context.read<OnboardingCubit>().previousScreen(skipTracking: true);
+                      },
                       child: Text(
                         LocaleKeys.edit.tr(),
                         style: OnboardingStyles.bodyStyle(context).copyWith(
@@ -455,6 +479,13 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
                             ? TextButton(
                                 key: const ValueKey<int>(1),
                                 onPressed: () async {
+                                  // Track resend OTP event for registration
+                                  eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      eventTags.createNewSalonResendOtpClicked,
+                                    ),
+                                  );
+
                                   await _otpCubit?.resendOtp(
                                     dialCode: dialCode,
                                     phoneNumber: phoneNumber,

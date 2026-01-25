@@ -288,13 +288,13 @@ class OtpCubit extends Cubit<OtpState> {
         AnalyticsEvent(
           errorMessage.isEmpty
               ? ShareekEventTags.instance.otpValidationSuccess
-              : ShareekEventTags.instance.otpValidationSuccess,
+              : ShareekEventTags.instance.otpValidationFailed,
           properties: <String, dynamic>{
             'dial_code': dialCode,
             'phone_number': phoneNumber,
             'verificationPurpose': verificationPurpose.name,
             'screen_name': globalAppRouter.current.name,
-            if (errorMessage.isNotEmpty) 'error': errorMessage,
+            if (errorMessage.isNotEmpty) 'failure_reason': errorMessage,
           },
         ),
       );

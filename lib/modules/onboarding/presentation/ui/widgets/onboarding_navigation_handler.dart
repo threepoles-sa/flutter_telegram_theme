@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -17,11 +18,16 @@ import 'package:salon_template/modules/onboarding/presentation/screens/onboardin
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/one_signal_service.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 
 class OnboardingNavigationHandler {
+  static final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  static EventSender? get _eventSender =>
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+
   /// Handle next button press with screen-specific logic
   static Future<void> handleNext({
     required BuildContext context,
@@ -32,8 +38,6 @@ class OnboardingNavigationHandler {
   }) async {
     final OnboardingCubit cubit = context.read<OnboardingCubit>();
 
-
-
     switch (config.type) {
       case OnboardingScreenType.registerStep1:
         // Validate step 1 and move to step 2
@@ -43,6 +47,16 @@ class OnboardingNavigationHandler {
               registerCubit1.validateStep1?.call() ?? false;
 
           if (isStep1Valid) {
+            // Track create_new_salon_name_next_clicked with attributes
+            _eventSender?.addEvent(
+              AnalyticsEvent(
+                _eventTags.createNewSalonNameNextClicked,
+                properties: <String, dynamic>{
+                  'image_url': registerCubit1.state.salonLogo?.path ?? '',
+                  'salon_name': registerCubit1.state.salonName ?? '',
+                },
+              ),
+            );
             cubit.nextScreen();
           }
         } else {
@@ -58,11 +72,28 @@ class OnboardingNavigationHandler {
               registerCubit2.validateStep2?.call() ?? false;
 
           if (isStep2Valid) {
+            // Track create_new_salon_phone_send_otp_clicked with attributes
+            _eventSender?.addEvent(
+              AnalyticsEvent(
+                _eventTags.createNewSalonPhoneSendOtpClicked,
+                properties: <String, dynamic>{
+                  'country_code':
+                      registerCubit2.state.selectedCountry.phoneCode,
+                  'phone_number': registerCubit2.state.phoneNumber ?? '',
+                  'invetation_code': registerCubit2.state.referralCode ?? '',
+                },
+              ),
+            );
+
             // Register without answers (answers will be submitted after OTP success)
             await registerCubit2.registerSalon(context);
             // After successful registration, move to OTP screen
             if (registerCubit2.state.requestStatus == RequestStatus.success) {
+              // Note: create_new_salon_generate_otp_success is already tracked in RegisterCubit.registerSalon()
               cubit.nextScreen();
+            } else if (registerCubit2.state.requestStatus ==
+                RequestStatus.failure) {
+              // Note: create_new_salon_generate_otp_failed is now tracked in RegisterCubit.registerSalon()
             }
           }
         } else {
@@ -82,6 +113,16 @@ class OnboardingNavigationHandler {
               completeAccountCubit1.validateStep1?.call() ?? false;
 
           if (isStep1Valid) {
+            // Track complete_account_name_next_clicked with attributes
+            _eventSender?.addEvent(
+              AnalyticsEvent(
+                _eventTags.completeAccountNameNextClicked,
+                properties: <String, dynamic>{
+                  'image_url': completeAccountCubit1.state.logo?.path ?? '',
+                  'salon_name': completeAccountCubit1.state.salonName ?? '',
+                },
+              ),
+            );
             cubit.nextScreen();
           }
         } else {
@@ -98,9 +139,20 @@ class OnboardingNavigationHandler {
               completeAccountCubit2.validateStep2?.call() ?? false;
 
           if (isStep2Valid) {
+            // Track complete_account_referral_next_clicked with attributes
+            _eventSender?.addEvent(
+              AnalyticsEvent(
+                _eventTags.completeAccountReferralNextClicked,
+                properties: <String, dynamic>{
+                  'referral_code':
+                      completeAccountCubit2.state.referralCode ?? '',
+                },
+              ),
+            );
+
             // Submit complete account without answers
             await completeAccountCubit2.submit();
-            
+
             // Submit onboarding answers after successful account completion
             // Fire and forget - don't block navigation or show errors
             if (completeAccountCubit2.state.status == RequestStatus.success) {
@@ -114,70 +166,72 @@ class OnboardingNavigationHandler {
         break;
 
       default:
-    // Generic check for last screen to trigger submission
-    if (cubit.state.isLastScreen) {
-      // Submit onboarding final active status
-      final bool success = await cubit.submitOnboarding(status: SalonStatus.active.value);
+        // Generic check for last screen to trigger submission
+        if (cubit.state.isLastScreen) {
+          // Submit onboarding final active status
+          final bool success = await cubit.submitOnboarding(
+            status: SalonStatus.active.value,
+          );
 
-      if (!success) {
-        // Show error snackbar if submission failed
-        if (context.mounted) {
-          final String errorMessage =
-              cubit.state.error ?? LocaleKeys.error_happened.tr();
-          context.showErrorSnackBar(message: errorMessage);
+          if (!success) {
+            // Show error snackbar if submission failed
+            if (context.mounted) {
+              final String errorMessage =
+                  cubit.state.error ?? LocaleKeys.error_happened.tr();
+              context.showErrorSnackBar(message: errorMessage);
+            }
+            return;
+          }
+
+          // On success, fade background to white then navigate
+          if (!context.mounted) {
+            return;
+          }
+          // Fade to white
+          setFadeToWhite(true);
+          await Future.delayed(const Duration(milliseconds: 450));
+
+          if (!context.mounted) {
+            return;
+          }
+
+          cubit.restoreDefaultSystemUi();
+
+          // Handle different flow types
+
+          // FirstLaunch or Register flows - show welcome sheet
+          final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+          if (appServices == null) {
+            // Fallback to login if no app services
+            AutoRouter.of(context).replace(OnboardingRoute(isLoginMode: true));
+            return;
+          }
+
+          // Update salon status to active in memory so guard doesn't redirect back
+          final Salon? currentSalon = appServices.salon;
+          if (currentSalon != null) {
+            await appServices.updateSalon(
+              currentSalon.copyWith(status: SalonStatus.active),
+            );
+          }
+
+          GetIt.I.get<CacheBase>().removeKey('onboarding_status');
+          context.router.replace(NavigationBarRoute());
+          return;
         }
-        return;
-      }
 
-      // On success, fade background to white then navigate
-      if (!context.mounted) {
-        return;
-      }
-      // Fade to white
-      setFadeToWhite(true);
-      await Future.delayed(const Duration(milliseconds: 450));
-
-      if (!context.mounted) {
-        return;
-      }
-
-      cubit.restoreDefaultSystemUi();
-
-      // Handle different flow types
-
-      // FirstLaunch or Register flows - show welcome sheet
-      final AppServices? appServices = GetIt.I.getSafe<AppServices>();
-      if (appServices == null) {
-        // Fallback to login if no app services
-        AutoRouter.of(context).replace(OnboardingRoute(isLoginMode: true));
-        return;
-      }
-      
-      // Update salon status to active in memory so guard doesn't redirect back
-      final Salon? currentSalon = appServices.salon;
-      if (currentSalon != null) {
-        await appServices.updateSalon(
-          currentSalon.copyWith(status: SalonStatus.active),
-        );
-      }
-      
-      GetIt.I.get<CacheBase>().removeKey('onboarding_status');
-      context.router.replace(NavigationBarRoute());
-      return;
-    }
-
-    // Skippable screens - clear if no selection
-    if (config.canSkip(cubit.state) && !config.hasSelection(cubit.state)) {
-        if (config.screenId != null) {
-          cubit.clearAnswer(sectionKey: config.screenId!);
+        // Skippable screens - clear if no selection
+        if (config.canSkip(cubit.state) && !config.hasSelection(cubit.state)) {
+          if (config.screenId != null) {
+            cubit.clearAnswer(sectionKey: config.screenId!);
+          }
         }
-    }
 
-    // Normal navigation for everything else
-    cubit.nextScreen();
+        // Normal navigation for everything else
+        cubit.nextScreen();
+    }
   }
-}
-  
+
   /// Handle previous button press with screen-specific logic
   static Future<void> handlePrevious({
     required BuildContext context,
@@ -192,16 +246,20 @@ class OnboardingNavigationHandler {
     // Handle special cases for first screen when user is logged in
     // User is logged in when: isCompleteAccount OR skipRegistration (resumed after registration)
     final bool isLoggedIn = state.isCompleteAccount || state.skipRegistration;
-    
+
     // Check if this is first after-reg screen (user can't go back to OTP)
-    final String? firstAfterRegKey = OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(state.content);
+    final String? firstAfterRegKey =
+        OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(
+          state.content,
+        );
     final bool isFirstAfterRegScreen = config.screenId == firstAfterRegKey;
-    
+
     // Show logout dialog when: first screen and logged in, OR first after-reg screen when resumed from after-reg status
     // For onboardingIncompleteBeforeReg, resumedAfterReg=false, so no logout on first after-reg screen
-    final bool showLogoutDialog = (state.currentScreenIndex == 0 && isLoggedIn) ||
+    final bool showLogoutDialog =
+        (state.currentScreenIndex == 0 && isLoggedIn) ||
         (isFirstAfterRegScreen && state.resumedAfterReg);
-    
+
     if (showLogoutDialog) {
       final TextTheme textTheme = Theme.of(context).textTheme;
       CustomBottomSheet.show(
@@ -231,6 +289,24 @@ class OnboardingNavigationHandler {
                         side: BorderSide.none,
                       ),
                       onPressed: () async {
+                        // Track onboarding_signout event
+                        final String? currentScreenKey =
+                            OnboardingScreenBuilder.getSectionKeyAt(
+                              state.currentScreenIndex,
+                              state.content,
+                              state.isCompleteAccount,
+                              skipRegistration: state.skipRegistration,
+                            );
+
+                        _eventSender?.addEvent(
+                          AnalyticsEvent(
+                            _eventTags.onboardingSignout,
+                            properties: <String, dynamic>{
+                              'screen': currentScreenKey ?? 'unknown',
+                            },
+                          ),
+                        );
+
                         // Close the bottom sheet first
                         context.router.root.maybePop();
 
@@ -270,7 +346,6 @@ class OnboardingNavigationHandler {
       return;
     }
 
-
     // Check if we are at index 1 and going back to Welcome (index 0) in the standard flow
     // Standard flow (!isCompleteAccount, !skipRegistration) starts with Welcome(0) -> ValueProp(1)
     if (state.currentScreenIndex == 1 &&
@@ -292,14 +367,47 @@ class OnboardingNavigationHandler {
       await reverseFuture;
 
       if (context.mounted) {
+        _trackPreviousEvent(config);
         cubit.previousScreen();
         Future<void>.delayed(const Duration(milliseconds: 80), () {
           if (context.mounted) cubit.setBackFromValueProp(false);
         });
       }
     } else {
+      // Track specific previous events for register/complete account screens
+      _trackPreviousEvent(config);
+
       // All other screens: just navigate (staggered animations handle the rest)
       cubit.previousScreen();
+    }
+  }
+
+  /// Track specific previous events for register and complete account screens
+  static void _trackPreviousEvent(OnboardingScreenConfig config) {
+    switch (config.type) {
+      case OnboardingScreenType.registerStep1:
+        _eventSender?.addEvent(
+          AnalyticsEvent(_eventTags.createNewSalonNamePreviousClicked),
+        );
+        break;
+      case OnboardingScreenType.registerStep2:
+        _eventSender?.addEvent(
+          AnalyticsEvent(_eventTags.createNewSalonPhonePreviousClicked),
+        );
+        break;
+      case OnboardingScreenType.completeAccountStep1:
+        _eventSender?.addEvent(
+          AnalyticsEvent(_eventTags.completeAccountNamePreviousClicked),
+        );
+        break;
+      case OnboardingScreenType.completeAccountStep2:
+        _eventSender?.addEvent(
+          AnalyticsEvent(_eventTags.completeAccountReferralPreviousClicked),
+        );
+        break;
+      default:
+        // Generic section events are tracked in cubit.previousScreen()
+        break;
     }
   }
 }

@@ -1,8 +1,10 @@
 import 'package:country_picker/src/country.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -14,6 +16,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/invitation_code_section.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
@@ -41,6 +44,11 @@ class RegisterStep2ScreenState extends State<RegisterStep2Screen> {
   // FIX: Store cubit reference
   RegisterCubit? _cubit;
 
+  // Event tracking
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  EventSender? get _eventSender =>
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+
   /// Validate step 2 form
   bool validateForm() {
     if (_formKey.currentState!.validate()) {
@@ -56,13 +64,18 @@ class RegisterStep2ScreenState extends State<RegisterStep2Screen> {
   @override
   void initState() {
     super.initState();
+    // Track screen event
+    _eventSender?.addEvent(
+      AnalyticsEvent(_eventTags.createNewSalonPhoneScreen),
+    );
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _cubit = context.read<RegisterCubit?>();
       if (_cubit != null) {
         _cubit!.validateStep2 = validateForm;
-        
+
         // Initialize controllers with existing state values
-        final state = _cubit!.state;
+        final RegisterState state = _cubit!.state;
         if (state.phoneNumber != null && state.phoneNumber!.isNotEmpty) {
           _phoneController.text = state.phoneNumber!;
         }

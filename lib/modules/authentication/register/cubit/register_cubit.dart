@@ -222,14 +222,13 @@ class RegisterCubit extends Cubit<RegisterState> {
           .then(
             (Either<ApiException, Map<String, dynamic>> value) => value.fold(
               (ApiException l) {
+                // Track create_new_salon_generate_otp_failed with actual error details
                 eventSender?.addEvent(
                   AnalyticsEvent(
-                    shareekEventTags.registrationFailed,
+                    shareekEventTags.createNewSalonGenerateOtpFailed,
                     properties: <String, dynamic>{
-                      'phone': state.phoneNumber,
-                      'dial_code': state.selectedCountry.phoneCode,
-                      'country': state.selectedCountry.countryCode,
-                      'error': l.message,
+                      'failure_reason': l.message,
+                      'response_code': l.statusCode?.toString() ?? 'UNKNOWN',
                     },
                   ),
                 );
@@ -238,14 +237,10 @@ class RegisterCubit extends Cubit<RegisterState> {
                 // ignore: always_specify_types
               },
               (Map<String, dynamic> data) async {
+                // Track create_new_salon_generate_otp_success
                 eventSender?.addEvent(
                   AnalyticsEvent(
-                    shareekEventTags.registrationSuccess,
-                    properties: <String, dynamic>{
-                      'phone': state.phoneNumber,
-                      'dial_code': state.selectedCountry.phoneCode,
-                      'country': state.selectedCountry.countryCode,
-                    },
+                    shareekEventTags.createNewSalonGenerateOtpSuccess,
                   ),
                 );
                 logger.i('Salon registered successfully');
@@ -267,12 +262,10 @@ class RegisterCubit extends Cubit<RegisterState> {
     } catch (e, s) {
       eventSender?.addEvent(
         AnalyticsEvent(
-          shareekEventTags.registrationFailed,
+          shareekEventTags.createNewSalonGenerateOtpFailed,
           properties: <String, dynamic>{
-            'phone': state.phoneNumber,
-            'dial_code': state.selectedCountry.phoneCode,
-            'country': state.selectedCountry.countryCode,
-            'error': e.toString(),
+            'failure_reason': e.toString(),
+            'response_code': 'EXCEPTION',
           },
         ),
       );

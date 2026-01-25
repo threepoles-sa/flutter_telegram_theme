@@ -2,10 +2,12 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -14,6 +16,7 @@ import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboar
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/staggered_animation_item.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
@@ -33,6 +36,11 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
   // FIX: Store cubit reference to prevent hot reload issues
   RegisterCubit? _cubit;
 
+  // Event tracking
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  EventSender? get _eventSender =>
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+
   /// Validate step 1 form
   bool validateForm() {
     if (_formKey.currentState!.validate()) {
@@ -48,6 +56,9 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
   @override
   void initState() {
     super.initState();
+    // Track screen event
+    _eventSender?.addEvent(AnalyticsEvent(_eventTags.createNewSalonNameScreen));
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _cubit = context.read<RegisterCubit?>();
       if (_cubit != null) {
@@ -138,25 +149,26 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                                           context,
                                           message: error,
                                         ),
-                                        (FilePickerResult? result) {
-                                          final PlatformFile? pickedFile =
+                                        (FilePickerResult? result) async {
+                                          PlatformFile? pickedFile =
                                               result?.files.first;
                                           if (pickedFile != null) {
-                                            DeviceHelper.compressImage(
-                                              imageFile: pickedFile.xFile,
-                                              quality: 60,
-                                            ).then((
-                                              PlatformFile? compressedImage,
-                                            ) {
-                                              if (context.mounted &&
-                                                  compressedImage != null) {
-                                                context
-                                                    .read<RegisterCubit>()
-                                                    .salonLogoChanged(
-                                                      compressedImage,
-                                                    );
-                                              }
-                                            });
+                                            // Skip compression on web - it uses path_provider which doesn't work
+                                            if (!kIsWeb) {
+                                              final PlatformFile?
+                                              compressedImage =
+                                                  await DeviceHelper.compressImage(
+                                                    imageFile: pickedFile.xFile,
+                                                    quality: 60,
+                                                  );
+                                              pickedFile =
+                                                  compressedImage ?? pickedFile;
+                                            }
+                                            if (context.mounted) {
+                                              context
+                                                  .read<RegisterCubit>()
+                                                  .salonLogoChanged(pickedFile);
+                                            }
                                           }
                                         },
                                       );

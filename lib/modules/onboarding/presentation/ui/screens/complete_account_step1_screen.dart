@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -11,6 +12,7 @@ import 'package:salon_template/modules/onboarding/presentation/ui/widgets/stagge
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/logo_picker.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/salon_name_field.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 
 class CompleteAccountStep1Screen extends StatefulWidget {
   const CompleteAccountStep1Screen({super.key});
@@ -31,6 +33,11 @@ class CompleteAccountStep1ScreenState
   // FIX: Store cubit reference
   CompleteAccountCubit? _cubit;
 
+  // Event tracking
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  EventSender? get _eventSender =>
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+
   /// Validate step 1 form
   bool validateForm() {
     if (_formKey.currentState?.validate() ?? false) {
@@ -46,6 +53,11 @@ class CompleteAccountStep1ScreenState
   @override
   void initState() {
     super.initState();
+    // Track screen event
+    _eventSender?.addEvent(
+      AnalyticsEvent(_eventTags.completeAccountNameScreen),
+    );
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _cubit = context.read<CompleteAccountCubit?>();
       if (_cubit != null) {

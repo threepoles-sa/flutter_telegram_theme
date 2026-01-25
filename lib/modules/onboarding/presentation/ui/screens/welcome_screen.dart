@@ -1,6 +1,7 @@
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,6 +23,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/language_selector_widget.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -52,6 +54,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   final FocusNode _phoneFocusNode = FocusNode();
   final GlobalKey<FormState> _phoneFormKey = GlobalKey<FormState>();
   late final AnimationController _hideController;
+
+  // Event tracking
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  EventSender? get _eventSender =>
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   @override
   void initState() {
@@ -364,6 +371,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                         borderColor: kOnBoardingPrimaryColor,
                                         isEnabled: !loginState.isLoading,
                                         onPressed: () {
+                                          // Track register_click event
+                                          _eventSender?.addEvent(
+                                            AnalyticsEvent(
+                                              _eventTags.registerClick,
+                                            ),
+                                          );
+
                                           if (widget.onRegisterTap != null) {
                                             // Trigger fade animation instead of rect reveal
                                             widget.onRegisterTap!(Rect.zero, 0);
@@ -400,6 +414,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                       // hiding the current buttons (slide down + fade),
                                       // then flipping the mode so staggered items run.
                                       if (!_isLoginMode && !_isAnimatingMode) {
+                                        // Track login_click event (entering login mode)
+                                        _eventSender?.addEvent(
+                                          AnalyticsEvent(_eventTags.loginClick),
+                                        );
+
                                         setState(() {
                                           _isAnimatingMode = true;
                                         });
@@ -410,6 +429,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                         if (!context.mounted) {
                                           return;
                                         }
+
+                                        // Track login_screen event
+                                        _eventSender?.addEvent(
+                                          AnalyticsEvent(
+                                            _eventTags.loginScreen,
+                                          ),
+                                        );
 
                                         // persist mode in cubit so returning preserves it
                                         context
@@ -449,6 +475,21 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                       if (_phoneFormKey.currentState
                                               ?.validate() ??
                                           false) {
+                                        // Track login_clicked event
+                                        _eventSender?.addEvent(
+                                          AnalyticsEvent(
+                                            _eventTags.loginClicked,
+                                            properties: <String, dynamic>{
+                                              'country_code': loginCubit
+                                                  .state
+                                                  .selectedCountry
+                                                  .phoneCode,
+                                              'phone_number':
+                                                  _phoneController.text,
+                                            },
+                                          ),
+                                        );
+
                                         loginCubit.startLoginProcess();
 
                                         bool? isUserHasPassword;
@@ -497,6 +538,23 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                                               return result.fold(
                                                 (ApiException error) async {
+                                                  // Track generate OTP failed
+                                                  _eventSender?.addEvent(
+                                                    AnalyticsEvent(
+                                                      _eventTags
+                                                          .generateOtpFailed,
+                                                      properties:
+                                                          <String, dynamic>{
+                                                            'failure_reason':
+                                                                error.message,
+                                                            'response_code':
+                                                                error.statusCode
+                                                                    ?.toString() ??
+                                                                'UNKNOWN',
+                                                          },
+                                                    ),
+                                                  );
+
                                                   logger.w(
                                                     'Error occurred while sending OTP: ${error.statusCode}',
                                                   );
@@ -523,6 +581,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                                   return false;
                                                 },
                                                 (Map<String, dynamic> data) {
+                                                  // Track generate OTP success
+                                                  _eventSender?.addEvent(
+                                                    AnalyticsEvent(
+                                                      _eventTags
+                                                          .generateOtpSucess,
+                                                    ),
+                                                  );
+
                                                   context.appRouter
                                                       .push(
                                                         OtpRoute(

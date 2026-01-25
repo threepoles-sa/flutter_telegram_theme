@@ -90,13 +90,27 @@ class _OtpViewState extends State<OtpView> {
       ? GetIt.I<EventSender>()
       : null;
 
+  /// Track if OTP was pasted
+  bool _isPasted = false;
+
   /// Check if the current platform is Android and not web
   final bool _isAndroid = !kIsWeb && Platform.isAndroid;
+
+  /// Helper to check if this is a login flow
+  bool get _isLoginFlow =>
+      widget.verificationPurpose == VerificationPurpose.login;
 
   @override
   void initState() {
     super.initState();
     _init();
+    _trackScreenEvent();
+  }
+
+  void _trackScreenEvent() {
+    if (_isLoginFlow) {
+      eventSender?.addEvent(AnalyticsEvent(eventTags.loginOtpScreen));
+    }
   }
 
   void _init() {
@@ -134,6 +148,21 @@ class _OtpViewState extends State<OtpView> {
   }
 
   Future<void> _pasteCode(BuildContext context) async {
+    _isPasted = true;
+
+    // Track paste event for login flow
+    if (_isLoginFlow) {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.loginOtpPasteClicked,
+          properties: <String, dynamic>{
+            'is_pasted': true,
+            'otp_code': otpController.text,
+          },
+        ),
+      );
+    }
+
     await OtpPasteUtil.pasteCode(
       context: context,
       otpController: otpController,
@@ -220,17 +249,21 @@ class _OtpViewState extends State<OtpView> {
 
   Future<void> _submitForm(BuildContext context) async {
     final StackRouter appRouter = context.appRouter;
-    // Track OTP submit event
-    eventSender?.addEvent(
-      AnalyticsEvent(
-        eventTags.otpRequested,
-        properties: <String, dynamic>{
-          'dial_code': widget.dialCode,
-          'phone_number': widget.phoneNumber,
-          'verificationPurpose': widget.verificationPurpose.name,
-        },
-      ),
-    );
+
+    // Track confirm click event for login flow
+    if (_isLoginFlow) {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.loginOtpConfirmClicked,
+          properties: <String, dynamic>{
+            'is_pasted': _isPasted,
+            'otp_code': otpController.text,
+          },
+        ),
+      );
+    }
+
+    // Note: otp_validation_attempt and otp_validation_success/failed are tracked in OtpCubit.validateOtp()
 
     final String errorMessage = await context.read<OtpCubit>().validateOtp(
       context: context,
@@ -245,17 +278,7 @@ class _OtpViewState extends State<OtpView> {
       return;
     }
     if (errorMessage.isEmpty) {
-      // Track OTP success event
-      eventSender?.addEvent(
-        AnalyticsEvent(
-          eventTags.otpSent,
-          properties: <String, dynamic>{
-            'dial_code': widget.dialCode,
-            'phone_number': widget.phoneNumber,
-            'verificationPurpose': widget.verificationPurpose.name,
-          },
-        ),
-      );
+      // Note: otp_validation_success is tracked in OtpCubit.validateOtp()
 
       switch (widget.verificationPurpose) {
         case VerificationPurpose.register:
@@ -397,18 +420,7 @@ class _OtpViewState extends State<OtpView> {
           break;
       }
     } else {
-      // Track OTP failure event
-      eventSender?.addEvent(
-        AnalyticsEvent(
-          eventTags.otpFailedToSend,
-          properties: <String, dynamic>{
-            'dial_code': widget.dialCode,
-            'phone_number': widget.phoneNumber,
-            'verificationPurpose': widget.verificationPurpose.name,
-            'errorMessage': errorMessage,
-          },
-        ),
-      );
+      // Note: otp_validation_failed is tracked in OtpCubit.validateOtp()
       // Show error message.
       CustomSnackBar.error(context, message: errorMessage);
     }
@@ -504,7 +516,15 @@ class _OtpViewState extends State<OtpView> {
 
                 // Edit text button
                 GestureDetector(
-                  onTap: () => appRouter.maybePop(),
+                  onTap: () {
+                    // Track edit phone click for login flow
+                    if (_isLoginFlow) {
+                      eventSender?.addEvent(
+                        AnalyticsEvent(eventTags.loginOtpEditPhoneClicked),
+                      );
+                    }
+                    appRouter.maybePop();
+                  },
                   child: Text(
                     LocaleKeys.edit.tr(),
                     style: textTheme.bodyLarge?.copyWith(
@@ -593,34 +613,46 @@ class _OtpViewState extends State<OtpView> {
                         : state.counterSec < 1
                         ? GestureDetector(
                             key: const ValueKey<int>(1),
-                            onTap: () async => state.newOtpStatus.isLoading
-                                ? null
-                                : context
-                                      .read<OtpCubit>()
-                                      .resendOtp(
-                                        dialCode: widget.dialCode,
-                                        phoneNumber: widget.phoneNumber,
-                                      )
-                                      .then(
-                                        (Either<String, void> value) =>
-                                            value.fold(
-                                              (String l) {
-                                                CustomSnackBar.error(
-                                                  context,
-                                                  message: l,
-                                                );
-                                              },
-                                              (_) {
-                                                CustomSnackBar.successful(
-                                                  context,
-                                                  message: LocaleKeys
-                                                      .otp_sent_successfully
-                                                      .tr(),
-                                                );
-                                                _startListeningForUserConsent();
-                                              },
-                                            ),
-                                      ),
+                            onTap: () async {
+                              if (state.newOtpStatus.isLoading) {
+                                return;
+                              }
+
+                              // Track resend event for login flow
+                              if (_isLoginFlow) {
+                                eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    eventTags.loginResendOtpClicked,
+                                  ),
+                                );
+                              }
+
+                              await context
+                                  .read<OtpCubit>()
+                                  .resendOtp(
+                                    dialCode: widget.dialCode,
+                                    phoneNumber: widget.phoneNumber,
+                                  )
+                                  .then(
+                                    (Either<String, void> value) => value.fold(
+                                      (String l) {
+                                        CustomSnackBar.error(
+                                          context,
+                                          message: l,
+                                        );
+                                      },
+                                      (_) {
+                                        CustomSnackBar.successful(
+                                          context,
+                                          message: LocaleKeys
+                                              .otp_sent_successfully
+                                              .tr(),
+                                        );
+                                        _startListeningForUserConsent();
+                                      },
+                                    ),
+                                  );
+                            },
                             child: Text(
                               LocaleKeys.resend_otp.tr(),
                               style: textTheme.bodyLarge?.copyWith(
