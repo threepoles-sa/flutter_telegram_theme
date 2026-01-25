@@ -588,7 +588,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                     SliverAppBar(
                                       expandedHeight: 1,
                                       stretchTriggerOffset: 1,
-                                      toolbarHeight: 30,
+                                      toolbarHeight: 50,
                                       automaticallyImplyLeading: false,
                                       pinned: false,
                                       floating: true,
@@ -684,7 +684,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                 SliverAppBar(
                                   expandedHeight: 1,
                                   stretchTriggerOffset: 1,
-                                  toolbarHeight: 30,
+                                  toolbarHeight: 50,
                                   automaticallyImplyLeading: false,
                                   pinned: false,
                                   floating: true,

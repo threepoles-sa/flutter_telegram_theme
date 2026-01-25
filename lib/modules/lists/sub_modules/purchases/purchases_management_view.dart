@@ -291,7 +291,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                               SliverAppBar(
                                 expandedHeight: 1,
                                 stretchTriggerOffset: 1,
-                                toolbarHeight: 30,
+                                toolbarHeight: 50,
                                 automaticallyImplyLeading: false,
                                 pinned: false,
                                 floating: true,
