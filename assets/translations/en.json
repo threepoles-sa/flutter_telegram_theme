@@ -1029,6 +1029,22 @@
     "one": "1 day remaining",
     "other": "{} days remaining"
   },
+  "days_counts": {
+    "zero": "days",
+    "one": "{} day",
+    "two": "{} days",
+    "few": "{} days",
+    "many": "{} days",
+    "other": "{} days"
+  },
+  "days_unit": {
+    "zero": "days",
+    "one": "day",
+    "two": "days",
+    "few": "days",
+    "many": "days",
+    "other": "days"
+  },
   "working_hours": "Working Hours",
   "working_now": "Working Now",
   "not_working": "Not Working",

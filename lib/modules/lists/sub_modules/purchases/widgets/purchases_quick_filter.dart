@@ -162,7 +162,10 @@ class PurchasesQuickFilter extends StatelessWidget {
                   spacing: 8,
                   children: <Widget>[
                     AppChoiceChip(
-                      icon: const Icon(Icons.today, size: 18),
+                      icon: const Text(
+                        '1',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       selected: quickMatch == QuickDateFilter.today,
                       onSelected: (bool selected) {
                         if (selected) {
@@ -173,12 +176,15 @@ class PurchasesQuickFilter extends StatelessWidget {
                           );
                         }
                       },
-                      label: Text(LocaleKeys.today.tr()),
+                      label: Text(LocaleKeys.days_unit.plural(1)),
                       hideLabelWhenUnselected: true,
                     ),
 
                     AppChoiceChip(
-                      icon: const Icon(Icons.view_week, size: 18),
+                      icon: const Text(
+                        '7',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       selected: quickMatch == QuickDateFilter.currentWeek,
                       onSelected: (bool selected) {
                         if (selected) {
@@ -189,12 +195,15 @@ class PurchasesQuickFilter extends StatelessWidget {
                           );
                         }
                       },
-                      label: Text(LocaleKeys.current_week.tr()),
+                      label: Text(LocaleKeys.days_unit.plural(7)),
                       hideLabelWhenUnselected: true,
                     ),
 
                     AppChoiceChip(
-                      icon: const Icon(Icons.calendar_month, size: 18),
+                      icon: const Text(
+                        '30',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       selected: quickMatch == QuickDateFilter.currentMonth,
                       onSelected: (bool selected) {
                         if (selected) {
@@ -205,7 +214,7 @@ class PurchasesQuickFilter extends StatelessWidget {
                           );
                         }
                       },
-                      label: Text(LocaleKeys.current_month.tr()),
+                      label: Text(LocaleKeys.days_unit.plural(30)),
                       hideLabelWhenUnselected: true,
                     ),
                   ],

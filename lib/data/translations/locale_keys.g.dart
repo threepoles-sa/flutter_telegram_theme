@@ -1045,6 +1045,8 @@ abstract class  LocaleKeys {
   static const setup_required = 'setup_required';
   static const subscription_end_date = 'subscription_end_date';
   static const subscription_remaining_days = 'subscription_remaining_days';
+  static const days_counts = 'days_counts';
+  static const days_unit = 'days_unit';
   static const working_hours = 'working_hours';
   static const working_now = 'working_now';
   static const not_working = 'not_working';

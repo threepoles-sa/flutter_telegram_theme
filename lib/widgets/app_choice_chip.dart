@@ -71,6 +71,13 @@ class AppChoiceChip extends StatelessWidget {
       color: labelColor ?? baseStyle.color,
     );
 
+    // Compute a square icon box size based on the resolved label font size.
+    final double _iconBoxSize =
+        (labelStyle.fontSize ??
+            Theme.of(context).textTheme.bodyMedium?.fontSize ??
+            14.0) *
+        1.4;
+
     // Determine if label should be shown
     final bool showLabel = !hideLabelWhenUnselected || selected;
 
@@ -113,7 +120,10 @@ class AppChoiceChip extends StatelessWidget {
                           color: labelStyle.color,
                           size: labelStyle.fontSize,
                         ),
-                        child: icon!,
+                        child: SizedBox.square(
+                          dimension: _iconBoxSize,
+                          child: Center(child: icon!),
+                        ),
                       ),
                     ),
 

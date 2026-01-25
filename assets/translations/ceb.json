@@ -1027,6 +1027,22 @@
     "one": "1 ka adlaw nabilin",
     "other": "{} ka adlaw nabilin"
   },
+  "days_counts": {
+    "zero": "mga adlaw",
+    "one": "{} adlaw",
+    "two": "{} adlaw",
+    "few": "{} adlaw",
+    "many": "{} adlaw",
+    "other": "{} adlaw"
+  },
+  "days_unit": {
+    "zero": "mga adlaw",
+    "one": "adlaw",
+    "two": "adlaw",
+    "few": "adlaw",
+    "many": "adlaw",
+    "other": "adlaw"
+  },
   "working_hours": "Oras sa Trabaho",
   "working_now": "Nagtrabaho Karon",
   "not_working": "Wala Nagtrabaho",

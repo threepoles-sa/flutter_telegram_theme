@@ -1027,6 +1027,22 @@
     "one": "Il reste 1 jour",
     "other": "Il reste {} jours"
   },
+  "days_counts": {
+    "zero": "jours",
+    "one": "{} jour",
+    "two": "{} jours",
+    "few": "{} jours",
+    "many": "{} jours",
+    "other": "{} jours"
+  },
+  "days_unit": {
+    "zero": "jours",
+    "one": "jour",
+    "two": "jours",
+    "few": "jours",
+    "many": "jours",
+    "other": "jours"
+  },
   "working_hours": "Heures de travail",
   "working_now": "Travaille maintenant",
   "not_working": "Ne travaille pas",

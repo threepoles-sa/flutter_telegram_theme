@@ -126,8 +126,7 @@ final class AppStrings {
       'assets/images/icons/streamline-plump_store-2-solid.svg';
   static const String uiwDateIcon = 'assets/images/icons/uiw_date.svg';
   static const String homeOutlineIcon = 'assets/images/icons/home_outline.svg';
-  static const String checklistIcon =
-      'assets/images/icons/checklist.svg';
+  static const String checklistIcon = 'assets/images/icons/checklist.svg';
 
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';

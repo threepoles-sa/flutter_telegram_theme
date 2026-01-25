@@ -1027,6 +1027,22 @@
     "one": "1 gün kaldı",
     "other": "{} gün kaldı"
   },
+  "days_counts": {
+    "zero": "günler",
+    "one": "{} gün",
+    "two": "{} gün",
+    "few": "{} gün",
+    "many": "{} gün",
+    "other": "{} gün"
+  },
+  "days_unit": {
+    "zero": "günler",
+    "one": "gün",
+    "two": "gün",
+    "few": "gün",
+    "many": "gün",
+    "other": "gün"
+  },
   "working_hours": "Çalışma Saatleri",
   "working_now": "Şu Anda Çalışıyor",
   "not_working": "Çalışmıyor",

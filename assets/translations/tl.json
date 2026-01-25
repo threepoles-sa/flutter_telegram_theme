@@ -1027,6 +1027,22 @@
     "one": "1 araw na natitira",
     "other": "{} (na) araw na natitira"
   },
+  "days_counts": {
+    "zero": "mga araw",
+    "one": "{} araw",
+    "two": "{} araw",
+    "few": "{} araw",
+    "many": "{} araw",
+    "other": "{} araw"
+  },
+  "days_unit": {
+    "zero": "mga araw",
+    "one": "araw",
+    "two": "araw",
+    "few": "araw",
+    "many": "araw",
+    "other": "araw"
+  },
   "working_hours": "Oras ng Trabaho",
   "working_now": "Nagtatrabaho Ngayon",
   "not_working": "Hindi Nagtatrabaho",
