@@ -211,7 +211,7 @@ class _SupplierManagementViewState extends State<SupplierManagementView> {
                         slivers: <Widget>[
                           const HeaderLocator.sliver(),
                           const SliverGap(20),
-                          
+
                           SliverPadding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
@@ -234,7 +234,11 @@ class _SupplierManagementViewState extends State<SupplierManagementView> {
                                     child: SupplierCard(supplier: supplier),
                                   );
                                 },
-                                childCount: suppliers.isEmpty
+                                childCount:
+                                    status == RequestStatus.loading &&
+                                        suppliers.isEmpty
+                                    ? 10
+                                    : suppliers.isEmpty
                                     ? 1
                                     : suppliers.length,
                               ),

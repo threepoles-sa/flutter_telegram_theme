@@ -28,7 +28,7 @@ class SupplierCard extends StatelessWidget {
     // Use a dummy supplier when requesting loading skeletons so the
     // same ListTile structure is shown by Skeletonizer.
     final Supplier displaySupplier =
-        supplier ?? Supplier(name: '', phoneNumber: '', dialCode: '');
+        supplier ?? const Supplier(name: 'Test Test', phoneNumber: '123456789', dialCode: '966');
 
     final String name = displaySupplier.name.trim();
     final String phone = displaySupplier.fullPhoneNumber.trim();
@@ -48,8 +48,8 @@ class SupplierCard extends StatelessWidget {
               .toUpperCase()
         : (phone.isNotEmpty ? phone.characters.first : '?');
 
-    const TextStyle _defaultTitleStyle = TextStyle(fontSize: 17);
-    const TextStyle _defaultSubtitleStyle = TextStyle(
+    const TextStyle defaultTitleStyle = TextStyle(fontSize: 17);
+    const TextStyle defaultSubtitleStyle = TextStyle(
       fontSize: 16,
       color: kDarkWhiteColor,
     );
@@ -68,7 +68,7 @@ class SupplierCard extends StatelessWidget {
           child: Text(
             title,
             textDirection: TextDirection.ltr,
-            style: titleStyle ?? _defaultTitleStyle,
+            style: titleStyle ?? defaultTitleStyle,
           ),
         ),
         subtitle: subtitle.isNotEmpty
@@ -77,7 +77,7 @@ class SupplierCard extends StatelessWidget {
                 child: Text(
                   subtitle.formatPhoneNumber,
                   textDirection: TextDirection.ltr,
-                  style: subtitleStyle ?? _defaultSubtitleStyle,
+                  style: subtitleStyle ?? defaultSubtitleStyle,
                 ),
               )
             : null,
