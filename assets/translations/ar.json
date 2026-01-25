@@ -124,6 +124,8 @@
   "you_must_enter_the_phone_number_correctly": "يجب ان تدخل رقم الجوال بشكل صحيح",
   "an_error_occurred_while_logging_in": "حصل خطأ اثناء تسجيل الدخول",
   "there_is_no_user_registered": "لا يوجد مستخدم مسجل برقم الجوال المدخل",
+  "there_is_no_registered_clients": "لا يوجد عملاء مسجلون",
+  "there_is_no_client_found": "لم يتم العثور على عملاء",
   "there_is_a_registered_user": "يوجد مستخدم مسجل برقم الجوال المدخل",
   "do_you_have_an_account": "لديك حساب؟",
   "salon_location": "موقع الصالون",

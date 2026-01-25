@@ -21,12 +21,14 @@ class ClientManagementState extends Equatable {
     RequestStatus? searchRequestStatus,
     String? nameQuery,
     String? phoneQuery,
+    bool clearNameQuery = false,
+    bool clearPhoneQuery = false,
   }) => ClientManagementState(
     clients: clients ?? this.clients,
     requestStatus: requestStatus ?? this.requestStatus,
     searchRequestStatus: searchRequestStatus ?? this.searchRequestStatus,
-    nameQuery: nameQuery ?? this.nameQuery,
-    phoneQuery: phoneQuery ?? this.phoneQuery,
+    nameQuery: clearNameQuery ? null : (nameQuery ?? this.nameQuery),
+    phoneQuery: clearPhoneQuery ? null : (phoneQuery ?? this.phoneQuery),
   );
 
   @override

@@ -128,6 +128,8 @@ abstract class  LocaleKeys {
   static const you_must_enter_the_phone_number_correctly = 'you_must_enter_the_phone_number_correctly';
   static const an_error_occurred_while_logging_in = 'an_error_occurred_while_logging_in';
   static const there_is_no_user_registered = 'there_is_no_user_registered';
+  static const there_is_no_registered_clients = 'there_is_no_registered_clients';
+  static const there_is_no_client_found = 'there_is_no_client_found';
   static const there_is_a_registered_user = 'there_is_a_registered_user';
   static const do_you_have_an_account = 'do_you_have_an_account';
   static const salon_location = 'salon_location';

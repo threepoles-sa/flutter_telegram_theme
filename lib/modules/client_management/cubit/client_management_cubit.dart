@@ -23,10 +23,10 @@ class ClientManagementCubit extends Cubit<ClientManagementState> {
     }
 
     final String? normalizedName = name?.trim().isEmpty ?? true
-        ? null
+        ? state.nameQuery
         : name?.trim();
     final String? normalizedPhone = phoneNumber?.trim().isEmpty ?? true
-        ? null
+        ? state.phoneQuery
         : phoneNumber?.trim();
 
     final Either<ApiException, QueryList<Client>> result =
@@ -96,6 +96,8 @@ class ClientManagementCubit extends Cubit<ClientManagementState> {
               searchRequestStatus: RequestStatus.success,
               nameQuery: normalizedName,
               phoneQuery: normalizedPhone,
+              clearNameQuery: name == null,
+              clearPhoneQuery: phoneNumber == null,
             ),
           );
         }
@@ -106,12 +108,18 @@ class ClientManagementCubit extends Cubit<ClientManagementState> {
 
   /// Update the current name query in state without performing a load.
   /// Use this to reflect UI changes immediately (e.g., show clear button).
-  void setNameQuery(String? name) {
+  void setQuery(String? name, String? phoneNumber) {
     final String? normalizedName = name?.trim().isEmpty ?? true
         ? null
         : name?.trim();
+    final String? normalizedPhone = phoneNumber?.trim().isEmpty ?? true
+        ? null
+        : phoneNumber?.trim();
     if (!isClosed) {
-      emit(state.copyWith(nameQuery: normalizedName));
+      emit(state.copyWith(nameQuery: normalizedName, phoneQuery: normalizedPhone, 
+        clearNameQuery: name == null,
+        clearPhoneQuery: phoneNumber == null
+      ));
     }
   }
 

@@ -128,6 +128,8 @@
   "you_must_enter_the_phone_number_correctly": "Dapat mong ilagay nang tama ang numero ng telepono",
   "an_error_occurred_while_logging_in": "May naganap na error habang nagla-log in",
   "there_is_no_user_registered": "Walang user na nakarehistro",
+  "there_is_no_registered_clients": "Walang rehistradong kliyente",
+  "there_is_no_client_found": "Walang natagpuang kliyente",
   "there_is_a_registered_user": "Mayroong nakarehistrong user sa inilagay na numero ng telepono",
   "do_you_have_an_account": "May account ka na?",
   "salon_location": "lokasyon ng salon",

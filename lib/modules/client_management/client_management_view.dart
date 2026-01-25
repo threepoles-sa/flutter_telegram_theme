@@ -60,9 +60,20 @@ class _ClientManagementViewState extends State<ClientManagementView> {
       if (!mounted) {
         return;
       }
-      context.read<ClientManagementCubit>().searchClients(
-        name: _searchController.text,
-      );
+      final String query = _searchController.text.trim();
+
+      // Heuristic: treat input as phone number if it contains mostly digits
+      // and allowed phone chars (+, -, space, parentheses) and has a
+      // reasonable length (>= 7). Otherwise treat as a name.
+      final bool looksLikePhone = RegExp(
+        r'^[+\d][\d\s()\-]{3,}$',
+      ).hasMatch(query);
+
+      if (looksLikePhone) {
+        context.read<ClientManagementCubit>().searchClients(phoneNumber: query);
+      } else {
+        context.read<ClientManagementCubit>().searchClients(name: query);
+      }
     });
   }
 
@@ -252,7 +263,7 @@ class _ClientManagementViewState extends State<ClientManagementView> {
                                             // update cubit state immediately for UI
                                             context
                                                 .read<ClientManagementCubit>()
-                                                .setNameQuery(v);
+                                                .setQuery(v, null);
                                             _onSearchChanged();
                                           },
                                           textInputAction:
@@ -309,7 +320,7 @@ class _ClientManagementViewState extends State<ClientManagementView> {
                                                         .read<
                                                           ClientManagementCubit
                                                         >()
-                                                        .setNameQuery(null);
+                                                        .setQuery(null, null);
                                                     _onSearchChanged();
                                                   },
                                                   icon: const Icon(Icons.close),
@@ -353,8 +364,18 @@ class _ClientManagementViewState extends State<ClientManagementView> {
                       else if (showNoDataPlaceholder)
                         SliverFillRemaining(
                           hasScrollBody: false,
-                          child: Center(
-                            child: Text(LocaleKeys.there_is_no_data.tr()),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 20,
+                              horizontal: 16,
+                            ),
+                            child: Text(
+                              LocaleKeys.there_is_no_client_found.tr(),
+                              textAlign: TextAlign.center,
+                              style: textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
                         )
                       else

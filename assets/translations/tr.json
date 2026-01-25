@@ -128,6 +128,8 @@
   "you_must_enter_the_phone_number_correctly": "Telefon numarasını doğru girmelisiniz",
   "an_error_occurred_while_logging_in": "Giriş yaparken bir hata oluştu",
   "there_is_no_user_registered": "Kayıtlı kullanıcı bulunamadı",
+  "there_is_no_registered_clients": "Kayıtlı müşteri yok",
+  "there_is_no_client_found": "Müşteri bulunamadı",
   "there_is_a_registered_user": "Girilen telefon numarasıyla kayıtlı bir kullanıcı var",
   "do_you_have_an_account": "Hesabınız var mı?",
   "salon_location": "salon konumu",

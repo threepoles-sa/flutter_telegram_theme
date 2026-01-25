@@ -128,6 +128,8 @@
   "you_must_enter_the_phone_number_correctly": "آپ کو فون نمبر صحیح طریقے سے درج کرنا چاہیے۔",
   "an_error_occurred_while_logging_in": "لاگ ان کرتے وقت ایک خرابی پیش آئی۔",
   "there_is_no_user_registered": "کوئی صارف رجسٹرڈ نہیں ہے۔",
+  "there_is_no_registered_clients": "کوئی رجسٹرڈ کلائنٹس نہیں",
+  "there_is_no_client_found": "کوئی کلائنٹس نہیں ملے",
   "there_is_a_registered_user": "درج کردہ فون نمبر کے ساتھ ایک رجسٹرڈ صارف موجود ہے۔",
   "do_you_have_an_account": "آپ کا اکاؤنٹ ہے؟",
   "salon_location": "سیلون کا مقام",

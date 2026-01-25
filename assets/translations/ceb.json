@@ -128,6 +128,8 @@
   "you_must_enter_the_phone_number_correctly": "Kinahanglan nimong isulod ang numero sa telepono sa saktong paagi",
   "an_error_occurred_while_logging_in": "Adunay sayop nga nahitabo samtang nag-log in",
   "there_is_no_user_registered": "Walay narehistro nga tiggamit",
+  "there_is_no_registered_clients": "Walay narehistrong kliyente",
+  "there_is_no_client_found": "Walay nakitang mga kliyente",
   "there_is_a_registered_user": "Adunay narehistro nga tiggamit sa gisulod nga numero sa telepono",
   "do_you_have_an_account": "Aduna ka bay account?",
   "salon_location": "lokasyon sa salon",

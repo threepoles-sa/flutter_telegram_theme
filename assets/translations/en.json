@@ -123,6 +123,8 @@
   "you_must_enter_the_phone_number_correctly": "You must enter the phone number correctly",
   "an_error_occurred_while_logging_in": "An error occurred while logging in",
   "there_is_no_user_registered": "There is no user registered",
+  "there_is_no_registered_clients": "There are no registered clients",
+  "there_is_no_client_found": "There are no clients found",
   "there_is_a_registered_user": "There is a registered user with the entered phone number",
   "do_you_have_an_account": "You have an account?",
   "salon_location": "salon location",
