@@ -24,10 +24,10 @@ class HeavyScrollPhysics extends ScrollPhysics {
     ScrollMetrics position,
     double velocity,
   ) {
-    if (velocity.abs() < tolerance.velocity) return null;
+    if (velocity.abs() < toleranceFor(position).velocity) return null;
 
-    const friction = 0.02; // Higher = more resistance
-    final drag = -friction * velocity.sign;
+    const double friction = 0.02; // Higher = more resistance
+    final double drag = -friction * velocity.sign;
 
     return ClampingScrollSimulation(
       position: position.pixels,

@@ -270,9 +270,6 @@ class _ClientManagementViewState extends State<ClientManagementView> {
                                               TextInputAction.search,
                                           decoration: InputDecoration(
                                             hintText: LocaleKeys.search.tr(),
-                                            prefixIcon: const Icon(
-                                              Icons.search,
-                                            ),
                                             suffixIcon: SuperAnimatedListSwitcher(
                                               currentIndex:
                                                   cubitState
@@ -325,8 +322,9 @@ class _ClientManagementViewState extends State<ClientManagementView> {
                                                   },
                                                   icon: const Icon(Icons.close),
                                                 ),
-                                                const SizedBox.shrink(
+                                                const Icon(
                                                   key: ValueKey<int>(2),
+                                                  Icons.search,
                                                 ),
                                               ],
                                             ),
