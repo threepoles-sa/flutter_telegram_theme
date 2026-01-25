@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
@@ -33,53 +34,60 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
       color: unselectedColor,
     );
 
-    return Material(
-      color: theme.colorScheme.surface,
-      child: SafeArea(
-        bottom: false,
-        right: false,
-        left: false,
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: TabBar(
-                controller: controller,
-                isScrollable: true,
-                labelColor: labelColor,
-                unselectedLabelColor: unselectedColor,
-                labelStyle: labelStyle,
-                unselectedLabelStyle: unselectedStyle,
-                onTap: onTap,
-                indicatorSize: TabBarIndicatorSize.label,
-                splashFactory: NoSplash.splashFactory,
-                tabAlignment: TabAlignment.start,
-                // remove extra start padding (directional so it respects RTL/LTR)
-                labelPadding: const EdgeInsetsDirectional.only(
-                  end: 24,
-                  bottom: 8,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
+      child: Material(
+        color: theme.colorScheme.surface,
+        child: SafeArea(
+          bottom: false,
+          right: false,
+          left: false,
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: TabBar(
+                  controller: controller,
+                  isScrollable: true,
+                  labelColor: labelColor,
+                  unselectedLabelColor: unselectedColor,
+                  labelStyle: labelStyle,
+                  unselectedLabelStyle: unselectedStyle,
+                  onTap: onTap,
+                  indicatorSize: TabBarIndicatorSize.label,
+                  splashFactory: NoSplash.splashFactory,
+                  tabAlignment: TabAlignment.start,
+                  // remove extra start padding (directional so it respects RTL/LTR)
+                  labelPadding: const EdgeInsetsDirectional.only(
+                    end: 24,
+                    bottom: 8,
+                  ),
+                  dividerColor: colorScheme.surfaceBright.withValues(alpha: 0.3),
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  indicatorPadding: EdgeInsets.zero,
+                  indicator: UnderlineTabIndicator(
+                    borderRadius: BorderRadius.circular(100),
+                    borderSide: BorderSide(color: tertiaryColor, width: 4.0),
+                  ),
+                  tabs: tabs
+                      .map((String t) => Tab(text: t))
+                      .toList(growable: false),
                 ),
-                dividerColor: colorScheme.surfaceBright.withValues(alpha: 0.3),
-                padding: const EdgeInsets.symmetric(horizontal: 28),
-                indicatorPadding: EdgeInsets.zero,
-                indicator: UnderlineTabIndicator(
-                  borderRadius: BorderRadius.circular(100),
-                  borderSide: BorderSide(color: tertiaryColor, width: 4.0),
-                ),
-                tabs: tabs
-                    .map((String t) => Tab(text: t))
-                    .toList(growable: false),
               ),
-            ),
-            if (onSettingsTap != null)
-              IconButton(
-                onPressed: onSettingsTap,
-                icon: Icon(
-                  Icons.settings_outlined,
-                  color: theme.iconTheme.color,
+              if (onSettingsTap != null)
+                IconButton(
+                  onPressed: onSettingsTap,
+                  icon: Icon(
+                    Icons.settings_outlined,
+                    color: theme.iconTheme.color,
+                  ),
+                  tooltip: LocaleKeys.settings.tr(),
                 ),
-                tooltip: LocaleKeys.settings.tr(),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

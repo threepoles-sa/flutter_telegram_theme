@@ -596,7 +596,7 @@ class _IntroViewState extends State<IntroView>
     if (!GetIt.I.isRegistered<EventSender>()) {
       final EventSender eventSender = EventSender(
         providers: <AnalyticsProvider>[
-          MixpanelProvider(token: Env.mixpanelToken),
+          MixpanelProvider(token: '70c192f3e104dd2679bc847b372349a0'),
           PostHogProvider(
             apiKey: Env.postHogApiKey,
             host: Env.postHogHost,

@@ -30,6 +30,8 @@ import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:salon_template/widgets/summary_stats_card.dart';
+import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
@@ -51,52 +53,12 @@ part 'tabs/team_reports_tab.dart';
 part 'tabs/financial_summary_tab.dart';
 part 'tabs/general_reports_tab.dart';
 part 'tabs/purchases_tab.dart';
-part 'widgets/financial_stat_card.dart';
-part 'widgets/financial_summary_view.dart';
+part 'tabs/financial_summary_view.dart';
 
 // Tab identity enum (keeps stable identity even when other tabs hide)
-// Order here matches the visual order used in _buildVisibleTabs
+// Order here matches the visual order used in _buildVisibleTabLabels
 // (Summary first, then General, Purchases, Financial)
 enum _ReportTab { summary, general, purchases, financial }
-
-// Pure function for computing tab indicator border radii. Extracted for easier testing.
-BorderRadius computeTabBarBorderRadius({
-  required bool isRtl,
-  required int passedIndex,
-  required int lastTabIndex,
-  required int controllerLength,
-  required double controllerValue,
-}) {
-  final int safeLast = lastTabIndex < 0 ? 0 : lastTabIndex;
-  final int visibleCount = safeLast + 1;
-
-  // Derive an int controller index from the (possibly fractional) animation value.
-  final int controllerIndex = controllerLength <= 0
-      ? 0
-      : controllerValue.isNaN
-      ? 0
-      : controllerValue.round().clamp(0, controllerLength - 1);
-
-  final int selectedIndex = controllerLength == visibleCount
-      ? (controllerIndex < 0
-            ? 0
-            : (controllerIndex > safeLast ? safeLast : controllerIndex))
-      : (passedIndex < 0
-            ? 0
-            : (passedIndex > safeLast ? safeLast : passedIndex));
-
-  final bool isFirst = selectedIndex == 0;
-  final bool isLast = selectedIndex == safeLast;
-
-  final Radius left = isRtl
-      ? (isLast ? const Radius.circular(kRadius) : Radius.zero)
-      : (isFirst ? const Radius.circular(kRadius) : Radius.zero);
-  final Radius right = isRtl
-      ? (isFirst ? const Radius.circular(kRadius) : Radius.zero)
-      : (isLast ? const Radius.circular(kRadius) : Radius.zero);
-
-  return BorderRadius.horizontal(left: left, right: right);
-}
 
 @RoutePage()
 class ReportsView extends StatefulWidget {
@@ -252,8 +214,8 @@ class _ReportsViewState extends State<ReportsView>
     return count;
   }
 
-  List<Tab> _buildVisibleTabs(ReportsState state) {
-    final List<Tab> tabs = <Tab>[];
+  List<String> _buildVisibleTabLabels(ReportsState state) {
+    final List<String> tabs = <String>[];
 
     // Financial Summary tab first
     final bool isFinancialSummaryVisible =
@@ -264,68 +226,20 @@ class _ReportsViewState extends State<ReportsView>
                 state.financialSummary == null));
 
     if (isFinancialSummaryVisible) {
-      tabs.add(
-        Tab(
-          child: Center(
-            child: Text(
-              LocaleKeys.summary.tr(),
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      );
+      tabs.add(LocaleKeys.summary.tr());
     }
 
     // Other tabs
     if (state.isGeneralTabVisible) {
-      tabs.add(
-        Tab(
-          child: Center(
-            child: Text(
-              LocaleKeys.general.tr(),
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      );
+      tabs.add(LocaleKeys.general.tr());
     }
 
     if (state.isPurchasesTabVisible) {
-      tabs.add(
-        Tab(
-          child: Center(
-            child: Text(
-              LocaleKeys.purchases.tr(),
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      );
+      tabs.add(LocaleKeys.purchases.tr());
     }
 
     if (state.isFinancialTabVisible) {
-      tabs.add(
-        Tab(
-          child: Center(
-            child: Text(
-              LocaleKeys.team.tr(),
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      );
+      tabs.add(LocaleKeys.team.tr());
     }
 
     return tabs;
@@ -567,19 +481,6 @@ class _ReportsViewState extends State<ReportsView>
     ],
   );
 
-  BorderRadius _tabBarBorderRadius(
-    BuildContext context,
-    int index,
-    int lastTabIndex,
-  ) => computeTabBarBorderRadius(
-    isRtl: context.isRtl,
-    passedIndex: index,
-    lastTabIndex: lastTabIndex,
-    controllerLength: tabController.length,
-    controllerValue:
-        tabController.animation?.value ?? tabController.index.toDouble(),
-  );
-
   void _attachTabControllerListener(ReportsCubit cubit) {
     // Remove from previously attached controller
     if (_attachedController != null && _tabAnimationListener != null) {
@@ -633,8 +534,8 @@ class _ReportsViewState extends State<ReportsView>
     }
   }
 
-  TabBar tabBar(BuildContext context, int index, ReportsState state) {
-    final List<Tab> visibleTabs = _buildVisibleTabs(state);
+  UnderlineTabs tabBar(BuildContext context, int index, ReportsState state) {
+    final List<String> visibleTabs = _buildVisibleTabLabels(state);
 
     // Defensive: ensure listener is attached if controller and cubit are ready
     if (_reportsCubit != null && _tabAnimationListener == null) {
@@ -643,34 +544,13 @@ class _ReportsViewState extends State<ReportsView>
 
     // Show empty state if no tabs visible
     if (visibleTabs.isEmpty) {
-      return TabBar(
-        isScrollable: false,
-        controller: tabController,
-        tabs: const <Tab>[Tab(child: SizedBox.shrink())],
-      );
+      return UnderlineTabs(controller: tabController, tabs: const <String>['']);
     }
 
-    final int lastTabIndex = visibleTabs.length - 1;
-
-    return TabBar(
-      isScrollable: false,
+    return UnderlineTabs(
       controller: tabController,
-      labelPadding: const EdgeInsets.symmetric(vertical: 8),
-      indicatorSize: TabBarIndicatorSize.tab,
-      splashFactory: NoSplash.splashFactory,
-      overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor100),
-      labelStyle: context.textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w400,
-      ),
-      unselectedLabelColor: kBlackColor900,
-      indicatorColor: kBlackColor900,
-      labelColor: kBlackColor,
-      indicator: kContainerDecoration.copyWith(
-        color: kPrimaryColor,
-        borderRadius: _tabBarBorderRadius(context, index, lastTabIndex),
-      ),
-      dividerColor: kPrimaryColor100,
       tabs: visibleTabs,
+      onTap: (int idx) => _reportsCubit?.onTabChanged(idx),
     );
   }
 
@@ -750,97 +630,89 @@ class _ReportsViewState extends State<ReportsView>
             value: GetIt.I<UserSettingsCubit>(),
           ),
         ],
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          appBar: AppBar(
-            title: Text(LocaleKeys.the_reports.tr()),
-            backgroundColor: Colors.transparent,
-          ),
-          body: BlocConsumer<ReportsCubit, ReportsState>(
-            listenWhen: (ReportsState previous, ReportsState current) =>
-                previous.isGeneralTabVisible != current.isGeneralTabVisible ||
-                previous.isPurchasesTabVisible !=
-                    current.isPurchasesTabVisible ||
-                previous.isFinancialTabVisible != current.isFinancialTabVisible,
-            listener: (BuildContext context, ReportsState state) {
-              _updateTabControllerIfNeeded(state);
-            },
-            buildWhen: (ReportsState previous, ReportsState current) =>
-                previous.tabIndex != current.tabIndex ||
-                previous.isGeneralTabVisible != current.isGeneralTabVisible ||
-                previous.isPurchasesTabVisible !=
-                    current.isPurchasesTabVisible ||
-                previous.isFinancialTabVisible != current.isFinancialTabVisible,
-            builder: (BuildContext context, ReportsState reportsState) {
-              final int visibleTabCount = _getVisibleTabCount(reportsState);
+        child: BlocBuilder<ReportsCubit, ReportsState>(
+          buildWhen: (ReportsState previous, ReportsState current) =>
+              previous.tabIndex != current.tabIndex ||
+              previous.isGeneralTabVisible != current.isGeneralTabVisible ||
+              previous.isPurchasesTabVisible != current.isPurchasesTabVisible ||
+              previous.isFinancialTabVisible != current.isFinancialTabVisible,
+          builder: (BuildContext context, ReportsState reportsState) {
+            final int visibleTabCount = _getVisibleTabCount(reportsState);
 
-              // Show empty state if no tabs are visible
-              if (visibleTabCount == 0) {
-                return Center(
-                  child: EmptyDataWidget(
-                    title: LocaleKeys.no_results_found.tr(),
-                  ),
-                );
-              }
-
-              return Column(
-                children: <Widget>[
-                  Container(
-                    margin: horizontalPadding,
-                    decoration: kContainerDecoration.copyWith(
-                      color: kWhiteColor,
-                    ),
-                    child: tabBar(context, reportsState.tabIndex, reportsState),
-                  ),
-                  Expanded(
-                    child:
-                        BlocSelector<
-                          UserSettingsCubit,
-                          UserSettingsState,
-                          Tuple2<String, Currency?>
-                        >(
-                          selector: (UserSettingsState state) =>
-                              Tuple2<String, Currency?>(
-                                state.userPreferences.dateFormat,
-                                state.salonSettings?.currency,
-                              ),
-                          builder:
-                              (
-                                BuildContext context,
-                                Tuple2<String, Currency?> state,
-                              ) {
-                                final String dateFormat = state.value1;
-                                final String currency =
-                                    state.value2?.code ?? '';
-                                final List<Widget> tabViews =
-                                    _buildVisibleTabViews(
-                                      reportsState,
-                                      horizontalPadding,
-                                      dateFormat,
-                                      currency,
-                                      chartsTextStyle,
-                                      textDirection,
-                                    );
-
-                                return Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    0,
-                                    16,
-                                    0,
-                                    0,
-                                  ),
-                                  child: TabBarView(
-                                    controller: tabController,
-                                    children: tabViews,
-                                  ),
-                                );
-                              },
-                        ),
-                  ),
-                ],
+            // Show empty state if no tabs are visible
+            if (visibleTabCount == 0) {
+              return Center(
+                child: EmptyDataWidget(title: LocaleKeys.no_results_found.tr()),
               );
-            },
-          ),
+            }
+
+            return Scaffold(
+              backgroundColor: Colors.transparent,
+              appBar: tabBar(context, reportsState.tabIndex, reportsState),
+              body: BlocConsumer<ReportsCubit, ReportsState>(
+                listenWhen: (ReportsState previous, ReportsState current) =>
+                    previous.isGeneralTabVisible !=
+                        current.isGeneralTabVisible ||
+                    previous.isPurchasesTabVisible !=
+                        current.isPurchasesTabVisible ||
+                    previous.isFinancialTabVisible !=
+                        current.isFinancialTabVisible,
+                listener: (BuildContext context, ReportsState state) {
+                  _updateTabControllerIfNeeded(state);
+                },
+                buildWhen: (ReportsState previous, ReportsState current) =>
+                    previous.tabIndex != current.tabIndex ||
+                    previous.isGeneralTabVisible !=
+                        current.isGeneralTabVisible ||
+                    previous.isPurchasesTabVisible !=
+                        current.isPurchasesTabVisible ||
+                    previous.isFinancialTabVisible !=
+                        current.isFinancialTabVisible,
+                builder: (BuildContext context, ReportsState reportsState) => BlocSelector<
+                  UserSettingsCubit,
+                  UserSettingsState,
+                  Tuple2<String, Currency?>
+                >(
+                  selector: (UserSettingsState state) =>
+                      Tuple2<String, Currency?>(
+                        state.userPreferences.dateFormat,
+                        state.salonSettings?.currency,
+                      ),
+                  builder:
+                      (
+                        BuildContext context,
+                        Tuple2<String, Currency?> state,
+                      ) {
+                        final String dateFormat = state.value1;
+                        final String currency =
+                            state.value2?.code ?? '';
+                        final List<Widget> tabViews =
+                            _buildVisibleTabViews(
+                              reportsState,
+                              horizontalPadding,
+                              dateFormat,
+                              currency,
+                              chartsTextStyle,
+                              textDirection,
+                            );
+                                
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            0,
+                            16,
+                            0,
+                            0,
+                          ),
+                          child: TabBarView(
+                            controller: tabController,
+                            children: tabViews,
+                          ),
+                        );
+                      },
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

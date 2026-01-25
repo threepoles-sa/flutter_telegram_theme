@@ -18,6 +18,8 @@ class FinancialSummaryView extends StatefulWidget {
 class _FinancialSummaryViewState extends State<FinancialSummaryView> {
   @override
   Widget build(BuildContext context) {
+    const EdgeInsets sectionMargin = EdgeInsets.fromLTRB(0, 0, 0, 30);
+
     final TextTheme textTheme = context.textTheme;
     final TextStyle? valueStyle = textTheme.headlineSmall?.copyWith(
       fontWeight: FontWeight.bold,
@@ -38,11 +40,12 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
 
             slivers: <Widget>[
               const HeaderLocator.sliver(),
+              const SliverGap(16),
 
-              if (isLoading)
+              if (isLoading && summary == null)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    padding: sectionMargin,
                     child: _buildLoadingSkeletonContent(context),
                   ),
                 )
@@ -51,7 +54,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    padding: sectionMargin,
                     child: Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -76,7 +79,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
               else
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    padding: sectionMargin,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: _buildSections(
@@ -104,11 +107,11 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     final List<Widget> sections = <Widget>[];
 
     // Revenue Section
-    final List<Widget> revenueCards = <Widget>[];
+    final List<SummaryStatTile> revenueCards = <SummaryStatTile>[];
     if (summary?.todaySale != null) {
       revenueCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.today_sale.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.today_sale.tr(),
           value: '',
           valueWidget: MoneyText(
             currency: currency,
@@ -122,8 +125,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     }
     if (summary?.monthlyIncome != null) {
       revenueCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.monthly_income.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.monthly_income.tr(),
           value: '',
           valueWidget: MoneyText(
             currency: currency,
@@ -137,8 +140,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     }
     if (summary?.netIncome != null) {
       revenueCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.net_income.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.net_income.tr(),
           value: '',
           valueWidget: MoneyText(
             currency: currency,
@@ -153,8 +156,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     }
     if (summary?.todayPendingAmount != null) {
       revenueCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.pending_payments.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.pending_payments.tr(),
           value: '',
           valueWidget: MoneyText(
             currency: currency,
@@ -169,8 +172,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     }
     if (summary?.monthlyPendingAmount != null) {
       revenueCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.pending_payments.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.pending_payments.tr(),
           value: '',
           valueWidget: MoneyText(
             currency: currency,
@@ -193,17 +196,17 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           kGreenColor,
         ),
         const Gap(12),
-        _buildGrid(context, revenueCards),
+        SummaryStatsCard(children: revenueCards),
         const Gap(24),
       ]);
     }
 
     // Appointments Section
-    final List<Widget> appointmentCards = <Widget>[];
+    final List<SummaryStatTile> appointmentCards = <SummaryStatTile>[];
     if (summary?.todayAppointments != null) {
       appointmentCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.today_appointments.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.today_appointments.tr(),
           value: '${summary!.todayAppointments}',
           icon: FontAwesomeIcons.calendarDay,
           color: kPrimaryColor,
@@ -212,8 +215,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     }
     if (summary?.monthlyTotalAppointments != null) {
       appointmentCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.monthly_appointments.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.monthly_appointments.tr(),
           value: '${summary!.monthlyTotalAppointments}',
           icon: FontAwesomeIcons.calendar,
           color: const Color(0xFF3B82F6),
@@ -222,8 +225,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     }
     if (summary?.todayCancelledAppointments != null) {
       appointmentCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.today_cancelled.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.today_cancelled.tr(),
           value: '${summary!.todayCancelledAppointments}',
           icon: FontAwesomeIcons.calendarXmark,
           color: kRedColor,
@@ -232,8 +235,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     }
     if (summary?.monthlyCancelledAppointments != null) {
       appointmentCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.monthly_cancelled.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.monthly_cancelled.tr(),
           value: '${summary!.monthlyCancelledAppointments}',
           icon: FontAwesomeIcons.ban,
           color: const Color(0xFFEF4444),
@@ -250,17 +253,17 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           kPrimaryColor,
         ),
         const Gap(12),
-        _buildGrid(context, appointmentCards),
+        SummaryStatsCard(children: appointmentCards),
         const Gap(24),
       ]);
     }
 
     // Clients Section
-    final List<Widget> clientCards = <Widget>[];
+    final List<SummaryStatTile> clientCards = <SummaryStatTile>[];
     if (summary?.todayTotalClients != null) {
       clientCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.today_clients.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.today_clients.tr(),
           value: '${summary!.todayTotalClients}',
           icon: FontAwesomeIcons.userPlus,
           color: const Color(0xFF8B5CF6),
@@ -269,8 +272,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     }
     if (summary?.monthlyTotalClients != null) {
       clientCards.add(
-        FinancialStatCard(
-          title: LocaleKeys.monthly_clients.tr(),
+        SummaryStatTile(
+          label: LocaleKeys.monthly_clients.tr(),
           value: '${summary!.monthlyTotalClients}',
           icon: FontAwesomeIcons.userGroup,
           color: const Color(0xFFA78BFA),
@@ -287,7 +290,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           const Color(0xFF8B5CF6),
         ),
         const Gap(12),
-        _buildGrid(context, clientCards),
+        SummaryStatsCard(children: clientCards),
       ]);
     }
 
@@ -323,23 +326,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     );
   }
 
-  Widget _buildGrid(BuildContext context, List<Widget> children) =>
-      LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          // Responsive grid: 2 columns on mobile, 4 on tablet/desktop
-          final int crossAxisCount = constraints.maxWidth > 600 ? 4 : 2;
-          return GridView.count(
-            crossAxisCount: crossAxisCount,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: constraints.maxWidth > 600 ? 1.2 : 1.4,
-            children: children,
-          );
-        },
-      );
-
   Widget _buildLoadingSkeletonContent(BuildContext context) => Skeletonizer(
     enabled: true,
     child: Column(
@@ -353,16 +339,10 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           ),
         ),
         const Gap(24),
-        _buildGrid(
-          context,
-          List<Widget>.generate(
+        SummaryStatsCard(
+          children: List<SummaryStatTile>.generate(
             12,
-            (int index) => Container(
-              decoration: BoxDecoration(
-                color: kWhiteColor,
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
+            (int index) => const SummaryStatTile(value: '', label: ''),
           ),
         ),
       ],

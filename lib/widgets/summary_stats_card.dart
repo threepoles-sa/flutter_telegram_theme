@@ -24,7 +24,8 @@ class SummaryStatsCard extends StatelessWidget {
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
             const double gap = 12;
-            final double itemWidth = (constraints.maxWidth - gap) / 2;
+            // subtract a small epsilon to avoid rounding-caused overflow
+            final double itemWidth = (constraints.maxWidth - gap) / 2 - 0.5;
 
             final List<Widget> tiles = children
                 .map<Widget>(
@@ -66,13 +67,19 @@ class SummaryStatTile extends StatelessWidget {
   final Widget? iconWidget;
   final IconData? icon;
   final String value;
+  final Widget? valueWidget;
   final String label;
+  final String? subtitle;
+  final Color? color;
 
   const SummaryStatTile({
     required this.value,
     required this.label,
     this.icon,
     this.iconWidget,
+    this.valueWidget,
+    this.subtitle,
+    this.color,
     super.key,
   });
 
@@ -82,44 +89,76 @@ class SummaryStatTile extends StatelessWidget {
     final TextTheme textTheme = theme.textTheme;
     final ColorScheme colors = theme.colorScheme;
 
+    final Color containerColor = color != null
+        ? color!.withOpacity(0.1)
+        : colors.onTertiary;
+    final Color iconColor = color ?? Colors.black;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
       child: Row(
         spacing: 12,
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
             padding: const EdgeInsets.all(8),
             margin: const EdgeInsets.only(top: 4),
             decoration: BoxDecoration(
-              color: colors.onTertiary,
+              color: containerColor,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: iconWidget ?? Icon(icon, size: 18, color: Colors.black),
+            child: iconWidget ?? Icon(icon, size: 18, color: iconColor),
           ),
 
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                value,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
+          // Make the text area flexible so it doesn't force overflow
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // Scale down large value widgets/text to fit available width
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child:
+                      valueWidget ??
+                      Text(
+                        value,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                        ),
+                      ),
                 ),
-              ),
 
-              Text(
-                label,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colors.tertiary,
-                  height: 1,
+                const SizedBox(height: 4),
+
+                Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.tertiary,
+                    height: 1,
+                  ),
                 ),
-              ),
-            ],
+
+                if (subtitle != null) ...<Widget>[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.tertiary,
+                      fontSize: (textTheme.bodySmall?.fontSize ?? 12) - 1,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
