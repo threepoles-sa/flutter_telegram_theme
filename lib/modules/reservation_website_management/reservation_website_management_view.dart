@@ -286,6 +286,23 @@ class _ReservationWebsiteManagementBodyState
                               ),
                             ),
 
+                            // Previous path
+                            if (data.previous != null &&
+                                data.previousExpiresAt != null &&
+                                data.isPreviousActive)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                                child: PreviousPathItem(
+                                  path: data.previous!,
+                                  expiresAt: data.previousExpiresAt!,
+                                  onReuse: () => context
+                                      .read<SalonPathCubit>()
+                                      .reusePrevious(),
+                                  isLoading: state.requestStatus.isLoading,
+                                ),
+                              ),
+
+
                             Padding(
                               padding: const EdgeInsets.all(20),
                               child: Column(
@@ -344,20 +361,6 @@ class _ReservationWebsiteManagementBodyState
                       ),
                       kGap20,
 
-                      // Previous path
-                      if (data.previous != null &&
-                          data.previousExpiresAt != null &&
-                          data.isPreviousActive)
-                        PreviousPathItem(
-                          path: data.previous!,
-                          expiresAt: data.previousExpiresAt!,
-                          onReuse: () =>
-                              context.read<SalonPathCubit>().reusePrevious(),
-                          isLoading: state.requestStatus.isLoading,
-                        ),
-
-                      kGap25,
-
                       // Customize appointment site
                       PatternGridTile(
                         title: LocaleKeys
@@ -375,8 +378,7 @@ class _ReservationWebsiteManagementBodyState
                       kGap20,
 
                       Text(
-                        LocaleKeys.reservation_website_management_salon_stats
-                            .tr(),
+                        LocaleKeys.statistics.tr(),
                         style: const TextStyle(fontSize: 25),
                       ),
                       kGap20,

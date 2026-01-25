@@ -22,48 +22,30 @@ class PreviousPathItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Duration remaining = expiresAt.difference(DateTime.now());
-    final ColorScheme colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         color: kOrangeColor100,
         border: Border.all(color: kOrangeColor, width: 1),
       ),
       child: Row(
-        spacing: 12,
+        spacing: 6,
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: kOrangeColor100,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.history, color: kOrangeColor),
-          ),
+          const Icon(Icons.history, color: kOrangeColor),
 
           Expanded(
             child: RichText(
               softWrap: true,
               text: TextSpan(
                 text: LocaleKeys.previous_path.tr(),
-                children: [
+                children: <InlineSpan>[
                   const TextSpan(text: ' :'),
-
                   TextSpan(
                     text: path,
                     style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-
-                  const TextSpan(text: '\n'),
-
-                  TextSpan(
-                    text: remaining.inDays > 0
-                        ? LocaleKeys.previous_path_days_left_to_return.tr(
-                            args: <String>[remaining.inDays.toString()],
-                          )
-                        : LocaleKeys.expiring_soon.tr(),
                   ),
                 ],
                 style: const TextStyle(color: kOrangeColor),
@@ -73,20 +55,36 @@ class PreviousPathItem extends StatelessWidget {
           ),
 
           // Reuse button
-          InkWell(
-            onTap: isLoading ? null : onReuse,
-            child: Row(
-              spacing: 6,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                isLoading
-                    ? LoadingAnimationWidget.fourRotatingDots(
-                        size: 18,
-                        color: context.appTheme.primaryColor,
-                      )
-                    : const Icon(Icons.refresh, size: 18),
-                Text(LocaleKeys.reuse.tr()),
-              ],
+          Padding(
+            padding: const EdgeInsets.only(top: 8.0),
+            child: InkWell(
+              onTap: isLoading ? null : onReuse,
+              child: Column(
+                spacing: 4,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Row(
+                    spacing: 6,
+                    children: <Widget>[
+                      isLoading
+                          ? LoadingAnimationWidget.fourRotatingDots(
+                              size: 18,
+                              color: context.appTheme.primaryColor,
+                            )
+                          : const Icon(Icons.refresh, size: 18),
+                      Text(
+                        LocaleKeys.recovery.tr(),
+                        style: const TextStyle(color: kBlackColor),
+                      ),
+                    ],
+                  ),
+
+                  Text(
+                    LocaleKeys.expires_in_days.plural(remaining.inDays),
+                    style: const TextStyle(color: kOrangeColor),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
