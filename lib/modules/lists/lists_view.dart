@@ -7,8 +7,8 @@ import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -29,10 +29,10 @@ import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/invitation_content.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/compact_setup_card.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/role_chips.dart';
-import 'package:salon_template/widgets/compact_setup_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -159,10 +159,7 @@ class ListsView extends StatelessWidget {
       color: kDarkWhiteColor500,
     );
     // Unified style for section titles used throughout this view
-    final TextStyle? sectionTitleStyle = textTheme.bodyLarge?.copyWith(
-      color: kDarkWhiteColor400,
-      fontWeight: FontWeight.w600,
-    );
+    final TextStyle sectionTitleStyle = const TextStyle(fontSize: 16);
     final StackRouter appRouter = context.appRouter;
 
     return GradientBackground(
