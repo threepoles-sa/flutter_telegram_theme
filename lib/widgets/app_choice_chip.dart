@@ -33,7 +33,7 @@ class AppChoiceChip extends StatelessWidget {
     this.labelColor,
     this.duration = kAnimationDuration,
     this.curve = Curves.easeInOutCubic,
-    this.padding = const EdgeInsets.all(12),
+    this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
     this.hideLabelWhenUnselected = false,
   });
 
@@ -74,7 +74,7 @@ class AppChoiceChip extends StatelessWidget {
     // Determine if label should be shown
     final bool showLabel = !hideLabelWhenUnselected || selected;
 
-    final BorderRadius radius = BorderRadius.circular(8);
+    final BorderRadius radius = BorderRadius.circular(12);
 
     return AnimatedContainer(
       duration: duration,
@@ -94,7 +94,8 @@ class AppChoiceChip extends StatelessWidget {
             borderRadius: selected ? radius : BorderRadius.circular(100),
             onTap: disabled ? null : () => onSelected?.call(!selected),
             child: Padding(
-              padding: padding,
+              key: ValueKey<bool>(selected),
+              padding: selected ? padding : const EdgeInsets.all(14),
               child: Row(
                 spacing: showLabel ? 6 : 0,
                 mainAxisSize: MainAxisSize.max,

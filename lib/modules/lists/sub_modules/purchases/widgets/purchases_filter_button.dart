@@ -49,13 +49,13 @@ class PurchasesFilterButton extends StatelessWidget {
         clipBehavior: Clip.none,
         children: <Widget>[
           Container(
-            width: 42,
-            height: 42,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(
               color: backgroundColor,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Center(child: Icon(Icons.tune_rounded)),
+            child: const Center(child: Icon(Icons.filter_list_rounded)),
           ),
           if (activeCount > 0)
             Positioned(
@@ -71,7 +71,7 @@ class PurchasesFilterButton extends StatelessWidget {
                   activeCount.toString(),
                   style: TextStyle(
                     color: theme.colorScheme.onPrimary,
-                    fontSize: 11,
+                    fontSize: 12,
                     height: 0.5,
                   ),
                 ),

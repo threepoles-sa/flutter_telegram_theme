@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/widgets/app_choice_chip.dart';
 
 class ViewModeTabBar extends StatelessWidget {
@@ -21,28 +23,48 @@ class ViewModeTabBar extends StatelessWidget {
 
     return Container(
       key: ValueKey('view_mode_tab_bar_$keySeed'),
-      height: 50,
+      height: 60,
       margin: const EdgeInsetsDirectional.only(end: 16),
       child: Row(
         spacing: 8,
         children: <Widget>[
           // 0 - List view
-          _buildTabButton(context, 0, Icons.list, LocaleKeys.list.tr()),
+          _buildTabButton(
+            context,
+            0,
+            null,
+            LocaleKeys.list.tr(),
+            iconWidget: SvgPicture.asset(
+              AppStrings.listFilledIcon,
+              width: 18,
+              height: 18,
+            ),
+          ),
 
           // 1 - 3-days view
           _buildTabButton(
             context,
             1,
-            Icons.view_day,
+            null,
             '3 ${LocaleKeys.days.tr()}',
+            iconWidget: SvgPicture.asset(
+              AppStrings.viewDayIcon,
+              width: 18,
+              height: 18,
+            ),
           ),
 
           // 2 - Month view
           _buildTabButton(
             context,
             2,
-            Icons.calendar_month,
+            null,
             LocaleKeys.month.tr(),
+            iconWidget: SvgPicture.asset(
+              AppStrings.calendarMonthOutlineIcon,
+              width: 18,
+              height: 18,
+            ),
           ),
         ],
       ),
@@ -52,9 +74,10 @@ class ViewModeTabBar extends StatelessWidget {
   Widget _buildTabButton(
     BuildContext context,
     int index,
-    IconData icon,
-    String text,
-  ) {
+    IconData? icon,
+    String text, {
+    Widget? iconWidget,
+  }) {
     final bool isSelected = currentIndex == index;
 
     final Object keySeed = groupId ?? identityHashCode(context);
@@ -66,14 +89,13 @@ class ViewModeTabBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Icon(icon, size: 18),
+          // Prefer a provided widget (e.g. SvgPicture) over an IconData.
+          iconWidget ?? Icon(icon, size: 18),
 
           if (isSelected)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Text(
-                text,
-              ),
+              child: Text(text),
             ),
         ],
       ),

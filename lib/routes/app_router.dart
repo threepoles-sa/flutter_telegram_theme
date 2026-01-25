@@ -88,6 +88,13 @@ class AppRouter extends RootStackRouter {
   // Note: Route fallbacks are now centralized in NavigationFallbackHelper.
   // See lib/helper/navigation_fallback_helper.dart for fallback definitions.
 
+  // Shared paths used multiple times in this router.
+  // Using variables reduces duplicated literals and keeps paths consistent.
+  static final String _termsPathRoot = '/${DeepLinks.termsAndConditions}';
+  static final String _termsPath = DeepLinks.termsAndConditions;
+  static final String _switchAccountPathRoot = '/${DeepLinks.switchAccount}';
+  static final String _switchAccountPath = DeepLinks.switchAccount;
+
   @override
   List<AutoRoute> get routes => <AutoRoute>[
     AutoRoute(page: ForceUpdateRoute.page, path: DeepLinks.forceUpdateScreen),
@@ -127,12 +134,12 @@ class AppRouter extends RootStackRouter {
 
     AutoRoute(
       page: TermsAndConditionsRoute.page,
-      path: '/${DeepLinks.termsAndConditions}',
+      path: _termsPathRoot,
     ),
 
     AutoRoute(
       page: SwitchAccountRoute.page,
-      path: '/${DeepLinks.switchAccount}',
+      path: _switchAccountPathRoot,
       guards: <AutoRouteGuard>[CheckDataGuard(), SwitchAccountGuard()],
     ), // New Reservation
     // **************************
@@ -310,11 +317,11 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: SubscriptionsRoute.page, path: DeepLinks.subscriptions),
         AutoRoute(
           page: TermsAndConditionsRoute.page,
-          path: DeepLinks.termsAndConditions,
+          path: _termsPath,
         ),
         AutoRoute(page: InvitationRoute.page, path: DeepLinks.invitation),
         AutoRoute(page: HelpCenterRoute.page, path: DeepLinks.helpCenter),
-        AutoRoute(page: SwitchAccountRoute.page, path: DeepLinks.switchAccount),
+        AutoRoute(page: SwitchAccountRoute.page, path: _switchAccountPath),
         AutoRoute(page: PosManagementRoute.page, path: DeepLinks.posManagement),
         AutoRoute(page: FeedbackRoute.page, path: DeepLinks.feedback),
         AutoRoute(page: CreatePostRoute.page, path: DeepLinks.newFeedback),
