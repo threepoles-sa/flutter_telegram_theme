@@ -19,11 +19,7 @@ class ClientManagementCubit extends Cubit<ClientManagementState> {
   Future<bool> loadClients({String? name, String? phoneNumber}) async {
     if (!isClosed) {
       // Clear existing clients while loading so the UI shows skeletons
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.loading,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.loading));
     }
 
     final String? normalizedName = name?.trim().isEmpty ?? true
@@ -43,11 +39,7 @@ class ClientManagementCubit extends Cubit<ClientManagementState> {
       (ApiException error) {
         logger.e('Get clients error: $error');
         if (!isClosed) {
-          emit(
-            state.copyWith(
-              requestStatus: RequestStatus.failure,
-            ),
-          );
+          emit(state.copyWith(requestStatus: RequestStatus.failure));
         }
         return false;
       },
@@ -65,6 +57,62 @@ class ClientManagementCubit extends Cubit<ClientManagementState> {
         return true;
       },
     );
+  }
+
+  /// Perform a search using [name] and emit a separate searchRequestStatus
+  /// so UI can show a loading indicator for search only.
+  Future<bool> searchClients({String? name, String? phoneNumber}) async {
+    if (!isClosed) {
+      emit(state.copyWith(searchRequestStatus: RequestStatus.loading));
+    }
+
+    final String? normalizedName = name?.trim().isEmpty ?? true
+        ? null
+        : name?.trim();
+    final String? normalizedPhone = phoneNumber?.trim().isEmpty ?? true
+        ? null
+        : phoneNumber?.trim();
+
+    final Either<ApiException, QueryList<Client>> result =
+        await _reservationRepository.getClients(
+          name: normalizedName,
+          phoneNumber: normalizedPhone,
+        );
+
+    return result.fold(
+      (ApiException error) {
+        logger.e('Search clients error: $error');
+        if (!isClosed) {
+          emit(state.copyWith(searchRequestStatus: RequestStatus.failure));
+        }
+        return false;
+      },
+      (QueryList<Client> clients) {
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              clients: clients,
+              requestStatus: RequestStatus.success,
+              searchRequestStatus: RequestStatus.success,
+              nameQuery: normalizedName,
+              phoneQuery: normalizedPhone,
+            ),
+          );
+        }
+        return true;
+      },
+    );
+  }
+
+  /// Update the current name query in state without performing a load.
+  /// Use this to reflect UI changes immediately (e.g., show clear button).
+  void setNameQuery(String? name) {
+    final String? normalizedName = name?.trim().isEmpty ?? true
+        ? null
+        : name?.trim();
+    if (!isClosed) {
+      emit(state.copyWith(nameQuery: normalizedName));
+    }
   }
 
   Future<bool> loadMoreClients() async {
