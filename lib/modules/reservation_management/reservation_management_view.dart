@@ -19,14 +19,10 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/list_extension.dart';
-import 'package:salon_template/data/extensions/services_list_x.dart';
-import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
-import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/calendar_day_detail_view.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/modules/reservation_management/widgets/global_filter_button.dart';
@@ -37,12 +33,9 @@ import 'package:salon_template/modules/reservation_management/widgets/reservatio
 import 'package:salon_template/modules/reservation_management/widgets/view_mode_tab_bar.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
-import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
-import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
-import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
@@ -55,10 +48,8 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
-import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:world_countries/world_countries.dart';
 
-part 'widgets/filter_section.dart';
 
 @RoutePage()
 class ReservationManagementView extends StatefulWidget {

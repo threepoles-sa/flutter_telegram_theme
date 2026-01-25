@@ -76,7 +76,8 @@ final class AppTheme {
     colorScheme: kColorScheme.copyWith(
       onSurface: kBlackColor,
       onPrimary: kBlackColor,
-      onSecondary: kBlackColor,
+      secondary: kBlackColor,
+      onSecondary: kWhiteColor,
       tertiary: kTealColor,
       onTertiary: kTealColor100,
       tertiaryContainer: const Color(0xFFD9D9D9),

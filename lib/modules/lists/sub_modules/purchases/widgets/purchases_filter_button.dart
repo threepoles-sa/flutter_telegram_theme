@@ -97,7 +97,6 @@ class PurchasesFiltersSheet {
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
     final ColorScheme colorScheme = theme.colorScheme;
-    final ButtonStyle? elevatedButtonStyle = theme.elevatedButtonTheme.style;
     final Size size = context.mediaQuery.size;
     final PurchaseDataFilter filterData = state.filterData;
 
@@ -863,13 +862,6 @@ class PurchasesFiltersSheet {
                                   alignment: Alignment.bottomCenter,
                                   child: AppChoiceChip(
                                     selected: isSelected,
-                                    selectedColor: elevatedButtonStyle
-                                        ?.backgroundColor
-                                        ?.resolve(<MaterialState>{}),
-                                    labelColor: isSelected
-                                        ? elevatedButtonStyle?.foregroundColor
-                                              ?.resolve(<MaterialState>{})
-                                        : null,
                                     onSelected: (bool selected) {
                                       if (!selected) return;
                                       setState(() => pageIndex = index);
@@ -879,6 +871,8 @@ class PurchasesFiltersSheet {
                                     hideLabelWhenUnselected: true,
                                   ),
                                 ),
+
+                                // Applied count badge (top-right)
                                 if (activeCount > 0)
                                   Positioned(
                                     top: -2,
@@ -886,21 +880,13 @@ class PurchasesFiltersSheet {
                                     child: Container(
                                       padding: const EdgeInsets.all(6),
                                       decoration: BoxDecoration(
-                                        color: colorScheme.primary,
+                                        color: colorScheme.secondary,
                                         shape: BoxShape.circle,
-                                        boxShadow: <BoxShadow>[
-                                          BoxShadow(
-                                            color: Colors.black.withOpacity(
-                                              0.12,
-                                            ),
-                                            blurRadius: 4,
-                                          ),
-                                        ],
                                       ),
                                       child: Text(
                                         activeCount.toString(),
                                         style: TextStyle(
-                                          color: colorScheme.onPrimary,
+                                          color: colorScheme.onSecondary,
                                           fontSize: 11,
                                           height: 0.5,
                                         ),
@@ -920,10 +906,6 @@ class PurchasesFiltersSheet {
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: colorScheme.primary,
-                              foregroundColor: colorScheme.onPrimary,
-                            ),
                             onPressed: () {
                               DateTime? newStart =
                                   dateRangeController

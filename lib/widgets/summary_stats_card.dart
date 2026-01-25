@@ -41,7 +41,7 @@ class SummaryStatsCard extends StatelessWidget {
               tiles.add(
                 SizedBox(
                   width: itemWidth,
-                  child: Center(child: moreButton!),
+                  child: Align(alignment: AlignmentDirectional.centerStart, child: moreButton!),
                 ),
               );
             }

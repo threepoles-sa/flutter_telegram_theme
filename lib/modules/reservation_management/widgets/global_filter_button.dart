@@ -1,7 +1,6 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -10,6 +9,7 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
@@ -26,8 +26,6 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-
-import 'package:salon_template/helper/custom_bottom_sheet.dart';
 
 class GlobalFilterButton extends StatelessWidget {
   final int activeCount;
@@ -107,7 +105,6 @@ class GlobalFiltersSheet {
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
     final ColorScheme colorScheme = theme.colorScheme;
-    final ButtonStyle? elevatedButtonStyle = theme.elevatedButtonTheme.style;
     final Size size = context.mediaQuery.size;
     final FilterData filterData = state.filterData;
 
@@ -954,15 +951,14 @@ class GlobalFiltersSheet {
                               Widget? currentChild,
                               List<Widget> previousChildren,
                             ) => SizedBox(
-                                width: double.infinity,
-                                child: AnimatedSize(
-                                  duration: const Duration(milliseconds: 300),
-                                  curve: Curves.easeInOutCubic,
-                                  alignment: Alignment.topCenter,
-                                  child:
-                                      currentChild ?? const SizedBox.shrink(),
-                                ),
+                              width: double.infinity,
+                              child: AnimatedSize(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOutCubic,
+                                alignment: Alignment.topCenter,
+                                child: currentChild ?? const SizedBox.shrink(),
                               ),
+                            ),
                         child: SingleChildScrollView(
                           key: ValueKey<String>(sections[pageIndex].id),
                           child: Padding(
@@ -1072,13 +1068,6 @@ class GlobalFiltersSheet {
                               alignment: Alignment.bottomCenter,
                               child: AppChoiceChip(
                                 selected: isSelected,
-                                selectedColor: elevatedButtonStyle
-                                    ?.backgroundColor
-                                    ?.resolve(<MaterialState>{}),
-                                labelColor: isSelected
-                                    ? elevatedButtonStyle?.foregroundColor
-                                          ?.resolve(<MaterialState>{})
-                                    : null,
                                 onSelected: (bool selected) {
                                   if (!selected) return;
                                   setState(() => pageIndex = index);
@@ -1096,19 +1085,13 @@ class GlobalFiltersSheet {
                                 child: Container(
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
-                                    color: colorScheme.primary,
+                                    color: colorScheme.secondary,
                                     shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.12),
-                                        blurRadius: 4,
-                                      ),
-                                    ],
                                   ),
                                   child: Text(
                                     activeCount.toString(),
                                     style: TextStyle(
-                                      color: colorScheme.onPrimary,
+                                      color: colorScheme.onSecondary,
                                       fontSize: 11,
                                       height: 0.5,
                                     ),
@@ -1130,10 +1113,6 @@ class GlobalFiltersSheet {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.primary,
-                          foregroundColor: colorScheme.onPrimary,
-                        ),
                         onPressed: () {
                           DateTime? newStart =
                               dateRangeController.selectedRange?.startDate ??

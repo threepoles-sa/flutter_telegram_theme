@@ -119,7 +119,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
             valueStyle: valueStyle,
           ),
           icon: FontAwesomeIcons.cashRegister,
-          color: kGreenColor,
         ),
       );
     }
@@ -134,7 +133,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
             valueStyle: valueStyle,
           ),
           icon: FontAwesomeIcons.sackDollar,
-          color: kGreenColor,
         ),
       );
     }
@@ -149,7 +147,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
             valueStyle: valueStyle,
           ),
           icon: FontAwesomeIcons.scaleBalanced,
-          color: const Color(0xFF059669),
           subtitle: LocaleKeys.after_expenses.tr(),
         ),
       );
@@ -165,7 +162,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
             valueStyle: valueStyle,
           ),
           icon: FontAwesomeIcons.clockRotateLeft,
-          color: kOrangeColor,
           subtitle: LocaleKeys.today.tr(),
         ),
       );
@@ -181,7 +177,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
             valueStyle: valueStyle,
           ),
           icon: FontAwesomeIcons.clockRotateLeft,
-          color: kOrangeColor,
           subtitle: LocaleKeys.this_month.tr(),
         ),
       );
@@ -209,7 +204,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           label: LocaleKeys.today_appointments.tr(),
           value: '${summary!.todayAppointments}',
           icon: FontAwesomeIcons.calendarDay,
-          color: kPrimaryColor,
         ),
       );
     }
@@ -219,7 +213,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           label: LocaleKeys.monthly_appointments.tr(),
           value: '${summary!.monthlyTotalAppointments}',
           icon: FontAwesomeIcons.calendar,
-          color: const Color(0xFF3B82F6),
         ),
       );
     }
@@ -229,7 +222,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           label: LocaleKeys.today_cancelled.tr(),
           value: '${summary!.todayCancelledAppointments}',
           icon: FontAwesomeIcons.calendarXmark,
-          color: kRedColor,
         ),
       );
     }
@@ -239,7 +231,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           label: LocaleKeys.monthly_cancelled.tr(),
           value: '${summary!.monthlyCancelledAppointments}',
           icon: FontAwesomeIcons.ban,
-          color: const Color(0xFFEF4444),
         ),
       );
     }
@@ -266,7 +257,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           label: LocaleKeys.today_clients.tr(),
           value: '${summary!.todayTotalClients}',
           icon: FontAwesomeIcons.userPlus,
-          color: const Color(0xFF8B5CF6),
         ),
       );
     }
@@ -276,7 +266,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           label: LocaleKeys.monthly_clients.tr(),
           value: '${summary!.monthlyTotalClients}',
           icon: FontAwesomeIcons.userGroup,
-          color: const Color(0xFFA78BFA),
         ),
       );
     }
