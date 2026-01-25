@@ -211,6 +211,14 @@ abstract class  LocaleKeys {
   static const invalid_mobile_number = 'invalid_mobile_number';
   static const all_months = 'all_months';
   static const contact_us = 'contact_us';
+  static const contact_expert_title = 'contact_expert_title';
+  static const contact_expert_desc = 'contact_expert_desc';
+  static const contact_expert_schedule_now = 'contact_expert_schedule_now';
+  static const contact_expert_not_now = 'contact_expert_not_now';
+  static const payment_issue_title = 'payment_issue_title';
+  static const payment_issue_desc = 'payment_issue_desc';
+  static const payment_issue_remind_me_later = 'payment_issue_remind_me_later';
+  static const payment_issue_manage_subscriptions = 'payment_issue_manage_subscriptions';
   static const the_specialists = 'the_specialists';
   static const not_exist = 'not_exist';
   static const setup = 'setup';

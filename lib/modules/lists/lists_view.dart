@@ -33,6 +33,7 @@ import 'package:salon_template/widgets/compact_setup_card.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/role_chips.dart';
+import 'package:salon_template/widgets/platform_message_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -315,10 +316,53 @@ class ListsView extends StatelessWidget {
                           )
                         : kEmptyWidget,
 
+                    // Platform message card (payment issue)
+                    PlatformMessageCard(
+                      leading: SvgPicture.asset(
+                        AppStrings.reportProblemIcon,
+                        width: 48,
+                        height: 48,
+                      ),
+                      titleKey: LocaleKeys.payment_issue_title,
+                      descriptionKey: LocaleKeys.payment_issue_desc,
+                      primaryActionText: LocaleKeys
+                          .payment_issue_manage_subscriptions
+                          .tr(),
+                      onPrimaryAction: () {
+                        appRouter.push(const SubscriptionsRoute());
+                      },
+                      secondaryActionText: LocaleKeys
+                          .payment_issue_remind_me_later
+                          .tr(),
+                      onSecondaryAction: () {
+                        // postpone/dismiss — no-op for now
+                      },
+                    ),
+
+                    // Platform message card (contact expert / support)
+                    PlatformMessageCard(
+                      leading: SvgPicture.asset(
+                        AppStrings.personSupportIcon,
+                        width: 48,
+                        height: 48,
+                      ),
+                      titleKey: LocaleKeys.contact_expert_title,
+                      descriptionKey: LocaleKeys.contact_expert_desc,
+                      primaryActionText: LocaleKeys.contact_expert_schedule_now
+                          .tr(),
+                      onPrimaryAction: () {
+                        // TODO: implement schedule action
+                      },
+                      secondaryActionText: LocaleKeys.contact_expert_not_now
+                          .tr(),
+                      onSecondaryAction: () {
+                        // TODO: implement dismiss / postpone action
+                      },
+                    ),
+
                     // Main title
                     Padding(
                       padding: const EdgeInsetsDirectional.only(
-                        top: 30.0,
                         bottom: 12,
                         start: 16,
                       ),

@@ -100,6 +100,12 @@ final class AppStrings {
   static const String termsConditionsIcon =
       'assets/images/icons/terms_conditions.svg';
 
+  // New icons
+  static const String reportProblemIcon =
+      'assets/images/icons/ic_outline-report-problem.svg';
+  static const String personSupportIcon =
+      'assets/images/icons/fluent_person-support-24-regular.svg';
+
   static const String calendarMonthOutlineIcon =
       'assets/images/icons/flowbite_calendar-month-outline.svg';
   static const String listFilledIcon =
