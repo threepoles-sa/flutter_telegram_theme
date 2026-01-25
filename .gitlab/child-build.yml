@@ -1,0 +1,158 @@
+stages:
+  - prepare
+  - codegen
+  - build
+  - deploy
+
+default:
+  interruptible: true
+
+variables:
+  IMAGE: ${IMAGE}
+  DEPLOY_IMAGE: ${DEPLOY_IMAGE}
+
+  ANDROID_HOME: /opt/android-sdk
+  ANDROID_SDK_ROOT: /opt/android-sdk
+  NDK_VERSION: "28.2.13676358"
+
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+
+# Keep caches local to this child pipeline execution; avoid cross-job races by default.
+cache:
+  key:
+    files:
+      - pubspec.lock
+      - android/gradle/wrapper/gradle-wrapper.properties
+    prefix: "${CI_PROJECT_NAME}-${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .pub-cache/
+    - .gradle/
+    - android/.gradle/
+  policy: pull
+
+.before_scripts: &common_before_script
+  - flutter --version
+  - java -version
+  - test -d "$ANDROID_HOME"
+  - test -d "$ANDROID_HOME/ndk/$NDK_VERSION"
+  - |
+      cat > android/local.properties <<EOF
+      sdk.dir=$ANDROID_HOME
+      flutter.sdk=/opt/flutter
+      ndk.dir=$ANDROID_HOME/ndk/$NDK_VERSION
+      EOF
+  - mkdir -p vendor
+  - ln -sfn "$CI_PROJECT_DIR/vendor/tp_flutter_packages" ../tp_flutter_packages || true
+  - ln -sfn "$CI_PROJECT_DIR/vendor/tp_flutter_modules" ../tp_flutter_modules || true
+  - ln -sfn "$CI_PROJECT_DIR/vendor/flutter-terminal-sdk" ../flutter-terminal-sdk || true
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "parent_pipeline"'
+      when: always
+    - when: never
+
+prepare_vendor:
+  stage: prepare
+  image: $IMAGE
+  script:
+    - mkdir -p vendor
+    - rm -rf vendor/tp_flutter_packages vendor/tp_flutter_modules vendor/flutter-terminal-sdk
+    - git clone --depth 1 --single-branch -b "$VENDOR_BRANCH" https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git vendor/tp_flutter_packages
+    - git clone --depth 1 --single-branch -b "$VENDOR_BRANCH" https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_modules.git vendor/tp_flutter_modules
+    - git clone --depth 1 --single-branch -b master https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git vendor/flutter-terminal-sdk
+  artifacts:
+    paths:
+      - vendor/
+    expire_in: 2 hours
+
+codegen:
+  stage: codegen
+  image: $IMAGE
+  needs:
+    - job: prepare_vendor
+      artifacts: true
+  cache:
+    policy: pull-push
+  before_script: *common_before_script
+  script:
+    - infisical export --env="$INFISICAL_ENV" --token="$INFISICAL_TOKEN" --domain="$INFISICAL_URL" --format=dotenv > .env
+    - set -a && . ./.env && set +a
+    - flutter pub get --offline || flutter pub get
+    - dart run build_runner clean
+    - dart run build_runner build --delete-conflicting-outputs
+  artifacts:
+    paths:
+      - vendor/
+      - .dart_tool/
+      - .flutter-plugins
+      - .flutter-plugins-dependencies
+      - lib/**/*
+    expire_in: 2 hours
+
+build_app:
+  stage: build
+  image: $IMAGE
+  needs:
+    - job: codegen
+      artifacts: true
+  before_script: *common_before_script
+  script:
+    - flutter pub get --offline || flutter pub get
+    - echo "$ANDROID_KEYSTORE" | base64 --decode > android/app/upload-keystore.jks
+    - |
+        cat > android/key.properties <<EOF
+        storePassword=$(echo "$KEYSTORE_PASSWORD" | base64 --decode)
+        keyPassword=$(echo "$KEY_PASSWORD" | base64 --decode)
+        keyAlias=$(echo "$KEYSTORE_ALIAS" | base64 --decode)
+        storeFile=upload-keystore.jks
+        EOF
+    - |
+        {
+          echo ""
+          echo "# CI/CD Performance Optimizations"
+          echo "org.gradle.parallel=true"
+          echo "org.gradle.configureondemand=true"
+          echo "org.gradle.daemon=false"
+          echo "org.gradle.workers.max=8"
+          echo "org.gradle.caching=true"
+        } >> android/gradle.properties
+    - |
+        mkdir -p out
+        if [ "$OUTPUT_TYPE" = "aab" ]; then
+          flutter build appbundle -t lib/main_staging.dart --release --flavor "$FLAVOR" --build-number="${CI_PIPELINE_IID}" --dart-define=CI_BUILD=true --no-tree-shake-icons
+          cp "build/app/outputs/bundle/${FLAVOR}Release/app-${FLAVOR}-release.aab" "out/app-${BUILD_TARGET}.aab"
+        else
+          flutter build apk -t lib/main_staging.dart --release --flavor "$FLAVOR" --build-number="${CI_PIPELINE_IID}" --dart-define=CI_BUILD=true --no-tree-shake-icons
+          cp "build/app/outputs/flutter-apk/app-${FLAVOR}-release.apk" "out/app-${BUILD_TARGET}.apk"
+        fi
+  artifacts:
+    paths:
+      - out/
+    expire_in: 1 day
+
+deploy:
+  stage: deploy
+  image: $DEPLOY_IMAGE
+  needs:
+    - job: build_app
+      artifacts: true
+  script: |
+    set -euo pipefail
+
+    echo "Version: ${VERSION:-unknown}" > release-notes.txt
+
+    if [ "${OUTPUT_TYPE}" = "aab" ]; then
+      firebase appdistribution:distribute "out/app-${BUILD_TARGET}.aab" \
+        --app "${TARGET_FIREBASE_APP_ID}" \
+        --groups "${TARGET_FIREBASE_GROUPS}" \
+        --release-notes-file release-notes.txt \
+        --token "${FIREBASE_TOKEN}"
+    else
+      firebase appdistribution:distribute "out/app-${BUILD_TARGET}.apk" \
+        --app "${TARGET_FIREBASE_APP_ID}" \
+        --groups "${TARGET_FIREBASE_GROUPS}" \
+        --release-notes-file release-notes.txt \
+        --token "${FIREBASE_TOKEN}"
+    fi

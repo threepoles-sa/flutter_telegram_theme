@@ -58,6 +58,7 @@
   "days_after": "{count} ka adlaw gikan karon",
   "opening_hours": "Oras sa Trabaho",
   "specialist_shift_exceeds_salon_boundary": "Ang oras sa espesyalista molapas sa oras sa salon",
+  "salon_shift_conflict_title": "Konflikto sa Oras sa Salon",
   "update_salon_shift_question": "Ang oras sa trabaho sa espesyalista nga imong gisulayan nga i-set molapas sa oras sa pag-operate sa salon. Gusto ba nimo nga awtomatikong i-adjust ang oras sa salon aron ma-accommodate kini?",
   "update_salon_shift": "I-update ang Oras sa Salon",
   "specialist_hours_updated_successfully": "Malampusong na-update ang oras sa espesyalista",

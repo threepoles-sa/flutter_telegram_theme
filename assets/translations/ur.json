@@ -58,6 +58,7 @@
   "days_after": "{count} دن بعد",
   "opening_hours": "کام کے اوقات",
   "specialist_shift_exceeds_salon_boundary": "ماہر کا شف سیلون کے اوقاتِ کار سے تجاوز کر رہا ہے",
+  "salon_shift_conflict_title": "سیلون شفٹ تضاد",
   "update_salon_shift_question": "جو ماہر کے اوقات آپ مقرر کرنے کی کوشش کر رہے ہیں وہ سیلون کے اوقات کار سے تجاوز کرتے ہیں۔ کیا آپ اس تبدیلی کے لیے سیلون کے اوقات کو خود بخود ایڈجسٹ کرنا چاہیں گے؟",
   "update_salon_shift": "سیلون کے اوقات اپ ڈیٹ کریں",
   "specialist_hours_updated_successfully": "ماہر کے اوقات کامیابی کے ساتھ اپ ڈیٹ ہو گئے ہیں",

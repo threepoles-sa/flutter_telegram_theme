@@ -58,6 +58,7 @@
   "days_after": "{count} araw mula ngayon",
   "opening_hours": "Oras ng Trabaho",
   "specialist_shift_exceeds_salon_boundary": "Lumalampas ang oras ng espesyalista sa oras ng salon",
+  "salon_shift_conflict_title": "Pagkakasalungatan ng Oras ng Salon",
   "update_salon_shift_question": "Ang oras ng trabaho ng espesyalista na sinusubukan mong itakda ay lumalampas sa oras ng pagbubukas ng salon. Gusto mo bang awtomatikong i-adjust ang oras ng salon upang maisama ito?",
   "update_salon_shift": "I-update ang Oras ng Salon",
   "specialist_hours_updated_successfully": "Matagumpay na na-update ang oras ng espesyalista",
