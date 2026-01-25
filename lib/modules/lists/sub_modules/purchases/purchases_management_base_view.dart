@@ -10,6 +10,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/heavy_scroll_physics.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/suppliers/cubit/supplier_management_cubit.dart';
@@ -92,7 +93,7 @@ class _PurchasesManagementBaseViewState
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
-                  physics: const NeverScrollableScrollPhysics(),
+                  physics: const HeavyScrollPhysics(),
                   children: <Widget>[
                     Builder(
                       builder: (BuildContext context) {

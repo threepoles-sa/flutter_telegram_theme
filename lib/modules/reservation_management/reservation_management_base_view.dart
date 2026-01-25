@@ -11,6 +11,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/heavy_scroll_physics.dart';
 import 'package:salon_template/modules/client_management/client_management_view.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/modules/client_management/cubit/client_management_cubit.dart';
@@ -103,7 +104,7 @@ class _ReservationManagementBaseViewState
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
-                  physics: const NeverScrollableScrollPhysics(),
+                  physics: const HeavyScrollPhysics(),
                   children: <Widget>[
                     // On mobile we want to show the list view directly (AutoRouter
                     // returns the routed child there which can result in the
