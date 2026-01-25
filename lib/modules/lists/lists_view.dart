@@ -852,6 +852,7 @@ class ListsView extends StatelessWidget {
                                   Text(
                                     state.appVersion ?? 'N/A',
                                     style: versionTitleStyle,
+                                    textDirection: TextDirection.ltr,
                                   ),
                               ],
                             ),

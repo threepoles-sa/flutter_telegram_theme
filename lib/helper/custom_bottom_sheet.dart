@@ -1409,6 +1409,15 @@ class CustomBottomSheet {
     DateTime? maxDate,
     DateTime? startDate,
     DateTime? endDate,
+
+    // Optional defaults that reset should return to. If null, reset will
+    // use the 'natural' defaults (range mode, all months selected, no period).
+    bool? defaultIsDateFilterFixed,
+    bool? defaultIsAllMonthsSelected,
+    PeriodFilter? defaultPeriodFilter,
+    DateTime? defaultStartDate,
+    DateTime? defaultEndDate,
+
     Function(
       DateTime? startDate,
       DateTime? endDate,
@@ -1464,12 +1473,12 @@ class CustomBottomSheet {
                 },
                 children: <Widget>[
                   ToggleOption(
-                    title: LocaleKeys.range.tr(),
+                    title: LocaleKeys.range.tr().capitalizeFirst,
                     isSelected: !currentIsDateFilterFixed,
                     minWidth: 120,
                   ),
                   ToggleOption(
-                    title: LocaleKeys.months.tr(),
+                    title: LocaleKeys.months.tr().capitalizeFirst,
                     isSelected: currentIsDateFilterFixed,
                     minWidth: 120,
                   ),
@@ -1897,8 +1906,36 @@ class CustomBottomSheet {
                     flex: 2,
                     child: ElevatedButton(
                       onPressed: () => setState(() {
-                        dateRange = null;
-                        dateRangeController.selectedRange = null;
+                        // Clear or restore defaults
+                        if (defaultStartDate != null ||
+                            defaultEndDate != null) {
+                          dateRange = PickerDateRange(
+                            defaultStartDate,
+                            defaultEndDate,
+                          );
+                          dateRangeController.selectedRange = dateRange;
+                        } else {
+                          dateRange = null;
+                          dateRangeController.selectedRange = null;
+                        }
+
+                        currentPeriodFilter = defaultPeriodFilter;
+                        currentIsDateFilterFixed =
+                            defaultIsDateFilterFixed ?? false;
+                        currentIsAllMonthsSelected =
+                            defaultIsAllMonthsSelected ?? true;
+
+                        // Reset selected year to default or current year
+                        final DateTime selected =
+                            defaultStartDate ?? DateTime.now();
+                        selectedYear.text = selected.year.toString();
+
+                        // Go to corresponding page
+                        pageController.animateToPage(
+                          currentIsDateFilterFixed ? 1 : 0,
+                          duration: kThemeAnimationDuration,
+                          curve: Curves.easeInOut,
+                        );
                       }),
                       style: kElevatedOutlinedButtonTheme,
                       child: FittedBox(
@@ -2328,7 +2365,7 @@ class CustomBottomSheet {
                         Expanded(
                           child: ElevatedButton(
                             style: kElevatedOutlinedButtonTheme,
-                            onPressed: () => appRouter.maybePop(),
+                            onPressed: () => Navigator.of(context).pop(),
                             child: Text(LocaleKeys.close.tr()),
                           ),
                         ),

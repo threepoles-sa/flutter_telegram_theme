@@ -668,6 +668,7 @@ abstract class LocaleKeys {
   static const the_list = 'the_list';
   static const no_reservations_added_yet = 'no_reservations_added_yet';
   static const adding_reservation = 'adding_reservation';
+  static const confirming_reservation = 'confirming_reservation';
   static const the_reservations = 'the_reservations';
   static const hijri = 'hijri';
   static const gregorian = 'gregorian';
@@ -1004,6 +1005,7 @@ abstract class LocaleKeys {
   static const sending_otp = 'sending_otp';
   static const service_price = 'service_price';
   static const service_name_invoice = 'service_name_invoice';
+  static const times_shown_in_salon_timezone = 'times_shown_in_salon_timezone';
   static const service_counter = 'service_counter';
   static const discount = 'discount';
   static const total_credit = 'total_credit';
@@ -1536,4 +1538,6 @@ abstract class LocaleKeys {
   static const split = 'split';
   static const loading_short = 'loading_short';
   static const done = 'done';
+  static const hello = 'hello';
+  static const my_purchases = 'my_purchases';
 }

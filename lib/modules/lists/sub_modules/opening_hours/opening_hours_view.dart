@@ -30,6 +30,7 @@ import 'package:salon_template/modules/lists/sub_modules/opening_hours/widgets/s
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/field_container.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/salon_timezone_notice.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -41,6 +42,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/helpers.dart' hide DateTimeHelper;
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 
 /// The view for the opening hours module.
@@ -87,7 +89,10 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
       PermissionKey.editWorkingHours,
     );
     // Only show specialists tab for admin
-    _tabController = TabController(length: isUserAdmin ? 2 : 1, vsync: this);
+    _tabController = TabController(
+      length: flavor.isNotProduction && isUserAdmin ? 2 : 1,
+      vsync: this,
+    );
   }
 
   @override
@@ -190,7 +195,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
               title: Text(LocaleKeys.opening_hours.tr()),
               leading: NavigationHelper.buildBackButton(context),
               // TODO: Enable specialists working hours
-              bottom: isUserAdmin && flavor.isNotProduction 
+              bottom: isUserAdmin && flavor.isNotProduction
                   ? PreferredSize(
                       preferredSize: const Size.fromHeight(48),
                       child:
@@ -267,6 +272,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                   state.userPreferences.timeFormat,
               builder: (BuildContext context, String timeFormat) => Column(
                 children: <Widget>[
+                  // Timezone notice, only if device timezone differs from salon timezone
+                  const SalonTimezoneNotice(padding: EdgeInsets.all(8)),
+
                   // Main content
                   Expanded(
                     child:
@@ -319,6 +327,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                       state.requestStatus.isLoading) {
                                     return;
                                   }
+
                                   _eventSender?.addEvent(
                                     AnalyticsEvent(
                                       _eventTags.settingsChanged,
@@ -331,51 +340,59 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                       },
                                     ),
                                   );
-                                  await context.read<OpeningHoursCubit>().submitForm().then(
-                                    (Either<String, void> value) => value.fold(
-                                      (String message) {
-                                        final OpeningHoursCubit _cubit = context
-                                            .read<OpeningHoursCubit>();
 
-                                        if (message == AppStrings.noChanges) {
-                                          CustomSnackBar.warning(
-                                            context,
-                                            message: LocaleKeys
-                                                .there_are_no_changes_to_save
-                                                .tr(),
-                                          );
-                                        } else {
-                                          // If a pending force-update dialog is shown,
-                                          // suppress the error snackbar to avoid
-                                          // duplicate/conflicting UI (dialog already
-                                          // explains the issue and prompts the user).
-                                          if (_cubit
-                                                      .state
-                                                      .pendingForceUpdateData ==
-                                                  null &&
-                                              _cubit
-                                                      .state
-                                                      .pendingSalonForceUpdateData ==
-                                                  null) {
-                                            context.showErrorSnackBar(
-                                              message: message,
-                                            );
-                                          }
-                                        }
-                                      },
-                                      (r) {
-                                        context.showSuccessSnackBar(
-                                          message: LocaleKeys.changes_saved
+                                  final Either<String, void> value =
+                                      await context
+                                          .read<OpeningHoursCubit>()
+                                          .submitForm();
+
+                                  value.fold(
+                                    (String message) {
+                                      final OpeningHoursCubit _cubit = context
+                                          .read<OpeningHoursCubit>();
+
+                                      if (message == AppStrings.noChanges) {
+                                        toastification.dismissAll();
+                                        CustomSnackBar.warning(
+                                          context,
+                                          message: LocaleKeys
+                                              .there_are_no_changes_to_save
                                               .tr(),
                                         );
+                                      } else {
+                                        // If a pending force-update dialog is shown,
+                                        // suppress the error snackbar to avoid
+                                        // duplicate/conflicting UI (dialog already
+                                        // explains the issue and prompts the user).
+                                        if (_cubit
+                                                    .state
+                                                    .pendingForceUpdateData ==
+                                                null &&
+                                            _cubit
+                                                    .state
+                                                    .pendingSalonForceUpdateData ==
+                                                null) {
+                                          toastification.dismissAll();
 
-                                        final OpeningHoursCubit cubit = context
-                                            .read<OpeningHoursCubit>();
-                                        widget.onWeekDaysChanged?.call(
-                                          cubit.state.weekDays,
-                                        );
-                                      },
-                                    ),
+                                          context.showErrorSnackBar(
+                                            message: message,
+                                          );
+                                        }
+                                      }
+                                    },
+                                    (r) {
+                                      toastification.dismissAll();
+
+                                      context.showSuccessSnackBar(
+                                        message: LocaleKeys.changes_saved.tr(),
+                                      );
+
+                                      final OpeningHoursCubit cubit = context
+                                          .read<OpeningHoursCubit>();
+                                      widget.onWeekDaysChanged?.call(
+                                        cubit.state.weekDays,
+                                      );
+                                    },
                                   );
                                 },
                               ),

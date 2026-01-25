@@ -749,6 +749,7 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
     void Function(Reservation)? onReservationCreated,
     DateTime? initialDateTime,
     bool? isQuickTimeMode,
+    ReservationAction action = ReservationAction.create,
     List<PageRouteInfo>? children,
   }) : super(
          NewReservationRoute.name,
@@ -759,6 +760,7 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
            onReservationCreated: onReservationCreated,
            initialDateTime: initialDateTime,
            isQuickTimeMode: isQuickTimeMode,
+           action: action,
          ),
          initialChildren: children,
        );
@@ -778,6 +780,7 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
         onReservationCreated: args.onReservationCreated,
         initialDateTime: args.initialDateTime,
         isQuickTimeMode: args.isQuickTimeMode,
+        action: args.action,
       );
     },
   );
@@ -791,6 +794,7 @@ class NewReservationRouteArgs {
     this.onReservationCreated,
     this.initialDateTime,
     this.isQuickTimeMode,
+    this.action = ReservationAction.create,
   });
 
   final Key? key;
@@ -805,9 +809,11 @@ class NewReservationRouteArgs {
 
   final bool? isQuickTimeMode;
 
+  final ReservationAction action;
+
   @override
   String toString() {
-    return 'NewReservationRouteArgs{key: $key, reservationId: $reservationId, initReservation: $initReservation, onReservationCreated: $onReservationCreated, initialDateTime: $initialDateTime, isQuickTimeMode: $isQuickTimeMode}';
+    return 'NewReservationRouteArgs{key: $key, reservationId: $reservationId, initReservation: $initReservation, onReservationCreated: $onReservationCreated, initialDateTime: $initialDateTime, isQuickTimeMode: $isQuickTimeMode, action: $action}';
   }
 
   @override
@@ -818,7 +824,8 @@ class NewReservationRouteArgs {
         reservationId == other.reservationId &&
         initReservation == other.initReservation &&
         initialDateTime == other.initialDateTime &&
-        isQuickTimeMode == other.isQuickTimeMode;
+        isQuickTimeMode == other.isQuickTimeMode &&
+        action == other.action;
   }
 
   @override
@@ -827,7 +834,8 @@ class NewReservationRouteArgs {
       reservationId.hashCode ^
       initReservation.hashCode ^
       initialDateTime.hashCode ^
-      isQuickTimeMode.hashCode;
+      isQuickTimeMode.hashCode ^
+      action.hashCode;
 }
 
 /// generated route for

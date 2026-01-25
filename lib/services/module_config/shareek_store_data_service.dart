@@ -1,10 +1,11 @@
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:module_config/module_config.dart';
+import 'package:salon_template/constants/app_strings.dart';
 
 /// ShareekMobile implementation of [StoreDataService]
 /// Uses Hive for persistent storage
 class ShareekStoreDataService extends StoreDataService {
-  static const String _boxName = 'module_config_storage';
+  static const String _boxName = AppStrings.moduleConfigStorageBoxName;
   Box? _box;
 
   Future<Box> _getBox() async {

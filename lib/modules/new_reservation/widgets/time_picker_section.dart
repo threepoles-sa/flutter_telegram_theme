@@ -17,6 +17,7 @@ class TimePickerSection extends StatelessWidget {
             p.isQuickTimeMode != c.isQuickTimeMode ||
             p.requestStatus != c.requestStatus,
         builder: (BuildContext context, NewReservationState state) => Column(
+          spacing: 8,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Center(
@@ -52,7 +53,7 @@ class TimePickerSection extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+
             if (state.isQuickTimeMode)
               // Quick Time Picker
               BlocConsumer<NewReservationCubit, NewReservationState>(

@@ -50,18 +50,12 @@ class _NavigationBarViewState extends State<NavigationBarView> {
       ListsRoute(),
     ];
 
-    final bool useRail = context.isLargerThanTablet;
-
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
         // Provide AvailableRolesCubit if registered for navbar and child routes
         if (GetIt.I.isRegistered<AvailableRolesCubit>())
           BlocProvider<AvailableRolesCubit>.value(
             value: GetIt.I<AvailableRolesCubit>(),
-          ),
-        if (GetIt.I.isRegistered<ReservationManagementCubit>())
-          BlocProvider<ReservationManagementCubit>.value(
-            value: GetIt.I<ReservationManagementCubit>(),
           ),
         BlocProvider<NavigationCubit>(
           create: (BuildContext context) {
@@ -80,34 +74,22 @@ class _NavigationBarViewState extends State<NavigationBarView> {
           },
         ),
       ],
-      child: useRail
-          ? AutoTabsRouter(
-              homeIndex: 0,
-              routes: routes,
-              builder: (BuildContext context, Widget child) =>
-                  _buildAdaptiveLayout(
-                    context,
-                    child,
-                    canViewAppointments,
-                    canViewPurchases,
-                  ),
-            )
-          : AutoTabsRouter.pageView(
-              homeIndex: 0,
-              physics: const NeverScrollableScrollPhysics(),
-              routes: routes,
-              builder:
-                  (
-                    BuildContext context,
-                    Widget child,
-                    PageController pageController,
-                  ) => _buildAdaptiveLayout(
-                    context,
-                    child,
-                    canViewAppointments,
-                    canViewPurchases,
-                  ),
+      child: AutoTabsRouter.pageView(
+        homeIndex: 0,
+        physics: const NeverScrollableScrollPhysics(),
+        routes: routes,
+        builder:
+            (
+              BuildContext context,
+              Widget child,
+              PageController pageController,
+            ) => _buildAdaptiveLayout(
+              context,
+              child,
+              canViewAppointments,
+              canViewPurchases,
             ),
+      ),
     );
   }
 
@@ -131,17 +113,9 @@ class _NavigationBarViewState extends State<NavigationBarView> {
     }
 
     // Determine the body content.
-    // For large screens, we apply an AnimatedSwitcher for a fade transition.
-    final bool useRail = context.isLargerThanTablet;
-    final Widget bodyContent = useRail
-        ? AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: KeyedSubtree(
-              key: ValueKey(tabsRouter.activeIndex),
-              child: child,
-            ),
-          )
-        : child;
+    // Avoid AnimatedSwitcher here to prevent duplicate GlobalKey issues
+    // with AutoTabsRouter's internal AutoPageView during transitions.
+    final Widget bodyContent = child;
 
     return PopScope(
       canPop: true,
@@ -159,9 +133,9 @@ class _NavigationBarViewState extends State<NavigationBarView> {
                 canViewAppointments: canViewAppointments,
                 canViewPurchases: canViewPurchases,
                 isNavBarVisible: visible,
-                currentIndex: (canViewAppointments && canViewPurchases)
-                    ? (index > 1 ? index + 1 : index)
-                    : index,
+                // Pass TabsRouter's page index (0-based) to children; they
+                // will map it to their own selected index/display as needed.
+                currentIndex: index,
                 pageController: tabsRouter,
                 onIndexChanged: (int newIndex) =>
                     context.read<NavigationCubit>().changePage(newIndex),

@@ -66,18 +66,17 @@ class ReservationFloatingToolbar extends StatelessWidget {
               final RequestStatus calendarStatus = tuple.value2;
               final bool showCalendarSuccess = tuple.value3;
               final bool isTimelineExpanded = tuple.value4;
+              final bool viewModeIsList = viewMode == ReservationViewMode.list;
 
               return SafeArea(
                 child: M3FloatingToolbar(
                   // Keep a stable key so the toolbar instance persists across view mode changes
                   key: const ValueKey<String>('reservation_floating_toolbar'),
-                  bottomPadding: viewMode != ReservationViewMode.list ? 14 : 0,
+                  bottomPadding: viewModeIsList ? 0 : 14,
                   alignment: MainAxisAlignment.center,
                   slideDuration: const Duration(milliseconds: 400),
-                  visible: !isNavBarVisible,
-                  primaryVisible:
-                      isPrimaryActionVisible ||
-                      viewMode != ReservationViewMode.list,
+                  visible: isPrimaryActionVisible || !isNavBarVisible,
+                  primaryVisible: isPrimaryActionVisible || !viewModeIsList,
                   primaryAction: FloatingActionButton(
                     key: fabKey,
                     backgroundColor: kBlackColor,
@@ -90,14 +89,15 @@ class ReservationFloatingToolbar extends StatelessWidget {
                         ? () {
                             appRouter.push(
                               NewReservationRoute(
-                                onReservationCreated: (Reservation value) =>
-                                    context
-                                        .read<ReservationManagementCubit>()
-                                        .isClosed
-                                    ? null
-                                    : context
-                                          .read<ReservationManagementCubit>()
-                                          .updateReservationGroup(),
+                                onReservationCreated: (Reservation value) {
+                                  final cubit = context
+                                      .read<ReservationManagementCubit>();
+                                  if (cubit.isClosed) return;
+                                  cubit.upsertReservation(
+                                    value,
+                                    refreshAfter: true,
+                                  );
+                                },
                               ),
                             );
                           }
@@ -106,7 +106,7 @@ class ReservationFloatingToolbar extends StatelessWidget {
                   ),
                   actions: <M3ToolbarAction>[
                     M3ToolbarAction(
-                      hide: viewMode == ReservationViewMode.list,
+                      hide: viewModeIsList,
                       constraints: toolbarConstraints,
                       padding: toolbarActionPadding,
                       child: calendarStatus.isLoading
