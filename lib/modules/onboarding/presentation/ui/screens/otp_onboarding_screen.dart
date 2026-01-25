@@ -389,9 +389,11 @@ class OtpOnboardingScreenState extends State<OtpOnboardingScreen> {
                             eventTags.createNewSalonOtpEditPhoneClicked,
                           ),
                         );
-                        
+
                         // Navigate back using previousScreen with skipTracking to avoid generic event
-                        context.read<OnboardingCubit>().previousScreen(skipTracking: true);
+                        context.read<OnboardingCubit>().previousScreen(
+                          skipTracking: true,
+                        );
                       },
                       child: Text(
                         LocaleKeys.edit.tr(),

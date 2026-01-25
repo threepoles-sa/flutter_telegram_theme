@@ -649,47 +649,36 @@ class _IntroViewState extends State<IntroView>
 
   /// Sets up event sender with user properties
   EventSender _setupEventSender(AppServicesImplementation? appServices) {
-    if (!GetIt.I.isRegistered<EventSender>()) {
-      final EventSender eventSender = EventSender(
-        providers: <AnalyticsProvider>[
-          MixpanelProvider(token: Env.mixpanelToken),
-          PostHogProvider(
-            apiKey: Env.postHogApiKey,
-            host: Env.postHogHost,
-            debug: kDebugMode,
-          ),
-        ],
-        flavor: flavor.name,
-        userId: appServices?.user?.id ?? '',
-        currentPathGetter: () {
-          final String currentPath = globalAppRouter.currentPath;
-          return currentPath.split('/').last;
-        },
-        userProperties: <String, Object>{
-          'name': appServices?.user?.name ?? '',
-          'phone_number': appServices?.user?.fullPhoneNumber ?? '',
-          'salon_name': appServices?.salon?.name ?? '',
-          'environment': flavor.name,
-        },
-      );
-      GetIt.I.registerSingleton<EventSender>(eventSender);
-      return eventSender;
-    } else {
-      // Update existing EventSender with user properties if available
-      final EventSender existingEventSender = GetIt.I<EventSender>();
-      if (appServices?.user != null) {
-        existingEventSender.setUserId(
-          appServices?.user?.id ?? '',
-          userProperties: <String, Object>{
-            'name': appServices?.user?.name ?? '',
-            'phone_number': appServices?.user?.fullPhoneNumber ?? '',
-            'salon_name': appServices?.salon?.name ?? '',
-            'environment': flavor.name,
-          },
-        );
-      }
-      return existingEventSender;
+    // Unregister early EventSender if it exists (it has hardcoded currentPathGetter)
+    if (GetIt.I.isRegistered<EventSender>()) {
+      GetIt.I.unregister<EventSender>();
     }
+
+    // Always create fresh EventSender with dynamic currentPathGetter
+    final EventSender eventSender = EventSender(
+      providers: <AnalyticsProvider>[
+        MixpanelProvider(token: Env.mixpanelToken),
+        PostHogProvider(
+          apiKey: Env.postHogApiKey,
+          host: Env.postHogHost,
+          debug: kDebugMode,
+        ),
+      ],
+      flavor: flavor.name,
+      userId: appServices?.user?.id ?? '',
+      currentPathGetter: () {
+        final String currentPath = globalAppRouter.currentPath;
+        return currentPath.split('/').last;
+      },
+      userProperties: <String, Object>{
+        'name': appServices?.user?.name ?? '',
+        'phone_number': appServices?.user?.fullPhoneNumber ?? '',
+        'salon_name': appServices?.salon?.name ?? '',
+        'environment': flavor.name,
+      },
+    );
+    GetIt.I.registerSingleton<EventSender>(eventSender);
+    return eventSender;
   }
 
   /// Handles navigation logic based on app state
