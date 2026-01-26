@@ -66,7 +66,7 @@ class GlobalFilterButton extends StatelessWidget {
               top: -8,
               left: -8,
               child: Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary,
                   shape: BoxShape.circle,

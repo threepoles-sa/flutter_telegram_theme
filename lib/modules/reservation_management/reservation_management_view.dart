@@ -265,7 +265,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
 
   int _activeFiltersCount(FilterData filterData) {
     int count = 0;
-    if (filterData.sortBy != null) {
+    if (filterData.sortBy != null && filterData.sortBy != SortBy.newest) {
       count += 1;
     }
     if (filterData.startDate != null || filterData.endDate != null) {

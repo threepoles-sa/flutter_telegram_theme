@@ -251,11 +251,6 @@ class PosReadinessCard extends StatelessWidget {
               Column(
                 spacing: 8,
                 children: <Widget>[
-                  const Icon(
-                    Icons.point_of_sale_outlined,
-                    size: 48,
-                    color: kGrayColor500,
-                  ),
                   Text(
                     LocaleKeys.no_activated_profile.tr(),
                     style: textTheme.titleMedium?.copyWith(
