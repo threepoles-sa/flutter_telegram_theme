@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -8,10 +10,11 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class ClientCard extends StatelessWidget {
+class ClientCard extends StatefulWidget {
   final Client? client;
   final bool selected;
   final VoidCallback? onTap;
@@ -30,11 +33,19 @@ class ClientCard extends StatelessWidget {
   }) : super(key: key);
 
   @override
+  State<ClientCard> createState() => _ClientCardState();
+}
+
+class _ClientCardState extends State<ClientCard> {
+  bool phoneCopied = false;
+  Timer? _phoneCopiedTimer;
+  static const Duration _phoneCopiedDuration = Duration(seconds: 2);
+  @override
   Widget build(BuildContext context) {
     // Use a dummy client when requesting loading skeletons so the
     // same ListTile structure is shown by Skeletonizer.
     final Client displayClient =
-        client ?? Client(dialCode: '', name: '', phoneNumber: '');
+        widget.client ?? Client(dialCode: '', name: '', phoneNumber: '');
     final String name = (displayClient.name ?? '').trim();
     final String phone =
         '${displayClient.dialCode ?? ''} ${displayClient.phoneNumber ?? ''}'
@@ -61,24 +72,24 @@ class ClientCard extends StatelessWidget {
     final String digitsOnly = rawNumber.replaceAll(RegExp(r'[^0-9+]'), '');
     final String waNumber = digitsOnly.replaceAll('+', '');
     final bool hasPhone = digitsOnly.isNotEmpty;
-    final bool actionsEnabled = !isLoading && hasPhone;
-    final Color iconColor = (isLoading || !hasPhone)
+    final bool actionsEnabled = !widget.isLoading && hasPhone;
+    final Color iconColor = (widget.isLoading || !hasPhone)
         ? kDarkWhiteColor500.withOpacity(0.45)
         : kBlackColor;
 
     // Action container style matches GlobalFilterButton
     final ThemeData theme = Theme.of(context);
     final ChipThemeData chipTheme = ChipTheme.of(context);
-    final Color actionBackgroundColor = isLoading
+    final Color actionBackgroundColor = widget.isLoading
         ? (chipTheme.disabledColor ??
               chipTheme.backgroundColor ??
               Colors.grey.shade300)
         : (chipTheme.backgroundColor ?? theme.colorScheme.surface);
 
     return Skeletonizer(
-      enabled: isLoading,
+      enabled: widget.isLoading,
       child: ListTile(
-        selected: selected,
+        selected: widget.selected,
         leading: Skeleton.shade(
           child: CircleAvatar(
             backgroundImage: avatarUrl?.isURL ?? false
@@ -94,7 +105,7 @@ class ClientCard extends StatelessWidget {
           child: Text(
             title,
             textDirection: TextDirection.ltr,
-            style: titleStyle ?? const TextStyle(fontSize: 17),
+            style: widget.titleStyle ?? const TextStyle(fontSize: 17),
           ),
         ),
         subtitle: subtitle.isNotEmpty
@@ -104,7 +115,7 @@ class ClientCard extends StatelessWidget {
                   subtitle.formatPhoneNumber,
                   textDirection: TextDirection.ltr,
                   style:
-                      subtitleStyle ??
+                      widget.subtitleStyle ??
                       const TextStyle(fontSize: 16, color: kDarkWhiteColor),
                 ),
               )
@@ -187,16 +198,39 @@ class ClientCard extends StatelessWidget {
 
               _ActionBox(
                 backgroundColor: actionBackgroundColor,
-                icon: Icon(Icons.copy, size: 18, color: iconColor),
+                icon: AnimatedContent<IconData>(
+                  state: phoneCopied ? Icons.check : Icons.copy,
+                  animations: <SuperAnimationStep>[
+                    const SuperAnimationStep.fade(
+                      duration: Duration(milliseconds: 160),
+                      begin: 0.0,
+                      end: 1.0,
+                    ),
+                    const SuperAnimationStep.scale(
+                      duration: Duration(milliseconds: 200),
+                      begin: 0.75,
+                      end: 1.0,
+                    ),
+                  ],
+                  builder: (BuildContext context, IconData state) =>
+                      Icon(state, size: 18, color: iconColor),
+                ),
                 onPressed: actionsEnabled
                     ? () async {
                         await Clipboard.setData(
                           ClipboardData(text: digitsOnly),
                         );
-                        CustomSnackBar.successful(
-                          context,
-                          message: LocaleKeys.code_copied.tr(),
-                        );
+                        HapticFeedback.lightImpact();
+                        setState(() {
+                          phoneCopied = true;
+                        });
+                        _phoneCopiedTimer?.cancel();
+                        _phoneCopiedTimer = Timer(_phoneCopiedDuration, () {
+                          if (!mounted) return;
+                          setState(() {
+                            phoneCopied = false;
+                          });
+                        });
                       }
                     : null,
               ),
@@ -204,9 +238,15 @@ class ClientCard extends StatelessWidget {
           ),
         ),
         shape: kUnSelectedCardShapeBorder,
-        onTap: onTap,
+        onTap: widget.onTap,
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _phoneCopiedTimer?.cancel();
+    super.dispose();
   }
 }
 
