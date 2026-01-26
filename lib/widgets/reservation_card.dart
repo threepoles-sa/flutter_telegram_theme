@@ -285,20 +285,14 @@ class ReservationCard extends StatelessWidget {
                 const Spacer(),
 
                 // Total price
-                Align(
-                  alignment: AlignmentDirectional.bottomEnd,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: MoneyText(
-                      currency: currency,
-                      value: reservation.status.isCompleted
-                          ? reservation.totalPrice
-                          : (services.getTotalPrice +
-                                servicesPackages.getTotalPrice),
-                      valueStyle: textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                MoneyText(
+                  currency: currency,
+                  value: reservation.status.isCompleted
+                      ? reservation.totalPrice
+                      : (services.getTotalPrice +
+                            servicesPackages.getTotalPrice),
+                  valueStyle: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
