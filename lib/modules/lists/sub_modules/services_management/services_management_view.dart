@@ -244,12 +244,16 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         ],
         child: Scaffold(
           appBar: AppBar(
-            title: Text(LocaleKeys.services_and_packages.tr()),
+            title: Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Text(LocaleKeys.services_and_packages.tr()),
+            ),
             leading: NavigationHelper.buildBackButton(context),
             bottom: UnderlineTabs(
               controller: tabController,
               fillWidth: true,
               backgroundColor: kTransparent,
+              slim: true,
               tabs: <String>[
                 LocaleKeys.services.tr(),
                 LocaleKeys.services_packages.tr(),

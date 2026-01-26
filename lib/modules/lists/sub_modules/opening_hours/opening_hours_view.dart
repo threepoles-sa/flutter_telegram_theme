@@ -196,19 +196,23 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
           },
           child: Scaffold(
             appBar: AppBar(
-              title: Text(LocaleKeys.opening_hours.tr()),
+              title: Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Text(LocaleKeys.opening_hours.tr()),
+              ),
               leading: NavigationHelper.buildBackButton(context),
               // TODO: Enable specialists working hours
               bottom: isUserAdmin && flavor.isNotProduction
                   ? UnderlineTabs(
-                    controller: _tabController,
-                    fillWidth: true,
-                    backgroundColor: kTransparent,
-                    tabs: <String>[
-                      LocaleKeys.salon.tr(),
-                      LocaleKeys.specialists.tr(),
-                    ],
-                  )
+                      controller: _tabController,
+                      fillWidth: true,
+                      backgroundColor: kTransparent,
+                      slim: true,
+                      tabs: <String>[
+                        LocaleKeys.salon.tr(),
+                        LocaleKeys.specialists.tr(),
+                      ],
+                    )
                   : null,
             ),
             body: BlocSelector<UserSettingsCubit, UserSettingsState, String>(

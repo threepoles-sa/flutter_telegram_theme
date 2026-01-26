@@ -13,6 +13,7 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
     this.onTap,
     this.fillWidth = false,
     this.backgroundColor,
+    this.slim = false,
   });
 
   final TabController? controller;
@@ -21,6 +22,9 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
   final List<String> tabs;
   final bool fillWidth;
   final Color? backgroundColor;
+
+  /// If true, uses a more compact height and font size suitable for tight spaces
+  final bool slim;
 
   @override
   Size get preferredSize => const Size.fromHeight(52);
@@ -32,11 +36,16 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
     final Color tertiaryColor = colorScheme.tertiary;
     final Color labelColor = kBlackColor;
     final Color unselectedColor = kDarkWhiteColor;
-    final TextStyle labelStyle = const TextStyle(fontSize: 25);
-    final TextStyle unselectedStyle = TextStyle(
-      fontSize: 20,
-      color: unselectedColor,
-    );
+    final TextStyle labelStyle = slim
+        ? const TextStyle(fontSize: 18, fontWeight: FontWeight.normal)
+        : const TextStyle(fontSize: 25);
+    final TextStyle unselectedStyle = slim
+        ? TextStyle(
+            fontSize: 16,
+            color: unselectedColor,
+            fontWeight: FontWeight.normal,
+          )
+        : TextStyle(fontSize: 20, color: unselectedColor);
 
     final bool isScrollable = !fillWidth;
     final TabAlignment alignment = fillWidth
@@ -89,7 +98,7 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
                     borderRadius: BorderRadius.circular(100),
                     borderSide: BorderSide(color: tertiaryColor, width: 4.0),
                     insets: fillWidth
-                        ? const EdgeInsets.symmetric(horizontal: 12)
+                        ? const EdgeInsets.symmetric(horizontal: 30)
                         : EdgeInsets.zero,
                   ),
                   tabs: tabs
