@@ -127,6 +127,8 @@
   "there_is_no_client_found": "There are no clients found",
   "no_client_data": "No client data",
   "no_services_selected": "No services selected",
+  "no_supplier_data": "No supplier data",
+  "no_products_added": "No products added",
   "there_is_a_registered_user": "There is a registered user with the entered phone number",
   "do_you_have_an_account": "You have an account?",
   "salon_location": "salon location",

@@ -105,6 +105,8 @@
   "there_are_no_appointments": "Walay mga appointment",
   "no_client_data": "Walay datos sa kliyente",
   "no_services_selected": "Walay napiling mga serbisyo",
+  "no_supplier_data": "Walay datos sa supplier",
+  "no_products_added": "Walay gidugang nga produkto",
   "summary": "Sumaryo",
   "total_revenue": "Kinatibuk-ang kita",
   "details": "Mga Detalye",

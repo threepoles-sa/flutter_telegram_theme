@@ -132,6 +132,8 @@ abstract class  LocaleKeys {
   static const there_is_no_client_found = 'there_is_no_client_found';
   static const no_client_data = 'no_client_data';
   static const no_services_selected = 'no_services_selected';
+  static const no_supplier_data = 'no_supplier_data';
+  static const no_products_added = 'no_products_added';
   static const there_is_a_registered_user = 'there_is_a_registered_user';
   static const do_you_have_an_account = 'do_you_have_an_account';
   static const salon_location = 'salon_location';

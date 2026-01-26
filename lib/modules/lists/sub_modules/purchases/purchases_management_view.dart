@@ -29,9 +29,11 @@ import 'package:salon_template/widgets/purchase_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -328,8 +330,24 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                   kHorizontalGridSpacingRGL,
                                               children: List<Widget>.generate(
                                                 10,
-                                                (int i) =>
-                                                    const ReservationPurchaseShimmerCard(),
+                                                (int i) => Skeletonizer(
+                                                  enabled: true,
+                                                  child: PurchaseCard(
+                                                    purchase:
+                                                        DummyData.purchases[i %
+                                                            DummyData
+                                                                .purchases
+                                                                .length],
+                                                    user:
+                                                        DummyData.users[i %
+                                                            DummyData
+                                                                .users
+                                                                .length],
+                                                    currency: currency,
+                                                    timeFormat: timeFormat,
+                                                    dateFormat: dateFormat,
+                                                  ),
+                                                ),
                                               ),
                                             )
                                           : SliverPadding(

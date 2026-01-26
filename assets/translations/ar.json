@@ -128,6 +128,8 @@
   "there_is_no_client_found": "لم يتم العثور على عملاء",
   "no_client_data": "بدون بيانات عميل",
   "no_services_selected": "لم يتم إختيار خدمات",
+  "no_supplier_data": "بدون بيانات المورد",
+  "no_products_added": "لم يتم إضافة منتجات",
   "there_is_a_registered_user": "يوجد مستخدم مسجل برقم الجوال المدخل",
   "do_you_have_an_account": "لديك حساب؟",
   "salon_location": "موقع الصالون",

@@ -132,6 +132,8 @@
   "there_is_no_client_found": "Aucun client trouvé",
   "no_client_data": "Aucune donnée client",
   "no_services_selected": "Aucun service sélectionné",
+  "no_supplier_data": "Aucune donnée fournisseur",
+  "no_products_added": "Aucun produit ajouté",
   "there_is_a_registered_user": "Un utilisateur est déjà enregistré avec le numéro de téléphone saisi",
   "do_you_have_an_account": "Vous avez un compte ?",
   "salon_location": "Emplacement du salon",

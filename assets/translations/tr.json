@@ -132,6 +132,8 @@
   "there_is_no_client_found": "Müşteri bulunamadı",
   "no_client_data": "Müşteri verisi yok",
   "no_services_selected": "Hiçbir hizmet seçilmedi",
+  "no_supplier_data": "Tedarikçi verisi yok",
+  "no_products_added": "Ürün eklenmedi",
   "there_is_a_registered_user": "Girilen telefon numarasıyla kayıtlı bir kullanıcı var",
   "do_you_have_an_account": "Hesabınız var mı?",
   "salon_location": "salon konumu",
