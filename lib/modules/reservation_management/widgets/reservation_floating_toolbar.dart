@@ -90,8 +90,9 @@ class ReservationFloatingToolbar extends StatelessWidget {
                             appRouter.push(
                               NewReservationRoute(
                                 onReservationCreated: (Reservation value) {
-                                  final cubit = context
-                                      .read<ReservationManagementCubit>();
+                                  final ReservationManagementCubit cubit =
+                                      context
+                                          .read<ReservationManagementCubit>();
                                   if (cubit.isClosed) return;
                                   cubit.upsertReservation(
                                     value,

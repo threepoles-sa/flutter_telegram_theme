@@ -293,6 +293,7 @@ final class NewReservationHelpers {
     handleConfirmedReservation,
     required Tuple5<PaymentMethod, double, double, bool, bool> result,
     Function(Reservation)? onReservationCreated,
+    bool isConfirm = false,
   }) async {
     final NewReservationState state = cubit.state;
     Reservation createdReservation = newReservation.copyWith();
@@ -410,6 +411,7 @@ final class NewReservationHelpers {
         // In retry mode, always compare with original to catch any changes
         compareWithOriginal: isRetrying == false,
         payViaNearpay: useNearpay,
+        isConfirm: isConfirm,
       );
       await handleOperationResult(operation);
     } else {
@@ -430,6 +432,7 @@ final class NewReservationHelpers {
             reservationWithPayment,
             compareWithOriginal: false,
             payViaNearpay: useNearpay,
+            isConfirm: isConfirm,
           );
           await handleOperationResult(operation);
         } else {
@@ -762,6 +765,7 @@ final class NewReservationHelpers {
     })
     handleConfirmedReservation,
     required void Function(Reservation reservation) handleCreatedReservation,
+    bool isConfirm = false,
     Function(Reservation)? onReservationCreated,
     PaymentMethod? defaultPaymentMethod,
     bool isRetrying = false,
@@ -783,16 +787,6 @@ final class NewReservationHelpers {
     _updateRequestStatus(context, RequestStatus.loading);
 
     try {
-      // Send reservation create/update attempt event
-      _eventSender?.addEvent(
-        AnalyticsEvent(
-          isEdit
-              ? _eventTags.reservationUpdateAttempt
-              : _eventTags.reservationCreateAttempt,
-          properties: <String, dynamic>{'is_retrying': isRetrying},
-        ),
-      );
-
       final String currency = salonSettings.currency.code;
       final StackRouter appRouter = context.appRouter;
 
@@ -920,8 +914,10 @@ final class NewReservationHelpers {
               context: context,
               currency: currency,
               actualPrice: actualPrice,
+              reservationId: isConfirm ? state.reservation?.id : null,
               defaultPaymentMethod: finalReservation.paymentMethod,
               enableNearpayNotifier: enableNearpayNotifier,
+              isEdit: isRetrying || isEdit || isConfirm,
               onConfirm:
                   (
                     BuildContext sheetContext,
@@ -942,6 +938,7 @@ final class NewReservationHelpers {
                     handleConfirmedReservation: handleConfirmedReservation,
                     onReservationCreated: onReservationCreated,
                     result: result,
+                    isConfirm: isConfirm,
                   ),
             );
 
@@ -990,8 +987,10 @@ final class NewReservationHelpers {
                 context: context,
                 currency: currency,
                 actualPrice: actualPrice,
+                reservationId: existingReservation.id,
                 defaultPaymentMethod: existingReservation.paymentMethod,
                 enableNearpayNotifier: enableNearpayNotifier,
+                isEdit: true,
                 onConfirm:
                     (
                       BuildContext sheetContext,
@@ -1027,6 +1026,7 @@ final class NewReservationHelpers {
                         handleConfirmedReservation: handleConfirmedReservation,
                         onReservationCreated: onReservationCreated,
                         result: retryResult,
+                        isConfirm: isConfirm,
                       );
                     },
               );
@@ -1045,8 +1045,10 @@ final class NewReservationHelpers {
           _eventSender?.addEvent(
             AnalyticsEvent(
               isEdit
-                  ? _eventTags.reservationUpdateFailure
-                  : _eventTags.reservationCreateFailure,
+                  ? _eventTags.editAppointmentFailure
+                  : isConfirm
+                  ? _eventTags.confirmAppointmentFailure
+                  : _eventTags.scheduleNewAppointmentFailure,
               properties: <String, dynamic>{'reason': 'no_changes'},
             ),
           );
@@ -1090,9 +1092,14 @@ final class NewReservationHelpers {
           _eventSender?.addEvent(
             AnalyticsEvent(
               isEdit
-                  ? _eventTags.reservationUpdateFailure
-                  : _eventTags.reservationCreateFailure,
-              properties: <String, dynamic>{'reason': 'client_phone_missing'},
+                  ? _eventTags.editAppointmentFailure
+                  : isConfirm
+                  ? _eventTags.confirmAppointmentFailure
+                  : _eventTags.scheduleNewAppointmentFailure,
+              properties: <String, dynamic>{
+                'failure_reason': 'client_phone_missing',
+                'response_code': '',
+              },
             ),
           );
           CustomSnackBar.warning(
@@ -1132,8 +1139,10 @@ final class NewReservationHelpers {
           _eventSender?.addEvent(
             AnalyticsEvent(
               isEdit
-                  ? _eventTags.reservationUpdateFailure
-                  : _eventTags.reservationCreateFailure,
+                  ? _eventTags.editAppointmentFailure
+                  : isConfirm
+                  ? _eventTags.confirmAppointmentFailure
+                  : _eventTags.scheduleNewAppointmentFailure,
               properties: <String, dynamic>{
                 'reason': 'specialist_not_selected',
               },
@@ -1171,8 +1180,10 @@ final class NewReservationHelpers {
           _eventSender?.addEvent(
             AnalyticsEvent(
               isEdit
-                  ? _eventTags.reservationUpdateFailure
-                  : _eventTags.reservationCreateFailure,
+                  ? _eventTags.editAppointmentFailure
+                  : isConfirm
+                  ? _eventTags.confirmAppointmentFailure
+                  : _eventTags.scheduleNewAppointmentFailure,
               properties: <String, dynamic>{
                 'reason': 'service_selection_invalid',
               },
@@ -1211,8 +1222,10 @@ final class NewReservationHelpers {
           _eventSender?.addEvent(
             AnalyticsEvent(
               isEdit
-                  ? _eventTags.reservationUpdateFailure
-                  : _eventTags.reservationCreateFailure,
+                  ? _eventTags.editAppointmentFailure
+                  : isConfirm
+                  ? _eventTags.confirmAppointmentFailure
+                  : _eventTags.scheduleNewAppointmentFailure,
               properties: <String, dynamic>{
                 'reason': 'service_required_but_not_selected',
               },
@@ -1475,8 +1488,10 @@ final class NewReservationHelpers {
               context: context,
               currency: currency,
               actualPrice: actualPrice,
+              reservationId: isConfirm ? state.reservation?.id : null,
               defaultPaymentMethod: defaultPaymentMethod,
               enableNearpayNotifier: enableNearpayNotifier,
+              isEdit: isEdit || isConfirm,
               onConfirm:
                   (
                     BuildContext sheetContext,
@@ -1534,6 +1549,7 @@ final class NewReservationHelpers {
                       handleConfirmedReservation: handleConfirmedReservation,
                       onReservationCreated: onReservationCreated,
                       result: result,
+                      isConfirm: isConfirm,
                     );
                   },
             );
@@ -1673,6 +1689,24 @@ final class NewReservationHelpers {
     required TextEditingController clientNameController,
     required TextEditingController clientPhoneController,
   }) async {
+    // Track sheet opened event
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.addAppointmentServicesClicked,
+        properties: <String, dynamic>{
+          'services_count':
+              state.selectedServices.length +
+              state.selectedServicesPackages.length,
+          'services': <String>[
+            ...state.selectedServices.map((Service s) => s.name),
+            ...state.selectedServicesPackages.map(
+              (ServicesPackage p) => p.name,
+            ),
+          ],
+        },
+      ),
+    );
+
     // ...full function code from previous pickServices...
     final Size size = context.mediaQuery.size;
     final TextTheme textTheme = context.textTheme;
@@ -1772,6 +1806,20 @@ final class NewReservationHelpers {
                         ),
                         onPressed: (int selected) {
                           if (selected != pageIndex) {
+                            // Track tab switch
+                            if (selected == 0) {
+                              _eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  _eventTags.sheetServicesFilterClicked,
+                                ),
+                              );
+                            } else if (selected == 1) {
+                              _eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  _eventTags.sheetPackagesFilterClicked,
+                                ),
+                              );
+                            }
                             setter(() {
                               pageIndex = selected;
                               searchQuery = '';
@@ -2036,13 +2084,16 @@ final class NewReservationHelpers {
                                               Radius.circular(8),
                                             ),
                                           ),
-                                    onTap: () => setter(
-                                      () => isSelected
-                                          ? selectedService.removeWhere(
-                                              (Service s) => s.id == service.id,
-                                            )
-                                          : selectedService.add(service),
-                                    ),
+                                    onTap: () {
+                                      setter(
+                                        () => isSelected
+                                            ? selectedService.removeWhere(
+                                                (Service s) =>
+                                                    s.id == service.id,
+                                              )
+                                            : selectedService.add(service),
+                                      );
+                                    },
                                   ),
                                 ),
                               ],
@@ -2218,17 +2269,20 @@ final class NewReservationHelpers {
                                     currency: currency,
                                     service: servicePackage,
                                     isSelected: isSelected,
-                                    onTap: () => setter(
-                                      () => isSelected
-                                          ? selectedServicesPackages
-                                                .removeWhere(
-                                                  (ServicesPackage s) =>
-                                                      s.id == servicePackage.id,
-                                                )
-                                          : selectedServicesPackages.add(
-                                              servicePackage,
-                                            ),
-                                    ),
+                                    onTap: () {
+                                      setter(
+                                        () => isSelected
+                                            ? selectedServicesPackages
+                                                  .removeWhere(
+                                                    (ServicesPackage s) =>
+                                                        s.id ==
+                                                        servicePackage.id,
+                                                  )
+                                            : selectedServicesPackages.add(
+                                                servicePackage,
+                                              ),
+                                      );
+                                    },
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(0),
                                       side: servicePackage.hasNegativeDiscount
@@ -2254,11 +2308,29 @@ final class NewReservationHelpers {
                 padding: const EdgeInsets.symmetric(vertical: 18.0),
                 child: ElevatedButton(
                   child: Text(LocaleKeys.save_options.tr()),
-                  onPressed: () =>
-                      Navigator.pop(context, <String, List<Object>>{
-                        'selectedServices': selectedService,
-                        'selectedServicesPackages': selectedServicesPackages,
-                      }),
+                  onPressed: () {
+                    _eventSender?.addEvent(
+                      AnalyticsEvent(
+                        _eventTags.addAppointmentServicesConfirmedClicked,
+                        properties: <String, dynamic>{
+                          'services_count':
+                              selectedService.length +
+                              selectedServicesPackages.length,
+                          'services': <String>[
+                            ...selectedService.map((Service s) => s.name),
+                            ...selectedServicesPackages.map(
+                              (ServicesPackage p) => p.name,
+                            ),
+                          ],
+                        },
+                      ),
+                    );
+
+                    Navigator.pop(context, <String, List<Object>>{
+                      'selectedServices': selectedService,
+                      'selectedServicesPackages': selectedServicesPackages,
+                    });
+                  },
                 ),
               ),
             ],
