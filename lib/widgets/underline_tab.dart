@@ -11,12 +11,16 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
     this.controller,
     this.onSettingsTap,
     this.onTap,
+    this.fillWidth = false,
+    this.backgroundColor,
   });
 
   final TabController? controller;
   final VoidCallback? onSettingsTap;
   final ValueChanged<int>? onTap;
   final List<String> tabs;
+  final bool fillWidth;
+  final Color? backgroundColor;
 
   @override
   Size get preferredSize => const Size.fromHeight(52);
@@ -34,6 +38,20 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
       color: unselectedColor,
     );
 
+    final bool isScrollable = !fillWidth;
+    final TabAlignment alignment = fillWidth
+        ? TabAlignment.fill
+        : TabAlignment.start;
+    final EdgeInsetsGeometry barPadding = fillWidth
+        ? EdgeInsets.zero
+        : const EdgeInsets.symmetric(horizontal: 28);
+    final EdgeInsetsGeometry labelPadding = fillWidth
+        ? EdgeInsets.zero
+        : const EdgeInsetsDirectional.only(end: 24, bottom: 8);
+    final TabBarIndicatorSize indicatorSize = fillWidth
+        ? TabBarIndicatorSize.tab
+        : TabBarIndicatorSize.label;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -41,7 +59,7 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
         statusBarBrightness: Brightness.light,
       ),
       child: Material(
-        color: theme.colorScheme.surface,
+        color: backgroundColor ?? theme.colorScheme.surface,
         child: SafeArea(
           bottom: false,
           right: false,
@@ -51,28 +69,28 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
               Expanded(
                 child: TabBar(
                   controller: controller,
-                  isScrollable: true,
+                  isScrollable: isScrollable,
                   labelColor: labelColor,
                   unselectedLabelColor: unselectedColor,
                   labelStyle: labelStyle,
                   unselectedLabelStyle: unselectedStyle,
                   onTap: onTap,
-                  indicatorSize: TabBarIndicatorSize.label,
+                  indicatorSize: indicatorSize,
                   splashFactory: NoSplash.splashFactory,
-                  tabAlignment: TabAlignment.start,
+                  tabAlignment: alignment,
                   // remove extra start padding (directional so it respects RTL/LTR)
-                  labelPadding: const EdgeInsetsDirectional.only(
-                    end: 24,
-                    bottom: 8,
-                  ),
+                  labelPadding: labelPadding,
                   dividerColor: colorScheme.surfaceBright.withValues(
                     alpha: 0.3,
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  padding: barPadding,
                   indicatorPadding: EdgeInsets.zero,
                   indicator: UnderlineTabIndicator(
                     borderRadius: BorderRadius.circular(100),
                     borderSide: BorderSide(color: tertiaryColor, width: 4.0),
+                    insets: fillWidth
+                        ? const EdgeInsets.symmetric(horizontal: 12)
+                        : EdgeInsets.zero,
                   ),
                   tabs: tabs
                       .map((String t) => Tab(text: t))
