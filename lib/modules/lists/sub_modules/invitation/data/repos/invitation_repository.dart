@@ -97,7 +97,7 @@ class InvitationRepository {
 
   Map<String, String> _getFallbackShareMessage() => <String, String>{
     'en':
-        'Register in Sharik app with my invitation code to get an extra Plus month when you subscribe 🤩\n\nDownload link: {url}\nInvitation code: {code}',
+        'Register in Shareek app with my invitation code to get an extra Plus month when you subscribe 🤩\n\nDownload link: {url}\nInvitation code: {code}',
     'ar':
         'سجل في تطبيق شريك برمز الدعوة الخاص بي لتحصل على شهر بلس اضافي عند اشتراكك 🤩\n\nرابط التحميل: {url}\nرمز الدعوة: {code}',
   };

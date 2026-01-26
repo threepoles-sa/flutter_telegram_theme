@@ -601,6 +601,12 @@ class AppServicesImplementation extends AppServices {
       case SalonStatus.uncompleted:
         isActionAccessible = false;
         break;
+      case SalonStatus.onboardingIncompleteBeforeReg:
+        isActionAccessible = false;
+        break;
+      case SalonStatus.onboardingIncompleteAfterReg:
+        isActionAccessible = false;
+        break;
     }
 
     return isActionAccessible;

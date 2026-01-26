@@ -13,39 +13,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/data/models/password_requirement.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart' hide Country;
 
 part 'register_state.dart';
 
 class RegisterCubit extends Cubit<RegisterState> {
-  final UserRepository _userRepository;
   final SalonRepository _salonRepository;
   final EventSender? eventSender;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
+  final VoidCallback? onRegistrationComplete;
+
+  /// Callback to validate step 1 form (RegisterStep1Screen)
+  bool Function()? validateStep1;
+
+  /// Callback to validate step 2 form (RegisterStep2Screen)
+  bool Function()? validateStep2;
 
   RegisterCubit(
-    this._salonRepository,
-    this._userRepository, {
+    this._salonRepository, {
     this.eventSender,
+    this.onRegistrationComplete,
     String? initialCountryCode,
     String? initialPhoneNumber,
   }) : super(
@@ -95,10 +96,6 @@ class RegisterCubit extends Cubit<RegisterState> {
     ),
   );
 
-  /// Change password visibility
-  void changePasswordVisibility() =>
-      emit(state.copyWith(isPasswordVisible: !state.isPasswordObscure));
-
   /// Validate salon name
   void validateSalonName(String? salonName) {
     final String? input = salonName?.trim();
@@ -124,26 +121,6 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   void setSelectedCountry(Country? country) =>
       emit(state.copyWith(selectedCountry: country));
-
-  /// Validate password
-  void validatePassword(String? password) {
-    final String input = password ?? '';
-
-    // Evaluate password against the shared requirements list
-    final bool isValid =
-        input.isNotEmpty &&
-        kPasswordRequirements.every(
-          (PasswordRequirement req) => req.validator(input),
-        );
-
-    emit(
-      state.copyWith(
-        updatePassword: true,
-        isPasswordValid: isValid,
-        password: input,
-      ),
-    );
-  }
 
   /// Update current focus node.
   /// if [currentFocusNode] is null, the current focus node will be cleared.
@@ -217,7 +194,6 @@ class RegisterCubit extends Cubit<RegisterState> {
         'mobile_number': state.phoneNumber,
         'mobile_country_code': state.selectedCountry.phoneCode,
         'country_code': state.selectedCountry.countryCode,
-        'password': state.password,
         'name': state.salonName,
         'salon': state.salonName,
         'currency': currency?.code ?? 'USD',
@@ -246,14 +222,13 @@ class RegisterCubit extends Cubit<RegisterState> {
           .then(
             (Either<ApiException, Map<String, dynamic>> value) => value.fold(
               (ApiException l) {
+                // Track create_new_salon_generate_otp_failed with actual error details
                 eventSender?.addEvent(
                   AnalyticsEvent(
-                    shareekEventTags.registrationFailed,
+                    shareekEventTags.createNewSalonGenerateOtpFailed,
                     properties: <String, dynamic>{
-                      'phone': state.phoneNumber,
-                      'dial_code': state.selectedCountry.phoneCode,
-                      'country': state.selectedCountry.countryCode,
-                      'error': l.message,
+                      'failure_reason': l.message,
+                      'response_code': l.statusCode?.toString() ?? 'UNKNOWN',
                     },
                   ),
                 );
@@ -262,43 +237,35 @@ class RegisterCubit extends Cubit<RegisterState> {
                 // ignore: always_specify_types
               },
               (Map<String, dynamic> data) async {
+                // Track create_new_salon_generate_otp_success
                 eventSender?.addEvent(
                   AnalyticsEvent(
-                    shareekEventTags.registrationSuccess,
-                    properties: <String, dynamic>{
-                      'phone': state.phoneNumber,
-                      'dial_code': state.selectedCountry.phoneCode,
-                      'country': state.selectedCountry.countryCode,
-                    },
+                    shareekEventTags.createNewSalonGenerateOtpSuccess,
                   ),
                 );
                 logger.i('Salon registered successfully');
-                context.appRouter.push(
-                  OtpRoute(
-                    verificationPurpose: VerificationPurpose.register,
-                    dialCode: state.selectedCountry.phoneCode,
+
+                // Store OTP data in state instead of pushing route
+                emit(
+                  state.copyWith(
+                    requestStatus: RequestStatus.success,
+                    otpDialCode: state.selectedCountry.phoneCode,
+                    otpPhoneNumber: state.phoneNumber ?? '',
+                    otpCode: data['otp'] ?? data['code'] ?? '',
+                    otpObjectId: data['object_id'] ?? '',
                     registrationRequestBody: requestBody,
-                    phoneNumber: state.phoneNumber ?? '',
-                    otp: data['otp'] ?? data['code'] ?? '',
-                    objectId: data['object_id'] ?? '',
-                    onOtpValidated: () async =>
-                        _updateOpeningHoursAfterRegistration(),
                   ),
                 );
-
-                emit(state.copyWith(requestStatus: RequestStatus.success));
               },
             ),
           );
     } catch (e, s) {
       eventSender?.addEvent(
         AnalyticsEvent(
-          shareekEventTags.registrationFailed,
+          shareekEventTags.createNewSalonGenerateOtpFailed,
           properties: <String, dynamic>{
-            'phone': state.phoneNumber,
-            'dial_code': state.selectedCountry.phoneCode,
-            'country': state.selectedCountry.countryCode,
-            'error': e.toString(),
+            'failure_reason': e.toString(),
+            'response_code': 'EXCEPTION',
           },
         ),
       );
@@ -308,6 +275,16 @@ class RegisterCubit extends Cubit<RegisterState> {
       }
       emit(state.copyWith(requestStatus: RequestStatus.failure));
     }
+  }
+
+  /// Complete registration after OTP validation
+  /// Should be called from the onboarding flow after OTP is successfully validated
+  Future<void> completeRegistration() async {
+    // Update opening hours after registration
+    await _updateOpeningHoursAfterRegistration();
+
+    // Call the registration complete callback
+    onRegistrationComplete?.call();
   }
 
   Future<void> _updateOpeningHoursAfterRegistration() async {

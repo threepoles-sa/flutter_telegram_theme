@@ -88,9 +88,8 @@ class FilterSection extends StatelessWidget {
                       onTap: () {
                         eventSender?.addEvent(
                           AnalyticsEvent(
-                            eventTag.itemClicked,
+                            eventTag.appointmentsFilterClicked,
                             properties: <String, dynamic>{
-                              'item_name': 'reservation_filter',
                               'filter_type': 'clear_all_filters',
                             },
                           ),
@@ -135,9 +134,8 @@ class FilterSection extends StatelessWidget {
                     onTap: () {
                       eventSender?.addEvent(
                         AnalyticsEvent(
-                          eventTag.itemClicked,
+                          eventTag.appointmentsFilterClicked,
                           properties: <String, dynamic>{
-                            'item_name': 'reservation_filter',
                             'filter_type': 'sort_by',
                           },
                         ),
@@ -346,11 +344,8 @@ class FilterSection extends StatelessWidget {
                     onTap: () {
                       eventSender?.addEvent(
                         AnalyticsEvent(
-                          eventTag.itemClicked,
-                          properties: <String, dynamic>{
-                            'item_name': 'reservation_filter',
-                            'filter_type': 'date',
-                          },
+                          eventTag.appointmentsFilterClicked,
+                          properties: <String, dynamic>{'filter_type': 'date'},
                         ),
                       );
                       if (!isFunctionActionAccessible(
@@ -396,9 +391,8 @@ class FilterSection extends StatelessWidget {
                   onTap: () {
                     eventSender?.addEvent(
                       AnalyticsEvent(
-                        eventTag.itemClicked,
+                        eventTag.appointmentsFilterClicked,
                         properties: <String, dynamic>{
-                          'item_name': 'reservation_filter',
                           'filter_type': 'reservation_status',
                         },
                       ),
@@ -823,8 +817,9 @@ class FilterSection extends StatelessWidget {
                       }
                       final List<User> specialists = state.specialists
                           .where(
-                            (User specialist) =>
-                                !specialist.roles.any((r) => r.isAdmin),
+                            (User specialist) => !specialist.roles.any(
+                              (UserRole r) => r.isAdmin,
+                            ),
                           )
                           .toList();
                       List<String> selectedSpecialistsIds = filterData

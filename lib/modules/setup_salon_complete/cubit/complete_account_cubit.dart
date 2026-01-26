@@ -3,19 +3,23 @@ import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/modules/setup_salon_complete/data/complete_account_repository.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:three_poles_core_app/data/models/password_requirement.dart';
 
 part 'complete_account_state.dart';
 
 class CompleteAccountCubit extends Cubit<CompleteAccountState> {
   final CompleteAccountRepository _repository;
+
+  /// Callback to validate step 1 form (CompleteAccountStep1Screen)
+  bool Function()? validateStep1;
+
+  /// Callback to validate step 2 form (CompleteAccountStep2Screen)
+  bool Function()? validateStep2;
 
   CompleteAccountCubit(UserRepository userRepository)
     : _repository = CompleteAccountRepository(userRepository: userRepository),
@@ -97,27 +101,7 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
       state.placeGeometry != null ||
       state.logo != null ||
       state.commercialRegister != null ||
-      (state.password?.isNotEmpty ?? false) ||
       (state.referralCode?.isNotEmpty ?? false);
-
-  void validatePassword(String? password) {
-    final String input = password ?? '';
-    final bool isValid =
-        input.isNotEmpty &&
-        kPasswordRequirements.every(
-          (PasswordRequirement req) => req.validator(input),
-        );
-    emit(
-      state.copyWith(
-        updatePassword: true,
-        password: input,
-        isPasswordValid: isValid,
-      ),
-    );
-  }
-
-  void togglePasswordVisibility() =>
-      emit(state.copyWith(isPasswordObscure: !state.isPasswordObscure));
 
   Future<void> submit() async {
     if (!isFormChanged) {
@@ -130,7 +114,6 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
       placeGeometry: state.placeGeometry,
       logo: state.logo,
       commercialRegister: state.commercialRegister,
-      password: state.isPasswordValid ? state.password : null,
       referralCode: state.referralCode,
     );
     result.fold(

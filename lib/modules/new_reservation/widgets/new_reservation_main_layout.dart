@@ -1114,6 +1114,18 @@ class NewReservationMainLayout extends StatelessWidget {
                                     .read<NewReservationCubit>()
                                     .updateReservationStatus(false);
 
+                                // Track schedule button click (only for new appointments)
+                                if (!isEdit &&
+                                    GetIt.I.isRegistered<EventSender>()) {
+                                  GetIt.I<EventSender>().addEvent(
+                                    AnalyticsEvent(
+                                      ShareekEventTags
+                                          .instance
+                                          .scheduleNewAppointmentClicked,
+                                    ),
+                                  );
+                                }
+
                                 // Set loading state for schedule button
                                 context
                                     .read<NewReservationCubit>()

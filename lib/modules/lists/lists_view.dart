@@ -785,7 +785,9 @@ class ListsView extends StatelessWidget {
                                                   } else {
                                                     await appRouter.replaceAll(
                                                       <PageRouteInfo<dynamic>>[
-                                                        const LoginRoute(),
+                                                        OnboardingRoute(
+                                                                        isLoginMode: true,
+                                                              ),
                                                       ],
                                                     );
                                                   }

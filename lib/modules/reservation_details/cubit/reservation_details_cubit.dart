@@ -4,6 +4,7 @@ import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -61,14 +62,10 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
         existingSpecialist: specialist,
         existingCreatedBy: createdBy,
       );
-      _eventSender?.addEvent(
-        AnalyticsEvent(
-          _eventTags.reservationListLoadSuccess,
-          properties: <String, dynamic>{'reservation_id': reservation.id},
-        ),
-      );
+      _trackScreenView();
     } else {
       await _loadAllDataFromApi(id);
+      _trackScreenView();
     }
   }
 
@@ -151,8 +148,11 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
         emit(state.copyWith(requestStatus: RequestStatus.failure));
         _eventSender?.addEvent(
           AnalyticsEvent(
-            _eventTags.reservationListLoadFailure,
-            properties: <String, dynamic>{'reservation_id': id},
+            _eventTags.appointmentsLoadFailure,
+            properties: <String, dynamic>{
+              'failure_reason': 'load_failed',
+              'response_code': '',
+            },
           ),
         );
         return;
@@ -174,17 +174,17 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
 
       await _loadUsersAndEmitFinalState(populatedReservation);
       _eventSender?.addEvent(
-        AnalyticsEvent(
-          _eventTags.reservationListLoadSuccess,
-          properties: <String, dynamic>{'reservation_id': rawReservation.id},
-        ),
+        AnalyticsEvent(_eventTags.appointmentsLoadSuccessfull),
       );
     } catch (error) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
       _eventSender?.addEvent(
         AnalyticsEvent(
-          _eventTags.reservationListLoadFailure,
-          properties: <String, dynamic>{'reservation_id': id},
+          _eventTags.appointmentsLoadFailure,
+          properties: <String, dynamic>{
+            'failure_reason': 'exception',
+            'response_code': '',
+          },
         ),
       );
     }
@@ -309,12 +309,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
       return const Left('Reservation data not available');
     }
     emit(state.copyWith(requestStatus: RequestStatus.loading));
-    _eventSender?.addEvent(
-      AnalyticsEvent(
-        _eventTags.reservationUpdateAttempt,
-        properties: <String, dynamic>{'reservation_id': state.reservation!.id},
-      ),
-    );
 
     final double actualPrice =
         state.reservation!.services.getTotalPrice +
@@ -355,9 +349,10 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               _eventSender?.addEvent(
                 AnalyticsEvent(
-                  _eventTags.reservationUpdateFailure,
+                  _eventTags.confirmAppointmentFailure,
                   properties: <String, dynamic>{
-                    'reservation_id': state.reservation!.id,
+                    'failure_reason': l.message,
+                    'response_code': l.statusCode.toString(),
                   },
                 ),
               );
@@ -390,12 +385,7 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                 'Reservation completed successfully: \\${newReservation.toJson()}\\',
               );
               _eventSender?.addEvent(
-                AnalyticsEvent(
-                  _eventTags.reservationUpdateSuccess,
-                  properties: <String, dynamic>{
-                    'reservation_id': newReservation.id,
-                  },
-                ),
+                AnalyticsEvent(_eventTags.confirmAppointmentSuccessfull),
               );
 
               logger.i('rrr Reservation completed successfully: ${r.toJson()}');
@@ -415,26 +405,12 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     }
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     final Reservation reservation = state.reservation!;
-    _eventSender?.addEvent(
-      AnalyticsEvent(
-        _eventTags.reservationUpdateAttempt,
-        properties: <String, dynamic>{'reservation_id': reservation.id},
-      ),
-    );
     return _reservationRepository
         .cancelReservation(reservation.id ?? '')
         .then(
           (Either<ApiException, void> value) => value.fold(
             (ApiException l) {
               safeEmit(state.copyWith(requestStatus: RequestStatus.failure));
-              _eventSender?.addEvent(
-                AnalyticsEvent(
-                  _eventTags.reservationUpdateFailure,
-                  properties: <String, dynamic>{
-                    'reservation_id': reservation.id,
-                  },
-                ),
-              );
               return Left<String, Reservation>(l.message);
             },
             (r) async {
@@ -447,14 +423,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                   reservation: updatedReservation,
                 ),
               );
-              _eventSender?.addEvent(
-                AnalyticsEvent(
-                  _eventTags.reservationUpdateSuccess,
-                  properties: <String, dynamic>{
-                    'reservation_id': updatedReservation.id,
-                  },
-                ),
-              );
               return Right<String, Reservation>(updatedReservation);
             },
           ),
@@ -464,4 +432,42 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
   /// Updates the request status
   void updateRequestStatus(RequestStatus status) =>
       emit(state.copyWith(requestStatus: status));
+
+  bool _isScreenViewTracked = false;
+
+  void _trackScreenView() {
+    if (_isScreenViewTracked) return;
+    final Reservation? reservation = state.reservation;
+    if (reservation == null) return;
+    _isScreenViewTracked = true;
+
+    final String dayName = DateFormat(
+      'EEEE',
+      'en_US',
+    ).format(reservation.startTime);
+
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.appointmentDetailsScreen,
+        properties: <String, dynamic>{
+          'id': int.tryParse(reservation.id ?? '') ?? (reservation.id ?? ''),
+          'number':
+              int.tryParse(reservation.id ?? '') ?? (reservation.id ?? ''),
+          'create_date': DateFormat('yyyy-MM-dd').format(reservation.startTime),
+          'date': DateFormat('yyyy-MM-dd').format(reservation.startTime),
+          'time': DateFormat('HH:mm').format(reservation.startTime),
+          'day_name': dayName,
+          'status': reservation.status.name,
+          'amount': reservation.totalPrice.toString(),
+          'specialist_name': state.specialist?.name ?? '',
+          'created_by': state.createdBy?.name ?? '',
+          'services': reservation.services.map((Service e) => e.name).toList(),
+          'customer_name': reservation.client?.name ?? '',
+          'customer_phone': reservation.client?.phoneNumber ?? '',
+          'customer_country_code': reservation.client?.dialCode ?? '',
+          'payment_method': reservation.paymentMethod.name,
+        },
+      ),
+    );
+  }
 }

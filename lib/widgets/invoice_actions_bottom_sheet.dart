@@ -1,11 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:pdf/src/pdf/page_format.dart';
 import 'package:printing/printing.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
@@ -20,6 +23,11 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
   });
 
   Future<void> _shareInvoice(BuildContext context) async {
+    if (GetIt.I.isRegistered<EventSender>()) {
+      GetIt.I<EventSender>().addEvent(
+        AnalyticsEvent(ShareekEventTags.instance.shareInvoiceClicked),
+      );
+    }
     try {
       final XFile xFile = XFile.fromData(
         pdfBytes,
@@ -38,6 +46,11 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
   }
 
   Future<void> _printInvoice(BuildContext context) async {
+    if (GetIt.I.isRegistered<EventSender>()) {
+      GetIt.I<EventSender>().addEvent(
+        AnalyticsEvent(ShareekEventTags.instance.printInvoiceClicked),
+      );
+    }
     try {
       await Printing.layoutPdf(
         onLayout: (PdfPageFormat format) async => pdfBytes,

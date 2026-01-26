@@ -1,5 +1,11 @@
 {
   "appTitle": "Shareek",
+  "onboarding_progress_step1": "Account Data",
+  "onboarding_progress_step2": "Personalization",
+  "onboarding_progress_step3": "Support and Finish",
+  "paste": "Paste",
+  "invalid_otp_code": "Invalid OTP code",
+  "no_otp_copied_message": "No OTP copied, please copy it first then paste again",
   "nav_buttons_home": "Home",
   "nav_buttons_profile": "Profile",
   "nav_buttons_scan": "Scan",
@@ -1428,11 +1434,13 @@
   "monthly_clients": "Monthly Clients",
   "failed_to_load_data": "Failed to load data",
   "web_reservation": "Web",
-  "expand": "Expand",
+
   "maximize": "Maximize",
   "split": "Split",
   "loading_short": "Loading",
   "done": "Done",
   "hello": "Hello",
-  "my_purchases": "My Purchases"
+  "my_purchases": "My Purchases",
+  "welcome_fallback_title": "Welcome to Sharik",
+  "welcome_fallback_subtitle": "Smart Salon Management"
 }
