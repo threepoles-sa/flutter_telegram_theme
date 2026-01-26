@@ -126,6 +126,8 @@
   "there_is_no_user_registered": "لا يوجد مستخدم مسجل برقم الجوال المدخل",
   "there_is_no_registered_clients": "لا يوجد عملاء مسجلون",
   "there_is_no_client_found": "لم يتم العثور على عملاء",
+  "no_client_data": "بدون بيانات عميل",
+  "no_services_selected": "لم يتم إختيار خدمات",
   "there_is_a_registered_user": "يوجد مستخدم مسجل برقم الجوال المدخل",
   "do_you_have_an_account": "لديك حساب؟",
   "salon_location": "موقع الصالون",

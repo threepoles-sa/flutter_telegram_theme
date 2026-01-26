@@ -103,6 +103,8 @@
   "appointments_history": "اپائنٹمنٹس کی تاریخ",
   "all": "سب",
   "there_are_no_appointments": "کوئی اپائنٹمنٹ نہیں ہے۔",
+  "no_client_data": "گاہک کا ڈیٹا موجود نہیں",
+  "no_services_selected": "خدمات منتخب نہیں کی گئیں",
   "summary": "خلاصہ",
   "statistics": "شماریات",
   "recovery": "بازیابی",

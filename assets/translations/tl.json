@@ -103,6 +103,8 @@
   "appointments_history": "Kasaysayan ng mga appointment",
   "all": "Lahat",
   "there_are_no_appointments": "Walang mga appointment",
+  "no_client_data": "Walang data ng kliyente",
+  "no_services_selected": "Walang napiling mga serbisyo",
   "summary": "Buod",
   "statistics": "Estatistika",
   "recovery": "Pagbawi",

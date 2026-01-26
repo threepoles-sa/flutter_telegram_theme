@@ -103,6 +103,8 @@
   "appointments_history": "kasaysayan sa mga appointment",
   "all": "Tanan",
   "there_are_no_appointments": "Walay mga appointment",
+  "no_client_data": "Walay datos sa kliyente",
+  "no_services_selected": "Walay napiling mga serbisyo",
   "summary": "Sumaryo",
   "total_revenue": "Kinatibuk-ang kita",
   "details": "Mga Detalye",
