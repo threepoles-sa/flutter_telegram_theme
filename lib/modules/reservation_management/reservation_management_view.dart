@@ -38,6 +38,7 @@ import 'package:salon_template/widgets/reservation_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -46,10 +47,10 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:world_countries/world_countries.dart';
-
 
 @RoutePage()
 class ReservationManagementView extends StatefulWidget {
@@ -1054,17 +1055,28 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
       ...dailyReservations.isEmpty
           ? <Widget>[
               state.requestStatus.isLoading
-                  ? ResponsiveSliverGridList(
-                      minItemWidth: kMinItemWidthRGL,
-                      maxItemsPerRow: kMaxItemsPerRowRGL,
-                      verticalGridMargin: kVerticalGridMargin,
-                      verticalGridSpacing: kVerticalGridSpacingRGL + 10,
-                      sliverChildBuilderDelegateOptions:
-                          kSliverChildBuilderDelegateOptionsRGL,
-                      horizontalGridMargin: kHorizontalGridSpacingRGL,
-                      children: List<Widget>.generate(
-                        10,
-                        (int i) => const ReservationPurchaseShimmerCard(),
+                  ? Skeletonizer.sliver(
+                      enabled: true,
+                      child: ResponsiveSliverGridList(
+                        minItemWidth: kMinItemWidthRGL,
+                        maxItemsPerRow: kMaxItemsPerRowRGL,
+                        verticalGridMargin: kVerticalGridMargin,
+                        verticalGridSpacing: kVerticalGridSpacingRGL + 10,
+                        sliverChildBuilderDelegateOptions:
+                            kSliverChildBuilderDelegateOptionsRGL,
+                        horizontalGridMargin: kHorizontalGridSpacingRGL,
+                        children: List<Widget>.generate(
+                          10,
+                          (int i) => ReservationCard(
+                            reservation: DummyData.reservations.first,
+                            specialist: DummyData.users.first,
+                            services: DummyData.services,
+                            servicesPackages: DummyData.servicesPackages,
+                            currency: currency,
+                            timeFormat: timeFormat,
+                            dateFormat: dateFormat,
+                          ),
+                        ),
                       ),
                     )
                   : SliverPadding(

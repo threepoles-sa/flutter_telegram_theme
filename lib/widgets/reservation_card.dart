@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:gradient_borders/box_borders/gradient_box_border.dart';
 import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -58,7 +59,6 @@ class ReservationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
-    final ColorScheme colorScheme = appTheme.colorScheme;
     final TextTheme textTheme = appTheme.textTheme;
     const BorderRadius radius = BorderRadius.all(Radius.circular(12));
     final DateTime currentSalonTime =
@@ -104,8 +104,15 @@ class ReservationCard extends StatelessWidget {
         ),
         foregroundDecoration: BoxDecoration(
           // color: kWhiteColor,
-          border: Border.all(
-            color: isSelected ? kPrimaryColorAlt : colorScheme.outline,
+          border: GradientBoxBorder(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: isSelected
+                  ? <Color>[kPrimaryColor, kPrimaryColor]
+                  : <Color>[kPrimaryColor, kPrimaryColor200],
+            ),
+            // Thicker border when selected
             width: isSelected ? 2 : 1,
           ),
           borderRadius: radius,
@@ -134,53 +141,50 @@ class ReservationCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: kPrimaryColorAlt, width: 1),
                   ),
-                  child: RichText(
-                    maxLines: 1,
-                    softWrap: true,
-                    overflow: TextOverflow.ellipsis,
-
-                    text: TextSpan(
-                      style: textTheme.titleLarge!.copyWith(height: 1),
-                      children: <InlineSpan>[
-                        ...requestState.isFailure
-                            ? <InlineSpan>[
-                                const WidgetSpan(
-                                  child: Icon(
-                                    Icons.error_outline_rounded,
-                                    size: 30,
-                                    color: kOrangeColor,
-                                  ),
-                                ),
-                              ]
-                            : <InlineSpan>[
-                                TextSpan(text: reservation.id.toString()),
-                                const TextSpan(text: '#'),
-                              ],
-
-                        TextSpan(
-                          text: '  |  ',
-                          style: TextStyle(
-                            color: isReservationInNextDays
-                                ? kPrimaryColorAlt
-                                : null,
-                          ),
+                  child: Row(
+                    spacing: 8,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      if (requestState.isFailure)
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          size: 30,
+                          color: kOrangeColor,
+                        )
+                      else ...<Widget>[
+                        Text(
+                          reservation.id.toString(),
+                          style: textTheme.titleLarge!.copyWith(height: 1),
                         ),
-
-                        if (showDate)
-                          // Reservation date
-                          TextSpan(
-                            text:
-                                '${reservation.startTime.formatDate(dateFormat: dateFormat)} / ',
-                          ),
-
-                        // Reservation time
-                        TextSpan(
-                          text: reservation.startTime.formatDateToTime(
-                            timeFormat: timeFormat,
-                          ),
+                        Text(
+                          '#',
+                          style: textTheme.titleLarge!.copyWith(height: 1),
                         ),
                       ],
-                    ),
+
+                      // Vertical divider (simple container for consistent layout)
+                      Container(
+                        width: 2,
+                        height: 20,
+                        color: isReservationInNextDays
+                            ? kPrimaryColorAlt
+                            : kWhiteColor,
+                      ),
+
+                      if (showDate)
+                        Text(
+                          '${reservation.startTime.formatDate(dateFormat: dateFormat)} / ',
+                          style: textTheme.titleLarge!.copyWith(height: 1),
+                        ),
+
+                      Text(
+                        reservation.startTime.formatDateToTime(
+                          timeFormat: timeFormat,
+                        ),
+                        style: textTheme.titleLarge!.copyWith(height: 1),
+                      ),
+                    ],
                   ),
                 ),
 
