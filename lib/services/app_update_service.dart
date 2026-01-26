@@ -11,6 +11,7 @@ import 'package:lottie/lottie.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:playx_version_update/playx_version_update.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -45,7 +46,7 @@ enum AppUpdateType {
 /// - Improved error handling and logging
 /// - Fallback mechanisms when navigation context is not immediately available
 class AppUpdateService {
-  static const String _updateLottieAsset = 'assets/lottie/update.json';
+  static const String _updateLottieAsset = AppStrings.updateLottie;
   static const String _defaultMinimumVersion = '1.0.0';
 
   // Whether to show the sheet when flexible update reaches the 'downloaded' state (recommended for flexible updates)
@@ -74,6 +75,13 @@ class AppUpdateService {
   final List<String> _flowLogs = [];
 
   Future<void> checkAndShowPlayInAppUpdate() async {
+    // Skip automatic checks in debug mode unless a debug-simulation flag is set.
+    if (kDebugMode && !_debugForceShowForcePage) {
+      _flowLogs.clear();
+      _flowLogs.add('Skipped update check in debug mode');
+      return;
+    }
+
     if (_isCheckingForUpdate) {
       return;
     }
@@ -312,9 +320,12 @@ class AppUpdateService {
 
   /// Public method to check for updates with better timing
   Future<void> checkForUpdateWhenReady() async {
-    if (kDebugMode){
+    // In development keep checks off by default — simulations still work.
+    if (kDebugMode && !_debugForceShowForcePage) {
+      _flowLogs.add('Skipping scheduled update check in debug mode');
       return;
     }
+
     // Wait a bit for the app to stabilize
     await Future.delayed(const Duration(milliseconds: 500));
 
@@ -920,6 +931,12 @@ class AppUpdateService {
 
   Future<void> checkPendingFlexibleUpdateOnResume(BuildContext context) async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return;
+    }
+
+    // Don't run pending checks in debug unless explicitly simulating.
+    if (kDebugMode && !_debugForceShowForcePage) {
+      _flowLogs.add('Skipping pending flexible check in debug mode');
       return;
     }
 

@@ -181,13 +181,16 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             if (state.pendingForceUpdateData != null) {
               _showForceUpdateConfirmationDialog(
                 context,
-                state.pendingForceUpdateData!.specialistId,
+                state.pendingForceUpdateData!.firstSpecialistId ?? '',
               );
               return;
             }
 
             if (state.pendingSalonForceUpdateData != null) {
-              _showSalonForceUpdateConfirmationDialog(context);
+              _showSalonForceUpdateConfirmationDialog(
+                context,
+                state.pendingSalonForceUpdateData?.message,
+              );
             }
           },
           child: Scaffold(
@@ -353,8 +356,13 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
                                       if (message == AppStrings.noChanges) {
                                         toastification.dismissAll();
+                                        final BuildContext _snackCtx =
+                                            Navigator.of(
+                                              context,
+                                            ).overlay?.context ??
+                                            context;
                                         CustomSnackBar.warning(
-                                          context,
+                                          _snackCtx,
                                           message: LocaleKeys
                                               .there_are_no_changes_to_save
                                               .tr(),
@@ -512,12 +520,15 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
   /// Shows a confirmation bottom sheet when updating salon opening hours
   /// causes a 409 conflict and needs a force-update retry.
-  void _showSalonForceUpdateConfirmationDialog(BuildContext context) =>
+  void _showSalonForceUpdateConfirmationDialog(
+    BuildContext context,
+    String? conflictMessage,
+  ) =>
       CustomBottomSheet.show(
         context,
         isDismissible: false,
         enableDrag: false,
-        title: LocaleKeys.specialist_shift_exceeds_salon_boundary.tr(),
+        title: LocaleKeys.salon_shift_conflict_title.tr(),
         height: 400,
         widget: (BuildContext sheetContext) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -544,7 +555,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
               // Content
               Text(
-                LocaleKeys.update_salon_shift_question.tr(),
+                (conflictMessage?.trim().isNotEmpty ?? false)
+                    ? conflictMessage!.trim()
+                    : LocaleKeys.update_salon_shift_question.tr(),
                 style: context.textTheme.bodyLarge,
                 textAlign: TextAlign.center,
               ),
@@ -608,7 +621,11 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             ],
           ),
         ),
-      );
+      ).then((dynamic value) {
+        if (context.mounted) {
+          context.read<OpeningHoursCubit>().cancelSalonForceUpdate();
+        }
+      });
 
   /// Builds the Salon tab content with location picker and working hours
   Widget _buildSalonTab(
@@ -1229,8 +1246,11 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                 .addPeriod(weekDayIndex);
 
                             if (errorMessage != null) {
+                              final BuildContext _snackCtx =
+                                  Navigator.of(context).overlay?.context ??
+                                  context;
                               CustomSnackBar.warning(
-                                context,
+                                _snackCtx,
                                 message: errorMessage,
                                 clearOldSnack: true,
                               );
