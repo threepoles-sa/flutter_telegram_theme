@@ -4,7 +4,10 @@ include:
 
 stages:
   - changelog
-  - trigger
+  - prepare
+  - generate
+  - build
+  - deploy
   - merge_request
   - notify
 
@@ -12,21 +15,118 @@ variables:
   IMAGE: registry-gitlab.hser.xyz/ahed200/flutter-android-dev:latest
   DEPLOY_IMAGE: registry-gitlab.hser.xyz/ahed200/firebase-deploy:latest
 
-  GIT_DEPTH: "1"
-  CACHE_KEY: "${CI_PROJECT_NAME}"
+  # Dynamic versioning from Docker image
+  FLUTTER_VERSION: "3.38.6"
+  ANDROID_SDK_VERSION: "36"
+  NDK_VERSION: "28.2.13676358"
+  BUILD_TOOLS_VERSION: "34.0.0"
 
+  # Paths
   ANDROID_HOME: /opt/android-sdk
   ANDROID_SDK_ROOT: /opt/android-sdk
-  NDK_VERSION: "28.2.13676358"
 
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=8 -Dorg.gradle.parallel=true -Dorg.gradle.configureondemand=true"
+  # Optimized Gradle flags for CI with configuration cache
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Dorg.gradle.workers.max=8 -Dorg.gradle.configuration-cache=false -Dorg.gradle.vfs.watch=false -Xmx3072m"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
-  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
 
+  # Maven token
   NearpayPosGitlabReadToken: "${NearpayPosGitlabReadToken}"
 
+  # Cache keys with version fingerprinting
+  CACHE_KEY_DEPS: "${CI_COMMIT_REF_SLUG}-deps-v3"
+  CACHE_KEY_GRADLE: "${CI_COMMIT_REF_SLUG}-gradle-v3"
+  CACHE_KEY_BUILD_RUNNER: "${CI_COMMIT_REF_SLUG}-codegen-v3"
+
+# Default settings for all jobs
 default:
   interruptible: true
+
+# Global cache configuration - split into logical groups
+cache:
+  - key: "$CACHE_KEY_DEPS"
+    paths:
+      - .pub-cache/
+      - .dart_tool/
+    policy: pull-push
+  - key: "$CACHE_KEY_GRADLE"
+    paths:
+      - .gradle/
+      - android/.gradle/
+    policy: pull-push
+
+# Reusable script templates
+.setup_flutter: &setup_flutter
+  - |
+    # Smart extraction with automatic format detection + zstd fallback
+    extract_archive() {
+      local zst_file="$1.tar.zst"
+      local gz_file="$1.tar.gz"
+      local target_dir="../$1"
+
+      mkdir -p "$target_dir"
+
+      if [ -f "$zst_file" ]; then
+        if command -v zstd >/dev/null 2>&1; then
+          echo "Extracting $zst_file with zstd"
+          tar --zstd -xf "$zst_file" -C ..
+        else
+          echo "WARNING: $zst_file exists but zstd is missing, cannot extract"
+          echo "         Either install zstd in the image or switch to .tar.gz artifacts"
+          exit 1
+        fi
+      elif [ -f "$gz_file" ]; then
+        echo "Extracting $gz_file with gzip"
+        tar -xzf "$gz_file" -C ..
+      else
+        echo "No archive found for $1 (expected $zst_file or $gz_file)"
+        exit 1
+      fi
+    }
+
+    # Extract all three archives
+    extract_archive "tp_flutter_packages"
+    extract_archive "tp_flutter_modules"
+    extract_archive "flutter-terminal-sdk"
+  - echo "Flutter version - $FLUTTER_VERSION"
+  - flutter --version
+  - flutter pub get
+
+.setup_android_properties: &setup_android_properties
+  - |
+    cat <<EOF > android/local.properties
+    sdk.dir=$ANDROID_HOME
+    flutter.sdk=/opt/flutter
+    ndk.dir=$ANDROID_HOME/ndk/$NDK_VERSION
+    EOF
+  - cat android/local.properties
+
+.setup_keystore: &setup_keystore
+  - echo "$ANDROID_KEYSTORE" | base64 --decode > android/app/upload-keystore.jks
+  - |
+    cat <<EOF > android/key.properties
+    storePassword=$(echo "$KEYSTORE_PASSWORD" | base64 --decode)
+    keyPassword=$(echo "$KEY_PASSWORD" | base64 --decode)
+    keyAlias=$(echo "$KEYSTORE_ALIAS" | base64 --decode)
+    storeFile=upload-keystore.jks
+    EOF
+
+.optimize_gradle: &optimize_gradle
+  - |
+    if ! grep -q "org.gradle.caching=true" android/gradle.properties; then
+      cat <<EOF >> android/gradle.properties
+    # CI/CD Performance Optimizations
+    org.gradle.parallel=true
+    org.gradle.caching=true
+    org.gradle.daemon=false
+    org.gradle.workers.max=8
+    org.gradle.configureondemand=true
+    org.gradle.configuration-cache=false
+    org.gradle.vfs.watch=false
+    android.enableJetifier=false
+    android.useAndroidX=true
+    kotlin.jvm.target.validation.mode=IGNORE
+    EOF
+    fi
 
 .rules_release_only: &rules_release_only
   rules:
@@ -42,8 +142,10 @@ extract_version:
   stage: changelog
   image: $IMAGE
   script:
+    - echo "Extracting version from pubspec.yaml"
     - version_full=$(grep '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//')
     - base=${version_full%%+*}
+    - echo "PUBSPEC_VERSION=$version_full"
     - echo "VERSION=${base}+${CI_PIPELINE_IID}" > version.env
     - cat version.env
   artifacts:
@@ -69,28 +171,28 @@ generate_changelog:
       set -eu
       apt-get update && apt-get install -y git
       git fetch --no-recurse-submodules origin "+refs/heads/*:refs/remotes/origin/*" --tags || true
-
       BASE_SHA="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}"
       if [ -z "$BASE_SHA" ] && [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-}" ]; then
         BASE_SHA="$(git merge-base "$CI_COMMIT_SHA" "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true)"
       fi
       if [ -z "$BASE_SHA" ]; then
+        echo "Could not determine MR base SHA; generating from last commit only as fallback"
         BASE_SHA="$(git rev-parse "$CI_COMMIT_SHA^" 2>/dev/null || echo "")"
       fi
-
+      echo "MR changelog range: ${BASE_SHA}..${CI_COMMIT_SHA}"
       git-cliff -o release-notes.md -- "${BASE_SHA}..${CI_COMMIT_SHA}"
+      BRANCH_NAME="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_REF_NAME:-unknown}}"
+      echo "Source branch: ${BRANCH_NAME}" > release-notes-with-branch.md
+      echo "" >> release-notes-with-branch.md
+      cat release-notes.md >> release-notes-with-branch.md
+      mv release-notes-with-branch.md release-notes.md
       cp release-notes.md CHANGELOG.md
-
-      sed -e 's/^##* //' \
-          -e 's/\*\*\(.*\)\*\*/\1/g' \
-          -e 's/\*\([^*]*\)\*/\1/g' \
-          -e 's/^- /• /' \
-          -e '/^$/d' \
-          release-notes.md > release-notes.txt
-
+      sed -e 's/^##* //' -e 's/\*\*\(.*\)\*\*/\1/g' -e 's/\*\([^*]*\)\*/\1/g' -e 's/^- /• /' -e '/^$/d' release-notes.md > release-notes.txt
       if [ -n "${VERSION-}" ]; then
         sed -i "s/\[unreleased\]/[$VERSION]/I" release-notes.txt CHANGELOG.md || true
       fi
+      echo "Plain-text release notes preview:"
+      cat release-notes.txt || true
   artifacts:
     paths:
       - release-notes.txt
@@ -100,144 +202,260 @@ generate_changelog:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production")'
       when: always
 
-# ----------------------------
-# Trigger child pipelines SEQUENTIALLY
-# ----------------------------
+# Unified prepare job with automatic compression detection
+.prepare_template:
+  stage: prepare
+  image: $IMAGE
+  script:
+    - |
+      set -euxo pipefail
+      echo "Cloning dependencies for $ENVIRONMENT environment..."
+      rm -rf ../tp_flutter_packages ../tp_flutter_modules ../flutter-terminal-sdk
 
-trigger_release_staging_aab:
-  stage: trigger
-  # sequential: wait for previous trigger (so builds are not parallel)
+      # Force using 'dev' branch for all package/module clones to ensure consistent builds
+      BRANCH_TO_USE="dev"
+      echo "Forcing BRANCH_NAME=${BRANCH_TO_USE} for all builds"
+
+      PACKAGES_REPO="https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git"
+      MODULES_REPO="https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_modules.git"
+
+      # Use shallow clones with depth 1 for faster cloning
+      git clone --depth 1 --single-branch -b "${BRANCH_TO_USE}" "${PACKAGES_REPO}" ../tp_flutter_packages
+      git clone --depth 1 --single-branch -b "${BRANCH_TO_USE}" "${MODULES_REPO}" ../tp_flutter_modules
+      git clone --depth 1 --single-branch -b master https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git ../flutter-terminal-sdk
+
+      # Ensure zstd is available (install if possible), then prefer zstd; otherwise gzip
+      if ! command -v zstd >/dev/null 2>&1; then
+        echo "zstd not found — attempting to install"
+        if command -v apt-get >/dev/null 2>&1; then
+          apt-get update && apt-get install -y zstd || true
+        elif command -v apk >/dev/null 2>&1; then
+          apk add --no-cache zstd || true
+        elif command -v yum >/dev/null 2>&1; then
+          yum install -y zstd || true
+        else
+          echo "No supported package manager found; will fallback to gzip"
+        fi
+      fi
+
+      if command -v zstd >/dev/null 2>&1; then
+        echo "Using zstd compression (preferred)"
+        tar --zstd -cf tp_flutter_packages.tar.zst -C .. tp_flutter_packages
+        tar --zstd -cf tp_flutter_modules.tar.zst -C .. tp_flutter_modules
+        tar --zstd -cf flutter-terminal-sdk.tar.zst -C .. flutter-terminal-sdk
+      else
+        echo "zstd unavailable — creating gzipped tarballs as fallback and providing .tar.zst copies"
+        tar -czf tp_flutter_packages.tar.gz -C .. tp_flutter_packages
+        tar -czf tp_flutter_modules.tar.gz -C .. tp_flutter_modules
+        tar -czf flutter-terminal-sdk.tar.gz -C .. flutter-terminal-sdk
+
+        # create .tar.zst copies so consumers expecting .tar.zst still work
+        cp tp_flutter_packages.tar.gz tp_flutter_packages.tar.zst || true
+        cp tp_flutter_modules.tar.gz tp_flutter_modules.tar.zst || true
+        cp flutter-terminal-sdk.tar.gz flutter-terminal-sdk.tar.zst || true
+      fi
+    - *setup_flutter
+  artifacts:
+    paths:
+      - .pub-cache/
+      - .dart_tool/
+      - "*.tar.zst"
+      - "*.tar.gz"
+    expire_in: 2 hours
+
+prepare:
+  extends: .prepare_template
+  variables:
+    BRANCH_NAME: "dev"
+    ENVIRONMENT: "release"
+  <<: *rules_release_only
+
+prepare_production:
+  extends: .prepare_template
+  variables:
+    BRANCH_NAME: "dev"
+    ENVIRONMENT: "production"
+  <<: *rules_production_only
+
+# Dedicated code generation job to run build_runner once with env files
+.code_generation_template:
+  stage: generate
+  image: $IMAGE
+  before_script:
+    - *setup_flutter
+  script:
+    - echo "Fetching environment variables from Infisical for code generation..."
+    - infisical export --env=$INFISICAL_ENV --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
+    - cp .env .env.dev && cp .env .env.staging && cp .env .env.prod
+    - echo "Running build_runner for code generation..."
+    - dart run build_runner build --delete-conflicting-outputs
+  artifacts:
+    paths:
+      - "**/*.g.dart"
+      - "**/*.freezed.dart"
+      - .dart_tool/build/
+      - lib/
+    expire_in: 2 hours
+
+code_generation_release:
+  extends: .code_generation_template
+  dependencies:
+    - prepare
+  variables:
+    INFISICAL_ENV: "staging"
+  <<: *rules_release_only
+
+code_generation_production:
+  extends: .code_generation_template
+  dependencies:
+    - prepare_production
+  variables:
+    INFISICAL_ENV: "production"
+  <<: *rules_production_only
+
+# Unified build template - simplified without build_runner
+.build_template:
+  stage: build
+  image: $IMAGE
+  before_script:
+    - *setup_flutter
+    - *setup_android_properties
+    - *setup_keystore
+    - *optimize_gradle
+  script:
+    - echo "Fetching environment variables from Infisical..."
+    - infisical export --env=$INFISICAL_ENV --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
+    - cp .env .env.dev && cp .env .env.staging && cp .env .env.prod
+
+    # Build without running build_runner (already done in code_generation job)
+    - |
+      if [ "$BUILD_TYPE" = "appbundle" ]; then
+        echo "Building $VARIANT appbundle..."
+        flutter build appbundle -t lib/main_staging.dart --release --flavor $VARIANT --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+      elif [ "$BUILD_TYPE" = "apk" ]; then
+        echo "Building $VARIANT apk..."
+        flutter build apk -t lib/main_staging.dart --release --flavor $VARIANT --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+      fi
+  artifacts:
+    paths:
+      - build/app/outputs/bundle/productionRelease/app-production-release.aab
+      - build/app/outputs/bundle/stagingRelease/app-staging-release.aab
+      - build/app/outputs/flutter-apk/app-production-release.apk
+    expire_in: 1 day
+
+build_release_variants:
+  extends: .build_template
+  dependencies:
+    - prepare
+    - code_generation_release
+  variables:
+    INFISICAL_ENV: "staging"
+  parallel:
+    matrix:
+      - VARIANT: production
+        BUILD_TYPE: appbundle
+      - VARIANT: staging
+        BUILD_TYPE: appbundle
+  <<: *rules_release_only
+
+build_production_variants:
+  extends: .build_template
+  dependencies:
+    - prepare_production
+    - code_generation_production
+  variables:
+    INFISICAL_ENV: "production"
+  parallel:
+    matrix:
+      - VARIANT: production
+        BUILD_TYPE: appbundle
+      - VARIANT: production
+        BUILD_TYPE: apk
+  <<: *rules_production_only
+
+# Unified deploy template
+.deploy_template:
+  stage: deploy
+  image: $DEPLOY_IMAGE
   needs:
-    ["extract_version", "generate_changelog"]
-  trigger:
-    include:
-      - local: .gitlab/child-build.yml
-    strategy: depend
-    forward:
-      pipeline_variables: true
-      yaml_variables: true
+    - job: generate_changelog
+      artifacts: true
+  script:
+    - RELEASE_NOTES=$(awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; found=1 } found && !/^###/ { print }' CHANGELOG.md || echo "No release notes.")
+    - |
+      for APP_CONFIG in $DEPLOY_APPS; do
+        IFS='|' read -r APP_ID BUNDLE_PATH <<< "$APP_CONFIG"
+        echo "Deploying to $APP_ID..."
+        firebase appdistribution:distribute "$BUNDLE_PATH" --app "$APP_ID" --groups tp-company --release-notes-file release-notes.txt --token "$FIREBASE_TOKEN" || true
+      done
+
+deploy:
+  extends: .deploy_template
+  needs:
+    - job: generate_changelog
+      artifacts: true
+    - job: build_release_variants
+      artifacts: true
   variables:
-    PARENT_PIPELINE_ID: "$CI_PIPELINE_ID"
-    BUILD_TARGET: "release_staging_aab"
-    VENDOR_BRANCH: "dev"
-    INFISICAL_ENV: "staging"
-    FLAVOR: "staging"
-    OUTPUT_TYPE: "aab"
-    TARGET_FIREBASE_APP_ID: "$FIREBASE_APP_ID_STAGING"
-    TARGET_FIREBASE_GROUPS: "tp-company"
-  <<: *rules_release_only
+    DEPLOY_APPS: "$FIREBASE_APP_ID|build/app/outputs/bundle/productionRelease/app-production-release.aab $FIREBASE_APP_ID_STAGING|build/app/outputs/bundle/stagingRelease/app-staging-release.aab"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
+      when: on_success
 
-trigger_release_production_aab:
-  stage: trigger
-  needs: ["extract_version", "generate_changelog", "trigger_release_staging_aab"]
-  trigger:
-    include:
-      - local: .gitlab/child-build.yml
-    strategy: depend
-    forward:
-      pipeline_variables: true
-      yaml_variables: true
+deploy_production:
+  extends: .deploy_template
+  needs:
+    - job: generate_changelog
+      artifacts: true
+    - job: build_production_variants
+      artifacts: true
   variables:
-    PARENT_PIPELINE_ID: "$CI_PIPELINE_ID"
-    BUILD_TARGET: "release_production_aab"
-    VENDOR_BRANCH: "dev"
-    INFISICAL_ENV: "staging"
-    FLAVOR: "production"
-    OUTPUT_TYPE: "aab"
-    TARGET_FIREBASE_APP_ID: "$FIREBASE_APP_ID"
-    TARGET_FIREBASE_GROUPS: "tp-company"
-  <<: *rules_release_only
+    DEPLOY_APPS: "$FIREBASE_APP_ID_PRODUCTION|build/app/outputs/bundle/productionRelease/app-production-release.aab $FIREBASE_APP_ID_PRODUCTION|build/app/outputs/flutter-apk/app-production-release.apk"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
+      when: on_success
 
-# trigger_production_aab:
-#   stage: trigger
-#   needs: ["extract_version", "generate_changelog", "trigger_release_production_aab" ]
-#   trigger:
-#     include:
-#       - local: .gitlab/child-build.yml
-#     strategy: depend
-#     forward:
-#       pipeline_variables: true
-#       yaml_variables: true
-#   variables:
-#     PARENT_PIPELINE_ID: "$CI_PIPELINE_ID"
-#     BUILD_TARGET: "production_aab"
-#     VENDOR_BRANCH: "ahmed"
-#     INFISICAL_ENV: "production"
-#     FLAVOR: "production"
-#     OUTPUT_TYPE: "aab"
-#     TARGET_FIREBASE_APP_ID: "$FIREBASE_APP_ID_PRODUCTION"
-#     TARGET_FIREBASE_GROUPS: "tp-company"
-#   <<: *rules_production_only
-
-# trigger_production_apk:
-#   stage: trigger
-#   # sequential: wait for previous trigger (so builds are not parallel)
-#   needs: ["extract_version", "generate_changelog", "trigger_production_aab"]
-#   trigger:
-#     include:
-#       - local: .gitlab/child-build.yml
-#     strategy: depend
-#     forward:
-#       pipeline_variables: true
-#       yaml_variables: true
-#   variables:
-#     PARENT_PIPELINE_ID: "$CI_PIPELINE_ID"
-#     BUILD_TARGET: "production_apk"
-#     VENDOR_BRANCH: "ahmed"
-#     INFISICAL_ENV: "production"
-#     FLAVOR: "production"
-#     OUTPUT_TYPE: "apk"
-#     TARGET_FIREBASE_APP_ID: "$FIREBASE_APP_ID_PRODUCTION"
-#     TARGET_FIREBASE_GROUPS: "tp-company"
-#   <<: *rules_production_only
-
-# ---- Auto-merge (parent controls MR) ----
-merge_request:
+# Unified merge request template
+.merge_request_template:
   stage: merge_request
   image: alpine:latest
   script:
     - apk add jq curl
+    - echo "Merge Request ID:" "$CI_MERGE_REQUEST_IID"
+    - echo "Project ID:" "$CI_PROJECT_ID"
     - |
-      response=$(curl -s -w "%{http_code}" --request PUT \
-        --url "https://gitlab.hser.xyz/api/v4/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/merge" \
-        --header "PRIVATE-TOKEN: $REPO_ACCESS" \
-        --form "merge_when_pipeline_succeeds=true")
+      response=$(curl -s -w "%{http_code}" --request PUT --url "https://gitlab.hser.xyz/api/v4/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/merge" --header "PRIVATE-TOKEN: $REPO_ACCESS" --form "merge_when_pipeline_succeeds=true")
       http_code="${response: -3}"
+      response_body="${response%???}"
+      echo "HTTP Code:" "$http_code"
+      echo "Response:" "$response_body"
       if [ "$http_code" != "200" ]; then
-        echo "Failed to enable auto-merge."
+        echo "Failed to enable auto-merge. HTTP Code:" "$http_code"
+        echo "Response:" "$response_body"
         exit 1
       fi
+
+merge_request:
+  extends: .merge_request_template
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success
 
 merge_request_production:
-  stage: merge_request
-  image: alpine:latest
-  script:
-    - apk add jq curl
-    - |
-      response=$(curl -s -w "%{http_code}" --request PUT \
-        --url "https://gitlab.hser.xyz/api/v4/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/merge" \
-        --header "PRIVATE-TOKEN: $REPO_ACCESS" \
-        --form "merge_when_pipeline_succeeds=true")
-      http_code="${response: -3}"
-      if [ "$http_code" != "200" ]; then
-        echo "Failed to enable auto-merge for production."
-        exit 1
-      fi
+  extends: .merge_request_template
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
       when: on_success
 
-# ---- Telegram notifications (parent controls) ----
+# Notification jobs
 notify-build-success:
   extends: .notify-telegram-template
   stage: notify
-  dependencies: ["extract_version"]
+  dependencies:
+    - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Deployment Success"
-    NOTIFICATION_MESSAGE: "Shareek App Deployment Successful%0A%0AEnvironment: Release%0AVersion: $VERSION%0APipeline: View Pipeline%0ATriggered by: $GITLAB_USER_NAME"
+    NOTIFICATION_MESSAGE: "✅ Shareek App Deployment Successful%0A%0A🚀 Environment: Release%0A📱 Version: $VERSION%0A🔄 Pipeline: View Pipeline%0A👤 Triggered by: $GITLAB_USER_NAME"
     NOTIFICATION_PRIORITY: "5"
     NOTIFICATION_ICON: "🚀"
     EXTRACT_VERSION: true
@@ -248,10 +466,11 @@ notify-build-success:
 notify-build-failure:
   extends: .notify-telegram-template
   stage: notify
-  dependencies: ["extract_version"]
+  dependencies:
+    - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Deployment Failure"
-    NOTIFICATION_MESSAGE: "Shareek App Deployment Failed%0A%0AEnvironment: Release%0AVersion: $VERSION%0AFailed Job: View Failed Job%0ATriggered by: $GITLAB_USER_NAME%0A%0APlease check the pipeline logs immediately."
+    NOTIFICATION_MESSAGE: "❌ Shareek App Deployment Failed%0A%0A🚨 Environment: Release%0A📱 Version: $VERSION%0A🔧 Failed Job: View Failed Job%0A👤 Triggered by: $GITLAB_USER_NAME%0A%0A⚠️ Please check the pipeline logs immediately."
     NOTIFICATION_PRIORITY: "8"
     NOTIFICATION_ICON: "❌"
     EXTRACT_VERSION: true
@@ -262,10 +481,11 @@ notify-build-failure:
 notify-production-success:
   extends: .notify-telegram-template
   stage: notify
-  dependencies: ["extract_version"]
+  dependencies:
+    - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Production Deployment Success"
-    NOTIFICATION_MESSAGE: "Shareek Production Deployment Successful%0A%0AEnvironment: Production%0AVersion: $VERSION%0APipeline: View Pipeline%0ATriggered by: $GITLAB_USER_NAME"
+    NOTIFICATION_MESSAGE: "🎉 Shareek Production Deployment Successful%0A%0A🌐 Environment: Production%0A📱 Version: $VERSION%0A🔄 Pipeline: View Pipeline%0A👤 Triggered by: $GITLAB_USER_NAME%0A📅 Time: $(date '+%Y-%m-%d %H:%M UTC')"
     NOTIFICATION_PRIORITY: "8"
     NOTIFICATION_ICON: "🎉"
     EXTRACT_VERSION: true
@@ -276,10 +496,11 @@ notify-production-success:
 notify-production-failure:
   extends: .notify-telegram-template
   stage: notify
-  dependencies: ["extract_version"]
+  dependencies:
+    - extract_version
   variables:
     NOTIFICATION_TITLE: "Shareek Production Deployment Failure"
-    NOTIFICATION_MESSAGE: "SHAREK PRODUCTION DEPLOYMENT FAILED%0A%0AEnvironment: Production%0AVersion: $VERSION%0AFailed Job: View Failed Job%0ATriggered by: $GITLAB_USER_NAME%0A%0AURGENT: investigate immediately."
+    NOTIFICATION_MESSAGE: "🚨 SHAREEK PRODUCTION DEPLOYMENT FAILED%0A%0A🔴 Environment: Production%0A📱 Version: $VERSION%0A🔧 Failed Job: View Failed Job%0A👤 Triggered by: $GITLAB_USER_NAME%0A📅 Time: $(date '+%Y-%m-%d %H:%M UTC')%0A%0A🚨 URGENT ATTENTION REQUIRED%0AProduction deployment failed. Please investigate immediately!"
     NOTIFICATION_PRIORITY: "10"
     NOTIFICATION_ICON: "🚨"
     EXTRACT_VERSION: true
