@@ -2166,6 +2166,8 @@ class CustomBottomSheet {
                           length: 6,
                           defaultPinTheme: kDefaultPinTheme,
                           focusedPinTheme: kFocusedPinTheme,
+                          separatorBuilder: (int index) =>
+                              const SizedBox(width: 8),
                           onChanged: (String value) {
                             // Clear error when user starts typing
                             if (errorMessage != null) {

@@ -1,5 +1,11 @@
 {
   "appTitle": "Shareek",
+  "onboarding_progress_step1": "Données du compte",
+  "onboarding_progress_step2": "Personnalisation de l'expérience",
+  "onboarding_progress_step3": "Support et fin",
+  "paste": "Coller",
+  "invalid_otp_code": "Code OTP invalide",
+  "no_otp_copied_message": "Aucun OTP copié, veuillez d'abord le copier puis le coller à nouveau",
   "nav_buttons_home": "Accueil",
   "nav_buttons_profile": "Profil",
   "nav_buttons_scan": "Scanner",
@@ -1384,5 +1390,7 @@
   "times_shown_in_salon_timezone": "Les heures sont affichées dans le fuseau horaire du salon ({})",
   "done": "Terminé",
   "hello": "Bonjour",
-  "my_purchases": "Mes achats"
+  "my_purchases": "Mes achats",
+  "welcome_fallback_title": "Bienvenue sur Sharik",
+  "welcome_fallback_subtitle": "Gestion Intelligente de Salon"
 }

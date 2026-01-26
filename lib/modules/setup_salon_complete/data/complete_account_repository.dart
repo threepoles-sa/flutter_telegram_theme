@@ -29,7 +29,6 @@ class CompleteAccountRepository {
     PlaceGeometry? placeGeometry,
     PlatformFile? logo,
     PlatformFile? commercialRegister,
-    String? password,
     String? referralCode,
   }) async {
     try {
@@ -55,7 +54,6 @@ class CompleteAccountRepository {
           'salon': salonName.trim(),
         },
         'currency': currencyCode,
-        if (password?.isNotEmpty ?? false) 'password': password,
         if (referralCode?.trim().isNotEmpty ?? false)
           'referral_code': referralCode!.trim(),
         if (placeGeometry != null)

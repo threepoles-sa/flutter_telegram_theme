@@ -1,5 +1,11 @@
 {
   "appTitle": "شريك",
+  "onboarding_progress_step1": "بيانات الحساب",
+  "onboarding_progress_step2": "تخصيص التجربة",
+  "onboarding_progress_step3": "الدعم والانهاء",
+  "paste": "لصق",
+  "invalid_otp_code": "رمز التحقق غير صالح",
+  "no_otp_copied_message": "لا يوجد رمز منسوخ، يرجى نسخه أولاً ثم اللصق مرة أخرى",
   "nav_buttons_home": "الرئيسية",
   "nav_buttons_profile": "الملف الشخصي",
   "nav_buttons_scan": "مسح الرمز",
@@ -1430,5 +1436,7 @@
   "loading_short": "يحدث",
   "done": "تم",
   "hello": "مرحبا",
-  "my_purchases": "مشترياتي"
+  "my_purchases": "مشترياتي",
+  "welcome_fallback_title": "مرحباً بك في شريك",
+  "welcome_fallback_subtitle": "أدر صالونك بذكاء"
 }

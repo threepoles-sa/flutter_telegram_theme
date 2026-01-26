@@ -1,5 +1,11 @@
 {
   "appTitle": "Shareek",
+  "onboarding_progress_step1": "Hesap Verileri",
+  "onboarding_progress_step2": "Deneyim Özelleştirme",
+  "onboarding_progress_step3": "Destek ve Bitiş",
+  "paste": "Yapıştır",
+  "invalid_otp_code": "Geçersiz OTP kodu",
+  "no_otp_copied_message": "Kopyalanmış OTP yok, lütfen önce kopyalayın ve tekrar yapıştırın",
   "nav_buttons_home": "Ana Sayfa",
   "nav_buttons_profile": "Profil",
   "nav_buttons_scan": "Tara",
@@ -1384,5 +1390,7 @@
   "times_shown_in_salon_timezone": "Saatler salonun saat diliminde gösterilir ({})",
   "done": "Tamam",
   "hello": "Merhaba",
-  "my_purchases": "Satın alımlarım"
+  "my_purchases": "Satın alımlarım",
+  "welcome_fallback_title": "Sharik'e Hoş Geldiniz",
+  "welcome_fallback_subtitle": "Akıllı Salon Yönetimi"
 }

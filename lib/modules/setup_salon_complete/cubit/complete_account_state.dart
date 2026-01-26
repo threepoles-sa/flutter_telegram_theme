@@ -17,9 +17,6 @@ class CompleteAccountState extends Equatable {
   final String? currentFocusNode;
   final bool isSalonNameValid;
   final bool isReferralCodeValid;
-  final String? password;
-  final bool isPasswordValid;
-  final bool isPasswordObscure;
 
   const CompleteAccountState({
     this.status = RequestStatus.initial,
@@ -36,9 +33,6 @@ class CompleteAccountState extends Equatable {
     this.currentFocusNode,
     this.isSalonNameValid = true,
     this.isReferralCodeValid = true,
-    this.password,
-    this.isPasswordValid = false,
-    this.isPasswordObscure = true,
   });
 
   CompleteAccountState copyWith({
@@ -56,10 +50,6 @@ class CompleteAccountState extends Equatable {
     String? currentFocusNode,
     bool? isSalonNameValid,
     bool? isReferralCodeValid,
-    String? password,
-    bool? isPasswordValid,
-    bool? isPasswordObscure,
-    bool updatePassword = false,
   }) => CompleteAccountState(
     status: status ?? this.status,
     error: error ?? this.error,
@@ -76,9 +66,6 @@ class CompleteAccountState extends Equatable {
     currentFocusNode: currentFocusNode ?? this.currentFocusNode,
     isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
     isReferralCodeValid: isReferralCodeValid ?? this.isReferralCodeValid,
-    password: updatePassword ? password : (password ?? this.password),
-    isPasswordValid: isPasswordValid ?? this.isPasswordValid,
-    isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
   );
 
   @override
@@ -97,8 +84,5 @@ class CompleteAccountState extends Equatable {
     currentFocusNode,
     isSalonNameValid,
     isReferralCodeValid,
-    password,
-    isPasswordValid,
-    isPasswordObscure,
   ];
 }

@@ -1,5 +1,11 @@
 {
   "appTitle": "Shareek",
+  "onboarding_progress_step1": "Data ng Account",
+  "onboarding_progress_step2": "Pag-customize ng Karanasan",
+  "onboarding_progress_step3": "Suporta at Tapusin",
+  "paste": "Idikit",
+  "invalid_otp_code": "Hindi wastong code ng OTP",
+  "no_otp_copied_message": "Walang nakopyang OTP, mangyaring kopyahin muna ito at i-paste muli",
   "nav_buttons_home": "Home",
   "nav_buttons_profile": "Profile",
   "nav_buttons_scan": "I-scan",
@@ -1384,5 +1390,7 @@
   "times_shown_in_salon_timezone": "Ipinapakita ang mga oras sa time zone ng salon ({})",
   "done": "Tapos",
   "hello": "Kumusta",
-  "my_purchases": "Aking mga pagbili"
+  "my_purchases": "Aking mga pagbili",
+  "welcome_fallback_title": "Maligayang pagdating sa Sharik",
+  "welcome_fallback_subtitle": "Matalinong Pamamahala ng Salon"
 }

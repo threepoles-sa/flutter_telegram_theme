@@ -312,6 +312,9 @@ class AppUpdateService {
 
   /// Public method to check for updates with better timing
   Future<void> checkForUpdateWhenReady() async {
+    if (kDebugMode){
+      return;
+    }
     // Wait a bit for the app to stabilize
     await Future.delayed(const Duration(milliseconds: 500));
 
