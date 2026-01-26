@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
 
@@ -41,7 +42,13 @@ class SummaryStatsCard extends StatelessWidget {
               tiles.add(
                 SizedBox(
                   width: itemWidth,
-                  child: Align(alignment: AlignmentDirectional.centerStart, child: moreButton!),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 12.0),
+                      child: moreButton!,
+                    ),
+                  ),
                 ),
               );
             }
@@ -109,7 +116,9 @@ class SummaryStatTile extends StatelessWidget {
               color: containerColor,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: iconWidget ?? Icon(icon, size: 18, color: iconColor),
+            child: Center(
+              child: iconWidget ?? Icon(icon, size: 18, color: iconColor),
+            ),
           ),
 
           // Make the text area flexible so it doesn't force overflow
@@ -118,22 +127,38 @@ class SummaryStatTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // Scale down large value widgets/text to fit available width
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child:
-                      valueWidget ??
-                      Text(
+                valueWidget != null
+                    ? DefaultTextStyle(
+                        style:
+                            textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: colors.onSurface,
+                            ) ??
+                            TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: colors.onSurface,
+                            ),
+                        child: valueWidget!,
+                      )
+                    : AutoSizeText(
                         value,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        minFontSize: 12,
+                        style:
+                            textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: colors.onSurface,
+                            ) ??
+                            TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: colors.onSurface,
+                            ),
                       ),
-                ),
-
-                const SizedBox(height: 4),
 
                 Text(
                   label,
@@ -145,8 +170,7 @@ class SummaryStatTile extends StatelessWidget {
                   ),
                 ),
 
-                if (subtitle != null) ...<Widget>[
-                  const SizedBox(height: 2),
+                if (subtitle != null)
                   Text(
                     subtitle!,
                     maxLines: 1,
@@ -156,7 +180,6 @@ class SummaryStatTile extends StatelessWidget {
                       fontSize: (textTheme.bodySmall?.fontSize ?? 12) - 1,
                     ),
                   ),
-                ],
               ],
             ),
           ),

@@ -19,12 +19,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
   @override
   Widget build(BuildContext context) {
     const EdgeInsets sectionMargin = EdgeInsets.fromLTRB(0, 0, 0, 30);
-
     final TextTheme textTheme = context.textTheme;
-    final TextStyle? valueStyle = textTheme.headlineSmall?.copyWith(
-      fontWeight: FontWeight.bold,
-      color: kBlackColor,
-    );
+
     return BlocBuilder<ReportsCubit, ReportsState>(
       builder: (BuildContext context, ReportsState state) {
         final bool isLoading =
@@ -59,10 +55,15 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
-                          FaIcon(
-                            FontAwesomeIcons.chartLine,
-                            size: 64,
-                            color: kGrayColor.withOpacity(0.3),
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: FaIcon(
+                                FontAwesomeIcons.chartLine,
+                                size: 64,
+                                color: kGrayColor.withOpacity(0.3),
+                              ),
+                            ),
                           ),
                           const Gap(16),
                           Text(
@@ -86,7 +87,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                         context,
                         summary,
                         widget.currency,
-                        valueStyle,
                       ),
                     ),
                   ),
@@ -102,7 +102,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     BuildContext context,
     FinancialSummary? summary,
     String currency,
-    TextStyle? valueStyle,
   ) {
     final List<Widget> sections = <Widget>[];
 
@@ -116,9 +115,21 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           valueWidget: MoneyText(
             currency: currency,
             value: summary!.todaySale!,
-            valueStyle: valueStyle,
           ),
-          icon: FontAwesomeIcons.cashRegister,
+          iconWidget: const StatIcon(FontAwesomeIcons.cashRegister),
+        ),
+      );
+    }
+    if (summary?.todayPendingAmount != null) {
+      revenueCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.scheduled_today.tr(),
+          value: '',
+          valueWidget: MoneyText(
+            currency: currency,
+            value: summary!.todayPendingAmount!,
+          ),
+          iconWidget: const StatIcon(FontAwesomeIcons.clockRotateLeft),
         ),
       );
     }
@@ -130,39 +141,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           valueWidget: MoneyText(
             currency: currency,
             value: summary!.monthlyIncome!,
-            valueStyle: valueStyle,
           ),
-          icon: FontAwesomeIcons.sackDollar,
-        ),
-      );
-    }
-    if (summary?.netIncome != null) {
-      revenueCards.add(
-        SummaryStatTile(
-          label: LocaleKeys.net_income.tr(),
-          value: '',
-          valueWidget: MoneyText(
-            currency: currency,
-            value: summary!.netIncome!,
-            valueStyle: valueStyle,
-          ),
-          icon: FontAwesomeIcons.scaleBalanced,
-          subtitle: LocaleKeys.after_expenses.tr(),
-        ),
-      );
-    }
-    if (summary?.todayPendingAmount != null) {
-      revenueCards.add(
-        SummaryStatTile(
-          label: LocaleKeys.pending_payments.tr(),
-          value: '',
-          valueWidget: MoneyText(
-            currency: currency,
-            value: summary!.todayPendingAmount!,
-            valueStyle: valueStyle,
-          ),
-          icon: FontAwesomeIcons.clockRotateLeft,
-          subtitle: LocaleKeys.today.tr(),
+          iconWidget: const StatIcon(FontAwesomeIcons.sackDollar),
         ),
       );
     }
@@ -174,22 +154,29 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
           valueWidget: MoneyText(
             currency: currency,
             value: summary!.monthlyPendingAmount!,
-            valueStyle: valueStyle,
           ),
-          icon: FontAwesomeIcons.clockRotateLeft,
+          iconWidget: const StatIcon(FontAwesomeIcons.clockRotateLeft),
           subtitle: LocaleKeys.this_month.tr(),
+        ),
+      );
+    }
+    if (summary?.netIncome != null) {
+      revenueCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.monthly_net_income.tr(),
+          value: '',
+          valueWidget: MoneyText(
+            currency: currency,
+            value: summary!.netIncome!,
+          ),
+          iconWidget: const StatIcon(FontAwesomeIcons.scaleBalanced),
         ),
       );
     }
 
     if (revenueCards.isNotEmpty) {
       sections.addAll(<Widget>[
-        _buildSectionHeader(
-          context,
-          LocaleKeys.revenue.tr(),
-          FontAwesomeIcons.moneyBillTrendUp,
-          kGreenColor,
-        ),
+        _buildSectionHeader(LocaleKeys.revenue.tr()),
         const Gap(12),
         SummaryStatsCard(children: revenueCards),
         const Gap(24),
@@ -203,7 +190,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
         SummaryStatTile(
           label: LocaleKeys.today_appointments.tr(),
           value: '${summary!.todayAppointments}',
-          icon: FontAwesomeIcons.calendarDay,
+          iconWidget: const StatIcon(FontAwesomeIcons.calendarDay),
         ),
       );
     }
@@ -212,7 +199,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
         SummaryStatTile(
           label: LocaleKeys.monthly_appointments.tr(),
           value: '${summary!.monthlyTotalAppointments}',
-          icon: FontAwesomeIcons.calendar,
+          iconWidget: const StatIcon(FontAwesomeIcons.calendar),
         ),
       );
     }
@@ -221,7 +208,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
         SummaryStatTile(
           label: LocaleKeys.today_cancelled.tr(),
           value: '${summary!.todayCancelledAppointments}',
-          icon: FontAwesomeIcons.calendarXmark,
+          iconWidget: const StatIcon(FontAwesomeIcons.calendarXmark),
         ),
       );
     }
@@ -230,19 +217,14 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
         SummaryStatTile(
           label: LocaleKeys.monthly_cancelled.tr(),
           value: '${summary!.monthlyCancelledAppointments}',
-          icon: FontAwesomeIcons.ban,
+          iconWidget: const StatIcon(FontAwesomeIcons.ban),
         ),
       );
     }
 
     if (appointmentCards.isNotEmpty) {
       sections.addAll(<Widget>[
-        _buildSectionHeader(
-          context,
-          LocaleKeys.appointments.tr(),
-          FontAwesomeIcons.calendarCheck,
-          kPrimaryColor,
-        ),
+        _buildSectionHeader(LocaleKeys.appointments.tr()),
         const Gap(12),
         SummaryStatsCard(children: appointmentCards),
         const Gap(24),
@@ -256,7 +238,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
         SummaryStatTile(
           label: LocaleKeys.today_clients.tr(),
           value: '${summary!.todayTotalClients}',
-          icon: FontAwesomeIcons.userPlus,
+          iconWidget: const StatIcon(FontAwesomeIcons.userPlus),
         ),
       );
     }
@@ -265,19 +247,14 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
         SummaryStatTile(
           label: LocaleKeys.monthly_clients.tr(),
           value: '${summary!.monthlyTotalClients}',
-          icon: FontAwesomeIcons.userGroup,
+          iconWidget: const StatIcon(FontAwesomeIcons.userGroup),
         ),
       );
     }
 
     if (clientCards.isNotEmpty) {
       sections.addAll(<Widget>[
-        _buildSectionHeader(
-          context,
-          LocaleKeys.clients.tr(),
-          FontAwesomeIcons.users,
-          const Color(0xFF8B5CF6),
-        ),
+        _buildSectionHeader(LocaleKeys.clients.tr()),
         const Gap(12),
         SummaryStatsCard(children: clientCards),
       ]);
@@ -286,34 +263,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     return sections;
   }
 
-  Widget _buildSectionHeader(
-    BuildContext context,
-    String title,
-    IconData icon,
-    Color color,
-  ) {
-    final TextTheme textTheme = context.textTheme;
-    return Row(
-      children: <Widget>[
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: FaIcon(icon, color: color, size: 16),
-        ),
-        const Gap(12),
-        Text(
-          title,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildSectionHeader(String title) =>
+      Text(title, style: const TextStyle(fontSize: 25));
 
   Widget _buildLoadingSkeletonContent(BuildContext context) => Skeletonizer(
     enabled: true,

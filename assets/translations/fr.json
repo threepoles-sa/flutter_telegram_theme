@@ -215,6 +215,8 @@
   "payment_issue_desc": "Nous avons récemment rencontré un problème avec vos informations de paiement. Vous pouvez les mettre à jour sur la page de gestion des abonnements.",
   "payment_issue_remind_me_later": "Me le rappeler plus tard",
   "payment_issue_manage_subscriptions": "Gérer les abonnements",
+  "scheduled_today": "Planifié aujourd'hui",
+  "monthly_net_income": "Revenu net du mois",
   "the_specialists": "Les spécialistes",
   "not_exist": "N'existe pas",
   "setup": "Configurer le compte",

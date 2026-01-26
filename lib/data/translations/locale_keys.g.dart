@@ -219,6 +219,8 @@ abstract class  LocaleKeys {
   static const payment_issue_desc = 'payment_issue_desc';
   static const payment_issue_remind_me_later = 'payment_issue_remind_me_later';
   static const payment_issue_manage_subscriptions = 'payment_issue_manage_subscriptions';
+  static const scheduled_today = 'scheduled_today';
+  static const monthly_net_income = 'monthly_net_income';
   static const the_specialists = 'the_specialists';
   static const not_exist = 'not_exist';
   static const setup = 'setup';

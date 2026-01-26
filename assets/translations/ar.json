@@ -215,6 +215,8 @@
   "payment_issue_desc": "واجهنا مؤخرا مشكلة بخصوص معلومات الدفع الخاصة بك, بإمكانك تحديث البيانات من صفحة إدارة الإشتراكات.",
   "payment_issue_remind_me_later": "ذكرني لاحقا",
   "payment_issue_manage_subscriptions": "إدارة الإشتراكات",
+  "scheduled_today": "مجدولة اليوم",
+  "monthly_net_income": "صافي دخل الشهر",
   "the_specialists": "الأخصائيين",
   "not_exist": "غير موجود",
   "setup": "إعداد حساب",

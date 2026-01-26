@@ -215,6 +215,8 @@
   "payment_issue_desc": "Ödeme bilgilerinizle ilgili yakın zamanda bir sorunla karşılaştık. Abonelik yönetimi sayfasından güncelleyebilirsiniz.",
   "payment_issue_remind_me_later": "Daha sonra hatırlat",
   "payment_issue_manage_subscriptions": "Abonelikleri Yönet",
+  "scheduled_today": "Bugün planlandı",
+  "monthly_net_income": "Ayın net geliri",
   "the_specialists": "Uzmanlar",
   "not_exist": "Mevcut değil",
   "setup": "Hesap oluştur",
