@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 /// Small centered icon used in summary tiles.
 class StatIcon extends StatelessWidget {
@@ -21,10 +22,12 @@ class StatIcon extends StatelessWidget {
     final Color? resolvedColor = color ?? IconTheme.of(context).color;
     final double resolvedIconSize = iconSize ?? (dimension * 0.80);
 
-    return SizedBox.square(
-      dimension: dimension,
-      child: Center(
-        child: FaIcon(icon, size: resolvedIconSize, color: resolvedColor),
+    return Skeleton.keep(
+      child: SizedBox.square(
+        dimension: dimension,
+        child: Center(
+          child: FaIcon(icon, size: resolvedIconSize, color: resolvedColor),
+        ),
       ),
     );
   }

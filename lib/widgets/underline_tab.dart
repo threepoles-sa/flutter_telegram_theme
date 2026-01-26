@@ -27,7 +27,7 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
     final ColorScheme colorScheme = theme.colorScheme;
     final Color tertiaryColor = colorScheme.tertiary;
     final Color labelColor = kBlackColor;
-    final Color unselectedColor = const Color(0x3333338C);
+    final Color unselectedColor = kDarkWhiteColor;
     final TextStyle labelStyle = const TextStyle(fontSize: 25);
     final TextStyle unselectedStyle = TextStyle(
       fontSize: 20,
@@ -35,11 +35,11 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
     );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
-        ),
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
       child: Material(
         color: theme.colorScheme.surface,
         child: SafeArea(
@@ -65,7 +65,9 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
                     end: 24,
                     bottom: 8,
                   ),
-                  dividerColor: colorScheme.surfaceBright.withValues(alpha: 0.3),
+                  dividerColor: colorScheme.surfaceBright.withValues(
+                    alpha: 0.3,
+                  ),
                   padding: const EdgeInsets.symmetric(horizontal: 28),
                   indicatorPadding: EdgeInsets.zero,
                   indicator: UnderlineTabIndicator(

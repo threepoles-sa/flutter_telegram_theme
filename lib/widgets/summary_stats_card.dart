@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 /// A card variant used to present a row of statistic tiles and an optional
 /// "more" action below them. This mirrors the layout used in the
@@ -109,15 +110,17 @@ class SummaryStatTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Container(
-            padding: const EdgeInsets.all(8),
-            margin: const EdgeInsets.only(top: 4),
-            decoration: BoxDecoration(
-              color: containerColor,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Center(
-              child: iconWidget ?? Icon(icon, size: 18, color: iconColor),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              margin: const EdgeInsets.only(top: 4),
+              decoration: BoxDecoration(
+                color: containerColor,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Center(
+                child: iconWidget ?? Icon(icon, size: 18, color: iconColor),
+              ),
             ),
           ),
 
@@ -160,24 +163,28 @@ class SummaryStatTile extends StatelessWidget {
                             ),
                       ),
 
-                Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.tertiary,
-                    height: 1,
+                Skeleton.keep(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.tertiary,
+                      height: 1,
+                    ),
                   ),
                 ),
 
                 if (subtitle != null)
-                  Text(
-                    subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.tertiary,
-                      fontSize: (textTheme.bodySmall?.fontSize ?? 12) - 1,
+                  Skeleton.keep(
+                    child: Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.tertiary,
+                        fontSize: (textTheme.bodySmall?.fontSize ?? 12) - 1,
+                      ),
                     ),
                   ),
               ],

@@ -264,26 +264,99 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
   }
 
   Widget _buildSectionHeader(String title) =>
-      Text(title, style: const TextStyle(fontSize: 25));
+      Skeleton.keep(child: Text(title, style: const TextStyle(fontSize: 25)));
 
   Widget _buildLoadingSkeletonContent(BuildContext context) => Skeletonizer(
     enabled: true,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Container(
-          height: 80,
-          decoration: BoxDecoration(
-            color: kWhiteColor,
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        const Gap(24),
+        // Section title (ignored by Skeletonizer)
+        _buildSectionHeader(LocaleKeys.revenue.tr()),
+        const Gap(12),
+
+        // Revenue (dummy data)
         SummaryStatsCard(
-          children: List<SummaryStatTile>.generate(
-            12,
-            (int index) => const SummaryStatTile(value: '', label: ''),
-          ),
+          children: <SummaryStatTile>[
+            SummaryStatTile(
+              label: LocaleKeys.today_sale.tr(),
+              value: '',
+              valueWidget: MoneyText(currency: widget.currency, value: 1000.0),
+              iconWidget: const StatIcon(FontAwesomeIcons.cashRegister),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.scheduled_today.tr(),
+              value: '',
+              valueWidget: MoneyText(currency: widget.currency, value: 1000.0),
+              iconWidget: const StatIcon(FontAwesomeIcons.clockRotateLeft),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.monthly_income.tr(),
+              value: '',
+              valueWidget: MoneyText(currency: widget.currency, value: 1000.0),
+              iconWidget: const StatIcon(FontAwesomeIcons.sackDollar),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.monthly_net_income.tr(),
+              value: '',
+              valueWidget: MoneyText(currency: widget.currency, value: 1000.0),
+              iconWidget: const StatIcon(FontAwesomeIcons.scaleBalanced),
+            ),
+          ],
+        ),
+
+        const Gap(24),
+
+        // Appointments title
+        _buildSectionHeader(LocaleKeys.appointments.tr()),
+        const Gap(12),
+
+        // Appointments (dummy data)
+        SummaryStatsCard(
+          children: <SummaryStatTile>[
+            SummaryStatTile(
+              label: LocaleKeys.today_appointments.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.calendarDay),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.monthly_appointments.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.calendar),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.today_cancelled.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.calendarXmark),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.monthly_cancelled.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.ban),
+            ),
+          ],
+        ),
+
+        const Gap(24),
+
+        // Clients title
+        _buildSectionHeader(LocaleKeys.clients.tr()),
+        const Gap(12),
+
+        // Clients (dummy data)
+        SummaryStatsCard(
+          children: <SummaryStatTile>[
+            SummaryStatTile(
+              label: LocaleKeys.today_clients.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.userPlus),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.monthly_clients.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.userGroup),
+            ),
+          ],
         ),
       ],
     ),
