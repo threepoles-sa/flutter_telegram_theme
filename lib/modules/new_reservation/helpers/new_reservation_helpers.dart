@@ -10,7 +10,7 @@ final class NewReservationHelpers {
 
   /// Compute finish time based on selected specialist's average time (in minutes).
   static DateTime _computeFinishTimeFromState(NewReservationState s) {
-    final User specialist = s.availableUsers.firstWhere(
+    final User specialist = (s.availableUsers ?? const <User>[]).firstWhere(
       (User user) => user.id == s.selectedSpecialistId,
       orElse: () => kNullUser,
     );
@@ -828,10 +828,11 @@ final class NewReservationHelpers {
             ignoreStatus: true,
           )) {
             // Get the specialist info
-            final User specialist = state.availableUsers.firstWhere(
-              (User user) => user.id == state.selectedSpecialistId,
-              orElse: () => kNullUser,
-            );
+            final User specialist = (state.availableUsers ?? const <User>[])
+                .firstWhere(
+                  (User user) => user.id == state.selectedSpecialistId,
+                  orElse: () => kNullUser,
+                );
 
             // Update the reservation first
             bool updateSuccess = false;
@@ -955,10 +956,11 @@ final class NewReservationHelpers {
             _updateRequestStatus(context, RequestStatus.ready);
           } else {
             // Get the specialist info
-            final User specialist = state.availableUsers.firstWhere(
-              (User user) => user.id == state.selectedSpecialistId,
-              orElse: () => kNullUser,
-            );
+            final User specialist = (state.availableUsers ?? const <User>[])
+                .firstWhere(
+                  (User user) => user.id == state.selectedSpecialistId,
+                  orElse: () => kNullUser,
+                );
             // No changes: still show the payment sheet (requested UX), then
             // proceed with NearPay through the normal payment-sheet confirm flow.
             ValueNotifier<bool?>? enableNearpayNotifier;
@@ -1061,10 +1063,11 @@ final class NewReservationHelpers {
         }
 
         // Validate form fields
-        final User specialist = state.availableUsers.firstWhere(
-          (User user) => user.id == state.selectedSpecialistId,
-          orElse: () => kNullUser,
-        );
+        final User specialist = (state.availableUsers ?? const <User>[])
+            .firstWhere(
+              (User user) => user.id == state.selectedSpecialistId,
+              orElse: () => kNullUser,
+            );
 
         final bool isServiceSelectionInvalid =
             state.selectedServices.isEmpty &&
@@ -1682,9 +1685,10 @@ final class NewReservationHelpers {
     final List<ServicesPackage> selectedServicesPackages = state
         .selectedServicesPackages
         .toList();
-    final List<Service> availableServices = state.availableServices;
+    final List<Service> availableServices =
+        state.availableServices ?? const <Service>[];
     final List<ServicesPackage> availableServicesPackages =
-        state.availableServicesPackages;
+        state.availableServicesPackages ?? const <ServicesPackage>[];
 
     final Map<String, Service> originalServicesMap = <String, Service>{
       for (final Service service in state.selectedServices) service.id: service,

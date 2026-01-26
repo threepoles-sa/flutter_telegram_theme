@@ -21,185 +21,127 @@ class PosReadinessCard extends StatelessWidget {
         isCountrySupported;
 
     final bool isLoading = state.posReadinessStatus.isLoading;
+    final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+    final String userPhoneNumber = appServices?.user?.fullPhoneNumber ?? '';
+    final String shareekPaymentEnableUrl = AppStrings.shareekPaymentEnableUrl(
+      context.languageCode.toLowerCase(),
+      userPhoneNumber,
+      appServices?.salon?.name ?? '',
+    );
 
-    return InfoCard(
-      isShimmering: isLoading && state.posProfile == null,
-      title: Row(
-        spacing: 16,
-        children: <Widget>[
-          Skeleton.ignore(
-            child: Image.asset(
-              context.isRtl
-                  ? AppStrings.shareekPayArDarkImage
-                  : AppStrings.shareekPayEnDarkImage,
-              width: 46,
-            ),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  LocaleKeys.pos_device_status.tr(),
-                  style: textTheme.titleMedium,
-                ),
-                Text(
-                  isReady
-                      ? LocaleKeys.device_ready_for_pos.tr()
-                      : LocaleKeys.device_not_ready_for_pos.tr(),
-                  softWrap: true,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: isReady ? kGreenColor : kOrangeColor,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Retrying
-          AnimatedSlidingSwitcher(
-            child: isReady
-                ? const SizedBox.shrink(key: Key('ready_state'))
-                : isLoading
-                ? LoadingAnimationWidget.fourRotatingDots(
-                    key: const Key('loading_animation'),
-                    size: 40,
-                    color: context.appTheme.primaryColor,
-                  )
-                : IconButton(
-                    onPressed: () async {
-                      final String? error = await context
-                          .read<NewReservationCubit>()
-                          .checkPosReadiness(
-                            onPermissionDenied: () => CustomSnackBar.warning(
-                              context,
-                              clearOldSnack: true,
-                              message: LocaleKeys
-                                  .you_need_to_grant_permissions_to_enable_smart_pay
-                                  .tr(),
-                              duration: const Duration(seconds: 30),
-                              actionText: LocaleKeys.open_settings.tr(),
-                              onPressed: () => openAppSettings(),
-                            ),
-                          );
-
-                      if (error != null && context.mounted) {
-                        context.showErrorSnackBar(message: error);
-                      }
-                    },
-                    icon: const Icon(
-                      Icons.refresh,
-                      color: kPrimaryColor,
-                      size: 20,
+    return Skeletonizer(
+      enabled: isLoading && state.posProfile == null,
+      child: InfoCard(
+        title: Skeleton.keep(
+          child: Row(
+            spacing: 16,
+            children: <Widget>[
+              Image.asset(
+                context.isRtl
+                    ? AppStrings.shareekPayArDarkImage
+                    : AppStrings.shareekPayEnDarkImage,
+                width: 46,
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      LocaleKeys.pos_device_status.tr(),
+                      style: textTheme.titleMedium,
                     ),
-                    tooltip: LocaleKeys.check_again.tr(),
-                  ),
-          ),
-        ],
-      ),
-      body: !isReady
-          ? Column(
-              spacing: 16,
-              children:
-                  (state.posProfile != null &&
-                      state.posProfile?.status.isActive != true)
-                  ? <Widget>[
-                      _buildIssueChip(
-                        context,
-                        icon: Icons.account_circle,
-                        title: canViewPosDevices
-                            ? '${LocaleKeys.smart_pay_inactive_for_your_salon.tr()} ${LocaleKeys.click_here_to_activate.tr()}'
-                            : LocaleKeys.smart_pay_inactive_for_your_salon.tr(),
-                        onTap: canViewPosDevices
-                            ? () => context.router.push(
-                                PosManagementRoute(
-                                  deviceSelectionCallback:
-                                      (DeviceModel device) async => context
-                                          .read<NewReservationCubit>()
-                                          .isCurrentPosActivated(),
-                                ),
-                              )
-                            : null,
+                    Text(
+                      isReady
+                          ? LocaleKeys.device_ready_for_pos.tr()
+                          : LocaleKeys.device_not_ready_for_pos.tr(),
+                      softWrap: true,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: isReady ? kGreenColor : kOrangeColor,
+                        fontWeight: FontWeight.w500,
                       ),
-                    ]
-                  : !isCountrySupported
-                  ? <Widget>[
-                      _buildIssueChip(
-                        context,
-                        icon: Icons.public_off,
-                        title: LocaleKeys
-                            .sorry_the_current_version_doesnt_support_smart_pay_in_your_country
-                            .tr(),
-                        onTap: null, // Not actionable by user
+                    ),
+                  ],
+                ),
+              ),
+
+              // Retrying
+              SizedBox.square(
+                dimension: 40,
+                child: SuperAnimatedListSwitcher(
+                  animations: <SuperAnimationStep>[
+                    const SuperAnimationStep.scale(
+                      begin: 0.80,
+                      end: 1.0,
+                      curve: Curves.easeOut,
+                    ),
+                    const SuperAnimationStep.fade(
+                      begin: 0,
+                      end: 1,
+                      curve: Curves.easeOut,
+                    ),
+                  ],
+                  items: <Widget>[
+                    const SizedBox.shrink(key: Key('ready_state')),
+                    Center(
+                      child: LoadingAnimationWidget.fourRotatingDots(
+                        key: const Key('loading_animation'),
+                        size: 40,
+                        color: context.appTheme.primaryColor,
                       ),
-                    ]
-                  : <Widget>[
-                      if (state.isDeveloperModeEnabled)
-                        _buildIssueChip(
-                          context,
-                          icon: FontAwesomeIcons.bug,
-                          title: LocaleKeys.developer_mode_enabled_description
-                              .tr(),
-                          onTap: () => CustomSnackBar.warning(
-                            context,
-                            clearOldSnack: true,
-                            message: LocaleKeys
-                                .disable_developer_mode_instruction
-                                .tr(),
-                            duration: const Duration(seconds: 30),
-                            actionText: LocaleKeys.open_settings.tr(),
-                            callbacks: ToastificationCallbacks(
-                              onTap: (ToastificationItem item) async {
-                                toastification.dismiss(item);
-                                await AppSettings.openAppSettings(type: AppSettingsType.developer);
-                              },
-                            ),
-                          ),
-                        ),
-                      if (!state.hasNfc)
-                        _buildIssueChip(
-                          context,
-                          icon: Icons.nfc,
-                          title: LocaleKeys.nfc_not_available_title.tr(),
-                          onTap: () => CustomSnackBar.warning(
-                            context,
-                            clearOldSnack: true,
-                            message: LocaleKeys.enable_nfc_instruction.tr(),
-                            actionText: LocaleKeys.open_settings.tr(),
-                            callbacks: ToastificationCallbacks(
-                              onTap: (ToastificationItem item) async {
-                                toastification.dismiss(item);
-                                await SystemSettings.nfc();
-                              },
-                            ),
-                          ),
-                        ),
-                      if (!state.hasNecessaryPermissions)
-                        _buildIssueChip(
-                          context,
-                          icon: Icons.security,
-                          title: LocaleKeys.necessary_permissions.tr(),
-                          onTap: () => context
-                              .read<NewReservationCubit>()
-                              .hasPosPermissions(
-                                onPermissionDenied: () => CustomSnackBar.warning(
-                                  context,
-                                  clearOldSnack: true,
-                                  message: LocaleKeys
-                                      .you_need_to_grant_permissions_to_enable_smart_pay
-                                      .tr(),
-                                  duration: const Duration(seconds: 30),
-                                  actionText: LocaleKeys.open_settings.tr(),
-                                  onPressed: () => openAppSettings(),
-                                ),
+                    ),
+                    IconButton(
+                      key: const Key('retry_button'),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(40, 40),
+                      ),
+                      onPressed: () async {
+                        final String? error = await context
+                            .read<NewReservationCubit>()
+                            .checkPosReadiness(
+                              onPermissionDenied: () => CustomSnackBar.warning(
+                                context,
+                                clearOldSnack: true,
+                                message: LocaleKeys
+                                    .you_need_to_grant_permissions_to_enable_smart_pay
+                                    .tr(),
+                                duration: const Duration(seconds: 30),
+                                actionText: LocaleKeys.open_settings.tr(),
+                                onPressed: () => openAppSettings(),
                               ),
-                        ),
-                      if (!state.isDeviceActivated)
+                            );
+                
+                        if (error != null && context.mounted) {
+                          context.showErrorSnackBar(message: error);
+                        }
+                      },
+                      icon: const Icon(
+                        Icons.refresh,
+                        color: kPrimaryColor,
+                        size: 20,
+                      ),
+                      tooltip: LocaleKeys.check_again.tr(),
+                    ),
+                  ],
+                  currentIndex: isReady ? 0 : (isLoading ? 1 : 2),
+                ),
+              ),
+            ],
+          ),
+        ),
+        body: !isReady
+            ? Column(
+                spacing: 16,
+                children:
+                    (state.posProfile != null &&
+                        state.posProfile?.status.isActive != true)
+                    ? <Widget>[
                         _buildIssueChip(
                           context,
-                          icon: Icons.devices,
-                          title: LocaleKeys.this_device_not_activated.tr(),
+                          icon: Icons.account_circle,
+                          title: canViewPosDevices
+                              ? '${LocaleKeys.smart_pay_inactive_for_your_salon.tr()} ${LocaleKeys.click_here_to_activate.tr()}'
+                              : LocaleKeys.smart_pay_inactive_for_your_salon
+                                    .tr(),
                           onTap: canViewPosDevices
                               ? () => context.router.push(
                                   PosManagementRoute(
@@ -211,9 +153,146 @@ class PosReadinessCard extends StatelessWidget {
                                 )
                               : null,
                         ),
-                    ],
-            )
-          : null,
+                      ]
+                    : !isCountrySupported
+                    ? <Widget>[
+                        _buildIssueChip(
+                          context,
+                          icon: Icons.public_off,
+                          title: LocaleKeys
+                              .sorry_the_current_version_doesnt_support_smart_pay_in_your_country
+                              .tr(),
+                          onTap: null, // Not actionable by user
+                        ),
+                      ]
+                    : <Widget>[
+                        if (state.isDeveloperModeEnabled)
+                          _buildIssueChip(
+                            context,
+                            icon: FontAwesomeIcons.bug,
+                            title: LocaleKeys.developer_mode_enabled_description
+                                .tr(),
+                            onTap: () => CustomSnackBar.warning(
+                              context,
+                              clearOldSnack: true,
+                              message: LocaleKeys
+                                  .disable_developer_mode_instruction
+                                  .tr(),
+                              duration: const Duration(seconds: 30),
+                              actionText: LocaleKeys.open_settings.tr(),
+                              callbacks: ToastificationCallbacks(
+                                onTap: (ToastificationItem item) async {
+                                  toastification.dismiss(item);
+                                  await AppSettings.openAppSettings(
+                                    type: AppSettingsType.developer,
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        if (!state.hasNfc)
+                          _buildIssueChip(
+                            context,
+                            icon: Icons.nfc,
+                            title: LocaleKeys.nfc_not_available_title.tr(),
+                            onTap: () => CustomSnackBar.warning(
+                              context,
+                              clearOldSnack: true,
+                              message: LocaleKeys.enable_nfc_instruction.tr(),
+                              actionText: LocaleKeys.open_settings.tr(),
+                              callbacks: ToastificationCallbacks(
+                                onTap: (ToastificationItem item) async {
+                                  toastification.dismiss(item);
+                                  await SystemSettings.nfc();
+                                },
+                              ),
+                            ),
+                          ),
+                        if (!state.hasNecessaryPermissions)
+                          _buildIssueChip(
+                            context,
+                            icon: Icons.security,
+                            title: LocaleKeys.necessary_permissions.tr(),
+                            onTap: () => context
+                                .read<NewReservationCubit>()
+                                .hasPosPermissions(
+                                  onPermissionDenied: () => CustomSnackBar.warning(
+                                    context,
+                                    clearOldSnack: true,
+                                    message: LocaleKeys
+                                        .you_need_to_grant_permissions_to_enable_smart_pay
+                                        .tr(),
+                                    duration: const Duration(seconds: 30),
+                                    actionText: LocaleKeys.open_settings.tr(),
+                                    onPressed: () => openAppSettings(),
+                                  ),
+                                ),
+                          ),
+                        if (!state.isDeviceActivated)
+                          _buildIssueChip(
+                            context,
+                            icon: Icons.devices,
+                            title: LocaleKeys.this_device_not_activated.tr(),
+                            onTap: canViewPosDevices
+                                ? () => context.router.push(
+                                    PosManagementRoute(
+                                      deviceSelectionCallback:
+                                          (DeviceModel device) async => context
+                                              .read<NewReservationCubit>()
+                                              .isCurrentPosActivated(),
+                                    ),
+                                  )
+                                : null,
+                          ),
+                      ],
+              )
+            : !isLoading && state.posProfile == null
+            ? // No profile configured
+              Column(
+                spacing: 8,
+                children: <Widget>[
+                  const Icon(
+                    Icons.point_of_sale_outlined,
+                    size: 48,
+                    color: kGrayColor500,
+                  ),
+                  Text(
+                    LocaleKeys.no_activated_profile.tr(),
+                    style: textTheme.titleMedium?.copyWith(
+                      color: kGrayColor500,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  Text(
+                    LocaleKeys.contact_us_for_enable_pos.tr(),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: kGrayColor500,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  kGap10,
+                  ElevatedButton(
+                    onPressed: () async {
+                      final Uri uri = Uri.parse(shareekPaymentEnableUrl);
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                    child: Row(
+                      spacing: 8,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(Icons.send, size: 16, color: kWhiteColor),
+                        Text(LocaleKeys.submit_request.tr()),
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            : null,
+      ),
     );
   }
 

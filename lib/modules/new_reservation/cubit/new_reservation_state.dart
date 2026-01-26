@@ -16,11 +16,11 @@ class NewReservationState extends Equatable {
   /// Is the reservation done or not yet.
   final bool isDone;
 
-  final List<Service> availableServices;
+  final List<Service>? availableServices;
 
-  final List<ServicesPackage> availableServicesPackages;
+  final List<ServicesPackage>? availableServicesPackages;
 
-  final List<User> availableUsers;
+  final List<User>? availableUsers;
   final Reservation? reservation;
   final List<Client> clients;
   final bool isSearchingClients;
@@ -67,9 +67,9 @@ class NewReservationState extends Equatable {
     this.selectedServicesPackages = const <ServicesPackage>[],
     this.client,
     this.isDone = true,
-    this.availableServices = const <Service>[],
-    this.availableServicesPackages = const <ServicesPackage>[],
-    this.availableUsers = const <User>[],
+    this.availableServices,
+    this.availableServicesPackages,
+    this.availableUsers,
     this.reservation,
     this.clients = const <Client>[],
     this.isSearchingClients = false,
