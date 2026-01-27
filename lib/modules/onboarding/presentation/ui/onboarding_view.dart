@@ -253,11 +253,11 @@ class _OnboardingContentState extends State<_OnboardingContent>
   ) {
     final List<Widget> screens = OnboardingScreenBuilder.buildScreens(
       state.content,
-      widget.isCompleteAccount,
+      state.isCompleteAccount,
       skipRegistration: state.skipRegistration,
     );
     final bool shouldAnimateBackground =
-        !widget.isCompleteAccount && !state.skipRegistration;
+        !state.isCompleteAccount && !state.skipRegistration;
 
     // For firstLaunch, first screen is Welcome (needs special animation)
     // and second screen is ValueProp (also needs background fade)
@@ -315,8 +315,9 @@ class _OnboardingContentState extends State<_OnboardingContent>
   ) => BlocBuilder<OnboardingCubit, OnboardingState>(
     builder: (BuildContext context, OnboardingState state) {
       // No need to check for state.content == null, always render onboarding UI
-      final bool isWelcomeScreen =
-          !widget.isCompleteAccount && state.currentScreenIndex == 0;
+      final bool isWelcomeScreen = !state.isCompleteAccount &&
+          !state.skipRegistration &&
+          state.currentScreenIndex == 0;
 
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: isWelcomeScreen
@@ -358,8 +359,8 @@ class _OnboardingContentState extends State<_OnboardingContent>
                     // (new user flow, index 0). For all other starting points
                     // (including resuming at previousExperience) force the
                     // dark background to avoid the white flash.
-                    fadeToWhite:
-                        (!widget.isCompleteAccount &&
+                    fadeToWhite: (!state.isCompleteAccount &&
+                            !state.skipRegistration &&
                             state.currentScreenIndex == 0)
                         ? widget.fadeToWhite
                         : false,
@@ -399,7 +400,8 @@ class _OnboardingContentState extends State<_OnboardingContent>
                           AnimatedBuilder(
                             animation: _fadeController,
                             builder: (BuildContext context, Widget? child) {
-                              final double opacity = !state.isCompleteAccount
+                              final double opacity = !state.isCompleteAccount &&
+                                      !state.skipRegistration
                                   ? _screen2FadeAnimation.value
                                   : 1.0;
                               return Opacity(opacity: opacity, child: child);
@@ -439,6 +441,7 @@ class _OnboardingContentState extends State<_OnboardingContent>
                               shaderCallback: (Rect bounds) {
                                 // No shader mask for Welcome screen - show full solid background
                                 if (!state.isCompleteAccount &&
+                                    !state.skipRegistration &&
                                     state.currentScreenIndex == 0) {
                                   return const LinearGradient(
                                     colors: <Color>[Colors.black, Colors.black],
@@ -520,13 +523,16 @@ class _OnboardingContentState extends State<_OnboardingContent>
                           ),
                           // Show button bar for all screens except Welcome screen (only in new user flow)
                           if (state.isCompleteAccount ||
+                              state.skipRegistration ||
                               state.currentScreenIndex > 0)
                             AnimatedBuilder(
                               animation: _fadeController,
                               builder: (BuildContext context, Widget? child) {
-                                final double opacity = !state.isCompleteAccount
-                                    ? _screen2FadeAnimation.value
-                                    : 1.0;
+                                final double opacity =
+                                    !state.isCompleteAccount &&
+                                            !state.skipRegistration
+                                        ? _screen2FadeAnimation.value
+                                        : 1.0;
                                 return Opacity(opacity: opacity, child: child);
                               },
                               child: OnboardingButtonBar(
