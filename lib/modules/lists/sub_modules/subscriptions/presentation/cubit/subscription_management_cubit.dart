@@ -6,6 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/coupon_validation_result.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/payment_verification_result.dart';
@@ -250,6 +251,7 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
           planId: state.selectedPlanId!,
           autoRenew: state.autoRenewEnabled,
           couponCode: state.appliedCoupon != null ? state.couponCode : null,
+          redirectEnv: kIsWeb ? Env.paymentRedirectEnv : null,
         );
 
     if (isClosed) return null;

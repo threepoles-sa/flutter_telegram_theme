@@ -1042,6 +1042,103 @@ class OtpRouteArgs {
 }
 
 /// generated route for
+/// [PaymentResultView]
+class PaymentResultRoute extends PageRouteInfo<PaymentResultRouteArgs> {
+  PaymentResultRoute({
+    Key? key,
+    String? tapId,
+    String? id,
+    String? transactionId,
+    String? gatewayTransactionId,
+    List<PageRouteInfo>? children,
+  }) : super(
+         PaymentResultRoute.name,
+         args: PaymentResultRouteArgs(
+           key: key,
+           tapId: tapId,
+           id: id,
+           transactionId: transactionId,
+           gatewayTransactionId: gatewayTransactionId,
+         ),
+         rawQueryParams: {
+           'tap_id': tapId,
+           'id': id,
+           'transaction_id': transactionId,
+           'gateway_transaction_id': gatewayTransactionId,
+         },
+         initialChildren: children,
+       );
+
+  static const String name = 'PaymentResultRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<PaymentResultRouteArgs>(
+        orElse: () => PaymentResultRouteArgs(
+          tapId: queryParams.optString('tap_id'),
+          id: queryParams.optString('id'),
+          transactionId: queryParams.optString('transaction_id'),
+          gatewayTransactionId: queryParams.optString('gateway_transaction_id'),
+        ),
+      );
+      return PaymentResultView(
+        key: args.key,
+        tapId: args.tapId,
+        id: args.id,
+        transactionId: args.transactionId,
+        gatewayTransactionId: args.gatewayTransactionId,
+      );
+    },
+  );
+}
+
+class PaymentResultRouteArgs {
+  const PaymentResultRouteArgs({
+    this.key,
+    this.tapId,
+    this.id,
+    this.transactionId,
+    this.gatewayTransactionId,
+  });
+
+  final Key? key;
+
+  final String? tapId;
+
+  final String? id;
+
+  final String? transactionId;
+
+  final String? gatewayTransactionId;
+
+  @override
+  String toString() {
+    return 'PaymentResultRouteArgs{key: $key, tapId: $tapId, id: $id, transactionId: $transactionId, gatewayTransactionId: $gatewayTransactionId}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PaymentResultRouteArgs) return false;
+    return key == other.key &&
+        tapId == other.tapId &&
+        id == other.id &&
+        transactionId == other.transactionId &&
+        gatewayTransactionId == other.gatewayTransactionId;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      tapId.hashCode ^
+      id.hashCode ^
+      transactionId.hashCode ^
+      gatewayTransactionId.hashCode;
+}
+
+/// generated route for
 /// [PlacePickerView]
 class PlacePickerRoute extends PageRouteInfo<PlacePickerRouteArgs> {
   PlacePickerRoute({

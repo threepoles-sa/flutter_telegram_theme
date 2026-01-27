@@ -111,6 +111,7 @@ class SubscriptionManagementRepository extends AbstractRepository {
     required String planId,
     bool autoRenew = true,
     String? couponCode,
+    String? redirectEnv,
   }) async {
     const String endpoint = Endpoints.salonSubscriptionsPay;
     try {
@@ -120,6 +121,7 @@ class SubscriptionManagementRepository extends AbstractRepository {
           'plan_id': planId,
           'auto_renew': autoRenew ? 1 : 0,
           if (couponCode != null && couponCode.isNotEmpty) 'coupon': couponCode,
+          if (redirectEnv != null) 'return_url': redirectEnv,
         },
       );
 
