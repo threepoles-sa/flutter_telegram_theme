@@ -267,6 +267,8 @@
   "didnt_receive_otp_code": "Vous n'avez pas reçu le code de vérification ?",
   "error_happened": "Une erreur s'est produite",
   "your_subscription_has_expired": "Malheureusement, votre abonnement a expiré.",
+  "premium_benefits_title": "Avantages de l'abonnement payant",
+  "premium_benefits_subtitle": "Abonnez-vous pour accéder à tous les outils et fonctionnalités avancés",
   "all_services_on_the_stage_suspended": "Tous les services de l'application sont temporairement suspendus jusqu'à ce que vous renouveliez votre abonnement à la plateforme.",
   "renew": "Renouveler",
   "message_for_you": "Message pour vous",

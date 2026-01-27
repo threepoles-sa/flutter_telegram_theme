@@ -134,6 +134,15 @@ final class AppStrings {
   static const String homeOutlineIcon = 'assets/images/icons/home_outline.svg';
   static const String checklistIcon = 'assets/images/icons/checklist.svg';
 
+  // New SVG icons used by the subscription benefits (added from assets/images/icons)
+  static const String adminLineIcon = 'assets/images/icons/ri_admin-line.svg';
+  static const String paymentHugeIcon =
+      'assets/images/icons/hugeicons_payment-02.svg';
+  static const String reportOutlineIcon =
+      'assets/images/icons/lsicon_report-outline.svg';
+  static const String settingOutlineIcon =
+      'assets/images/icons/lsicon_setting-outline.svg';
+
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =

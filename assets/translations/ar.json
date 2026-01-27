@@ -267,6 +267,8 @@
   "didnt_receive_otp_code": "ألم تتلق رمز التحقق؟",
   "error_happened": "حدث خطأ",
   "your_subscription_has_expired": "للأسف، انتهت صلاحية اشتراكك.",
+  "premium_benefits_title": "مزايا الاشتراك المدفوع",
+  "premium_benefits_subtitle": "اشترك للوصول الى جميع الأدوات والميزات المتقدمة",
   "all_services_on_the_stage_suspended": "تم تعليق جميع الخدمات في التطبيق مؤقتًا حتى تقوم بتجديد اشتراكك في المنصة.",
   "renew": "تجديد",
   "message_for_you": "رسالة لك",

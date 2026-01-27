@@ -267,6 +267,8 @@
   "didnt_receive_otp_code": "Doğrulama kodunu almadınız mı?",
   "error_happened": "Bir hata oluştu",
   "your_subscription_has_expired": "Maalesef aboneliğinizin süresi doldu.",
+  "premium_benefits_title": "Ücretli Abonelik Avantajları",
+  "premium_benefits_subtitle": "Tüm gelişmiş araçlara ve özelliklere erişmek için abone olun",
   "all_services_on_the_stage_suspended": "Platforma aboneliğinizi yenileyene kadar uygulamadaki tüm hizmetler geçici olarak askıya alınmıştır.",
   "renew": "Yenile",
   "message_for_you": "Sizin için mesaj",

@@ -268,6 +268,8 @@
   "didnt_receive_otp_code": "Didn't you receive the verification code?",
   "error_happened": "An error happened",
   "your_subscription_has_expired": "Unfortunately, your subscription has expired.",
+  "premium_benefits_title": "Paid subscription benefits",
+  "premium_benefits_subtitle": "Subscribe to access all advanced tools and features",
   "all_services_on_the_stage_suspended": "All services in the app are temporarily suspended until you renew your subscription to the stage.",
   "renew": "Renew",
   "message_for_you": "Message for you",

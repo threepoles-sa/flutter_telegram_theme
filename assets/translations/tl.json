@@ -267,6 +267,8 @@
   "didnt_receive_otp_code": "Hindi mo ba natanggap ang verification code?",
   "error_happened": "May naganap na error",
   "your_subscription_has_expired": "Sa kasamaang palad, nag-expire na ang iyong subscription.",
+  "premium_benefits_title": "Mga Benepisyo ng Bayad na Subscription",
+  "premium_benefits_subtitle": "Mag-subscribe upang ma-access ang lahat ng advanced na tool at tampok",
   "all_services_on_the_stage_suspended": "Lahat ng serbisyo sa app ay pansamantalang sinuspinde hanggang sa i-renew mo ang iyong subscription sa entablado.",
   "renew": "I-renew",
   "message_for_you": "Mensahe para sa iyo",

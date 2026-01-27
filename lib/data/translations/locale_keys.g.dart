@@ -271,6 +271,8 @@ abstract class  LocaleKeys {
   static const didnt_receive_otp_code = 'didnt_receive_otp_code';
   static const error_happened = 'error_happened';
   static const your_subscription_has_expired = 'your_subscription_has_expired';
+  static const premium_benefits_title = 'premium_benefits_title';
+  static const premium_benefits_subtitle = 'premium_benefits_subtitle';
   static const all_services_on_the_stage_suspended = 'all_services_on_the_stage_suspended';
   static const renew = 'renew';
   static const message_for_you = 'message_for_you';

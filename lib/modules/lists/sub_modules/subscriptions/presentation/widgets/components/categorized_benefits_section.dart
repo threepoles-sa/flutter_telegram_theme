@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/benefit_category.dart';
 
-class CategorizedBenefitsSection extends StatelessWidget {
+class CategorizedBenefitsSection extends StatefulWidget {
   final List<BenefitCategory> categories;
   final EdgeInsetsGeometry padding;
 
@@ -12,104 +14,185 @@ class CategorizedBenefitsSection extends StatelessWidget {
   });
 
   @override
+  State<CategorizedBenefitsSection> createState() =>
+      _CategorizedBenefitsSectionState();
+}
+
+class _CategorizedBenefitsSectionState
+    extends State<CategorizedBenefitsSection> {
+  static const double _sidebarWidth = 44;
+  static const double _barWidth = 20;
+  static const double _barRadius = 39;
+  static const double _iconSize = 16;
+  static const double _iconTopPadding = 8;
+
+  late List<Size?> _sectionSizes;
+
+  @override
+  void initState() {
+    super.initState();
+    _sectionSizes = List<Size?>.filled(widget.categories.length, null);
+  }
+
+  @override
+  void didUpdateWidget(covariant CategorizedBenefitsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.categories.length != widget.categories.length) {
+      _sectionSizes = List<Size?>.filled(widget.categories.length, null);
+    }
+  }
+
+  void _onSectionSized(int index, Size size) {
+    final Size? old = _sectionSizes[index];
+    if (old == size) return;
+    setState(() => _sectionSizes[index] = size);
+  }
+
+  bool get _hasAllSizes => _sectionSizes.every((Size? e) => e != null);
+
+  double get _totalHeight => _sectionSizes.fold<double>(
+    0,
+    (double sum, Size? s) => sum + (s?.height ?? 0),
+  );
+
+  double _topForSection(int index) {
+    double top = 0;
+    for (int i = 0; i < index; i++) {
+      top += (_sectionSizes[i]?.height ?? 0);
+    }
+    return top;
+  }
+
+  double _remainingHeightFromSection(int index) {
+    double remaining = 0;
+    for (int i = index; i < widget.categories.length; i++) {
+      remaining += (_sectionSizes[i]?.height ?? 0);
+    }
+    return remaining;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (categories.isEmpty) {
+    if (widget.categories.isEmpty) {
       return const SizedBox.shrink();
     }
 
     return Padding(
-      padding: padding,
-      child: Column(
+      padding: widget.padding,
+      child: Row(
+        spacing: 16,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // Categories list
-          ...categories.map(
-            (BenefitCategory c) => _CategoryBlock(
-              title: c.title,
-              items: c.benefits,
-              color: c.color,
-              icon: c.icon,
+          SizedBox(
+            width: _sidebarWidth,
+            height: _hasAllSizes ? _totalHeight : 0,
+            child: _hasAllSizes
+                ? Stack(
+                    children: <Widget>[
+                      for (int i = 0; i < widget.categories.length; i++)
+                        Positioned(
+                          left: (_sidebarWidth - _barWidth) / 2,
+                          right: (_sidebarWidth - _barWidth) / 2,
+                          bottom: 0,
+                          height: _remainingHeightFromSection(i),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: widget.categories[i].color,
+                              borderRadius: BorderRadius.circular(_barRadius),
+                            ),
+                          ),
+                        ),
+                      for (int i = 0; i < widget.categories.length; i++)
+                        Positioned(
+                          top: _topForSection(i) + _iconTopPadding,
+                          left: (_sidebarWidth - _iconSize) / 2,
+                          width: _iconSize,
+                          height: _iconSize,
+                          child: widget.categories[i].assetIcon != null
+                              ? SvgPicture.asset(
+                                  widget.categories[i].assetIcon!,
+                                  width: _iconSize,
+                                  height: _iconSize,
+                                  color: Colors.white,
+                                )
+                              : Icon(
+                                  widget.categories[i].icon,
+                                  size: _iconSize,
+                                  color: Colors.white,
+                                ),
+                        ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: List<Widget>.generate(
+                widget.categories.length,
+                (int i) => MeasureSize(
+                  onChange: (Size s) => _onSectionSized(i, s),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: _BenefitSection(category: widget.categories[i]),
+                  ),
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 8),
         ],
       ),
     );
   }
 }
 
-class _CategoryBlock extends StatelessWidget {
-  final String title;
-  final List<String> items;
-  final Color color;
-  final IconData icon;
+class _BenefitSection extends StatelessWidget {
+  final BenefitCategory category;
 
-  const _CategoryBlock({
-    required this.title,
-    required this.items,
-    required this.color,
-    required this.icon,
-  });
+  const _BenefitSection({required this.category});
 
   @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Text(
+        category.title,
+        style: TextStyle(fontSize: 17, color: category.color),
+      ),
+      const SizedBox(height: 8),
+      ...category.benefits.map(
+        (String benefit) => Padding(
+          padding: const EdgeInsets.only(bottom: 2),
+          child: Text(benefit),
+        ),
+      ),
+    ],
+  );
+}
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(icon, color: color, size: 16),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: color,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ...items.map(
-            (String b) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const SizedBox(width: 2),
-                  Icon(Icons.star_rounded, size: 16, color: color),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      b,
-                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+class MeasureSize extends SingleChildRenderObjectWidget {
+  final ValueChanged<Size> onChange;
+
+  const MeasureSize({super.key, required this.onChange, required Widget child})
+    : super(child: child);
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _MeasureSizeRenderObject(onChange);
+}
+
+class _MeasureSizeRenderObject extends RenderProxyBox {
+  final ValueChanged<Size> onChange;
+  Size? _oldSize;
+
+  _MeasureSizeRenderObject(this.onChange);
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final Size? newSize = child?.size;
+    if (newSize == null || newSize == _oldSize) return;
+    _oldSize = newSize;
+    WidgetsBinding.instance.addPostFrameCallback((_) => onChange(newSize));
   }
 }
