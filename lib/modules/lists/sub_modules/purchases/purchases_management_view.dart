@@ -26,7 +26,6 @@ import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchas
 import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/purchase_card.dart';
-import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';

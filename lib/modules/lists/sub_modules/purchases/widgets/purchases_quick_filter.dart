@@ -176,7 +176,7 @@ class PurchasesQuickFilter extends StatelessWidget {
                           );
                         }
                       },
-                      label: Text(LocaleKeys.days_unit.plural(1)),
+                      label: Text(LocaleKeys.today.tr()),
                       hideLabelWhenUnselected: true,
                     ),
 
@@ -195,7 +195,7 @@ class PurchasesQuickFilter extends StatelessWidget {
                           );
                         }
                       },
-                      label: Text(LocaleKeys.days_unit.plural(7)),
+                      label: Text(LocaleKeys.current_week.tr()),
                       hideLabelWhenUnselected: true,
                     ),
 
@@ -214,7 +214,7 @@ class PurchasesQuickFilter extends StatelessWidget {
                           );
                         }
                       },
-                      label: Text(LocaleKeys.days_unit.plural(30)),
+                      label: Text(LocaleKeys.current_month.tr()),
                       hideLabelWhenUnselected: true,
                     ),
                   ],

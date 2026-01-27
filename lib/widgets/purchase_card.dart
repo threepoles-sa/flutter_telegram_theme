@@ -14,7 +14,6 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
-import 'package:sharik_app_core/data/models/supplier.dart';
 
 /// The [PurchaseCard] widget represents a purchase card of a purchased invoice.
 class PurchaseCard extends StatelessWidget {

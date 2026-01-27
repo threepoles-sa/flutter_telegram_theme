@@ -48,7 +48,7 @@ class _ClientCardState extends State<ClientCard> {
         widget.client ?? Client(dialCode: '', name: '', phoneNumber: '');
     final String name = (displayClient.name ?? '').trim();
     final String phone =
-        '${displayClient.dialCode ?? ''} ${displayClient.phoneNumber ?? ''}'
+        displayClient.fullPhoneNumber
             .trim();
     final String title = name.isNotEmpty
         ? name
