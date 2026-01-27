@@ -357,7 +357,7 @@ class ReservationCard extends StatelessWidget {
         ),
         if (reservation.client?.phoneNumber.isNotBlank ?? false)
           Text(
-            reservation.client?.phoneNumber?.formatPhoneNumber ?? '',
+            reservation.client?.fullPhoneNumber.formatPhoneNumber ?? '',
             style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor400),
             textDirection: TextDirection.ltr,
           ),
