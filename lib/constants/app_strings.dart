@@ -143,6 +143,14 @@ final class AppStrings {
   static const String settingOutlineIcon =
       'assets/images/icons/lsicon_setting-outline.svg';
 
+  // Additional icons
+  static const String scissorsCombIcon =
+      'assets/images/icons/scissors_comb.svg';
+  static const String sortIcon = 'assets/images/icons/sort.svg';
+  static const String walletIcon = 'assets/images/icons/wallet.svg';
+  static const String groupChatIcon = 'assets/images/icons/group-chat.svg';
+  static const String checklistIcons = 'assets/images/icons/checklist.svg';
+
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =

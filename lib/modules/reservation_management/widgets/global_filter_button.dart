@@ -1,9 +1,14 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
@@ -85,6 +90,50 @@ class GlobalFilterButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SvgOrEmbeddedPng extends StatelessWidget {
+  final String assetPath;
+  final double? width;
+  final double? height;
+
+  const _SvgOrEmbeddedPng({required this.assetPath, this.width, this.height});
+
+  static final RegExp _embeddedPngRegex = RegExp(
+    r'data:image\/png;base64,([^"\s]+)',
+  );
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String>(
+    future: DefaultAssetBundle.of(context).loadString(assetPath),
+    builder: (BuildContext context, AsyncSnapshot<String> snapshot) {
+      if (snapshot.hasData) {
+        final String data = snapshot.data!;
+        final RegExpMatch? match = _embeddedPngRegex.firstMatch(data);
+
+        if (match != null) {
+          final Uint8List bytes = base64Decode(match.group(1)!);
+          return Image.memory(
+            bytes,
+            width: width,
+            height: height,
+            fit: BoxFit.contain,
+          );
+        }
+      }
+
+      if (snapshot.hasError) {
+        return const SizedBox.shrink();
+      }
+
+      return SvgPicture.asset(
+        assetPath,
+        width: width,
+        height: height,
+        fit: BoxFit.contain,
+      );
+    },
+  );
 }
 
 class GlobalFiltersSheet {
@@ -997,8 +1046,10 @@ class GlobalFiltersSheet {
 
                         // Map section id -> Fluent UI icon and compute active count
                         if (sections[index].id == LocaleKeys.date) {
-                          iconWidget = const Icon(
-                            FluentIcons.calendar_month_24_regular,
+                          iconWidget = SvgPicture.asset(
+                            AppStrings.calendarIcon,
+                            width: 18,
+                            height: 18,
                           );
 
                           // Consider date filter active if any of the date-related
@@ -1027,31 +1078,43 @@ class GlobalFiltersSheet {
                               : 0;
                         } else if (sections[index].id ==
                             LocaleKeys.reservation_status) {
-                          iconWidget = const Icon(
-                            FluentIcons.clipboard_24_regular,
+                          iconWidget = const _SvgOrEmbeddedPng(
+                            assetPath: AppStrings.checklistIcon,
+                            width: 18,
+                            height: 18,
                           );
                           activeCount = reservationStatus.length;
                         } else if (sections[index].id ==
                             LocaleKeys.payment_method) {
-                          iconWidget = const Icon(
-                            FluentIcons.wallet_24_regular,
+                          iconWidget = const _SvgOrEmbeddedPng(
+                            assetPath: AppStrings.walletIcon,
+                            width: 18,
+                            height: 18,
                           );
                           activeCount = selectedPaymentMethods.length;
                         } else if (sections[index].id ==
                             LocaleKeys.specialist) {
-                          iconWidget = const Icon(
-                            FluentIcons.people_audience_32_regular,
+                          iconWidget = SvgPicture.asset(
+                            AppStrings.peopleIcon,
+                            width: 18,
+                            height: 18,
                           );
                           activeCount = selectedSpecialistsIds.length;
                         } else if (sections[index].id ==
                             LocaleKeys.services_and_packages_slash) {
-                          iconWidget = const Icon(FluentIcons.cut_24_regular);
+                          iconWidget = const _SvgOrEmbeddedPng(
+                            assetPath: AppStrings.scissorsCombIcon,
+                            width: 18,
+                            height: 18,
+                          );
                           activeCount =
                               selectedService.length +
                               selectedServicesPackages.length;
                         } else if (sections[index].id == LocaleKeys.sort) {
-                          iconWidget = const Icon(
-                            FluentIcons.arrow_sort_24_regular,
+                          iconWidget = const _SvgOrEmbeddedPng(
+                            assetPath: AppStrings.sortIcon,
+                            width: 18,
+                            height: 18,
                           );
                           activeCount = sortBy != filterData.sortBy ? 1 : 0;
                         } else {
