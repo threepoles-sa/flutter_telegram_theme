@@ -30,6 +30,7 @@ class CalendarDayDetailView extends StatefulWidget {
   final Function(Reservation reservation)? onReservationUpdated;
   final VoidCallback onCollapse;
   final ValueChanged<DateTime> onDayChanged;
+  final String? selectedReservationId;
 
   const CalendarDayDetailView({
     required this.selectedDay,
@@ -44,6 +45,7 @@ class CalendarDayDetailView extends StatefulWidget {
     required this.onCollapse,
     required this.onDayChanged,
     this.onReservationUpdated,
+    this.selectedReservationId,
     super.key,
   });
 
@@ -361,6 +363,9 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 16),
                         child: ReservationCard(
+                          key: ValueKey(reservation.id),
+                          isSelected: widget.selectedReservationId ==
+                              reservation.id,
                           currency: widget.currency,
                           timeFormat: widget.timeFormat,
                           dateFormat: widget.dateFormat,
@@ -369,7 +374,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                           specialist: specialist,
                           services: services,
                           servicesPackages: servicesPackages,
-                          onPress: () => appRouter.push(
+                          onPress: () => appRouter.navigate(
                             ReservationDetailsRoute(
                               id: reservation.id ?? '',
                               reservation: reservation,
