@@ -39,7 +39,7 @@ class CalendarDayDetailView extends StatefulWidget {
   final ValueChanged<DateTime> onDayChanged;
   final Future<IndicatorResult> Function()? onRefresh;
   final Map<String, List<Reservation>>? reservationsByDay;
-  final bool safeTopArea;
+  final bool removeTopBar;
 
   const CalendarDayDetailView({
     required this.allReservations,
@@ -57,7 +57,7 @@ class CalendarDayDetailView extends StatefulWidget {
     this.onReservationUpdated,
     this.onRefresh,
     this.reservationsByDay,
-    this.safeTopArea = true,
+    this.removeTopBar = false,
     super.key,
   });
 
@@ -285,250 +285,264 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
               ],
             ),
             child: SafeArea(
-              top: widget.safeTopArea,
+              top: !widget.removeTopBar,
               bottom: false,
               child: Column(
                 children: <Widget>[
                   // Top bar with collapse button and title
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      widget.safeTopArea ? 0 : 12,
-                      16,
-                      12,
-                    ),
-                    child: SizedBox(
-                      height: 40,
-                      child: Row(
-                        spacing: 8,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: <Widget>[
-                          SuperAnimatedVisibility(
-                            visible:
-                                !_isToday(widget.selectedDay) ||
-                                !_isTodayTileVisible,
-                            animations: <SuperAnimationStep>[
-                              const SuperAnimationStep.scale(
-                                begin: 0.80,
-                                end: 1.0,
-                                curve: Curves.easeOut,
+                  if (!widget.removeTopBar)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: SizedBox(
+                        height: 40,
+                        child: Row(
+                          spacing: 8,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: <Widget>[
+                            if (widget.onCollapse != null)
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                ),
+                                onPressed: widget.onCollapse,
+                                tooltip: LocaleKeys.close.tr(),
                               ),
-                              const SuperAnimationStep.size(
-                                begin: 0.0,
-                                end: 1.0,
-                                axisAlignment: 0,
-                                axis: Axis.horizontal,
-                                curve: Curves.easeOut,
-                              ),
-                              const SuperAnimationStep.fade(
-                                begin: 0,
-                                end: 1,
-                                curve: Curves.easeOut,
-                              ),
-                            ],
-                      
-                            child: FloatingActionButton(
-                              mini: true,
-                              elevation: 0,
-                              onPressed: () {
-                                final DateTime today =
-                                    DateTimeUtils.getCurrentTimeInSalonTimezone();
-                                widget.onDayChanged(today);
-                                WidgetsBinding.instance.addPostFrameCallback((
-                                  _,
-                                ) {
-                                  _scrollToSelectedDay();
-                                });
-                              },
-                              tooltip: LocaleKeys.today.tr(),
-                              heroTag: 'resetToTodayButton',
-                              child: const Icon(Icons.today, size: 20),
-                            ),
-                          ),
-                      
-                          if (widget.onCollapse != null)
-                            IconButton(
-                              icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                              onPressed: widget.onCollapse,
-                              tooltip: LocaleKeys.close.tr(),
-                            ),
-                      
-                          Expanded(
-                            child: Text(
-                              widget.selectedDay.formatDateWithRelativeInfoLatin(
-                                dateFormat: widget.dateFormat,
-                                languageCode: languageCode,
-                              ),
-                              style: textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
+
+                            Expanded(
+                              child: Text(
+                                widget.selectedDay
+                                    .formatDateWithRelativeInfoLatin(
+                                      dateFormat: widget.dateFormat,
+                                      languageCode: languageCode,
+                                    ),
+                                style: textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: kPrimaryColor,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '${reservations.length}',
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kWhiteColor,
-                                fontWeight: FontWeight.bold,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: kPrimaryColor,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '${reservations.length}',
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kWhiteColor,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
 
                   // Horizontal day selector
                   SizedBox(
                     height: 90,
-                    child: ListView.builder(
-                      controller: _dayScrollController,
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      itemCount: _selectorDates.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final DateTime date = _selectorDates[index];
-                        final bool isSelected = _isSameDay(
-                          date,
-                          widget.selectedDay,
-                        );
-                        final bool isDifferentMonth =
-                            date.year != now.year ||
-                            date.month != now.month;
-                        final bool isToday = _isToday(date);
-                        final int dayReservations =
-                            _getReservationsForDay(date).length;
-                  
-                        final Widget dayTile = Container(
-                          width: 72,
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: isSelected
-                                ? LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: <Color>[
-                                      kPrimaryColor,
-                                      kPrimaryColor.withOpacity(0.8),
-                                    ],
-                                  )
-                                : null,
-                            color: isSelected
-                                ? null
-                                : (isToday
-                                      ? kPrimaryColor.withOpacity(0.1)
-                                      : kLighterGrayColor.withOpacity(
-                                          0.3,
-                                        )),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isSelected
-                                  ? kPrimaryColor
-                                  : (isToday
-                                        ? kPrimaryColor.withOpacity(0.5)
-                                        : kTransparent),
-                              width: isSelected ? 2 : 1,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        // Today button
+                        SuperAnimatedVisibility(
+                          visible:
+                              !_isToday(widget.selectedDay) ||
+                              !_isTodayTileVisible,
+                          animations: <SuperAnimationStep>[
+                            const SuperAnimationStep.scale(
+                              begin: 0.80,
+                              end: 1.0,
+                              curve: Curves.easeOut,
+                            ),
+                            const SuperAnimationStep.size(
+                              begin: 0.0,
+                              end: 1.0,
+                              axisAlignment: 0,
+                              axis: Axis.horizontal,
+                              curve: Curves.easeOut,
+                            ),
+                            const SuperAnimationStep.fade(
+                              begin: 0,
+                              end: 1,
+                              curve: Curves.easeOut,
+                            ),
+                          ],
+
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: FloatingActionButton(
+                                mini: true,
+                                elevation: 0,
+                                onPressed: () {
+                                  final DateTime today =
+                                      DateTimeUtils.getCurrentTimeInSalonTimezone();
+                                  widget.onDayChanged(today);
+                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                    _scrollToSelectedDay();
+                                  });
+                                },
+                                tooltip: LocaleKeys.today.tr(),
+                                heroTag: 'resetToTodayButton',
+                                child: const Icon(Icons.today, size: 20),
+                              ),
                             ),
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Text(
-                                // Show month abbreviation for days that belong
-                                // to previous/next months relative to the
-                                // selected day, otherwise show weekday.
-                                isDifferentMonth
-                                    ? date.formatWithLatinDigits(
-                                        'MMM',
-                                        languageCode,
-                                      )
-                                    : date.formatWithLatinDigits(
-                                        'EEE',
-                                        languageCode,
-                                      ),
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: isSelected
-                                      ? kWhiteColor
-                                      : kGrayColor500,
-                                  fontWeight: FontWeight.w600,
+                        ),
+
+                        // Day tiles list
+                        Expanded(
+                          child: ListView.builder(
+                            controller: _dayScrollController,
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            itemCount: _selectorDates.length,
+                            itemBuilder: (BuildContext context, int index) {
+                              final DateTime date = _selectorDates[index];
+                              final bool isSelected = _isSameDay(
+                                date,
+                                widget.selectedDay,
+                              );
+                              final bool isDifferentMonth =
+                                  date.year != now.year ||
+                                  date.month != now.month;
+                              final bool isToday = _isToday(date);
+                              final int dayReservations =
+                                  _getReservationsForDay(date).length;
+
+                              final Widget dayTile = Container(
+                                width: 72,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 4,
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${date.day}',
-                                style: textTheme.titleLarge?.copyWith(
+                                decoration: BoxDecoration(
+                                  gradient: isSelected
+                                      ? LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: <Color>[
+                                            kPrimaryColor,
+                                            kPrimaryColor.withOpacity(0.8),
+                                          ],
+                                        )
+                                      : null,
                                   color: isSelected
-                                      ? kWhiteColor
-                                      : kBlackColor,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              if (dayReservations > 0)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 1,
-                                  ),
-                                  decoration: BoxDecoration(
+                                      ? null
+                                      : (isToday
+                                            ? kPrimaryColor.withOpacity(0.1)
+                                            : kLighterGrayColor.withOpacity(
+                                                0.3,
+                                              )),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
                                     color: isSelected
-                                        ? kWhiteColor.withOpacity(0.3)
-                                        : kPrimaryColor.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(
-                                      8,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    '$dayReservations',
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: isSelected
-                                          ? kWhiteColor
-                                          : kPrimaryColor,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 10,
-                                    ),
+                                        ? kPrimaryColor
+                                        : (isToday
+                                              ? kPrimaryColor.withOpacity(0.5)
+                                              : kTransparent),
+                                    width: isSelected ? 2 : 1,
                                   ),
                                 ),
-                            ],
-                          ),
-                        );
-                  
-                        return GestureDetector(
-                          onTap: () => widget.onDayChanged(date),
-                          child: isSelected
-                              ? Hero(
-                                  tag:
-                                      'day-${date.year}-${date.month}-${date.day}',
-                                  flightShuttleBuilder:
-                                      kFlightShuttleBuilder,
-                                  createRectTween:
-                                      (Rect? begin, Rect? end) =>
-                                          CustomRectTween(
-                                            begin: begin,
-                                            end: end,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      // Show month abbreviation for days that belong
+                                      // to previous/next months relative to the
+                                      // selected day, otherwise show weekday.
+                                      isDifferentMonth
+                                          ? date.formatWithLatinDigits(
+                                              'MMM',
+                                              languageCode,
+                                            )
+                                          : date.formatWithLatinDigits(
+                                              'EEE',
+                                              languageCode,
+                                            ),
+                                      style: textTheme.bodySmall?.copyWith(
+                                        color: isSelected
+                                            ? kWhiteColor
+                                            : kGrayColor500,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${date.day}',
+                                      style: textTheme.titleLarge?.copyWith(
+                                        color: isSelected
+                                            ? kWhiteColor
+                                            : kBlackColor,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    if (dayReservations > 0)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 1,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isSelected
+                                              ? kWhiteColor.withOpacity(0.3)
+                                              : kPrimaryColor.withOpacity(0.2),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
                                           ),
-                                  child: Material(
-                                    type: MaterialType.transparency,
-                                    child: dayTile,
-                                  ),
-                                )
-                              : dayTile,
-                        );
-                      },
+                                        ),
+                                        child: Text(
+                                          '$dayReservations',
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: isSelected
+                                                ? kWhiteColor
+                                                : kPrimaryColor,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              );
+
+                              return GestureDetector(
+                                onTap: () => widget.onDayChanged(date),
+                                child: isSelected
+                                    ? Hero(
+                                        tag:
+                                            'day-${date.year}-${date.month}-${date.day}',
+                                        flightShuttleBuilder:
+                                            kFlightShuttleBuilder,
+                                        createRectTween:
+                                            (Rect? begin, Rect? end) =>
+                                                CustomRectTween(
+                                                  begin: begin,
+                                                  end: end,
+                                                ),
+                                        child: Material(
+                                          type: MaterialType.transparency,
+                                          child: dayTile,
+                                        ),
+                                      )
+                                    : dayTile,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -632,7 +646,6 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                     CustomScrollView(
                       physics: physics,
                       slivers: <Widget>[
-                        const SliverGap(30),
                         const HeaderLocator.sliver(),
                         const SliverGap(30),
                         if (widget.isLoading && reservations.isEmpty)

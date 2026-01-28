@@ -933,7 +933,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
             selectedDay: state.currentDayDate,
             contextDates: const <DateTime>[],
             isLoading: state.calendarRequestStatus.isLoading,
-            safeTopArea: false,
+            removeTopBar: true,
             allReservations: state.calendarReservations.data,
             reservationsByDay: state.calendarDailyReservations,
             specialists: state.specialists,
