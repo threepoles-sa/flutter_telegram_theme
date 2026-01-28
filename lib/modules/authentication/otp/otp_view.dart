@@ -290,7 +290,7 @@ class _OtpViewState extends State<OtpView> {
           final AppServices? appServicesForRedirect = GetIt.I
               .getSafe<AppServices>();
           final SalonStatus? salonStatus =
-              appServicesForRedirect?.salon?.status;
+              appServicesForRedirect?.salon?.organizationStatus;
           final bool shouldRedirectToOnboarding =
               salonStatus?.isUncompleted == true ||
               salonStatus == SalonStatus.onboardingIncompleteBeforeReg ||

@@ -1354,7 +1354,7 @@ class _IntroViewState extends State<IntroView>
       if (routeTo == '/onboarding' || routeTo == OnboardingRoute.name) {
         // Check if we should open in complete account mode
         final AppServices? appServices = GetIt.I.getSafe<AppServices>();
-        final String? statusName = appServices?.salon?.status.name;
+        final String? statusName = appServices?.salon?.organizationStatus.name;
         final String? cachedStatus = GetIt.I.getSafe<CacheBase>()?.getString(
           'onboarding_status',
         );

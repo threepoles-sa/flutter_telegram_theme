@@ -109,7 +109,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
     // Check if onboarding is incomplete (e.g. user registered but didn't finish flow)
     final AppServices? appServices = GetIt.I.getSafe<AppServices>();
-    final String? statusName = appServices?.salon?.status.name;
+    final String? statusName = appServices?.salon?.organizationStatus.name;
     final String cachedStatus =
         GetIt.I.getSafe<CacheBase>()?.getString('onboarding_status') ?? '';
 

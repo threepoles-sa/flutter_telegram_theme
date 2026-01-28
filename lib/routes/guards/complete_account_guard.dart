@@ -15,7 +15,7 @@ class CompleteAccountGuard extends AutoRouteGuard {
       resolver.next(true);
       return;
     }
-    final SalonStatus? salonStatus = appServices.salon?.status;
+    final SalonStatus? salonStatus = appServices.salon?.organizationStatus;
     final String? cachedStatus = GetIt.I.getSafe<CacheBase>()?.getString('onboarding_status');
     final bool shouldOpenOnboarding =
         salonStatus?.isUncompleted == true ||
