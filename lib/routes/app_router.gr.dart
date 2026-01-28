@@ -140,22 +140,6 @@ class ClientDetailsRouteArgs {
 }
 
 /// generated route for
-/// [CompleteAccountView]
-class CompleteAccountRoute extends PageRouteInfo<void> {
-  const CompleteAccountRoute({List<PageRouteInfo>? children})
-    : super(CompleteAccountRoute.name, initialChildren: children);
-
-  static const String name = 'CompleteAccountRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const CompleteAccountView();
-    },
-  );
-}
-
-/// generated route for
 /// [CreatePostView]
 class CreatePostRoute extends PageRouteInfo<CreatePostRouteArgs> {
   CreatePostRoute({
@@ -577,22 +561,6 @@ class ListsViewBaseRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [LoginView]
-class LoginRoute extends PageRouteInfo<void> {
-  const LoginRoute({List<PageRouteInfo>? children})
-    : super(LoginRoute.name, initialChildren: children);
-
-  static const String name = 'LoginRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const LoginView();
-    },
-  );
-}
-
-/// generated route for
 /// [NavigationBarView]
 class NavigationBarRoute extends PageRouteInfo<NavigationBarRouteArgs> {
   NavigationBarRoute({
@@ -934,6 +902,73 @@ class NewReservationRouteArgs {
 }
 
 /// generated route for
+/// [OnboardingView]
+class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
+  OnboardingRoute({
+    Key? key,
+    bool isLoginMode = false,
+    bool isCompleteAccount = false,
+    List<PageRouteInfo>? children,
+  }) : super(
+         OnboardingRoute.name,
+         args: OnboardingRouteArgs(
+           key: key,
+           isLoginMode: isLoginMode,
+           isCompleteAccount: isCompleteAccount,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'OnboardingRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<OnboardingRouteArgs>(
+        orElse: () => const OnboardingRouteArgs(),
+      );
+      return OnboardingView(
+        key: args.key,
+        isLoginMode: args.isLoginMode,
+        isCompleteAccount: args.isCompleteAccount,
+      );
+    },
+  );
+}
+
+class OnboardingRouteArgs {
+  const OnboardingRouteArgs({
+    this.key,
+    this.isLoginMode = false,
+    this.isCompleteAccount = false,
+  });
+
+  final Key? key;
+
+  final bool isLoginMode;
+
+  final bool isCompleteAccount;
+
+  @override
+  String toString() {
+    return 'OnboardingRouteArgs{key: $key, isLoginMode: $isLoginMode, isCompleteAccount: $isCompleteAccount}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! OnboardingRouteArgs) return false;
+    return key == other.key &&
+        isLoginMode == other.isLoginMode &&
+        isCompleteAccount == other.isCompleteAccount;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ isLoginMode.hashCode ^ isCompleteAccount.hashCode;
+}
+
+/// generated route for
 /// [OpeningHoursView]
 class OpeningHoursRoute extends PageRouteInfo<OpeningHoursRouteArgs> {
   OpeningHoursRoute({
@@ -1110,6 +1145,103 @@ class OtpRouteArgs {
       const MapEquality<String, dynamic>().hash(registrationRequestBody) ^
       confirmPassword.hashCode ^
       key.hashCode;
+}
+
+/// generated route for
+/// [PaymentResultView]
+class PaymentResultRoute extends PageRouteInfo<PaymentResultRouteArgs> {
+  PaymentResultRoute({
+    Key? key,
+    String? tapId,
+    String? id,
+    String? transactionId,
+    String? gatewayTransactionId,
+    List<PageRouteInfo>? children,
+  }) : super(
+         PaymentResultRoute.name,
+         args: PaymentResultRouteArgs(
+           key: key,
+           tapId: tapId,
+           id: id,
+           transactionId: transactionId,
+           gatewayTransactionId: gatewayTransactionId,
+         ),
+         rawQueryParams: {
+           'tap_id': tapId,
+           'id': id,
+           'transaction_id': transactionId,
+           'gateway_transaction_id': gatewayTransactionId,
+         },
+         initialChildren: children,
+       );
+
+  static const String name = 'PaymentResultRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<PaymentResultRouteArgs>(
+        orElse: () => PaymentResultRouteArgs(
+          tapId: queryParams.optString('tap_id'),
+          id: queryParams.optString('id'),
+          transactionId: queryParams.optString('transaction_id'),
+          gatewayTransactionId: queryParams.optString('gateway_transaction_id'),
+        ),
+      );
+      return PaymentResultView(
+        key: args.key,
+        tapId: args.tapId,
+        id: args.id,
+        transactionId: args.transactionId,
+        gatewayTransactionId: args.gatewayTransactionId,
+      );
+    },
+  );
+}
+
+class PaymentResultRouteArgs {
+  const PaymentResultRouteArgs({
+    this.key,
+    this.tapId,
+    this.id,
+    this.transactionId,
+    this.gatewayTransactionId,
+  });
+
+  final Key? key;
+
+  final String? tapId;
+
+  final String? id;
+
+  final String? transactionId;
+
+  final String? gatewayTransactionId;
+
+  @override
+  String toString() {
+    return 'PaymentResultRouteArgs{key: $key, tapId: $tapId, id: $id, transactionId: $transactionId, gatewayTransactionId: $gatewayTransactionId}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PaymentResultRouteArgs) return false;
+    return key == other.key &&
+        tapId == other.tapId &&
+        id == other.id &&
+        transactionId == other.transactionId &&
+        gatewayTransactionId == other.gatewayTransactionId;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      tapId.hashCode ^
+      id.hashCode ^
+      transactionId.hashCode ^
+      gatewayTransactionId.hashCode;
 }
 
 /// generated route for
@@ -1469,79 +1601,6 @@ class PurchasesManagementRouteArgs {
 
   @override
   int get hashCode => selectedPurchaseId.hashCode ^ key.hashCode;
-}
-
-/// generated route for
-/// [RegisterView]
-class RegisterRoute extends PageRouteInfo<RegisterRouteArgs> {
-  RegisterRoute({
-    Key? key,
-    String? initialPhoneNumber,
-    String? initialDialCode,
-    dynamic Function(BuildContext)? onInit,
-    List<PageRouteInfo>? children,
-  }) : super(
-         RegisterRoute.name,
-         args: RegisterRouteArgs(
-           key: key,
-           initialPhoneNumber: initialPhoneNumber,
-           initialDialCode: initialDialCode,
-           onInit: onInit,
-         ),
-         initialChildren: children,
-       );
-
-  static const String name = 'RegisterRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      final args = data.argsAs<RegisterRouteArgs>(
-        orElse: () => const RegisterRouteArgs(),
-      );
-      return RegisterView(
-        key: args.key,
-        initialPhoneNumber: args.initialPhoneNumber,
-        initialDialCode: args.initialDialCode,
-        onInit: args.onInit,
-      );
-    },
-  );
-}
-
-class RegisterRouteArgs {
-  const RegisterRouteArgs({
-    this.key,
-    this.initialPhoneNumber,
-    this.initialDialCode,
-    this.onInit,
-  });
-
-  final Key? key;
-
-  final String? initialPhoneNumber;
-
-  final String? initialDialCode;
-
-  final dynamic Function(BuildContext)? onInit;
-
-  @override
-  String toString() {
-    return 'RegisterRouteArgs{key: $key, initialPhoneNumber: $initialPhoneNumber, initialDialCode: $initialDialCode, onInit: $onInit}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! RegisterRouteArgs) return false;
-    return key == other.key &&
-        initialPhoneNumber == other.initialPhoneNumber &&
-        initialDialCode == other.initialDialCode;
-  }
-
-  @override
-  int get hashCode =>
-      key.hashCode ^ initialPhoneNumber.hashCode ^ initialDialCode.hashCode;
 }
 
 /// generated route for
@@ -2489,6 +2548,75 @@ class StoreRoute extends PageRouteInfo<void> {
       return const StoreView();
     },
   );
+}
+
+/// generated route for
+/// [SubscriptionCheckoutView]
+class SubscriptionCheckoutRoute
+    extends PageRouteInfo<SubscriptionCheckoutRouteArgs> {
+  SubscriptionCheckoutRoute({
+    required String planId,
+    SubscriptionPlan? plan,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         SubscriptionCheckoutRoute.name,
+         args: SubscriptionCheckoutRouteArgs(
+           planId: planId,
+           plan: plan,
+           key: key,
+         ),
+         rawPathParams: {'planId': planId},
+         initialChildren: children,
+       );
+
+  static const String name = 'SubscriptionCheckoutRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<SubscriptionCheckoutRouteArgs>(
+        orElse: () => SubscriptionCheckoutRouteArgs(
+          planId: pathParams.getString('planId'),
+        ),
+      );
+      return SubscriptionCheckoutView(
+        planId: args.planId,
+        plan: args.plan,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class SubscriptionCheckoutRouteArgs {
+  const SubscriptionCheckoutRouteArgs({
+    required this.planId,
+    this.plan,
+    this.key,
+  });
+
+  final String planId;
+
+  final SubscriptionPlan? plan;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'SubscriptionCheckoutRouteArgs{planId: $planId, plan: $plan, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SubscriptionCheckoutRouteArgs) return false;
+    return planId == other.planId && plan == other.plan && key == other.key;
+  }
+
+  @override
+  int get hashCode => planId.hashCode ^ plan.hashCode ^ key.hashCode;
 }
 
 /// generated route for

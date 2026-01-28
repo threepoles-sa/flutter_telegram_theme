@@ -136,6 +136,11 @@ class LoginCubit extends Cubit<LoginState> {
     required bool isViaQuickLogin,
     EventSender? eventSender,
   }) async {
+    // Get EventSender from GetIt if not provided
+    final EventSender? sender =
+        eventSender ??
+        (GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null);
+
     emit(state.copyWith(loginStatus: RequestStatus.loading));
     final Map<String, dynamic> properties = <String, dynamic>{
       'dial_code': state.selectedCountry.phoneCode,
@@ -143,7 +148,7 @@ class LoginCubit extends Cubit<LoginState> {
       'is_via_quick_login': isViaQuickLogin,
     };
 
-    eventSender?.addEvent(
+    sender?.addEvent(
       AnalyticsEvent(shareekEventTags.loginAttempt, properties: properties),
     );
     await _userRepository
@@ -162,28 +167,34 @@ class LoginCubit extends Cubit<LoginState> {
         .then(
           (Either<ApiException, Map<String, dynamic>> value) => value.fold(
             (ApiException l) {
-              eventSender?.addEvent(
-                AnalyticsEvent(
-                  shareekEventTags.loginFailed,
-                  properties: properties,
-                ),
-              );
+              // Track password_login_failed for password login
+              if (!isViaQuickLogin) {
+                sender?.addEvent(
+                  AnalyticsEvent(
+                    shareekEventTags.passwordLoginFailed,
+                    properties: <String, dynamic>{
+                      'failure_reason': l.message,
+                      'response_code': l.statusCode?.toString() ?? 'UNKNOWN',
+                    },
+                  ),
+                );
+              }
+              // Note: fingerprint_login_failed is tracked in auth_helper.dart
+
               CustomSnackBar.error(context, message: l.message);
               if (!isClosed) {
                 emit(state.copyWith(loginStatus: RequestStatus.failure));
               }
             },
             (Map<String, dynamic> data) async {
-              eventSender?.addEvent(
-                AnalyticsEvent(
-                  shareekEventTags.logIn,
-                  properties: <String, dynamic>{
-                    AppStrings.userId:
-                        data['data']['attributes']['user_id'] ?? '',
-                    ...properties,
-                  },
-                ),
-              );
+              // Track password_login_success for password login (not fingerprint/quickLogin)
+              if (!isViaQuickLogin) {
+                sender?.addEvent(
+                  AnalyticsEvent(shareekEventTags.passwordLoginSuccess),
+                );
+              }
+              // Note: fingerprint_login_success is tracked in auth_helper.dart before this is called
+
               await GetIt.I<AppServices>()
                   .signIn(
                     user: User(
@@ -199,7 +210,7 @@ class LoginCubit extends Cubit<LoginState> {
                     if (!isClosed) {
                       emit(state.copyWith(loginStatus: RequestStatus.success));
                     }
-                    eventSender?.addRouteToEvent(
+                    sender?.addRouteToEvent(
                       NavigationBarRoute.name,
                       properties: <String, dynamic>{
                         AppStrings.userId:

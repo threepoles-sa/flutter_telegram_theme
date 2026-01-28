@@ -18,6 +18,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/core/services/onboarding_prefetch_service.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -31,6 +32,11 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/injections/injection.dart';
+import 'package:salon_template/modules/onboarding/data/datasources/onboarding_dummy_data_source.dart';
+import 'package:salon_template/modules/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:salon_template/modules/onboarding/data/datasources/onboarding_remote_data_source.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
+import 'package:salon_template/modules/onboarding/data/repositories/onboarding_repository.dart';
 import 'package:salon_template/modules/whats_new/repos/whats_new_repository.dart';
 import 'package:salon_template/modules/whats_new/whats_new_view.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -43,6 +49,7 @@ import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -52,6 +59,7 @@ import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -87,6 +95,8 @@ class _IntroViewState extends State<IntroView>
   Timer? _loadWatchdogTimer;
   bool _didNavigateAway = false;
   String? _errorMessage;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+  bool _introEventSent = false;
 
   // EventSender eventSender = EventSender(
   //   postHogApiKey: Env.postHogApiKey,
@@ -125,6 +135,10 @@ class _IntroViewState extends State<IntroView>
 
     // Start the animation and load data in parallel
     _animationController.forward();
+
+    // Track intro_screen event
+    _trackIntroScreen();
+
     // Fetch data when the splash screen initializes
     loadData();
 
@@ -217,7 +231,9 @@ class _IntroViewState extends State<IntroView>
       await Sentry.captureException(
         e,
         stackTrace: s,
-        hint: Hint.withMap({'context': 'IntroView._maybeShowWhatsNewSheet'}),
+        hint: Hint.withMap(<String, dynamic>{
+          'context': 'IntroView._maybeShowWhatsNewSheet',
+        }),
       );
     }
   }
@@ -230,6 +246,44 @@ class _IntroViewState extends State<IntroView>
     confirmPasswordController.dispose();
     confirmPasswordFocusNode.dispose();
     super.dispose();
+  }
+
+  /// Track intro_screen event when splash screen loads
+  /// Note: This is called from initState but EventSender may not be registered yet.
+  /// The actual event is tracked after EventSender is registered in _setupEventSender.
+  void _trackIntroScreen() {
+    // No-op here - actual tracking happens in _trackIntroScreenEarly() or Step 8
+  }
+
+  /// Track intro_screen event early in loadData, before any early exits
+  void _trackIntroScreenEarly() {
+    if (_introEventSent) return;
+
+    // Try to get existing EventSender
+    if (GetIt.I.isRegistered<EventSender>()) {
+      _introEventSent = true;
+      GetIt.I<EventSender>().addEvent(AnalyticsEvent(_eventTags.introScreen));
+      return;
+    }
+
+    // Create a minimal EventSender just for tracking intro_screen
+    _introEventSent = true;
+    final EventSender eventSender = EventSender(
+      providers: <AnalyticsProvider>[
+        MixpanelProvider(token: Env.mixpanelToken),
+        PostHogProvider(
+          apiKey: Env.postHogApiKey,
+          host: Env.postHogHost,
+          debug: kDebugMode,
+        ),
+      ],
+      flavor: flavor.name,
+      userId: '',
+      currentPathGetter: () => 'intro_screen',
+      userProperties: <String, Object>{'environment': flavor.name},
+    );
+    GetIt.I.registerSingleton<EventSender>(eventSender);
+    eventSender.addEvent(AnalyticsEvent(_eventTags.introScreen));
   }
 
   void _markNavigatedAway() {
@@ -257,9 +311,7 @@ class _IntroViewState extends State<IntroView>
     }
     try {
       _markNavigatedAway();
-      context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-        const LoginRoute(),
-      ]);
+      context.appRouter.replaceAll(<PageRouteInfo<Object?>>[OnboardingRoute()]);
     } catch (navError, navStack) {
       logger.e(
         'Failed to navigate to login in fallback',
@@ -269,7 +321,9 @@ class _IntroViewState extends State<IntroView>
       await Sentry.captureException(
         navError,
         stackTrace: navStack,
-        hint: Hint.withMap({'context': 'IntroView._fallbackToLogin'}),
+        hint: Hint.withMap(<String, dynamic>{
+          'context': 'IntroView._fallbackToLogin',
+        }),
       );
     }
   }
@@ -290,7 +344,7 @@ class _IntroViewState extends State<IntroView>
     Sentry.captureException(
       error ?? 'Unknown error',
       stackTrace: stack,
-      hint: Hint.withMap({
+      hint: Hint.withMap(<String, dynamic>{
         'context': 'IntroView._showErrorOnScreen',
         'title': title,
       }),
@@ -399,7 +453,9 @@ class _IntroViewState extends State<IntroView>
       'Salon: ${authSettings?.activeSalonId}, User: ${authSettings?.activeUserId} activeToken: $activeToken',
     );
 
-    if (activeToken != null) {
+    // Only load user/salon data if we have both a valid token AND an active user ID
+    // If activeUserId is null (after logout), skip API calls to avoid hanging on stale tokens
+    if (activeToken != null && authSettings?.activeUserId != null) {
       try {
         await Future.wait(<Future<bool>>[
           // Get user data & salon data
@@ -447,7 +503,7 @@ class _IntroViewState extends State<IntroView>
                           );
                           Sentry.captureException(
                             l,
-                            hint: Hint.withMap({
+                            hint: Hint.withMap(<String, dynamic>{
                               'context':
                                   'IntroView._loadUserAndSalonData.retryGetCurrentUser',
                             }),
@@ -465,7 +521,6 @@ class _IntroViewState extends State<IntroView>
                 ),
               ),
               (Tuple2<Salon, User> r) {
-                logger.i('User: ${r.value2}\nSalon: ${r.value1}');
                 salon = r.value1;
                 user = r.value2;
                 return true;
@@ -482,7 +537,7 @@ class _IntroViewState extends State<IntroView>
                 );
                 Sentry.captureException(
                   l,
-                  hint: Hint.withMap({
+                  hint: Hint.withMap(<String, dynamic>{
                     'context':
                         'IntroView._loadUserAndSalonData.getSalonSettings',
                   }),
@@ -506,7 +561,7 @@ class _IntroViewState extends State<IntroView>
         await Sentry.captureException(
           e,
           stackTrace: s,
-          hint: Hint.withMap({
+          hint: Hint.withMap(<String, dynamic>{
             'context': 'IntroView._loadUserAndSalonData.timeout',
           }),
         );
@@ -584,7 +639,7 @@ class _IntroViewState extends State<IntroView>
       await Sentry.captureException(
         e,
         stackTrace: s,
-        hint: Hint.withMap({
+        hint: Hint.withMap(<String, dynamic>{
           'context': 'IntroView._registerDependencies.allReady',
         }),
       );
@@ -593,34 +648,36 @@ class _IntroViewState extends State<IntroView>
 
   /// Sets up event sender with user properties
   EventSender _setupEventSender(AppServicesImplementation? appServices) {
-    if (!GetIt.I.isRegistered<EventSender>()) {
-      final EventSender eventSender = EventSender(
-        providers: <AnalyticsProvider>[
-          MixpanelProvider(token: '70c192f3e104dd2679bc847b372349a0'),
-          PostHogProvider(
-            apiKey: Env.postHogApiKey,
-            host: Env.postHogHost,
-            debug: kDebugMode,
-          ),
-        ],
-        flavor: flavor.name,
-        userId: appServices?.user?.id ?? '',
-        currentPathGetter: () {
-          final String currentPath = globalAppRouter.currentPath;
-          return currentPath.split('/').last;
-        },
-        userProperties: <String, Object>{
-          'name': appServices?.user?.name ?? '',
-          'phone_number': appServices?.user?.fullPhoneNumber ?? '',
-          'salon_name': appServices?.salon?.name ?? '',
-          'environment': flavor.name,
-        },
-      );
-      GetIt.I.registerSingleton<EventSender>(eventSender);
-      return eventSender;
-    } else {
-      return GetIt.I<EventSender>();
+    // Unregister early EventSender if it exists (it has hardcoded currentPathGetter)
+    if (GetIt.I.isRegistered<EventSender>()) {
+      GetIt.I.unregister<EventSender>();
     }
+
+    // Always create fresh EventSender with dynamic currentPathGetter
+    final EventSender eventSender = EventSender(
+      providers: <AnalyticsProvider>[
+        MixpanelProvider(token: Env.mixpanelToken),
+        PostHogProvider(
+          apiKey: Env.postHogApiKey,
+          host: Env.postHogHost,
+          debug: kDebugMode,
+        ),
+      ],
+      flavor: flavor.name,
+      userId: appServices?.user?.id ?? '',
+      currentPathGetter: () {
+        final String currentPath = globalAppRouter.currentPath;
+        return currentPath.split('/').last;
+      },
+      userProperties: <String, Object>{
+        'name': appServices?.user?.name ?? '',
+        'phone_number': appServices?.user?.fullPhoneNumber ?? '',
+        'salon_name': appServices?.salon?.name ?? '',
+        'environment': flavor.name,
+      },
+    );
+    GetIt.I.registerSingleton<EventSender>(eventSender);
+    return eventSender;
   }
 
   /// Handles navigation logic based on app state
@@ -656,7 +713,7 @@ class _IntroViewState extends State<IntroView>
         context.appRouter.replace(const SwitchAccountRoute());
       } else if (widget.routeTo != null && !isIntroRoute) {
         await routeToNextScreen(
-          routeToOnboarding: false,
+          routeTo: widget.routeTo ?? '',
           isUserLoggedIn: appServices?.user != null,
         );
       } else {
@@ -670,7 +727,7 @@ class _IntroViewState extends State<IntroView>
       await Sentry.captureException(
         e,
         stackTrace: s,
-        hint: Hint.withMap({
+        hint: Hint.withMap(<String, dynamic>{
           'context': 'IntroView._handleNavigation',
           'hasUser': appServices?.user != null,
           'hasSalon': appServices?.salon != null,
@@ -681,7 +738,7 @@ class _IntroViewState extends State<IntroView>
       if (context.mounted) {
         if (flavor.isProduction) {
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-            const LoginRoute(),
+            OnboardingRoute(),
           ]);
         } else {
           _showErrorOnScreen(e, s);
@@ -706,7 +763,7 @@ class _IntroViewState extends State<IntroView>
           return;
         }
         context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-          const LoginRoute(),
+          OnboardingRoute(isLoginMode: true),
         ]);
         return;
       }
@@ -745,7 +802,7 @@ class _IntroViewState extends State<IntroView>
       await Sentry.captureException(
         e,
         stackTrace: s,
-        hint: Hint.withMap({
+        hint: Hint.withMap(<String, dynamic>{
           'context': 'IntroView._navigateToHome',
           'hasUser': appServices?.user != null,
         }),
@@ -755,7 +812,7 @@ class _IntroViewState extends State<IntroView>
       if (context.mounted) {
         if (flavor.isProduction) {
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-            const LoginRoute(),
+            OnboardingRoute(),
           ]);
         } else {
           _showErrorOnScreen(e, s);
@@ -1028,9 +1085,11 @@ class _IntroViewState extends State<IntroView>
     });
 
     try {
+      // Track intro_screen event early (before any early exits)
+      _trackIntroScreenEarly();
+
       CountryHelper.getCountryCode();
 
-      // Handle case when services are already registered (e.g., browser back after logout)
       if (GetIt.I.isRegistered<AppServices>() &&
           GetIt.I.isRegistered<ApiBaseHelper>() &&
           GetIt.I.isRegistered<CacheBase>()) {
@@ -1040,7 +1099,7 @@ class _IntroViewState extends State<IntroView>
         if (appServices.user == null && appServices.salon == null) {
           if (context.mounted) {
             context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-              const LoginRoute(),
+              OnboardingRoute(),
             ]);
           }
           return;
@@ -1129,7 +1188,7 @@ class _IntroViewState extends State<IntroView>
           await Sentry.captureException(
             e,
             stackTrace: s,
-            hint: Hint.withMap({
+            hint: Hint.withMap(<String, dynamic>{
               'context': 'IntroView.loadData.deviceIdTimeout',
             }),
           );
@@ -1139,7 +1198,9 @@ class _IntroViewState extends State<IntroView>
           await Sentry.captureException(
             e,
             stackTrace: s,
-            hint: Hint.withMap({'context': 'IntroView.loadData.deviceIdError'}),
+            hint: Hint.withMap(<String, dynamic>{
+              'context': 'IntroView.loadData.deviceIdError',
+            }),
           );
           deviceId = null;
         }
@@ -1176,7 +1237,7 @@ class _IntroViewState extends State<IntroView>
         await Sentry.captureException(
           e,
           stackTrace: s,
-          hint: Hint.withMap({
+          hint: Hint.withMap(<String, dynamic>{
             'context': 'IntroView.loadData.initializeTimeZones',
           }),
         );
@@ -1201,7 +1262,31 @@ class _IntroViewState extends State<IntroView>
       // Step 8: Setup event sender
       final EventSender eventSender = _setupEventSender(appServices);
 
-      // Step 9: Handle navigation based on app state
+      // Track intro_screen event now that EventSender is registered
+      if (!_introEventSent) {
+        _introEventSent = true;
+        eventSender.addEvent(AnalyticsEvent(_eventTags.introScreen));
+      }
+
+      // Step 9: Prefetch onboarding content and register singleton
+      final OnboardingRepository onboardingRepository = OnboardingRepository(
+        remoteDataSource: OnboardingRemoteDataSource(
+          coreServices.apiBaseHelper,
+        ),
+        localDataSource: OnboardingLocalDataSource(),
+        dummyDataSource: OnboardingDummyDataSource(),
+      );
+      final OnboardingContentModel onboardingContent =
+          await onboardingRepository.fetchOnboardingContent();
+      if (!GetIt.I.isRegistered<OnboardingPrefetchService>()) {
+        GetIt.I.registerSingleton<OnboardingPrefetchService>(
+          OnboardingPrefetchService(content: onboardingContent),
+        );
+      } else {
+        GetIt.I<OnboardingPrefetchService>().setContent(onboardingContent);
+      }
+
+      // Step 10: Handle navigation based on app state
       await _handleNavigation(
         eventSender: eventSender,
         appServices: appServices,
@@ -1221,7 +1306,7 @@ class _IntroViewState extends State<IntroView>
       await Sentry.captureException(
         e,
         stackTrace: s,
-        hint: Hint.withMap({
+        hint: Hint.withMap(<String, dynamic>{
           'context': 'IntroView.loadData',
           'routeTo': widget.routeTo,
         }),
@@ -1233,7 +1318,7 @@ class _IntroViewState extends State<IntroView>
           try {
             _markNavigatedAway();
             context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-              const LoginRoute(),
+              OnboardingRoute(),
             ]);
           } catch (navError, navStack) {
             logger.e(
@@ -1244,7 +1329,7 @@ class _IntroViewState extends State<IntroView>
             await Sentry.captureException(
               navError,
               stackTrace: navStack,
-              hint: Hint.withMap({
+              hint: Hint.withMap(<String, dynamic>{
                 'context': 'IntroView.loadData.fallbackNavigation',
               }),
             );
@@ -1261,12 +1346,30 @@ class _IntroViewState extends State<IntroView>
   }
 
   Future<void> routeToNextScreen({
-    bool routeToOnboarding = false,
-    bool isUserLoggedIn = false,
+    required String routeTo,
+    required bool isUserLoggedIn,
   }) async {
     try {
-      logger.i('Route to next screen: ${widget.routeTo}');
-      final String? routeTo = widget.routeTo;
+      // If navigating to onboarding, check salon status to determine mode
+      if (routeTo == '/onboarding' || routeTo == OnboardingRoute.name) {
+        // Check if we should open in complete account mode
+        final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+        final String? statusName = appServices?.salon?.status.name;
+        final String? cachedStatus = GetIt.I.getSafe<CacheBase>()?.getString(
+          'onboarding_status',
+        );
+        final bool isIncompleteOnboarding =
+            statusName == 'onboardingIncompleteBeforeReg' ||
+            statusName == 'onboardingIncompleteAfterReg' ||
+            cachedStatus == 'onboardingIncompleteBeforeReg' ||
+            cachedStatus == 'onboardingIncompleteAfterReg';
+        context.appRouter.replace(
+          OnboardingRoute(isCompleteAccount: isIncompleteOnboarding),
+        );
+        return;
+      }
+
+      logger.i('Route to next screen: $routeTo');
 
       if (GetIt.I.isRegistered<EventSender>() &&
           GetIt.I.isRegistered<AppServices>()) {
@@ -1274,7 +1377,7 @@ class _IntroViewState extends State<IntroView>
         final AppServices appServices = GetIt.I<AppServices>();
 
         eventSender.addRouteToEvent(
-          routeTo ?? '',
+          routeTo,
           properties: <String, dynamic>{
             AppStrings.salonId: appServices.salon?.id ?? '',
             AppStrings.userId: appServices.user?.id ?? '',
@@ -1284,13 +1387,13 @@ class _IntroViewState extends State<IntroView>
         );
       }
 
-      if ((routeTo?.length ?? 0) > 1) {
+      if ((routeTo.length) > 1) {
         if (!context.mounted) {
           return;
         }
 
         // Check if the route contains navigation_bar
-        if (routeTo!.contains(DeepLinks.navigationBar)) {
+        if (routeTo.contains(DeepLinks.navigationBar)) {
           logger.i(
             'Deep link contains navigation_bar. Navigating to full path: $routeTo',
           );
@@ -1322,7 +1425,7 @@ class _IntroViewState extends State<IntroView>
                 context.appRouter.replace(
                   isUserLoggedIn
                       ? NavigationBarRoute() as PageRouteInfo
-                      : const LoginRoute(),
+                      : OnboardingRoute(),
                 );
               }
             },
@@ -1336,7 +1439,7 @@ class _IntroViewState extends State<IntroView>
         context.appRouter.replace(
           isUserLoggedIn
               ? NavigationBarRoute() as PageRouteInfo
-              : const LoginRoute(),
+              : OnboardingRoute(),
         );
       }
     } catch (e, s) {
@@ -1344,7 +1447,7 @@ class _IntroViewState extends State<IntroView>
       await Sentry.captureException(
         e,
         stackTrace: s,
-        hint: Hint.withMap({
+        hint: Hint.withMap(<String, dynamic>{
           'context': 'IntroView.routeToNextScreen',
           'routeTo': widget.routeTo,
           'isUserLoggedIn': isUserLoggedIn,
@@ -1355,7 +1458,7 @@ class _IntroViewState extends State<IntroView>
       if (context.mounted) {
         if (flavor.isProduction) {
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-            const LoginRoute(),
+            OnboardingRoute(),
           ]);
         } else {
           _showErrorOnScreen(e, s);
@@ -1469,7 +1572,7 @@ class _IntroViewState extends State<IntroView>
                                       if (context.mounted) {
                                         context.appRouter.replaceAll(
                                           <PageRouteInfo<Object?>>[
-                                            const LoginRoute(),
+                                            OnboardingRoute(),
                                           ],
                                         );
                                       }

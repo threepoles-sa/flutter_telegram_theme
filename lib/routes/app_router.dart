@@ -7,9 +7,7 @@ import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/modules/app/force_update_view.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
-import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
-import 'package:salon_template/modules/authentication/register/register_view.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/update_phone_number_view.dart';
 import 'package:salon_template/modules/base_view/base_view.dart';
 import 'package:salon_template/modules/create_post/create_post_view.dart';
@@ -38,10 +36,14 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_incentive/new_incentive_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/specialist_details_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/views/subscription_checkout_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/views/payment_result_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/views/subscriptions_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/onboarding_view.dart';
 import 'package:salon_template/modules/post_details/post_details_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
 import 'package:salon_template/modules/reservation_confirm/reservation_confirm_view.dart';
@@ -52,10 +54,9 @@ import 'package:salon_template/modules/reservation_management/reservation_manage
 import 'package:salon_template/modules/client_management/client_details_view.dart';
 import 'package:salon_template/modules/reservation_website_management/views/salon_path_view.dart';
 import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
-import 'package:salon_template/modules/setup_salon_complete/complete_account_view.dart';
-import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_chat_view.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_config/shareek_whats_config_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
@@ -109,23 +110,18 @@ class AppRouter extends RootStackRouter {
     // * Authentication Routes  *
     // **************************
     AutoRoute(
-      page: LoginRoute.page,
-      path: DeepLinks.login,
+      page: OnboardingRoute.page,
+      path: DeepLinks.onboarding,
       guards: <AutoRouteGuard>[CheckDataGuard()],
     ),
-    AutoRoute(
+    CustomRoute(
       page: OtpRoute.page,
       path: DeepLinks.otp,
       keepHistory: false,
       guards: <AutoRouteGuard>[CheckDataGuard(), OtpGuard()],
+      transitionsBuilder: TransitionsBuilders.fadeIn,
     ),
-    AutoRoute(page: CompleteAccountRoute.page, path: DeepLinks.completeAccount),
     AutoRoute(page: UpdatePhoneNumberRoute.page),
-    AutoRoute(
-      page: RegisterRoute.page,
-      path: DeepLinks.register,
-      guards: <AutoRouteGuard>[CheckDataGuard()],
-    ),
     AutoRoute(
       page: PlacePickerRoute.page,
       path: DeepLinks.placePicker,
@@ -313,6 +309,11 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: OpeningHoursRoute.page, path: DeepLinks.openingHours),
         AutoRoute(page: SubscriptionsRoute.page, path: DeepLinks.subscriptions),
         AutoRoute(page: TermsAndConditionsRoute.page, path: _termsPath),
+        AutoRoute(
+          page: SubscriptionCheckoutRoute.page,
+          path: '${DeepLinks.checkout}/:planId',
+        ),
+        AutoRoute(page: PaymentResultRoute.page, path: DeepLinks.paymentResult),
         AutoRoute(page: InvitationRoute.page, path: DeepLinks.invitation),
         AutoRoute(page: HelpCenterRoute.page, path: DeepLinks.helpCenter),
         AutoRoute(page: SwitchAccountRoute.page, path: _switchAccountPath),

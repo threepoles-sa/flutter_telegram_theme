@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:lottie/lottie.dart';
 import 'package:otp_autofill/otp_autofill.dart';
@@ -30,6 +32,7 @@ import 'package:salon_template/widgets/invoice_download_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -408,6 +411,8 @@ class CustomBottomSheet {
     required BuildContext context,
     required String currency,
     required double actualPrice,
+    String? reservationId,
+    bool isEdit = false,
 
     /// Optional: A ValueNotifier that allows dynamic updates to enableNearpay
     /// after the sheet is already open. This is useful when the value comes
@@ -422,6 +427,25 @@ class CustomBottomSheet {
     )?
     onConfirm,
   }) async {
+    final EventSender? eventSender = GetIt.I.isRegistered<EventSender>()
+        ? GetIt.I<EventSender>()
+        : null;
+    final ShareekEventTags eventTags = ShareekEventTags.instance;
+
+    // Track payment screen view
+    if (reservationId != null) {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.payAppointmentScreen,
+          properties: <String, dynamic>{
+            'is_shareek_pay_enabled': enableNearpayNotifier?.value == true,
+            'selected_payment_method':
+                (defaultPaymentMethod ?? PaymentMethod.credit).name,
+          },
+        ),
+      );
+    }
+
     bool showNearpay = false;
     PaymentMethod selectedPaymentMethod =
         defaultPaymentMethod ?? PaymentMethod.credit;
@@ -446,6 +470,16 @@ class CustomBottomSheet {
     creditController.text = credit > 0 ? credit.toString() : '';
 
     void changePaymentMethod(PaymentMethod paymentMethod) {
+      if (reservationId != null) {
+        eventSender?.addEvent(
+          AnalyticsEvent(
+            eventTags.changePaymentMethod,
+            properties: <String, dynamic>{
+              'selected_payment_method': paymentMethod.name,
+            },
+          ),
+        );
+      }
       // Capture previous values & edited flags before clearing
       final double prevCash = cash;
       final double prevCredit = credit;
@@ -652,6 +686,9 @@ class CustomBottomSheet {
       final double constrainedCashValue = cashValue.clamp(0.0, maxCashAllowed);
 
       setState(() {
+        if (reservationId != null && value.isNotEmpty) {
+          eventSender?.addEvent(AnalyticsEvent(eventTags.editPaidAmout));
+        }
         cash = constrainedCashValue;
         cashUserEdited =
             value.isNotEmpty; // Only mark as edited if there's actual content
@@ -701,6 +738,9 @@ class CustomBottomSheet {
       );
 
       setState(() {
+        if (reservationId != null && value.isNotEmpty) {
+          eventSender?.addEvent(AnalyticsEvent(eventTags.editPaidAmout));
+        }
         credit = constrainedCreditValue;
         creditUserEdited =
             value.isNotEmpty; // Only mark as edited if there's actual content
@@ -790,6 +830,17 @@ class CustomBottomSheet {
                                   isLoading: isLoading,
                                   onToggle: (bool value) {
                                     setState(() => useNearpay = value);
+                                    if (reservationId != null) {
+                                      eventSender?.addEvent(
+                                        AnalyticsEvent(
+                                          value
+                                              ? eventTags
+                                                    .enableShareekPayClicked
+                                              : eventTags
+                                                    .disableShareekPayClicked,
+                                        ),
+                                      );
+                                    }
                                   },
                                 ),
                                 kGap30,
@@ -1232,6 +1283,15 @@ class CustomBottomSheet {
                                 return;
                               }
 
+                              // Track confirm button click (only for new appointments)
+                              if (!isEdit) {
+                                eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    eventTags.confirmNewAppointmentClicked,
+                                  ),
+                                );
+                              }
+
                               bool closeSheet = true;
 
                               final double finalCredit =
@@ -1242,6 +1302,18 @@ class CustomBottomSheet {
                                   showNearpay &&
                                   useNearpay &&
                                   finalCredit > 0;
+
+                              // Track confirm appointment payment (for existing appointments)
+                              if (isEdit && reservationId != null) {
+                                eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    shouldUseNearpay
+                                        ? eventTags
+                                              .confirmAppointmentPaymentWithShareekPay
+                                        : eventTags.confirmAppointmentPayment,
+                                  ),
+                                );
+                              }
 
                               Tuple5<PaymentMethod, double, double, bool, bool>
                               resultTuple =
@@ -2111,6 +2183,8 @@ class CustomBottomSheet {
                           length: 6,
                           defaultPinTheme: kDefaultPinTheme,
                           focusedPinTheme: kFocusedPinTheme,
+                          separatorBuilder: (int index) =>
+                              const SizedBox(width: 8),
                           onChanged: (String value) {
                             // Clear error when user starts typing
                             if (errorMessage != null) {

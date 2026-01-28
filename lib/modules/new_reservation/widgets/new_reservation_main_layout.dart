@@ -78,11 +78,10 @@ class NewReservationMainLayout extends StatelessWidget {
                   previous.hasNecessaryPermissions !=
                       current.hasNecessaryPermissions ||
                   previous.isDeviceActivated != current.isDeviceActivated,
-          builder: (BuildContext context, NewReservationState state) =>
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
-                child: PosReadinessCard(state: state),
-              ),
+          builder: (BuildContext context, NewReservationState state) => Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+            child: PosReadinessCard(state: state),
+          ),
         ),
       ),
 
@@ -940,11 +939,101 @@ class NewReservationMainLayout extends StatelessWidget {
                                         true)) {
                                   return;
                                 }
-                                onConfirmReservation(
-                                  context,
-                                  salonSettings,
-                                  isRetrying: true,
-                                );
+
+                                // Get the current state from the cubit to ensure we have the latest values
+                                final NewReservationState currentState = context
+                                    .read<NewReservationCubit>()
+                                    .state;
+                                // Validate required fields BEFORE checking time
+                                // Check if specialist is selected
+                                if (currentState.selectedSpecialistId == null) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys.please_select_specialist
+                                        .tr(),
+                                    actionText: LocaleKeys.select.tr(),
+                                    callbacks: ToastificationCallbacks(
+                                      onTap: (ToastificationItem snackBar) async {
+                                        toastification.dismiss(snackBar);
+                                        await NewReservationHelpers._scrollToWidget(
+                                          itemScrollController:
+                                              itemScrollController,
+                                          widgetKey: specialistKey,
+                                          servicesKey: servicesKey,
+                                          specialistKey: specialistKey,
+                                          clientKey: clientKey,
+                                          isEdit: isEdit,
+                                          isAndroid:
+                                              !kIsWeb && Platform.isAndroid,
+                                          isTablet:
+                                              context.mediaQuery.size.width >
+                                              768,
+                                          isNotSpecialist: !user.roles.any(
+                                            (UserRole r) => r.isSpecialist,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                // Time verification moved to
+                                // `NewReservationHelpers.onConfirmReservation`.
+                                // (Handled as the final verification step.)
+
+                                // Time verification moved to
+                                // `NewReservationHelpers.onConfirmReservation`.
+                                // (Handled as the final verification step.)
+
+                                // Update reservation status to scheduled (not completed)
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateReservationStatus(false);
+
+                                // Track schedule button click (only for new appointments)
+                                if (!isEdit &&
+                                    GetIt.I.isRegistered<EventSender>()) {
+                                  GetIt.I<EventSender>().addEvent(
+                                    AnalyticsEvent(
+                                      ShareekEventTags
+                                          .instance
+                                          .scheduleNewAppointmentClicked,
+                                    ),
+                                  );
+                                }
+
+                                // Set loading state for schedule button
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateScheduleRequestStatus(
+                                      RequestStatus.loading,
+                                    );
+
+                                try {
+                                  await onConfirmReservation(
+                                    context,
+                                    salonSettings,
+                                  );
+
+                                  // Reset loading state on success
+                                  if (context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateScheduleRequestStatus(
+                                          RequestStatus.success,
+                                        );
+                                  }
+                                } catch (e) {
+                                  // Reset loading state on error
+                                  if (context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateScheduleRequestStatus(
+                                          RequestStatus.ready,
+                                        );
+                                  }
+                                }
                               },
                             ),
                           ),

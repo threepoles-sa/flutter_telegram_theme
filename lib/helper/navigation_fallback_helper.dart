@@ -128,6 +128,8 @@ class NavigationFallbackHelper {
     'SalonPath': () => const SalonSettingsRoute(),
     'PosManagement': () => const SalonSettingsRoute(),
     'Subscriptions': () => const SalonSettingsRoute(),
+    'SubscriptionCheckout': () => const SubscriptionsRoute(),
+    'PaymentResult': () => const SubscriptionsRoute(),
 
     // ══════════════════════════════════════════════════════════
     // SPECIALISTS MANAGEMENT CHILDREN
@@ -158,7 +160,7 @@ class NavigationFallbackHelper {
           GetIt.I.get<AppServices>().user != null) {
         return _listsTabFallback();
       }
-      return RegisterRoute();
+      return OnboardingRoute();
     },
   };
 

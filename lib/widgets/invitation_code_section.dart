@@ -152,15 +152,8 @@ class _InvitationCodeSectionState extends State<InvitationCodeSection> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kBlackColor,
+        color: const Color(0x14FFFFFF),
         borderRadius: BorderRadius.circular(12.0),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

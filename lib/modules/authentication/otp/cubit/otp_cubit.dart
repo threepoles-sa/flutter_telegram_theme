@@ -27,7 +27,7 @@ class OtpCubit extends Cubit<OtpState> {
   final UserRepository _userRepository;
   final SalonRepository _salonRepository;
   final SubscriptionRepository _subscriptionRepository;
-  late Timer timer;
+  Timer? timer;
   final VerificationPurpose verificationPurpose;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
   final EventSender? eventSender = GetIt.I.isRegistered<EventSender>()
@@ -288,13 +288,13 @@ class OtpCubit extends Cubit<OtpState> {
         AnalyticsEvent(
           errorMessage.isEmpty
               ? ShareekEventTags.instance.otpValidationSuccess
-              : ShareekEventTags.instance.otpValidationSuccess,
+              : ShareekEventTags.instance.otpValidationFailed,
           properties: <String, dynamic>{
             'dial_code': dialCode,
             'phone_number': phoneNumber,
             'verificationPurpose': verificationPurpose.name,
             'screen_name': globalAppRouter.current.name,
-            if (errorMessage.isNotEmpty) 'error': errorMessage,
+            if (errorMessage.isNotEmpty) 'failure_reason': errorMessage,
           },
         ),
       );
@@ -383,6 +383,7 @@ class OtpCubit extends Cubit<OtpState> {
                     state.copyWith(
                       objectId: r['object_id'],
                       sentOtpCode: r['otp'] ?? r['code'],
+                      counterSec: otpTimerDuration,
                     ),
                   );
 
@@ -411,6 +412,7 @@ class OtpCubit extends Cubit<OtpState> {
                     state.copyWith(
                       objectId: r['object_id'],
                       sentOtpCode: r['otp'] ?? r['code'],
+                      counterSec: otpTimerDuration,
                     ),
                   );
 
@@ -430,6 +432,7 @@ class OtpCubit extends Cubit<OtpState> {
   }
 
   void startTimer() {
+    timer?.cancel();
     timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
       if (!isClosed) {
         if (timer.tick >= otpTimerDuration) {
@@ -445,9 +448,7 @@ class OtpCubit extends Cubit<OtpState> {
   @override
   Future<void> close() async {
     // Cancel the timer if it is still running
-    if (timer.isActive) {
-      timer.cancel();
-    }
+    timer?.cancel();
 
     return super.close();
   }

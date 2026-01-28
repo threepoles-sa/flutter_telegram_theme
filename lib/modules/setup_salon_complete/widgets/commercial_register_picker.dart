@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/dialog_helper.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -42,11 +43,14 @@ class _CommercialRegisterPickerState extends State<CommercialRegisterPicker> {
           createRectTween: (Rect? begin, Rect? end) =>
               CustomRectTween(begin: begin, end: end),
           child: BorderlessTextField(
+            useOnboardingTheme: true,
             readOnly: true,
             controller: widget.controller,
             labelWidget: Text(
               LocaleKeys.commercial_register.tr(),
-              style: textTheme.bodyLarge?.copyWith(color: kBlackColor900),
+              style: textTheme.bodyLarge?.copyWith(
+                color: OnboardingStyles.secondaryText,
+              ),
             ),
             suffixWidget: commercialRegister != null
                 ? GestureDetector(
@@ -144,7 +148,7 @@ class _CommercialRegisterPickerState extends State<CommercialRegisterPicker> {
                       padding: EdgeInsetsDirectional.fromSTEB(12, 12, 5, 12),
                       child: Icon(
                         Icons.visibility_outlined,
-                        color: kBlackColor,
+                        color: Colors.white70,
                       ),
                     ),
                   )
@@ -171,6 +175,7 @@ class _CommercialRegisterPickerState extends State<CommercialRegisterPicker> {
                       final PlatformFile? compressedImage =
                           await DeviceHelper.compressImage(
                             imageFile: pickedFile.xFile,
+
                             quality: 60,
                           );
                       pickedFile = compressedImage ?? pickedFile;

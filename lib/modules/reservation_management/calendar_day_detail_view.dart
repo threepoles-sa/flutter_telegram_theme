@@ -40,6 +40,7 @@ class CalendarDayDetailView extends StatefulWidget {
   final Future<IndicatorResult> Function()? onRefresh;
   final Map<String, List<Reservation>>? reservationsByDay;
   final bool removeTopBar;
+  final String? selectedReservationId;
 
   const CalendarDayDetailView({
     required this.allReservations,
@@ -58,6 +59,7 @@ class CalendarDayDetailView extends StatefulWidget {
     this.onRefresh,
     this.reservationsByDay,
     this.removeTopBar = false,
+    this.selectedReservationId,
     super.key,
   });
 
@@ -285,7 +287,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
               ],
             ),
             child: SafeArea(
-              top: !widget.removeTopBar,
+              top: false,
               bottom: false,
               child: Column(
                 children: <Widget>[
@@ -386,7 +388,9 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                   final DateTime today =
                                       DateTimeUtils.getCurrentTimeInSalonTimezone();
                                   widget.onDayChanged(today);
-                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  WidgetsBinding.instance.addPostFrameCallback((
+                                    _,
+                                  ) {
                                     _scrollToSelectedDay();
                                   });
                                 },
@@ -734,6 +738,10 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                   bottom: 16,
                                 ),
                                 child: ReservationCard(
+                                  key: ValueKey<String?>(reservation.id),
+                                  isSelected:
+                                      widget.selectedReservationId ==
+                                      reservation.id,
                                   currency: widget.currency,
                                   timeFormat: widget.timeFormat,
                                   dateFormat: widget.dateFormat,
