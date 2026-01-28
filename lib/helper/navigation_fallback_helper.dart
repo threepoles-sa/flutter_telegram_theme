@@ -160,7 +160,7 @@ class NavigationFallbackHelper {
           GetIt.I.get<AppServices>().user != null) {
         return _listsTabFallback();
       }
-      return RegisterRoute();
+      return OnboardingRoute();
     },
   };
 

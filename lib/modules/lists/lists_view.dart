@@ -785,7 +785,9 @@ class ListsView extends StatelessWidget {
                                                   } else {
                                                     await appRouter.replaceAll(
                                                       <PageRouteInfo<dynamic>>[
-                                                        const LoginRoute(),
+                                                        OnboardingRoute(
+                                                                        isLoginMode: true,
+                                                              ),
                                                       ],
                                                     );
                                                   }
@@ -850,6 +852,7 @@ class ListsView extends StatelessWidget {
                                   Text(
                                     state.appVersion ?? 'N/A',
                                     style: versionTitleStyle,
+                                    textDirection: TextDirection.ltr,
                                   ),
                               ],
                             ),

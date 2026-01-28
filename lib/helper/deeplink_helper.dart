@@ -19,6 +19,8 @@ class DeeplinkHandler {
     // Reservation nested routes
     '/reservation_details':
         '/navigation_bar/reservation_management/reservation_details',
+    '/purchase_details':
+        '/navigation_bar/purchases_management/purchase_details',
   };
 
   /// Expands a short path to its full internal path if a mapping exists.
@@ -134,9 +136,10 @@ class DeeplinkHandler {
 
     final bool isOnAuthPage = globalAppRouter.currentHierarchy().any(
       (HierarchySegment element) => <String>[
-        LoginRoute.name,
+        // LoginRoute.name,
         OtpRoute.name,
-        RegisterRoute.name,
+        OnboardingRoute.name,
+        // RegisterRoute.name,
       ].contains(element.name),
     );
 

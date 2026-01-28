@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 
 class ReferralCodeField extends StatefulWidget {
@@ -37,47 +38,9 @@ class _ReferralCodeFieldState extends State<ReferralCodeField> {
             controller: widget.controller,
             textInputAction: TextInputAction.done,
             enabled: !state.status.isLoading,
-            style: textTheme.bodyMedium?.copyWith(color: kBlackColor),
-            decoration: InputDecoration(
-              hintText: LocaleKeys.invitation_code.tr(),
-              hintStyle: textTheme.bodyMedium?.copyWith(
-                color: kBlackColor.withOpacity(0.5),
-              ),
-              filled: true,
-              fillColor: kWhiteColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0),
-                borderSide: const BorderSide(color: kWhiteColor, width: 1.5),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0),
-                borderSide: const BorderSide(color: kRedColor, width: 1),
-              ),
-              errorStyle: textTheme.bodySmall?.copyWith(
-                color: kRedColor.withOpacity(0.9),
-              ),
-              suffixIcon: widget.controller.text.isEmpty
-                  ? null
-                  : IconButton(
-                      icon: Icon(
-                        Icons.clear,
-                        color: kBlackColor.withOpacity(0.5),
-                      ),
-                      onPressed: () {
-                        widget.controller.clear();
-                        context.read<CompleteAccountCubit>().updateReferralCode(
-                          '',
-                        );
-                      },
-                    ),
+            style: textTheme.bodyMedium?.copyWith(color: kWhiteColor),
+            decoration: OnboardingStyles.textFieldDecoration(
+              label: LocaleKeys.invitation_code.tr(),
             ),
             onChanged: (String value) {
               context.read<CompleteAccountCubit>().updateReferralCode(value);

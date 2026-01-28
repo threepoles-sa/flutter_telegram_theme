@@ -28,6 +28,7 @@ import 'package:salon_template/modules/reports/cubit/reports_cubit.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
@@ -35,6 +36,7 @@ import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/custom_tooltip.dart';
 import 'package:sharik_app_core/widgets/empty_data_widget.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -44,14 +46,57 @@ import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
-import 'package:salon_template/widgets/role_chips.dart';
 
-part 'tabs/financial_management_tab.dart';
+part 'tabs/team_reports_tab.dart';
+part 'tabs/financial_summary_tab.dart';
 part 'tabs/general_reports_tab.dart';
 part 'tabs/purchases_tab.dart';
-part 'tabs/financial_summary_tab.dart';
-part 'widgets/financial_summary_view.dart';
 part 'widgets/financial_stat_card.dart';
+part 'widgets/financial_summary_view.dart';
+
+// Tab identity enum (keeps stable identity even when other tabs hide)
+// Order here matches the visual order used in _buildVisibleTabs
+// (Summary first, then General, Purchases, Financial)
+enum _ReportTab { summary, general, purchases, financial }
+
+// Pure function for computing tab indicator border radii. Extracted for easier testing.
+BorderRadius computeTabBarBorderRadius({
+  required bool isRtl,
+  required int passedIndex,
+  required int lastTabIndex,
+  required int controllerLength,
+  required double controllerValue,
+}) {
+  final int safeLast = lastTabIndex < 0 ? 0 : lastTabIndex;
+  final int visibleCount = safeLast + 1;
+
+  // Derive an int controller index from the (possibly fractional) animation value.
+  final int controllerIndex = controllerLength <= 0
+      ? 0
+      : controllerValue.isNaN
+      ? 0
+      : controllerValue.round().clamp(0, controllerLength - 1);
+
+  final int selectedIndex = controllerLength == visibleCount
+      ? (controllerIndex < 0
+            ? 0
+            : (controllerIndex > safeLast ? safeLast : controllerIndex))
+      : (passedIndex < 0
+            ? 0
+            : (passedIndex > safeLast ? safeLast : passedIndex));
+
+  final bool isFirst = selectedIndex == 0;
+  final bool isLast = selectedIndex == safeLast;
+
+  final Radius left = isRtl
+      ? (isLast ? const Radius.circular(kRadius) : Radius.zero)
+      : (isFirst ? const Radius.circular(kRadius) : Radius.zero);
+  final Radius right = isRtl
+      ? (isFirst ? const Radius.circular(kRadius) : Radius.zero)
+      : (isLast ? const Radius.circular(kRadius) : Radius.zero);
+
+  return BorderRadius.horizontal(left: left, right: right);
+}
 
 @RoutePage()
 class ReportsView extends StatefulWidget {
@@ -73,9 +118,23 @@ class _ReportsViewState extends State<ReportsView>
     PermissionKey.viewSalonRevenue,
     PermissionKey.viewTeamReports,
   ]);
+  late final bool showSalonPurchases =
+      appServices.user?.roles.any(
+        (UserRole role) =>
+            role.isPurchasesManager || role.isAdmin || role.isSupervisor,
+      ) ??
+      false;
 
   late TabController tabController;
   int _lastVisibleTabCount = 4;
+
+  // Track animation listener so we can remove/re-attach it when TabController changes
+  TabController? _attachedController;
+  VoidCallback? _tabAnimationListener;
+  ReportsCubit? _reportsCubit;
+
+  // Track last visible tab keys to preserve selection identity across visibility changes
+  List<_ReportTab> _lastVisibleTabs = <_ReportTab>[];
 
   @override
   void initState() {
@@ -84,17 +143,80 @@ class _ReportsViewState extends State<ReportsView>
     tabController = TabController(length: 4, vsync: this);
   }
 
+  List<_ReportTab> _visibleTabKeys(ReportsState state) {
+    final List<_ReportTab> keys = <_ReportTab>[];
+    final bool isFinancialSummaryVisible =
+        state.financialSummaryStatus == RequestStatus.initial ||
+        state.financialSummaryStatus.isLoading ||
+        (!state.isFinancialSummaryUnauthorized &&
+            !(state.financialSummaryStatus.isFailure &&
+                state.financialSummary == null));
+    if (isFinancialSummaryVisible) keys.add(_ReportTab.summary);
+    if (state.isGeneralTabVisible) keys.add(_ReportTab.general);
+    if (state.isPurchasesTabVisible) keys.add(_ReportTab.purchases);
+    if (state.isFinancialTabVisible) keys.add(_ReportTab.financial);
+    return keys;
+  }
+
+  bool _listEquals(List<_ReportTab> a, List<_ReportTab> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
   void _updateTabControllerIfNeeded(ReportsState state) {
     final int visibleCount = _getVisibleTabCount(state);
-    if (visibleCount != _lastVisibleTabCount && visibleCount > 0) {
-      final int currentIndex = tabController.index.clamp(0, visibleCount - 1);
+
+    // Compute new visible keys and attempt to preserve selected tab identity
+    final List<_ReportTab> newKeys = _visibleTabKeys(state);
+
+    // Rebuild controller if count changed OR composition/order changed
+    final bool shouldRebuild =
+        visibleCount != _lastVisibleTabCount ||
+        !_listEquals(newKeys, _lastVisibleTabs) && newKeys.isNotEmpty;
+
+    if (shouldRebuild && visibleCount > 0) {
+      // Determine previously selected tab key if available
+      _ReportTab? previousSelectedKey;
+      if (_lastVisibleTabs.isNotEmpty && tabController.length > 0) {
+        final int prevIndex = tabController.index;
+        if (prevIndex >= 0 && prevIndex < _lastVisibleTabs.length) {
+          previousSelectedKey = _lastVisibleTabs[prevIndex];
+        }
+      }
+
+      int initialIndex = tabController.index.clamp(0, visibleCount - 1);
+
+      if (previousSelectedKey != null) {
+        final int newIndex = newKeys.indexOf(previousSelectedKey);
+        if (newIndex != -1) {
+          initialIndex = newIndex;
+        } else {
+          // If previous tab no longer exists, keep same numeric index clamped
+          initialIndex = tabController.index.clamp(0, visibleCount - 1);
+        }
+      }
+
+      // Remove listener from old controller before disposing
+      if (_attachedController != null && _tabAnimationListener != null) {
+        final Animation<double>? prevAnim = _attachedController!.animation;
+        if (prevAnim != null) prevAnim.removeListener(_tabAnimationListener!);
+      }
+
       tabController.dispose();
       tabController = TabController(
         length: visibleCount,
         vsync: this,
-        initialIndex: currentIndex,
+        initialIndex: initialIndex,
       );
+
+      // Re-attach listener to the new controller (if cubit exists)
+      if (_reportsCubit != null) _attachTabControllerListener(_reportsCubit!);
+
       _lastVisibleTabCount = visibleCount;
+      _lastVisibleTabs = newKeys;
     }
   }
 
@@ -163,7 +285,7 @@ class _ReportsViewState extends State<ReportsView>
         Tab(
           child: Center(
             child: Text(
-              LocaleKeys.general_reports.tr(),
+              LocaleKeys.general.tr(),
               overflow: TextOverflow.ellipsis,
               softWrap: true,
               maxLines: 2,
@@ -195,7 +317,7 @@ class _ReportsViewState extends State<ReportsView>
         Tab(
           child: Center(
             child: Text(
-              LocaleKeys.team_reports.tr(),
+              LocaleKeys.team.tr(),
               overflow: TextOverflow.ellipsis,
               softWrap: true,
               maxLines: 2,
@@ -249,6 +371,7 @@ class _ReportsViewState extends State<ReportsView>
           padding: horizontalPadding,
           child: GeneralReportsTab(
             isForSpecialist: isForSpecialist,
+            showSalonPurchases: showSalonPurchases,
             dateFormat: dateFormat,
             currency: currency,
             eventTags: _eventTags,
@@ -448,25 +571,75 @@ class _ReportsViewState extends State<ReportsView>
     BuildContext context,
     int index,
     int lastTabIndex,
-  ) {
-    final bool isRtl = context.isRtl;
-    return isRtl
-        ? BorderRadius.horizontal(
-            left: index == lastTabIndex
-                ? const Radius.circular(kRadius)
-                : Radius.zero,
-            right: index == 0 ? const Radius.circular(kRadius) : Radius.zero,
-          )
-        : BorderRadius.horizontal(
-            left: index == 0 ? const Radius.circular(kRadius) : Radius.zero,
-            right: index == lastTabIndex
-                ? const Radius.circular(kRadius)
-                : Radius.zero,
-          );
+  ) => computeTabBarBorderRadius(
+    isRtl: context.isRtl,
+    passedIndex: index,
+    lastTabIndex: lastTabIndex,
+    controllerLength: tabController.length,
+    controllerValue:
+        tabController.animation?.value ?? tabController.index.toDouble(),
+  );
+
+  void _attachTabControllerListener(ReportsCubit cubit) {
+    // Remove from previously attached controller
+    if (_attachedController != null && _tabAnimationListener != null) {
+      final Animation<double>? prevAnim = _attachedController!.animation;
+      if (prevAnim != null) prevAnim.removeListener(_tabAnimationListener!);
+    }
+
+    _attachedController = tabController;
+
+    _tabAnimationListener ??= () {
+      // Use the TabController animation value if available and round it to
+      // determine the selected tab as soon as the animation starts moving.
+      // This allows the UI (radius) to update at animation start rather than
+      // waiting for the integer index to update when the animation completes.
+      int idx = 0;
+      if (tabController.length > 0) {
+        final Animation<double>? anim = tabController.animation;
+        if (anim != null && !anim.value.isNaN) {
+          idx = anim.value.round().clamp(0, tabController.length - 1);
+        } else {
+          final int tcIndex = tabController.index;
+          if (tcIndex < 0) {
+            idx = 0;
+          } else if (tcIndex > tabController.length - 1) {
+            idx = tabController.length - 1;
+          } else {
+            idx = tcIndex;
+          }
+        }
+      }
+
+      cubit.onTabChanged(idx);
+    };
+
+    final Animation<double>? anim = tabController.animation;
+    if (anim != null) {
+      anim.addListener(_tabAnimationListener!);
+      // Notify cubit of current index immediately so state is in-sync
+      cubit.onTabChanged(tabController.index);
+    } else {
+      // Notify cubit now with current index even if animation isn't available
+      cubit.onTabChanged(tabController.index);
+
+      // Try to attach on next frame if animation becomes available after build
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final Animation<double>? a2 = tabController.animation;
+        if (a2 != null && _tabAnimationListener != null) {
+          a2.addListener(_tabAnimationListener!);
+        }
+      });
+    }
   }
 
   TabBar tabBar(BuildContext context, int index, ReportsState state) {
     final List<Tab> visibleTabs = _buildVisibleTabs(state);
+
+    // Defensive: ensure listener is attached if controller and cubit are ready
+    if (_reportsCubit != null && _tabAnimationListener == null) {
+      _attachTabControllerListener(_reportsCubit!);
+    }
 
     // Show empty state if no tabs visible
     if (visibleTabs.isEmpty) {
@@ -561,11 +734,11 @@ class _ReportsViewState extends State<ReportsView>
                   userId: appServices.user?.id ?? '',
                 ),
               );
-              tabController.animation!.addListener(() {
-                if (tabController.animation != null) {
-                  cubit.onTabChanged((tabController.animation!.value).round());
-                }
-              });
+
+              // Keep a reference to the cubit so we can re-attach listeners when
+              // the TabController is rebuilt.
+              _reportsCubit = cubit;
+              _attachTabControllerListener(cubit);
 
               // Fetch all reports upfront to determine tab visibility
               cubit.fetchAllReportsForVisibility();
@@ -675,6 +848,12 @@ class _ReportsViewState extends State<ReportsView>
 
   @override
   void dispose() {
+    // Clean up animation listener if attached
+    if (_attachedController != null && _tabAnimationListener != null) {
+      final Animation<double>? anim = _attachedController!.animation;
+      if (anim != null) anim.removeListener(_tabAnimationListener!);
+    }
+
     tabController.dispose();
     super.dispose();
   }

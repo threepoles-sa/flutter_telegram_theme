@@ -32,17 +32,42 @@ class NoScrollbarScrollBehavior extends MaterialScrollBehavior {
   ) => child;
 }
 
-/// The Widget that configures your application.
 class MyApp extends StatefulWidget {
   final AppRouter appRouter;
 
   const MyApp({required this.appRouter, super.key});
+
+  /// Static accessor to allow child widgets to trigger the animation
+  static _MyAppState? of(BuildContext context) =>
+      context.findAncestorStateOfType<_MyAppState>();
 
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
+  // Controls the visibility of the content
+  double _opacity = 1.0;
+
+  /// 1. Fade Out -> 2. Change Language -> 3. Fade In
+  Future<void> changeLanguage(Locale newLocale) async {
+    if (context.locale == newLocale) return;
+
+    // 1. Start Fade Out
+    setState(() => _opacity = 0.0);
+
+    // 2. Wait for the fade to finish (matches duration in AnimatedOpacity)
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    // 3. Change the Locale (rebuilds the app)
+    if (mounted) {
+      await context.setLocale(newLocale);
+    }
+
+    // 4. Start Fade In
+    setState(() => _opacity = 1.0);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -64,11 +89,9 @@ class _MyAppState extends State<MyApp> {
   //       final AppUpdateInfo updateInfo = await InAppUpdate.checkForUpdate();
   //       if (updateInfo.updateAvailability ==
   //           UpdateAvailability.updateAvailable) {
-  //         // Immediate update
   //         await InAppUpdate.performImmediateUpdate();
   //       }
   //     } catch (e, s) {
-  //       // Optionally handle error (e.g., show a snackbar)
   //       await Sentry.captureException(
   //         'Error checking for update\n$e',
   //         stackTrace: s,
@@ -82,7 +105,6 @@ class _MyAppState extends State<MyApp> {
       case null:
       case AppLifecycleState.detached:
       case AppLifecycleState.inactive:
-        // Avoid updating the engine when the app isn't ready.
         return true;
       case AppLifecycleState.resumed:
         if (GetIt.I.isRegistered<AppUpdateService>()) {
@@ -95,15 +117,12 @@ class _MyAppState extends State<MyApp> {
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
         SystemNavigator.setFrameworkHandlesBack(true);
-
-        /// This must be `true` instead of `notification.canHandlePop`, otherwise application closes on back gesture.
         return true;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Add Material and Cupertino delegates with fallback support for custom locales
     final List<LocalizationsDelegate<dynamic>> localizationDelegates =
         <LocalizationsDelegate>[
           const FallbackMaterialLocalizationsDelegate(),
@@ -117,30 +136,14 @@ class _MyAppState extends State<MyApp> {
     return ToastificationWrapper(
       config: const ToastificationConfig(maxToastLimit: 3),
       child: MaterialApp.router(
-        // Providing a restorationScopeId allows the Navigator built by the
-        // MaterialApp to restore the navigation stack when a user leaves and
-        // returns to the app after it has been killed while running in the
-        // background.
         restorationScopeId: null,
         localizationsDelegates: localizationDelegates,
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         debugShowCheckedModeBanner: false,
         onNavigationNotification: _defaultOnNavigationNotification,
-
-        // Use AppLocalizations to configure the correct application title
-        // depending on the user's locale.
-        //
-        // The appTitle is defined in .arb files found in the localization
-        // directory.
         onGenerateTitle: (BuildContext context) => LocaleKeys.appTitle.tr(),
-
-        // Define a light and dark color theme. Then, read the user's
-        // preferred ThemeMode (light, dark, or system default) from the
-        // SettingsController to display the correct theme.
         theme: AppTheme().light,
-        // Define a function to handle named routes in order to support
-        // Flutter web url navigation and deep linking
         routeInformationParser: AppRouteInformationParser(
           widget.appRouter.defaultRouteParser(),
         ),
@@ -148,10 +151,7 @@ class _MyAppState extends State<MyApp> {
           navigatorObservers: () => <NavigatorObserver>[
             HeroController(),
             GlobalNavigationObserver(),
-            SentryNavigatorObserver(
-              // autoFinishAfter: const Duration(seconds: 5),
-              setRouteNameAsTransaction: true,
-            ),
+            SentryNavigatorObserver(setRouteNameAsTransaction: true),
             if (GetIt.I.isRegistered<EventSender>())
               EventTrackingNavigationObserver(
                 eventSender: GetIt.I<EventSender>(),
@@ -162,56 +162,68 @@ class _MyAppState extends State<MyApp> {
         ),
         scrollBehavior: const NoScrollbarScrollBehavior(),
         builder: (BuildContext context, Widget? child) => Container(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          child: ResponsiveBreakpoints.builder(
-            child: Builder(
-              builder: (BuildContext context) => ResponsiveScaledBox(
-                width: ResponsiveValue<double?>(
-                  context,
-                  conditionalValues: <Condition<double?>>[
-                    const Condition<double?>.equals(name: MOBILE, value: 450),
-                    const Condition<double?>.between(
-                      start: 451,
-                      end: 800,
-                      value: 800,
+          // 1. We keep the background color OUTSIDE the animation
+          // so it stays visible when content fades.
+          color: Colors.white,
+
+          // 2. We animate only the content inside
+          child: AnimatedOpacity(
+            opacity: _opacity,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            child: ResponsiveBreakpoints.builder(
+              child: MaxWidthBox(
+                maxWidth: 1920,
+                child: Builder(
+                  builder: (BuildContext context) => ResponsiveScaledBox(
+                    width: ResponsiveValue<double?>(
+                      context,
+                      conditionalValues: <Condition<double?>>[
+                        const Condition<double?>.equals(
+                          name: MOBILE,
+                          value: 450,
+                        ),
+                        const Condition<double?>.between(
+                          start: 451,
+                          end: 800,
+                          value: 800,
+                        ),
+                        const Condition<double?>.between(
+                          start: 801,
+                          end: 1200,
+                          value: 1200,
+                        ),
+                        const Condition<double?>.between(
+                          start: 1201,
+                          end: 1602,
+                          value: 1602,
+                        ),
+                        const Condition<double?>.between(
+                          start: 1603,
+                          end: 1920,
+                          value: 1920,
+                        ),
+                        const Condition<double?>.largerThan(
+                          name: '4K',
+                          value: 1920,
+                        ),
+                      ],
+                    ).value,
+                    child: BouncingScrollWrapper.builder(
+                      context,
+                      child!,
+                      dragWithMouse: kIsWeb ? true : false,
                     ),
-                    const Condition<double?>.between(
-                      start: 801,
-                      end: 1200,
-                      value: 1200,
-                    ),
-                    const Condition<double?>.between(
-                      start: 1201,
-                      end: 1602,
-                      value: 1602,
-                    ),
-                    const Condition<double?>.between(
-                      start: 1603,
-                      end: 1920,
-                      value: 1920,
-                    ),
-                    const Condition<double?>.largerThan(
-                      name: '4K',
-                      value: 1920,
-                    ),
-                  ],
-                ).value,
-                child: BouncingScrollWrapper.builder(
-                  context,
-                  ScrollConfiguration(
-                    behavior: const NoScrollbarScrollBehavior(),
-                    child: child!,
                   ),
-                  dragWithMouse: kIsWeb,
                 ),
               ),
+              breakpoints: <Breakpoint>[
+                const Breakpoint(start: 0, end: 450, name: MOBILE),
+                const Breakpoint(start: 451, end: 800, name: TABLET),
+                const Breakpoint(start: 801, end: 1920, name: DESKTOP),
+                const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
+              ],
             ),
-            breakpoints: <Breakpoint>[
-              const Breakpoint(start: 0, end: 450, name: MOBILE),
-              const Breakpoint(start: 451, end: 800, name: TABLET),
-              const Breakpoint(start: 801, end: 1920, name: DESKTOP),
-              const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
-            ],
           ),
         ),
       ),

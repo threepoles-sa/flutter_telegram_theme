@@ -601,6 +601,12 @@ class AppServicesImplementation extends AppServices {
       case SalonStatus.uncompleted:
         isActionAccessible = false;
         break;
+      case SalonStatus.onboardingIncompleteBeforeReg:
+        isActionAccessible = false;
+        break;
+      case SalonStatus.onboardingIncompleteAfterReg:
+        isActionAccessible = false;
+        break;
     }
 
     return isActionAccessible;
@@ -817,6 +823,8 @@ class AppServicesImplementation extends AppServices {
         AppStrings.usersPurchasesBoxName,
         AppStrings.usersGeneralReportsBoxName,
         AppStrings.workingHoursBoxName,
+        // Module config storage used by `ShareekStoreDataService`
+        AppStrings.moduleConfigStorageBoxName,
       ];
 
       for (final String boxName in boxNames) {

@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:playx_version_update/playx_version_update.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -13,9 +14,7 @@ class ForceUpdateView extends StatelessWidget {
   final PlayxVersionUpdateInfo info;
 
   @override
-  Widget build(BuildContext context) {
-    String iconPath = 'assets/lottie/update.json';
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       body: PopScope(
         canPop: false,
         child: SafeArea(
@@ -30,7 +29,7 @@ class ForceUpdateView extends StatelessWidget {
                       RotatedBox(
                         quarterTurns: 2,
                         child: Lottie.asset(
-                          iconPath,
+                          AppStrings.updateLottie,
                           height: 200,
                           repeat: true,
                           frameRate: FrameRate.max,
@@ -64,5 +63,4 @@ class ForceUpdateView extends StatelessWidget {
         ),
       ),
     );
-  }
 }

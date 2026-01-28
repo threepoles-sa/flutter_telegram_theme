@@ -60,7 +60,6 @@ class BaseViewCubit extends Cubit<BaseViewState> {
             if (appServices.salon?.hasWeekDays ?? false) {
               setupProgress++;
             }
-
             emit(
               state.copyWith(
                 showSalonSetupBanner: setupProgress < totalSetupSteps,

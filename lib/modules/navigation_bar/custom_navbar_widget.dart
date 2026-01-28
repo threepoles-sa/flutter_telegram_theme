@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -13,6 +14,7 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -58,23 +60,91 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
     width: 1,
   );
 
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+
   @override
   void initState() {
     super.initState();
     user = widget.user;
     salon = widget.salon;
-    _currentIndex = widget.currentIndex;
+    // widget.currentIndex is a page index (TabsRouter index). Convert it to the
+    // selected index used by the bottom bar (which may include an action item).
+    _currentIndex = _selectedIndexFromPage(widget.currentIndex);
   }
 
   bool get _shouldShowActionButton =>
       widget.canViewAppointments && widget.canViewPurchases;
 
-  void _updateIndex(int index) {
-    widget.onChanged?.call(index);
+  int _pageIndexFromSelected(int selected) => _shouldShowActionButton
+      ? (selected > 1 ? selected - 1 : selected)
+      : selected;
+
+  int _selectedIndexFromPage(int page) =>
+      _shouldShowActionButton ? (page > 1 ? page + 1 : page) : page;
+
+  void _updateIndex(int selectedIndex) {
+    final int pageIndex = _pageIndexFromSelected(selectedIndex);
+    // Notify parent with page index
+    widget.onChanged?.call(pageIndex);
+    try {
+      widget.pageController.setActiveIndex(pageIndex);
+    } catch (_) {
+      // ignore
+    }
+    setState(() {
+      _currentIndex = selectedIndex;
+    });
+  }
+
+  /// Track bottom navigation tab click events
+  void _trackBottomNavEvent(int selectedIndex) {
+    // Map selected index to event based on tab configuration
+    // Tab order (when both appointments and purchases visible):
+    // 0 = Appointments, 1 = Purchases, 2 = Action (skip), 3 = Reports, 4 = More
+    String? eventName;
+
     if (_shouldShowActionButton) {
-      widget.pageController.setActiveIndex(index > 1 ? index - 1 : index);
+      // 5-item layout with action button in middle
+      switch (selectedIndex) {
+        case 0:
+          eventName = _eventTags.appointmentsScreen;
+          break;
+        case 1:
+          eventName = _eventTags.purchasesScreen;
+          break;
+        // case 2 is the action button, handled separately
+        case 3:
+          eventName = _eventTags.reportsScreen;
+          break;
+        case 4:
+          eventName = _eventTags.moreScreen;
+          break;
+      }
     } else {
-      widget.pageController.setActiveIndex(index);
+      // Layout without action button or reduced tabs
+      final int pageIndex = _pageIndexFromSelected(selectedIndex);
+      switch (pageIndex) {
+        case 0:
+          if (widget.canViewAppointments) {
+            eventName = _eventTags.appointmentsScreen;
+          } else if (widget.canViewPurchases) {
+            eventName = _eventTags.purchasesScreen;
+          }
+          break;
+        case 1:
+          eventName = _eventTags.reportsScreen;
+          break;
+        case 2:
+          eventName = _eventTags.moreScreen;
+          break;
+      }
+    }
+
+    if (eventName != null) {
+      _eventSender?.addEvent(AnalyticsEvent(eventName));
     }
   }
 
@@ -89,7 +159,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
     }
     if (widget.currentIndex != oldWidget.currentIndex) {
       setState(() {
-        _currentIndex = widget.currentIndex;
+        _currentIndex = _selectedIndexFromPage(widget.currentIndex);
       });
     }
   }
@@ -130,6 +200,10 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
               onActionItemSelected: _shouldShowActionButton
                   ? () {
+                      // Track main add appointment button click
+                      _eventSender?.addEvent(
+                        AnalyticsEvent(_eventTags.mainAddAppointmentClicked),
+                      );
                       if (!appServices.isFunctionAccessible(
                         action: FunctionAction.addReservation,
                         showSheet: true,
@@ -143,8 +217,12 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                           onReservationCreated: (Reservation value) {
                             if (GetIt.I
                                 .isRegistered<ReservationManagementCubit>()) {
-                              GetIt.I<ReservationManagementCubit>()
-                                  .updateReservationGroup();
+                              final ReservationManagementCubit cubit =
+                                  GetIt.I<ReservationManagementCubit>();
+                              cubit.upsertReservation(
+                                value,
+                                refreshAfter: true,
+                              );
                             }
                           },
                         ),
@@ -154,6 +232,9 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
               // If the current index is the same as the selected index, then go back to the root if there is a child.
               onItemSelected: (int index) {
+                // Track bottom nav tab clicks
+                _trackBottomNavEvent(index);
+
                 if (index == _currentIndex) {
                   if (widget.pageController.canPop()) {
                     appRouter.maybePopTop();

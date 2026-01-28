@@ -4,25 +4,27 @@ class RegisterState extends Equatable {
   final RequestStatus requestStatus;
   final String? salonName;
   final String? phoneNumber;
-  final String? password;
   final String? referralCode;
   final Placemark? address;
   final PlaceGeometry? placeGeometry;
   final List<WeekDay>? weekDays;
   final PlatformFile? salonLogo;
   final PlatformFile? commercialRegister;
-  final bool isPasswordObscure;
 
   final Country selectedCountry;
+
+  /// OTP-related fields for onboarding integration
+  final String? otpDialCode;
+  final String? otpPhoneNumber;
+  final String? otpCode;
+  final String? otpObjectId;
+  final Object? registrationRequestBody;
 
   /// Is salon name valid.
   final bool isSalonNameValid;
 
   // /// Is phone number valid.
   final bool isPhoneNumberValid;
-
-  /// Is password valid.
-  final bool isPasswordValid;
 
   /// Is referral code valid.
   final bool isReferralCodeValid;
@@ -36,18 +38,20 @@ class RegisterState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.salonName,
     this.phoneNumber,
-    this.password,
     this.referralCode,
     this.address,
     this.placeGeometry,
     this.weekDays,
     this.salonLogo,
     this.commercialRegister,
+    this.otpDialCode,
+    this.otpPhoneNumber,
+    this.otpCode,
+    this.otpObjectId,
+    this.registrationRequestBody,
     this.isSalonNameValid = false,
     this.isPhoneNumberValid = false,
-    this.isPasswordValid = false,
     this.isReferralCodeValid = true,
-    this.isPasswordObscure = true,
     this.currentFocusNode,
   });
 
@@ -55,38 +59,37 @@ class RegisterState extends Equatable {
     RequestStatus? requestStatus,
     String? salonName,
     String? phoneNumber,
-    String? password,
     String? referralCode,
     Placemark? address,
     PlaceGeometry? placeGeometry,
     List<WeekDay>? weekDays,
     PlatformFile? salonLogo,
     PlatformFile? commercialRegister,
-    bool? isPasswordVisible,
     bool? isSalonNameValid,
     bool? isPhoneNumberValid,
-    bool? isPasswordValid,
     bool? isReferralCodeValid,
     String? currentFocusNode,
+    String? otpDialCode,
+    String? otpPhoneNumber,
+    String? otpCode,
+    String? otpObjectId,
+    Object? registrationRequestBody,
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
-    bool updatePassword = false,
+    bool clearOtpData = false,
     Uint8List? commercialRegisterByte,
     Country? selectedCountry,
   }) => RegisterState(
     requestStatus: requestStatus ?? this.requestStatus,
     salonName: salonName ?? this.salonName,
     phoneNumber: phoneNumber ?? this.phoneNumber,
-    password: updatePassword ? password : (password ?? this.password),
     referralCode: referralCode ?? this.referralCode,
     address: address ?? this.address,
     placeGeometry: placeGeometry ?? this.placeGeometry,
     weekDays: weekDays ?? this.weekDays,
     salonLogo: salonLogo ?? this.salonLogo,
-    isPasswordObscure: isPasswordVisible ?? isPasswordObscure,
     isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
     isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
-    isPasswordValid: isPasswordValid ?? this.isPasswordValid,
     isReferralCodeValid: isReferralCodeValid ?? this.isReferralCodeValid,
     commercialRegister: clearCommercialRegister
         ? null
@@ -95,33 +98,43 @@ class RegisterState extends Equatable {
         ? null
         : currentFocusNode ?? this.currentFocusNode,
     selectedCountry: selectedCountry ?? this.selectedCountry,
+    otpDialCode: clearOtpData ? null : (otpDialCode ?? this.otpDialCode),
+    otpPhoneNumber: clearOtpData
+        ? null
+        : (otpPhoneNumber ?? this.otpPhoneNumber),
+    otpCode: clearOtpData ? null : (otpCode ?? this.otpCode),
+    otpObjectId: clearOtpData ? null : (otpObjectId ?? this.otpObjectId),
+    registrationRequestBody: clearOtpData
+        ? null
+        : (registrationRequestBody ?? this.registrationRequestBody),
   );
 
   /// Is form valid.
   /// Validate [salonName], [phoneNumber] and [password].
   /// Returns true if the form is valid, otherwise returns false.
   ///
-  bool get isFormValid =>
-      isSalonNameValid && isPhoneNumberValid && isPasswordValid;
+  bool get isFormValid => isSalonNameValid && isPhoneNumberValid;
 
   @override
   List<Object?> get props => <Object?>[
     requestStatus,
     salonName,
     phoneNumber,
-    password,
     referralCode,
     address,
     placeGeometry,
     weekDays,
     salonLogo,
     commercialRegister,
-    isPasswordObscure,
     isSalonNameValid,
     isPhoneNumberValid,
-    isPasswordValid,
     isReferralCodeValid,
     selectedCountry,
     currentFocusNode,
+    otpDialCode,
+    otpPhoneNumber,
+    otpCode,
+    otpObjectId,
+    registrationRequestBody,
   ];
 }

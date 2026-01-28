@@ -4,11 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
-import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/services/ui_remote_elements.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/custom_tooltip.dart';
@@ -226,9 +224,6 @@ class _RoleCardsList extends StatelessWidget {
     children: availableRoles.map((UserRole role) {
       final bool isSelected = selectedRoles.any((r) => r.value == role.value);
       final bool isLastSelectedRole = isSelected && selectedRoles.length == 1;
-      final bool isComingSoon =
-          (!FeatureControl.instance.isNewRolesEnabled && flavor.isProduction) &&
-          (role.isAppointmentsManager || role.isPurchasesManager);
       return _RoleCard(
         role: role,
         isSelected: isSelected,
@@ -236,7 +231,6 @@ class _RoleCardsList extends StatelessWidget {
         isLoading: isLoading,
         textTheme: textTheme,
         openManageDirect: openManageDirect,
-        isComingSoon: isComingSoon,
       );
     }).toList(),
   );
@@ -251,7 +245,6 @@ class _RoleCard extends StatelessWidget {
     required this.isLoading,
     required this.textTheme,
     this.openManageDirect = false,
-    this.isComingSoon = false,
   });
 
   final UserRole role;
@@ -260,7 +253,6 @@ class _RoleCard extends StatelessWidget {
   final bool isLoading;
   final TextTheme textTheme;
   final bool openManageDirect;
-  final bool isComingSoon;
 
   @override
   Widget build(BuildContext context) {
@@ -277,7 +269,7 @@ class _RoleCard extends StatelessWidget {
         curve: Curves.easeInOut,
         margin: const EdgeInsets.only(bottom: 12.0),
         child: InkWell(
-          onTap: (isLoading || isLastSelectedRole || isComingSoon)
+          onTap: (isLoading || isLastSelectedRole)
               ? null
               : () {
                   PremiumHelper.wrapMethodWithPremium(
@@ -317,7 +309,7 @@ class _RoleCard extends StatelessWidget {
               children: <Widget>[
                 // Icon (faded when coming soon)
                 Opacity(
-                  opacity: isComingSoon ? 0.6 : 1.0,
+                  opacity: 1.0,
                   child: _RoleIcon(
                     roleIcon: roleIcon,
                     isSelected: isSelected,
@@ -328,7 +320,7 @@ class _RoleCard extends StatelessWidget {
                 // Title and description (faded when coming soon)
                 Expanded(
                   child: Opacity(
-                    opacity: isComingSoon ? 0.6 : 1.0,
+                    opacity: 1.0,
                     child: _RoleTextContent(
                       roleTitle: roleTitle,
                       roleDescription: roleDescription,
@@ -339,13 +331,7 @@ class _RoleCard extends StatelessWidget {
                 ),
 
                 // Soon badge or selection indicator (badge stays fully opaque)
-                if (isComingSoon)
-                  _SoonBadge(textTheme: textTheme)
-                else
-                  Opacity(
-                    opacity: isComingSoon ? 0.6 : 1.0,
-                    child: _SelectionIndicator(isSelected: isSelected),
-                  ),
+                _SelectionIndicator(isSelected: isSelected),
               ],
             ),
           ),
@@ -491,29 +477,5 @@ class _SelectionIndicator extends StatelessWidget {
               border: Border.all(color: kBlackColor900, width: 2),
             ),
           ),
-  );
-}
-
-/// "Soon" badge for coming soon roles.
-class _SoonBadge extends StatelessWidget {
-  const _SoonBadge({required this.textTheme});
-
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-    decoration: BoxDecoration(
-      color: kOrangeColor.withValues(alpha: 0.15),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: kOrangeColor.withValues(alpha: 0.3), width: 1),
-    ),
-    child: Text(
-      LocaleKeys.coming_soon.tr(),
-      style: textTheme.labelMedium?.copyWith(
-        color: kOrangeColor,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
   );
 }

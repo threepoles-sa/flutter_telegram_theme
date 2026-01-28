@@ -30,9 +30,9 @@ import 'package:salon_template/modules/reservation_management/calendar_day_detai
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_legend.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_view.dart';
+import 'package:salon_template/modules/reservation_management/widgets/reservation_floating_toolbar.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_three_days_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/view_mode_tab_bar.dart';
-import 'package:salon_template/modules/reservation_management/widgets/reservation_floating_toolbar.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -51,6 +51,7 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
@@ -222,17 +223,26 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         });
   }
 
-  void sendReservationCardClickEvent(String reservationId) =>
-      _eventSender?.addEvent(
-        AnalyticsEvent(
-          _eventTags.itemClicked,
-          properties: <String, dynamic>{
-            'item_name': 'reservation_card',
-            'reservation_id': reservationId,
-            'salon_id': salon.id,
-          },
-        ),
-      );
+  void sendReservationCardClickEvent(Reservation reservation, User specialist) {
+    final String dayName = DateFormat('EEEE').format(reservation.startTime);
+    
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.appointmentClicked,
+        properties: <String, dynamic>{
+          'id': int.tryParse(reservation.id ?? '') ?? (reservation.id ?? ''),
+          'number': int.tryParse(reservation.id ?? '') ?? (reservation.id ?? ''),
+          'date': DateFormat('yyyy-MM-dd').format(reservation.startTime),
+          'time': DateFormat('HH:mm').format(reservation.startTime),
+          'day_name': dayName,
+          'status': reservation.status.name,
+          'amount': reservation.totalPrice.toString(),
+          'specialist_name': specialist.name,
+          'services': reservation.services.map((s) => s.name).toList(),
+        },
+      ),
+    );
+  }
 
   void _dismissLegend(UserPreferences userPreferences) {
     // Hide the legend in state. Prefer the cubit registered in GetIt
@@ -330,6 +340,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                       NewReservationRoute(
                         initialDateTime: selectedDateTime,
                         isQuickTimeMode: !hasTime,
+                        onReservationCreated: (Reservation value) {
+                          final cubit = context
+                              .read<ReservationManagementCubit>();
+                          if (cubit.isClosed) return;
+                          cubit.upsertReservation(value, refreshAfter: true);
+                        },
                       ),
                     );
                   },
@@ -1069,18 +1085,18 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                       )
                                       ? appRouter.push(
                                           NewReservationRoute(
-                                            onReservationCreated: (Reservation value) =>
-                                                context
-                                                    .read<
-                                                      ReservationManagementCubit
-                                                    >()
-                                                    .isClosed
-                                                ? null
-                                                : context
+                                            onReservationCreated:
+                                                (Reservation value) {
+                                                  final cubit = context
                                                       .read<
                                                         ReservationManagementCubit
-                                                      >()
-                                                      .updateReservationGroup(),
+                                                      >();
+                                                  if (cubit.isClosed) return;
+                                                  cubit.upsertReservation(
+                                                    value,
+                                                    refreshAfter: true,
+                                                  );
+                                                },
                                           ),
                                         )
                                       : null,
@@ -1188,9 +1204,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             isSelected:
                                 widget.selectedReservationId == reservation.id,
                             onPress: () {
-                              sendReservationCardClickEvent(
-                                reservation.id ?? '',
-                              );
+                              sendReservationCardClickEvent(reservation, specialist);
                               // Always navigate using the router - URL is the source of truth
                               context.router.navigate(
                                 ReservationDetailsRoute(
@@ -1252,7 +1266,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                       isSelected:
                           widget.selectedReservationId == reservation.id,
                       onPress: () {
-                        sendReservationCardClickEvent(reservation.id ?? '');
+                        sendReservationCardClickEvent(reservation, specialist);
                         // Always navigate using the router - URL is the source of truth
                         context.router.navigate(
                           ReservationDetailsRoute(

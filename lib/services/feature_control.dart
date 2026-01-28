@@ -173,8 +173,4 @@ extension FeatureControlExtension on FeatureControl {
   bool get isCustomerSiteManagementEnabled =>
       flavor.isNotProduction ||
       isFeatureEnabled('customer_site_management', defaultValue: false);
-
-  /// Convenience boolean to check if the remote flag `new_roles` is enabled.
-  bool get isNewRolesEnabled =>
-      isFeatureEnabled('new_roles', defaultValue: false);
 }
