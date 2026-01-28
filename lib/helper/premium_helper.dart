@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:lottie/lottie.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -94,41 +96,55 @@ class PremiumHelper {
             }
           }
         : null,
-    widget: (BuildContext context) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        // Premium icon
-        Lottie.asset(
-          AppStrings.premiumLottie,
-          height: 150,
-          width: 150,
-          repeat: false,
-          frameRate: FrameRate.max,
-        ),
-
-        const SizedBox(height: 20),
-
-        // Localized fixed description
-        Text(
-          LocaleKeys.premium_sheet_description.tr(),
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w500,
+    widget: (BuildContext context) => SizedBox(
+      height: 760,
+      child: Column(
+        spacing: 20,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          // Premium icon
+          Lottie.asset(
+            AppStrings.premiumLottie,
+            height: 150,
+            width: 150,
+            repeat: false,
+            frameRate: FrameRate.max,
           ),
-          textAlign: TextAlign.center,
-        ),
 
-        const SizedBox(height: 24),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              physics: const BouncingScrollPhysics(),
+              children: <Widget>[
+                // Localized fixed description
+                Text(
+                  LocaleKeys.premium_benefits_title.tr(),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.tertiary,
+                    fontSize: 25,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const Gap(6),
+                Text(
+                  LocaleKeys.premium_benefits_subtitle.tr(),
+                  style: const TextStyle(fontSize: 20),
+                  textAlign: TextAlign.center,
+                ),
 
-        Expanded(
-          child: BenefitsCard(
-            categories: getBenefitCategories(
-              languageCode: context.locale.languageCode,
+                const Gap(24),
+
+                BenefitsCard(
+                  categories: getBenefitCategories(
+                    languageCode: context.locale.languageCode,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 
@@ -197,73 +213,248 @@ class PremiumHelper {
     return null;
   }
 
-  static const String _benefitsFallbackJson = '''{
-  "en": {
-    "Management": {
-      "benefits": [
-        "Supervisor Authority for Specialists",
-        "Specialist Contracts",
-        "Specialist Incentives & Deductions",
-        "Service Packages/Bundles Management"
-      ],
-      "color": "D95E3B",
-      "icon": "management_icon"
-    }, 
-    "Payments": {
-      "benefits": [
-        "Send Client Invoices via WhatsApp (Automatic Sending)"
-      ],
-      "color": "2E8B57",
-      "icon": "payments_icon"
-    }, 
-    "Reports & Analytics": {
-      "benefits": [
-        "Detailed Specialist Reports"
-      ],
-      "color": "3B6BD9",
-      "icon": "reports_icon"
-    }, 
-    "Settings": {
-      "benefits": [
-        "Quick Account Switching"
-      ],
-      "color": "C94C9C",
-      "icon": "settings_icon"
+  static const String _benefitsFallbackJson = '''
+{
+    "en": {
+        "Management": {
+            "benefits": [
+                "Supervisor Authority for Specialists",
+                "Specialist Contracts",
+                "Specialist Incentives & Deductions",
+                "Service Packages/Bundles Management",
+                "Multi-Account Salon Management"
+            ],
+            "color": "FF9792",
+            "icon": "ri_admin-line"
+        },
+        "Payments": {
+            "benefits": [
+                "Send Client Invoices via WhatsApp (Automatic Sending)"
+            ],
+            "color": "72C5BA",
+            "icon": "hugeicons_payment-02"
+        },
+        "Reports & Analytics": {
+            "benefits": [
+                "Detailed Specialist Reports",
+                "Advanced Date Filters"
+            ],
+            "color": "529FFB",
+            "icon": "lsicon_report-outline"
+        },
+        "Settings": {
+            "benefits": [
+                "Quick Account Switching"
+            ],
+            "color": "EEABDF",
+            "icon": "lsicon_setting-outline"
+        }
+    },
+    "ar": {
+        "الإدارة": {
+            "benefits": [
+                "صلاحيات إشرافية متقدمة",
+                "إدارة شاملة للعقود وتتبع التوظيف",
+                "تقارير مالية مفصلة وتحليلات",
+                "حزم خدمات مخصصة وحزم تسعير",
+                "إدارة حسابات متعددة للصالونات"
+            ],
+            "color": "FF9792",
+            "icon": "ri_admin-line"
+        },
+        "المدفوعات": {
+            "benefits": [
+                "إرسال فواتير العملاء عبر واتساب (إرسال تلقائي)"
+            ],
+            "color": "72C5BA",
+            "icon": "hugeicons_payment-02"
+        },
+        "التقارير والتحليلات": {
+            "benefits": [
+                "تقارير متقدمة وتصفية تواريخ مخصصة"
+            ],
+            "color": "529FFB",
+            "icon": "lsicon_report-outline"
+        },
+        "الإعدادات": {
+            "benefits": [
+                "تبديل سريع بين الحسابات"
+            ],
+            "color": "EEABDF",
+            "icon": "lsicon_setting-outline"
+        }
+    },
+    "fr": {
+        "Gestion": {
+            "benefits": [
+                "Autorité de supervision pour les spécialistes",
+                "Contrats des spécialistes",
+                "Primes et déductions des spécialistes",
+                "Gestion des packages/offres de services",
+                "Gestion multi-comptes des salons"
+            ],
+            "color": "FF9792",
+            "icon": "ri_admin-line"
+        },
+        "Paiements": {
+            "benefits": [
+                "Envoyer les factures clients via WhatsApp (envoi automatique)"
+            ],
+            "color": "72C5BA",
+            "icon": "hugeicons_payment-02"
+        },
+        "Rapports & Analyses": {
+            "benefits": [
+                "Rapports détaillés des spécialistes",
+                "Filtres de date avancés"
+            ],
+            "color": "529FFB",
+            "icon": "lsicon_report-outline"
+        },
+        "Paramètres": {
+            "benefits": [
+                "Changement de compte rapide"
+            ],
+            "color": "EEABDF",
+            "icon": "lsicon_setting-outline"
+        }
+    },
+    "ur": {
+        "انتظام": {
+            "benefits": [
+                "ماہرین کے لیے سپروائزر اتھارٹی",
+                "ماہرین کے معاہدے",
+                "ماہرین کے مراعات اور کٹوتیاں",
+                "سروس پیکجز/بنڈلز کا انتظام",
+                "مالٹی اکاؤنٹ سیلون مینجمنٹ"
+            ],
+            "color": "FF9792",
+            "icon": "ri_admin-line"
+        },
+        "ادائیگیاں": {
+            "benefits": [
+                "واٹس ایپ کے ذریعے کلائنٹ کو انوائس بھیجیں (خودکار بھیجنا)"
+            ],
+            "color": "72C5BA",
+            "icon": "hugeicons_payment-02"
+        },
+        "رپورٹس اور تجزیات": {
+            "benefits": [
+                "ماہرین کی تفصیلی رپورٹس"
+            ],
+            "color": "529FFB",
+            "icon": "lsicon_report-outline"
+        },
+        "ترتیبات": {
+            "benefits": [
+                "فوری اکاؤنٹ سوئچنگ"
+            ],
+            "color": "EEABDF",
+            "icon": "lsicon_setting-outline"
+        }
+    },
+    "tr": {
+        "Yönetim": {
+            "benefits": [
+                "Uzmanlar için Süpervizör Yetkisi",
+                "Uzman Sözleşmeleri",
+                "Uzman Teşvikleri ve Kesintileri",
+                "Hizmet Paketleri/Setlerinin Yönetimi",
+                "Çoklu Hesap Salon Yönetimi"
+            ],
+            "color": "FF9792",
+            "icon": "ri_admin-line"
+        },
+        "Ödemeler": {
+            "benefits": [
+                "WhatsApp Üzerinden Müşteri Faturaları Gönderme (Otomatik GöNDERIM)"
+            ],
+            "color": "72C5BA",
+            "icon": "hugeicons_payment-02"
+        },
+        "Raporlar ve Analizler": {
+            "benefits": [
+                "Detaylı Uzman Raporları"
+            ],
+            "color": "529FFB",
+            "icon": "lsicon_report-outline"
+        },
+        "Ayarlar": {
+            "benefits": [
+                "Hızlı Hesap Değiştirme"
+            ],
+            "color": "EEABDF",
+            "icon": "lsicon_setting-outline"
+        }
+    },
+    "tl": {
+        "Pamamahala": {
+            "benefits": [
+                "Awtoridad ng Superbisor para sa mga Espesyalista",
+                "Mga Kontrata ng Espesyalista",
+                "Mga Insentibo at Bawas ng Espesyalista",
+                "Pamamahala ng mga Service Package/Bundle",
+                "Multi-Account Salon Management"
+            ],
+            "color": "FF9792",
+            "icon": "ri_admin-line"
+        },
+        "Mga Pagbabayad": {
+            "benefits": [
+                "Magpadala ng mga Invoice ng Kliyente sa pamamagitan ng WhatsApp (Awtomatikong Pagpapadala)"
+            ],
+            "color": "72C5BA",
+            "icon": "hugeicons_payment-02"
+        },
+        "Mga Ulat at Pagsusuri": {
+            "benefits": [
+                "Mga Detalyadong Ulat ng Espesyalista"
+            ],
+            "color": "529FFB",
+            "icon": "lsicon_report-outline"
+        },
+        "Mga Setting": {
+            "benefits": [
+                "Mabilis na Paglipat ng Account"
+            ],
+            "color": "EEABDF",
+            "icon": "lsicon_setting-outline"
+        }
+    },
+    "ceb": {
+        "Pagdumala": {
+            "benefits": [
+                "Awtoridad sa Superbisor alang sa mga Espesyalista",
+                "Mga Kontrata sa Espesyalista",
+                "Mga Insentibo ug Kaltas sa Espesyalista",
+                "Pagdumala sa mga Pakete/Bundle sa Serbisyo",
+                "Multi-Account Salon Management"
+            ],
+            "color": "FF9792",
+            "icon": "ri_admin-line"
+        },
+        "Mga Bayad": {
+            "benefits": [
+                "Ipadala ang mga Invoice sa Kliyente pinaagi sa WhatsApp (Awtomatikong Pagpadala)"
+            ],
+            "color": "72C5BA",
+            "icon": "hugeicons_payment-02"
+        },
+        "Mga Report ug Analitika": {
+            "benefits": [
+                "Detalyadong mga Report sa Espesyalista"
+            ],
+            "color": "529FFB",
+            "icon": "lsicon_report-outline"
+        },
+        "Mga Setting": {
+            "benefits": [
+                "Dali nga Pagbalhin sa Account"
+            ],
+            "color": "EEABDF",
+            "icon": "lsicon_setting-outline"
+        }
     }
-  },
-  "ar": {
-    "الإدارة": {
-      "benefits": [
-        "صلاحيات إشرافية متقدمة وإدارة الأدوار",
-        "إدارة شاملة للعقود وتتبع التوظيف",
-        "تقارير مالية مفصلة وتحليلات",
-        "حزم خدمات مخصصة وحزم تسعير",
-        "إدارة حسابات متعددة للصالونات"
-      ],
-      "color": "D95E3B",
-      "icon": "management_icon"
-    },
-    "المدفوعات": {
-      "benefits": [
-        "إرسال فواتير العملاء عبر واتساب (إرسال تلقائي)"
-      ],
-      "color": "2E8B57",
-      "icon": "payments_icon"
-    },
-    "التقارير والتحليلات": {
-      "benefits": [
-        "تقارير متقدمة وتصفية تواريخ مخصصة"
-      ],
-      "color": "3B6BD9",
-      "icon": "reports_icon"
-    },
-    "الإعدادات": {
-      "benefits": [
-        "تبديل سريع بين الحسابات"
-      ],
-      "color": "C94C9C",
-      "icon": "settings_icon"
-    }
-  }
-}''';
+}
+''';
 }

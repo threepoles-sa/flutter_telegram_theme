@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
+import 'package:salon_template/helper/dev_mode_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:event_tracker/event_tracking.dart';
@@ -21,7 +22,6 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
-import 'package:salon_template/helper/dev_mode_helper.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
@@ -43,6 +43,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'new_reservation_state.dart';
@@ -79,9 +80,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     this.reservationId,
     Reservation? reservation,
     Client? client,
-    List<Service> availableServices = const <Service>[],
-    List<ServicesPackage> availableServicesPackages = const <ServicesPackage>[],
-    List<User> availableUsers = const <User>[],
+    List<Service>? availableServices,
+    List<ServicesPackage>? availableServicesPackages,
+    List<User>? availableUsers,
   }) : super(
          NewReservationState(
            reservation: reservation,
@@ -111,8 +112,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
            originalSelectedServicesPackages: reservation?.servicesPackage,
            originalClient: client,
            originalIsDone: reservation?.startTime.isPast,
-           foundedServices: availableServices,
-           foundedServicesPackages: availableServicesPackages,
+           foundedServices: availableServices ?? <Service>[],
+           foundedServicesPackages:
+               availableServicesPackages ?? <ServicesPackage>[],
            servicesPageIndex: 0, // <-- Add this line
          ),
        ) {
@@ -641,7 +643,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void addService(Service service) {
     final List<Service> availableServices = List<Service>.from(
-      state.availableServices,
+      state.availableServices ?? const <Service>[],
     );
 
     // Check if the service already exists in the available services
@@ -664,7 +666,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   }
 
   void addSpecialist(User specialist) {
-    final List<User> availableUsers = List<User>.from(state.availableUsers);
+    final List<User> availableUsers = List<User>.from(
+      state.availableUsers ?? const <User>[],
+    );
 
     // Check if the specialist already exists in the available users
     if (availableUsers.any((User u) => u.id == specialist.id)) {
@@ -833,7 +837,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   /// Perform the actual client search via repository
   Future<void> _performClientSearch({String? name, String? phoneNumber}) async {
     try {
-      final Either<ApiException, List<Client>> result =
+      final Either<ApiException, QueryList<Client>> result =
           await _reservationRepository.getClients(
             name: name,
             phoneNumber: phoneNumber,
@@ -847,9 +851,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             emit(state.copyWith(isSearchingClients: false));
           }
         },
-        (List<Client> clients) {
+        (QueryList<Client> clients) {
           if (!isClosed) {
-            emit(state.copyWith(clients: clients, isSearchingClients: false));
+            emit(
+              state.copyWith(clients: clients.data, isSearchingClients: false),
+            );
           }
         },
       );
@@ -1263,14 +1269,16 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       selectedServicesPackages: <ServicesPackage>[],
       client: null,
       isDone: true,
-      selectedSpecialistId: state.availableUsers.length == 1
-          ? state.availableUsers.first.id
+      selectedSpecialistId: state.availableUsers?.length == 1
+          ? state.availableUsers!.first.id
           : null,
       availableServices: state.availableServices,
       availableServicesPackages: state.availableServicesPackages,
-      foundedServices: List<Service>.from(state.availableServices),
+      foundedServices: List<Service>.from(
+        state.availableServices ?? const <Service>[],
+      ),
       foundedServicesPackages: List<ServicesPackage>.from(
-        state.availableServicesPackages,
+        state.availableServicesPackages ?? const <ServicesPackage>[],
       ),
       availableUsers: state.availableUsers,
       clients: state.clients,
@@ -1310,8 +1318,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         state.copyWith(
           servicesPageIndex: index,
           searchQuery: '',
-          foundedServices: state.availableServices,
-          foundedServicesPackages: state.availableServicesPackages,
+          foundedServices: state.availableServices ?? const <Service>[],
+          foundedServicesPackages:
+              state.availableServicesPackages ?? const <ServicesPackage>[],
         ),
       );
     } else {
@@ -1321,13 +1330,14 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void updateSearchQuery(String query) {
     final String trimmedQuery = query.trim();
-    final List<Service> foundedServices = state.availableServices
-        .toList()
-        .search(trimmedQuery);
-    final List<ServicesPackage> foundedServicesPackages = state
-        .availableServicesPackages
-        .toList()
-        .search(trimmedQuery);
+    final List<Service> foundedServices =
+        (state.availableServices ?? const <Service>[]).toList().search(
+          trimmedQuery,
+        );
+    final List<ServicesPackage> foundedServicesPackages =
+        (state.availableServicesPackages ?? const <ServicesPackage>[])
+            .toList()
+            .search(trimmedQuery);
     emit(
       state.copyWith(
         searchQuery: trimmedQuery,
@@ -1421,10 +1431,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
     } else {
       final Reservation? r = state.reservation;
-      final User? specialist = state.availableUsers.firstWhereOrNull(
+      final User? specialist = state.availableUsers?.firstWhereOrNull(
         (User u) => u.id == r?.specialistId,
       );
-      final User? createdBy = state.availableUsers.firstWhereOrNull(
+      final User? createdBy = state.availableUsers?.firstWhereOrNull(
         (User u) => u.id == r?.createdBy,
       );
       final String dayName = r != null

@@ -97,6 +97,11 @@ const Color kGrayColor500 = Color(0xFF727272);
 const Color kLightGrayColor = Color(0xFFC8C7C7);
 const Color kLighterGrayColor = Color(0xFFEFEFF0);
 
+const Color kLightGrayF2 = Color(0xFFF2F2F2);
+
+// Soft gray-blue used in UI accents
+const Color kSoftGrayBlue = Color(0xFFDEE5E5); // #DEE5E5
+
 // Black shades
 const Color kBlackColor = Colors.black;
 const Color kBlackColor900 = Color(0xFF565656);
@@ -110,7 +115,9 @@ const Color kBlackColor500 = Color(0xFFF7F7F7);
 const Color kGreenColor = Color(0xFF2BC761);
 const Color kGreenColor100 = Color(0xFFEAF9EF);
 const Color kLightGreenColor = Color(0xFFAFD3CE);
-const Color kDarkGreenColor = Color.fromARGB(255, 89, 160, 150);
+const Color kDarkGreenColor = Color(0xFF59A096);
+const Color kTealColor = Color(0xFF67B8AC);
+const Color kTealColor100 = Color(0xFFD9EAE7);
 
 // Red shades
 const Color kRedColor = Color(0xFFFF3D35);
@@ -138,6 +145,8 @@ const Color kPrimaryColor300 = Color(0xFFD3E7E4);
 const Color kPrimaryColorBrighterOld = Color(0xFFE3F6FA);
 const Color kPrimaryColorBrighter = kLightGreenColor;
 const Color kPrimaryColorDark = kDarkGreenColor;
+// Alternate primary shade requested: #DFEDEB
+const Color kPrimaryColorAlt = Color(0xFFDFEDEB);
 const Color kOnBoardingPrimaryColor = Color(0xFF111828);
 
 // Secondary colors
@@ -148,10 +157,11 @@ const Color kBrownColor = Color(0xFF3F2305);
 const Color kBrownColorBrighter = Color(0xFFF2EAD3);
 
 // Blue shades
-const Color kBlueColor = Color(0xFF3A7BD5);
+const Color kBlueColor = Color(0xFF2283FA);
 const Color kBlueColor500 = Color(0xFF2193b0);
 const Color kBlue400 = Color.fromARGB(255, 99, 155, 219);
-const Color kBlue100 = Color(0xFFE6F0FA);
+const Color kBlue200 = Color(0xFF77B4DC);
+const Color kBlue100 = Color(0xFFD2E6F7);
 
 // Purple shades
 const Color kPurpleColor = Color(0xFF5756D2);

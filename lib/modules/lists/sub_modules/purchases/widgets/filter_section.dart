@@ -1,4 +1,5 @@
-part of '../purchases_management_view.dart';
+// Deprecated: purchases filter moved to PurchasesFiltersSheet.
+/*
 
 class FilterSection extends StatelessWidget {
   final String currency;
@@ -882,3 +883,4 @@ class FilterSection extends StatelessWidget {
     );
   }
 }
+*/

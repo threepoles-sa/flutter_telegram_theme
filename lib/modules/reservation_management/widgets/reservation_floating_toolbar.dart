@@ -66,7 +66,9 @@ class ReservationFloatingToolbar extends StatelessWidget {
               final RequestStatus calendarStatus = tuple.value2;
               final bool showCalendarSuccess = tuple.value3;
               final bool isTimelineExpanded = tuple.value4;
-              final bool viewModeIsList = viewMode == ReservationViewMode.list;
+              final bool viewModeIsList =
+                  viewMode == ReservationViewMode.list ||
+                  viewMode == ReservationViewMode.currentDay;
 
               return SafeArea(
                 child: M3FloatingToolbar(

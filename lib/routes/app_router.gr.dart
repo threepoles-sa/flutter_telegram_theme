@@ -93,6 +93,53 @@ class BaseRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [ClientDetailsView]
+class ClientDetailsRoute extends PageRouteInfo<ClientDetailsRouteArgs> {
+  ClientDetailsRoute({
+    required String id,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ClientDetailsRoute.name,
+         args: ClientDetailsRouteArgs(id: id, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'ClientDetailsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ClientDetailsRouteArgs>();
+      return ClientDetailsView(id: args.id, key: args.key);
+    },
+  );
+}
+
+class ClientDetailsRouteArgs {
+  const ClientDetailsRouteArgs({required this.id, this.key});
+
+  final String id;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ClientDetailsRouteArgs{id: $id, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ClientDetailsRouteArgs) return false;
+    return id == other.id && key == other.key;
+  }
+
+  @override
+  int get hashCode => id.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [CreatePostView]
 class CreatePostRoute extends PageRouteInfo<CreatePostRouteArgs> {
   CreatePostRoute({
@@ -373,6 +420,22 @@ class HelpCenterRouteArgs {
 
   @override
   int get hashCode => key.hashCode ^ title.hashCode ^ query.hashCode;
+}
+
+/// generated route for
+/// [HomeView]
+class HomeRoute extends PageRouteInfo<void> {
+  const HomeRoute({List<PageRouteInfo>? children})
+    : super(HomeRoute.name, initialChildren: children);
+
+  static const String name = 'HomeRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const HomeView();
+    },
+  );
 }
 
 /// generated route for
@@ -1809,6 +1872,22 @@ class ReservationManagementRouteArgs {
 
   @override
   int get hashCode => selectedReservationId.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [ReservationWebsiteManagementView]
+class ReservationWebsiteManagementRoute extends PageRouteInfo<void> {
+  const ReservationWebsiteManagementRoute({List<PageRouteInfo>? children})
+    : super(ReservationWebsiteManagementRoute.name, initialChildren: children);
+
+  static const String name = 'ReservationWebsiteManagementRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReservationWebsiteManagementView();
+    },
+  );
 }
 
 /// generated route for

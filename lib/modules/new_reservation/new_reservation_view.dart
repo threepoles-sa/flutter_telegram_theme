@@ -63,6 +63,7 @@ import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -75,6 +76,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/indicator_button.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:super_animations/super_animations.dart';
 import 'package:system_settings_2/system_settings_2.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
@@ -87,6 +89,7 @@ import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 part 'helpers/new_reservation_helpers.dart';
 part 'widgets/client_form.dart';
@@ -264,9 +267,6 @@ class _NewReservationViewState extends State<NewReservationView>
                   reservationId: widget.reservationId,
                   reservation: widget.initReservation,
                   client: widget.initReservation?.client,
-                  availableServices: <Service>[],
-                  availableServicesPackages: <ServicesPackage>[],
-                  availableUsers: <User>[],
                 );
                 cubit
                     .insertSalonData(
@@ -288,8 +288,9 @@ class _NewReservationViewState extends State<NewReservationView>
                                 PermissionKey.createService,
                                 PermissionKey.addTeamMember,
                               ]) &&
-                              (state.availableUsers.isEmpty ||
-                                  state.availableServices.isEmpty)) {
+                              ((state.availableUsers == null ||
+                                      state.availableUsers.isBlank) ||
+                                  (state.availableServices?.isEmpty ?? true))) {
                             SalonSetupHelper.showSetupRequiredInfoSheet(
                               context,
                               availableServices: state.availableServices,
@@ -361,9 +362,9 @@ class _NewReservationViewState extends State<NewReservationView>
                     (
                       BuildContext cubitContext,
                       NewReservationState state,
-                    ) => state.moduleStatus.isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : NewReservationMainLayout(
+                    ) => Skeletonizer(
+                      enabled: state.moduleStatus.isLoading,
+                      child: NewReservationMainLayout(
                         reservationAction: reservationAction,
                         dateFormat: dateFormat,
                         isFunctionActionAccessible: isFunctionActionAccessible,
@@ -412,11 +413,11 @@ class _NewReservationViewState extends State<NewReservationView>
                                     .state;
                                 final Reservation? r = state.reservation;
                                 final User? specialist = state.availableUsers
-                                    .firstWhereOrNull(
+                                    ?.firstWhereOrNull(
                                       (User u) => u.id == r?.specialistId,
                                     );
                                 final User? createdBy = state.availableUsers
-                                    .firstWhereOrNull(
+                                    ?.firstWhereOrNull(
                                       (User u) => u.id == r?.createdBy,
                                     );
                                 final String dayName = r != null
@@ -538,7 +539,6 @@ class _NewReservationViewState extends State<NewReservationView>
                                             widget.onReservationCreated?.call(
                                               reservation,
                                             );
-
                                             isEdit = false;
                                           },
                                       appServices: appServices,
@@ -553,6 +553,7 @@ class _NewReservationViewState extends State<NewReservationView>
                               );
                             },
                       ),
+                    ),
               );
             },
           ),

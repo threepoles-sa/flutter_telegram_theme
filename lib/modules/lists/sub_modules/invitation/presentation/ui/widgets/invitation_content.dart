@@ -4,8 +4,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
-import 'package:lottie/lottie.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -13,27 +14,23 @@ import 'package:salon_template/modules/lists/sub_modules/invitation/data/repos/i
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/cubit/invitation_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/benefits_section.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
-// helpers import removed (not used here)
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class InvitationContent extends StatefulWidget {
-  const InvitationContent({super.key, this.iconSize = 300});
-  final double iconSize;
+  const InvitationContent({super.key});
 
   @override
   State<InvitationContent> createState() => _InvitationContentState();
 }
 
 class _InvitationContentState extends State<InvitationContent> {
-  Timer? _urlTimer;
   Timer? _codeTimer;
-  bool _showUrlCopied = false;
   bool _showCodeCopied = false;
 
   @override
   void dispose() {
-    _urlTimer?.cancel();
     _codeTimer?.cancel();
     super.dispose();
   }
@@ -58,121 +55,68 @@ class _InvitationContentState extends State<InvitationContent> {
         }
 
         final String referralCode = state.invitationModel.referralCode;
-        final String appUrl = state.invitationModel.appUrl;
         return Skeletonizer(
           enabled: state.status.isLoading,
-          child: Skeleton.shade(
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  ListView(
+          child: Column(
+            spacing: 20,
+            children: <Widget>[
+              Expanded(
+                child: Center(
+                  child: ListView(
                     physics: const BouncingScrollPhysics(),
                     padding: kScaffoldPadding,
                     shrinkWrap: true,
                     children: <Widget>[
-                      LottieBuilder.asset(
-                        AppStrings.shareLottie,
-                        height: widget.iconSize,
-                        width: widget.iconSize,
-                      ),
-                      kGap20,
-                      BenefitsSection(benefits: state.invitationModel.benefits),
-                      kGap20,
-                      // App URL Container
-                      InkWell(
-                        onTap: () {
-                          Clipboard.setData(ClipboardData(text: appUrl));
-                          // haptic feedback
-                          HapticFeedback.lightImpact();
-
-                          setState(() {
-                            _showUrlCopied = true;
-                          });
-
-                          _urlTimer?.cancel();
-                          _urlTimer = Timer(const Duration(seconds: 3), () {
-                            if (!mounted) {
-                              return;
-                            }
-                            setState(() {
-                              _showUrlCopied = false;
-                            });
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          decoration: kContainerDecoration,
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Center(
-                              child: Text(
-                                _showUrlCopied
-                                    ? LocaleKeys.url_copied.tr()
-                                    : appUrl,
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(
-                                      decoration: _showUrlCopied
-                                          ? TextDecoration.none
-                                          : TextDecoration.underline,
-                                    ),
+                      Skeleton.keep(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 400),
+                          child: Stack(
+                            fit: StackFit.loose,
+                            clipBehavior: Clip.none,
+                            alignment: Alignment.center,
+                            children: <Widget>[
+                              SvgPicture.asset(
+                                AppStrings.shareLinkPanaImage,
+                                height: 270,
+                                width: 270,
                               ),
-                            ),
+                  
+                              Positioned(
+                                bottom: -70,
+                                height: 120,
+                                child: SvgPicture.asset(
+                                  AppStrings.streamlineWrappedGiftIcon,
+                                  height: 120,
+                                  width: 120,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      kGap20,
-                      // Invitation Code Container
-                      InkWell(
-                        onTap: () {
-                          Clipboard.setData(ClipboardData(text: referralCode));
-                          // haptic feedback
-                          HapticFeedback.lightImpact();
-
-                          setState(() {
-                            _showCodeCopied = true;
-                          });
-
-                          _codeTimer?.cancel();
-                          _codeTimer = Timer(const Duration(seconds: 3), () {
-                            if (!mounted) {
-                              return;
-                            }
-                            setState(() {
-                              _showCodeCopied = false;
-                            });
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          decoration: kContainerDecoration,
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Center(
-                              child: Text(
-                                _showCodeCopied
-                                    ? LocaleKeys.code_copied.tr()
-                                    : referralCode,
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(
-                                      decoration: _showCodeCopied
-                                          ? TextDecoration.none
-                                          : TextDecoration.underline,
-                                    ),
-                              ),
-                            ),
-                          ),
+                      const Gap(60),
+                      Skeleton.keep(
+                        child: BenefitsSection(
+                          benefits: state.invitationModel.benefits,
                         ),
                       ),
                       kGap20,
                     ],
                   ),
-
-                  Row(
+                ),
+              ),
+          
+              Skeleton.shade(
+                child: SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+                  child: Row(
+                    spacing: 14,
                     children: <Widget>[
                       Expanded(
                         child: ElevatedButton.icon(
+                          style: kElevatedOutlinedButtonTheme,
                           onPressed: () {
                             context.read<InvitationCubit>().shareApp(
                               title: LocaleKeys.share_app.tr(),
@@ -182,24 +126,70 @@ class _InvitationContentState extends State<InvitationContent> {
                           label: Text(LocaleKeys.share_app.tr()),
                         ),
                       ),
-                      kGap10,
+                  
                       Expanded(
-                        child: ElevatedButton.icon(
-                          style: kElevatedOutlinedButtonTheme,
+                        child: ElevatedButton(
                           onPressed: () {
-                            context.read<InvitationCubit>().shareCode(
-                              title: LocaleKeys.share_code.tr(),
+                            Clipboard.setData(
+                              ClipboardData(text: referralCode),
                             );
+                            // haptic feedback
+                            HapticFeedback.lightImpact();
+                  
+                            setState(() {
+                              _showCodeCopied = true;
+                            });
+                  
+                            _codeTimer?.cancel();
+                            _codeTimer = Timer(const Duration(seconds: 3), () {
+                              if (!mounted) {
+                                return;
+                              }
+                              setState(() {
+                                _showCodeCopied = false;
+                              });
+                            });
                           },
-                          icon: const Icon(Icons.share),
-                          label: Text(LocaleKeys.share_code.tr()),
+                          // icon: const Icon(Icons.copy),
+                          child: SuperAnimatedListSwitcher(
+                            currentIndex: _showCodeCopied ? 1 : 0,
+                            animations: <SuperAnimationStep>[
+                              const SuperAnimationStep.fade(),
+                              const SuperAnimationStep.scale(
+                                curve: Curves.easeInOut,
+                              ),
+                            ],
+                            items: <Widget>[
+                              // Copy code state
+                              Row(
+                                spacing: 8,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: <Widget>[
+                                  const Icon(Icons.copy),
+                                  Text(LocaleKeys.copy_code.tr()),
+                                ],
+                              ),
+                  
+                              // Copied state
+                              Row(
+                                spacing: 8,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: <Widget>[
+                                  const Icon(Icons.check),
+                                  Text(LocaleKeys.code_copied.tr()),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         );
       },

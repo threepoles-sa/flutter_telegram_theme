@@ -31,6 +31,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/field_container.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/salon_timezone_notice.dart';
+import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -195,78 +196,22 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
           },
           child: Scaffold(
             appBar: AppBar(
-              title: Text(LocaleKeys.opening_hours.tr()),
+              title: Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Text(LocaleKeys.opening_hours.tr()),
+              ),
               leading: NavigationHelper.buildBackButton(context),
               // TODO: Enable specialists working hours
               bottom: isUserAdmin && flavor.isNotProduction
-                  ? PreferredSize(
-                      preferredSize: const Size.fromHeight(48),
-                      child:
-                          BlocSelector<
-                            OpeningHoursCubit,
-                            OpeningHoursState,
-                            int
-                          >(
-                            selector: (OpeningHoursState state) =>
-                                state.selectedTabIndex,
-                            builder: (BuildContext context, int index) =>
-                                Container(
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  decoration: kContainerDecoration.copyWith(
-                                    color: kWhiteColor,
-                                  ),
-                                  child: TabBar(
-                                    isScrollable: false,
-                                    controller: _tabController,
-                                    indicatorSize: TabBarIndicatorSize.tab,
-                                    splashFactory: NoSplash.splashFactory,
-                                    overlayColor:
-                                        WidgetStateProperty.all<Color>(
-                                          kTransparent,
-                                        ),
-                                    labelStyle: context.textTheme.titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w400),
-                                    unselectedLabelColor: kBlackColor900,
-                                    indicatorColor: kBlackColor900,
-                                    labelColor: kBlackColor,
-                                    dividerColor: kTransparent,
-                                    indicator: BoxDecoration(
-                                      color: kPrimaryColor,
-                                      borderRadius: context.isRtl
-                                          ? BorderRadius.horizontal(
-                                              left: index == 1
-                                                  ? const Radius.circular(
-                                                      kRadius,
-                                                    )
-                                                  : Radius.zero,
-                                              right: index == 0
-                                                  ? const Radius.circular(
-                                                      kRadius,
-                                                    )
-                                                  : Radius.zero,
-                                            )
-                                          : BorderRadius.horizontal(
-                                              left: index == 1
-                                                  ? Radius.zero
-                                                  : const Radius.circular(
-                                                      kRadius,
-                                                    ),
-                                              right: index == 0
-                                                  ? Radius.zero
-                                                  : const Radius.circular(
-                                                      kRadius,
-                                                    ),
-                                            ),
-                                    ),
-                                    tabs: <Widget>[
-                                      Tab(text: LocaleKeys.salon.tr()),
-                                      Tab(text: LocaleKeys.specialists.tr()),
-                                    ],
-                                  ),
-                                ),
-                          ),
+                  ? UnderlineTabs(
+                      controller: _tabController,
+                      fillWidth: true,
+                      backgroundColor: kTransparent,
+                      slim: true,
+                      tabs: <String>[
+                        LocaleKeys.salon.tr(),
+                        LocaleKeys.specialists.tr(),
+                      ],
                     )
                   : null,
             ),

@@ -8,6 +8,7 @@ import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
@@ -18,16 +19,13 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/list_extension.dart';
-import 'package:salon_template/data/extensions/services_list_x.dart';
-import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
-import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/calendar_day_detail_view.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/modules/reservation_management/widgets/global_filter_button.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_legend.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_calendar_view.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_floating_toolbar.dart';
@@ -35,14 +33,12 @@ import 'package:salon_template/modules/reservation_management/widgets/reservatio
 import 'package:salon_template/modules/reservation_management/widgets/view_mode_tab_bar.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
-import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
-import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
-import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
-import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -51,13 +47,10 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
-import 'package:sharik_app_core/data/models/user_role.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
-import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:world_countries/world_countries.dart';
-
-part 'widgets/filter_section.dart';
 
 @RoutePage()
 class ReservationManagementView extends StatefulWidget {
@@ -93,6 +86,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
 
   // Preserve FAB across toolbar rebuilds so it doesn't reanimate unnecessarily
   final GlobalKey _fabKey = GlobalKey();
+  // Preserve ViewModeTabBar across view switches to keep animations stable
+  final GlobalKey _viewModeTabBarKey = GlobalKey();
 
   bool isFunctionActionAccessible({
     FunctionAction action = FunctionAction.other,
@@ -132,9 +127,13 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     return CalendarDayDetailView(
       selectedDay: state.expandedDay!,
       contextDates: state.expandedDayContext!,
+      isLoading: state.calendarRequestStatus.isLoading,
       allReservations: state.viewMode == ReservationViewMode.list
           ? state.reservations.data
           : state.calendarReservations.data,
+      reservationsByDay: state.viewMode == ReservationViewMode.list
+          ? state.dailyReservations
+          : state.calendarDailyReservations,
       specialists: state.specialists,
       allServices: state.allServices,
       allServicesPackages: state.allServicesPackages,
@@ -171,7 +170,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
   }
 
   void _dismissLegend(UserPreferences userPreferences) {
-    // Hide the legend in state. Prefer the cubit registered in GetIt
     // because this callback may be invoked from contexts where the
     // BlocProvider isn't available (e.g. after navigation/overlay changes).
     final ReservationManagementCubit? cubit = GetIt.I
@@ -198,6 +196,22 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     } catch (_) {
       // Ignore errors
     }
+  }
+
+  int _activeFiltersCount(FilterData filterData) {
+    int count = 0;
+    if (filterData.sortBy != null && filterData.sortBy != SortBy.newest) {
+      count += 1;
+    }
+    if (filterData.startDate != null || filterData.endDate != null) {
+      count += 1;
+    }
+    count += filterData.statuses.length;
+    count += filterData.paymentMethods.length;
+    count += filterData.specialistsIds.length;
+    count += filterData.servicesIds.length;
+    count += filterData.servicesPackageIds.length;
+    return count;
   }
 
   /// Show confirmation dialog for creating a reservation at selected time
@@ -269,7 +283,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                         onReservationCreated: (Reservation value) {
                           final ReservationManagementCubit cubit = context
                               .read<ReservationManagementCubit>();
-                          if (cubit.isClosed) return;
+                          if (cubit.isClosed) {
+                            return;
+                          }
                           cubit.upsertReservation(value, refreshAfter: true);
                         },
                       ),
@@ -315,10 +331,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
             children: <Widget>[
               Scaffold(
                 backgroundColor: kTransparent,
-                appBar: AppBar(
-                  title: Text(LocaleKeys.the_reservations.tr()),
-                  backgroundColor: Colors.transparent,
-                ),
                 body: Stack(
                   children: <Widget>[
                     BlocSelector<
@@ -561,55 +573,101 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                               controller: scrollController,
                                               slivers: <Widget>[
                                                 SliverAppBar(
-                                                  expandedHeight: 140,
+                                                  expandedHeight: 1,
+                                                  stretchTriggerOffset: 1,
+                                                  toolbarHeight: 50,
                                                   automaticallyImplyLeading:
                                                       false,
-                                                  toolbarHeight: 0,
-                                                  pinned: true,
+                                                  pinned: false,
                                                   floating: true,
                                                   snap: true,
-                                                  stretchTriggerOffset: 100,
                                                   backgroundColor: kWhiteColor,
                                                   elevation: 0,
                                                   stretch: false,
                                                   flexibleSpace: FlexibleSpaceBar(
-                                                    background: Column(
-                                                      children: <Widget>[
-                                                        // FilterSection
-                                                        FilterSection(
-                                                          state: state,
-                                                          easyRefreshController:
-                                                              easyRefreshController,
-                                                          scrollController:
-                                                              scrollController,
-                                                          user: user,
-                                                          isFunctionActionAccessible:
-                                                              isFunctionActionAccessible,
-                                                          currency: currency,
-                                                          eventTag: _eventTags,
-                                                          eventSender:
-                                                              _eventSender,
-                                                        ),
-
-                                                        // TabBar
-                                                        ViewModeTabBar(
-                                                          currentIndex: state
-                                                              .viewMode
-                                                              .index,
-                                                          onTap: (int index) {
-                                                            final ReservationViewMode
-                                                            mode = ReservationViewMode
-                                                                .values[index];
-                                                            context
-                                                                .read<
-                                                                  ReservationManagementCubit
-                                                                >()
-                                                                .setViewMode(
-                                                                  mode,
-                                                                );
-                                                          },
-                                                        ),
-                                                      ],
+                                                    background: Padding(
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 16,
+                                                          ),
+                                                      child: Row(
+                                                        spacing: 8,
+                                                        children: <Widget>[
+                                                          Expanded(
+                                                            child: ViewModeTabBar(
+                                                              key:
+                                                                  _viewModeTabBarKey,
+                                                              currentIndex:
+                                                                  state
+                                                                      .viewMode
+                                                                      .index,
+                                                              groupId:
+                                                                  'reservation_management_view',
+                                                              onTap: (int index) {
+                                                                final ReservationViewMode
+                                                                mode = ReservationViewMode
+                                                                    .values[index];
+                                                                context
+                                                                    .read<
+                                                                      ReservationManagementCubit
+                                                                    >()
+                                                                    .setViewMode(
+                                                                      mode,
+                                                                    );
+                                                              },
+                                                            ),
+                                                          ),
+                                                          GlobalFilterButton(
+                                                            activeCount:
+                                                                _activeFiltersCount(
+                                                                  state
+                                                                      .filterData,
+                                                                ),
+                                                            onTap: () {
+                                                              final ReservationManagementCubit
+                                                              cubit = context
+                                                                  .read<
+                                                                    ReservationManagementCubit
+                                                                  >();
+                                                              cubit.eventSender?.addEvent(
+                                                                AnalyticsEvent(
+                                                                  cubit
+                                                                      .shareekEventTags
+                                                                      .appointmentsFilterClicked,
+                                                                  properties:
+                                                                      <
+                                                                        String,
+                                                                        dynamic
+                                                                      >{
+                                                                        'action':
+                                                                            'open',
+                                                                      },
+                                                                ),
+                                                              );
+                                                              GlobalFiltersSheet.show(
+                                                                context:
+                                                                    context,
+                                                                state: state,
+                                                                userPreferences:
+                                                                    userPreferences,
+                                                                timeFormat:
+                                                                    timeFormat,
+                                                                dateFormat:
+                                                                    dateFormat,
+                                                                currency:
+                                                                    currency,
+                                                                easyRefreshController:
+                                                                    easyRefreshController,
+                                                                scrollController:
+                                                                    scrollController,
+                                                                user: user,
+                                                                isFunctionActionAccessible:
+                                                                    isFunctionActionAccessible,
+                                                              );
+                                                            },
+                                                          ),
+                                                        ],
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
@@ -646,52 +704,75 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                             bool innerBoxIsScrolled,
                                           ) => <Widget>[
                                             SliverAppBar(
-                                              expandedHeight: 140,
+                                              expandedHeight: 1,
+                                              stretchTriggerOffset: 1,
+                                              toolbarHeight: 50,
                                               automaticallyImplyLeading: false,
-                                              toolbarHeight: 0,
-                                              pinned: true,
-                                              floating: false,
-                                              snap: false,
-                                              stretchTriggerOffset: 100,
+                                              pinned: false,
+                                              floating: true,
+                                              snap: true,
                                               backgroundColor: kWhiteColor,
                                               elevation: 0,
                                               stretch: false,
                                               forceElevated: innerBoxIsScrolled,
                                               flexibleSpace: FlexibleSpaceBar(
-                                                background: Column(
-                                                  children: <Widget>[
-                                                    // FilterSection as Sliver
-                                                    FilterSection(
-                                                      state: state,
-                                                      easyRefreshController:
-                                                          easyRefreshController,
-                                                      scrollController:
-                                                          scrollController,
-                                                      user: user,
-                                                      isFunctionActionAccessible:
-                                                          isFunctionActionAccessible,
-                                                      currency: currency,
-                                                      eventTag: _eventTags,
-                                                      eventSender: _eventSender,
-                                                    ),
-
-                                                    // TabBar
-                                                    ViewModeTabBar(
-                                                      currentIndex:
-                                                          state.viewMode.index,
-                                                      onTap: (int index) {
-                                                        final ReservationViewMode
-                                                        mode =
-                                                            ReservationViewMode
+                                                background: Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 16,
+                                                      ),
+                                                  child: Row(
+                                                    spacing: 8,
+                                                    children: <Widget>[
+                                                      Expanded(
+                                                        child: ViewModeTabBar(
+                                                          key:
+                                                              _viewModeTabBarKey,
+                                                          currentIndex: state
+                                                              .viewMode
+                                                              .index,
+                                                          groupId:
+                                                              'reservation_management_view',
+                                                          onTap: (int index) {
+                                                            final ReservationViewMode
+                                                            mode = ReservationViewMode
                                                                 .values[index];
-                                                        context
-                                                            .read<
-                                                              ReservationManagementCubit
-                                                            >()
-                                                            .setViewMode(mode);
-                                                      },
-                                                    ),
-                                                  ],
+                                                            context
+                                                                .read<
+                                                                  ReservationManagementCubit
+                                                                >()
+                                                                .setViewMode(
+                                                                  mode,
+                                                                );
+                                                          },
+                                                        ),
+                                                      ),
+                                                      GlobalFilterButton(
+                                                        activeCount:
+                                                            _activeFiltersCount(
+                                                              state.filterData,
+                                                            ),
+                                                        onTap: () => GlobalFiltersSheet.show(
+                                                          context: context,
+                                                          state: state,
+                                                          userPreferences:
+                                                              userPreferences,
+                                                          timeFormat:
+                                                              timeFormat,
+                                                          dateFormat:
+                                                              dateFormat,
+                                                          currency: currency,
+                                                          easyRefreshController:
+                                                              easyRefreshController,
+                                                          scrollController:
+                                                              scrollController,
+                                                          user: user,
+                                                          isFunctionActionAccessible:
+                                                              isFunctionActionAccessible,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
                                               ),
                                             ),
@@ -913,10 +994,54 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
           child: const SizedBox.shrink(),
         );
 
+      case ReservationViewMode.currentDay:
+        return PopScope(
+          canPop: false,
+          onPopInvoked: (bool didPop) {
+            context.read<ReservationManagementCubit>().setViewMode(
+              ReservationViewMode.list,
+            );
+          },
+          child: CalendarDayDetailView(
+            selectedDay: state.currentDayDate,
+            contextDates: const <DateTime>[],
+            isLoading: state.calendarRequestStatus.isLoading,
+            removeTopBar: true,
+            allReservations: state.calendarReservations.data,
+            reservationsByDay: state.calendarDailyReservations,
+            specialists: state.specialists,
+            allServices: state.allServices,
+            allServicesPackages: state.allServicesPackages,
+            currency: currency,
+            timeFormat: timeFormat,
+            dateFormat: dateFormat,
+            onRefresh: () async {
+              context.read<ReservationManagementCubit>().setCurrentDayDate(
+                state.currentDayDate,
+                refreshImmediately: true,
+              );
+              return IndicatorResult.success;
+            },
+            onDayChanged: (DateTime day) => context
+                .read<ReservationManagementCubit>()
+                .setCurrentDayDate(day, refreshImmediately: true),
+            onReservationUpdated: (Reservation value) => context
+                .read<ReservationManagementCubit>()
+                .updateReservation(value),
+          ),
+        );
+
       case ReservationViewMode.month:
         return PopScope(
           canPop: false,
           onPopInvoked: (bool didPop) {
+            final bool isExpanded =
+                state.expandedDay != null && state.expandedDayContext != null;
+            if (isExpanded) {
+              // If day detail is expanded, collapse it first
+              context.read<ReservationManagementCubit>().collapseDayDetail();
+              return;
+            }
             context.read<ReservationManagementCubit>().setViewMode(
               ReservationViewMode.list,
             );
@@ -986,6 +1111,13 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         return PopScope(
           canPop: false,
           onPopInvoked: (bool didPop) {
+            final bool isExpanded =
+                state.expandedDay != null && state.expandedDayContext != null;
+            if (isExpanded) {
+              // If day detail is expanded, collapse it first
+              context.read<ReservationManagementCubit>().collapseDayDetail();
+              return;
+            }
             context.read<ReservationManagementCubit>().setViewMode(
               ReservationViewMode.list,
             );
@@ -1050,17 +1182,28 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
       ...dailyReservations.isEmpty
           ? <Widget>[
               state.requestStatus.isLoading
-                  ? ResponsiveSliverGridList(
-                      minItemWidth: kMinItemWidthRGL,
-                      maxItemsPerRow: kMaxItemsPerRowRGL,
-                      verticalGridMargin: kVerticalGridMargin,
-                      verticalGridSpacing: kVerticalGridSpacingRGL + 10,
-                      sliverChildBuilderDelegateOptions:
-                          kSliverChildBuilderDelegateOptionsRGL,
-                      horizontalGridMargin: kHorizontalGridSpacingRGL,
-                      children: List<Widget>.generate(
-                        10,
-                        (int i) => const ReservationPurchaseShimmerCard(),
+                  ? Skeletonizer.sliver(
+                      enabled: true,
+                      child: ResponsiveSliverGridList(
+                        minItemWidth: kMinItemWidthRGL,
+                        maxItemsPerRow: kMaxItemsPerRowRGL,
+                        verticalGridMargin: kVerticalGridMargin,
+                        verticalGridSpacing: kVerticalGridSpacingRGL + 10,
+                        sliverChildBuilderDelegateOptions:
+                            kSliverChildBuilderDelegateOptionsRGL,
+                        horizontalGridMargin: kHorizontalGridSpacingRGL,
+                        children: List<Widget>.generate(
+                          10,
+                          (int i) => ReservationCard(
+                            reservation: DummyData.reservations.first,
+                            specialist: DummyData.users.first,
+                            services: DummyData.services,
+                            servicesPackages: DummyData.servicesPackages,
+                            currency: currency,
+                            timeFormat: timeFormat,
+                            dateFormat: dateFormat,
+                          ),
+                        ),
                       ),
                     )
                   : SliverPadding(
@@ -1073,7 +1216,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                             // Image
                             Padding(
                               padding: const EdgeInsets.all(10.0),
-                              child: Image.asset(
+                              child: SvgPicture.asset(
                                 AppStrings.calenderImage,
                                 width: 130,
                               ),
@@ -1129,7 +1272,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                       .read<
                                                         ReservationManagementCubit
                                                       >();
-                                                  if (cubit.isClosed) return;
+                                                  if (cubit.isClosed) {
+                                                    return;
+                                                  }
                                                   cubit.upsertReservation(
                                                     value,
                                                     refreshAfter: true,

@@ -1,0 +1,364 @@
+part of '../reports_view.dart';
+
+/// Financial summary widget with stat cards
+class FinancialSummaryView extends StatefulWidget {
+  final String currency;
+  final ScrollPhysics? scrollPhysics;
+
+  const FinancialSummaryView({
+    required this.currency,
+    this.scrollPhysics,
+    super.key,
+  });
+
+  @override
+  State<FinancialSummaryView> createState() => _FinancialSummaryViewState();
+}
+
+class _FinancialSummaryViewState extends State<FinancialSummaryView> {
+  @override
+  Widget build(BuildContext context) {
+    const EdgeInsets sectionMargin = EdgeInsets.fromLTRB(0, 0, 0, 30);
+    final TextTheme textTheme = context.textTheme;
+
+    return BlocBuilder<ReportsCubit, ReportsState>(
+      builder: (BuildContext context, ReportsState state) {
+        final bool isLoading =
+            state.financialSummaryStatus.isLoading ||
+            state.financialSummaryStatus == RequestStatus.initial;
+        final FinancialSummary? summary = state.financialSummary;
+
+        // Financial summary content
+        return Padding(
+          padding: const EdgeInsets.only(top: 20),
+          child: CustomScrollView(
+            physics: widget.scrollPhysics,
+
+            slivers: <Widget>[
+              const HeaderLocator.sliver(),
+              const SliverGap(16),
+
+              if (isLoading && summary == null)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: sectionMargin,
+                    child: _buildLoadingSkeletonContent(context),
+                  ),
+                )
+              else if (state.financialSummaryStatus.isFailure &&
+                  summary == null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: sectionMargin,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: FaIcon(
+                                FontAwesomeIcons.chartLine,
+                                size: 64,
+                                color: kGrayColor.withOpacity(0.3),
+                              ),
+                            ),
+                          ),
+                          const Gap(16),
+                          Text(
+                            LocaleKeys.failed_to_load_data.tr(),
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: kGrayColor500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: sectionMargin,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: _buildSections(
+                        context,
+                        summary,
+                        widget.currency,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  List<Widget> _buildSections(
+    BuildContext context,
+    FinancialSummary? summary,
+    String currency,
+  ) {
+    final List<Widget> sections = <Widget>[];
+
+    // Revenue Section
+    final List<SummaryStatTile> revenueCards = <SummaryStatTile>[];
+    if (summary?.todaySale != null) {
+      revenueCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.today_sale.tr(),
+          value: '',
+          valueWidget: MoneyText(
+            currency: currency,
+            value: summary!.todaySale!,
+          ),
+          iconWidget: const StatIcon(FontAwesomeIcons.cashRegister),
+        ),
+      );
+    }
+    if (summary?.todayPendingAmount != null) {
+      revenueCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.scheduled_today.tr(),
+          value: '',
+          valueWidget: MoneyText(
+            currency: currency,
+            value: summary!.todayPendingAmount!,
+          ),
+          iconWidget: const StatIcon(FontAwesomeIcons.clockRotateLeft),
+        ),
+      );
+    }
+    if (summary?.monthlyIncome != null) {
+      revenueCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.monthly_income.tr(),
+          value: '',
+          valueWidget: MoneyText(
+            currency: currency,
+            value: summary!.monthlyIncome!,
+          ),
+          iconWidget: const StatIcon(FontAwesomeIcons.sackDollar),
+        ),
+      );
+    }
+    if (summary?.monthlyPendingAmount != null) {
+      revenueCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.pending_payments.tr(),
+          value: '',
+          valueWidget: MoneyText(
+            currency: currency,
+            value: summary!.monthlyPendingAmount!,
+          ),
+          iconWidget: const StatIcon(FontAwesomeIcons.clockRotateLeft),
+          subtitle: LocaleKeys.this_month.tr(),
+        ),
+      );
+    }
+    if (summary?.netIncome != null) {
+      revenueCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.monthly_net_income.tr(),
+          value: '',
+          valueWidget: MoneyText(
+            currency: currency,
+            value: summary!.netIncome!,
+          ),
+          iconWidget: const StatIcon(FontAwesomeIcons.scaleBalanced),
+        ),
+      );
+    }
+
+    if (revenueCards.isNotEmpty) {
+      sections.addAll(<Widget>[
+        _buildSectionHeader(LocaleKeys.revenue.tr()),
+        const Gap(12),
+        SummaryStatsCard(children: revenueCards),
+        const Gap(24),
+      ]);
+    }
+
+    // Appointments Section
+    final List<SummaryStatTile> appointmentCards = <SummaryStatTile>[];
+    if (summary?.todayAppointments != null) {
+      appointmentCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.today_appointments.tr(),
+          value: '${summary!.todayAppointments}',
+          iconWidget: const StatIcon(FontAwesomeIcons.calendarDay),
+        ),
+      );
+    }
+    if (summary?.monthlyTotalAppointments != null) {
+      appointmentCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.monthly_appointments.tr(),
+          value: '${summary!.monthlyTotalAppointments}',
+          iconWidget: const StatIcon(FontAwesomeIcons.calendar),
+        ),
+      );
+    }
+    if (summary?.todayCancelledAppointments != null) {
+      appointmentCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.today_cancelled.tr(),
+          value: '${summary!.todayCancelledAppointments}',
+          iconWidget: const StatIcon(FontAwesomeIcons.calendarXmark),
+        ),
+      );
+    }
+    if (summary?.monthlyCancelledAppointments != null) {
+      appointmentCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.monthly_cancelled.tr(),
+          value: '${summary!.monthlyCancelledAppointments}',
+          iconWidget: const StatIcon(FontAwesomeIcons.ban),
+        ),
+      );
+    }
+
+    if (appointmentCards.isNotEmpty) {
+      sections.addAll(<Widget>[
+        _buildSectionHeader(LocaleKeys.appointments.tr()),
+        const Gap(12),
+        SummaryStatsCard(children: appointmentCards),
+        const Gap(24),
+      ]);
+    }
+
+    // Clients Section
+    final List<SummaryStatTile> clientCards = <SummaryStatTile>[];
+    if (summary?.todayTotalClients != null) {
+      clientCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.today_clients.tr(),
+          value: '${summary!.todayTotalClients}',
+          iconWidget: const StatIcon(FontAwesomeIcons.userPlus),
+        ),
+      );
+    }
+    if (summary?.monthlyTotalClients != null) {
+      clientCards.add(
+        SummaryStatTile(
+          label: LocaleKeys.monthly_clients.tr(),
+          value: '${summary!.monthlyTotalClients}',
+          iconWidget: const StatIcon(FontAwesomeIcons.userGroup),
+        ),
+      );
+    }
+
+    if (clientCards.isNotEmpty) {
+      sections.addAll(<Widget>[
+        _buildSectionHeader(LocaleKeys.clients.tr()),
+        const Gap(12),
+        SummaryStatsCard(children: clientCards),
+      ]);
+    }
+
+    return sections;
+  }
+
+  Widget _buildSectionHeader(String title) =>
+      Skeleton.keep(child: Text(title, style: const TextStyle(fontSize: 25)));
+
+  Widget _buildLoadingSkeletonContent(BuildContext context) => Skeletonizer(
+    enabled: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        // Section title (ignored by Skeletonizer)
+        _buildSectionHeader(LocaleKeys.revenue.tr()),
+        const Gap(12),
+
+        // Revenue (dummy data)
+        SummaryStatsCard(
+          children: <SummaryStatTile>[
+            SummaryStatTile(
+              label: LocaleKeys.today_sale.tr(),
+              value: '',
+              valueWidget: MoneyText(currency: widget.currency, value: 1000.0),
+              iconWidget: const StatIcon(FontAwesomeIcons.cashRegister),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.scheduled_today.tr(),
+              value: '',
+              valueWidget: MoneyText(currency: widget.currency, value: 1000.0),
+              iconWidget: const StatIcon(FontAwesomeIcons.clockRotateLeft),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.monthly_income.tr(),
+              value: '',
+              valueWidget: MoneyText(currency: widget.currency, value: 1000.0),
+              iconWidget: const StatIcon(FontAwesomeIcons.sackDollar),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.monthly_net_income.tr(),
+              value: '',
+              valueWidget: MoneyText(currency: widget.currency, value: 1000.0),
+              iconWidget: const StatIcon(FontAwesomeIcons.scaleBalanced),
+            ),
+          ],
+        ),
+
+        const Gap(24),
+
+        // Appointments title
+        _buildSectionHeader(LocaleKeys.appointments.tr()),
+        const Gap(12),
+
+        // Appointments (dummy data)
+        SummaryStatsCard(
+          children: <SummaryStatTile>[
+            SummaryStatTile(
+              label: LocaleKeys.today_appointments.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.calendarDay),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.monthly_appointments.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.calendar),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.today_cancelled.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.calendarXmark),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.monthly_cancelled.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.ban),
+            ),
+          ],
+        ),
+
+        const Gap(24),
+
+        // Clients title
+        _buildSectionHeader(LocaleKeys.clients.tr()),
+        const Gap(12),
+
+        // Clients (dummy data)
+        SummaryStatsCard(
+          children: <SummaryStatTile>[
+            SummaryStatTile(
+              label: LocaleKeys.today_clients.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.userPlus),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.monthly_clients.tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.userGroup),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}

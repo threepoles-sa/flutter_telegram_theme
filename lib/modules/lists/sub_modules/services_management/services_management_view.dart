@@ -46,6 +46,7 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
+import 'package:salon_template/widgets/underline_tab.dart';
 
 part 'services_packages_tab.dart';
 part 'services_tab.dart';
@@ -157,37 +158,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     context: context,
   );
 
-  TabBar tabBar(int index, bool isRtl) => TabBar(
-    isScrollable: false,
-    controller: tabController,
-    indicatorSize: TabBarIndicatorSize.tab,
-    splashFactory: NoSplash.splashFactory,
-    overlayColor: WidgetStateProperty.all<Color>(kTransparent),
-    labelStyle: context.textTheme.titleMedium?.copyWith(
-      fontWeight: FontWeight.w400,
-    ),
-    unselectedLabelColor: kBlackColor900,
-    indicatorColor: kBlackColor900,
-    labelColor: kBlackColor,
-    indicator: kContainerDecoration.copyWith(
-      color: kPrimaryColor,
-      borderRadius: isRtl
-          ? BorderRadius.horizontal(
-              left: index == 1 ? const Radius.circular(kRadius) : Radius.zero,
-              right: index == 0 ? const Radius.circular(kRadius) : Radius.zero,
-            )
-          : BorderRadius.horizontal(
-              left: index == 1 ? Radius.zero : const Radius.circular(kRadius),
-              right: index == 0 ? Radius.zero : const Radius.circular(kRadius),
-            ),
-    ),
-    dividerColor: kTransparent,
-    tabs: <Widget>[
-      Tab(text: LocaleKeys.services.tr()),
-      Tab(text: LocaleKeys.services_packages.tr()),
-    ],
-  );
-
   Widget loadingWidget() => ListView.builder(
     itemCount: 10,
     itemBuilder: (BuildContext context, int index) => CustomListTile(
@@ -214,7 +184,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     final TextTheme textTheme = appTheme.textTheme;
     final Size size = MediaQuery.of(context).size;
     final StackRouter appRouter = context.appRouter;
-    final bool isRtl = context.isRtl;
     final BoxConstraints titleConstraints = BoxConstraints(
       maxWidth: size.width / 2,
     );
@@ -275,27 +244,20 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         ],
         child: Scaffold(
           appBar: AppBar(
-            title: Text(LocaleKeys.services_and_packages.tr()),
+            title: Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Text(LocaleKeys.services_and_packages.tr()),
+            ),
             leading: NavigationHelper.buildBackButton(context),
-            bottom: PreferredSize(
-              preferredSize: tabBar(0, isRtl).preferredSize,
-              child:
-                  BlocBuilder<ServicesManagementCubit, ServicesManagementState>(
-                    buildWhen:
-                        (
-                          ServicesManagementState previous,
-                          ServicesManagementState current,
-                        ) => previous.tabIndex != current.tabIndex,
-                    builder:
-                        (BuildContext context, ServicesManagementState state) =>
-                            Container(
-                              margin: horizontalPadding,
-                              decoration: kContainerDecoration.copyWith(
-                                color: kWhiteColor,
-                              ),
-                              child: tabBar(state.tabIndex, isRtl),
-                            ),
-                  ),
+            bottom: UnderlineTabs(
+              controller: tabController,
+              fillWidth: true,
+              backgroundColor: kTransparent,
+              slim: true,
+              tabs: <String>[
+                LocaleKeys.services.tr(),
+                LocaleKeys.services_packages.tr(),
+              ],
             ),
           ),
           body: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple2<UserPreferences, Currency?>>(

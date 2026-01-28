@@ -162,6 +162,10 @@ class Features {
   /// Get int feature
   static int? integer(String key, {String? section}) =>
       remote.getFeatureInt(key, section: section);
+
+  /// Convenience accessor for the `support_contact_url` feature (string).
+  static String? supportContactUrl({String? section}) =>
+      remote.getFeatureString('support_contact_url', section: section);
 }
 
 extension FeatureControlExtension on FeatureControl {
@@ -173,4 +177,7 @@ extension FeatureControlExtension on FeatureControl {
   bool get isCustomerSiteManagementEnabled =>
       flavor.isNotProduction ||
       isFeatureEnabled('customer_site_management', defaultValue: false);
+
+  /// Support contact URL (string) from the remote config.
+  String? get supportContactUrl => getFeatureString('support_contact_url');
 }

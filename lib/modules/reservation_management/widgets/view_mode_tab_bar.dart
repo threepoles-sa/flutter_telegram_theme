@@ -1,99 +1,116 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:salon_template/widgets/app_choice_chip.dart';
 
 class ViewModeTabBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int>? onTap;
+  final Object? groupId;
 
-  const ViewModeTabBar({required this.currentIndex, this.onTap, super.key});
+  const ViewModeTabBar({
+    required this.currentIndex,
+    this.onTap,
+    this.groupId,
+    super.key,
+  });
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: 40,
-    margin: const EdgeInsets.symmetric(horizontal: 16),
-    child: Row(
-      spacing: 8,
-      children: <Widget>[
-        // 0 - List view
-        _buildTabButton(context, 0, Icons.list, LocaleKeys.list.tr()),
+  Widget build(BuildContext context) {
+    final Object keySeed = groupId ?? identityHashCode(context);
 
-        // 1 - 3-days view
-        _buildTabButton(
-          context,
-          1,
-          Icons.view_day,
-          '3 ${LocaleKeys.days.tr()}',
-        ),
+    return Container(
+      key: ValueKey('view_mode_tab_bar_$keySeed'),
+      height: 60,
+      margin: const EdgeInsetsDirectional.only(end: 16),
+      child: Row(
+        spacing: 8,
+        children: <Widget>[
+          // 0 - List view
+          _buildTabButton(
+            context,
+            0,
+            null,
+            LocaleKeys.list.tr(),
+            iconWidget: SvgPicture.asset(
+              AppStrings.listFilledIcon,
+              width: 18,
+              height: 18,
+            ),
+          ),
 
-        // 2 - Month view
-        _buildTabButton(
-          context,
-          2,
-          Icons.calendar_month,
-          LocaleKeys.month.tr(),
-        ),
-      ],
-    ),
-  );
+          // 1 - Current day view
+          _buildTabButton(
+            context,
+            1,
+            null,
+            LocaleKeys.today.tr(),
+            iconWidget: const Icon(FontAwesomeIcons.calendarCheck, size: 18),
+          ),
+
+          // 2 - 3-days view
+          _buildTabButton(
+            context,
+            2,
+            null,
+            '3 ${LocaleKeys.days.tr()}',
+            iconWidget: SvgPicture.asset(
+              AppStrings.viewDayIcon,
+              width: 18,
+              height: 18,
+            ),
+          ),
+
+          // 3 - Month view
+          _buildTabButton(
+            context,
+            3,
+            null,
+            LocaleKeys.month.tr(),
+            iconWidget: SvgPicture.asset(
+              AppStrings.calendarMonthOutlineIcon,
+              width: 18,
+              height: 18,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _buildTabButton(
     BuildContext context,
     int index,
-    IconData icon,
-    String text,
-  ) {
+    IconData? icon,
+    String text, {
+    Widget? iconWidget,
+  }) {
     final bool isSelected = currentIndex == index;
-    final Color backgroundColor = isSelected
-        ? kPrimaryColor
-        : Colors.transparent;
-    final Color borderColor = isSelected
-        ? Colors.transparent
-        : kLighterGrayColor;
-    final Color iconTextColor = isSelected ? kBlackColor : kBlackColor900;
-    final FontWeight fontWeight = isSelected
-        ? FontWeight.w600
-        : FontWeight.normal;
 
-    return Expanded(
-      key: ValueKey('view_mode_tab_$index'),
-      child: InkWell(
-        onTap: () {
-          onTap?.call(index);
-        },
-        borderRadius: BorderRadius.circular(8),
-        child: AnimatedContainer(
-          key: ValueKey('view_mode_tab_$index'),
-          duration: kFastAnimationDuration,
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: borderColor),
-          ),
-          alignment: Alignment.center,
-          child: Row(
-            spacing: 4,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(icon, size: 18, color: iconTextColor),
+    final Object keySeed = groupId ?? identityHashCode(context);
 
-              Flexible(
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    color: iconTextColor,
-                    fontSize: 12,
-                    fontWeight: fontWeight,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
+    return AppChoiceChip(
+      key: ValueKey('view_mode_tab_${keySeed}_$index'),
+      label: Row(
+        spacing: 4,
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          // Prefer a provided widget (e.g. SvgPicture) over an IconData.
+          iconWidget ?? Icon(icon, size: 18),
+
+          if (isSelected)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Text(text),
+            ),
+        ],
       ),
+      selected: isSelected,
+      onSelected: (bool _) => onTap?.call(index),
     );
   }
 }

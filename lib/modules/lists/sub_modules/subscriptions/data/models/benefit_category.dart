@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_strings.dart';
 
 class BenefitCategory {
   final String title;
   final List<String> benefits;
   final MaterialColor color; // Directly usable in UI
-  final IconData icon; // Directly usable in UI
+  final IconData icon; // Directly usable in UI (fallback)
+  final String? assetIcon; // Optional SVG asset path
 
   const BenefitCategory({
     required this.title,
     required this.benefits,
     required this.color,
     required this.icon,
+    this.assetIcon,
   });
 
   factory BenefitCategory.fromMap(String title, Map<String, dynamic> json) {
@@ -18,11 +21,14 @@ class BenefitCategory {
         (json['benefits'] as List<dynamic>? ?? <dynamic>[]);
     final String hex = (json['color'] as String?)?.trim() ?? '3366FF';
     final String iconName = (json['icon'] as String?)?.trim() ?? 'default_icon';
+    final String? asset = _assetFromName(iconName);
+
     return BenefitCategory(
       title: title,
       benefits: rawBenefits.whereType<String>().toList(),
       color: _materialColorFromHex(hex) ?? Colors.blue,
       icon: _iconFromName(iconName),
+      assetIcon: asset,
     );
   }
 }
@@ -62,6 +68,7 @@ Color _shade(Color c, double amount) {
 
 IconData _iconFromName(String name) {
   switch (name) {
+    // Legacy/service keys
     case 'management_icon':
       return Icons.manage_accounts_rounded;
     case 'payments_icon':
@@ -70,7 +77,39 @@ IconData _iconFromName(String name) {
       return Icons.insights_rounded;
     case 'settings_icon':
       return Icons.settings_rounded;
+
+    // Flutter IconData names used in JSON (outlined variants)
+    case 'admin_panel_settings_outlined':
+      return Icons.admin_panel_settings_outlined;
+    case 'payments_outlined':
+      return Icons.payments_outlined;
+    case 'insert_chart_outlined':
+      return Icons.insert_chart_outlined;
+    case 'settings_outlined':
+      return Icons.settings_outlined;
+
     default:
+      // Fallback icon so UI still renders when mapping is missing
       return Icons.star_rounded;
+  }
+}
+
+/// Optionally map icon JSON names to asset SVGs (when available in `AppStrings`).
+String? _assetFromName(String name) {
+  switch (name) {
+    case 'ri_admin-line':
+    case 'admin_panel_settings_outlined':
+      return AppStrings.adminLineIcon;
+    case 'hugeicons_payment-02':
+    case 'payments_outlined':
+      return AppStrings.paymentHugeIcon;
+    case 'lsicon_report-outline':
+    case 'insert_chart_outlined':
+      return AppStrings.reportOutlineIcon;
+    case 'lsicon_setting-outline':
+    case 'settings_outlined':
+      return AppStrings.settingOutlineIcon;
+    default:
+      return null;
   }
 }

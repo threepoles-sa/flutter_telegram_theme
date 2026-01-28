@@ -43,7 +43,7 @@ final class AppStrings {
       'assets/images/salon_black_placeholder.png';
   static const String servicePlaceholder =
       'assets/images/service_placeholder.png';
-  static const String calenderImage = 'assets/images/calender.png';
+  static const String calenderImage = 'assets/images/calender.svg';
   static const String onlineShop = 'assets/images/online_shop.png';
   static const String offlineShop = 'assets/images/offline_shop.png';
   static const String crown = 'assets/images/crown.svg';
@@ -68,7 +68,6 @@ final class AppStrings {
   static const String successLottie = 'assets/images/success_lottie.json';
   static const String newSpecialistLottie = 'assets/lottie/new_specialist.json';
   static const String errorLottie = 'assets/images/error_lottie.json';
-  static const String shareLottie = 'assets/lottie/share.json';
   static const String contactlessPaymentImage =
       'assets/images/contactlesspayment-svgrepo-com.svg';
   static const String shareekPayArImage = 'assets/images/Shareek_Pay-ar.png';
@@ -84,6 +83,75 @@ final class AppStrings {
   static const String warningLottie = 'assets/lottie/warning.json';
   static const String successV2Lottie = 'assets/lottie/success.json';
   static const String updateLottie = 'assets/lottie/update.json';
+
+  // Icons
+  static const String notificationsIcon =
+      'assets/images/icons/notifications.svg';
+  static const String calendarIcon = 'assets/images/icons/calendar.svg';
+
+  // Added icons
+  static const String groupIcon = 'assets/images/icons/group.svg';
+  static const String contactUsIcon = 'assets/images/icons/contact_us.svg';
+  static const String mapBeautySalonIcon =
+      'assets/images/icons/map_beauty-salon.svg';
+  static const String suggestionsIcon = 'assets/images/icons/suggestions.svg';
+  static const String switchIcon = 'assets/images/icons/switch_icon.svg';
+  static const String termsConditionsIcon =
+      'assets/images/icons/terms_conditions.svg';
+
+  // New icons
+  static const String reportProblemIcon =
+      'assets/images/icons/ic_outline-report-problem.svg';
+  static const String personSupportIcon =
+      'assets/images/icons/fluent_person-support-24-regular.svg';
+
+  static const String calendarMonthOutlineIcon =
+      'assets/images/icons/flowbite_calendar-month-outline.svg';
+  static const String listFilledIcon =
+      'assets/images/icons/fluent_list-16-filled.svg';
+  static const String viewDayIcon =
+      'assets/images/icons/material-symbols-light_view-day.svg';
+
+  static const String packageReceiveIcon =
+      'assets/images/icons/package-receive.svg';
+  static const String peopleIcon = 'assets/images/icons/people.svg';
+  static const String copyIcon = 'assets/images/icons/copy_icon.svg';
+  static const String eyeIcon = 'assets/images/icons/eye_icon.svg';
+  static const String sarIcon = 'assets/images/icons/sar.svg';
+  static const String chatNotificationsIcon =
+      'assets/images/icons/chat-notifications.svg';
+
+  // Additional icons present in assets/images/icons but not previously exposed
+  static const String clarityDateSolidIcon =
+      'assets/images/icons/clarity_date-solid.svg';
+  static const String homeFilledIcon = 'assets/images/icons/home_filled.svg';
+  static const String storeOutlinedIcon =
+      'assets/images/icons/store_outlined.svg';
+  static const String streamlinePlumpStore2SolidIcon =
+      'assets/images/icons/streamline-plump_store-2-solid.svg';
+  static const String uiwDateIcon = 'assets/images/icons/uiw_date.svg';
+  static const String homeOutlineIcon = 'assets/images/icons/home_outline.svg';
+  static const String checklistIcon = 'assets/images/icons/checklist.svg';
+
+  static const String adminLineIcon = 'assets/images/icons/ri_admin-line.svg';
+  static const String paymentHugeIcon =
+      'assets/images/icons/hugeicons_payment-02.svg';
+  static const String reportOutlineIcon =
+      'assets/images/icons/lsicon_report-outline.svg';
+  static const String settingOutlineIcon =
+      'assets/images/icons/lsicon_setting-outline.svg';
+
+  static const String scissorsCombIcon =
+      'assets/images/icons/scissors_comb.svg';
+  static const String sortIcon = 'assets/images/icons/sort.svg';
+  static const String walletIcon = 'assets/images/icons/wallet.svg';
+  static const String groupChatIcon = 'assets/images/icons/group-chat.svg';
+  static const String checklistIcons = 'assets/images/icons/checklist.svg';
+
+  static const String shareLinkPanaImage =
+      'assets/images/share_link-pana.svg';
+  static const String streamlineWrappedGiftIcon =
+      'assets/images/streamline-emojis_wrapped-gift-2.svg';
 
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
@@ -232,6 +300,7 @@ final class AppStrings {
   static const String usersGeneralReportsBoxName = 'usersGeneralReportsBoxName';
   static const String workingHoursBoxName = 'workingHoursBoxName';
   static const String helpCenterBoxName = 'helpCenterBoxName';
+
   /// ModuleConfig storage box name used by `ShareekStoreDataService`
   static const String moduleConfigStorageBoxName = 'module_config_storage';
 
