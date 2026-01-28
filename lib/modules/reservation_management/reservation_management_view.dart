@@ -37,6 +37,7 @@ import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:event_tracker/data/analytics_event.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
@@ -622,25 +623,48 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                                   state
                                                                       .filterData,
                                                                 ),
-                                                            onTap: () => GlobalFiltersSheet.show(
-                                                              context: context,
-                                                              state: state,
-                                                              userPreferences:
-                                                                  userPreferences,
-                                                              timeFormat:
-                                                                  timeFormat,
-                                                              dateFormat:
-                                                                  dateFormat,
-                                                              currency:
-                                                                  currency,
-                                                              easyRefreshController:
-                                                                  easyRefreshController,
-                                                              scrollController:
-                                                                  scrollController,
-                                                              user: user,
-                                                              isFunctionActionAccessible:
-                                                                  isFunctionActionAccessible,
-                                                            ),
+                                                            onTap: () {
+                                                              final ReservationManagementCubit
+                                                              cubit = context
+                                                                  .read<
+                                                                    ReservationManagementCubit
+                                                                  >();
+                                                              cubit.eventSender?.addEvent(
+                                                                AnalyticsEvent(
+                                                                  cubit
+                                                                      .shareekEventTags
+                                                                      .appointmentsFilterClicked,
+                                                                  properties:
+                                                                      <
+                                                                        String,
+                                                                        dynamic
+                                                                      >{
+                                                                        'action':
+                                                                            'open',
+                                                                      },
+                                                                ),
+                                                              );
+                                                              GlobalFiltersSheet.show(
+                                                                context:
+                                                                    context,
+                                                                state: state,
+                                                                userPreferences:
+                                                                    userPreferences,
+                                                                timeFormat:
+                                                                    timeFormat,
+                                                                dateFormat:
+                                                                    dateFormat,
+                                                                currency:
+                                                                    currency,
+                                                                easyRefreshController:
+                                                                    easyRefreshController,
+                                                                scrollController:
+                                                                    scrollController,
+                                                                user: user,
+                                                                isFunctionActionAccessible:
+                                                                    isFunctionActionAccessible,
+                                                              );
+                                                            },
                                                           ),
                                                         ],
                                                       ),
