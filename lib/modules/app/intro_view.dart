@@ -521,7 +521,6 @@ class _IntroViewState extends State<IntroView>
                 ),
               ),
               (Tuple2<Salon, User> r) {
-                logger.i('User: ${r.value2}\nSalon: ${r.value1}');
                 salon = r.value1;
                 user = r.value2;
                 return true;

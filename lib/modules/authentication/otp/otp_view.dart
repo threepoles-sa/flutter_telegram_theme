@@ -285,6 +285,26 @@ class _OtpViewState extends State<OtpView> {
           break;
         case VerificationPurpose.login:
         case VerificationPurpose.switchAccount:
+          // Check if user needs to complete onboarding (100% reliable check)
+          // Handles: uncompleted, onboardingIncompleteBeforeReg, onboardingIncompleteAfterReg
+          final AppServices? appServicesForRedirect = GetIt.I
+              .getSafe<AppServices>();
+          final SalonStatus? salonStatus =
+              appServicesForRedirect?.salon?.status;
+          final bool shouldRedirectToOnboarding =
+              salonStatus?.isUncompleted == true ||
+              salonStatus == SalonStatus.onboardingIncompleteBeforeReg ||
+              salonStatus == SalonStatus.onboardingIncompleteAfterReg;
+
+          if (shouldRedirectToOnboarding) {
+            // Redirect to onboarding with isCompleteAccount: true
+            await context.appRouter.pushAndPopUntil(
+              OnboardingRoute(isCompleteAccount: true),
+              predicate: (Route<dynamic> route) => false,
+            );
+            return;
+          }
+
           final BaseViewCubit? baseViewCubit =
               GetIt.I.isRegistered<BaseViewCubit>()
               ? GetIt.I<BaseViewCubit>()

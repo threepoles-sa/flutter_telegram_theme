@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final bool isLoginMode;
   final bool isCompleteAccount;
   final EventSender? eventSender;
+
   final ShareekEventTags eventTags = ShareekEventTags.instance;
 
   OnboardingCubit({
@@ -40,17 +42,26 @@ class OnboardingCubit extends Cubit<OnboardingState> {
          (() {
            final OnboardingPrefetchService? prefetch = GetIt.I
                .getSafe<OnboardingPrefetchService>();
+
+           // Check for 'uncompleted' status synchronously to ensure
+           // isCompleteAccount is true for the first build.
+           final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+           final bool isStatusUncompleted =
+               appServices?.salon?.status.isUncompleted == true;
+           final bool effectiveIsCompleteAccount =
+               isCompleteAccount || isStatusUncompleted;
+
            if (prefetch?.hasContent == true && prefetch!.getContent() != null) {
              return OnboardingState(
                isLoginMode: isLoginMode,
-               isCompleteAccount: isCompleteAccount,
-               showBackgroundAnimation: !isCompleteAccount,
+               isCompleteAccount: effectiveIsCompleteAccount,
+               showBackgroundAnimation: !effectiveIsCompleteAccount,
              ).copyWith(content: prefetch.getContent());
            }
            return OnboardingState(
              isLoginMode: isLoginMode,
-             isCompleteAccount: isCompleteAccount,
-             showBackgroundAnimation: !isCompleteAccount,
+             isCompleteAccount: effectiveIsCompleteAccount,
+             showBackgroundAnimation: !effectiveIsCompleteAccount,
            );
          })(),
        );
@@ -102,12 +113,22 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final String cachedStatus =
         GetIt.I.getSafe<CacheBase>()?.getString('onboarding_status') ?? '';
 
+    final bool isUncompleted =
+        appServices?.salon?.status.isUncompleted == true ||
+        statusName == SalonStatus.uncompleted.name ||
+        cachedStatus == SalonStatus.uncompleted.value;
+
     final bool isBeforeReg =
         statusName == SalonStatus.onboardingIncompleteBeforeReg.name ||
         cachedStatus == SalonStatus.onboardingIncompleteBeforeReg.value;
     final bool isAfterReg =
         statusName == SalonStatus.onboardingIncompleteAfterReg.name ||
         cachedStatus == SalonStatus.onboardingIncompleteAfterReg.value;
+
+    if (isUncompleted) {
+      // Resume complete account flow: No welcome screen, but show complete account steps
+      emit(state.copyWith(isCompleteAccount: true));
+    }
 
     if (isBeforeReg) {
       // Resume from before registration, skip welcome screen
@@ -135,6 +156,17 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         }
       });
       emit(state.copyWith(currentScreenIndex: targetIndex));
+      emit(state.copyWith(currentScreenIndex: targetIndex));
+    }
+
+    // Track OnBoarding_Started immediately for resumed/complete flows
+    // because they start directly on content screens (skipping Welcome)
+    if (state.isCompleteAccount ||
+        state.skipRegistration ||
+        (isBeforeReg && !usedPrefetch)) { 
+        // Note: isBeforeReg sets skipRegistration=true above, so the explicit check is redundant but safe.
+        // We check state.skipRegistration which is set in the if(isBeforeReg) block.
+      eventSender?.addEvent(AnalyticsEvent(eventTags.onBoardingStarted));
     }
   }
 
@@ -297,22 +329,38 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       // Track OnBoarding_Started:
       // 1. When leaving welcome screen (index 0) in register flow
       // 2. When on first screen (index 0) of complete account flow
+      // Track OnBoarding_Started:
+      // 1. When leaving welcome screen (index 0) in register flow
+      // 2. When on first screen (index 0) of complete account flow
+      // 3. SPECIAL RULE: If the first screen after welcome (or first in complete flow)
+      //    is NOT a text screen, standard logic applies.
+      //    BUT based on user request "keep make Event name: OnBoarding_Started shows in both scenarios",
+      //    we ensure it fires here.
       if (state.currentScreenIndex == 0) {
         if (!state.isCompleteAccount &&
             !state.skipRegistration &&
             currentKey == 'welcome') {
           // Register flow: fire when leaving welcome screen
           eventSender?.addEvent(AnalyticsEvent(eventTags.onBoardingStarted));
-        } else if (state.isCompleteAccount && currentKey != null) {
-          // Complete account flow: fire when on first screen
-          eventSender?.addEvent(AnalyticsEvent(eventTags.onBoardingStarted));
         }
+        // Removed: complete account flow firing here. moved to initialize().
       }
 
-      // Track next_click event with dynamic section name
-      // Skip 'welcome' (not part of onboarding), 'register_step1', 'register_step2',
-      // 'complete_account_step1', and 'complete_account_step2' (have specific events)
-      if (currentKey != null &&
+      // Track next_click event
+      // LOGIC:
+      // 1. Check if this is the "first screen after welcome" (or first in complete flow).
+      // 2. If YES and it is a TEXT screen:
+      //    - Fire 'start_onboarding_clicked'.
+      //    - DO NOT fire generic '${section}_next_clicked'.
+      // 3. Otherwise:
+      //    - Fire generic events (unless it's a fixed screen like 'welcome' etc).
+
+      final bool isFirstAfterWelcome = _isFirstScreenAfterWelcome(state.currentScreenIndex);
+      final bool isTextScreen = _isTextScreen(currentKey);
+
+      if (isFirstAfterWelcome && isTextScreen) {
+        eventSender?.addEvent(AnalyticsEvent(eventTags.startOnboardingClicked));
+      } else if (currentKey != null &&
           currentKey.isNotEmpty &&
           currentKey != 'welcome' &&
           currentKey != 'register_step1' &&
@@ -405,6 +453,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         currentKey != 'register_step2' &&
         currentKey != 'complete_account_step1' &&
         currentKey != 'complete_account_step2') {
+
+      final bool isFirstAfterWelcome = _isFirstScreenAfterWelcome(state.currentScreenIndex);
+      final bool isTextScreen = _isTextScreen(currentKey);
+
+      // If it is the first screen and text type, we suppress the generic screen event
+      // because 'OnBoarding_Started' covers the view for this screen.
+      if (isFirstAfterWelcome && isTextScreen) {
+        return;
+      }
+
       // Get sortOrder from backend model
       final OnboardingScreenModel? section = state.content?.getSection(
         currentKey,
@@ -430,9 +488,15 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         skipRegistration: state.skipRegistration,
       );
 
-      // Track previous_click event with dynamic section name (unless skipTracking is true)
-      // Skip 'welcome' (not part of onboarding), 'register_step1', 'register_step2',
-      // 'complete_account_step1', and 'complete_account_step2' (have specific events)
+      // Track previous_click event
+      // LOGIC:
+      // 1. Check if this is the "first screen after welcome" (or first in complete flow).
+      // 2. If YES and it is a TEXT screen:
+      //    - Fire 'exit_onboarding_clicked'.
+      //    - DO NOT fire generic '${section}_previous_clicked'.
+      // 3. Otherwise:
+      //    - Fire generic events.
+
       if (!skipTracking &&
           currentKey != null &&
           currentKey.isNotEmpty &&
@@ -441,11 +505,19 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           currentKey != 'register_step2' &&
           currentKey != 'complete_account_step1' &&
           currentKey != 'complete_account_step2') {
-        eventSender?.addEvent(
-          AnalyticsEvent(
-            eventTags.onboardingSectionPreviousClicked(currentKey),
-          ),
-        );
+
+        final bool isFirstAfterWelcome = _isFirstScreenAfterWelcome(state.currentScreenIndex);
+        final bool isTextScreen = _isTextScreen(currentKey);
+
+        if (isFirstAfterWelcome && isTextScreen) {
+          eventSender?.addEvent(AnalyticsEvent(eventTags.exitOnboardingClicked));
+        } else {
+          eventSender?.addEvent(
+            AnalyticsEvent(
+              eventTags.onboardingSectionPreviousClicked(currentKey),
+            ),
+          );
+        }
       }
 
       final int prevIndex = state.currentScreenIndex - 1;
@@ -540,5 +612,34 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     ).catchError((Object e) => false);
 
     GetIt.I.get<CacheBase>().putString('onboarding_status', status);
+  }
+
+  /// Determines if the screen at [index] is the "first screen after welcome".
+  /// Note: The logic depends on flow type:
+  /// - Register flow: Welcome is index 0. First actual screen is index 1 (unless skipped).
+  /// - Complete Account flow: First screen is index 0.
+  /// - Resumed flow: Might skip welcome too.
+  bool _isFirstScreenAfterWelcome(int index) {
+    if (state.isCompleteAccount) {
+      return index == 0;
+    }
+    // In register flow, if we skipped registration (resumed before reg), welcome might be skipped.
+    // If we resumed after reg, we are deeper in the flow anyway so likely doesn't matter,
+    // but first dynamic screen after welcome is what we care about.
+
+    // If skipRegistration is true (resumed before/after reg flows usually don't show welcome),
+    // then index 0 is the start.
+    if (state.skipRegistration) {
+      return index == 0;
+    }
+    // Standard register flow: index 0 is Welcome, so index 1 is first content screen.
+    return index == 1;
+  }
+
+  /// Checks if the section corresponding to [key] is of type Text.
+  bool _isTextScreen(String? key) {
+    if (key == null) return false;
+    final OnboardingScreenModel? section = state.content?.getSection(key);
+    return section?.sectionType == OnboardingSectionType.text;
   }
 }
