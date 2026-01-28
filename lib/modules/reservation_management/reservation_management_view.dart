@@ -153,10 +153,15 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                         return CalendarDayDetailView(
                           selectedDay: dlgState.expandedDay!,
                           contextDates: dlgState.expandedDayContext!,
+                          isLoading: dlgState.calendarRequestStatus.isLoading,
                           allReservations:
                               dlgState.viewMode == ReservationViewMode.list
                               ? dlgState.reservations.data
                               : dlgState.calendarReservations.data,
+                          reservationsByDay:
+                              dlgState.viewMode == ReservationViewMode.list
+                              ? dlgState.dailyReservations
+                              : dlgState.calendarDailyReservations,
                           specialists: dlgState.specialists,
                           allServices: dlgState.allServices,
                           allServicesPackages: dlgState.allServicesPackages,
@@ -234,7 +239,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
       );
 
   void _dismissLegend(UserPreferences userPreferences) {
-    // Hide the legend in state. Prefer the cubit registered in GetIt
     // because this callback may be invoked from contexts where the
     // BlocProvider isn't available (e.g. after navigation/overlay changes).
     final ReservationManagementCubit? cubit = GetIt.I
@@ -915,6 +919,43 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         return Container(
           key: const ValueKey('list_view_placeholder'),
           child: const SizedBox.shrink(),
+        );
+
+      case ReservationViewMode.currentDay:
+        return PopScope(
+          canPop: false,
+          onPopInvoked: (bool didPop) {
+            context.read<ReservationManagementCubit>().setViewMode(
+              ReservationViewMode.list,
+            );
+          },
+          child: CalendarDayDetailView(
+            selectedDay: state.currentDayDate,
+            contextDates: const <DateTime>[],
+            isLoading: state.calendarRequestStatus.isLoading,
+            safeTopArea: false,
+            allReservations: state.calendarReservations.data,
+            reservationsByDay: state.calendarDailyReservations,
+            specialists: state.specialists,
+            allServices: state.allServices,
+            allServicesPackages: state.allServicesPackages,
+            currency: currency,
+            timeFormat: timeFormat,
+            dateFormat: dateFormat,
+            onRefresh: () async {
+              context.read<ReservationManagementCubit>().setCurrentDayDate(
+                state.currentDayDate,
+                refreshImmediately: true,
+              );
+              return IndicatorResult.success;
+            },
+            onDayChanged: (DateTime day) => context
+                .read<ReservationManagementCubit>()
+                .setCurrentDayDate(day, refreshImmediately: true),
+            onReservationUpdated: (Reservation value) => context
+                .read<ReservationManagementCubit>()
+                .updateReservation(value),
+          ),
         );
 
       case ReservationViewMode.month:

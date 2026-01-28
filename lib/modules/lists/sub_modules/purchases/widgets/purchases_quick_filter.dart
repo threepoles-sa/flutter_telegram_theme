@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_filter_button.dart';
@@ -130,7 +132,11 @@ class PurchasesQuickFilter extends StatelessWidget {
           spacing: 8,
           children: <Widget>[
             AppChoiceChip(
-              icon: const Icon(Icons.filter_list, size: 18),
+              icon: SvgPicture.asset(
+                AppStrings.listFilledIcon,
+                width: 18,
+                height: 18,
+              ),
               selected: quickMatch == QuickDateFilter.all,
               onSelected: (bool selected) {
                 if (selected) {

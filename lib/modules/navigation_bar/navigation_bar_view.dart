@@ -156,7 +156,8 @@ class _NavigationBarViewState extends State<NavigationBarView> {
               builder:
                   (BuildContext ctx, ReservationManagementState resState) =>
                       scaffoldBuilder(
-                        resState.viewMode == ReservationViewMode.list,
+                        resState.viewMode == ReservationViewMode.list ||
+                            resState.viewMode == ReservationViewMode.currentDay,
                       ),
             );
           }

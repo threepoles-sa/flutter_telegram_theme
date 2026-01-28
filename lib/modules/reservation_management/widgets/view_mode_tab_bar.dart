@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:salon_template/widgets/app_choice_chip.dart';
 
 class ViewModeTabBar extends StatelessWidget {
@@ -41,10 +42,19 @@ class ViewModeTabBar extends StatelessWidget {
             ),
           ),
 
-          // 1 - 3-days view
+          // 1 - Current day view
           _buildTabButton(
             context,
             1,
+            null,
+            LocaleKeys.today.tr(),
+            iconWidget: const Icon(FontAwesomeIcons.calendarCheck, size: 18),
+          ),
+
+          // 2 - 3-days view
+          _buildTabButton(
+            context,
+            2,
             null,
             '3 ${LocaleKeys.days.tr()}',
             iconWidget: SvgPicture.asset(
@@ -54,10 +64,10 @@ class ViewModeTabBar extends StatelessWidget {
             ),
           ),
 
-          // 2 - Month view
+          // 3 - Month view
           _buildTabButton(
             context,
-            2,
+            3,
             null,
             LocaleKeys.month.tr(),
             iconWidget: SvgPicture.asset(

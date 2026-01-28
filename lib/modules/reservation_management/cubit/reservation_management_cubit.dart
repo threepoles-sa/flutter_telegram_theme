@@ -80,7 +80,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   void setFilterData(FilterData filterData) {
     final bool isCalendarView =
         state.viewMode == ReservationViewMode.month ||
-        state.viewMode == ReservationViewMode.threeDays;
+        state.viewMode == ReservationViewMode.threeDays ||
+        state.viewMode == ReservationViewMode.currentDay;
 
     // In calendar/3-days views, date range is driven by the currently-visible
     // window (month or centered 3-days). Ignore any explicit date-range filter.
@@ -243,6 +244,23 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     emit(
       state.copyWith(
         threeDaysPageIndex: index,
+        calendarRequestStatus: RequestStatus.loading,
+      ),
+    );
+    if (refreshImmediately) {
+      _dateRangeDebounceTimer?.cancel();
+      unawaited(_fetchDataForCurrentView(forceReload: true));
+    } else {
+      _debounceFetchDataForCurrentView();
+    }
+  }
+
+  /// Persist current-day selected date
+  void setCurrentDayDate(DateTime day, {bool refreshImmediately = false}) {
+    final DateTime normalizedDay = DateTime(day.year, day.month, day.day);
+    emit(
+      state.copyWith(
+        currentDayDate: normalizedDay,
         calendarRequestStatus: RequestStatus.loading,
       ),
     );
@@ -807,7 +825,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
     final bool isCalendarView =
         state.viewMode == ReservationViewMode.month ||
-        state.viewMode == ReservationViewMode.threeDays;
+        state.viewMode == ReservationViewMode.threeDays ||
+        state.viewMode == ReservationViewMode.currentDay;
 
     // If not forcing reload, check if we already have data for the currently-visible range.
     if (!forceReload) {
@@ -840,7 +859,14 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     }
 
     // Fetch data for the visible range only.
-    await _fetchReservationsForDateRange(startDate, endDate);
+    final bool shouldMergeForView =
+        !forceReload || state.viewMode == ReservationViewMode.currentDay;
+
+    await _fetchReservationsForDateRange(
+      startDate,
+      endDate,
+      mergeWithExisting: shouldMergeForView,
+    );
   }
 
   /// Get visible date range based on current view mode and page index
@@ -874,6 +900,14 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           centerDate.subtract(const Duration(days: 1)),
           centerDate.add(const Duration(days: 3)),
         );
+
+      case ReservationViewMode.currentDay:
+        final DateTime currentDay = DateTime(
+          state.currentDayDate.year,
+          state.currentDayDate.month,
+          state.currentDayDate.day,
+        );
+        return (currentDay.add(const Duration(days: 1)), currentDay.add(const Duration(days: 2)));
 
       case ReservationViewMode.month:
         // Calculate visible month
@@ -918,12 +952,14 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   /// Fetch reservations for specific date range
   Future<void> _fetchReservationsForDateRange(
     DateTime startDate,
-    DateTime endDate,
-  ) async {
+    DateTime endDate, {
+    bool mergeWithExisting = true,
+  }) async {
     try {
       // Set loading state for calendar views
       if (state.viewMode == ReservationViewMode.month ||
-          state.viewMode == ReservationViewMode.threeDays) {
+          state.viewMode == ReservationViewMode.threeDays ||
+          state.viewMode == ReservationViewMode.currentDay) {
         emit(state.copyWith(calendarRequestStatus: RequestStatus.loading));
       }
 
@@ -955,21 +991,54 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           }
         },
         (QueryList<Reservation> reservations) {
-          logger.i(
-            'Fetched ${reservations.data.length} reservations '
-            'for date range $startDate to $endDate '
-            'loadAll: $shouldLoadAll',
+          final bool hasLoadedRange =
+              state.loadedStartDate != null && state.loadedEndDate != null;
+          final bool shouldMerge =
+              mergeWithExisting &&
+              hasLoadedRange &&
+              state.calendarReservations.data.isNotEmpty;
+
+          final List<Reservation> mergedReservations = shouldMerge
+              ? _mergeReservationLists(
+                  state.calendarReservations.data,
+                  reservations.data,
+                )
+              : reservations.data.toList();
+
+          mergedReservations.sort(
+            (Reservation a, Reservation b) =>
+                a.startTime.compareTo(b.startTime),
           );
+
+          final Map<String, List<Reservation>> mergedDailyReservations =
+              shouldMerge
+              ? _mergeReservationsByDay(
+                  state.calendarDailyReservations,
+                  _groupReservationsByDay(reservations.data),
+                )
+              : _groupReservationsByDay(reservations.data);
+
+          final DateTime newLoadedStart = shouldMerge
+              ? (state.loadedStartDate!.isBefore(startDate)
+                    ? state.loadedStartDate!
+                    : startDate)
+              : startDate;
+          final DateTime newLoadedEnd = shouldMerge
+              ? (state.loadedEndDate!.isAfter(endDate)
+                    ? state.loadedEndDate!
+                    : endDate)
+              : endDate;
+
           if (!isClosed) {
             // Update state with new reservations and loaded date range
             emit(
               state.copyWith(
-                calendarReservations: reservations,
-                calendarDailyReservations: _groupReservationsByDay(
-                  reservations.data,
+                calendarReservations: reservations.copyWith(
+                  data: mergedReservations,
                 ),
-                loadedStartDate: startDate,
-                loadedEndDate: endDate,
+                calendarDailyReservations: mergedDailyReservations,
+                loadedStartDate: newLoadedStart,
+                loadedEndDate: newLoadedEnd,
                 calendarRequestStatus: RequestStatus.success,
               ),
             );
@@ -1010,6 +1079,51 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       grouped.putIfAbsent(key, () => <Reservation>[]).add(reservation);
     }
     return grouped;
+  }
+
+  String _reservationKey(Reservation reservation) {
+    final String? id = reservation.id;
+    if (id != null && id.isNotEmpty) {
+      return id;
+    }
+    return '${reservation.startTime.millisecondsSinceEpoch}'
+        '-${reservation.specialistId ?? ''}'
+        '-${reservation.createdBy}';
+  }
+
+  List<Reservation> _mergeReservationLists(
+    List<Reservation> existing,
+    List<Reservation> incoming,
+  ) {
+    final Map<String, Reservation> merged = <String, Reservation>{
+      for (final Reservation reservation in existing)
+        _reservationKey(reservation): reservation,
+    };
+    for (final Reservation reservation in incoming) {
+      merged[_reservationKey(reservation)] = reservation;
+    }
+    return merged.values.toList();
+  }
+
+  Map<String, List<Reservation>> _mergeReservationsByDay(
+    Map<String, List<Reservation>> existing,
+    Map<String, List<Reservation>> incoming,
+  ) {
+    final Map<String, List<Reservation>> merged =
+        Map<String, List<Reservation>>.from(existing);
+
+    for (final MapEntry<String, List<Reservation>> entry in incoming.entries) {
+      final List<Reservation> existingList =
+          merged[entry.key] ?? <Reservation>[];
+      final List<Reservation> mergedList =
+          _mergeReservationLists(existingList, entry.value)..sort(
+            (Reservation a, Reservation b) =>
+                a.startTime.compareTo(b.startTime),
+          );
+      merged[entry.key] = mergedList;
+    }
+
+    return merged;
   }
 
   @override
