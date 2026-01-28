@@ -1448,5 +1448,13 @@
   "stop_auto_renew_subtitle": "Vous pouvez arrêter ou reprendre le renouvellement automatique depuis les paramètres de votre compte sans perdre vos données",
   "per_year": "par an",
   "save_amount_per_year": "Économisez {} par an",
-  "monthly_equivalent": "~{} / mois"
+  "monthly_equivalent": "~{} / mois",
+  "payment_result_success_title": "Résumé du paiement",
+  "payment_result_success_message": "Merci de vous être abonné. Votre compte est maintenant actif.",
+  "payment_result_failure_title": "Échec du paiement",
+  "payment_result_failure_message": "Malheureusement, votre paiement n'a pas pu être traité. Veuillez réessayer.",
+  "payment_result_cancelled_title": "Paiement annulé",
+  "payment_result_cancelled_message": "Votre paiement a été annulé. Veuillez réessayer si vous souhaitez vous abonner.",
+  "payment_result_not_found_title": "Transaction introuvable",
+  "payment_result_not_found_message": "Transaction introuvable. Ce lien de paiement est peut-être invalide ou expiré. Veuillez contacter le support si vous avez été débité."
 }

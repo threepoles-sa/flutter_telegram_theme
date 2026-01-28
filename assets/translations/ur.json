@@ -1448,5 +1448,13 @@
   "stop_auto_renew_subtitle": "You can stop or resume auto-renewal from your account settings without losing your data",
   "per_year": "فی سال",
   "save_amount_per_year": "Save {} per year",
-  "monthly_equivalent": "~{} / month"
+  "monthly_equivalent": "~{} / month",
+  "payment_result_success_title": "ادائیگی کا خلاصہ",
+  "payment_result_success_message": "سبسکرائب کرنے کا شکریہ۔ آپ کا اکاؤنٹ اب فعال ہے۔",
+  "payment_result_failure_title": "ادائیگی ناکام ہوگئی",
+  "payment_result_failure_message": "بدقسمتی سے، آپ کی ادائیگی پر کارروائی نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔",
+  "payment_result_cancelled_title": "ادائیگی منسوخ کردی گئی",
+  "payment_result_cancelled_message": "آپ کی ادائیگی منسوخ کر دی گئی تھی۔ اگر آپ سبسکرائب کرنا چاہتے ہیں تو براہ کرم دوبارہ کوشش کریں۔",
+  "payment_result_not_found_title": "لین دین نہیں ملا",
+  "payment_result_not_found_message": "لین دین نہیں ملا۔ یہ ادائیگی کا لنک غلط یا ختم ہو سکتا ہے۔ اگر آپ سے چارج کیا گیا ہے تو براہ کرم سپورٹ سے رابطہ کریں۔"
 }

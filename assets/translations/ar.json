@@ -1509,5 +1509,13 @@
   "stop_auto_renew_subtitle": "يمكنك إيقاف أو استئناف التجديد التلقائي من إعدادات حسابك دون فقدان بياناتك",
   "per_year": "سنوياً",
   "save_amount_per_year": "وفر {} سنوياً",
-  "monthly_equivalent": "~{} / شهر"
+  "monthly_equivalent": "~{} / شهر",
+  "payment_result_success_title": "ملخص الدفع",
+  "payment_result_success_message": "شكراً لاشتراكك. حسابك نشط الآن.",
+  "payment_result_failure_title": "فشل الدفع",
+  "payment_result_failure_message": "للأسف، تعذرت معالجة دفعتك. يرجى المحاولة مرة أخرى.",
+  "payment_result_cancelled_title": "تم إلغاء الدفع",
+  "payment_result_cancelled_message": "تم إلغاء دفعتك. يرجى المحاولة مرة أخرى إذا كنت ترغب في الاشتراك.",
+  "payment_result_not_found_title": "لم يتم العثور على المعاملة",
+  "payment_result_not_found_message": "لم يتم العثور على المعاملة. قد يكون رابط الدفع غير صالح أو منتهي الصلاحية. يرجى الاتصال بالدعم إذا تم خصم المبلغ."
 }

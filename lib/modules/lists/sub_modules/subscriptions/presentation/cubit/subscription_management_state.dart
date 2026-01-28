@@ -24,6 +24,7 @@ class SubscriptionManagementState extends Equatable {
     this.couponCode = '',
     this.downloadingSubscriptionId,
     this.couponError,
+    this.verificationResult,
   });
 
   final RequestStatus plansStatus;
@@ -48,6 +49,7 @@ class SubscriptionManagementState extends Equatable {
   final String couponCode;
   final String? downloadingSubscriptionId;
   final String? couponError;
+  final PaymentVerificationResult? verificationResult;
 
   /// Alias for autoRenewEnabled for cleaner API.
   bool get autoRenew => autoRenewEnabled;
@@ -114,6 +116,8 @@ class SubscriptionManagementState extends Equatable {
     bool clearDownloadingSubscriptionId = false,
     String? couponError,
     bool clearCouponError = false,
+    PaymentVerificationResult? verificationResult,
+    bool clearVerificationResult = false,
   }) => SubscriptionManagementState(
     plansStatus: plansStatus ?? this.plansStatus,
     currentSubscriptionStatus:
@@ -149,6 +153,9 @@ class SubscriptionManagementState extends Equatable {
         ? null
         : (downloadingSubscriptionId ?? this.downloadingSubscriptionId),
     couponError: clearCouponError ? null : (couponError ?? this.couponError),
+    verificationResult: clearVerificationResult
+        ? null
+        : (verificationResult ?? this.verificationResult),
   );
 
   @override
@@ -174,5 +181,6 @@ class SubscriptionManagementState extends Equatable {
     couponCode,
     downloadingSubscriptionId,
     couponError,
+    verificationResult,
   ];
 }

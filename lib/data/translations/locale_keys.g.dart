@@ -1498,4 +1498,14 @@ abstract class  LocaleKeys {
   static const monthly_equivalent = 'monthly_equivalent';
   static const auto_renewal = 'auto_renewal';
   static const secure = 'secure';
+  // New keys for Payment Result View
+  static const payment_result_success_title = 'payment_result_success_title';
+  static const payment_result_success_message = 'payment_result_success_message';
+  static const payment_result_failure_title = 'payment_result_failure_title';
+  static const payment_result_failure_message = 'payment_result_failure_message';
+  static const payment_result_cancelled_title = 'payment_result_cancelled_title';
+  static const payment_result_cancelled_message = 'payment_result_cancelled_message';
+  static const payment_result_not_found_title = 'payment_result_not_found_title';
+  static const payment_result_not_found_message = 'payment_result_not_found_message';
+
 }

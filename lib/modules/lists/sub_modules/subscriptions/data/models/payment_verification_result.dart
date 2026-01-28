@@ -8,16 +8,21 @@ class PaymentVerificationResult extends Equatable {
     this.message,
     this.subscription,
     this.retryUrl,
+    this.isNotFound = false,
+    this.isCancelled = false,
   });
 
   final bool success;
   final String? message;
   final Subscription? subscription;
   final String? retryUrl;
+  final bool isNotFound;
+  final bool isCancelled;
 
   factory PaymentVerificationResult.fromJson(Map<String, dynamic> json) {
-    final bool success =
-        (json['status']?.toString() ?? '').toLowerCase() == 'completed';
+    final String status = (json['status']?.toString() ?? '').toLowerCase();
+    final bool success = status == 'completed';
+    final bool isCancelled = status == 'cancelled';
 
     final Map<String, dynamic>? data =
         json['data'] as Map<String, dynamic>?;
@@ -44,6 +49,8 @@ class PaymentVerificationResult extends Equatable {
       message: message,
       subscription: subscription,
       retryUrl: retryUrl,
+      isNotFound: false,
+      isCancelled: isCancelled,
     );
   }
 
@@ -51,5 +58,12 @@ class PaymentVerificationResult extends Equatable {
   bool get canRetry => retryUrl != null && retryUrl!.isNotEmpty;
 
   @override
-  List<Object?> get props => <Object?>[success, message, subscription, retryUrl];
+  List<Object?> get props => <Object?>[
+        success,
+        message,
+        subscription,
+        retryUrl,
+        isNotFound,
+        isCancelled,
+      ];
 }

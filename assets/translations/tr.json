@@ -1448,5 +1448,13 @@
   "stop_auto_renew_subtitle": "You can stop or resume auto-renewal from your account settings without losing your data",
   "per_year": "yıllık",
   "save_amount_per_year": "Yılda {} tasarruf edin",
-  "monthly_equivalent": "~{} / month"
+  "monthly_equivalent": "~{} / month",
+  "payment_result_success_title": "Ödeme Özeti",
+  "payment_result_success_message": "Abone olduğunuz için teşekkürler. Hesabınız artık aktif.",
+  "payment_result_failure_title": "Ödeme Başarısız",
+  "payment_result_failure_message": "Maalesef ödemeniz işlenemedi. Lütfen tekrar deneyin.",
+  "payment_result_cancelled_title": "Ödeme İptal Edildi",
+  "payment_result_cancelled_message": "Ödemeniz iptal edildi. Abone olmak isterseniz lütfen tekrar deneyin.",
+  "payment_result_not_found_title": "İşlem Bulunamadı",
+  "payment_result_not_found_message": "İşlem bulunamadı. Bu ödeme bağlantısı geçersiz veya süresi dolmuş olabilir. Ücret alındıysa lütfen destekle iletişime geçin."
 }

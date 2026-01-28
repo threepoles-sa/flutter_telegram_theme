@@ -1448,5 +1448,13 @@
   "stop_auto_renew_subtitle": "You can stop or resume auto-renewal from your account settings without losing your data",
   "per_year": "Bawat Taon",
   "save_amount_per_year": "Save {} per year",
-  "monthly_equivalent": "~{} / month"
+  "monthly_equivalent": "~{} / month",
+  "payment_result_success_title": "Buod ng Pagbabayad",
+  "payment_result_success_message": "Salamat sa pag-subscribe. Aktibo na ang iyong account.",
+  "payment_result_failure_title": "Nabigo ang Pagbabayad",
+  "payment_result_failure_message": "Sa kasamaang palad, hindi maproseso ang iyong pagbabayad. Pakisubukan muli.",
+  "payment_result_cancelled_title": "Kinansela ang Pagbabayad",
+  "payment_result_cancelled_message": "Kinansela ang iyong pagbabayad. Pakisubukan muli kung nais mong mag-subscribe.",
+  "payment_result_not_found_title": "Hindi Nahanap ang Transaksyon",
+  "payment_result_not_found_message": "Hindi nahanap ang transaksyon. Maaaring invalid o expired na ang link na ito. Mangyaring makipag-ugnayan sa suporta kung ikaw ay siningil."
 }

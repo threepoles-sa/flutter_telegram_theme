@@ -1511,5 +1511,13 @@
   "stop_auto_renew_subtitle": "You can stop or resume auto-renewal from your account settings without losing your data",
   "per_year": "per year",
   "save_amount_per_year": "Save {} per year",
-  "monthly_equivalent": "~{} / month"
+  "monthly_equivalent": "~{} / month",
+  "payment_result_success_title": "Payment Summary",
+  "payment_result_success_message": "Thank you for subscribing. Your account is now active.",
+  "payment_result_failure_title": "Payment Failed",
+  "payment_result_failure_message": "Unfortunately, your payment could not be processed. Please try again.",
+  "payment_result_cancelled_title": "Payment Cancelled",
+  "payment_result_cancelled_message": "Your payment was cancelled. Please try again if you wish to subscribe.",
+  "payment_result_not_found_title": "Transaction Not Found",
+  "payment_result_not_found_message": "Transaction not found. This payment link may be invalid or expired. Please contact support if you were charged."
 }

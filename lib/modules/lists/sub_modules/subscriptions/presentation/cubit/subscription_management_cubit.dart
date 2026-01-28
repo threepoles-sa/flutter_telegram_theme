@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
@@ -14,7 +12,6 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/mode
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
-
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
@@ -22,16 +19,15 @@ part 'subscription_management_state.dart';
 
 /// Cubit for managing subscription feature (Web only).
 class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
-  SubscriptionManagementCubit({
-    SubscriptionManagementRepository? repository,
-  }) : _repository =
-           repository ??
-           SubscriptionManagementRepository(
-             apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-             salonId: GetIt.I<AppServices>().salon?.id ?? '',
-             userId: GetIt.I<AppServices>().user?.id ?? '',
-           ),
-       super(SubscriptionManagementState());
+  SubscriptionManagementCubit({SubscriptionManagementRepository? repository})
+    : _repository =
+          repository ??
+          SubscriptionManagementRepository(
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            salonId: GetIt.I<AppServices>().salon?.id ?? '',
+            userId: GetIt.I<AppServices>().user?.id ?? '',
+          ),
+      super(const SubscriptionManagementState());
 
   final SubscriptionManagementRepository _repository;
 
@@ -139,8 +135,6 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
     });
   }
 
-
-
   /// Selects a subscription plan directly (for checkout view).
   void selectPlanDirectly(SubscriptionPlan plan) {
     emit(
@@ -190,10 +184,12 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
   Future<void> validateCoupon() async {
     if (state.selectedPlanId == null || state.couponCode.isEmpty) return;
 
-    emit(state.copyWith(
-      couponStatus: RequestStatus.loading,
-      clearCouponError: true,
-    ));
+    emit(
+      state.copyWith(
+        couponStatus: RequestStatus.loading,
+        clearCouponError: true,
+      ),
+    );
 
     final Either<ApiException, CouponValidationResult> result =
         await _repository.validateCoupon(
@@ -279,11 +275,22 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
 
     final Either<ApiException, PaymentVerificationResult> result =
         await _repository.verifyPaymentStatus(transactionId);
-
     if (isClosed) return null;
 
     return result.fold(
       (ApiException error) {
+        if (error.statusCode == 404) {
+          const PaymentVerificationResult notFoundResult =
+              PaymentVerificationResult(success: false, isNotFound: true);
+          emit(
+            state.copyWith(
+              checkoutStatus: RequestStatus.failure,
+              verificationResult: notFoundResult,
+            ),
+          );
+          return notFoundResult;
+        }
+
         emit(state.copyWith(checkoutStatus: RequestStatus.failure));
         return null;
       },
@@ -296,6 +303,7 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
               clearCheckoutUrl: true,
               clearSelectedPlanId: true,
               clearAppliedCoupon: true,
+              verificationResult: verification,
             ),
           );
         } else {
@@ -303,6 +311,7 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
             state.copyWith(
               checkoutStatus: RequestStatus.failure,
               checkoutUrl: verification.retryUrl,
+              verificationResult: verification,
             ),
           );
         }
@@ -372,13 +381,9 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
     );
   }
 
-
-
   /// Retries all loading operations.
   void retryAllLoading() {
     loadInitialData();
     loadSubscriptionHistory();
   }
-
-
 }

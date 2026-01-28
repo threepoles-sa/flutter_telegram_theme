@@ -97,10 +97,6 @@ class AppRouter extends RootStackRouter {
       initial: true,
     ),
     AutoRoute(page: SuspendedRoute.page, path: DeepLinks.suspendedScreen),
-    AutoRoute(
-      page: PaymentResultRoute.page,
-      path: DeepLinks.paymentResult,
-    ),
 
     // **************************
     // * Authentication Routes  *
@@ -239,7 +235,6 @@ class AppRouter extends RootStackRouter {
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
 
-
         AutoRoute(page: SetupSalonRoute.page, path: DeepLinks.setupSalon),
         AutoRoute(page: AppSettingsRoute.page, path: DeepLinks.appSettings),
         AutoRoute(page: SalonSettingsRoute.page, path: DeepLinks.salonSettings),
@@ -289,7 +284,11 @@ class AppRouter extends RootStackRouter {
         ),
         AutoRoute(page: OpeningHoursRoute.page, path: DeepLinks.openingHours),
         AutoRoute(page: SubscriptionsRoute.page, path: DeepLinks.subscriptions),
-        AutoRoute(page: SubscriptionCheckoutRoute.page, path: '${DeepLinks.checkout}/:planId'),
+        AutoRoute(
+          page: SubscriptionCheckoutRoute.page,
+          path: '${DeepLinks.checkout}/:planId',
+        ),
+        AutoRoute(page: PaymentResultRoute.page, path: DeepLinks.paymentResult),
         AutoRoute(
           page: TermsAndConditionsRoute.page,
           path: DeepLinks.termsAndConditions,
