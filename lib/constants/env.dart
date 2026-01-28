@@ -101,4 +101,11 @@ final class Env {
   //
   // @EnviedField(varName: 'PLACE_DETAILS_KEY')
   // static String placeDetailsKey = _Env.placeDetailsKey;
+
+  // Payment redirect environment identifier (sent to backend for redirect URL construction)
+  static String get paymentRedirectEnv => _get(
+    dev: () => 'local',
+    staging: () => 'staging',
+    prod: () => 'prod',
+  );
 }
