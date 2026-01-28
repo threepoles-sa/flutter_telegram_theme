@@ -68,7 +68,6 @@ final class AppStrings {
   static const String successLottie = 'assets/images/success_lottie.json';
   static const String newSpecialistLottie = 'assets/lottie/new_specialist.json';
   static const String errorLottie = 'assets/images/error_lottie.json';
-  static const String shareLottie = 'assets/lottie/share.json';
   static const String contactlessPaymentImage =
       'assets/images/contactlesspayment-svgrepo-com.svg';
   static const String shareekPayArImage = 'assets/images/Shareek_Pay-ar.png';
@@ -134,7 +133,6 @@ final class AppStrings {
   static const String homeOutlineIcon = 'assets/images/icons/home_outline.svg';
   static const String checklistIcon = 'assets/images/icons/checklist.svg';
 
-  // New SVG icons used by the subscription benefits (added from assets/images/icons)
   static const String adminLineIcon = 'assets/images/icons/ri_admin-line.svg';
   static const String paymentHugeIcon =
       'assets/images/icons/hugeicons_payment-02.svg';
@@ -143,13 +141,17 @@ final class AppStrings {
   static const String settingOutlineIcon =
       'assets/images/icons/lsicon_setting-outline.svg';
 
-  // Additional icons
   static const String scissorsCombIcon =
       'assets/images/icons/scissors_comb.svg';
   static const String sortIcon = 'assets/images/icons/sort.svg';
   static const String walletIcon = 'assets/images/icons/wallet.svg';
   static const String groupChatIcon = 'assets/images/icons/group-chat.svg';
   static const String checklistIcons = 'assets/images/icons/checklist.svg';
+
+  static const String shareLinkPanaImage =
+      'assets/images/share_link-pana.svg';
+  static const String streamlineWrappedGiftIcon =
+      'assets/images/streamline-emojis_wrapped-gift-2.svg';
 
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';

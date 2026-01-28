@@ -132,10 +132,7 @@ class AppRouter extends RootStackRouter {
       guards: <AutoRouteGuard>[CheckDataGuard()],
     ),
 
-    AutoRoute(
-      page: TermsAndConditionsRoute.page,
-      path: _termsPathRoot,
-    ),
+    AutoRoute(page: TermsAndConditionsRoute.page, path: _termsPathRoot),
 
     AutoRoute(
       page: SwitchAccountRoute.page,
@@ -315,10 +312,7 @@ class AppRouter extends RootStackRouter {
         ),
         AutoRoute(page: OpeningHoursRoute.page, path: DeepLinks.openingHours),
         AutoRoute(page: SubscriptionsRoute.page, path: DeepLinks.subscriptions),
-        AutoRoute(
-          page: TermsAndConditionsRoute.page,
-          path: _termsPath,
-        ),
+        AutoRoute(page: TermsAndConditionsRoute.page, path: _termsPath),
         AutoRoute(page: InvitationRoute.page, path: DeepLinks.invitation),
         AutoRoute(page: HelpCenterRoute.page, path: DeepLinks.helpCenter),
         AutoRoute(page: SwitchAccountRoute.page, path: _switchAccountPath),

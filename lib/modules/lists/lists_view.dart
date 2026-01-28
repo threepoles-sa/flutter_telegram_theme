@@ -26,7 +26,6 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
-import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/invitation_content.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/compact_setup_card.dart';
@@ -669,19 +668,8 @@ class ListsView extends StatelessWidget {
                               color: kWhiteColor,
                             ),
                             title: LocaleKeys.share_app_earn_reward.tr(),
-                            onTap: () async {
-                              CustomBottomSheet.show(
-                                globalAppRouter
-                                        .root
-                                        .navigatorKey
-                                        .currentContext ??
-                                    context,
-                                height: 700,
-                                title: LocaleKeys.share_app.tr(),
-                                widget: (BuildContext context) =>
-                                    const InvitationContent(iconSize: 150),
-                              );
-                            },
+                            onTap: () async =>
+                                appRouter.push(const InvitationRoute()),
                           ),
                         ],
                       ),
