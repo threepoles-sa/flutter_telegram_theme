@@ -31,6 +31,7 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:salon_template/widgets/underline_tab.dart';
 
 class GlobalFilterButton extends StatelessWidget {
   final int activeCount;
@@ -181,8 +182,6 @@ class GlobalFiltersSheet {
     List<String> selectedServicesPackages = filterData.servicesPackageIds
         .toList();
     String searchQuery = '';
-    final PageController innerPageController = PageController();
-    int innerPageIndex = 0;
 
     PickerDateRange? dateRange = PickerDateRange(
       filterData.startDate,
@@ -783,132 +782,100 @@ class GlobalFiltersSheet {
                 _GlobalFilterSection(
                   id: LocaleKeys.services_and_packages_slash,
                   title: LocaleKeys.services_and_packages_slash.tr(),
-                  builder: () => Column(
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0),
-                        child: LayoutBuilder(
-                          builder:
-                              (
-                                BuildContext statefulContext,
-                                BoxConstraints constraints,
-                              ) => ToggleButtons(
-                                isSelected: <bool>[
-                                  innerPageIndex == 0,
-                                  innerPageIndex == 1,
-                                ],
-                                constraints: BoxConstraints.expand(
-                                  width: constraints.maxWidth * 0.45,
-                                ),
-                                onPressed: (int selected) {
-                                  innerPageIndex = selected;
-                                  searchQuery = selected == 0
-                                      ? ''
-                                      : searchQuery;
-                                  innerPageController.animateToPage(
-                                    selected,
-                                    duration: kThemeAnimationDuration,
-                                    curve: Curves.easeInOut,
-                                  );
-                                  setState(() {});
-                                },
-                                children: <Widget>[
-                                  ToggleOption(
-                                    isSelected: innerPageIndex == 0,
-                                    title: LocaleKeys.services.tr(),
-                                  ),
-                                  ToggleOption(
-                                    isSelected: innerPageIndex == 1,
-                                    title: LocaleKeys.services_packages.tr(),
-                                  ),
-                                ],
-                              ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 18.0),
-                        child: BorderlessTextField(
-                          labelWidget: Text(
-                            LocaleKeys.search_by_service_or_package_name.tr(),
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: kBlackColor900,
-                              fontSize: 17,
-                            ),
-                          ),
-                          onChanged: (String value) =>
-                              setState(() => searchQuery = value),
-                          suffixWidget: const Icon(
-                            Icons.search,
-                            color: kBlackColor,
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        height: size.height * 0.45,
-                        child: PageView(
-                          controller: innerPageController,
-                          onPageChanged: (int page) {
-                            setState(() {
-                              innerPageIndex = page;
-                              searchQuery = page == 0 ? '' : searchQuery;
-                            });
+                  showTitle: false,
+                  builder: () => DefaultTabController(
+                    length: 2,
+                    child: Column(
+                      children: <Widget>[
+                        UnderlineTabs(
+                          tabs: <String>[
+                            LocaleKeys.services.tr(),
+                            LocaleKeys.services_packages.tr(),
+                          ],
+                          fillWidth: true,
+                          onTap: (int idx) {
+                            // no-op: Tab switching handled by DefaultTabController
                           },
-                          children: <Widget>[
-                            ListView.builder(
-                              itemCount: state.allServices
-                                  .search(searchQuery)
-                                  .length,
-                              itemBuilder: (BuildContext context, int index) {
-                                final Service service = state.allServices
-                                    .search(searchQuery)[index];
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8.0,
-                                  ),
-                                  child: ServiceListTile(
-                                    currency: currency,
-                                    service: service,
-                                    isSelected: selectedService.contains(
-                                      service.id,
-                                    ),
-                                    onTap: () => setState(
-                                      () =>
-                                          selectedService.onSelect(service.id),
-                                    ),
-                                  ),
-                                );
-                              },
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 18.0),
+                          child: BorderlessTextField(
+                            labelWidget: Text(
+                              LocaleKeys.search_by_service_or_package_name.tr(),
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: kBlackColor900,
+                                fontSize: 17,
+                              ),
                             ),
-                            ListView.builder(
-                              itemCount: state.allServicesPackages
-                                  .search(searchQuery)
-                                  .length,
-                              itemBuilder: (BuildContext context, int index) {
-                                final ServicesPackage servicePackage = state
-                                    .allServicesPackages
-                                    .search(searchQuery)[index];
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8.0,
-                                  ),
-                                  child: ServiceListTile(
-                                    currency: currency,
-                                    service: servicePackage,
-                                    isSelected: selectedServicesPackages
-                                        .contains(servicePackage.id),
-                                    onTap: () => setState(
-                                      () => selectedServicesPackages.onSelect(
-                                        servicePackage.id,
+                            onChanged: (String value) =>
+                                setState(() => searchQuery = value),
+                            suffixWidget: const Icon(
+                              Icons.search,
+                              color: kBlackColor,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: size.height * 0.45,
+                          child: TabBarView(
+                            children: <Widget>[
+                              ListView.builder(
+                                itemCount: state.allServices
+                                    .search(searchQuery)
+                                    .length,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final Service service = state.allServices
+                                      .search(searchQuery)[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8.0,
+                                    ),
+                                    child: ServiceListTile(
+                                      currency: currency,
+                                      service: service,
+                                      isSelected: selectedService.contains(
+                                        service.id,
+                                      ),
+                                      onTap: () => setState(
+                                        () => selectedService.onSelect(
+                                          service.id,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
+                                  );
+                                },
+                              ),
+                              ListView.builder(
+                                itemCount: state.allServicesPackages
+                                    .search(searchQuery)
+                                    .length,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final ServicesPackage servicePackage = state
+                                      .allServicesPackages
+                                      .search(searchQuery)[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8.0,
+                                    ),
+                                    child: ServiceListTile(
+                                      currency: currency,
+                                      service: servicePackage,
+                                      isSelected: selectedServicesPackages
+                                          .contains(servicePackage.id),
+                                      onTap: () => setState(
+                                        () => selectedServicesPackages.onSelect(
+                                          servicePackage.id,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ];
@@ -1016,12 +983,13 @@ class GlobalFiltersSheet {
                               spacing: 12,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text(
-                                  sections[pageIndex].title,
-                                  style: textTheme.titleSmall?.copyWith(
-                                    color: kDarkWhiteColor500,
+                                if (sections[pageIndex].showTitle)
+                                  Text(
+                                    sections[pageIndex].title,
+                                    style: textTheme.titleSmall?.copyWith(
+                                      color: kDarkWhiteColor500,
+                                    ),
                                   ),
-                                ),
                                 sections[pageIndex].builder(),
                               ],
                             ),
@@ -1275,13 +1243,15 @@ Widget _buildSortTile({
 class _GlobalFilterSection {
   final String id;
   final String title;
+  final bool showTitle;
   final Widget Function() builder;
 
   const _GlobalFilterSection({
     required this.id,
     required this.title,
     required this.builder,
-  });
+    bool? showTitle,
+  }) : showTitle = showTitle ?? true;
 }
 
 class _StatusTile extends StatelessWidget {
