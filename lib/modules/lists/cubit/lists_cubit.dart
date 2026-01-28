@@ -6,7 +6,10 @@ import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -39,9 +42,60 @@ class ListsCubit extends Cubit<ListsState> {
          ),
        ) {
     fetchAppVersion();
+    _checkSalonPaymentStatus();
+  }
+
+  void _checkSalonPaymentStatus() {
+    final bool hasPermission = PermissionHelper.hasPermission(
+      PermissionKey.manageSubscription,
+    );
+
+    if (!hasPermission) {
+      emit(
+        state.copyWith(
+          showPaymentIssuesBanner: false,
+        ),
+      );
+      return;
+    }
+
+    final bool isSubscriptionExpiredOrExpiringSoon = (() {
+      final SubscriptionRecord? subscription = state.salon.subscription;
+
+      if (subscription == null) return false;
+
+      final DateTime now = DateTime.now();
+      final DateTime subscriptionEnd = subscription.endDate.toLocal();
+
+      // Expired
+      if (subscriptionEnd.isBefore(now)) return true;
+
+      // Normalize to full days to avoid time-of-day boundary issues and
+      // treat "expiring soon" as within the next 3 days (inclusive).
+      final int daysUntilExpiry = subscriptionEnd.difference(now).inDays;
+      final bool isExpiringSoon = daysUntilExpiry >= 0 && daysUntilExpiry <= 3;
+
+      return isExpiringSoon;
+    })();
+
+    emit(
+      state.copyWith(
+        showPaymentIssuesBanner:
+            hasPermission && isSubscriptionExpiredOrExpiringSoon,
+      ),
+    );
+  }
+
+  void markPaymentIssuesBannerAsSeen() {
+    emit(
+      state.copyWith(
+        showPaymentIssuesBanner: false,
+      ),
+    );
   }
 
   bool centerSalonSettingsOnOpen = false;
+
   void requestCenterOnSalonSettingsOpen() {
     centerSalonSettingsOnOpen = true;
   }
@@ -50,7 +104,10 @@ class ListsCubit extends Cubit<ListsState> {
   void updateUser(User user) => emit(state.copyWith(user: user));
 
   /// Update salon
-  void updateSalon(Salon salon) => emit(state.copyWith(salon: salon));
+  void updateSalon(Salon salon) {
+    emit(state.copyWith(salon: salon));
+    _checkSalonPaymentStatus();
+  }
 
   /// Update setup statuses for specialists, services and working hours
   void checkSalonSetupStatus({
@@ -72,6 +129,7 @@ class ListsCubit extends Cubit<ListsState> {
           final User user = r.value2;
 
           emit(state.copyWith(user: user, salon: salon));
+          _checkSalonPaymentStatus();
         }),
   );
 
