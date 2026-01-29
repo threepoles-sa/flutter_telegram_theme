@@ -198,14 +198,28 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     }
   }
 
-  int _activeFiltersCount(FilterData filterData) {
+  int _activeFiltersCount(FilterData filterData, ReservationViewMode viewMode) {
     int count = 0;
+    // Sort should be counted only when it actually applies to the
+    // current view. Some sort modes don't apply to calendar date grouping.
+    final bool isCalendarView =
+        viewMode == ReservationViewMode.month ||
+        viewMode == ReservationViewMode.threeDays ||
+        viewMode == ReservationViewMode.currentDay;
     if (filterData.sortBy != null && filterData.sortBy != SortBy.newest) {
+      final bool sortApplies =
+          !isCalendarView || (filterData.sortBy?.ableToDateGroup ?? true);
+      if (sortApplies) count += 1;
+    }
+
+    // In calendar-like views, explicit start/end date filters are ignored
+    // by the cubit (they're applied only in list view). Only count the
+    // date filter when the current view uses it.
+    if (!isCalendarView &&
+        (filterData.startDate != null || filterData.endDate != null)) {
       count += 1;
     }
-    if (filterData.startDate != null || filterData.endDate != null) {
-      count += 1;
-    }
+
     count += filterData.statuses.length;
     count += filterData.paymentMethods.length;
     count += filterData.specialistsIds.length;
@@ -622,6 +636,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                                 _activeFiltersCount(
                                                                   state
                                                                       .filterData,
+                                                                  state
+                                                                      .viewMode,
                                                                 ),
                                                             onTap: () {
                                                               final ReservationManagementCubit
@@ -751,6 +767,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                         activeCount:
                                                             _activeFiltersCount(
                                                               state.filterData,
+                                                              state.viewMode,
                                                             ),
                                                         onTap: () => GlobalFiltersSheet.show(
                                                           context: context,

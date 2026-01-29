@@ -8,7 +8,7 @@ import 'package:sharik_app_core/data/models/filter_data.dart';
 class SortFilterSection {
   static FilterSection create({
     required SortBy? sortBy,
-    required void Function(void Function()) setState,
+    required ValueChanged<SortBy?> onChanged,
   }) => FilterSection(
     id: LocaleKeys.sort,
     title: LocaleKeys.sort.tr(),
@@ -19,25 +19,25 @@ class SortFilterSection {
           label: LocaleKeys.newest.tr(),
           value: SortBy.newest,
           groupValue: sortBy,
-          onChanged: (SortBy? value) => setState(() => sortBy = value),
+          onChanged: onChanged,
         ),
         SortTile(
           label: LocaleKeys.oldest.tr(),
           value: SortBy.oldest,
           groupValue: sortBy,
-          onChanged: (SortBy? value) => setState(() => sortBy = value),
+          onChanged: onChanged,
         ),
         SortTile(
           label: LocaleKeys.the_highest_cost.tr(),
           value: SortBy.highest,
           groupValue: sortBy,
-          onChanged: (SortBy? value) => setState(() => sortBy = value),
+          onChanged: onChanged,
         ),
         SortTile(
           label: LocaleKeys.the_lowest_cost.tr(),
           value: SortBy.lowest,
           groupValue: sortBy,
-          onChanged: (SortBy? value) => setState(() => sortBy = value),
+          onChanged: onChanged,
         ),
         const SizedBox(height: 8),
       ],

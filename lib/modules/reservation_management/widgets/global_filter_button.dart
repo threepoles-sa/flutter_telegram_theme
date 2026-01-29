@@ -180,7 +180,10 @@ class GlobalFiltersSheet {
               final List<FilterSection> sections = <FilterSection>[
                 if (state.viewMode == ReservationViewMode.list ||
                     state.viewMode == ReservationViewMode.currentDay)
-                  SortFilterSection.create(sortBy: sortBy, setState: setState),
+                  SortFilterSection.create(
+                    sortBy: sortBy,
+                    onChanged: (SortBy? v) => setState(() => sortBy = v),
+                  ),
                 if (state.viewMode == ReservationViewMode.list)
                   FilterSection(
                     id: LocaleKeys.date,
@@ -418,7 +421,7 @@ class GlobalFiltersSheet {
                                         },
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(
-                                            vertical: 8.0,
+                                            vertical: 12,
                                             horizontal: 18,
                                           ),
                                           child: Text(
@@ -839,6 +842,7 @@ class GlobalFiltersSheet {
                   SizedBox(
                     height: 48,
                     child: ListView.separated(
+                      clipBehavior: Clip.none,
                       scrollDirection: Axis.horizontal,
                       itemCount: sections.length,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -926,7 +930,18 @@ class GlobalFiltersSheet {
                             width: 18,
                             height: 18,
                           );
-                          activeCount = sortBy != filterData.sortBy ? 1 : 0;
+                          // Only count sort if it applies to the current view.
+                          final bool isCalendarView =
+                              state.viewMode == ReservationViewMode.month ||
+                              state.viewMode == ReservationViewMode.threeDays ||
+                              state.viewMode == ReservationViewMode.currentDay;
+                          final bool sortApplies =
+                              !isCalendarView ||
+                              (filterData.sortBy?.ableToDateGroup ?? true);
+                          activeCount =
+                              (sortApplies && sortBy != filterData.sortBy)
+                              ? 1
+                              : 0;
                         } else {
                           iconWidget = const Icon(
                             FluentIcons.filter_24_regular,
@@ -953,8 +968,8 @@ class GlobalFiltersSheet {
                             // Applied count badge (top-right)
                             if (activeCount > 0)
                               Positioned(
-                                top: -2,
-                                left: -2,
+                                top: -6,
+                                left: -6,
                                 child: Container(
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
