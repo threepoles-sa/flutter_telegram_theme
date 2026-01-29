@@ -268,14 +268,15 @@ class PurchasesFiltersSheet {
                                     }
                                   },
                             ),
+
                             Column(
                               children: <Widget>[
+                                // Year selector: horizontal scrollable list
                                 Align(
                                   alignment: AlignmentDirectional.centerStart,
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12.0,
-                                      vertical: 8.0,
                                     ),
                                     child: Text(
                                       LocaleKeys.year.tr().capitalizeFirst,
@@ -283,6 +284,7 @@ class PurchasesFiltersSheet {
                                     ),
                                   ),
                                 ),
+                                kGap5,
                                 SizedBox(
                                   height: 40,
                                   child: YearSelector(
@@ -290,9 +292,25 @@ class PurchasesFiltersSheet {
                                     onYearSelected: (DateTime yearDt) {
                                       setState(() {
                                         selectedYear = yearDt;
+                                        // reset month/year related flags
                                         currentIsAllMonthsSelected = false;
                                       });
                                     },
+                                  ),
+                                ),
+                                kGap20,
+
+                                // Months grid
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12.0,
+                                    ),
+                                    child: Text(
+                                      LocaleKeys.month.tr().capitalizeFirst,
+                                      style: textTheme.titleMedium,
+                                    ),
                                   ),
                                 ),
                                 kGap5,
@@ -303,9 +321,9 @@ class PurchasesFiltersSheet {
                                   gridDelegate:
                                       const SliverGridDelegateWithFixedCrossAxisCount(
                                         crossAxisCount: 4,
-                                        mainAxisSpacing: 1,
-                                        crossAxisSpacing: 8,
-                                        childAspectRatio: 16 / 9,
+                                        mainAxisSpacing: 12,
+                                        crossAxisSpacing: 12,
+                                        childAspectRatio: 2,
                                       ),
                                   itemBuilder:
                                       (BuildContext context, int index) {
@@ -340,85 +358,55 @@ class PurchasesFiltersSheet {
                                             currentIsAllMonthsSelected = false;
                                             setState(() {});
                                           },
-                                          child: Center(
-                                            child: Container(
-                                              width: double.maxFinite,
-                                              decoration: isSelected
-                                                  ? BoxDecoration(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            kBorderRadius,
-                                                          ),
+                                          child: Container(
+                                            width: double.maxFinite,
+                                            alignment: Alignment.center,
+                                            decoration: isSelected
+                                                ? BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          kBorderRadius,
+                                                        ),
+                                                    color: kPrimaryColor,
+                                                    border: Border.all(
                                                       color: kPrimaryColor,
-                                                      border: Border.all(
-                                                        color: kPrimaryColor,
-                                                      ),
-                                                    )
-                                                  : BoxDecoration(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            kBorderRadius,
-                                                          ),
-                                                      color: kWhiteColor100,
-                                                      border: isCurrentMonth
-                                                          ? Border.all(
-                                                              color:
-                                                                  kPrimaryColor,
-                                                            )
-                                                          : null,
                                                     ),
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      vertical: 8.0,
-                                                      horizontal: 15,
-                                                    ),
-                                                child: Text(
-                                                  month.tr(),
-                                                  softWrap: false,
-                                                  textAlign: TextAlign.center,
-                                                  style: textTheme.titleSmall
-                                                      ?.copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        color: isSelected
-                                                            ? kWhiteColor
-                                                            : isCurrentMonth
-                                                            ? kPrimaryColor
-                                                            : kDarkWhiteColor500,
-                                                      ),
-                                                ),
-                                              ),
+                                                  )
+                                                : BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          kBorderRadius,
+                                                        ),
+                                                    color: kWhiteColor100,
+                                                    border: isCurrentMonth
+                                                        ? Border.all(
+                                                            color:
+                                                                kPrimaryColor,
+                                                          )
+                                                        : null,
+                                                  ),
+
+                                            child: Text(
+                                              month.tr(),
+                                              softWrap: false,
+                                              textAlign: TextAlign.center,
+                                              style: textTheme.bodyLarge,
                                             ),
                                           ),
                                         );
                                       },
                                 ),
-                                Center(
+                                Align(
+                                  alignment: Alignment.topCenter,
                                   child: Container(
-                                    decoration: currentIsAllMonthsSelected
-                                        ? BoxDecoration(
-                                            borderRadius:
-                                                const BorderRadius.all(
-                                                  Radius.circular(
-                                                    kBorderRadius,
-                                                  ),
-                                                ),
-                                            color: kPrimaryColor,
-                                            border: Border.all(
-                                              color: currentIsAllMonthsSelected
-                                                  ? kPrimaryColor
-                                                  : kBlackColor.withOpacity(
-                                                      0.8,
-                                                    ),
-                                            ),
-                                          )
-                                        : BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              kBorderRadius,
-                                            ),
-                                            color: kWhiteColor100,
-                                          ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(
+                                        kBorderRadius,
+                                      ),
+                                      color: currentIsAllMonthsSelected
+                                          ? kPrimaryColor
+                                          : kWhiteColor100,
+                                    ),
                                     child: GestureDetector(
                                       onTap: () {
                                         final int year = selectedYear.year;
@@ -433,17 +421,12 @@ class PurchasesFiltersSheet {
                                       },
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
-                                          vertical: 8.0,
+                                          vertical: 12,
                                           horizontal: 18,
                                         ),
                                         child: Text(
                                           LocaleKeys.all_months.tr(),
-                                          style: textTheme.titleSmall?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                            color: currentIsAllMonthsSelected
-                                                ? kWhiteColor
-                                                : kDarkWhiteColor500,
-                                          ),
+                                          style: textTheme.bodyLarge,
                                         ),
                                       ),
                                     ),
