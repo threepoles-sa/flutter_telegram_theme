@@ -644,6 +644,7 @@ abstract class  LocaleKeys {
   static const adding_reservation = 'adding_reservation';
   static const confirming_reservation = 'confirming_reservation';
   static const the_reservations = 'the_reservations';
+  static const reservations = 'reservations';
   static const hijri = 'hijri';
   static const gregorian = 'gregorian';
   static const new_word = 'new_word';

@@ -1228,7 +1228,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                 vertical: 6.0,
                               ),
                               child: Text(
-                                LocaleKeys.the_reservations.tr(),
+                                LocaleKeys.reservations.tr(),
                                 style: textTheme.headlineLarge?.copyWith(
                                   fontWeight: FontWeight.w500,
                                 ),

@@ -155,11 +155,11 @@ class ReservationRepository extends AbstractRepository {
 
       final Map<String, dynamic> queryParameters = <String, dynamic>{
         if (filterData?.isDateFilterNotEmpty ?? false) ...<String, dynamic>{
-          'start_time': filterData!.startDate!.toServerDateOnlyFormat,
+          'start_time': filterData!.startDate!.toLocalServerDateOnlyFormat,
           'end_time':
               (filterData.endDate ??
                       filterData.startDate?.add(const Duration(days: 1)))
-                  ?.toServerDateOnlyFormat,
+                  ?.toLocalServerDateOnlyFormat,
         },
         ...<String, dynamic>{
           if (filterData?.paymentMethods != null)

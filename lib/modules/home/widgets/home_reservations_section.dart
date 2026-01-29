@@ -32,7 +32,7 @@ class HomeReservationsSection extends StatelessWidget {
               Column(
                 spacing: 6,
                 children: <Widget>[
-                  HomeSectionHeader(title: LocaleKeys.the_reservations.tr()),
+                  HomeSectionHeader(title: LocaleKeys.reservations.tr()),
                   Text(
                     LocaleKeys.home_add_reservation_now.tr(),
                     style: textTheme.bodySmall?.copyWith(

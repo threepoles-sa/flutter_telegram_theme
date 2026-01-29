@@ -155,7 +155,7 @@ class _ReservationManagementBaseViewState
 
   Widget _buildManagementTabs(BuildContext context) => UnderlineTabs(
     controller: _tabController,
-    tabs: <String>[LocaleKeys.the_reservations.tr(), LocaleKeys.clients.tr()],
+    tabs: <String>[LocaleKeys.reservations.tr(), LocaleKeys.clients.tr()],
     onTap: (int index) {
       setState(() {
         _managementTabIndex = index;

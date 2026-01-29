@@ -641,6 +641,7 @@
   "adding_reservation": "Add reservation",
   "confirming_reservation": "Confirm reservation",
   "the_reservations": "The reservations",
+  "reservations": "Reservations",
   "hijri": "Hijri",
   "gregorian": "Gregorian",
   "new_word": "New",
@@ -1474,7 +1475,6 @@
   "monthly_clients": "Monthly Clients",
   "failed_to_load_data": "Failed to load data",
   "web_reservation": "Web",
-
   "maximize": "Maximize",
   "split": "Split",
   "loading_short": "Loading",

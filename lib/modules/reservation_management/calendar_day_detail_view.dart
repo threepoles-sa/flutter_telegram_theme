@@ -77,20 +77,22 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
       <String, List<Reservation>>{};
   late List<DateTime> _selectorDates;
   bool _isTodayTileVisible = true;
+  bool _didInitialJump = false;
+  bool _isLoadingMoreDays = false;
 
   @override
   void initState() {
     super.initState();
     _dayScrollController = ScrollController();
-    _dayScrollController.addListener(_updateTodayTileVisibility);
+    _dayScrollController.addListener(_handleDayScroll);
     _selectorDates = widget.contextDates.isNotEmpty
         ? widget.contextDates
-        : _buildMonthWindowDates(widget.selectedDay);
+        : _buildWeekWindowDates(widget.selectedDay);
     _reservationsByDay =
         widget.reservationsByDay ??
         _groupReservationsByDay(widget.allReservations);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _scrollToSelectedDay();
+      _jumpToSelectedDay();
       _updateTodayTileVisibility();
     });
   }
@@ -107,7 +109,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
     if (oldWidget.contextDates != widget.contextDates) {
       _selectorDates = widget.contextDates.isNotEmpty
           ? widget.contextDates
-          : _buildMonthWindowDates(widget.selectedDay);
+          : _buildWeekWindowDates(widget.selectedDay);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _updateTodayTileVisibility();
       });
@@ -151,6 +153,120 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
     );
   }
 
+  void _jumpToSelectedDay() {
+    if (_didInitialJump || !_dayScrollController.hasClients) {
+      return;
+    }
+
+    final int index = _selectorDates.indexWhere(
+      (DateTime d) =>
+          d.year == widget.selectedDay.year &&
+          d.month == widget.selectedDay.month &&
+          d.day == widget.selectedDay.day,
+    );
+
+    if (index == -1) {
+      return;
+    }
+
+    const double itemWidth = 80.0;
+    final double offset =
+        (index * itemWidth) -
+        (MediaQuery.of(context).size.width / 2) +
+        (itemWidth / 2);
+
+    _dayScrollController.jumpTo(
+      offset.clamp(0.0, _dayScrollController.position.maxScrollExtent),
+    );
+    _didInitialJump = true;
+  }
+
+  void _handleDayScroll() {
+    _updateTodayTileVisibility();
+    _maybeLoadMoreDays();
+  }
+
+  void _maybeLoadMoreDays() {
+    if (!_dayScrollController.hasClients || _isLoadingMoreDays) return;
+
+    const double threshold = 200.0;
+    final double maxExtent = _dayScrollController.position.maxScrollExtent;
+    final double offset = _dayScrollController.offset;
+    if (maxExtent - offset <= threshold) {
+      _appendNextWeek();
+      return;
+    }
+
+    // If user scrolls near the start (left edge), prepend previous days
+    if (offset <= threshold) {
+      _prependPreviousWeek();
+    }
+  }
+
+  void _appendNextWeek() {
+    if (_isLoadingMoreDays) return;
+    _isLoadingMoreDays = true;
+
+    final DateTime last = _selectorDates.last;
+    final List<DateTime> nextWeek = List<DateTime>.generate(
+      7,
+      (int index) => last.add(Duration(days: index + 1)),
+    );
+
+    setState(() {
+      _selectorDates = <DateTime>[..._selectorDates, ...nextWeek];
+    });
+
+    _isLoadingMoreDays = false;
+  }
+
+  void _prependPreviousWeek() {
+    if (_isLoadingMoreDays) return;
+    if (!_dayScrollController.hasClients) return;
+    _isLoadingMoreDays = true;
+
+    final DateTime first = _selectorDates.first;
+    // Generate 7 previous days, then reverse to keep ascending order
+    final List<DateTime> prevWeek = List<DateTime>.generate(
+      7,
+      (int index) => first.subtract(Duration(days: index + 1)),
+    ).reversed.toList();
+
+    const double itemWidth = 80.0;
+    final double addedOffset = itemWidth * prevWeek.length;
+    final double currentOffset = _dayScrollController.offset;
+
+    setState(() {
+      _selectorDates = <DateTime>[...prevWeek, ..._selectorDates];
+    });
+
+    // After the frame, adjust the scroll position so the viewport stays visually the same
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!_dayScrollController.hasClients) {
+        _isLoadingMoreDays = false;
+        return;
+      }
+
+      final double target = (currentOffset + addedOffset).clamp(
+        0.0,
+        _dayScrollController.position.maxScrollExtent,
+      );
+
+      try {
+        await _dayScrollController.animateTo(
+          target,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeInOut,
+        );
+      } catch (_) {
+        // If animation fails for any reason, fall back to an immediate jump.
+        _dayScrollController.jumpTo(target);
+      } finally {
+        _isLoadingMoreDays = false;
+      }
+    });
+  }
+
   void _updateTodayTileVisibility() {
     if (!_dayScrollController.hasClients) return;
 
@@ -186,7 +302,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
 
   @override
   void dispose() {
-    _dayScrollController.removeListener(_updateTodayTileVisibility);
+    _dayScrollController.removeListener(_handleDayScroll);
     _dayScrollController.dispose();
     _refreshController.dispose();
     super.dispose();
@@ -211,44 +327,12 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
   String _dateKey(DateTime date) =>
       '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-  List<DateTime> _buildMonthWindowDates(DateTime reference) {
-    final DateTime currentMonthStart = DateTime(
-      reference.year,
-      reference.month,
+  List<DateTime> _buildWeekWindowDates(DateTime reference) {
+    final DateTime start = reference.subtract(const Duration(days: 7));
+    return List<DateTime>.generate(
+      15,
+      (int index) => start.add(Duration(days: index)),
     );
-    final DateTime prevMonthStart = DateTime(
-      reference.year,
-      reference.month - 1,
-    );
-    final DateTime nextMonthStart = DateTime(
-      reference.year,
-      reference.month + 1,
-    );
-
-    final int prevMonthDays = DateTime(
-      prevMonthStart.year,
-      prevMonthStart.month + 1,
-      0,
-    ).day;
-    final int currentMonthDays = DateTime(
-      currentMonthStart.year,
-      currentMonthStart.month + 1,
-      0,
-    ).day;
-    final int nextMonthDays = DateTime(
-      nextMonthStart.year,
-      nextMonthStart.month + 1,
-      0,
-    ).day;
-
-    return <DateTime>[
-      for (int d = 1; d <= prevMonthDays; d++)
-        DateTime(prevMonthStart.year, prevMonthStart.month, d),
-      for (int d = 1; d <= currentMonthDays; d++)
-        DateTime(currentMonthStart.year, currentMonthStart.month, d),
-      for (int d = 1; d <= nextMonthDays; d++)
-        DateTime(nextMonthStart.year, nextMonthStart.month, d),
-    ];
   }
 
   bool _isToday(DateTime date) {
@@ -325,23 +409,23 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                 ),
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: kPrimaryColor,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '${reservations.length}',
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: kWhiteColor,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
+                            // Container(
+                            //   padding: const EdgeInsets.symmetric(
+                            //     horizontal: 12,
+                            //     vertical: 6,
+                            //   ),
+                            //   decoration: BoxDecoration(
+                            //     color: kPrimaryColor,
+                            //     borderRadius: BorderRadius.circular(12),
+                            //   ),
+                            //   child: Text(
+                            //     '${reservations.length}',
+                            //     style: textTheme.titleMedium?.copyWith(
+                            //       color: kWhiteColor,
+                            //       fontWeight: FontWeight.bold,
+                            //     ),
+                            //   ),
+                            // ),
                           ],
                         ),
                       ),
@@ -422,8 +506,6 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                   date.year != now.year ||
                                   date.month != now.month;
                               final bool isToday = _isToday(date);
-                              final int dayReservations =
-                                  _getReservationsForDay(date).length;
 
                               final Widget dayTile = Container(
                                 width: 72,
@@ -459,6 +541,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                   ),
                                 ),
                                 child: Column(
+                                  spacing: 2,
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: <Widget>[
@@ -482,7 +565,7 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    const SizedBox(height: 2),
+
                                     Text(
                                       '${date.day}',
                                       style: textTheme.titleLarge?.copyWith(
@@ -492,32 +575,32 @@ class _CalendarDayDetailViewState extends State<CalendarDayDetailView> {
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
-                                    const SizedBox(height: 2),
-                                    if (dayReservations > 0)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 1,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: isSelected
-                                              ? kWhiteColor.withOpacity(0.3)
-                                              : kPrimaryColor.withOpacity(0.2),
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '$dayReservations',
-                                          style: textTheme.bodySmall?.copyWith(
-                                            color: isSelected
-                                                ? kWhiteColor
-                                                : kPrimaryColor,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ),
+
+                                    // if (dayReservations > 0)
+                                    //   Container(
+                                    //     padding: const EdgeInsets.symmetric(
+                                    //       horizontal: 8,
+                                    //       vertical: 1,
+                                    //     ),
+                                    //     decoration: BoxDecoration(
+                                    //       color: isSelected
+                                    //           ? kWhiteColor.withOpacity(0.3)
+                                    //           : kPrimaryColor.withOpacity(0.2),
+                                    //       borderRadius: BorderRadius.circular(
+                                    //         8,
+                                    //       ),
+                                    //     ),
+                                    //     child: Text(
+                                    //       '$dayReservations',
+                                    //       style: textTheme.bodySmall?.copyWith(
+                                    //         color: isSelected
+                                    //             ? kWhiteColor
+                                    //             : kPrimaryColor,
+                                    //         fontWeight: FontWeight.bold,
+                                    //         fontSize: 10,
+                                    //       ),
+                                    //     ),
+                                    //   ),
                                   ],
                                 ),
                               );
