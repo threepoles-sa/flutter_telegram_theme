@@ -1,0 +1,278 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/organization.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:super_animations/super_animations.dart';
+import 'package:three_poles_core_app/global.dart';
+
+class OrganizationCard extends StatelessWidget {
+  final Organization organization;
+  final bool isCurrent;
+  final bool isSwitching;
+  final VoidCallback onSelect;
+  final ValueChanged<Salon>? onBranchSelect;
+  final String? switchingBranchId;
+  final VoidCallback? onAddBranch;
+  final bool isExpanded;
+  final bool isLoading;
+
+  const OrganizationCard({
+    required this.organization,
+    required this.isCurrent,
+    required this.isSwitching,
+    required this.onSelect,
+    this.onBranchSelect,
+    this.switchingBranchId,
+    this.isExpanded = true,
+    this.onAddBranch,
+    super.key,
+    this.isLoading = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = context.appTheme;
+    final ColorScheme colorScheme = theme.colorScheme;
+    final Salon? salon = organization.defaultSalon;
+    final String? imageUrl = salon?.imagePath;
+    final bool hasImage = imageUrl?.isNotEmpty ?? false;
+    final String address = salon?.placeGeometry?.address?.trim() ?? '';
+    final List<Salon> branches = organization.salons.toList();
+    logger.i(
+      'OrganizationCard active branches: ${salon?.name}, total branches: ${branches.first.membership}',
+    );
+    return Skeletonizer(
+      enabled: isLoading,
+      child: Container(
+        // padding: const EdgeInsets.all(14),
+        decoration: kContainerDecoration.copyWith(
+          border: Border.all(color: colorScheme.primary.withValues(alpha: 30)),
+        ),
+        child: Column(
+          children: <Widget>[
+            // Organization card
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: _OrganizationRow(
+                isBranchCard: false,
+                salon: salon,
+                imageUrl: imageUrl,
+                hasImage: hasImage,
+                address: address,
+                isCurrent: isCurrent,
+                isSwitching: isSwitching,
+                onSelect: onSelect,
+                isExpanded: isExpanded,
+              ),
+            ),
+
+            // Expandable area for branches
+            SuperAnimatedVisibility(
+              visible: isExpanded,
+              child: Column(
+                children: <Widget>[
+                  // Title for branches
+                  if (branches.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          LocaleKeys.salon_branches.tr(),
+                          style: TextStyle(
+                            fontSize: 17,
+                            color: colorScheme.surfaceBright,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  // Branches list
+                  ...branches.map(
+                    (Salon branchSalon) => Column(
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: _OrganizationRow(
+                            isBranchCard: true,
+                            salon: branchSalon,
+                            imageUrl: branchSalon.imagePath,
+                            hasImage:
+                                (branchSalon.imagePath?.isNotEmpty ?? false),
+                            address:
+                                branchSalon.placeGeometry?.addressAr?.trim() ??
+                                '',
+                            isCurrent:
+                                branchSalon.membership?.status.isActive ??
+                                false,
+                            isSwitching: false,
+                            onSelect: () {
+                              onSelect();
+                            },
+                            isExpanded: isExpanded,
+                          ),
+                        ),
+                        const Divider(height: 1, color: kLighterGrayColor),
+                      ],
+                    ),
+                  ),
+
+                  // Add branch button
+                  if (onAddBranch != null)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+                        child: OutlinedButton(
+                          onPressed: onAddBranch,
+                          child: Text(LocaleKeys.add_branch.tr()),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OrganizationRow extends StatelessWidget {
+  final Salon? salon;
+  final String? imageUrl;
+  final bool hasImage;
+  final String address;
+  final bool isCurrent;
+  final bool isSwitching;
+  final bool isExpanded;
+  final VoidCallback onSelect;
+
+  /// Indicates whether this row represents a branch card.
+  final bool isBranchCard;
+
+  const _OrganizationRow({
+    required this.salon,
+    required this.imageUrl,
+    required this.hasImage,
+    required this.address,
+    required this.isCurrent,
+    required this.isSwitching,
+    required this.onSelect,
+    required this.isExpanded,
+    required this.isBranchCard,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = context.appTheme;
+    final ColorScheme colorScheme = theme.colorScheme;
+
+    return Row(
+      spacing: 12,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        Skeleton.shade(
+          child: CircleAvatar(
+            radius: 24,
+            backgroundColor: kWhiteColor100,
+            backgroundImage: hasImage
+                ? CachedNetworkImageProvider(imageUrl ?? '')
+                : null,
+            child: hasImage
+                ? null
+                : const Icon(Icons.storefront, color: kDarkWhiteColor),
+          ),
+        ),
+
+        Column(
+          spacing: 12,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            // Salon name
+            Skeleton.shade(
+              child: Text(
+                salon?.name ?? '',
+                textAlign: TextAlign.start,
+                style: const TextStyle(fontSize: 17),
+              ),
+            ),
+
+            // Salon address
+            if (address.isNotEmpty)
+              Skeleton.shade(
+                child: Text(
+                  address,
+                  textAlign: TextAlign.start,
+                  style: const TextStyle(fontSize: 10),
+                ),
+              ),
+
+            // Salon rating
+          ],
+        ),
+        kGap0,
+
+        Expanded(
+          child: IntrinsicHeight(
+            child: Column(
+              spacing: 5,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                if (isBranchCard)
+                  Align(
+                    alignment: AlignmentDirectional.bottomEnd,
+                    child: isCurrent
+                        ? Container(
+                            width: 100,
+                            height: 36,
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primaryContainer,
+                              borderRadius: kDefaultRadius,
+                            ),
+                            child: Text(
+                              LocaleKeys.active.tr(),
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        : Skeleton.ignore(
+                            child: ElevatedButton(
+                              onPressed: isSwitching ? null : onSelect,
+                              style: ElevatedButton.styleFrom(
+                                fixedSize: const Size(100, 36),
+                                minimumSize: const Size(100, 36),
+                              ),
+                              child: isSwitching
+                                  ? LoadingAnimationWidget.fourRotatingDots(
+                                      key: const ValueKey<int>(0),
+                                      size: 40,
+                                      color: context.appTheme.primaryColor,
+                                    )
+                                  : Text(LocaleKeys.enter.tr()),
+                            ),
+                          ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

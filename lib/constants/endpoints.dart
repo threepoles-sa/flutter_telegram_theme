@@ -18,6 +18,11 @@ final class Endpoints {
   static const String suppliers = '/suppliers';
   static const String purchasesCategories = '/purchases_categories';
   static const String salons = '/salons';
+  static const String organizations = '/organizations';
+  static String organizationSalons(String organizationId) =>
+      '$organizations/$organizationId$salons';
+  static String approveSalonRequest(String salonId) =>
+      '$salons/$salonId/approve';
   static const String deactivateSalon = '$salons/deactivate';
   static const String salonPath = '$salons/urls';
   static const String salonPathCheck = '$salons/path/check';
@@ -35,7 +40,7 @@ final class Endpoints {
   static const String subscriptionDiscount = '/subscription_discount';
   static const String storage = '/storage';
   static const String shifts = '/shifts';
-  
+
   static const String updatePhoneNumber = '$users/mobileNumbers/update';
   static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
   static const String subscriptionPlans = '/subscriptionPlans';

@@ -58,6 +58,7 @@ final class DeepLinks {
   static const String shareekWhatsConfig = 'bot-config';
   static const String reservationWebsiteManagement =
       'reservation_website_management';
+  static const String branches = 'branches';
 
   // **************************
   // * App links              *

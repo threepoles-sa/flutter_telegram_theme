@@ -10,6 +10,7 @@ import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/update_phone_number_view.dart';
 import 'package:salon_template/modules/base_view/base_view.dart';
+import 'package:salon_template/modules/branches/branches_view.dart';
 import 'package:salon_template/modules/create_post/create_post_view.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/feedback_view.dart';
@@ -134,7 +135,8 @@ class AppRouter extends RootStackRouter {
       page: SwitchAccountRoute.page,
       path: _switchAccountPathRoot,
       guards: <AutoRouteGuard>[CheckDataGuard(), SwitchAccountGuard()],
-    ), // New Reservation
+    ),
+    // New Reservation
     // **************************
     // * App Routes             *
     // **************************
@@ -148,6 +150,11 @@ class AppRouter extends RootStackRouter {
       ],
       children: <AutoRoute>[
         AutoRoute(page: HomeRoute.page),
+        AutoRoute(
+          page: BranchesRoute.page,
+          path: DeepLinks.branches,
+          guards: <AutoRouteGuard>[CheckDataGuard()],
+        ),
 
         AutoRoute(
           page: NewReservationRoute.page,

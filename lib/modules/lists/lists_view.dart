@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -269,6 +270,44 @@ class ListsView extends StatelessWidget {
                             // Role display — reactive if AvailableRolesCubit is registered
                             RoleChips(roles: user.roles),
                           ],
+                        ),
+
+                        bottomWidget: InkWell(
+                          onTap: () => appRouter.push(BranchesRoute()),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 22,
+                              horizontal: 16,
+                            ),
+                            alignment: Alignment.center,
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                top: BorderSide(color: kWhiteColor200),
+                              ),
+                              borderRadius: BorderRadius.only(
+                                bottomLeft: Radius.circular(16),
+                                bottomRight: Radius.circular(16),
+                              ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: <Widget>[
+                                const Gap(14),
+                                const Spacer(),
+
+                                Text(
+                                  LocaleKeys.change_branch.tr(),
+                                  style: textTheme.bodyLarge,
+                                ),
+                                const Spacer(),
+                                SvgPicture.asset(
+                                  AppStrings.switchIcon,
+                                  width: 14,
+                                  height: 14,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
 
@@ -1009,7 +1048,7 @@ class ListsView extends StatelessWidget {
                               ),
                             ),
                       ),
-],
+                    ],
                   );
                 },
               );

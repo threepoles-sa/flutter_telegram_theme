@@ -93,6 +93,59 @@ class BaseRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [BranchesView]
+class BranchesRoute extends PageRouteInfo<BranchesRouteArgs> {
+  BranchesRoute({
+    Key? key,
+    String? invitationCode,
+    List<PageRouteInfo>? children,
+  }) : super(
+         BranchesRoute.name,
+         args: BranchesRouteArgs(key: key, invitationCode: invitationCode),
+         rawQueryParams: {'invite_code': invitationCode},
+         initialChildren: children,
+       );
+
+  static const String name = 'BranchesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<BranchesRouteArgs>(
+        orElse: () => BranchesRouteArgs(
+          invitationCode: queryParams.optString('invite_code'),
+        ),
+      );
+      return BranchesView(key: args.key, invitationCode: args.invitationCode);
+    },
+  );
+}
+
+class BranchesRouteArgs {
+  const BranchesRouteArgs({this.key, this.invitationCode});
+
+  final Key? key;
+
+  final String? invitationCode;
+
+  @override
+  String toString() {
+    return 'BranchesRouteArgs{key: $key, invitationCode: $invitationCode}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! BranchesRouteArgs) return false;
+    return key == other.key && invitationCode == other.invitationCode;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ invitationCode.hashCode;
+}
+
+/// generated route for
 /// [ClientDetailsView]
 class ClientDetailsRoute extends PageRouteInfo<ClientDetailsRouteArgs> {
   ClientDetailsRoute({

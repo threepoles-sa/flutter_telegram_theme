@@ -1,0 +1,99 @@
+import 'package:bloc/bloc.dart';
+import 'package:dartz/dartz.dart';
+import 'package:equatable/equatable.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
+import 'package:sharik_app_core/data/models/organization.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/models/enums/request_status.dart';
+
+part 'branches_state.dart';
+
+class BranchesCubit extends Cubit<BranchesState> {
+  final SalonRepository salonRepository;
+  final AppServices? _appServices = GetIt.I.isRegistered<AppServices>()
+      ? GetIt.I<AppServices>()
+      : null;
+  final NavigationCubit? _navigationCubit =
+      GetIt.I.isRegistered<NavigationCubit>()
+      ? GetIt.I<NavigationCubit>()
+      : null;
+
+  BranchesCubit(this.salonRepository) : super(const BranchesState());
+
+  Future<void> loadBranches() async {
+    emit(
+      state.copyWith(status: RequestStatus.loading, clearErrorMessage: true),
+    );
+
+    final Either<ApiException, List<Organization>> result = await salonRepository.getOrganizations();
+
+    result.fold(
+      (ApiException error) => emit(
+        state.copyWith(
+          status: RequestStatus.failure,
+          errorMessage: error.message,
+        ),
+      ),
+      (List<Organization> organizations) {
+        emit(
+          state.copyWith(
+            status: RequestStatus.success,
+            organizations: organizations,
+            filteredOrganizations: _applyFilter(organizations, state.searchQuery),
+          ),
+        );
+      },
+    );
+  }
+
+  void setSearchQuery(String query) {
+    final String normalized = query.trim();
+    emit(
+      state.copyWith(
+        searchQuery: normalized,
+        filteredOrganizations: _applyFilter(
+          state.organizations ?? <Organization>[],
+          normalized,
+        ),
+      ),
+    );
+  }
+
+  Future<void> selectBranch(Salon salon) async {
+    emit(state.copyWith(switchingBranchId: salon.id, clearErrorMessage: true));
+
+    try {
+      await _appServices?.updateSalon(salon);
+      _navigationCubit?.setSalon(salon);
+
+      emit(state.copyWith( switchingBranchId: null));
+    } catch (error) {
+      emit(
+        state.copyWith(switchingBranchId: null, errorMessage: error.toString()),
+      );
+    }
+  }
+
+  List<Organization>? _applyFilter(List<Organization> source, String query) {
+    if (query.isEmpty) return null;
+
+    final String lowered = query.toLowerCase();
+    final List<Organization> result = <Organization>[];
+
+    for (final Organization org in source) {
+      final List<Salon> filtered = org.salons
+          .where((Salon salon) => salon.name.toLowerCase().contains(lowered))
+          .toList();
+
+      if (filtered.isNotEmpty) {
+        result.add(org.copyWith(salons: filtered));
+      }
+    }
+
+    return result;
+  }
+}
