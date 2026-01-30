@@ -1,5 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -14,11 +15,11 @@ import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/modules/branches/cubit/branches_cubit.dart';
 import 'package:salon_template/modules/branches/widgets/organization_card.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
-import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 @RoutePage()
 class BranchesView extends StatefulWidget {
@@ -67,8 +68,6 @@ class _BranchesViewState extends State<BranchesView> {
           )..loadBranches(),
           child: BlocBuilder<BranchesCubit, BranchesState>(
             builder: (BuildContext context, BranchesState state) {
-              final Organization? activeOrganization =
-                  state.organizations?.activeOrganization;
               if (state.status.isLoading && state.organizations == null) {
                 // Show shimmering skeletons using BranchCard with dummy salon data
                 return SafeArea(
@@ -80,9 +79,8 @@ class _BranchesViewState extends State<BranchesView> {
                         padding: const EdgeInsets.only(bottom: 12.0),
                         child: OrganizationCard(
                           organization: DummyData.organizations.first,
-                          isCurrent: false,
-                          isSwitching: false,
                           isLoading: true,
+                          isExpanded: true,
                           onSelect: () {},
                         ),
                       ),
@@ -123,84 +121,140 @@ class _BranchesViewState extends State<BranchesView> {
                   .expand((Organization o) => o.salons)
                   .toList();
               return SafeArea(
-                child: RefreshIndicator(
-                  onRefresh: () => context.read<BranchesCubit>().loadBranches(),
-                  child: ListView(
-                    padding: kScaffoldPadding,
-                    children: <Widget>[
-                      BorderlessTextField(
-                        controller: _searchController,
-                        labelWidget: Text(LocaleKeys.search.tr()),
-                        prefixWidget: const Padding(
-                          padding: EdgeInsetsDirectional.only(end: 8.0),
-                          child: Icon(Icons.search, size: 20),
+                child: EasyRefresh.builder(
+                  refreshOnStart: false,
+                  resetAfterRefresh: true,
+                  callRefreshOverOffset: 80,
+                  scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                      const ScrollBehavior(),
+                  header: ClassicHeader(
+                    position: IndicatorPosition.locator,
+                    showMessage: false,
+                    safeArea: true,
+                    clamping: false,
+                    spacing: 0,
+                    triggerOffset: 24,
+                    textBuilder:
+                        (
+                          BuildContext context,
+                          IndicatorState state,
+                          String text,
+                        ) => Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            text,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: kDarkWhiteColor500,
+                            ),
+                          ),
                         ),
-                        suffixWidget: ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: _searchController,
-                          builder:
-                              (
-                                BuildContext context,
-                                TextEditingValue value,
-                                Widget? child,
-                              ) => value.text.isEmpty
-                              ? const SizedBox.shrink()
-                              : IconButton(
-                                  icon: const Icon(Icons.clear, size: 20),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    context
-                                        .read<BranchesCubit>()
-                                        .setSearchQuery('');
-                                  },
-                                ),
-                        ),
-                        onChanged: (String value) =>
-                            context.read<BranchesCubit>().setSearchQuery(value),
-                      ),
+                    dragText: LocaleKeys.pull_to_refresh.tr(),
+                    armedText: LocaleKeys.drop_to_refresh.tr(),
+                    readyText: LocaleKeys.refreshing.tr(),
+                    processingText: LocaleKeys.refreshing.tr(),
+                    processedText: LocaleKeys.refreshed_successfully.tr(),
+                    failedText: LocaleKeys.failed_refreshed.tr(),
+                    noMoreText: LocaleKeys.no_more_data.tr(),
+                    messageText: LocaleKeys.loading.tr(),
+                  ),
+                  onRefresh: () async {
+                    try {
+                      await context.read<BranchesCubit>().loadBranches();
+                      return IndicatorResult.success;
+                    } catch (_) {
+                      return IndicatorResult.fail;
+                    }
+                  },
+                  childBuilder: (BuildContext context, ScrollPhysics physics) =>
+                      ListView(
+                        physics: physics,
+                        padding: kScaffoldPadding,
+                        children: <Widget>[
+                          const HeaderLocator(),
+                          const Gap(26),
 
-                      const Gap(20),
-                      if (salons.isEmpty)
-                        Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 40.0),
-                            child: Text(
-                              LocaleKeys.there_is_no_data.tr(),
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor500,
+                          BorderlessTextField(
+                            controller: _searchController,
+                            labelWidget: Text(LocaleKeys.search.tr()),
+                            prefixWidget: const Padding(
+                              padding: EdgeInsetsDirectional.only(end: 8.0),
+
+                              child: Icon(Icons.search, size: 20),
+                            ),
+                            suffixWidget:
+                                ValueListenableBuilder<TextEditingValue>(
+                                  valueListenable: _searchController,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        TextEditingValue value,
+                                        Widget? child,
+                                      ) => value.text.isEmpty
+                                      ? const SizedBox.shrink()
+                                      : IconButton(
+                                          icon: const Icon(
+                                            Icons.clear,
+                                            size: 20,
+                                          ),
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            context
+                                                .read<BranchesCubit>()
+                                                .setSearchQuery('');
+                                          },
+                                        ),
+                                ),
+                            onChanged: (String value) => context
+                                .read<BranchesCubit>()
+                                .setSearchQuery(value),
+                          ),
+
+                          const Gap(20),
+                          if (salons.isEmpty)
+                            Center(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 40.0,
+                                ),
+                                child: Text(
+                                  LocaleKeys.there_is_no_data.tr(),
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: kDarkWhiteColor500,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            ...organizations.map(
+                              (Organization org) => Padding(
+                                padding: const EdgeInsets.only(bottom: 12.0),
+                                child: OrganizationCard(
+                                  organization: org,
+                                  isExpanded:
+                                      state.expandedOrganizationId == org.id,
+                                  onSelect: () async {
+                                    if (org.id.isNotBlank) {
+                                      await context
+                                          .read<BranchesCubit>()
+                                          .selectOrganization(org.id ?? '');
+                                    }
+                                  },
+
+                                  onBranchSelect: (Salon s) async {
+                                    await context
+                                        .read<BranchesCubit>()
+                                        .selectBranch(s);
+                                  },
+                                  switchingBranchId: state.switchingBranchId,
+                                  onAddBranch: () =>
+                                      SalonSetupHelper.showNewSalonSetupSheet(
+                                        context,
+                                      ),
+                                ),
                               ),
                             ),
-                          ),
-                        )
-                      else
-                        ...organizations.map(
-                          (Organization org) => Padding(
-                            padding: const EdgeInsets.only(bottom: 12.0),
-                            child: OrganizationCard(
-                              organization: org,
-                              isCurrent: activeOrganization?.id == org.id,
-                              isSwitching: false,
-                              onSelect: () async {
-                                if (org.defaultSalon != null) {
-                                  await context
-                                      .read<BranchesCubit>()
-                                      .selectBranch(org.defaultSalon!);
-                                }
-                              },
-                              onBranchSelect: (Salon s) async {
-                                await context
-                                    .read<BranchesCubit>()
-                                    .selectBranch(s);
-                              },
-                              switchingBranchId: state.switchingBranchId,
-                              onAddBranch: () =>
-                                  SalonSetupHelper.showNewSalonSetupSheet(
-                                    context,
-                                  ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                        ],
+                      ),
                 ),
               );
             },

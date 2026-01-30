@@ -9,12 +9,9 @@ import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:super_animations/super_animations.dart';
-import 'package:three_poles_core_app/global.dart';
 
 class OrganizationCard extends StatelessWidget {
   final Organization organization;
-  final bool isCurrent;
-  final bool isSwitching;
   final VoidCallback onSelect;
   final ValueChanged<Salon>? onBranchSelect;
   final String? switchingBranchId;
@@ -24,8 +21,6 @@ class OrganizationCard extends StatelessWidget {
 
   const OrganizationCard({
     required this.organization,
-    required this.isCurrent,
-    required this.isSwitching,
     required this.onSelect,
     this.onBranchSelect,
     this.switchingBranchId,
@@ -44,9 +39,6 @@ class OrganizationCard extends StatelessWidget {
     final bool hasImage = imageUrl?.isNotEmpty ?? false;
     final String address = salon?.placeGeometry?.address?.trim() ?? '';
     final List<Salon> branches = organization.salons.toList();
-    logger.i(
-      'OrganizationCard active branches: ${salon?.name}, total branches: ${branches.first.membership}',
-    );
     return Skeletonizer(
       enabled: isLoading,
       child: Container(
@@ -65,8 +57,8 @@ class OrganizationCard extends StatelessWidget {
                 imageUrl: imageUrl,
                 hasImage: hasImage,
                 address: address,
-                isCurrent: isCurrent,
-                isSwitching: isSwitching,
+                isActiveBranch: false,
+                switchingBranchId: switchingBranchId,
                 onSelect: onSelect,
                 isExpanded: isExpanded,
               ),
@@ -75,6 +67,20 @@ class OrganizationCard extends StatelessWidget {
             // Expandable area for branches
             SuperAnimatedVisibility(
               visible: isExpanded,
+              animations: <SuperAnimationStep>[
+                const SuperAnimationStep.size(
+                  begin: 0.0,
+                  end: 1.0,
+                  axisAlignment: 0,
+                  axis: Axis.vertical,
+                  curve: Curves.easeOut,
+                ),
+                const SuperAnimationStep.fade(
+                  begin: 0,
+                  end: 1,
+                  curve: Curves.easeOut,
+                ),
+              ],
               child: Column(
                 children: <Widget>[
                   // Title for branches
@@ -111,10 +117,10 @@ class OrganizationCard extends StatelessWidget {
                             address:
                                 branchSalon.placeGeometry?.addressAr?.trim() ??
                                 '',
-                            isCurrent:
+                            isActiveBranch:
                                 branchSalon.membership?.status.isActive ??
                                 false,
-                            isSwitching: false,
+                            switchingBranchId: switchingBranchId,
                             onSelect: () {
                               onSelect();
                             },
@@ -153,8 +159,8 @@ class _OrganizationRow extends StatelessWidget {
   final String? imageUrl;
   final bool hasImage;
   final String address;
-  final bool isCurrent;
-  final bool isSwitching;
+  final bool isActiveBranch;
+  final String? switchingBranchId;
   final bool isExpanded;
   final VoidCallback onSelect;
 
@@ -166,8 +172,8 @@ class _OrganizationRow extends StatelessWidget {
     required this.imageUrl,
     required this.hasImage,
     required this.address,
-    required this.isCurrent,
-    required this.isSwitching,
+    required this.isActiveBranch,
+    required this.switchingBranchId,
     required this.onSelect,
     required this.isExpanded,
     required this.isBranchCard,
@@ -227,12 +233,14 @@ class _OrganizationRow extends StatelessWidget {
           child: IntrinsicHeight(
             child: Column(
               spacing: 5,
+              mainAxisAlignment: MainAxisAlignment.end,
               crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.max,
               children: <Widget>[
                 if (isBranchCard)
                   Align(
                     alignment: AlignmentDirectional.bottomEnd,
-                    child: isCurrent
+                    child: isActiveBranch
                         ? Container(
                             width: 100,
                             height: 36,
@@ -253,18 +261,29 @@ class _OrganizationRow extends StatelessWidget {
                           )
                         : Skeleton.ignore(
                             child: ElevatedButton(
-                              onPressed: isSwitching ? null : onSelect,
+                              onPressed: switchingBranchId != null
+                                  ? null
+                                  : onSelect,
                               style: ElevatedButton.styleFrom(
                                 fixedSize: const Size(100, 36),
                                 minimumSize: const Size(100, 36),
                               ),
-                              child: isSwitching
-                                  ? LoadingAnimationWidget.fourRotatingDots(
-                                      key: const ValueKey<int>(0),
-                                      size: 40,
-                                      color: context.appTheme.primaryColor,
-                                    )
-                                  : Text(LocaleKeys.enter.tr()),
+                              child: SuperAnimatedListSwitcher(
+                                currentIndex: switchingBranchId == salon?.id
+                                    ? 1
+                                    : 0,
+                                items: [
+                                  Text(
+                                    LocaleKeys.enter.tr(),
+                                    key: const ValueKey<int>(0),
+                                  ),
+                                  LoadingAnimationWidget.staggeredDotsWave(
+                                    key: const ValueKey<int>(1),
+                                    size: 40,
+                                    color: colorScheme.onSecondary,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                   ),

@@ -361,10 +361,6 @@ class SalonRepository extends AbstractRepository {
                       salons.add(
                         Salon.fromResponse(Map<String, dynamic>.from(s)),
                       );
-                      logger.i(
-                        'Parsed salon ${s['id']} for organization '
-                        '${Salon.fromResponse(Map<String, dynamic>.from(s)).membership}',
-                      );
                     }
                   } catch (error, stackTrace) {
                     logger.e(
