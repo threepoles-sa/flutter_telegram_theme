@@ -16,7 +16,7 @@ part 'financial_history_state.dart';
 
 class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
   final UserRepository _userRepository;
-  final String _userId;
+  final String? _userId;
 
   FinancialHistoryCubit(
     this._userRepository,

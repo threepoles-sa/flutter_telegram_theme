@@ -525,11 +525,8 @@ class ListsView extends StatelessWidget {
                                 position: PatternGridTilePosition.middle,
                                 icon: Icons.account_balance_wallet_outlined,
                                 title: LocaleKeys.contracts_record.tr(),
-                                onTap: () => appRouter.push(
-                                  FinancialHistoryRoute(
-                                    specialistId: user.id ?? '',
-                                  ),
-                                ),
+                                onTap: () =>
+                                    appRouter.push(FinancialHistoryRoute()),
                               ),
                             // Feedback tile
                             PatternGridTile(
@@ -1009,7 +1006,7 @@ class ListsView extends StatelessWidget {
                               ),
                             ),
                       ),
-],
+                    ],
                   );
                 },
               );

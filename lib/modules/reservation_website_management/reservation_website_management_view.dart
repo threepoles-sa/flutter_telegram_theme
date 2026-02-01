@@ -291,7 +291,12 @@ class _ReservationWebsiteManagementBodyState
                                 data.previousExpiresAt != null &&
                                 data.isPreviousActive)
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  20,
+                                  20,
+                                  0,
+                                ),
                                 child: PreviousPathItem(
                                   path: data.previous!,
                                   expiresAt: data.previousExpiresAt!,
@@ -301,7 +306,6 @@ class _ReservationWebsiteManagementBodyState
                                   isLoading: state.requestStatus.isLoading,
                                 ),
                               ),
-
 
                             Padding(
                               padding: const EdgeInsets.all(20),
@@ -397,23 +401,14 @@ class _ReservationWebsiteManagementBodyState
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: context.isLtr
-                                ? <Widget>[
-                                    const Icon(Icons.chevron_left, size: 20),
+                            children: <Widget>[
+                              Text(
+                                LocaleKeys.more_reports.tr(),
+                                style: theme.textTheme.bodyMedium,
+                              ),
 
-                                    Text(
-                                      LocaleKeys.more_reports.tr(),
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-                                  ]
-                                : <Widget>[
-                                    Text(
-                                      LocaleKeys.more_reports.tr(),
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-
-                                    const Icon(Icons.chevron_right, size: 20),
-                                  ],
+                              const Icon(Icons.chevron_right, size: 20),
+                            ],
                           ),
                         ),
                         children: <SummaryStatTile>[

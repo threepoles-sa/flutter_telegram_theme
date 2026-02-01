@@ -41,13 +41,13 @@ part 'financial_history_incentives_page.dart';
 
 @RoutePage()
 class FinancialHistoryView extends StatefulWidget {
-  final String specialistId;
+  final String? specialistId;
   final QueryList<Contract>? initQueryContracts;
   final QueryList<Incentive>? initQueryIncentives;
   final Function(Incentive incentive)? onIncentiveUpdated;
 
   const FinancialHistoryView({
-    @PathParam('id') required this.specialistId,
+    @PathParam('id') this.specialistId,
     this.initQueryContracts,
     this.initQueryIncentives,
     this.onIncentiveUpdated,
