@@ -1,15 +1,15 @@
 import 'dart:async';
 
-// easy_localization removed (not used in this file)
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_block.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/utilities/timezone_helper.dart';
@@ -129,12 +129,16 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     _headerScrollController.removeListener(_updateResetButtonVisibility);
     _headerScrollController.dispose();
     _verticalScrollController.dispose();
+  
+
     super.dispose();
   }
 
   @override
   void initState() {
     super.initState();
+
+
 
     // Initialize today as salon time at the start of initState
     _today = DateTimeUtils.getCurrentTimeInSalonTimezone();
@@ -1106,54 +1110,24 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
           GestureDetector(
             // Open day detail when timeline is tapped
             onTap: () => widget.onDayTap(date, dayReservations),
-            onLongPressStart: (LongPressStartDetails details) {
-              if (widget.onTimeLongPress != null) {
-                // Calculate which hour was long-pressed based on Y position
-                final RenderBox? box = context.findRenderObject() as RenderBox?;
-                if (box != null) {
-                  final double localY = details.localPosition.dy;
-                  double accumulatedHeight = 0.0;
-
-                  for (final _TimeSlotRange slot in timeSlots) {
-                    final double slotHeight =
-                        slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
-                        ? collapsedEmptySlotHeight
-                        : slot.hourCount * hourHeight;
-
-                    if (localY >= accumulatedHeight &&
-                        localY < accumulatedHeight + slotHeight) {
-                      // Found the slot - calculate specific hour and minute
-                      final double offsetInSlot = localY - accumulatedHeight;
-                      final double fractionInSlot = offsetInSlot / slotHeight;
-
-                      // For multi-hour slots, calculate which hour within the range
-                      final int hourOffset = (fractionInSlot * slot.hourCount)
-                          .floor();
-                      final int targetHour = slot.start + hourOffset;
-
-                      // Calculate minute within the hour
-                      final double hourFraction =
-                          (fractionInSlot * slot.hourCount) - hourOffset;
-                      final int minute = (hourFraction * 60).floor();
-
-                      final DateTime selectedDateTime = tz.TZDateTime(
-                        _salonLocation,
-                        date.year,
-                        date.month,
-                        date.day,
-                        targetHour.clamp(0, 23),
-                        minute.clamp(0, 59),
-                      );
-
-                      widget.onTimeLongPress!(selectedDateTime, true);
-                      break;
-                    }
-
-                    accumulatedHeight += slotHeight;
-                  }
-                }
-              }
-            },
+            onLongPressStart: !kIsWeb
+                ? (LongPressStartDetails details) => _handleTimeSelection(
+                    details.localPosition.dy,
+                    timeSlots,
+                    hourHeight,
+                    collapsedEmptySlotHeight,
+                    date,
+                  )
+                : null,
+            onSecondaryTapUp: kIsWeb
+                ? (TapUpDetails details) => _handleTimeSelection(
+                    details.localPosition.dy,
+                    timeSlots,
+                    hourHeight,
+                    collapsedEmptySlotHeight,
+                    date,
+                  )
+                : null, // Add secondary tap handler for web
             child: Column(
               children: timeSlots.map((_TimeSlotRange slot) {
                 final double slotHeight =
@@ -1664,4 +1638,56 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
+
+  void _handleTimeSelection(
+    double localY,
+    List<_TimeSlotRange> timeSlots,
+    double hourHeight,
+    double collapsedEmptySlotHeight,
+    DateTime date,
+  ) {
+    if (widget.onTimeLongPress == null) return;
+
+    final RenderBox? box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+
+    double accumulatedHeight = 0.0;
+
+    for (final _TimeSlotRange slot in timeSlots) {
+      final double slotHeight =
+          slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
+          ? collapsedEmptySlotHeight
+          : slot.hourCount * hourHeight;
+
+      if (localY >= accumulatedHeight &&
+          localY < accumulatedHeight + slotHeight) {
+        // Found the slot - calculate specific hour and minute
+        final double offsetInSlot = localY - accumulatedHeight;
+        final double fractionInSlot = offsetInSlot / slotHeight;
+
+        // For multi-hour slots, calculate which hour within the range
+        final int hourOffset = (fractionInSlot * slot.hourCount).floor();
+        final int targetHour = slot.start + hourOffset;
+
+        // Calculate minute within the hour
+        final double hourFraction =
+            (fractionInSlot * slot.hourCount) - hourOffset;
+        final int minute = (hourFraction * 60).floor();
+
+        final DateTime selectedDateTime = tz.TZDateTime(
+          _salonLocation,
+          date.year,
+          date.month,
+          date.day,
+          targetHour.clamp(0, 23),
+          minute.clamp(0, 59),
+        );
+
+        widget.onTimeLongPress!(selectedDateTime, true);
+        break;
+      }
+
+      accumulatedHeight += slotHeight;
+    }
+  }
 }

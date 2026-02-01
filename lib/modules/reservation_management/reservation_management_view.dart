@@ -5,7 +5,9 @@ import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:event_tracker/event_tracking.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/svg.dart';
@@ -37,7 +39,6 @@ import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:event_tracker/data/analytics_event.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
@@ -102,11 +103,27 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     super.initState();
     // _tabController removed
 
+    if (kIsWeb) {
+      final ReservationManagementCubit cubit = context
+          .read<ReservationManagementCubit>();
+      _updateContextMenu(cubit.state.viewMode);
+    }
+
     if (GetIt.I.isRegistered<OnInitialized>()) {
       GetIt.I.get<OnInitialized>().call(context: context);
 
       // Unregister the OnInitialized callback after it is called.
       GetIt.I.unregister<OnInitialized>();
+    }
+  }
+
+  void _updateContextMenu(ReservationViewMode viewMode) {
+    if (!kIsWeb) return;
+    if (viewMode == ReservationViewMode.threeDays ||
+        viewMode == ReservationViewMode.month) {
+      BrowserContextMenu.disableContextMenu();
+    } else {
+      BrowserContextMenu.enableContextMenu();
     }
   }
 
@@ -321,6 +338,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     scrollController.dispose();
     selectedYear.dispose();
     // _tabController removed
+    if (kIsWeb) {
+      BrowserContextMenu.enableContextMenu();
+    }
     super.dispose();
   }
 
@@ -340,7 +360,14 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
       value: GetIt.I<UserSettingsCubit>(),
       child: GradientBackground(
         color: kPrimaryColor.withAlpha(100),
-        child: BlocBuilder<ReservationManagementCubit, ReservationManagementState>(
+        child: BlocConsumer<ReservationManagementCubit, ReservationManagementState>(
+          listenWhen:
+              (
+                ReservationManagementState previous,
+                ReservationManagementState current,
+              ) => previous.viewMode != current.viewMode,
+          listener: (BuildContext context, ReservationManagementState state) =>
+              _updateContextMenu(state.viewMode),
           builder: (BuildContext context, ReservationManagementState state) => Stack(
             children: <Widget>[
               Scaffold(
