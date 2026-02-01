@@ -166,7 +166,7 @@ class ItemWidget extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(
                 mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   IconTheme(
@@ -179,14 +179,11 @@ class ItemWidget extends StatelessWidget {
                     child: item.icon,
                   ),
                   if (item.title != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text(
-                        item.title!,
-                        style: titleStyle,
-                        maxLines: 1,
-                        textAlign: item.textAlign,
-                      ),
+                    Text(
+                      item.title!,
+                      style: titleStyle,
+                      maxLines: 1,
+                      textAlign: item.textAlign,
                     ),
                 ],
               ),

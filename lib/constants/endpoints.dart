@@ -40,6 +40,18 @@ final class Endpoints {
   static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
   static const String subscriptionPlans = '/subscriptionPlans';
 
+  // Subscription Management Endpoints (Web)
+  static const String salonSubscriptions = '/salonSubscriptions';
+  static const String salonSubscriptionsCurrent = '$salonSubscriptions/current';
+  static const String salonSubscriptionsPay = '$salonSubscriptions/pay';
+  static const String salonSubscriptionsRefund = '$salonSubscriptions/refund';
+  static const String salonSubscriptionsCouponsValidate =
+      '$salonSubscriptions/coupons/validate';
+  static String salonSubscriptionsInvoice(String subscriptionId) =>
+      '$salonSubscriptions/$subscriptionId/invoices';
+  static const String paymentTransactionStatus =
+      '/payments/transactions/status';
+
   // POS Endpoints
   // static const String registerPosDevice = '/nearpay/devices';
   static const String posDevices = '/nearpay/devices';

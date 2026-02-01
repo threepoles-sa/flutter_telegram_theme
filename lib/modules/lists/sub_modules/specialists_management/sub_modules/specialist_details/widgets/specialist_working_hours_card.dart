@@ -238,14 +238,11 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
           previous.pendingForceUpdateData == null &&
           current.pendingForceUpdateData != null,
       listener: (BuildContext context, OpeningHoursState state) {
-        final dynamic pending = state.pendingForceUpdateData;
-        if (pending == null) {
-          return;
-        }
+        final pending = state.pendingForceUpdateData;
+        if (pending == null) return;
 
-        final String? specialistId = pending.specialistId as String?;
-        if (specialistId != null && specialistId == widget.specialistId) {
-          _showForceUpdateConfirmationDialog(context, specialistId);
+        if (pending.forSpecialist(widget.specialistId) != null) {
+          _showForceUpdateConfirmationDialog(context, widget.specialistId);
         }
       },
       child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(

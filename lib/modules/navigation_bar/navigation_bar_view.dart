@@ -4,14 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/widgets/adaptive_navigation_scaffold.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class NavigationBarView extends StatefulWidget {
@@ -44,6 +42,7 @@ class _NavigationBarViewState extends State<NavigationBarView> {
     final List<PageRouteInfo> routes = <PageRouteInfo>[
       // Reservations - shown if user has permission
       if (canViewAppointments) const ReservationManagementBaseRoute(),
+
       // Purchases - shown if user has permission
       if (canViewPurchases) const PurchasesManagementBaseRoute(),
       const ReportsRoute(),
@@ -141,21 +140,6 @@ class _NavigationBarViewState extends State<NavigationBarView> {
                     context.read<NavigationCubit>().changePage(newIndex),
               );
 
-          bool effectiveNavBarVisible = true;
-          if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
-            try {
-              final resCubit = GetIt.I<ReservationManagementCubit>();
-              effectiveNavBarVisible =
-                  resCubit.state.viewMode == ReservationViewMode.list;
-            } catch (_) {
-              effectiveNavBarVisible = true;
-            }
-          }
-
-          logger.i(
-            'Building NavigationBarView with isNavBarVisible: $effectiveNavBarVisible (viewMode: ${GetIt.I.isRegistered<ReservationManagementCubit>() ? GetIt.I<ReservationManagementCubit>().state.viewMode : "N/A"})',
-          );
-
           if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
             final ReservationManagementCubit resCubit =
                 GetIt.I<ReservationManagementCubit>();
@@ -172,7 +156,8 @@ class _NavigationBarViewState extends State<NavigationBarView> {
               builder:
                   (BuildContext ctx, ReservationManagementState resState) =>
                       scaffoldBuilder(
-                        resState.viewMode == ReservationViewMode.list,
+                        resState.viewMode == ReservationViewMode.list ||
+                            resState.viewMode == ReservationViewMode.currentDay,
                       ),
             );
           }

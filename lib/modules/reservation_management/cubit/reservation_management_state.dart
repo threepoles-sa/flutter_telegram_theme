@@ -1,6 +1,6 @@
 part of 'reservation_management_cubit.dart';
 
-enum ReservationViewMode { list, threeDays, month }
+enum ReservationViewMode { list, currentDay, threeDays, month }
 
 /// Represents a time slot range for timeline rendering
 class TimeSlotRange {
@@ -40,6 +40,7 @@ class ReservationManagementState extends Equatable {
   final bool isTimelineExpanded;
   final int monthPageIndex;
   final int threeDaysPageIndex;
+  final DateTime currentDayDate;
   final DateTime? expandedDay;
   final List<DateTime>? expandedDayContext;
   // Track loaded date ranges to avoid redundant API calls
@@ -72,6 +73,7 @@ class ReservationManagementState extends Equatable {
     // Current month index = 12 + (currentMonth - 1)
     int? monthPageIndex,
     this.threeDaysPageIndex = 365,
+    DateTime? currentDayDate,
     this.expandedDay,
     this.expandedDayContext,
     this.loadedStartDate,
@@ -79,7 +81,9 @@ class ReservationManagementState extends Equatable {
     this.showCalendarSuccess = false,
   }) : monthPageIndex =
            monthPageIndex ??
-           (12 + DateTimeUtils.getCurrentTimeInSalonTimezone().month - 1);
+           (12 + DateTimeUtils.getCurrentTimeInSalonTimezone().month - 1),
+       currentDayDate =
+           currentDayDate ?? DateTimeUtils.getCurrentTimeInSalonTimezone();
 
   ReservationManagementState copyWith({
     QueryList<Reservation>? reservations,
@@ -98,6 +102,7 @@ class ReservationManagementState extends Equatable {
     bool? isTimelineExpanded,
     int? monthPageIndex,
     int? threeDaysPageIndex,
+    DateTime? currentDayDate,
     DateTime? expandedDay,
     List<DateTime>? expandedDayContext,
     bool clearExpandedDay = false,
@@ -123,6 +128,7 @@ class ReservationManagementState extends Equatable {
     isTimelineExpanded: isTimelineExpanded ?? this.isTimelineExpanded,
     monthPageIndex: monthPageIndex ?? this.monthPageIndex,
     threeDaysPageIndex: threeDaysPageIndex ?? this.threeDaysPageIndex,
+    currentDayDate: currentDayDate ?? this.currentDayDate,
     expandedDay: clearExpandedDay ? null : (expandedDay ?? this.expandedDay),
     expandedDayContext: clearExpandedDay
         ? null
@@ -138,7 +144,7 @@ class ReservationManagementState extends Equatable {
 
   @override
   String toString() =>
-      'ReservationManagementState{requestStatus: $requestStatus, reservations: $reservations, specialists: $specialists, dailyReservations: $dailyReservations, filterData: $filterData, allServices: $allServices, allServicesPackages: $allServicesPackages, allClients: $allClients, viewMode: $viewMode}';
+      'ReservationManagementState{requestStatus: $requestStatus, calendarRequestStatus: $calendarRequestStatus, reservations: $reservations, specialists: $specialists, dailyReservations: $dailyReservations, filterData: $filterData, allServices: $allServices, allServicesPackages: $allServicesPackages, allClients: $allClients, viewMode: $viewMode}';
 
   @override
   List<Object?> get props => <Object?>[
@@ -158,6 +164,7 @@ class ReservationManagementState extends Equatable {
     isTimelineExpanded,
     monthPageIndex,
     threeDaysPageIndex,
+    currentDayDate,
     expandedDay,
     expandedDayContext,
     loadedStartDate,

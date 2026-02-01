@@ -1,10 +1,13 @@
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+
+import 'package:dartz/dartz.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
@@ -51,8 +54,8 @@ class LogoPicker extends StatelessWidget {
                 );
               }),
         child: CircleAvatar(
-          radius: 40,
-          backgroundColor: Colors.grey.shade200,
+          radius: 60,
+          backgroundColor: OnboardingStyles.cardColor,
           backgroundImage: salonLogo != null
               ? (salonLogo.path == null
                     ? MemoryImage(salonLogo.bytes!)
@@ -61,7 +64,8 @@ class LogoPicker extends StatelessWidget {
           child: salonLogo == null
               ? const Icon(
                   Icons.add_photo_alternate_outlined,
-                  color: Color(0xffb0b0b0),
+                  color: OnboardingStyles.secondaryText,
+                      size: 40,
                 )
               : null,
         ),

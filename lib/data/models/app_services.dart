@@ -576,7 +576,9 @@ class AppServicesImplementation extends AppServices {
     bool isActionAccessible = true;
 
     switch (_salon?.status ?? SalonStatus.active) {
-      case SalonStatus.active:
+      case SalonStatus.active ||
+          SalonStatus.onboardingIncompleteAfterReg ||
+          SalonStatus.onboardingIncompleteBeforeReg:
         isActionAccessible = true;
         break;
       case SalonStatus.suspended:
@@ -599,6 +601,12 @@ class AppServicesImplementation extends AppServices {
         }
         break;
       case SalonStatus.uncompleted:
+        isActionAccessible = false;
+        break;
+      case SalonStatus.onboardingIncompleteBeforeReg:
+        isActionAccessible = false;
+        break;
+      case SalonStatus.onboardingIncompleteAfterReg:
         isActionAccessible = false;
         break;
     }

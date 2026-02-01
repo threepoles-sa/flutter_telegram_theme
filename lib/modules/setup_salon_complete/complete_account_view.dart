@@ -25,7 +25,6 @@ import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
-@RoutePage()
 class CompleteAccountView extends StatefulWidget {
   const CompleteAccountView({super.key});
 
@@ -108,17 +107,18 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                                     try {
                                       await OneSignalService.logoutUser();
                                     } catch (_) {}
-                                    if (context.mounted) {
-                                      await appRouter.replaceAll(
-                                        <PageRouteInfo<dynamic>>[
-                                          const LoginRoute(),
-                                        ],
-                                      );
-                                    } else {}
-                                    baseViewCubit?.setSuppressExitConfirmation(
-                                      false,
-                                    );
                                   }
+                                  if (!context.mounted) return;
+                                  // if (context.mounted) {
+                                  //     await appRouter.replaceAll(
+                                  //       <PageRouteInfo<dynamic>>[
+                                  //         const LoginRoute(),
+                                  //       ],
+                                  //     );
+                                  //   } else {}
+                                  //   baseViewCubit?.setSuppressExitConfirmation(
+                                  //     false,
+                                  //   );
                                 },
                                 child: Text(LocaleKeys.sign_out.tr()),
                               ),

@@ -53,12 +53,6 @@ cache:
       - .gradle/
       - android/.gradle/
     policy: pull-push
-  - key: "$CACHE_KEY_BUILD_RUNNER"
-    paths:
-      - .dart_tool/build/
-      - "**/*.g.dart"
-      - "**/*.freezed.dart"
-    policy: pull-push
 
 # Reusable script templates
 .setup_flutter: &setup_flutter

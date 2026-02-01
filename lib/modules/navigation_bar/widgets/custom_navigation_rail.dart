@@ -4,6 +4,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -53,7 +55,6 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   int _pageCount() {
     int count = 2; // Reports + Settings
     if (widget.canViewAppointments) count += 1;
-    if (widget.canViewPurchases) count += 1;
     return count;
   }
 
@@ -221,8 +222,21 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
     if (widget.canViewAppointments) {
       list.add(
         NavigationRailDestination(
-          icon: const Icon(Icons.calendar_today_outlined),
-          selectedIcon: const Icon(Icons.calendar_today),
+          icon: SvgPicture.asset(
+            AppStrings.calendarMonthOutlineIcon,
+            width: 24,
+            height: 24,
+            colorFilter: const ColorFilter.mode(
+              kDarkWhiteColor,
+              BlendMode.srcIn,
+            ),
+          ),
+          selectedIcon: SvgPicture.asset(
+            AppStrings.clarityDateSolidIcon,
+            width: 24,
+            height: 24,
+            colorFilter: const ColorFilter.mode(kPrimaryColor, BlendMode.srcIn),
+          ),
           label: Text(LocaleKeys.bookings.tr()),
         ),
       );
@@ -231,8 +245,21 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
     if (widget.canViewPurchases) {
       list.add(
         NavigationRailDestination(
-          icon: const Icon(Icons.shopping_cart_outlined),
-          selectedIcon: const Icon(Icons.shopping_cart),
+          icon: SvgPicture.asset(
+            AppStrings.storeOutlinedIcon,
+            width: 22,
+            height: 22,
+            colorFilter: const ColorFilter.mode(
+              kDarkWhiteColor,
+              BlendMode.srcIn,
+            ),
+          ),
+          selectedIcon: SvgPicture.asset(
+            AppStrings.streamlinePlumpStore2SolidIcon,
+            width: 24,
+            height: 24,
+            colorFilter: const ColorFilter.mode(kPrimaryColor, BlendMode.srcIn),
+          ),
           label: Text(LocaleKeys.purchases.tr()),
         ),
       );
@@ -240,7 +267,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
 
     list.add(
       NavigationRailDestination(
-        icon: const Icon(Icons.bar_chart_outlined),
+        icon: const Icon(Icons.bar_chart_rounded),
         selectedIcon: const Icon(Icons.bar_chart_rounded),
         label: Text(LocaleKeys.the_reports.tr()),
       ),

@@ -155,11 +155,11 @@ class ReservationRepository extends AbstractRepository {
 
       final Map<String, dynamic> queryParameters = <String, dynamic>{
         if (filterData?.isDateFilterNotEmpty ?? false) ...<String, dynamic>{
-          'start_time': filterData!.startDate!.toServerDateOnlyFormat,
+          'start_time': filterData!.startDate!.toLocalServerDateOnlyFormat,
           'end_time':
               (filterData.endDate ??
                       filterData.startDate?.add(const Duration(days: 1)))
-                  ?.toServerDateOnlyFormat,
+                  ?.toLocalServerDateOnlyFormat,
         },
         ...<String, dynamic>{
           if (filterData?.paymentMethods != null)
@@ -1033,10 +1033,12 @@ class ReservationRepository extends AbstractRepository {
   }
 
   /// Get all clients.
-  Future<Either<ApiException, List<Client>>> getClients({
+  Future<Either<ApiException, QueryList<Client>>> getClients({
     String? userId,
     String? name,
     String? phoneNumber,
+    QueryList<Client>? oldQueryList,
+    int? perPage,
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
@@ -1044,73 +1046,46 @@ class ReservationRepository extends AbstractRepository {
         return await _localReservationDataSource.getCachedClients();
       }
 
-      final List<Client> clients = <Client>[];
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
             endpoint: userId == null
                 ? Endpoints.customers
                 : '${Endpoints.customers}/$userId',
             queryParameters: <String, dynamic>{
-              AppStrings.perPage: 100,
+              AppStrings.perPage: perPage ?? kPerPage,
+              if (oldQueryList?.isNotLastPage ?? false)
+                AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
               if (name != null) 'nickname': name,
               if (phoneNumber != null) 'mobile': phoneNumber,
             },
           )
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
+      QueryList<Client> newQueryList =
+          oldQueryList ?? const QueryList<Client>(data: <Client>[]);
+
       if (response['data'] != null) {
-        final QueryList<Client> queryList = QueryList<Client>.fromResponse(
-          response,
-          (Map<String, dynamic> p0) => Client.fromAttributesResponse(p0),
-        );
-
-        // Get all clients, if the response is not the last page.
-        // Using Future.wait to get all clients.
-        if (queryList.isNotLastPage) {
-          final List<Future<void>> futures = <Future<void>>[];
-          for (
-            int i = queryList.currentPage + 1;
-            i <= queryList.lastPage;
-            i++
-          ) {
-            futures.add(
-              apiBaseHelper
-                  .get(
-                    endpoint: Endpoints.customers,
-                    queryParameters: <String, dynamic>{
-                      AppStrings.page: i,
-                      AppStrings.perPage: '500',
-                    },
-                  )
-                  .then((Response<dynamic> value) {
-                    final QueryList<Client> newQueryList =
-                        QueryList<Client>.fromResponse(
-                          value.data ?? <String, dynamic>{},
-                          (Map<String, dynamic> p0) =>
-                              Client.fromAttributesResponse(p0),
-                        );
-                    queryList.data.addAll(newQueryList.data);
-                  }),
-            );
-          }
-
-          await Future.wait(
-            futures,
-          ).then((List<void> value) => clients.addAll(queryList.data));
-        } else {
-          clients.addAll(queryList.data);
-        }
+        newQueryList = oldQueryList == null
+            ? QueryList<Client>.fromResponse(
+                response,
+                (Map<String, dynamic> p0) => Client.fromAttributesResponse(p0),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (Map<String, dynamic> p0) =>
+                    Client.fromAttributesResponse(p0),
+              );
       }
 
-      await _localReservationDataSource.cacheClients(clients);
+      await _localReservationDataSource.cacheClients(newQueryList.data);
 
-      return Right<ApiException, List<Client>>(clients);
+      return Right<ApiException, QueryList<Client>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
       logger.e('Get clients error', error: error, stackTrace: stackTrace);
-      return Left<ApiException, List<Client>>(error);
+      return Left<ApiException, QueryList<Client>>(error);
     } catch (error, stackTrace) {
       logger.e('Get clients error', error: error, stackTrace: stackTrace);
-      return Left<ApiException, List<Client>>(
+      return Left<ApiException, QueryList<Client>>(
         UnknownException(message: error.toString(), url: ordersEndpoint),
       );
     }

@@ -31,6 +31,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/field_container.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/salon_timezone_notice.dart';
+import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -181,89 +182,36 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             if (state.pendingForceUpdateData != null) {
               _showForceUpdateConfirmationDialog(
                 context,
-                state.pendingForceUpdateData!.specialistId,
+                state.pendingForceUpdateData!.firstSpecialistId ?? '',
               );
               return;
             }
 
             if (state.pendingSalonForceUpdateData != null) {
-              _showSalonForceUpdateConfirmationDialog(context);
+              _showSalonForceUpdateConfirmationDialog(
+                context,
+                state.pendingSalonForceUpdateData?.message,
+              );
             }
           },
           child: Scaffold(
             appBar: AppBar(
-              title: Text(LocaleKeys.opening_hours.tr()),
+              title: Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Text(LocaleKeys.opening_hours.tr()),
+              ),
               leading: NavigationHelper.buildBackButton(context),
               // TODO: Enable specialists working hours
               bottom: isUserAdmin && flavor.isNotProduction
-                  ? PreferredSize(
-                      preferredSize: const Size.fromHeight(48),
-                      child:
-                          BlocSelector<
-                            OpeningHoursCubit,
-                            OpeningHoursState,
-                            int
-                          >(
-                            selector: (OpeningHoursState state) =>
-                                state.selectedTabIndex,
-                            builder: (BuildContext context, int index) =>
-                                Container(
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
-                                  decoration: kContainerDecoration.copyWith(
-                                    color: kWhiteColor,
-                                  ),
-                                  child: TabBar(
-                                    isScrollable: false,
-                                    controller: _tabController,
-                                    indicatorSize: TabBarIndicatorSize.tab,
-                                    splashFactory: NoSplash.splashFactory,
-                                    overlayColor:
-                                        WidgetStateProperty.all<Color>(
-                                          kTransparent,
-                                        ),
-                                    labelStyle: context.textTheme.titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w400),
-                                    unselectedLabelColor: kBlackColor900,
-                                    indicatorColor: kBlackColor900,
-                                    labelColor: kBlackColor,
-                                    dividerColor: kTransparent,
-                                    indicator: BoxDecoration(
-                                      color: kPrimaryColor,
-                                      borderRadius: context.isRtl
-                                          ? BorderRadius.horizontal(
-                                              left: index == 1
-                                                  ? const Radius.circular(
-                                                      kRadius,
-                                                    )
-                                                  : Radius.zero,
-                                              right: index == 0
-                                                  ? const Radius.circular(
-                                                      kRadius,
-                                                    )
-                                                  : Radius.zero,
-                                            )
-                                          : BorderRadius.horizontal(
-                                              left: index == 1
-                                                  ? Radius.zero
-                                                  : const Radius.circular(
-                                                      kRadius,
-                                                    ),
-                                              right: index == 0
-                                                  ? Radius.zero
-                                                  : const Radius.circular(
-                                                      kRadius,
-                                                    ),
-                                            ),
-                                    ),
-                                    tabs: <Widget>[
-                                      Tab(text: LocaleKeys.salon.tr()),
-                                      Tab(text: LocaleKeys.specialists.tr()),
-                                    ],
-                                  ),
-                                ),
-                          ),
+                  ? UnderlineTabs(
+                      controller: _tabController,
+                      fillWidth: true,
+                      backgroundColor: kTransparent,
+                      slim: true,
+                      tabs: <String>[
+                        LocaleKeys.salon.tr(),
+                        LocaleKeys.specialists.tr(),
+                      ],
                     )
                   : null,
             ),
@@ -353,8 +301,13 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
                                       if (message == AppStrings.noChanges) {
                                         toastification.dismissAll();
+                                        final BuildContext _snackCtx =
+                                            Navigator.of(
+                                              context,
+                                            ).overlay?.context ??
+                                            context;
                                         CustomSnackBar.warning(
-                                          context,
+                                          _snackCtx,
                                           message: LocaleKeys
                                               .there_are_no_changes_to_save
                                               .tr(),
@@ -512,12 +465,15 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
   /// Shows a confirmation bottom sheet when updating salon opening hours
   /// causes a 409 conflict and needs a force-update retry.
-  void _showSalonForceUpdateConfirmationDialog(BuildContext context) =>
+  void _showSalonForceUpdateConfirmationDialog(
+    BuildContext context,
+    String? conflictMessage,
+  ) =>
       CustomBottomSheet.show(
         context,
         isDismissible: false,
         enableDrag: false,
-        title: LocaleKeys.specialist_shift_exceeds_salon_boundary.tr(),
+        title: LocaleKeys.salon_shift_conflict_title.tr(),
         height: 400,
         widget: (BuildContext sheetContext) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -544,7 +500,9 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
               // Content
               Text(
-                LocaleKeys.update_salon_shift_question.tr(),
+                (conflictMessage?.trim().isNotEmpty ?? false)
+                    ? conflictMessage!.trim()
+                    : LocaleKeys.update_salon_shift_question.tr(),
                 style: context.textTheme.bodyLarge,
                 textAlign: TextAlign.center,
               ),
@@ -608,7 +566,11 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
             ],
           ),
         ),
-      );
+      ).then((dynamic value) {
+        if (context.mounted) {
+          context.read<OpeningHoursCubit>().cancelSalonForceUpdate();
+        }
+      });
 
   /// Builds the Salon tab content with location picker and working hours
   Widget _buildSalonTab(
@@ -1229,8 +1191,11 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                                 .addPeriod(weekDayIndex);
 
                             if (errorMessage != null) {
+                              final BuildContext _snackCtx =
+                                  Navigator.of(context).overlay?.context ??
+                                  context;
                               CustomSnackBar.warning(
-                                context,
+                                _snackCtx,
                                 message: errorMessage,
                                 clearOldSnack: true,
                               );

@@ -4,6 +4,7 @@ final class DeepLinks {
   static const String introScreen = '/intro_screen';
   static const String forceUpdateScreen = '/force_update_screen';
   static const String suspendedScreen = '/suspended_screen';
+  static const String onboarding = '/onboarding';
 
   // **************************
   // * Authentication links   *
@@ -48,13 +49,15 @@ final class DeepLinks {
   static const String posManagement = 'pos_management';
   static const String invitation = 'invitation';
   static const String subscriptions = 'subscriptions';
+  static const String checkout = 'checkout';
+  static const String paymentResult = 'payment_result';
   static const String feedback = 'feedback';
   static const String newFeedback = 'new_feedback';
   static const String shareekWhats = 'shareek_whats';
   static const String shareekWhatsChat = 'chat';
   static const String shareekWhatsConfig = 'bot-config';
-  static const String salonPath = 'salon_path';
-  
+  static const String reservationWebsiteManagement =
+      'reservation_website_management';
 
   // **************************
   // * App links              *

@@ -18,7 +18,7 @@ class SubmitButton extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<CompleteAccountCubit, CompleteAccountState>(
         buildWhen: (CompleteAccountState p, CompleteAccountState c) =>
-            p.status != c.status || p.isPasswordValid != c.isPasswordValid,
+            p.status != c.status,
         builder: (BuildContext context, CompleteAccountState state) =>
             IndicatorButton(
               onPressed: () {
@@ -27,7 +27,7 @@ class SubmitButton extends StatelessWidget {
                 }
                 final bool formValid =
                     formKey.currentState?.validate() ?? false;
-                if (formValid && state.isPasswordValid) {
+                if (formValid) {
                   context.read<CompleteAccountCubit>().submit();
                 } else {
                   onValidationFailed();

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
@@ -36,6 +37,7 @@ class _SalonNameFieldState extends State<SalonNameField> {
           p.isSalonNameValid != c.isSalonNameValid,
       builder: (BuildContext context, CompleteAccountState state) =>
           BorderlessTextField(
+            useOnboardingTheme: true,
             focusNode: _focusNode,
             controller: widget.controller,
             textInputAction: TextInputAction.done,
@@ -55,7 +57,7 @@ class _SalonNameFieldState extends State<SalonNameField> {
                 Text(
                   LocaleKeys.salon_name.tr(),
                   style: textTheme.bodyLarge?.copyWith(
-                    color: kDarkWhiteColor500,
+                    color: OnboardingStyles.secondaryText,
                   ),
                 ),
                 Text(
@@ -80,13 +82,11 @@ class _SalonNameFieldState extends State<SalonNameField> {
             onChanged: (String v) =>
                 context.read<CompleteAccountCubit>().validateSalonName(v),
             validator: (String? v) {
-              if (v == null || v.isEmpty) {
+              if (v == null || v.isEmpty)
                 return LocaleKeys.enter_your_salon_name.tr();
-              }
-              if (v.length < 3) {
+              if (v.length < 3)
                 return LocaleKeys.the_salon_name_must_be_at_least_3_characters
                     .tr();
-              }
               return null;
             },
           ),

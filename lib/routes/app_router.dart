@@ -7,14 +7,13 @@ import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/repositories/feedback_repository.dart';
 import 'package:salon_template/modules/app/force_update_view.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
-import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
-import 'package:salon_template/modules/authentication/register/register_view.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/update_phone_number_view.dart';
 import 'package:salon_template/modules/base_view/base_view.dart';
 import 'package:salon_template/modules/create_post/create_post_view.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/feedback_view.dart';
+import 'package:salon_template/modules/home/home_view.dart';
 import 'package:salon_template/modules/lists/help_center/help_center_view.dart';
 import 'package:salon_template/modules/lists/lists_view.dart';
 import 'package:salon_template/modules/lists/lists_view_base.dart';
@@ -37,22 +36,27 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_incentive/new_incentive_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/specialist_details_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/views/subscription_checkout_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/views/payment_result_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/views/subscriptions_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
+import 'package:salon_template/modules/onboarding/presentation/ui/onboarding_view.dart';
 import 'package:salon_template/modules/post_details/post_details_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
 import 'package:salon_template/modules/reservation_confirm/reservation_confirm_view.dart';
 import 'package:salon_template/modules/reservation_details/reservation_details_view.dart';
+import 'package:salon_template/modules/reservation_website_management/reservation_website_management_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
-import 'package:salon_template/modules/salon_paths/views/salon_path_view.dart';
+import 'package:salon_template/modules/client_management/client_details_view.dart';
+import 'package:salon_template/modules/reservation_website_management/views/salon_path_view.dart';
 import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
-import 'package:salon_template/modules/setup_salon_complete/complete_account_view.dart';
-import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_chat_view.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_config/shareek_whats_config_view.dart';
+import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
@@ -85,6 +89,13 @@ class AppRouter extends RootStackRouter {
   // Note: Route fallbacks are now centralized in NavigationFallbackHelper.
   // See lib/helper/navigation_fallback_helper.dart for fallback definitions.
 
+  // Shared paths used multiple times in this router.
+  // Using variables reduces duplicated literals and keeps paths consistent.
+  static final String _termsPathRoot = '/${DeepLinks.termsAndConditions}';
+  static final String _termsPath = DeepLinks.termsAndConditions;
+  static final String _switchAccountPathRoot = '/${DeepLinks.switchAccount}';
+  static final String _switchAccountPath = DeepLinks.switchAccount;
+
   @override
   List<AutoRoute> get routes => <AutoRoute>[
     AutoRoute(page: ForceUpdateRoute.page, path: DeepLinks.forceUpdateScreen),
@@ -99,37 +110,29 @@ class AppRouter extends RootStackRouter {
     // * Authentication Routes  *
     // **************************
     AutoRoute(
-      page: LoginRoute.page,
-      path: DeepLinks.login,
+      page: OnboardingRoute.page,
+      path: DeepLinks.onboarding,
       guards: <AutoRouteGuard>[CheckDataGuard()],
     ),
-    AutoRoute(
+    CustomRoute(
       page: OtpRoute.page,
       path: DeepLinks.otp,
       keepHistory: false,
       guards: <AutoRouteGuard>[CheckDataGuard(), OtpGuard()],
+      transitionsBuilder: TransitionsBuilders.fadeIn,
     ),
-    AutoRoute(page: CompleteAccountRoute.page, path: DeepLinks.completeAccount),
     AutoRoute(page: UpdatePhoneNumberRoute.page),
-    AutoRoute(
-      page: RegisterRoute.page,
-      path: DeepLinks.register,
-      guards: <AutoRouteGuard>[CheckDataGuard()],
-    ),
     AutoRoute(
       page: PlacePickerRoute.page,
       path: DeepLinks.placePicker,
       guards: <AutoRouteGuard>[CheckDataGuard()],
     ),
 
-    AutoRoute(
-      page: TermsAndConditionsRoute.page,
-      path: '/${DeepLinks.termsAndConditions}',
-    ),
+    AutoRoute(page: TermsAndConditionsRoute.page, path: _termsPathRoot),
 
     AutoRoute(
       page: SwitchAccountRoute.page,
-      path: '/${DeepLinks.switchAccount}',
+      path: _switchAccountPathRoot,
       guards: <AutoRouteGuard>[CheckDataGuard(), SwitchAccountGuard()],
     ), // New Reservation
     // **************************
@@ -144,18 +147,40 @@ class AppRouter extends RootStackRouter {
         CompleteAccountGuard(),
       ],
       children: <AutoRoute>[
+        AutoRoute(page: HomeRoute.page),
+
         AutoRoute(
           page: NewReservationRoute.page,
           path: DeepLinks.newReservation,
           restorationId: (RouteMatch route) => route.name,
           guards: <AutoRouteGuard>[NewReservationGuard(), SubscriptionGuard()],
         ),
+
+        // Reservation Details
+        AutoRoute(
+          restorationId: (RouteMatch route) =>
+              '${route.name}-${route.params.get('id')}',
+          page: ReservationDetailsRoute.page,
+          path: '${DeepLinks.reservationDetails}/:id',
+        ),
+
+        AutoRoute(
+          restorationId: (RouteMatch route) =>
+              '${route.name}-${route.params.get('id')}',
+          page: PurchaseDetailsRoute.page,
+          path: 'purchase_details/:id',
+          guards: <AutoRouteGuard>[CheckDataGuard()],
+        ),
+
         AutoRoute(
           page: NavigationBarRoute.page,
           path: DeepLinks.navigationBar,
           initial: true,
           guards: <AutoRouteGuard>[CheckDataGuard(), AuthRouteGuard()],
           children: <AutoRoute>[
+            // Home tab
+            AutoRoute(page: HomeRoute.page, path: 'home', initial: true),
+
             // Reservation Management
             AutoRoute(
               page: ReservationManagementBaseRoute.page,
@@ -179,11 +204,13 @@ class AppRouter extends RootStackRouter {
                   path: '${DeepLinks.reservationDetails}/:id',
                 ),
 
-                // Calendar Day Detail
-                // AutoRoute(
-                //   page: CalendarDayDetailRoute.page,
-                //   path: 'calendar-day',
-                // ),
+                // Client Details (for master-detail support)
+                AutoRoute(
+                  restorationId: (RouteMatch route) =>
+                      '${route.name}-${route.params.get('id')}',
+                  page: ClientDetailsRoute.page,
+                  path: 'client/:id',
+                ),
               ],
             ),
 
@@ -231,7 +258,6 @@ class AppRouter extends RootStackRouter {
           restorationId: (RouteMatch route) => route.name,
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
-
 
         AutoRoute(page: SetupSalonRoute.page, path: DeepLinks.setupSalon),
         AutoRoute(page: AppSettingsRoute.page, path: DeepLinks.appSettings),
@@ -282,13 +308,15 @@ class AppRouter extends RootStackRouter {
         ),
         AutoRoute(page: OpeningHoursRoute.page, path: DeepLinks.openingHours),
         AutoRoute(page: SubscriptionsRoute.page, path: DeepLinks.subscriptions),
+        AutoRoute(page: TermsAndConditionsRoute.page, path: _termsPath),
         AutoRoute(
-          page: TermsAndConditionsRoute.page,
-          path: DeepLinks.termsAndConditions,
+          page: SubscriptionCheckoutRoute.page,
+          path: '${DeepLinks.checkout}/:planId',
         ),
+        AutoRoute(page: PaymentResultRoute.page, path: DeepLinks.paymentResult),
         AutoRoute(page: InvitationRoute.page, path: DeepLinks.invitation),
         AutoRoute(page: HelpCenterRoute.page, path: DeepLinks.helpCenter),
-        AutoRoute(page: SwitchAccountRoute.page, path: DeepLinks.switchAccount),
+        AutoRoute(page: SwitchAccountRoute.page, path: _switchAccountPath),
         AutoRoute(page: PosManagementRoute.page, path: DeepLinks.posManagement),
         AutoRoute(page: FeedbackRoute.page, path: DeepLinks.feedback),
         AutoRoute(page: CreatePostRoute.page, path: DeepLinks.newFeedback),
@@ -303,7 +331,10 @@ class AppRouter extends RootStackRouter {
           path: DeepLinks.shareekWhatsConfig,
         ),
         AutoRoute(page: PostDetailsRoute.page),
-        AutoRoute(page: SalonPathRoute.page, path: DeepLinks.salonPath),
+        AutoRoute(
+          page: ReservationWebsiteManagementRoute.page,
+          path: DeepLinks.reservationWebsiteManagement,
+        ),
         AutoRoute(page: ShareekWhatsRoute.page, path: DeepLinks.shareekWhats),
       ],
     ),
