@@ -1451,7 +1451,8 @@
     "reservations_count": "Gidaghanon sa mga pagpareserba",
     "visitors_count": "Gidaghanon sa mga bisita",
     "total_amount": "Kinatibuk-ang kantidad sa mga pagpareserba",
-    "confirm": "Kumpirma"
+    "confirm": "Kumpirma",
+    "no_changes": "Walay mga kausaban nga i-save"
   },
   "welcome_fallback_title": "Malipayong pag-abot sa Sharik",
   "welcome_fallback_subtitle": "Maalamon nga Pagdumala sa Salon",

@@ -1499,7 +1499,8 @@
     "reservations_count": "Number of reservations",
     "visitors_count": "Number of visitors",
     "total_amount": "Total reservations amount",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "no_changes": "There are no changes to save"
   },
   "welcome_fallback_title": "Welcome to Sharik",
   "welcome_fallback_subtitle": "Smart Salon Management",

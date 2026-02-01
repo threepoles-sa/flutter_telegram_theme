@@ -1451,7 +1451,8 @@
     "reservations_count": "Bilang ng mga reserbasyon",
     "visitors_count": "Bilang ng mga bisita",
     "total_amount": "Kabuuang halaga ng mga reserbasyon",
-    "confirm": "Kumpirmahin"
+    "confirm": "Kumpirmahin",
+    "no_changes": "Walang mga pagbabago na i-save"
   },
   "welcome_fallback_title": "Maligayang pagdating sa Sharik",
   "welcome_fallback_subtitle": "Matalinong Pamamahala ng Salon",
