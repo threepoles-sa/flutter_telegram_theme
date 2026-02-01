@@ -1451,7 +1451,8 @@
     "reservations_count": "رزرویشنز کی تعداد",
     "visitors_count": "زائرین کی تعداد",
     "total_amount": "کل ریزرویشن رقم",
-    "confirm": "تصدیق کریں"
+    "confirm": "تصدیق کریں",
+    "no_changes": "محفوظ کرنے کے لیے کوئی تبدیلی نہیں"
   },
   "welcome_fallback_title": "Sharik میں خوش آمدید",
   "welcome_fallback_subtitle": "اسمارٹ سیلون مینجمنٹ",

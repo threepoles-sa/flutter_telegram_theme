@@ -1498,7 +1498,8 @@
     "reservations_count": "عدد الحجوزات",
     "visitors_count": "عدد الزائرين",
     "total_amount": "إجمالي مبلغ الحجوزات",
-    "confirm": "تأكيد"
+    "confirm": "تأكيد",
+    "no_changes": "لا توجد تغييرات لحفظها"
   },
   "welcome_fallback_title": "مرحباً بك في شريك",
   "welcome_fallback_subtitle": "أدر صالونك بذكاء",

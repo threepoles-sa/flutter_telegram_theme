@@ -30,6 +30,7 @@ import 'package:salon_template/widgets/summary_card.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -501,14 +502,39 @@ class _ReservationWebsiteManagementBodyState
                                 if (!valid) {
                                   return;
                                 }
-                                final String candidate = state.candidate ?? '';
-                                await context.read<SalonPathCubit>().save(
-                                  candidate.trim(),
-                                );
+                                final String candidate = (state.candidate ?? '')
+                                    .trim();
 
-                                if (isCustomSiteManagementEnabled &&
+                                final String currentNormalized =
+                                    data.current.startsWith('/')
+                                    ? data.current.substring(1)
+                                    : data.current;
+
+                                final bool candidateChanged =
+                                    candidate.isNotEmpty &&
+                                    candidate != currentNormalized;
+                                final bool settingsChanged =
+                                    isCustomSiteManagementEnabled &&
                                     canEditSettings &&
-                                    settingsState.isThereAnyChanges) {
+                                    settingsState.isThereAnyChanges;
+
+                                if (!candidateChanged && !settingsChanged) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys
+                                        .reservation_website_management_no_changes
+                                        .tr(),
+                                  );
+                                  return;
+                                }
+
+                                if (candidateChanged) {
+                                  await context.read<SalonPathCubit>().save(
+                                    candidate,
+                                  );
+                                }
+
+                                if (settingsChanged) {
                                   await context
                                       .read<SalonSettingsCubit>()
                                       .submit(context: context);

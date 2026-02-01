@@ -1469,6 +1469,7 @@ abstract class  LocaleKeys {
   static const reservation_website_management_visitors_count = 'reservation_website_management.visitors_count';
   static const reservation_website_management_total_amount = 'reservation_website_management.total_amount';
   static const reservation_website_management_confirm = 'reservation_website_management.confirm';
+  static const reservation_website_management_no_changes = 'reservation_website_management.no_changes';
   static const reservation_website_management = 'reservation_website_management';
   static const welcome_fallback_title = 'welcome_fallback_title';
   static const welcome_fallback_subtitle = 'welcome_fallback_subtitle';

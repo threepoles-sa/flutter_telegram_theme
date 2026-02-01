@@ -1451,7 +1451,8 @@
     "reservations_count": "Rezervasyon sayısı",
     "visitors_count": "Ziyaretçi sayısı",
     "total_amount": "Toplam rezervasyon tutarı",
-    "confirm": "Onayla"
+    "confirm": "Onayla",
+    "no_changes": "Kaydedilecek değişiklik yok"
   },
   "welcome_fallback_title": "Sharik'e Hoş Geldiniz",
   "welcome_fallback_subtitle": "Akıllı Salon Yönetimi",

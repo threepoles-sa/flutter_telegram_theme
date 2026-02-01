@@ -1451,7 +1451,8 @@
     "reservations_count": "Nombre de réservations",
     "visitors_count": "Nombre de visiteurs",
     "total_amount": "Montant total des réservations",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "no_changes": "Aucune modification à enregistrer"
   },
   "welcome_fallback_title": "Bienvenue sur Sharik",
   "welcome_fallback_subtitle": "Gestion Intelligente de Salon",
