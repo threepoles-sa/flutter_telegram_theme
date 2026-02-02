@@ -30,7 +30,6 @@ import 'package:salon_template/widgets/summary_card.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()

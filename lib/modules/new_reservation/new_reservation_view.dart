@@ -362,197 +362,194 @@ class _NewReservationViewState extends State<NewReservationView>
                     (
                       BuildContext cubitContext,
                       NewReservationState state,
-                    ) => Skeletonizer(
-                      enabled: state.moduleStatus.isLoading,
-                      child: NewReservationMainLayout(
-                        reservationAction: reservationAction,
-                        dateFormat: dateFormat,
-                        isFunctionActionAccessible: isFunctionActionAccessible,
-                        isTablet: ResponsiveBreakpoints.of(
-                          cubitContext,
-                        ).largerOrEqualTo(TABLET),
-                        state: state,
-                        user: user,
-                        currency: currency,
-                        salonSettings: salonSettings,
-                        widgetPadding: widgetPadding,
-                        size: size,
-                        dateFieldController: dateFieldController,
-                        clientNameController: clientNameController,
-                        clientPhoneController: clientPhoneController,
-                        clientPhoneFocusNode: clientPhoneFocusNode,
-                        clientFormKey: clientFormKey,
-                        itemScrollController: itemScrollController,
-                        scrollOffsetController: scrollOffsetController,
-                        itemPositionsListener: itemPositionsListener,
-                        servicesKey: servicesKey,
-                        specialistKey: specialistKey,
-                        clientKey: clientKey,
-                        pickServices:
-                            ({
-                              required BuildContext context,
-                              required String currency,
-                              required NewReservationState state,
-                            }) => NewReservationHelpers.pickServices(
-                              context: context,
-                              state: state,
-                              currency: currency,
+                    ) => NewReservationMainLayout(
+                      reservationAction: reservationAction,
+                      dateFormat: dateFormat,
+                      isFunctionActionAccessible: isFunctionActionAccessible,
+                      isTablet: ResponsiveBreakpoints.of(
+                        cubitContext,
+                      ).largerOrEqualTo(TABLET),
+                      state: state,
+                      user: user,
+                      currency: currency,
+                      salonSettings: salonSettings,
+                      widgetPadding: widgetPadding,
+                      size: size,
+                      dateFieldController: dateFieldController,
+                      clientNameController: clientNameController,
+                      clientPhoneController: clientPhoneController,
+                      clientPhoneFocusNode: clientPhoneFocusNode,
+                      clientFormKey: clientFormKey,
+                      itemScrollController: itemScrollController,
+                      scrollOffsetController: scrollOffsetController,
+                      itemPositionsListener: itemPositionsListener,
+                      servicesKey: servicesKey,
+                      specialistKey: specialistKey,
+                      clientKey: clientKey,
+                      pickServices:
+                          ({
+                            required BuildContext context,
+                            required String currency,
+                            required NewReservationState state,
+                          }) => NewReservationHelpers.pickServices(
+                            context: context,
+                            state: state,
+                            currency: currency,
+                            clientNameController: clientNameController,
+                            clientPhoneController: clientPhoneController,
+                          ),
+                      onConfirmReservation:
+                          (
+                            BuildContext ctx,
+                            SalonSettings salonSettings, {
+                            bool isRetrying = false,
+                          }) {
+                            // Track clicking the save/confirm button
+                            if (reservationAction.isUpdate) {
+                              final NewReservationState state = context
+                                  .read<NewReservationCubit>()
+                                  .state;
+                              final Reservation? r = state.reservation;
+                              final User? specialist = state.availableUsers
+                                  ?.firstWhereOrNull(
+                                    (User u) => u.id == r?.specialistId,
+                                  );
+                              final User? createdBy = state.availableUsers
+                                  ?.firstWhereOrNull(
+                                    (User u) => u.id == r?.createdBy,
+                                  );
+                              final String dayName = r != null
+                                  ? DateFormat(
+                                      'EEEE',
+                                      'en_US',
+                                    ).format(state.selectedTime)
+                                  : '';
+                              GetIt.I<EventSender>().addEvent(
+                                AnalyticsEvent(
+                                  ShareekEventTags.instance.saveClicked,
+                                  properties: <String, dynamic>{
+                                    'id':
+                                        int.tryParse(r?.id ?? '') ??
+                                        (r?.id ?? ''),
+                                    'number':
+                                        int.tryParse(r?.id ?? '') ??
+                                        (r?.id ?? ''),
+                                    'create_date': r != null
+                                        ? DateFormat(
+                                            'yyyy-MM-dd',
+                                          ).format(state.selectedTime)
+                                        : '',
+                                    'date': DateFormat(
+                                      'yyyy-MM-dd',
+                                    ).format(state.selectedTime),
+                                    'time': DateFormat(
+                                      'HH:mm',
+                                    ).format(state.selectedTime),
+                                    'day_name': dayName,
+                                    'status': r?.status.name ?? '',
+                                    'amount':
+                                        (state.selectedServices.fold<double>(
+                                                  0,
+                                                  (double sum, Service s) =>
+                                                      sum + s.price,
+                                                ) +
+                                                state.selectedServicesPackages
+                                                    .fold<double>(
+                                                      0,
+                                                      (
+                                                        double sum,
+                                                        ServicesPackage p,
+                                                      ) => sum + p.price,
+                                                    ))
+                                            .toString(),
+                                    'specialist_name': specialist?.name ?? '',
+                                    'created_by': createdBy?.name ?? '',
+                                    'services': state.selectedServices
+                                        .map((Service s) => s.name)
+                                        .toList(),
+                                    'customer_name': state.client?.name ?? '',
+                                    'customer_phone':
+                                        state.client?.phoneNumber ?? '',
+                                    'customer_country_code':
+                                        state.client?.dialCode ?? '',
+                                    'payment_method':
+                                        r?.paymentMethod.name ?? '',
+                                  },
+                                ),
+                              );
+                            }
+                            return NewReservationHelpers.onConfirmReservation(
+                              context: ctx,
+                              salonSettings: salonSettings,
+                              isEdit: reservationAction.isUpdate,
+                              isConfirm: reservationAction.isConfirm,
+                              appServices: appServices,
                               clientNameController: clientNameController,
                               clientPhoneController: clientPhoneController,
-                            ),
-                        onConfirmReservation:
-                            (
-                              BuildContext ctx,
-                              SalonSettings salonSettings, {
-                              bool isRetrying = false,
-                            }) {
-                              // Track clicking the save/confirm button
-                              if (reservationAction.isUpdate) {
-                                final NewReservationState state = context
-                                    .read<NewReservationCubit>()
-                                    .state;
-                                final Reservation? r = state.reservation;
-                                final User? specialist = state.availableUsers
-                                    ?.firstWhereOrNull(
-                                      (User u) => u.id == r?.specialistId,
-                                    );
-                                final User? createdBy = state.availableUsers
-                                    ?.firstWhereOrNull(
-                                      (User u) => u.id == r?.createdBy,
-                                    );
-                                final String dayName = r != null
-                                    ? DateFormat(
-                                        'EEEE',
-                                        'en_US',
-                                      ).format(state.selectedTime)
-                                    : '';
-                                GetIt.I<EventSender>().addEvent(
-                                  AnalyticsEvent(
-                                    ShareekEventTags.instance.saveClicked,
-                                    properties: <String, dynamic>{
-                                      'id':
-                                          int.tryParse(r?.id ?? '') ??
-                                          (r?.id ?? ''),
-                                      'number':
-                                          int.tryParse(r?.id ?? '') ??
-                                          (r?.id ?? ''),
-                                      'create_date': r != null
-                                          ? DateFormat(
-                                              'yyyy-MM-dd',
-                                            ).format(state.selectedTime)
-                                          : '',
-                                      'date': DateFormat(
-                                        'yyyy-MM-dd',
-                                      ).format(state.selectedTime),
-                                      'time': DateFormat(
-                                        'HH:mm',
-                                      ).format(state.selectedTime),
-                                      'day_name': dayName,
-                                      'status': r?.status.name ?? '',
-                                      'amount':
-                                          (state.selectedServices.fold<double>(
-                                                    0,
-                                                    (double sum, Service s) =>
-                                                        sum + s.price,
-                                                  ) +
-                                                  state.selectedServicesPackages
-                                                      .fold<double>(
-                                                        0,
-                                                        (
-                                                          double sum,
-                                                          ServicesPackage p,
-                                                        ) => sum + p.price,
-                                                      ))
-                                              .toString(),
-                                      'specialist_name': specialist?.name ?? '',
-                                      'created_by': createdBy?.name ?? '',
-                                      'services': state.selectedServices
-                                          .map((Service s) => s.name)
-                                          .toList(),
-                                      'customer_name': state.client?.name ?? '',
-                                      'customer_phone':
-                                          state.client?.phoneNumber ?? '',
-                                      'customer_country_code':
-                                          state.client?.dialCode ?? '',
-                                      'payment_method':
-                                          r?.paymentMethod.name ?? '',
-                                    },
-                                  ),
-                                );
-                              }
-                              return NewReservationHelpers.onConfirmReservation(
-                                context: ctx,
-                                salonSettings: salonSettings,
-                                isEdit: reservationAction.isUpdate,
-                                isConfirm: reservationAction.isConfirm,
-                                appServices: appServices,
-                                clientNameController: clientNameController,
-                                clientPhoneController: clientPhoneController,
-                                clientPhoneFocusNode: clientPhoneFocusNode,
-                                clientFormKey: clientFormKey,
-                                dateFieldController: dateFieldController,
-                                defaultPaymentMethod: userSettingsCubit
-                                    .state
-                                    .userPreferences
-                                    .defaultPaymentMethod,
-                                isRetrying: isRetrying,
-                                itemScrollController: itemScrollController,
-                                servicesKey: servicesKey,
-                                specialistKey: specialistKey,
-                                clientKey: clientKey,
-                                handleCreatedReservation:
-                                    (Reservation createdReservation) => widget
-                                        .onReservationCreated
-                                        ?.call(createdReservation),
-                                handleConfirmedReservation:
-                                    ({
-                                      required BuildContext context,
-                                      required StackRouter appRouter,
-                                      required User specialist,
-                                      required String currency,
-                                      required Reservation reservation,
-                                      Function(Reservation)?
-                                      onReservationCreated,
-                                    }) => NewReservationHelpers.handleConfirmedReservation(
-                                      context: cubitContext,
-                                      cubit: cubitContext
-                                          .read<NewReservationCubit>(),
-                                      appRouter: appRouter,
-                                      specialist: specialist,
-                                      currency: currency,
-                                      reservation: reservation,
-                                      isEdit: reservationAction.isUpdate,
-                                      onReservationCreated:
-                                          (Reservation reservation) async {
-                                            if (reservation.paymentStatus !=
-                                                    null &&
-                                                reservation.paymentStatus !=
-                                                    PaymentStatus.unknown) {
-                                              logger.i(
-                                                'Waiting for order confirmation... ${reservation.paymentStatus}, ID: ${reservation.id}',
-                                              );
-                                              // Wait for confirm order in the database
-                                              await Future.delayed(
-                                                const Duration(seconds: 2),
-                                              );
-                                            }
-                                            widget.onReservationCreated?.call(
-                                              reservation,
+                              clientPhoneFocusNode: clientPhoneFocusNode,
+                              clientFormKey: clientFormKey,
+                              dateFieldController: dateFieldController,
+                              defaultPaymentMethod: userSettingsCubit
+                                  .state
+                                  .userPreferences
+                                  .defaultPaymentMethod,
+                              isRetrying: isRetrying,
+                              itemScrollController: itemScrollController,
+                              servicesKey: servicesKey,
+                              specialistKey: specialistKey,
+                              clientKey: clientKey,
+                              handleCreatedReservation:
+                                  (Reservation createdReservation) => widget
+                                      .onReservationCreated
+                                      ?.call(createdReservation),
+                              handleConfirmedReservation:
+                                  ({
+                                    required BuildContext context,
+                                    required StackRouter appRouter,
+                                    required User specialist,
+                                    required String currency,
+                                    required Reservation reservation,
+                                    Function(Reservation)?
+                                    onReservationCreated,
+                                  }) => NewReservationHelpers.handleConfirmedReservation(
+                                    context: cubitContext,
+                                    cubit: cubitContext
+                                        .read<NewReservationCubit>(),
+                                    appRouter: appRouter,
+                                    specialist: specialist,
+                                    currency: currency,
+                                    reservation: reservation,
+                                    isEdit: reservationAction.isUpdate,
+                                    onReservationCreated:
+                                        (Reservation reservation) async {
+                                          if (reservation.paymentStatus !=
+                                                  null &&
+                                              reservation.paymentStatus !=
+                                                  PaymentStatus.unknown) {
+                                            logger.i(
+                                              'Waiting for order confirmation... ${reservation.paymentStatus}, ID: ${reservation.id}',
                                             );
-                                            isEdit = false;
-                                          },
-                                      appServices: appServices,
-                                      clientNameController:
-                                          clientNameController,
-                                      clientPhoneController:
-                                          clientPhoneController,
-                                      clientPhoneFocusNode:
-                                          clientPhoneFocusNode,
-                                      clientFormKey: clientFormKey,
-                                    ),
-                              );
-                            },
-                      ),
+                                            // Wait for confirm order in the database
+                                            await Future.delayed(
+                                              const Duration(seconds: 2),
+                                            );
+                                          }
+                                          widget.onReservationCreated?.call(
+                                            reservation,
+                                          );
+                                          isEdit = false;
+                                        },
+                                    appServices: appServices,
+                                    clientNameController:
+                                        clientNameController,
+                                    clientPhoneController:
+                                        clientPhoneController,
+                                    clientPhoneFocusNode:
+                                        clientPhoneFocusNode,
+                                    clientFormKey: clientFormKey,
+                                  ),
+                            );
+                          },
                     ),
               );
             },

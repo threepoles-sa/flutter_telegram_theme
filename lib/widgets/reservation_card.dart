@@ -6,7 +6,9 @@ import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -62,23 +64,34 @@ class ReservationCard extends StatelessWidget {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     const BorderRadius radius = BorderRadius.all(Radius.circular(12));
-    final DateTime currentSalonTime =
-        DateTimeUtils.getCurrentTimeInSalonTimezone();
+    // Use TimezoneService to compare dates in the salon's timezone
+    final ITimezoneService _timezoneService = GetIt.I<ITimezoneService>();
+    final String? salonCountry = GetIt.I<AppServices>().salon?.countryCode;
 
+    final DateTime currentSalonTime = _timezoneService.nowInTimezone(
+      salonCountry,
+    );
     final DateTime currentSalonDate = DateTime(
       currentSalonTime.year,
       currentSalonTime.month,
       currentSalonTime.day,
     );
+
+    final DateTime reservationSalonTime = _timezoneService.utcToLocalTime(
+      reservation.startTime,
+      salonCountry,
+    );
+
     final DateTime reservationDate = DateTime(
-      reservation.startTime.year,
-      reservation.startTime.month,
-      reservation.startTime.day,
+      reservationSalonTime.year,
+      reservationSalonTime.month,
+      reservationSalonTime.day,
     );
-    // True if reservation is on any future day (tomorrow or later).
-    final bool isReservationInNextDays = reservationDate.isAfter(
-      currentSalonDate,
-    );
+
+    // True if reservation is on any future day (tomorrow or later) and isn't completed.
+    final bool isReservationInNextDays =
+        reservationDate.isAfter(currentSalonDate) &&
+        !reservation.status.isCompleted;
 
     // badge variables
     final Color badgeColor = reservation.badgeColor(
@@ -92,6 +105,12 @@ class ReservationCard extends StatelessWidget {
       color: kDarkWhiteColor500,
       fontSize: 11,
       fontWeight: FontWeight.normal,
+    );
+
+    final Widget separator = Container(
+      width: 2,
+      height: 20,
+      color: isReservationInNextDays ? kPrimaryColorAlt : kWhiteColor,
     );
 
     return GestureDetector(
@@ -135,7 +154,6 @@ class ReservationCard extends StatelessWidget {
                       horizontal: 12,
                       vertical: 10,
                     ),
-                  
                     decoration: BoxDecoration(
                       color: isReservationInNextDays
                           ? kTransparent
@@ -144,7 +162,6 @@ class ReservationCard extends StatelessWidget {
                       border: Border.all(color: kPrimaryColorAlt, width: 1),
                     ),
                     child: Row(
-                      spacing: 8,
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: <Widget>[
@@ -164,22 +181,25 @@ class ReservationCard extends StatelessWidget {
                             style: textTheme.titleLarge!.copyWith(height: 1),
                           ),
                         ],
-                  
+                        kGap8,
+
                         // Vertical divider (simple container for consistent layout)
-                        Container(
-                          width: 2,
-                          height: 20,
-                          color: isReservationInNextDays
-                              ? kPrimaryColorAlt
-                              : kWhiteColor,
-                        ),
-                  
-                        if (showDate)
+                        separator,
+                        kGap8,
+
+                        // Date and time
+                        if (showDate) ...<Widget>[
                           Text(
-                            '${reservation.startTime.formatDate(dateFormat: dateFormat)} / ',
+                            reservation.startTime.formatDate(
+                              dateFormat: dateFormat,
+                            ),
                             style: textTheme.titleLarge!.copyWith(height: 1),
                           ),
-                  
+                          kGap8,
+                          separator,
+                          kGap8,
+                        ],
+
                         Text(
                           reservation.startTime.formatDateToTime(
                             timeFormat: timeFormat,
@@ -205,69 +225,75 @@ class ReservationCard extends StatelessWidget {
                     ),
                   ),
 
-                const Spacer(),
-
                 // Reservation status
-                Skeleton.unite(
-                  child: requestState.isFailure
-                      ? Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 8),
-                          child: TextButton.icon(
-                            onPressed: onPress,
-                            icon: const Icon(
-                              Icons.refresh_rounded,
-                              size: 16,
-                              color: kOrangeColor,
-                            ),
-                            label: Text(
-                              LocaleKeys.retry.tr(),
-                              style: textTheme.labelSmall?.copyWith(
+                Flexible(
+                  child: Skeleton.unite(
+                    child: requestState.isFailure
+                        ? Padding(
+                            padding: const EdgeInsetsDirectional.only(start: 8),
+                            child: TextButton.icon(
+                              onPressed: onPress,
+                              icon: const Icon(
+                                Icons.refresh_rounded,
+                                size: 16,
                                 color: kOrangeColor,
-                                fontWeight: FontWeight.w600,
+                              ),
+                              label: Text(
+                                LocaleKeys.retry.tr(),
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: kOrangeColor,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                minimumSize: const Size(0, 0),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                visualDensity: VisualDensity.compact,
+                                foregroundColor: kOrangeColor,
                               ),
                             ),
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
+                          )
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              // Status badge
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8.0,
+                                  vertical: 4.0,
+                                ),
+                                width: 12,
+                                decoration: BoxDecoration(
+                                  color: requestState.isFailure
+                                      ? kOrangeColor
+                                      : badgeColor,
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                              minimumSize: const Size(0, 0),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              visualDensity: VisualDensity.compact,
-                              foregroundColor: kOrangeColor,
-                            ),
+
+                              // Status text
+                              Flexible(
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: 6,
+                                  ),
+                                  child: Text(
+                                    requestState.isFailure
+                                        ? LocaleKeys.request_failed.tr()
+                                        : badgeString,
+                                    style: textTheme.titleSmall!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        )
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            // Status badge
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8.0,
-                                vertical: 4.0,
-                              ),
-                              width: 12,
-                              decoration: BoxDecoration(
-                                color: requestState.isFailure
-                                    ? kOrangeColor
-                                    : badgeColor,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                  
-                            // Status text
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(start: 6),
-                              child: Text(
-                                requestState.isFailure
-                                    ? LocaleKeys.request_failed.tr()
-                                    : badgeString,
-                                style: textTheme.titleSmall!,
-                              ),
-                            ),
-                          ],
-                        ),
+                  ),
                 ),
               ],
             ),
