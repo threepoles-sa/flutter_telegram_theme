@@ -137,7 +137,7 @@ class _PurchasesManagementBaseViewState
 
   Widget _buildManagementTabs(BuildContext context) => UnderlineTabs(
     controller: _tabController,
-    tabs: <String>[LocaleKeys.purchases.tr(), LocaleKeys.the_supplier.tr()],
+    tabs: <String>[LocaleKeys.purchases.tr(), LocaleKeys.suppliers.tr()],
     onTap: (int index) {
       setState(() {
         _managementTabIndex = index;

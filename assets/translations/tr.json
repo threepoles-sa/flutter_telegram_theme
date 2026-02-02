@@ -86,6 +86,7 @@
   "specialist": "Uzman",
   "specialist_role_description": "Kendi rezervasyonlarını ve satın alımlarını ekleyebilir ve yalnızca kişisel raporlarını izleyebilir",
   "specialists": "Uzmanlar",
+  "suppliers": "Tedarikçiler",
   "select_role_for_team_member": "Bu ekip üyesi için uygun rolü seçin",
   "please_select_a_role_for_member": "Lütfen üye için bir rol seçin",
   "role_updated_successfully": "Rol başarıyla güncellendi",

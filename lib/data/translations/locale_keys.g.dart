@@ -86,6 +86,7 @@ abstract class  LocaleKeys {
   static const specialist = 'specialist';
   static const specialist_role_description = 'specialist_role_description';
   static const specialists = 'specialists';
+  static const suppliers = 'suppliers';
   static const select_role_for_team_member = 'select_role_for_team_member';
   static const please_select_a_role_for_member = 'please_select_a_role_for_member';
   static const role_updated_successfully = 'role_updated_successfully';
