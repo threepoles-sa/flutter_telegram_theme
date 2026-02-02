@@ -965,6 +965,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           key: ValueKey<String>(
                                             index.toString(),
                                           ),
+                                          user: state.specialist,
                                           incentive: DummyData.incentives.first,
                                           currency: currency,
                                           dateFormat: dateFormat,
@@ -1009,6 +1010,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           key: ValueKey<String>(
                                             incentive.id ?? '',
                                           ),
+                                          user: state.specialist,
                                           incentive: incentive,
                                           currency: currency,
                                           dateFormat: dateFormat,
@@ -1174,6 +1176,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             key: ValueKey<String>(
                                               index.toString(),
                                             ),
+                                            user: state.specialist,
                                             contract: DummyData.contracts.first,
                                             previousContract: null,
                                             margin: const EdgeInsets.symmetric(
@@ -1236,6 +1239,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 contracts.getNext(contract);
 
                                             return ContractRecord(
+                                              user: state.specialist,
                                               contract: contract,
                                               dateFormat: dateFormat,
                                               previousContract:

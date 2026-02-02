@@ -210,8 +210,10 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                   FinancialHistoryState previous,
                                   FinancialHistoryState current,
                                 ) =>
-                                    previous.specialists != current.specialists ||
-                                    previous.selectedUserId != current.selectedUserId ||
+                                    previous.specialists !=
+                                        current.specialists ||
+                                    previous.selectedUserId !=
+                                        current.selectedUserId ||
                                     previous.dateRange != current.dateRange ||
                                     previous.isAllMonthsSelected !=
                                         current.isAllMonthsSelected ||
