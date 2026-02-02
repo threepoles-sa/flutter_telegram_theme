@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -137,7 +136,7 @@ class _PurchasesManagementBaseViewState
 
   Widget _buildManagementTabs(BuildContext context) => UnderlineTabs(
     controller: _tabController,
-    tabs: <String>[LocaleKeys.purchases.tr(), LocaleKeys.suppliers.tr()],
+    tabs: <String>[LocaleKeys.purchases, LocaleKeys.suppliers],
     onTap: (int index) {
       setState(() {
         _managementTabIndex = index;

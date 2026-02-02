@@ -232,9 +232,8 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                     children: <Widget>[
                                       UnderlineTabs(
                                         tabs: <String>[
-                                          LocaleKeys.contract_changes.tr(),
-                                          LocaleKeys.incentives_and_deductions
-                                              .tr(),
+                                          LocaleKeys.contract_changes,
+                                          LocaleKeys.incentives_and_deductions,
                                         ],
                                         controller: tabController,
                                         fillWidth: true,
