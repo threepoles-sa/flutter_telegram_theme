@@ -211,88 +211,104 @@ class ReservationCard extends StatelessWidget {
                   ),
                 ),
 
-                if (reservation.isPaidSmart)
-                  CustomTooltip(
-                    message: LocaleKeys.smart_payment_tooltip.tr(),
-                    preferBelow: false,
-                    showDuration: const Duration(seconds: 10),
-                    size: 16,
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
-                    icon: const Icon(
-                      Icons.verified_rounded,
-                      size: 16,
-                      color: kDarkGreenColor,
-                    ),
-                  ),
-
                 // Reservation status
-                Flexible(
-                  child: Skeleton.unite(
-                    child: requestState.isFailure
-                        ? Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 8),
-                            child: TextButton.icon(
-                              onPressed: onPress,
-                              icon: const Icon(
-                                Icons.refresh_rounded,
-                                size: 16,
-                                color: kOrangeColor,
-                              ),
-                              label: Text(
-                                LocaleKeys.retry.tr(),
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: kOrangeColor,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                minimumSize: const Size(0, 0),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                visualDensity: VisualDensity.compact,
-                                foregroundColor: kOrangeColor,
-                              ),
-                            ),
-                          )
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              // Status badge
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8.0,
-                                  vertical: 4.0,
-                                ),
-                                width: 12,
-                                decoration: BoxDecoration(
-                                  color: requestState.isFailure
-                                      ? kOrangeColor
-                                      : badgeColor,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-
-                              // Status text
-                              Flexible(
-                                child: Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    start: 6,
-                                  ),
-                                  child: Text(
-                                    requestState.isFailure
-                                        ? LocaleKeys.request_failed.tr()
-                                        : badgeString,
-                                    style: textTheme.titleSmall!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                            ],
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    spacing: 8,
+                    children: <Widget>[
+                      if (reservation.isPaidSmart)
+                        CustomTooltip(
+                          message: LocaleKeys.smart_payment_tooltip.tr(),
+                          preferBelow: false,
+                          showDuration: const Duration(seconds: 10),
+                          size: 16,
+                          margin: const EdgeInsets.symmetric(horizontal: 16),
+                          icon: const Icon(
+                            Icons.verified_rounded,
+                            size: 16,
+                            color: kDarkGreenColor,
                           ),
+                        ),
+                      Flexible(
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 90),
+                          child: Skeleton.unite(
+                            child: requestState.isFailure
+                                ? Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: 8,
+                                    ),
+                                    child: TextButton.icon(
+                                      onPressed: onPress,
+                                      icon: const Icon(
+                                        Icons.refresh_rounded,
+                                        size: 16,
+                                        color: kOrangeColor,
+                                      ),
+                                      label: Text(
+                                        LocaleKeys.retry.tr(),
+                                        style: textTheme.labelSmall?.copyWith(
+                                          color: kOrangeColor,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        minimumSize: const Size(0, 0),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        visualDensity: VisualDensity.compact,
+                                        foregroundColor: kOrangeColor,
+                                      ),
+                                    ),
+                                  )
+                                : Row(
+                                    spacing: 6,
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: <Widget>[
+                                      // Status text
+                                      Flexible(
+                                        fit: FlexFit.loose,
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 4,
+                                          ),
+                                          child: Text(
+                                            requestState.isFailure
+                                                ? LocaleKeys.request_failed.tr()
+                                                : badgeString,
+                                            style: textTheme.titleSmall
+                                                ?.copyWith(height: 1),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+
+                                      // Status badge
+                                      Container(
+                                        width: 8,
+                                        height: 8,
+                                        decoration: BoxDecoration(
+                                          color: requestState.isFailure
+                                              ? kOrangeColor
+                                              : badgeColor,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

@@ -714,9 +714,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                     ),
                                                   ),
                                                 ),
-                                                const HeaderLocator.sliver(
-                                                  clearExtent: false,
-                                                ),
+                                                const HeaderLocator.sliver(),
+                                                const SliverGap(20),
                                                 ..._buildListViewSlivers(
                                                   context,
                                                   state,

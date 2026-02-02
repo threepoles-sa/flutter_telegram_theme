@@ -154,41 +154,53 @@ class PurchaseCard extends StatelessWidget {
                   ),
                 ),
 
-                // Purchase status (Flexible like ReservationCard header)
-                separator,
+                // Purchase status (match ReservationCard header pattern)
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    spacing: 8,
+                    children: <Widget>[
+                      Flexible(
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 90),
+                          child: Skeleton.unite(
+                            child: Row(
+                              spacing: 6,
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: <Widget>[
+                                // Status text
+                                Flexible(
+                                  fit: FlexFit.loose,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Text(
+                                      badgeString,
+                                      style: textTheme.titleSmall?.copyWith(
+                                        height: 1,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
 
-                Flexible(
-                  child: Skeleton.unite(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        // Status badge
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
-                            vertical: 4.0,
-                          ),
-                          width: 12,
-                          decoration: BoxDecoration(
-                            color: badgeColor,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-
-                        // Status text
-                        Flexible(
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 6),
-                            child: Text(
-                              badgeString,
-                              style: textTheme.titleSmall!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                                // Status badge (small)
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: badgeColor,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],
