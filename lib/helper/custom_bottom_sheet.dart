@@ -29,6 +29,7 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/invoice_actions_bottom_sheet.dart';
 import 'package:salon_template/widgets/invoice_download_button.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
@@ -2469,6 +2470,14 @@ class CustomBottomSheet {
                           Expanded(
                             child: InvoiceDownloadButton(
                               reservationId: reservation.id ?? '',
+                              invoiceData: InvoiceData(
+                                salonName: appServices.salon?.name ?? '',
+                                salonLogo: appServices.salon?.imagePath ?? '',
+                                creatorName: specialist.name ?? '',
+                                currency: currency,
+                                reservation: reservation,
+                                user: appServices.user ?? kNullUser,
+                              ),
                               onSuccess: () {
                                 Navigator.of(context).pop();
                               },

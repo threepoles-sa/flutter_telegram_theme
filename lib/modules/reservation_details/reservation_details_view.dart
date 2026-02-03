@@ -54,6 +54,7 @@ import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -1441,6 +1442,22 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                             isInvoiceGenerationEnabled
                                         ? InvoiceDownloadButton(
                                             reservationId: reservation.id ?? '',
+                                            invoiceData: InvoiceData(
+                                              salonName:
+                                                  appServices.salon?.name ?? '',
+                                              salonLogo:
+                                                  appServices
+                                                      .salon
+                                                      ?.imagePath ??
+                                                  '',
+                                              creatorName:
+                                                  state.specialist?.name ??
+                                                  widget.createdBy?.name ??
+                                                  '',
+                                              currency: currency,
+                                              reservation: reservation,
+                                              user: currentUser,
+                                            ),
                                             onPressed: () {
                                               // Track generate invoice click
                                               _eventSender?.addEvent(

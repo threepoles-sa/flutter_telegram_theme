@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'dart:typed_data';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -9,16 +11,23 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/invoice_helper.dart';
+import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
+
+// Imports for future local PDF generation:
+// import 'package:salon_template/helper/invoice_helper.dart';
+// import 'package:sharik_app_core/data/models/invoice_data.dart';
 
 class InvoiceDownloadButton extends StatefulWidget {
   final String reservationId;
+  final InvoiceData? invoiceData;
   final VoidCallback? onPressed;
   final VoidCallback? onSuccess;
 
   const InvoiceDownloadButton({
     required this.reservationId,
+    this.invoiceData,
     this.onPressed,
     this.onSuccess,
     super.key,
@@ -50,10 +59,39 @@ class _InvoiceDownloadButtonState extends State<InvoiceDownloadButton> {
   }
 
   Future<void> _downloadInvoice() async {
-    final ReservationRepository reservationRepository =
-        GetIt.I<ReservationRepository>();
+    final ReservationRepository repository = GetIt.I<ReservationRepository>();
 
-    final Either<ApiException, List<int>> result = await reservationRepository
+    // If InvoiceData is passed to the widget, generate locally using InvoiceHelper
+    if (widget.invoiceData != null) {
+      final InvoiceData invoice = widget.invoiceData!;
+      final ImageProvider? salonImg = (invoice.salonLogo?.isNotEmpty ?? false)
+          ? NetworkImage(invoice.salonLogo!)
+          : null;
+
+      final InvoiceHelper helper = await InvoiceHelper.init(
+        invoiceData: invoice,
+        salonImage: salonImg,
+      );
+
+      final Uint8List pdfBytes = await helper.buildPdfReservationInvoice(
+        context,
+        invoiceData: invoice,
+      );
+
+      if (!mounted) return;
+      widget.onSuccess?.call();
+
+      await CustomBottomSheet.showInvoiceActions(
+        context,
+        pdfBytes: pdfBytes,
+        reservationId: widget.reservationId,
+      );
+
+      return;
+    }
+
+    // Fallback: download from server
+    final Either<ApiException, List<int>> result = await repository
         .downloadInvoice(widget.reservationId);
 
     if (!mounted) {
@@ -84,47 +122,52 @@ class _InvoiceDownloadButtonState extends State<InvoiceDownloadButton> {
   @override
   Widget build(BuildContext context) => ElevatedButton(
     onPressed: _isLoading ? null : _handleDownload,
-    child: AnimatedSlidingSwitcher(
-      child: _isLoading
-          ? Row(
-              key: const Key('download_invoice_loading'),
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                const Icon(
-                  Icons.receipt_long_outlined,
-                  size: 24,
-                  color: kWhiteColor,
-                ),
-                const SizedBox(width: 10),
-                LoadingAnimationWidget.discreteCircle(
-                  size: 24,
-                  color: kWhiteColor,
-                  secondRingColor: kBlueColor,
-                  thirdRingColor: kOrangeColor,
-                ),
-              ],
-            )
-          : Row(
-              key: const Key('generate_invoice'),
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                const Icon(
-                  Icons.receipt_long_outlined,
-                  size: 24,
-                  color: kWhiteColor,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  LocaleKeys.get_the_invoice.tr(),
-                  style: context.textTheme.titleMedium?.copyWith(
-                    color: kWhiteColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
+    child: Row(
+      spacing: 8,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        const Icon(
+          key: Key('download_invoice_icon'),
+          Icons.receipt_long_outlined,
+          size: 24,
+          color: kWhiteColor,
+        ),
+
+        SuperAnimatedListSwitcher(
+          currentIndex: _isLoading ? 1 : 0,
+          animations: <SuperAnimationStep>[
+            const SuperAnimationStep.scale(
+              begin: 0.80,
+              end: 1.0,
+              curve: Curves.easeOut,
             ),
+            const SuperAnimationStep.size(
+              begin: 0.0,
+              end: 1.0,
+              axisAlignment: 0,
+              axis: Axis.horizontal,
+              curve: Curves.easeOut,
+            ),
+            const SuperAnimationStep.fade(
+              begin: 0,
+              end: 1,
+              curve: Curves.easeOut,
+            ),
+          ],
+          items: <Widget>[
+            Text(LocaleKeys.get_the_invoice.tr()),
+            Padding(
+              padding: const EdgeInsets.all(4),
+              child: LoadingAnimationWidget.discreteCircle(
+                size: 20,
+                color: kWhiteColor,
+                secondRingColor: kBlueColor,
+                thirdRingColor: kOrangeColor,
+              ),
+            ),
+          ],
+        ),
+      ],
     ),
   );
 }
