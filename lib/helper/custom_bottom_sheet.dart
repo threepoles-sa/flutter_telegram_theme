@@ -2463,10 +2463,7 @@ class CustomBottomSheet {
 
                         // If the reservation is completed and invoice generation is enabled
                         // show the button to generate invoice
-                        if (reservation.status.isCompleted &&
-                            FirebaseRemoteConfig.instance.getBool(
-                              RemoteConfigKeys.isInvoiceGenerationEnabled,
-                            ))
+                        if (reservation.status.isCompleted)
                           Expanded(
                             child: InvoiceDownloadButton(
                               reservationId: reservation.id ?? '',

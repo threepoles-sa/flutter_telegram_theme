@@ -216,7 +216,7 @@ class InvoiceHelper {
     final pw.Document pdf = pw.Document();
 
     pdf.addPage(
-      pw.Page(
+      pw.MultiPage(
         pageTheme: pw.PageTheme(
           theme: pw.ThemeData.withFont(
             base: mainFont,
@@ -228,285 +228,291 @@ class InvoiceHelper {
           orientation: pw.PageOrientation.portrait,
           margin: const pw.EdgeInsets.all(30),
         ),
-        build: (pw.Context context) => pw.Directionality(
-          textDirection: pw.TextDirection.rtl,
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.center,
-            children: <pw.Widget>[
-              // Header section
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: pw.CrossAxisAlignment.center,
-                children: <pw.Widget>[
-                  pw.Spacer(),
+        build: (pw.Context context) => <pw.Widget>[
+          pw.Directionality(
+            textDirection: pw.TextDirection.rtl,
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              children: <pw.Widget>[
+                // Header section
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  children: <pw.Widget>[
+                    pw.Spacer(),
 
-                  // Left side: Salon info
-                  pw.Expanded(
-                    child: pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.center,
-                      children: <pw.Widget>[
-                        if (salonImage != null)
-                          pw.Image(
-                            salonImage!,
-                            height: 100,
-                            fit: pw.BoxFit.contain,
+                    // Left side: Salon info
+                    pw.Expanded(
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.center,
+                        children: <pw.Widget>[
+                          if (salonImage != null)
+                            pw.Image(
+                              salonImage!,
+                              height: 100,
+                              fit: pw.BoxFit.contain,
+                            ),
+                          if (salonImage != null) pw.SizedBox(height: 8),
+                          pw.Text(
+                            invoiceData.salonName,
+                            style: boldText.copyWith(
+                              fontSize: 20,
+                              color: salonNameColor,
+                            ),
+                            textAlign: pw.TextAlign.center,
                           ),
-                        if (salonImage != null) pw.SizedBox(height: 8),
-                        pw.Text(
-                          invoiceData.salonName,
-                          style: boldText.copyWith(
-                            fontSize: 20,
-                            color: salonNameColor,
-                          ),
-                          textAlign: pw.TextAlign.center,
+                          if (invoiceData.salonName.isNotEmpty)
+                            pw.SizedBox(height: 4),
+                          // Could add salon address here if available
+                        ],
+                      ),
+                    ),
+
+                    // Right side: Invoice number and date
+                    pw.Expanded(
+                      child: pw.Align(
+                        alignment: pw.AlignmentDirectional.centerEnd,
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: <pw.Widget>[
+                            pw.Text(
+                              'فاتورة رقم ${invoiceData.reservation.id}',
+                              style: headerText,
+                            ),
+                            pw.SizedBox(height: 4),
+                            pw.Text(
+                              invoiceData.reservation.startTime.formatDate() +
+                                  ' ' +
+                                  invoiceData.reservation.startTime
+                                      .formatDateToTime(),
+                              style: mutedText,
+                            ),
+                          ],
                         ),
-                        if (invoiceData.salonName.isNotEmpty)
-                          pw.SizedBox(height: 4),
-                        // Could add salon address here if available
+                      ),
+                    ),
+                  ],
+                ),
+
+                pw.SizedBox(height: 18),
+
+                // Items table
+                pw.Table(
+                  border: pw.TableBorder(
+                    bottom: pw.BorderSide(color: borderColor),
+                    horizontalInside: pw.BorderSide(color: borderColor),
+                  ),
+                  columnWidths: <int, pw.TableColumnWidth>{
+                    0: const pw.FlexColumnWidth(3),
+                    1: const pw.FlexColumnWidth(1),
+                  },
+                  children: <pw.TableRow>[
+                    // Header row
+                    pw.TableRow(
+                      decoration: pw.BoxDecoration(color: tableHeaderBg),
+                      children: <pw.Widget>[
+                        pw.Padding(
+                          padding: cellPadding,
+                          child: pw.Text(
+                            'السعر',
+                            style: boldText,
+                            textAlign: pw.TextAlign.left,
+                          ),
+                        ),
+                        pw.Padding(
+                          padding: cellPadding,
+                          child: pw.Text('الخدمة', style: boldText),
+                        ),
                       ],
                     ),
-                  ),
 
-                  // Right side: Invoice number and date
-                  pw.Expanded(
-                    child: pw.Align(
-                      alignment: pw.AlignmentDirectional.centerEnd,
-                      child: pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    // Service rows
+                    ...services.map(
+                      (Map<String, dynamic> item) => pw.TableRow(
                         children: <pw.Widget>[
-                          pw.Text(
-                            'فاتورة رقم ${invoiceData.reservation.id}',
-                            style: headerText,
+                          pw.Padding(
+                            padding: cellPadding,
+                            child: _getMoneyText(
+                              amount: (item['price'] as double),
+                              currency: invoiceData.currency,
+                              color: textColor,
+                            ),
                           ),
-                          pw.SizedBox(height: 4),
-                          pw.Text(
-                            invoiceData.reservation.startTime.formatDate() +
-                                ' ' +
-                                invoiceData.reservation.startTime
-                                    .formatDateToTime(),
-                            style: mutedText,
+                          pw.Padding(
+                            padding: cellPadding,
+                            child: pw.Column(
+                              crossAxisAlignment: pw.CrossAxisAlignment.start,
+                              children: <pw.Widget>[
+                                pw.Text(
+                                  item['name'] as String,
+                                  style: boldText.copyWith(fontSize: 12),
+                                ),
+                                if ((item['discount'] as double) > 0)
+                                  pw.Row(
+                                    children: <pw.Widget>[
+                                      pw.Text(
+                                        'الخصم: ',
+                                        style: mutedText.copyWith(fontSize: 11),
+                                      ),
+                                      _getMoneyText(
+                                        amount: (item['discount'] as double),
+                                        currency: invoiceData.currency,
+                                        color: mutedColor,
+                                      ),
+                                    ],
+                                  ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-
-              pw.SizedBox(height: 18),
-
-              // Items table
-              pw.Table(
-                border: pw.TableBorder(
-                  bottom: pw.BorderSide(color: borderColor),
-                  horizontalInside: pw.BorderSide(color: borderColor),
+                  ],
                 ),
-                columnWidths: <int, pw.TableColumnWidth>{
-                  0: const pw.FlexColumnWidth(3),
-                  1: const pw.FlexColumnWidth(1),
-                },
-                children: <pw.TableRow>[
-                  // Header row
-                  pw.TableRow(
-                    decoration: pw.BoxDecoration(color: tableHeaderBg),
-                    children: <pw.Widget>[
-                      pw.Padding(
-                        padding: cellPadding,
-                        child: pw.Text(
-                          'السعر',
-                          style: boldText,
-                          textAlign: pw.TextAlign.left,
-                        ),
-                      ),
-                      pw.Padding(
-                        padding: cellPadding,
-                        child: pw.Text('الخدمة', style: boldText),
-                      ),
-                    ],
-                  ),
 
-                  // Service rows
-                  ...services.map(
-                    (Map<String, dynamic> item) => pw.TableRow(
-                      children: <pw.Widget>[
-                        pw.Padding(
-                          padding: cellPadding,
-                          child: _getMoneyText(
-                            amount: (item['price'] as double),
-                            currency: invoiceData.currency,
-                            color: textColor,
+                pw.SizedBox(height: 18),
+
+                // Summary section
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.start,
+                  children: <pw.Widget>[
+                    pw.Container(
+                      width: 360,
+                      child: pw.Column(
+                        children: <pw.Widget>[
+                          _buildSummaryRow(
+                            'المجموع',
+                            subtotal,
+                            invoiceData.currency,
+                            normalText,
+                            boldText,
+                            padding: cellPadding,
                           ),
-                        ),
-                        pw.Padding(
-                          padding: cellPadding,
-                          child: pw.Column(
-                            crossAxisAlignment: pw.CrossAxisAlignment.start,
-                            children: <pw.Widget>[
-                              pw.Text(
-                                item['name'] as String,
-                                style: boldText.copyWith(fontSize: 12),
+                          _buildSummaryRow(
+                            'الخصم',
+                            discount,
+                            invoiceData.currency,
+                            normalText,
+                            boldText,
+                            padding: cellPadding,
+                          ),
+                          _buildSummaryRow(
+                            'الإجمالي قبل الضريبة',
+                            totalBeforeTax,
+                            invoiceData.currency,
+                            normalText,
+                            boldText,
+                            padding: cellPadding,
+                          ),
+                          if (taxAmount > 0)
+                            _buildSummaryRow(
+                              'الضريبة (${taxPercent.toStringAsFixed(0)}%)',
+                              taxAmount,
+                              invoiceData.currency,
+                              normalText,
+                              boldText,
+                              padding: cellPadding,
+                            ),
+                          if (cashAmount > 0)
+                            _buildSummaryRow(
+                              'المدفوع نقداً',
+                              cashAmount,
+                              invoiceData.currency,
+                              normalText,
+                              boldText,
+                              padding: cellPadding,
+                            ),
+                          if (cardAmount > 0)
+                            _buildSummaryRow(
+                              'المدفوع بالبطاقة',
+                              cardAmount,
+                              invoiceData.currency,
+                              normalText,
+                              boldText,
+                              padding: cellPadding,
+                            ),
+                          pw.SizedBox(height: 4),
+                          pw.Container(
+                            padding: cellPadding,
+                            decoration: pw.BoxDecoration(
+                              border: pw.Border(
+                                top: pw.BorderSide(color: textColor, width: 2),
                               ),
-                              if ((item['discount'] as double) > 0)
-                                pw.Row(
-                                  children: <pw.Widget>[
-                                    pw.Text(
-                                      'الخصم: ',
-                                      style: mutedText.copyWith(fontSize: 11),
-                                    ),
-                                    _getMoneyText(
-                                      amount: (item['discount'] as double),
-                                      currency: invoiceData.currency,
-                                      color: mutedColor,
-                                    ),
-                                  ],
+                            ),
+                            child: pw.Row(
+                              mainAxisAlignment:
+                                  pw.MainAxisAlignment.spaceBetween,
+                              children: <pw.Widget>[
+                                pw.Text('الإجمالي', style: boldText),
+                                _getMoneyText(
+                                  amount: totalAmount,
+                                  currency: invoiceData.currency,
+                                  color: textColor,
                                 ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-
-              pw.SizedBox(height: 18),
-
-              // Summary section
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.start,
-                children: <pw.Widget>[
-                  pw.Container(
-                    width: 360,
-                    child: pw.Column(
-                      children: <pw.Widget>[
-                        _buildSummaryRow(
-                          'المجموع',
-                          subtotal,
-                          invoiceData.currency,
-                          normalText,
-                          boldText,
-                          padding: cellPadding,
-                        ),
-                        _buildSummaryRow(
-                          'الخصم',
-                          discount,
-                          invoiceData.currency,
-                          normalText,
-                          boldText,
-                          padding: cellPadding,
-                        ),
-                        _buildSummaryRow(
-                          'الإجمالي قبل الضريبة',
-                          totalBeforeTax,
-                          invoiceData.currency,
-                          normalText,
-                          boldText,
-                          padding: cellPadding,
-                        ),
-                        if (taxAmount > 0)
-                          _buildSummaryRow(
-                            'الضريبة (${taxPercent.toStringAsFixed(0)}%)',
-                            taxAmount,
-                            invoiceData.currency,
-                            normalText,
-                            boldText,
-                            padding: cellPadding,
-                          ),
-                        if (cashAmount > 0)
-                          _buildSummaryRow(
-                            'المدفوع نقداً',
-                            cashAmount,
-                            invoiceData.currency,
-                            normalText,
-                            boldText,
-                            padding: cellPadding,
-                          ),
-                        if (cardAmount > 0)
-                          _buildSummaryRow(
-                            'المدفوع بالبطاقة',
-                            cardAmount,
-                            invoiceData.currency,
-                            normalText,
-                            boldText,
-                            padding: cellPadding,
-                          ),
-                        pw.SizedBox(height: 4),
-                        pw.Container(
-                          padding: cellPadding,
-                          decoration: pw.BoxDecoration(
-                            border: pw.Border(
-                              top: pw.BorderSide(color: textColor, width: 2),
+                              ],
                             ),
                           ),
-                          child: pw.Row(
-                            mainAxisAlignment:
-                                pw.MainAxisAlignment.spaceBetween,
-                            children: <pw.Widget>[
-                              pw.Text('الإجمالي', style: boldText),
-                              _getMoneyText(
-                                amount: totalAmount,
-                                currency: invoiceData.currency,
-                                color: textColor,
-                              ),
-                            ],
-                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                pw.SizedBox(height: 18),
+
+                // Meta info
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: <pw.Widget>[
+                    pw.Spacer(),
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.end,
+                      children: <pw.Widget>[
+                        pw.Text(
+                          'الأخصائي: ${invoiceData.creatorName}',
+                          style: normalText,
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-
-              pw.SizedBox(height: 18),
-
-              // Meta info
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                children: <pw.Widget>[
-                  pw.Spacer(),
-                  pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.end,
-                    children: <pw.Widget>[
-                      pw.Text(
-                        'الأخصائي: ${invoiceData.creatorName}',
-                        style: normalText,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              pw.SizedBox(height: 50),
-
-              // Footer
-              pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.center,
-                children: <pw.Widget>[
-                  pw.Text(
-                    'شكراً لزيارتكم.',
-                    style: boldText.copyWith(fontSize: 16, color: footerColor),
-                    textAlign: pw.TextAlign.center,
-                  ),
-                  pw.SizedBox(height: 50),
-                  pw.Text(
-                    'مدعوم بواسطة',
-                    style: normalText.copyWith(
-                      fontSize: 14,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
-                    textAlign: pw.TextAlign.center,
-                  ),
-                  pw.SizedBox(height: 8),
-
-                  pw.Image(
-                    pw.MemoryImage(salonImageBytes),
-                    height: 64,
-                    fit: pw.BoxFit.contain,
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
+        footer: (pw.Context context) => context.pageNumber == context.pagesCount
+            ? pw.Center(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  children: <pw.Widget>[
+                    pw.Text(
+                      'شكراً لزيارتكم.',
+                      style: boldText.copyWith(
+                        fontSize: 16,
+                        color: footerColor,
+                      ),
+                      textAlign: pw.TextAlign.center,
+                    ),
+                    pw.SizedBox(height: 30),
+                    pw.Text(
+                      'مدعوم بواسطة',
+                      style: normalText.copyWith(
+                        fontSize: 14,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                      textAlign: pw.TextAlign.center,
+                    ),
+                    pw.SizedBox(height: 8),
+
+                    pw.Image(
+                      pw.MemoryImage(salonImageBytes),
+                      height: 64,
+                      fit: pw.BoxFit.contain,
+                    ),
+                  ],
+                ),
+              )
+            : pw.SizedBox(),
       ),
     );
 
