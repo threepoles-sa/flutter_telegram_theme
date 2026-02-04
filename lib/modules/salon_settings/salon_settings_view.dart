@@ -721,7 +721,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                             if (canViewSettings &&
                                 isCustomSiteManagementEnabled)
                               PatternGridTile(
-                                position: PatternGridTilePosition.last,
+                                position: PatternGridTilePosition.middle,
                                 icon: FontAwesomeIcons.link,
                                 title: LocaleKeys
                                     .reservation_website_management_title
@@ -732,10 +732,12 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               ),
                             if (canViewSettings)
                               PatternGridTile(
+                                position: PatternGridTilePosition.last,
                                 icon: Icons.palette_outlined,
                                 title: LocaleKeys.appearance.tr(),
-                                onTap: () =>
-                                    context.router.push(const AppearanceRoute()),
+                                onTap: () => context.router.push(
+                                  const AppearanceRoute(),
+                                ),
                               ),
                           ];
 
