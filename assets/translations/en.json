@@ -1551,6 +1551,8 @@
   "limited_reservations": "Limited appointments",
   "unlimited_reservations": "Unlimited appointments",
   "advanced_reports": "Advanced reports & analytics",
+  "advanced_features": "Advanced features",
+  "advanced_settings": "Advanced settings",
   "priority_support": "Priority customer support",
   "save_with_annual": "Save more with annual billing",
   "download": "Download",
@@ -1595,5 +1597,6 @@
   "payment_result_cancelled_title": "Payment Cancelled",
   "payment_result_cancelled_message": "Your payment was cancelled. Please try again if you wish to subscribe.",
   "payment_result_not_found_title": "Transaction Not Found",
-  "payment_result_not_found_message": "Transaction not found. This payment link may be invalid or expired. Please contact support if you were charged."
+  "payment_result_not_found_message": "Transaction not found. This payment link may be invalid or expired. Please contact support if you were charged.",
+  "team_and_contracts": "Team & Contracts"
 }

@@ -34,9 +34,11 @@ import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/compact_setup_card.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
+import 'package:salon_template/widgets/language_selector_widget.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:banner_widget/banner_widget.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
+import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -74,6 +76,11 @@ class ListsView extends StatelessWidget {
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
       : null;
+  late final bool canViewSettings = PermissionHelper.hasPermission(
+    PermissionKey.viewSalonSettings,
+  );
+  final bool isCustomSiteManagementEnabled =
+      FeatureControl.instance.isCustomerSiteManagementEnabled;
 
   Future<void> _updateQuickLogin({
     required BuildContext context,
@@ -157,6 +164,26 @@ class ListsView extends StatelessWidget {
         action: FunctionAction.other,
       );
 
+  void _trackSettingChange({
+    required String settingType,
+    required oldValue,
+    required newValue,
+    required Future<void> Function() updateFn,
+  }) {
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.settingsChanged,
+        properties: <String, dynamic>{
+          'item_type': 'app_setting',
+          'setting_type': settingType,
+          'old_value': oldValue,
+          'new_value': newValue,
+        },
+      ),
+    );
+    updateFn();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -167,6 +194,17 @@ class ListsView extends StatelessWidget {
     // Unified style for section titles used throughout this view
     final TextStyle sectionTitleStyle = const TextStyle(fontSize: 16);
     final StackRouter appRouter = context.appRouter;
+
+    const BoxConstraints toggleButtonConstraints = BoxConstraints(
+      maxHeight: 36.0,
+    );
+    const OutlineInputBorder dropDownDecoration = OutlineInputBorder(
+      borderRadius: kDefaultRadius,
+      borderSide: BorderSide(width: 1, color: kWhiteColor200),
+    );
+
+    final Set<PatternGridTileBorderSide> borderSides =
+        <PatternGridTileBorderSide>{PatternGridTileBorderSide.top};
 
     return GradientBackground(
       color: kPrimaryColor.withAlpha(100),
@@ -202,6 +240,20 @@ class ListsView extends StatelessWidget {
             BlocProvider<AvailableRolesCubit>.value(
               value: GetIt.I<AvailableRolesCubit>(),
             ),
+            BlocProvider<AppSettingsCubit>(
+              create: (BuildContext context) => AppSettingsCubit(
+                salon: salon,
+                user: user,
+                userPreferences:
+                    GetIt.I<UserSettingsCubit>().state.userPreferences,
+                userRepository: UserRepository(
+                  userId: user.id,
+                  salonId: salon.id,
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                ),
+                authSettings: appServices.authSettings,
+              ),
+            ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState, UserPreferences>(
             selector: (UserSettingsState state) => state.userPreferences,
@@ -221,9 +273,13 @@ class ListsView extends StatelessWidget {
                     children: <Widget>[
                       // User image
                       CustomListTile(
+                        onPress: () => isFunctionAccessible(context)
+                            ? appRouter.push(const SwitchAccountRoute())
+                            : null,
                         backgroundColor: kWhiteColor.withAlpha(100),
                         selectable: false,
                         leadingHeight: 100,
+                        // borderRadius: BorderRadius.circular(16),
                         margin: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 8,
@@ -272,6 +328,263 @@ class ListsView extends StatelessWidget {
                             RoleChips(roles: user.roles),
                           ],
                         ),
+                        trailing: Icon(
+                          context.isLtr
+                              ? FontAwesomeIcons.chevronRight
+                              : FontAwesomeIcons.chevronLeft,
+                          size: 16,
+                          color: kDarkWhiteColor400,
+                        ),
+                        bottomWidget: PatternGrid(
+                          children: <Widget>[
+                            PatternGridTile(
+                              showTopBorder: true,
+                              position: PatternGridTilePosition.middle,
+                              borderSides: borderSides,
+                              iconWidget: Center(
+                                child: SvgPicture.asset(
+                                  AppStrings.switchIcon,
+                                  width: 13,
+                                  height: 13,
+                                ),
+                              ),
+                              title: LocaleKeys.switch_account.tr(),
+                              onTap: () => isFunctionAccessible(context)
+                                  ? appRouter.push(const SwitchAccountRoute())
+                                  : null,
+                            ),
+                            // InkWell(
+                            //   // onTap: () => appRouter.push(BranchesRoute()),
+                            //   child: Container(
+                            //     padding: const EdgeInsets.symmetric(
+                            //       vertical: 22,
+                            //       horizontal: 16,
+                            //     ),
+                            //     alignment: Alignment.center,
+                            //     decoration: const BoxDecoration(
+                            //       border: Border(
+                            //         top: BorderSide(color: kWhiteColor200),
+                            //       ),
+                            //       borderRadius: BorderRadius.only(
+                            //         bottomLeft: Radius.circular(16),
+                            //         bottomRight: Radius.circular(16),
+                            //       ),
+                            //     ),
+                            //     child: Row(
+                            //       crossAxisAlignment: CrossAxisAlignment.center,
+                            //       children: <Widget>[
+                            //         const Gap(14),
+                            //         const Spacer(),
+
+                            //         Text(
+                            //           LocaleKeys.change_branch.tr(),
+                            //           style: textTheme.bodyLarge,
+                            //         ),
+                            //         const Spacer(),
+                            //         SvgPicture.asset(
+                            //           AppStrings.switchIcon,
+                            //           width: 14,
+                            //           height: 14,
+                            //         ),
+                            //       ],
+                            //     ),
+                            //   ),
+                            // ),
+                            PatternGridTile(
+                              position: PatternGridTilePosition.middle,
+                              icon: Icons.person_2_outlined,
+                              borderSides: borderSides,
+                              title: LocaleKeys.account_data.tr(),
+                              onTap: () async => appRouter.push(
+                                AccountInformationRoute(
+                                  onUpdated: (User? updatedUser, Salon? updatedSalon) {
+                                    if (updatedUser != null) {
+                                      // ignore: use_build_context_synchronously
+                                      context.read<ListsCubit>().updateUser(
+                                        updatedUser,
+                                      );
+                                    }
+                                    if (updatedSalon != null) {
+                                      // ignore: use_build_context_synchronously
+                                      context.read<ListsCubit>().updateSalon(
+                                        updatedSalon,
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+                            ),
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.manageSubscription,
+                            ))
+                              PatternGridTile(
+                                position: PatternGridTilePosition.middle,
+                                icon: Icons.subscriptions,
+                                borderSides: borderSides,
+                                title: LocaleKeys.subscriptions_record.tr(),
+                                onTap: () => context.router.push(
+                                  const SubscriptionsRoute(),
+                                ),
+                              ),
+                            if (!kIsWeb)
+                              BlocProvider<AppSettingsCubit>(
+                                create: (BuildContext ctx) {
+                                  final AuthSettings? authSettings =
+                                      appServices.authSettings;
+                                  return AppSettingsCubit(
+                                    salon: salon,
+                                    user: user,
+                                    authSettings: authSettings,
+                                    userPreferences: userPreferences,
+                                    userRepository: UserRepository(
+                                      userId: user.id,
+                                      salonId: salon.id,
+                                      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                                    ),
+                                  );
+                                },
+                                child: Builder(
+                                  builder: (BuildContext ctx) =>
+                                      BlocBuilder<
+                                        AppSettingsCubit,
+                                        AppSettingsState
+                                      >(
+                                        buildWhen:
+                                            (
+                                              AppSettingsState p,
+                                              AppSettingsState n,
+                                            ) =>
+                                                p.authSettings !=
+                                                    n.authSettings ||
+                                                p.requestStatus !=
+                                                    n.requestStatus,
+                                        builder: (BuildContext ctx, AppSettingsState st) {
+                                          final bool isQuickLoginEnabled = st
+                                              .authSettings
+                                              .isQuickLoginEnabled(
+                                                !kIsWeb
+                                                    ? (user.phoneNumber ?? '')
+                                                    : '',
+                                              );
+                                          return PatternGridTile(
+                                            position:
+                                                PatternGridTilePosition.last,
+                                            icon: Icons.fingerprint,
+                                            borderSides: borderSides,
+                                            title: LocaleKeys.enable_quick_login
+                                                .tr(),
+                                            onTap: () async {
+                                              if (st.requestStatus.isLoading ||
+                                                  isQuickLoginEnabled) {
+                                                return;
+                                              }
+                                              await _updateQuickLogin(
+                                                context: ctx,
+                                                cubit: ctx
+                                                    .read<AppSettingsCubit>(),
+                                                newValue: !isQuickLoginEnabled,
+                                                phone: !kIsWeb
+                                                    ? (user.phoneNumber ?? '')
+                                                    : '',
+                                              );
+                                            },
+                                            trailing: AnimatedToggleSwitch<bool>.dual(
+                                              current: isQuickLoginEnabled,
+                                              first: false,
+                                              second: true,
+                                              spacing: -10,
+                                              height: 32,
+                                              borderWidth: 0,
+                                              indicatorSize: const Size(32, 32),
+                                              style: ToggleStyle(
+                                                borderColor: Colors.transparent,
+                                                backgroundColor:
+                                                    isQuickLoginEnabled
+                                                    ? kPrimaryColor.withOpacity(
+                                                        0.2,
+                                                      )
+                                                    : kDarkWhiteColor400
+                                                          .withOpacity(0.2),
+                                                borderRadius:
+                                                    const BorderRadius.all(
+                                                      Radius.circular(32.0),
+                                                    ),
+                                                boxShadow: <BoxShadow>[
+                                                  BoxShadow(
+                                                    color: isQuickLoginEnabled
+                                                        ? kPrimaryColor
+                                                              .withOpacity(0.3)
+                                                        : kDarkWhiteColor400
+                                                              .withOpacity(0.2),
+                                                    spreadRadius: 0,
+                                                    blurRadius: 3,
+                                                    offset: const Offset(0, 1),
+                                                  ),
+                                                ],
+                                              ),
+                                              styleBuilder: (bool value) =>
+                                                  ToggleStyle(
+                                                    indicatorColor: value
+                                                        ? kPrimaryColor
+                                                        : kDarkWhiteColor400,
+                                                    backgroundColor: value
+                                                        ? kPrimaryColor
+                                                        : kDarkWhiteColor400,
+                                                  ),
+                                              iconBuilder: (bool value) =>
+                                                  Container(
+                                                    width: 24,
+                                                    height: 24,
+                                                    decoration:
+                                                        const BoxDecoration(
+                                                          color: kWhiteColor,
+                                                          shape:
+                                                              BoxShape.circle,
+                                                        ),
+                                                  ),
+                                              textBuilder: (bool value) =>
+                                                  const SizedBox.shrink(),
+                                              loading:
+                                                  st.requestStatus.isLoading,
+                                              loadingIconBuilder:
+                                                  (
+                                                    BuildContext context,
+                                                    DetailedGlobalToggleProperties<
+                                                      bool
+                                                    >
+                                                    global,
+                                                  ) => const Padding(
+                                                    padding: EdgeInsets.all(6),
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                          color: kWhiteColor,
+                                                        ),
+                                                  ),
+                                              onChanged:
+                                                  st.requestStatus.isLoading
+                                                  ? null
+                                                  : (
+                                                      bool value,
+                                                    ) => _updateQuickLogin(
+                                                      context: ctx,
+                                                      cubit: ctx
+                                                          .read<
+                                                            AppSettingsCubit
+                                                          >(),
+                                                      newValue: value,
+                                                      phone: !kIsWeb
+                                                          ? (user.phoneNumber ??
+                                                                '')
+                                                          : '',
+                                                    ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
 
                       // - Completed setup if the user is owner and the setup isn't completed
@@ -310,8 +623,8 @@ class ListsView extends StatelessWidget {
                                           } else {
                                             cubit
                                                 .requestCenterOnSalonSettingsOpen();
-                                            appRouter.push(
-                                              const SalonSettingsRoute(),
+                                            cubit.scrollToIncompleteSetup(
+                                              center: true,
                                             );
                                           }
                                         },
@@ -446,7 +759,7 @@ class ListsView extends StatelessWidget {
                         },
                       ),
 
-                      // Main title
+                      // Setting options grid
                       Padding(
                         padding: const EdgeInsetsDirectional.only(
                           top: 20,
@@ -454,7 +767,7 @@ class ListsView extends StatelessWidget {
                           start: 16,
                         ),
                         child: Text(
-                          LocaleKeys.main.tr(),
+                          LocaleKeys.salon_settings.tr(),
                           style: sectionTitleStyle,
                         ),
                       ),
@@ -463,41 +776,11 @@ class ListsView extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 16.0),
                         child: PatternGrid(
                           children: <Widget>[
-                            PatternGridTile(
-                              position: PatternGridTilePosition.first,
-                              icon: Icons.person_2_outlined,
-                              title: LocaleKeys.account_data.tr(),
-                              onTap: () async => appRouter.push(
-                                AccountInformationRoute(
-                                  onUpdated: (User? updatedUser, Salon? updatedSalon) {
-                                    if (updatedUser != null) {
-                                      // ignore: use_build_context_synchronously
-                                      context.read<ListsCubit>().updateUser(
-                                        updatedUser,
-                                      );
-                                    }
-                                    if (updatedSalon != null) {
-                                      // ignore: use_build_context_synchronously
-                                      context.read<ListsCubit>().updateSalon(
-                                        updatedSalon,
-                                      );
-                                    }
-                                  },
-                                ),
-                              ),
-                            ),
-                            PatternGridTile(
-                              position: PatternGridTilePosition.middle,
-                              icon: Icons.settings_outlined,
-                              title: LocaleKeys.app_settings.tr(),
-                              onTap: () =>
-                                  appRouter.push(const AppSettingsRoute()),
-                            ),
                             if (PermissionHelper.hasPermission(
-                              PermissionKey.viewSalonSettings,
+                              PermissionKey.viewServices,
                             ))
                               PatternGridTile(
-                                position: PatternGridTilePosition.middle,
+                                key: context.read<ListsCubit>().servicesKey,
                                 iconWidget: Center(
                                   child: SvgPicture.asset(
                                     AppStrings.mapBeautySalonIcon,
@@ -505,6 +788,26 @@ class ListsView extends StatelessWidget {
                                     height: 18,
                                   ),
                                 ),
+                                title: LocaleKeys.services_and_packages.tr(),
+                                showIndicator:
+                                    !state.isServicesCompleted &&
+                                    !state.isSalonSetupDone,
+                                indicatorLabel: LocaleKeys.setup_required.tr(),
+                                onTap: () => context.router.push(
+                                  ServicesManagementRoute(
+                                    onServicesChanged: () => context
+                                        .read<ListsCubit>()
+                                        .checkSalonSetupStatus(
+                                          isServicesCompleted: true,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewSalonSettings,
+                            ))
+                              PatternGridTile(
+                                icon: Icons.settings_rounded,
                                 title: LocaleKeys.salon_settings.tr(),
                                 onTap: () =>
                                     appRouter.push(const SalonSettingsRoute()),
@@ -514,7 +817,6 @@ class ListsView extends StatelessWidget {
                               PermissionKey.viewTeam,
                             ))
                               PatternGridTile(
-                                position: PatternGridTilePosition.middle,
                                 key: context.read<ListsCubit>().specialistsKey,
                                 iconWidget: Center(
                                   child: SvgPicture.asset(
@@ -523,7 +825,7 @@ class ListsView extends StatelessWidget {
                                     height: 18,
                                   ),
                                 ),
-                                title: LocaleKeys.team.tr(),
+                                title: LocaleKeys.team_and_contracts.tr(),
                                 showIndicator:
                                     !state.isSpecialistsCompleted &&
                                     !state.isSalonSetupDone,
@@ -539,38 +841,35 @@ class ListsView extends StatelessWidget {
                                 ),
                               ),
                             if (PermissionHelper.hasPermission(
-                              PermissionKey.viewTeamContracts,
+                              PermissionKey.viewWorkingHours,
                             ))
                               PatternGridTile(
-                                position: PatternGridTilePosition.middle,
-                                icon: Icons.account_balance_wallet_outlined,
-                                title: LocaleKeys.contracts_record.tr(),
-                                onTap: () =>
-                                    appRouter.push(FinancialHistoryRoute()),
-                              ),
-                            // Feedback tile
-                            PatternGridTile(
-                              position: PatternGridTilePosition.last,
-                              iconWidget: Center(
-                                child: SvgPicture.asset(
-                                  AppStrings.suggestionsIcon,
-                                  width: 18,
-                                  height: 18,
+                                key: context.read<ListsCubit>().workingHoursKey,
+                                icon: Icons.access_time_outlined,
+                                title: LocaleKeys.opening_hours.tr(),
+                                showIndicator:
+                                    !state.isWorkingHoursCompleted &&
+                                    !state.isSalonSetupDone,
+                                indicatorLabel: LocaleKeys.setup_required.tr(),
+                                onTap: () => context.router.push(
+                                  OpeningHoursRoute(
+                                    onWeekDaysChanged: (_) => context
+                                        .read<ListsCubit>()
+                                        .checkSalonSetupStatus(
+                                          isWorkingHoursCompleted: true,
+                                        ),
+                                  ),
                                 ),
                               ),
-                              title: LocaleKeys.suggestions_and_complaints.tr(),
-                              onTap: () =>
-                                  appRouter.push(const FeedbackRoute()),
-                            ),
                           ],
                         ),
                       ),
 
-                      // Quick Login + Share App
+                      // Advanced
                       Padding(
                         padding: const EdgeInsetsDirectional.all(16),
                         child: Text(
-                          LocaleKeys.quick_actions.tr(),
+                          LocaleKeys.advanced_settings.tr(),
                           style: sectionTitleStyle,
                         ),
                       ),
@@ -580,164 +879,38 @@ class ListsView extends StatelessWidget {
                         child: PatternGrid(
                           startWithTwo: false,
                           children: <Widget>[
-                            if (!kIsWeb)
-                              BlocProvider<AppSettingsCubit>(
-                                create: (BuildContext ctx) {
-                                  final AuthSettings? authSettings =
-                                      appServices.authSettings;
-                                  return AppSettingsCubit(
-                                    salon: salon,
-                                    user: user,
-                                    authSettings: authSettings,
-                                    userPreferences: userPreferences,
-                                    userRepository: UserRepository(
-                                      userId: user.id,
-                                      salonId: salon.id,
-                                      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                                    ),
-                                  );
-                                },
-                                child: Builder(
-                                  builder: (BuildContext ctx) =>
-                                      BlocBuilder<
-                                        AppSettingsCubit,
-                                        AppSettingsState
-                                      >(
-                                        buildWhen:
-                                            (
-                                              AppSettingsState p,
-                                              AppSettingsState n,
-                                            ) =>
-                                                p.authSettings !=
-                                                    n.authSettings ||
-                                                p.requestStatus !=
-                                                    n.requestStatus,
-                                        builder: (BuildContext ctx, AppSettingsState st) {
-                                          final bool isQuickLoginEnabled = st
-                                              .authSettings
-                                              .isQuickLoginEnabled(
-                                                !kIsWeb
-                                                    ? (user.phoneNumber ?? '')
-                                                    : '',
-                                              );
-                                          return PatternGridTile(
-                                            position:
-                                                PatternGridTilePosition.first,
-                                            icon: Icons.fingerprint,
-                                            title: LocaleKeys.enable_quick_login
-                                                .tr(),
-                                            onTap: () async {
-                                              if (st.requestStatus.isLoading ||
-                                                  isQuickLoginEnabled) {
-                                                return;
-                                              }
-                                              await _updateQuickLogin(
-                                                context: ctx,
-                                                cubit: ctx
-                                                    .read<AppSettingsCubit>(),
-                                                newValue: !isQuickLoginEnabled,
-                                                phone: !kIsWeb
-                                                    ? (user.phoneNumber ?? '')
-                                                    : '',
-                                              );
-                                            },
-                                            trailing: AnimatedToggleSwitch<bool>.dual(
-                                              current: isQuickLoginEnabled,
-                                              first: false,
-                                              second: true,
-                                              spacing: -10,
-                                              height: 32,
-                                              borderWidth: 0,
-                                              indicatorSize: const Size(32, 32),
-                                              style: ToggleStyle(
-                                                borderColor: Colors.transparent,
-                                                backgroundColor:
-                                                    isQuickLoginEnabled
-                                                    ? kPrimaryColor.withOpacity(
-                                                        0.2,
-                                                      )
-                                                    : kDarkWhiteColor400
-                                                          .withOpacity(0.2),
-                                                borderRadius:
-                                                    const BorderRadius.all(
-                                                      Radius.circular(32.0),
-                                                    ),
-                                                boxShadow: <BoxShadow>[
-                                                  BoxShadow(
-                                                    color: isQuickLoginEnabled
-                                                        ? kPrimaryColor
-                                                              .withOpacity(0.3)
-                                                        : kDarkWhiteColor400
-                                                              .withOpacity(0.2),
-                                                    spreadRadius: 0,
-                                                    blurRadius: 3,
-                                                    offset: const Offset(0, 1),
-                                                  ),
-                                                ],
-                                              ),
-                                              styleBuilder: (bool value) =>
-                                                  ToggleStyle(
-                                                    indicatorColor: value
-                                                        ? kPrimaryColor
-                                                        : kDarkWhiteColor400,
-                                                    backgroundColor: value
-                                                        ? kPrimaryColor
-                                                        : kDarkWhiteColor400,
-                                                  ),
-                                              iconBuilder: (bool value) =>
-                                                  Container(
-                                                    width: 24,
-                                                    height: 24,
-                                                    decoration:
-                                                        const BoxDecoration(
-                                                          color: kWhiteColor,
-                                                          shape:
-                                                              BoxShape.circle,
-                                                        ),
-                                                  ),
-                                              textBuilder: (bool value) =>
-                                                  const SizedBox.shrink(),
-                                              loading:
-                                                  st.requestStatus.isLoading,
-                                              loadingIconBuilder:
-                                                  (
-                                                    BuildContext context,
-                                                    DetailedGlobalToggleProperties<
-                                                      bool
-                                                    >
-                                                    global,
-                                                  ) => const Padding(
-                                                    padding: EdgeInsets.all(6),
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                          color: kWhiteColor,
-                                                        ),
-                                                  ),
-                                              onChanged:
-                                                  st.requestStatus.isLoading
-                                                  ? null
-                                                  : (
-                                                      bool value,
-                                                    ) => _updateQuickLogin(
-                                                      context: ctx,
-                                                      cubit: ctx
-                                                          .read<
-                                                            AppSettingsCubit
-                                                          >(),
-                                                      newValue: value,
-                                                      phone: !kIsWeb
-                                                          ? (user.phoneNumber ??
-                                                                '')
-                                                          : '',
-                                                    ),
-                                            ),
-                                          );
-                                        },
-                                      ),
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewPosDevices,
+                            ))
+                              PatternGridTile(
+                                iconWidget: Center(
+                                  child: Image.asset(
+                                    context.isRtl
+                                        ? AppStrings.shareekPayArDarkImage
+                                        : AppStrings.shareekPayEnDarkImage,
+                                    width: 28,
+                                    height: 28,
+                                  ),
+                                ),
+                                title: LocaleKeys.pos_management.tr(),
+                                onTap: () =>
+                                    context.router.push(PosManagementRoute()),
+                              ),
+
+                            if (canViewSettings &&
+                                isCustomSiteManagementEnabled)
+                              PatternGridTile(
+                                position: PatternGridTilePosition.last,
+                                icon: FontAwesomeIcons.link,
+                                title: LocaleKeys
+                                    .reservation_website_management_title
+                                    .tr(),
+                                onTap: () => context.router.push(
+                                  const ReservationWebsiteManagementRoute(),
                                 ),
                               ),
+
                             PatternGridTile(
-                              position: PatternGridTilePosition.last,
                               icon: Icons.share_outlined,
                               iconColor: kWhiteColor100,
                               backgroundColor: kBlackColor,
@@ -758,6 +931,186 @@ class ListsView extends StatelessWidget {
                         ),
                       ),
 
+                      // App settings inline (moved from AppSettingsView)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.all(16),
+                        child: Text(
+                          LocaleKeys.app_settings.tr(),
+                          style: sectionTitleStyle,
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
+                          builder:
+                              (
+                                BuildContext context,
+                                AppSettingsState state,
+                              ) => PatternGrid(
+                                startWithTwo: false,
+                                children: <Widget>[
+                                  PatternGridTile(
+                                    icon: Icons.language,
+                                    title: LocaleKeys.app_language.tr(),
+                                    trailing: LanguageSelectorWidget(
+                                      selectedLanguageCode:
+                                          state.userPreferences.language ??
+                                          context.languageCode,
+                                      onLanguageChanged: (String languageCode) {
+                                        final String? oldValue =
+                                            state.userPreferences.language;
+                                        _trackSettingChange(
+                                          settingType: 'language',
+                                          oldValue: oldValue,
+                                          newValue: languageCode,
+                                          updateFn: () async {
+                                            context
+                                                .read<AppSettingsCubit>()
+                                                .updateLanguage(
+                                                  context,
+                                                  languageCode,
+                                                );
+                                          },
+                                        );
+                                      },
+                                    ),
+                                  ),
+
+                                  PatternGridTile(
+                                    icon: Icons.access_time,
+                                    title: LocaleKeys.time_format.tr(),
+                                    trailing: ToggleButtons(
+                                      constraints: toggleButtonConstraints,
+                                      onPressed: (int index) {
+                                        final String oldValue =
+                                            state.userPreferences.timeFormat;
+                                        final String newValue = index == 0
+                                            ? 'h:mm a'
+                                            : 'HH:mm';
+                                        _trackSettingChange(
+                                          settingType: 'time_format',
+                                          oldValue: oldValue,
+                                          newValue: newValue,
+                                          updateFn: () async {
+                                            context
+                                                .read<AppSettingsCubit>()
+                                                .updateTimeFormat(
+                                                  context,
+                                                  newValue,
+                                                );
+                                          },
+                                        );
+                                      },
+                                      isSelected: <bool>[
+                                        state.userPreferences.timeFormat ==
+                                            'h:mm a',
+                                        state.userPreferences.timeFormat ==
+                                            'HH:mm',
+                                      ],
+                                      children: <Widget>[
+                                        ToggleOption(
+                                          title: LocaleKeys.h_12.tr(),
+                                          minWidth: 100.0,
+                                          isSelected:
+                                              state
+                                                  .userPreferences
+                                                  .timeFormat ==
+                                              'h:mm a',
+                                        ),
+                                        ToggleOption(
+                                          title: LocaleKeys.h_24.tr(),
+                                          minWidth: 100.0,
+                                          isSelected:
+                                              state
+                                                  .userPreferences
+                                                  .timeFormat ==
+                                              'HH:mm',
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  PatternGridTile(
+                                    icon: Icons.date_range,
+                                    title: LocaleKeys.date_format.tr(),
+                                    trailing: SizedBox(
+                                      width: 200,
+                                      child: Material(
+                                        child: DropdownButtonFormField<String>(
+                                          isExpanded: true,
+                                          initialValue:
+                                              state.userPreferences.dateFormat,
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kWhiteColor200,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.expand_more_outlined,
+                                            color: kBlackColor,
+                                          ),
+                                          decoration: kTimeTextFieldDecoration
+                                              .copyWith(
+                                                fillColor:
+                                                    kInputBackgroundColor,
+                                                prefixIcon: const Icon(
+                                                  Icons.calendar_today_outlined,
+                                                  color: kBlackColor,
+                                                ),
+                                                labelStyle: textTheme.bodyLarge,
+                                                disabledBorder:
+                                                    dropDownDecoration,
+                                                focusedBorder:
+                                                    dropDownDecoration,
+                                                border: dropDownDecoration,
+                                                enabledBorder:
+                                                    dropDownDecoration,
+                                              ),
+                                          onChanged: (String? newValue) {
+                                            final String oldValue = state
+                                                .userPreferences
+                                                .dateFormat;
+                                            final String actualNewValue =
+                                                newValue ??
+                                                kDefaultDateTimeFormat;
+                                            _trackSettingChange(
+                                              settingType: 'date_format',
+                                              oldValue: oldValue,
+                                              newValue: actualNewValue,
+                                              updateFn: () async {
+                                                context
+                                                    .read<AppSettingsCubit>()
+                                                    .updateDateFormat(
+                                                      context,
+                                                      actualNewValue,
+                                                    );
+                                              },
+                                            );
+                                          },
+                                          items: kAvailableDateTimeFormats
+                                              .map<DropdownMenuItem<String>>(
+                                                (
+                                                  String value,
+                                                ) => DropdownMenuItem<String>(
+                                                  value: value,
+                                                  child: Text(
+                                                    DateFormat(
+                                                      value,
+                                                      kEnLocale.languageCode,
+                                                    ).format(DateTime.now()),
+                                                    style: textTheme.bodyLarge,
+                                                  ),
+                                                ),
+                                              )
+                                              .toList(),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                        ),
+                      ),
+
                       // Terms & Conditions + Contact Us + Help Center
                       Padding(
                         padding: const EdgeInsetsDirectional.all(16),
@@ -772,7 +1125,6 @@ class ListsView extends StatelessWidget {
                           startWithTwo: false,
                           children: <Widget>[
                             PatternGridTile(
-                              position: PatternGridTilePosition.first,
                               iconWidget: Center(
                                 child: SvgPicture.asset(
                                   AppStrings.contactUsIcon,
@@ -787,7 +1139,6 @@ class ListsView extends StatelessWidget {
                               ),
                             ),
                             PatternGridTile(
-                              position: PatternGridTilePosition.middle,
                               iconWidget: Center(
                                 child: SvgPicture.asset(
                                   AppStrings.termsConditionsIcon,
@@ -808,7 +1159,6 @@ class ListsView extends StatelessWidget {
 
                             if (_appFeaturesRepository.isHelpCenterEnabled)
                               PatternGridTile(
-                                position: PatternGridTilePosition.middle,
                                 icon: Icons.help_outline,
                                 title: LocaleKeys.help_center.tr(),
                                 onTap: () =>
@@ -817,44 +1167,12 @@ class ListsView extends StatelessWidget {
 
                             if (flavor.isNotProduction)
                               PatternGridTile(
-                                position: PatternGridTilePosition.last,
                                 icon: FontAwesomeIcons.whatsapp,
                                 title: LocaleKeys.shareek_whats.tr(),
                                 onTap: () => context.pushRoute(
                                   const ShareekWhatsRoute(),
                                 ),
                               ),
-                          ],
-                        ),
-                      ),
-
-                      // Switch Account + Logout
-                      Padding(
-                        padding: const EdgeInsetsDirectional.all(16),
-                        child: Text(
-                          LocaleKeys.account_management.tr(),
-                          style: sectionTitleStyle,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: PatternGrid(
-                          startWithTwo: false,
-                          children: <Widget>[
-                            PatternGridTile(
-                              position: PatternGridTilePosition.first,
-                              iconWidget: Center(
-                                child: SvgPicture.asset(
-                                  AppStrings.switchIcon,
-                                  width: 13,
-                                  height: 13,
-                                ),
-                              ),
-                              title: LocaleKeys.switch_account.tr(),
-                              onTap: () => isFunctionAccessible(context)
-                                  ? appRouter.push(const SwitchAccountRoute())
-                                  : null,
-                            ),
                             PatternGridTile(
                               position: PatternGridTilePosition.last,
                               icon: Icons.logout_outlined,
