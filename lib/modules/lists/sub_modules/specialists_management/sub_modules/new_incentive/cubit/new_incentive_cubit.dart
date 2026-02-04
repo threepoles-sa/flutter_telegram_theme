@@ -16,11 +16,11 @@ part 'new_incentive_state.dart';
 class NewIncentiveCubit extends Cubit<NewIncentiveState> {
   final UserRepository _userRepository;
 
-  NewIncentiveCubit(this._userRepository, {required String specialistId})
+  NewIncentiveCubit(this._userRepository, {String? specialistId})
     : super(
         NewIncentiveState(
           moduleStatus: RequestStatus.loading,
-          selectedSpecialistId: <String>[specialistId],
+          selectedSpecialistId: specialistId != null ? <String>[specialistId] : <String>[],
         ),
       );
 

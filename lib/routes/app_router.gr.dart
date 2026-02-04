@@ -236,6 +236,8 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
     QueryList<Contract>? initQueryContracts,
     QueryList<Incentive>? initQueryIncentives,
     dynamic Function(Incentive)? onIncentiveUpdated,
+    bool isSetup = false,
+    dynamic Function()? onSpecialistAdded,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -245,6 +247,8 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
            initQueryContracts: initQueryContracts,
            initQueryIncentives: initQueryIncentives,
            onIncentiveUpdated: onIncentiveUpdated,
+           isSetup: isSetup,
+           onSpecialistAdded: onSpecialistAdded,
            key: key,
          ),
          rawPathParams: {'id': specialistId},
@@ -266,6 +270,8 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
         initQueryContracts: args.initQueryContracts,
         initQueryIncentives: args.initQueryIncentives,
         onIncentiveUpdated: args.onIncentiveUpdated,
+        isSetup: args.isSetup,
+        onSpecialistAdded: args.onSpecialistAdded,
         key: args.key,
       );
     },
@@ -278,6 +284,8 @@ class FinancialHistoryRouteArgs {
     this.initQueryContracts,
     this.initQueryIncentives,
     this.onIncentiveUpdated,
+    this.isSetup = false,
+    this.onSpecialistAdded,
     this.key,
   });
 
@@ -289,11 +297,15 @@ class FinancialHistoryRouteArgs {
 
   final dynamic Function(Incentive)? onIncentiveUpdated;
 
+  final bool isSetup;
+
+  final dynamic Function()? onSpecialistAdded;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'FinancialHistoryRouteArgs{specialistId: $specialistId, initQueryContracts: $initQueryContracts, initQueryIncentives: $initQueryIncentives, onIncentiveUpdated: $onIncentiveUpdated, key: $key}';
+    return 'FinancialHistoryRouteArgs{specialistId: $specialistId, initQueryContracts: $initQueryContracts, initQueryIncentives: $initQueryIncentives, onIncentiveUpdated: $onIncentiveUpdated, isSetup: $isSetup, onSpecialistAdded: $onSpecialistAdded, key: $key}';
   }
 
   @override
@@ -303,6 +315,7 @@ class FinancialHistoryRouteArgs {
     return specialistId == other.specialistId &&
         initQueryContracts == other.initQueryContracts &&
         initQueryIncentives == other.initQueryIncentives &&
+        isSetup == other.isSetup &&
         key == other.key;
   }
 
@@ -311,6 +324,7 @@ class FinancialHistoryRouteArgs {
       specialistId.hashCode ^
       initQueryContracts.hashCode ^
       initQueryIncentives.hashCode ^
+      isSetup.hashCode ^
       key.hashCode;
 }
 
@@ -684,7 +698,7 @@ class NewContractRouteArgs {
 /// [NewIncentiveView]
 class NewIncentiveRoute extends PageRouteInfo<NewIncentiveRouteArgs> {
   NewIncentiveRoute({
-    required String specialistId,
+    String? specialistId,
     dynamic Function(Incentive?)? onIncentiveAdded,
     Key? key,
     List<PageRouteInfo>? children,
@@ -703,7 +717,9 @@ class NewIncentiveRoute extends PageRouteInfo<NewIncentiveRouteArgs> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<NewIncentiveRouteArgs>();
+      final args = data.argsAs<NewIncentiveRouteArgs>(
+        orElse: () => const NewIncentiveRouteArgs(),
+      );
       return NewIncentiveView(
         specialistId: args.specialistId,
         onIncentiveAdded: args.onIncentiveAdded,
@@ -715,12 +731,12 @@ class NewIncentiveRoute extends PageRouteInfo<NewIncentiveRouteArgs> {
 
 class NewIncentiveRouteArgs {
   const NewIncentiveRouteArgs({
-    required this.specialistId,
+    this.specialistId,
     this.onIncentiveAdded,
     this.key,
   });
 
-  final String specialistId;
+  final String? specialistId;
 
   final dynamic Function(Incentive?)? onIncentiveAdded;
 
@@ -2476,6 +2492,7 @@ class SpecialistsManagementRoute
   SpecialistsManagementRoute({
     Key? key,
     bool isSetup = false,
+    bool isSubModule = false,
     dynamic Function()? onSpecialistAdded,
     List<PageRouteInfo>? children,
   }) : super(
@@ -2483,6 +2500,7 @@ class SpecialistsManagementRoute
          args: SpecialistsManagementRouteArgs(
            key: key,
            isSetup: isSetup,
+           isSubModule: isSubModule,
            onSpecialistAdded: onSpecialistAdded,
          ),
          initialChildren: children,
@@ -2499,6 +2517,7 @@ class SpecialistsManagementRoute
       return SpecialistsManagementView(
         key: args.key,
         isSetup: args.isSetup,
+        isSubModule: args.isSubModule,
         onSpecialistAdded: args.onSpecialistAdded,
       );
     },
@@ -2509,6 +2528,7 @@ class SpecialistsManagementRouteArgs {
   const SpecialistsManagementRouteArgs({
     this.key,
     this.isSetup = false,
+    this.isSubModule = false,
     this.onSpecialistAdded,
   });
 
@@ -2516,22 +2536,26 @@ class SpecialistsManagementRouteArgs {
 
   final bool isSetup;
 
+  final bool isSubModule;
+
   final dynamic Function()? onSpecialistAdded;
 
   @override
   String toString() {
-    return 'SpecialistsManagementRouteArgs{key: $key, isSetup: $isSetup, onSpecialistAdded: $onSpecialistAdded}';
+    return 'SpecialistsManagementRouteArgs{key: $key, isSetup: $isSetup, isSubModule: $isSubModule, onSpecialistAdded: $onSpecialistAdded}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! SpecialistsManagementRouteArgs) return false;
-    return key == other.key && isSetup == other.isSetup;
+    return key == other.key &&
+        isSetup == other.isSetup &&
+        isSubModule == other.isSubModule;
   }
 
   @override
-  int get hashCode => key.hashCode ^ isSetup.hashCode;
+  int get hashCode => key.hashCode ^ isSetup.hashCode ^ isSubModule.hashCode;
 }
 
 /// generated route for

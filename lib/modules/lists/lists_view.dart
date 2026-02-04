@@ -273,9 +273,9 @@ class ListsView extends StatelessWidget {
                     children: <Widget>[
                       // User image
                       CustomListTile(
-                        onPress: () => isFunctionAccessible(context)
-                            ? appRouter.push(const SwitchAccountRoute())
-                            : null,
+                        // onPress: () => isFunctionAccessible(context)
+                        //     ? appRouter.push(const SwitchAccountRoute())
+                        //     : null,
                         backgroundColor: kWhiteColor.withAlpha(100),
                         selectable: false,
                         leadingHeight: 100,
@@ -328,26 +328,20 @@ class ListsView extends StatelessWidget {
                             RoleChips(roles: user.roles),
                           ],
                         ),
-                        trailing: Icon(
-                          context.isLtr
-                              ? FontAwesomeIcons.chevronRight
-                              : FontAwesomeIcons.chevronLeft,
-                          size: 16,
-                          color: kDarkWhiteColor400,
-                        ),
+                        // trailing: Icon(
+                        //   context.isLtr
+                        //       ? FontAwesomeIcons.chevronRight
+                        //       : FontAwesomeIcons.chevronLeft,
+                        //   size: 16,
+                        //   color: kDarkWhiteColor400,
+                        // ),
                         bottomWidget: PatternGrid(
                           children: <Widget>[
                             PatternGridTile(
                               showTopBorder: true,
                               position: PatternGridTilePosition.middle,
                               borderSides: borderSides,
-                              iconWidget: Center(
-                                child: SvgPicture.asset(
-                                  AppStrings.switchIcon,
-                                  width: 13,
-                                  height: 13,
-                                ),
-                              ),
+                              icon: FontAwesomeIcons.userGroup,
                               title: LocaleKeys.switch_account.tr(),
                               onTap: () => isFunctionAccessible(context)
                                   ? appRouter.push(const SwitchAccountRoute())
@@ -390,6 +384,22 @@ class ListsView extends StatelessWidget {
                             //     ),
                             //   ),
                             // ),
+                            // Switch Branch
+                            PatternGridTile(
+                              position: PatternGridTilePosition.middle,
+                              iconWidget: Center(
+                                child: SvgPicture.asset(
+                                  AppStrings.switchIcon,
+                                  width: 13,
+                                  height: 13,
+                                ),
+                              ),
+                              borderSides: borderSides,
+                              title: 'تغيير الفرع',
+                              // onTap: () => context.router.push(
+                              //   const BranchesRoute(),
+                              // ),
+                            ),
                             PatternGridTile(
                               position: PatternGridTilePosition.middle,
                               icon: Icons.person_2_outlined,
@@ -831,7 +841,7 @@ class ListsView extends StatelessWidget {
                                     !state.isSalonSetupDone,
                                 indicatorLabel: LocaleKeys.setup_required.tr(),
                                 onTap: () => appRouter.push(
-                                  SpecialistsManagementRoute(
+                                  FinancialHistoryRoute(
                                     onSpecialistAdded: () => context
                                         .read<ListsCubit>()
                                         .checkSalonSetupStatus(

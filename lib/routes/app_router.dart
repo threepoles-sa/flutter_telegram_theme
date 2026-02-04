@@ -31,7 +31,7 @@ import 'package:salon_template/modules/lists/sub_modules/services_management/sub
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/services_package_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/setup_salon/setup_salon_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/specialists_management_view.dart';
-import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/financial_history_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/team_contracts/financial_history_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_contract/new_contract_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_incentive/new_incentive_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/specialist_details_view.dart';

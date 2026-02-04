@@ -9,6 +9,7 @@ class FinancialHistoryState extends Equatable {
   final QueryList<Incentive>? queryIncentives;
   final bool isDateFilterFixed;
   final bool isAllMonthsSelected;
+  final bool canPop;
 
   const FinancialHistoryState({
     this.requestStatus = RequestStatus.initial,
@@ -19,6 +20,7 @@ class FinancialHistoryState extends Equatable {
     this.queryIncentives = const QueryList<Incentive>(data: <Incentive>[]),
     this.isDateFilterFixed = false,
     this.isAllMonthsSelected = false,
+    this.canPop = true,
   });
 
   FinancialHistoryState copyWith({
@@ -32,15 +34,19 @@ class FinancialHistoryState extends Equatable {
     QueryList<Incentive>? queryIncentives,
     bool? isDateFilterFixed,
     bool? isAllMonthsSelected,
+    bool? canPop,
   }) => FinancialHistoryState(
     requestStatus: requestStatus ?? this.requestStatus,
     dateRange: clearDateRange ? null : dateRange ?? this.dateRange,
-    selectedUserId: clearSelectedUserId ? null : selectedUserId ?? this.selectedUserId,
+    selectedUserId: clearSelectedUserId
+        ? null
+        : selectedUserId ?? this.selectedUserId,
     specialists: specialists ?? this.specialists,
     queryContracts: queryContracts ?? this.queryContracts,
     queryIncentives: queryIncentives ?? this.queryIncentives,
     isDateFilterFixed: isDateFilterFixed ?? this.isDateFilterFixed,
     isAllMonthsSelected: isAllMonthsSelected ?? this.isAllMonthsSelected,
+    canPop: canPop ?? this.canPop,
   );
 
   @override
@@ -53,5 +59,6 @@ class FinancialHistoryState extends Equatable {
     queryIncentives,
     isDateFilterFixed,
     isAllMonthsSelected,
+    canPop,
   ];
 }

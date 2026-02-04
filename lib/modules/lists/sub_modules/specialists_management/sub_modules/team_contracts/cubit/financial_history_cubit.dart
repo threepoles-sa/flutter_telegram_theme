@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/material.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
@@ -24,6 +25,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
   FinancialHistoryCubit(
     this._userRepository,
     this._userId, {
+    TabController? tabController,
     QueryList<Contract>? initialContracts,
     QueryList<Incentive>? initialIncentives,
   }) : super(
@@ -33,15 +35,69 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
            selectedUserId: _userId,
            requestStatus: RequestStatus.loading,
          ),
-       );
+       ) {
+    // Immediately attach tab controller if provided so the cubit can manage `canPop` from start.
+    if (tabController != null) {
+      attachTabController(tabController);
+    }
+  }
+
+  TabController? _tabController;
+
+  void _onTabChanged() {
+    if (_tabController == null) return;
+    final bool allowPop =
+        _tabController!.index == 0 &&
+        state.selectedUserId == null &&
+        state.dateRange == null;
+    setCanPop(allowPop);
+  }
+
+  /// Attach a [TabController] so the cubit can update `canPop` when the active tab changes.
+  void attachTabController(TabController controller) {
+    if (_tabController == controller) return;
+    // detach previous
+    if (_tabController != null) {
+      try {
+        _tabController!.removeListener(_onTabChanged);
+      } catch (_) {}
+    }
+
+    _tabController = controller;
+    _tabController!.addListener(_onTabChanged);
+
+    // Initialize state based on current tab
+    _onTabChanged();
+  }
+
+  @override
+  Future<void> close() async {
+    if (_tabController != null) {
+      try {
+        _tabController!.removeListener(_onTabChanged);
+      } catch (_) {}
+    }
+    return super.close();
+  }
 
   void setDateRange(PickerDateRange? dateRange) => emit(
-    state.copyWith(dateRange: dateRange, clearDateRange: dateRange == null),
+    state.copyWith(
+      dateRange: dateRange,
+      clearDateRange: dateRange == null,
+      canPop: dateRange == null && state.selectedUserId == null,
+    ),
   );
 
   void setSelectedUserId(String? userId) => emit(
-    state.copyWith(selectedUserId: userId, clearSelectedUserId: userId == null),
+    state.copyWith(
+      selectedUserId: userId,
+      clearSelectedUserId: userId == null,
+      canPop: userId == null && state.dateRange == null,
+    ),
   );
+
+  /// Control whether the view should allow popping (used by PopScope).
+  void setCanPop(bool value) => emit(state.copyWith(canPop: value));
 
   Future<String?> initData() async {
     try {
@@ -58,23 +114,23 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
       List<User> specialists = List<User>.from(state.specialists);
       String? errorMessage;
 
-      final List<Future<void>> tasks = <Future<void>>[
-        _userRepository
-            .getUserContracts(
-              userId: effectiveUserId,
-              pickedDateRange: dateRange,
-            )
+      // Fetch specialists first if needed
+      if (canViewTeam) {
+        await _userRepository
+            .getFilteredUsers(excludeOwnerUser: true)
             .then(
-              (Either<ApiException, QueryList<Contract>> value) => value.fold(
+              (Either<ApiException, List<User>> value) => value.fold(
                 (ApiException error) {
-                  logger.e('Error in getUserContracts: $error');
                   errorMessage = error.message;
                 },
-                (QueryList<Contract> value) {
-                  queryContractsResult = value;
+                (List<User> value) {
+                  specialists = value;
                 },
               ),
-            ),
+            );
+      }
+
+      final List<Future<void>> tasks = <Future<void>>[
         _userRepository
             .getIncentives(userId: effectiveUserId, pickedDateRange: dateRange)
             .then(
@@ -90,17 +146,71 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
             ),
       ];
 
-      if (canViewTeam) {
+      // Fetch contracts: if no specific user ID and we can view team,
+      // fetch first page for all specialists and combine them
+      if (effectiveUserId == null && canViewTeam && specialists.isNotEmpty) {
+        // Fetch first page of contracts for each specialist
+        final List<Future<void>> contractTasks = specialists
+            .map(
+              (User specialist) => _userRepository
+                  .getUserContracts(
+                    userId: specialist.id,
+                    pickedDateRange: dateRange,
+                  )
+                  .then(
+                    (
+                      Either<ApiException, QueryList<Contract>> value,
+                    ) => value.fold(
+                      (ApiException error) {
+                        logger.e(
+                          'Error in getUserContracts for ${specialist.id}: $error',
+                        );
+                        // Don't set errorMessage here, allow partial success
+                      },
+                      (QueryList<Contract> userContracts) {
+                        // Add this specialist's contracts to the combined result
+                        if (queryContractsResult == null) {
+                          queryContractsResult = userContracts;
+                        } else {
+                          final List<Contract> allContracts = <Contract>[
+                            ...queryContractsResult!.data,
+                            ...userContracts.data,
+                          ];
+                          // Sort by creation time descending
+                          allContracts.sort(
+                            (Contract a, Contract b) =>
+                                b.createdTime.compareTo(a.createdTime),
+                          );
+                          queryContractsResult = QueryList<Contract>(
+                            data: allContracts,
+                            currentPage: 1,
+                            lastPage:
+                                1, // Since we're combining first pages only
+                          );
+                        }
+                      },
+                    ),
+                  ),
+            )
+            .toList();
+
+        await Future.wait(contractTasks);
+      } else {
+        // Single user mode: fetch their contracts normally
         tasks.add(
           _userRepository
-              .getFilteredUsers(excludeOwnerUser: true)
+              .getUserContracts(
+                userId: effectiveUserId,
+                pickedDateRange: dateRange,
+              )
               .then(
-                (Either<ApiException, List<User>> value) => value.fold(
+                (Either<ApiException, QueryList<Contract>> value) => value.fold(
                   (ApiException error) {
+                    logger.e('Error in getUserContracts: $error');
                     errorMessage = error.message;
                   },
-                  (List<User> value) {
-                    specialists = value;
+                  (QueryList<Contract> value) {
+                    queryContractsResult = value;
                   },
                 ),
               ),

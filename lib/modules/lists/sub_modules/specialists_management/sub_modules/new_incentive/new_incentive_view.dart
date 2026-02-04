@@ -31,14 +31,14 @@ import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class NewIncentiveView extends StatefulWidget {
-  final String specialistId;
+  final String? specialistId;
 
   /// Callback when the incentive is added successfully.
   /// It returns only the current user incentive.
   final Function(Incentive?)? onIncentiveAdded;
 
   const NewIncentiveView({
-    required this.specialistId,
+    this.specialistId,
     this.onIncentiveAdded,
     super.key,
   });
