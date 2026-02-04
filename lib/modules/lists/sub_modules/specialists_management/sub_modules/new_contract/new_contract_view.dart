@@ -481,72 +481,82 @@ class _NewContractViewState extends State<NewContractView> {
                     ),
 
                     // Confirm button
-                    IndicatorButton(
-                      onPressed: () async {
-                        _eventSender?.addEvent(
-                          AnalyticsEvent(
-                            _eventTags.formSubmitted,
-                            properties: <String, dynamic>{
-                              'item_name': 'new_contract',
-                              'is_editing': widget.isEditing,
-                              'specialist_id': widget.specialistId,
-                            },
-                          ),
-                        );
-                        if (formKey.currentState?.validate() != true ||
-                            state.requestStatus.isLoading) {
-                          _eventSender?.addEvent(
-                            AnalyticsEvent(
-                              _eventTags.formFieldInvalid,
-                              properties: <String, dynamic>{
-                                'item_name': 'new_contract',
-                                'result': 'validation_failed',
-                                'reason': 'invalid_fields',
-                                'specialist_id': widget.specialistId,
-                              },
-                            ),
-                          );
-                          return;
-                        }
-                        await context
-                            .read<NewContractCubit>()
-                            .confirm(specialistId: widget.specialistId)
-                            .then((Either<String, Contract> value) {
-                              value.fold(
-                                (String l) {
-                                  context.showErrorSnackBar(message: l);
-                                  _eventSender?.addEvent(
-                                    AnalyticsEvent(
-                                      _eventTags.formSubmissionFailed,
-                                      properties: <String, dynamic>{
-                                        'item_name': 'new_contract',
-                                        'result': 'create_failed',
-                                        'reason': l,
-                                        'specialist_id': widget.specialistId,
-                                      },
-                                    ),
-                                  );
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
+                        child: IndicatorButton(
+                          onPressed: () async {
+                            _eventSender?.addEvent(
+                              AnalyticsEvent(
+                                _eventTags.formSubmitted,
+                                properties: <String, dynamic>{
+                                  'item_name': 'new_contract',
+                                  'is_editing': widget.isEditing,
+                                  'specialist_id': widget.specialistId,
                                 },
-                                (Contract r) async {
-                                  widget.onContractAdded?.call(r);
-                                  await context.appRouter.maybePop();
-                                  _eventSender?.addEvent(
-                                    AnalyticsEvent(
-                                      _eventTags.formSubmissionSuccess,
-                                      properties: <String, dynamic>{
-                                        'item_name': 'new_contract',
-                                        'result': 'create_success',
-                                        'specialist_id': widget.specialistId,
-                                      },
-                                    ),
-                                  );
-                                },
+                              ),
+                            );
+                            if (formKey.currentState?.validate() != true ||
+                                state.requestStatus.isLoading) {
+                              _eventSender?.addEvent(
+                                AnalyticsEvent(
+                                  _eventTags.formFieldInvalid,
+                                  properties: <String, dynamic>{
+                                    'item_name': 'new_contract',
+                                    'result': 'validation_failed',
+                                    'reason': 'invalid_fields',
+                                    'specialist_id': widget.specialistId,
+                                  },
+                                ),
                               );
-                            });
-                      },
-                      isLoading: state.requestStatus.isLoading,
-                      text: LocaleKeys.confirm_adding.tr(),
-                      onLoadingText: LocaleKeys.confirming.tr(),
+                              return;
+                            }
+                            await context
+                                .read<NewContractCubit>()
+                                .confirm(specialistId: widget.specialistId)
+                                .then((Either<String, Contract> value) {
+                                  value.fold(
+                                    (String l) {
+                                      context.showErrorSnackBar(message: l);
+                                      _eventSender?.addEvent(
+                                        AnalyticsEvent(
+                                          _eventTags.formSubmissionFailed,
+                                          properties: <String, dynamic>{
+                                            'item_name': 'new_contract',
+                                            'result': 'create_failed',
+                                            'reason': l,
+                                            'specialist_id':
+                                                widget.specialistId,
+                                          },
+                                        ),
+                                      );
+                                    },
+                                    (Contract r) async {
+                                      widget.onContractAdded?.call(r);
+                                      await context.appRouter.maybePop();
+                                      _eventSender?.addEvent(
+                                        AnalyticsEvent(
+                                          _eventTags.formSubmissionSuccess,
+                                          properties: <String, dynamic>{
+                                            'item_name': 'new_contract',
+                                            'result': 'create_success',
+                                            'specialist_id':
+                                                widget.specialistId,
+                                          },
+                                        ),
+                                      );
+                                    },
+                                  );
+                                });
+                          },
+                          isLoading: state.requestStatus.isLoading,
+                          text: LocaleKeys.confirm_adding.tr(),
+                          onLoadingText: LocaleKeys.confirming.tr(),
+                        ),
+                      ),
                     ),
                   ],
                 );

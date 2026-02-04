@@ -1,6 +1,6 @@
 part of '../financial_history_view.dart';
 
-class FinancialHistoryIncentivesPage extends StatelessWidget {
+class FinancialHistoryIncentivesPage extends StatefulWidget {
   final User currentUser;
   final String dateFormat;
   final String timeFormat;
@@ -9,7 +9,8 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
   final TextStyle? emptyListDescriptionTextStyle;
   final EasyRefreshController easyRefreshController;
   final ScrollController scrollController;
-  final EdgeInsetsGeometry contractTextPadding;
+  final EdgeInsetsGeometry? contractTextPadding;
+  final User? user;
 
   final Function(Incentive incentive)? onIncentiveUpdated;
 
@@ -22,15 +23,54 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
     required this.emptyListDescriptionTextStyle,
     required this.easyRefreshController,
     required this.scrollController,
-    required this.contractTextPadding,
+    this.contractTextPadding,
+    this.user,
     this.onIncentiveUpdated,
     super.key,
   });
 
   @override
+  State<FinancialHistoryIncentivesPage> createState() =>
+      _FinancialHistoryIncentivesPageState();
+}
+
+class _FinancialHistoryIncentivesPageState
+    extends State<FinancialHistoryIncentivesPage> {
+  bool _didApplyUserFilter = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (_didApplyUserFilter) {
+      return;
+    }
+
+    final User? user = widget.user;
+    if (user == null || user.id == null) {
+      _didApplyUserFilter = true;
+      return;
+    }
+
+    FinancialHistoryCubit? cubit;
+    try {
+      cubit = BlocProvider.of<FinancialHistoryCubit>(context);
+    } catch (_) {
+      _didApplyUserFilter = true;
+      return;
+    }
+    if (cubit.state.selectedUserId != user.id) {
+      cubit.setSelectedUserId(user.id);
+      cubit.initData();
+    }
+    _didApplyUserFilter = true;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
+    final User? user = widget.user;
 
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
@@ -46,12 +86,27 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
 
         return Column(
           children: <Widget>[
+            if (user != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                child: CustomListTile(
+                  leadingHeight: 80,
+                  selectable: false,
+                  margin: EdgeInsets.zero,
+                  image: (user.imgUrl?.trim().isEmpty ?? true)
+                      ? kPersonPlaceholder.image
+                      : CachedNetworkImageProvider(user.imgUrl!),
+                  title: Text(user.name, style: context.textTheme.titleMedium),
+                  subTitle1: RoleChips(roles: user.roles),
+                ),
+              ),
+            if (user != null) kVerticalSpace,
             Expanded(
               child: EasyRefresh.builder(
                 canLoadAfterNoMore: false,
-                controller: easyRefreshController,
+                controller: widget.easyRefreshController,
                 refreshOnStart: false,
-                scrollController: scrollController,
+                scrollController: widget.scrollController,
                 resetAfterRefresh: true,
                 callRefreshOverOffset: 100,
                 scrollBehaviorBuilder: (ScrollPhysics? physics) =>
@@ -135,7 +190,7 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 5.0),
                                 child: Text(
-                                  '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: timeFormat)}',
+                                  '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: widget.timeFormat)}',
                                   style: textTheme.bodyMedium?.copyWith(
                                     color: kGrayColor500,
                                   ),
@@ -169,7 +224,7 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                 ),
                 childBuilder: (BuildContext context, ScrollPhysics physics) => CustomScrollView(
                   physics: physics,
-                  controller: scrollController,
+                  controller: widget.scrollController,
                   slivers: <Widget>[
                     const HeaderLocator.sliver(clearExtent: false),
                     ...incentives.isEmpty
@@ -189,9 +244,9 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                                     children: List<Widget>.generate(
                                       10,
                                       (int i) => IncentiveCard(
-                                        currency: currency,
-                                        dateFormat: dateFormat,
-                                        timeFormat: timeFormat,
+                                        currency: widget.currency,
+                                        dateFormat: widget.dateFormat,
+                                        timeFormat: widget.timeFormat,
                                         incentive: DummyData.incentives.first,
                                         padding: EdgeInsets.zero,
                                         isShimmer: true,
@@ -232,7 +287,7 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                                                 : LocaleKeys
                                                       .no_incentives_or_deductions_in_this_period
                                                       .tr(),
-                                            style: emptyListTextStyle,
+                                            style: widget.emptyListTextStyle,
                                             textAlign: TextAlign.center,
                                           ),
 
@@ -242,8 +297,8 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                                               LocaleKeys
                                                   .no_incentives_or_discounts_have_been_added_yet
                                                   .tr(),
-                                              style:
-                                                  emptyListDescriptionTextStyle,
+                                              style: widget
+                                                  .emptyListDescriptionTextStyle,
                                               textAlign: TextAlign.center,
                                             ),
                                           kVerticalSpace,
@@ -282,9 +337,9 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
 
                                 return IncentiveCard(
                                   user: user,
-                                  currency: currency,
-                                  timeFormat: timeFormat,
-                                  dateFormat: dateFormat,
+                                  currency: widget.currency,
+                                  timeFormat: widget.timeFormat,
+                                  dateFormat: widget.dateFormat,
                                   incentive: incentive,
                                   padding: EdgeInsets.zero,
                                   onCancel:
@@ -320,7 +375,7 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
               BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
                 builder: (BuildContext context, FinancialHistoryState state) {
                   final String? specialistId =
-                      state.selectedUserId ?? currentUser.id;
+                      state.selectedUserId ?? widget.currentUser.id;
                   final User? selectedUser =
                       state.specialists
                           .where((User u) => u.id == specialistId)
@@ -358,7 +413,7 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                             NewIncentiveRoute(
                               onIncentiveAdded: (Incentive? incentive) {
                                 if (incentive != null) {
-                                  onIncentiveUpdated?.call(incentive);
+                                  widget.onIncentiveUpdated?.call(incentive);
                                   context
                                       .read<FinancialHistoryCubit>()
                                       .initData();
@@ -374,7 +429,7 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                 },
               ),
           ],
-        );
+        ).withPremiumOverlay();
       },
     );
   }
@@ -439,7 +494,7 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                                     message: LocaleKeys.successfully_confirmed
                                         .tr(),
                                   );
-                                  onIncentiveUpdated?.call(r);
+                                  widget.onIncentiveUpdated?.call(r);
                                   Navigator.of(sheetContext).pop();
                                 },
                               );

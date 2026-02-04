@@ -86,6 +86,11 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     emit(state.copyWith(selectedRoles: currentRoles));
   }
 
+  /// Updates the specialist's roles after returning from role editing page
+  void updateRoles(List<UserRole> roles) {
+    emit(state.copyWith(selectedRoles: roles));
+  }
+
   void setName(String? name) {
     final String? input = name?.trim(); // Trim input
 

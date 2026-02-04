@@ -25,6 +25,7 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/team_contracts/widgets/financial_history_filter_button.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/specialists/contract_record.dart';
 import 'package:salon_template/widgets/specialists/incentive_card.dart';
@@ -64,6 +65,238 @@ class FinancialHistoryView extends StatefulWidget {
 
   @override
   State<FinancialHistoryView> createState() => _FinancialHistoryViewState();
+}
+
+@RoutePage()
+class FinancialHistoryContractsStandaloneView extends StatefulWidget {
+  final User? user;
+  final void Function(Contract contract)? onContractAdded;
+
+  const FinancialHistoryContractsStandaloneView({
+    this.user,
+    this.onContractAdded,
+    super.key,
+  });
+
+  @override
+  State<FinancialHistoryContractsStandaloneView> createState() =>
+      _FinancialHistoryContractsStandaloneViewState();
+}
+
+class _FinancialHistoryContractsStandaloneViewState
+    extends State<FinancialHistoryContractsStandaloneView> {
+  final AppServices appServices = GetIt.I<AppServices>();
+  final EasyRefreshController easyRefreshController = EasyRefreshController();
+  final ScrollController scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    easyRefreshController.dispose();
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final User currentUser = appServices.user!;
+    final TextTheme textTheme = context.textTheme;
+
+    const EdgeInsetsGeometry contractTextPadding = EdgeInsets.symmetric(
+      vertical: 2.0,
+    );
+
+    final TextStyle? emptyListTextStyle = textTheme.titleLarge?.copyWith(
+      fontWeight: FontWeight.w500,
+    );
+    final TextStyle? emptyListDescriptionTextStyle = textTheme.titleMedium
+        ?.copyWith(color: kGrayColor500, fontWeight: FontWeight.w400);
+
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: MultiBlocProvider(
+        providers: <BlocProvider<dynamic>>[
+          BlocProvider<FinancialHistoryCubit>(
+            create: (BuildContext context) =>
+                FinancialHistoryCubit(
+                    UserRepository(
+                      userId: currentUser.id,
+                      salonId: appServices.salon!.id,
+                      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                    ),
+                    widget.user?.id,
+                  )
+                  ..initData().then(
+                    (String? value) => value != null && context.mounted
+                        ? CustomSnackBar.error(context, message: value)
+                        : null,
+                  ),
+          ),
+          BlocProvider<UserSettingsCubit>.value(
+            value: GetIt.I<UserSettingsCubit>(),
+          ),
+        ],
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(LocaleKeys.contracts.tr()),
+            leading: NavigationHelper.buildBackButton(context),
+          ),
+          body:
+              BlocSelector<
+                UserSettingsCubit,
+                UserSettingsState,
+                Tuple3<String, String, Currency?>
+              >(
+                selector: (UserSettingsState state) =>
+                    Tuple3<String, String, Currency?>(
+                      state.userPreferences.timeFormat,
+                      state.userPreferences.dateFormat,
+                      state.salonSettings?.currency,
+                    ),
+                builder:
+                    (
+                      BuildContext context,
+                      Tuple3<String, String, Currency?> settings,
+                    ) {
+                      final String timeFormat = settings.value1;
+                      final String dateFormat = settings.value2;
+                      final String currency = settings.value3?.code ?? '';
+
+                      return FinancialHistoryContractsPage(
+                        user: widget.user,
+                        dateFormat: dateFormat,
+                        timeFormat: timeFormat,
+                        currency: currency,
+                        emptyListTextStyle: emptyListTextStyle,
+                        emptyListDescriptionTextStyle:
+                            emptyListDescriptionTextStyle,
+                        contractTextPadding: contractTextPadding,
+                        easyRefreshController: easyRefreshController,
+                        scrollController: scrollController,
+                        isInFinancialHistoryView: true,
+                        onContractAdded: widget.onContractAdded,
+                      );
+                    },
+              ),
+        ),
+      ),
+    );
+  }
+}
+
+@RoutePage()
+class FinancialHistoryIncentivesStandaloneView extends StatefulWidget {
+  final User? user;
+  final Function(Incentive incentive)? onIncentiveUpdated;
+
+  const FinancialHistoryIncentivesStandaloneView({
+    this.user,
+    this.onIncentiveUpdated,
+    super.key,
+  });
+
+  @override
+  State<FinancialHistoryIncentivesStandaloneView> createState() =>
+      _FinancialHistoryIncentivesStandaloneViewState();
+}
+
+class _FinancialHistoryIncentivesStandaloneViewState
+    extends State<FinancialHistoryIncentivesStandaloneView> {
+  final AppServices appServices = GetIt.I<AppServices>();
+  final EasyRefreshController easyRefreshController = EasyRefreshController();
+  final ScrollController scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    easyRefreshController.dispose();
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final User currentUser = appServices.user!;
+    final TextTheme textTheme = context.textTheme;
+
+    const EdgeInsetsGeometry contractTextPadding = EdgeInsets.symmetric(
+      vertical: 2.0,
+    );
+
+    final TextStyle? emptyListTextStyle = textTheme.titleLarge?.copyWith(
+      fontWeight: FontWeight.w500,
+    );
+    final TextStyle? emptyListDescriptionTextStyle = textTheme.titleMedium
+        ?.copyWith(color: kGrayColor500, fontWeight: FontWeight.w400);
+
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: MultiBlocProvider(
+        providers: <BlocProvider<dynamic>>[
+          BlocProvider<FinancialHistoryCubit>(
+            create: (BuildContext context) =>
+                FinancialHistoryCubit(
+                    UserRepository(
+                      userId: currentUser.id,
+                      salonId: appServices.salon!.id,
+                      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                    ),
+                    widget.user?.id,
+                  )
+                  ..initData().then(
+                    (String? value) => value != null && context.mounted
+                        ? CustomSnackBar.error(context, message: value)
+                        : null,
+                  ),
+          ),
+          BlocProvider<UserSettingsCubit>.value(
+            value: GetIt.I<UserSettingsCubit>(),
+          ),
+        ],
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(LocaleKeys.bonuses_or_deductions.tr()),
+            leading: NavigationHelper.buildBackButton(context),
+          ),
+          body:
+              BlocSelector<
+                UserSettingsCubit,
+                UserSettingsState,
+                Tuple3<String, String, Currency?>
+              >(
+                selector: (UserSettingsState state) =>
+                    Tuple3<String, String, Currency?>(
+                      state.userPreferences.timeFormat,
+                      state.userPreferences.dateFormat,
+                      state.salonSettings?.currency,
+                    ),
+                builder:
+                    (
+                      BuildContext context,
+                      Tuple3<String, String, Currency?> settings,
+                    ) {
+                      final String timeFormat = settings.value1;
+                      final String dateFormat = settings.value2;
+                      final String currency = settings.value3?.code ?? '';
+
+                      return FinancialHistoryIncentivesPage(
+                        user: widget.user,
+                        currentUser: currentUser,
+                        onIncentiveUpdated: widget.onIncentiveUpdated,
+                        dateFormat: dateFormat,
+                        timeFormat: timeFormat,
+                        currency: currency,
+                        emptyListTextStyle: emptyListTextStyle,
+                        emptyListDescriptionTextStyle:
+                            emptyListDescriptionTextStyle,
+                        scrollController: scrollController,
+                        easyRefreshController: easyRefreshController,
+                        contractTextPadding: contractTextPadding,
+                      );
+                    },
+              ),
+        ),
+      ),
+    );
+  }
 }
 
 class _FinancialHistoryViewState extends State<FinancialHistoryView>
