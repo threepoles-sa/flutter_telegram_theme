@@ -90,6 +90,7 @@ abstract class LocaleKeys {
   static const select_role_for_team_member = 'select_role_for_team_member';
   static const please_select_a_role_for_member =
       'please_select_a_role_for_member';
+  static const manage_roles = 'manage_roles';
   static const role_updated_successfully = 'role_updated_successfully';
   static const at_least_one_role_required = 'at_least_one_role_required';
   static const search = 'search';
@@ -1240,6 +1241,7 @@ abstract class LocaleKeys {
   static const description = 'description';
   static const connect = 'connect';
   static const activate = 'activate';
+  static const deactivate = 'deactivate';
   static const disconnect = 'disconnect';
   static const disconnecting = 'disconnecting';
   static const activating = 'activating';

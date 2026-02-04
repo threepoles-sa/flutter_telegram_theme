@@ -229,6 +229,138 @@ class FeedbackRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [FinancialHistoryContractsStandaloneView]
+class FinancialHistoryContractsStandaloneRoute
+    extends PageRouteInfo<FinancialHistoryContractsStandaloneRouteArgs> {
+  FinancialHistoryContractsStandaloneRoute({
+    User? user,
+    void Function(Contract contract)? onContractAdded,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         FinancialHistoryContractsStandaloneRoute.name,
+         args: FinancialHistoryContractsStandaloneRouteArgs(
+           user: user,
+           onContractAdded: onContractAdded,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'FinancialHistoryContractsStandaloneRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<FinancialHistoryContractsStandaloneRouteArgs>(
+        orElse: () => const FinancialHistoryContractsStandaloneRouteArgs(),
+      );
+      return FinancialHistoryContractsStandaloneView(
+        user: args.user,
+        onContractAdded: args.onContractAdded,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class FinancialHistoryContractsStandaloneRouteArgs {
+  const FinancialHistoryContractsStandaloneRouteArgs({
+    this.user,
+    this.onContractAdded,
+    this.key,
+  });
+
+  final User? user;
+
+  final void Function(Contract contract)? onContractAdded;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'FinancialHistoryContractsStandaloneRouteArgs{user: $user, onContractAdded: $onContractAdded, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! FinancialHistoryContractsStandaloneRouteArgs) return false;
+    return user == other.user &&
+        onContractAdded == other.onContractAdded &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode => user.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [FinancialHistoryIncentivesStandaloneView]
+class FinancialHistoryIncentivesStandaloneRoute
+    extends PageRouteInfo<FinancialHistoryIncentivesStandaloneRouteArgs> {
+  FinancialHistoryIncentivesStandaloneRoute({
+    User? user,
+    dynamic Function(Incentive)? onIncentiveUpdated,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         FinancialHistoryIncentivesStandaloneRoute.name,
+         args: FinancialHistoryIncentivesStandaloneRouteArgs(
+           user: user,
+           onIncentiveUpdated: onIncentiveUpdated,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'FinancialHistoryIncentivesStandaloneRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<FinancialHistoryIncentivesStandaloneRouteArgs>(
+        orElse: () => const FinancialHistoryIncentivesStandaloneRouteArgs(),
+      );
+      return FinancialHistoryIncentivesStandaloneView(
+        user: args.user,
+        onIncentiveUpdated: args.onIncentiveUpdated,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class FinancialHistoryIncentivesStandaloneRouteArgs {
+  const FinancialHistoryIncentivesStandaloneRouteArgs({
+    this.user,
+    this.onIncentiveUpdated,
+    this.key,
+  });
+
+  final User? user;
+
+  final dynamic Function(Incentive)? onIncentiveUpdated;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'FinancialHistoryIncentivesStandaloneRouteArgs{user: $user, onIncentiveUpdated: $onIncentiveUpdated, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! FinancialHistoryIncentivesStandaloneRouteArgs) return false;
+    return user == other.user && key == other.key;
+  }
+
+  @override
+  int get hashCode => user.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [FinancialHistoryView]
 class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
   FinancialHistoryRoute({
@@ -1904,6 +2036,68 @@ class ReservationWebsiteManagementRoute extends PageRouteInfo<void> {
       return const ReservationWebsiteManagementView();
     },
   );
+}
+
+/// generated route for
+/// [RoleEditingView]
+class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
+  RoleEditingRoute({
+    Key? key,
+    required User specialist,
+    void Function(User)? onRoleUpdated,
+    List<PageRouteInfo>? children,
+  }) : super(
+         RoleEditingRoute.name,
+         args: RoleEditingRouteArgs(
+           key: key,
+           specialist: specialist,
+           onRoleUpdated: onRoleUpdated,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'RoleEditingRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<RoleEditingRouteArgs>();
+      return RoleEditingView(
+        key: args.key,
+        specialist: args.specialist,
+        onRoleUpdated: args.onRoleUpdated,
+      );
+    },
+  );
+}
+
+class RoleEditingRouteArgs {
+  const RoleEditingRouteArgs({
+    this.key,
+    required this.specialist,
+    this.onRoleUpdated,
+  });
+
+  final Key? key;
+
+  final User specialist;
+
+  final void Function(User)? onRoleUpdated;
+
+  @override
+  String toString() {
+    return 'RoleEditingRouteArgs{key: $key, specialist: $specialist, onRoleUpdated: $onRoleUpdated}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! RoleEditingRouteArgs) return false;
+    return key == other.key && specialist == other.specialist;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ specialist.hashCode;
 }
 
 /// generated route for

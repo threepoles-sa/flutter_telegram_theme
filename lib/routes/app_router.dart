@@ -36,6 +36,7 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_incentive/new_incentive_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/specialist_details_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/role_editing/role_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/views/subscription_checkout_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/views/payment_result_view.dart';
@@ -272,6 +273,11 @@ class AppRouter extends RootStackRouter {
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
         AutoRoute(
+          page: RoleEditingRoute.page,
+          path: DeepLinks.roleEditing,
+          guards: <AutoRouteGuard>[SubscriptionGuard()],
+        ),
+        AutoRoute(
           page: SpecialistDetailsRoute.page,
           path: DeepLinks.specialistDetails,
           guards: <AutoRouteGuard>[CheckDataGuard()],
@@ -282,6 +288,8 @@ class AppRouter extends RootStackRouter {
           page: FinancialHistoryRoute.page,
           path: '${DeepLinks.financialHistory}/:id',
         ),
+        AutoRoute(page: FinancialHistoryContractsStandaloneRoute.page),
+        AutoRoute(page: FinancialHistoryIncentivesStandaloneRoute.page),
         AutoRoute(
           page: NewContractRoute.page,
           path: DeepLinks.newContract,

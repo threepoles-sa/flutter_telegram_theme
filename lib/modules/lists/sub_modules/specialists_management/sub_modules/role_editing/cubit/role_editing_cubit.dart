@@ -1,0 +1,90 @@
+import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+
+part 'role_editing_state.dart';
+
+class RoleEditingCubit extends Cubit<RoleEditingState> {
+  RoleEditingCubit({required User specialist})
+    : super(
+        RoleEditingState(
+          specialist: specialist,
+          selectedRoles: List<UserRole>.from(specialist.roles),
+        ),
+      );
+
+  final UserRepository _userRepository = UserRepository(
+    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+    userId: '',
+    salonId: '',
+  );
+
+  /// Toggle role selection
+  void toggleRole(UserRole role) {
+    final List<UserRole> updatedRoles = List<UserRole>.from(
+      state.selectedRoles,
+    );
+
+    final int index = updatedRoles.indexWhere((r) => r.value == role.value);
+
+    if (index != -1) {
+      // If it's the last selected role, don't allow deselection
+      if (updatedRoles.length == 1) {
+        return;
+      }
+      updatedRoles.removeAt(index);
+    } else {
+      updatedRoles.add(role);
+    }
+
+    emit(state.copyWith(selectedRoles: updatedRoles));
+  }
+
+  /// Save role changes
+  Future<void> saveRoles() async {
+    if (!state.hasChanges) {
+      return;
+    }
+
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    try {
+      await _userRepository.setUserRole(
+        userId: state.specialist.id ?? '',
+        roles: state.selectedRoles,
+      );
+
+      final User updatedUser = state.specialist.copyWith(
+        roles: state.selectedRoles,
+      );
+
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.success,
+          specialist: updatedUser,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  /// Reset roles to original
+  void resetRoles() {
+    emit(
+      state.copyWith(
+        selectedRoles: List<UserRole>.from(state.specialist.roles),
+      ),
+    );
+  }
+}
