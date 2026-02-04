@@ -59,7 +59,7 @@ class NavigationFallbackHelper {
   /// Only passes ONE child - this tells auto_route to activate this specific tab.
   static PageRouteInfo<dynamic> _purchasesTabFallback() => NavigationBarRoute(
         children: <PageRouteInfo<Object?>>[
-          const PurchasesManagementBaseRoute(
+           PurchasesManagementBaseRoute(
             children: <PageRouteInfo<Object?>>[PurchasesManagementRoute()],
           ),
         ],
@@ -69,7 +69,7 @@ class NavigationFallbackHelper {
   /// Only passes ONE child - this tells auto_route to activate this specific tab.
   static PageRouteInfo<dynamic> _reservationsTabFallback() => NavigationBarRoute(
         children: <PageRouteInfo<Object?>>[
-          const ReservationManagementBaseRoute(
+           ReservationManagementBaseRoute(
             children: <PageRouteInfo<Object?>>[ReservationManagementRoute()],
           ),
         ],
@@ -128,6 +128,8 @@ class NavigationFallbackHelper {
     'SalonPath': () => const SalonSettingsRoute(),
     'PosManagement': () => const SalonSettingsRoute(),
     'Subscriptions': () => const SalonSettingsRoute(),
+    'SubscriptionCheckout': () => const SubscriptionsRoute(),
+    'PaymentResult': () => const SubscriptionsRoute(),
     'Appearance': () => const SalonSettingsRoute(),
 
     // ══════════════════════════════════════════════════════════
@@ -159,7 +161,7 @@ class NavigationFallbackHelper {
           GetIt.I.get<AppServices>().user != null) {
         return _listsTabFallback();
       }
-      return RegisterRoute();
+      return OnboardingRoute();
     },
   };
 

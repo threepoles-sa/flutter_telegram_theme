@@ -28,17 +28,12 @@ class FinancialHistoryContractsPage extends StatelessWidget {
     final Size size = context.mediaQuery.size;
 
     return BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
-      buildWhen: (
-        FinancialHistoryState previous,
-        FinancialHistoryState current,
-      ) =>
-          previous.queryContracts != current.queryContracts ||
-          previous.dateRange != current.dateRange ||
-          previous.requestStatus != current.requestStatus,
-      builder: (
-        BuildContext context,
-        FinancialHistoryState state,
-      ) {
+      buildWhen:
+          (FinancialHistoryState previous, FinancialHistoryState current) =>
+              previous.queryContracts != current.queryContracts ||
+              previous.dateRange != current.dateRange ||
+              previous.requestStatus != current.requestStatus,
+      builder: (BuildContext context, FinancialHistoryState state) {
         final QueryList<Contract> queryContracts =
             state.queryContracts ?? const QueryList<Contract>();
         final bool hasMoreData = queryContracts.isNotLastPage;
@@ -53,25 +48,24 @@ class FinancialHistoryContractsPage extends StatelessWidget {
           scrollBehaviorBuilder: (ScrollPhysics? physics) =>
               const BouncingScrollBehavior(),
           onRefresh: () async {
-            final String? errorMessage =
-                await context.read<FinancialHistoryCubit>().initData();
+            final String? errorMessage = await context
+                .read<FinancialHistoryCubit>()
+                .initData();
 
             if (errorMessage == null) {
               return IndicatorResult.success;
             } else {
               if (context.mounted) {
-                CustomSnackBar.error(
-                  context,
-                  message: errorMessage,
-                );
+                CustomSnackBar.error(context, message: errorMessage);
               }
 
               return IndicatorResult.fail;
             }
           },
           onLoad: () async {
-            final bool isSuccess =
-                await context.read<FinancialHistoryCubit>().loadMoreContracts();
+            final bool isSuccess = await context
+                .read<FinancialHistoryCubit>()
+                .loadMoreContracts();
 
             return isSuccess ? IndicatorResult.success : IndicatorResult.noMore;
           },
@@ -82,22 +76,17 @@ class FinancialHistoryContractsPage extends StatelessWidget {
             clamping: false,
             spacing: 0,
             triggerOffset: 24,
-            textBuilder: (
-              BuildContext context,
-              IndicatorState state,
-              String text,
-            ) =>
-                Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-              ),
-              child: Text(
-                text,
-                style: textTheme.titleMedium?.copyWith(
-                  color: kDarkWhiteColor500,
-                ),
-              ),
-            ),
+            textBuilder:
+                (BuildContext context, IndicatorState state, String text) =>
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        text,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: kDarkWhiteColor500,
+                        ),
+                      ),
+                    ),
             dragText: LocaleKeys.pull_to_refresh.tr(),
             armedText: LocaleKeys.drop_to_refresh.tr(),
             readyText: LocaleKeys.refreshing.tr(),
@@ -110,57 +99,48 @@ class FinancialHistoryContractsPage extends StatelessWidget {
           footer: ClassicFooter(
             position: IndicatorPosition.locator,
             triggerOffset: 50,
-            messageBuilder: (
-              BuildContext context,
-              IndicatorState state,
-              String? text,
-              DateTime? lastUpdated,
-            ) =>
-                Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    text ?? LocaleKeys.no_more_data.tr(),
-                    style: textTheme.titleMedium?.copyWith(
-                      color: kDarkWhiteColor500,
-                    ),
-                  ),
-                  if (lastUpdated != null)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: 5.0,
+            messageBuilder:
+                (
+                  BuildContext context,
+                  IndicatorState state,
+                  String? text,
+                  DateTime? lastUpdated,
+                ) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        text ?? LocaleKeys.no_more_data.tr(),
+                        style: textTheme.titleMedium?.copyWith(
+                          color: kDarkWhiteColor500,
+                        ),
                       ),
+                      if (lastUpdated != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 5.0),
+                          child: Text(
+                            '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: timeFormat)}',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: kGrayColor500,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            textBuilder:
+                (BuildContext context, IndicatorState state, String text) =>
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
-                        '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: timeFormat)}',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: kGrayColor500,
+                        text,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: kDarkWhiteColor500,
                         ),
                       ),
                     ),
-                ],
-              ),
-            ),
-            textBuilder: (
-              BuildContext context,
-              IndicatorState state,
-              String text,
-            ) =>
-                Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-              ),
-              child: Text(
-                text,
-                style: textTheme.titleMedium?.copyWith(
-                  color: kDarkWhiteColor500,
-                ),
-              ),
-            ),
             dragText: LocaleKeys.pull_to_refresh.tr(),
             armedText: LocaleKeys.drop_to_refresh.tr(),
             readyText: LocaleKeys.refreshing.tr(),
@@ -170,127 +150,157 @@ class FinancialHistoryContractsPage extends StatelessWidget {
             noMoreText: LocaleKeys.no_more_data.tr(),
             showMessage: false,
           ),
-          childBuilder: (
-            BuildContext context,
-            ScrollPhysics physics,
-          ) =>
+          childBuilder: (BuildContext context, ScrollPhysics physics) =>
               CustomScrollView(
-            physics: physics,
-            controller: scrollController,
-            slivers: <Widget>[
-              const HeaderLocator.sliver(
-                clearExtent: false,
+                physics: physics,
+                controller: scrollController,
+                slivers: <Widget>[
+                  const HeaderLocator.sliver(clearExtent: false),
+                  ...contracts.isEmpty
+                      ? <Widget>[
+                          state.requestStatus.isLoading &&
+                                  state.queryContracts == null
+                              ? ResponsiveSliverGridList(
+                                  minItemWidth: kMinItemWidthRGL,
+                                  maxItemsPerRow: kMaxItemsPerRowRGL,
+                                  verticalGridMargin: kVerticalGridMargin,
+                                  verticalGridSpacing:
+                                      kVerticalGridSpacingRGL + 10,
+                                  sliverChildBuilderDelegateOptions:
+                                      kSliverChildBuilderDelegateOptionsRGL,
+                                  horizontalGridMargin:
+                                      kHorizontalGridSpacingRGL,
+                                  children: List<Widget>.generate(
+                                    10,
+                                    (int i) => ContractRecord(
+                                      user: null,
+                                      contract: DummyData.contracts.first,
+                                      previousContract: null,
+                                      margin: EdgeInsets.zero,
+                                      contractTextPadding: contractTextPadding,
+                                      currency: currency,
+                                      isShimmer: true,
+                                    ),
+                                  ),
+                                )
+                              : SliverPadding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    40,
+                                    size.height * .2,
+                                    40,
+                                    0,
+                                  ),
+                                  sliver: SliverToBoxAdapter(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.max,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: <Widget>[
+                                        // Contract asset image
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12.0,
+                                          ),
+                                          child: Image.asset(
+                                            AppStrings.contractChangesImage,
+                                            height: 100,
+                                            width: 100,
+                                          ),
+                                        ),
+
+                                        // No contract history
+                                        Text(
+                                          LocaleKeys
+                                              .no_contract_changes_until_now
+                                              .tr(),
+                                          style: emptyListTextStyle,
+                                          textAlign: TextAlign.center,
+                                        ),
+
+                                        // No contract history description
+                                        Text(
+                                          LocaleKeys
+                                              .no_contract_changes_until_now_description
+                                              .tr(),
+                                          style: emptyListDescriptionTextStyle,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                        ]
+                      : <Widget>[
+                          ResponsiveSliverGridList(
+                            minItemWidth: kMinItemWidthRGL,
+                            maxItemsPerRow: kMaxItemsPerRowRGL,
+                            verticalGridSpacing: kVerticalGridSpacingRGL,
+                            sliverChildBuilderDelegateOptions:
+                                kSliverChildBuilderDelegateOptionsRGL,
+                            verticalGridMargin: kVerticalGridMargin,
+                            horizontalGridMargin: kHorizontalGridSpacingRGL,
+                            children: contracts.map((Contract contract) {
+                              // Find the previous contract for the same specialist (not just the next item in the global list)
+                              final List<Contract> previousForSpecialist =
+                                  contracts
+                                      .where(
+                                        (Contract c) =>
+                                            c.specialistId ==
+                                                contract.specialistId &&
+                                            c.createdTime.isBefore(
+                                              contract.createdTime,
+                                            ),
+                                      )
+                                      .toList()
+                                    ..sort(
+                                      (Contract a, Contract b) => a.createdTime
+                                          .compareTo(b.createdTime),
+                                    );
+                              final Contract? previousContract =
+                                  previousForSpecialist.isNotEmpty
+                                  ? previousForSpecialist.last
+                                  : null;
+
+                              final User? user =
+                                  state.specialists
+                                      .where(
+                                        (User u) =>
+                                            u.id == contract.specialistId,
+                                      )
+                                      .isNotEmpty
+                                  ? state.specialists
+                                        .where(
+                                          (User u) =>
+                                              u.id == contract.specialistId,
+                                        )
+                                        .first
+                                  : null;
+
+                              return ContractRecord(
+                                user: user,
+                                isActive: contract.isActive,
+                                contract: contract,
+                                previousContract: previousContract,
+                                margin: EdgeInsets.zero,
+                                dateFormat: dateFormat,
+                                timeFormat: timeFormat,
+                                contractTextPadding: contractTextPadding,
+                                currency: currency,
+                                isShimmer: false,
+                                showPreviousContractWidget:
+                                    (!hasMoreData && state.dateRange == null) ||
+                                    previousContract != null,
+                                noPreviousContractTitle: hasMoreData
+                                    ? LocaleKeys.load_more_contract_changes.tr()
+                                    : null,
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                  if (contracts.isNotEmpty)
+                    const FooterLocator.sliver(clearExtent: false),
+                ],
               ),
-              ...contracts.isEmpty
-                  ? <Widget>[
-                      state.requestStatus.isLoading &&
-                              state.queryContracts == null
-                          ? ResponsiveSliverGridList(
-                              minItemWidth: kMinItemWidthRGL,
-                              maxItemsPerRow: kMaxItemsPerRowRGL,
-                              verticalGridMargin: kVerticalGridMargin,
-                              verticalGridSpacing: kVerticalGridSpacingRGL + 10,
-                              sliverChildBuilderDelegateOptions:
-                                  kSliverChildBuilderDelegateOptionsRGL,
-                              horizontalGridMargin: kHorizontalGridSpacingRGL,
-                              children: List<Widget>.generate(
-                                10,
-                                (int i) => ContractRecord(
-                                  contract: DummyData.contracts.first,
-                                  previousContract: null,
-                                  margin: EdgeInsets.zero,
-                                  contractTextPadding: contractTextPadding,
-                                  currency: currency,
-                                  isShimmer: true,
-                                ),
-                              ),
-                            )
-                          : SliverPadding(
-                              padding: EdgeInsets.fromLTRB(
-                                40,
-                                size.height * .2,
-                                40,
-                                0,
-                              ),
-                              sliver: SliverToBoxAdapter(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: <Widget>[
-                                    // Contract asset image
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12.0,
-                                      ),
-                                      child: Image.asset(
-                                        AppStrings.contractChangesImage,
-                                        height: 100,
-                                        width: 100,
-                                      ),
-                                    ),
-
-                                    // No contract history
-                                    Text(
-                                      LocaleKeys.no_contract_changes_until_now
-                                          .tr(),
-                                      style: emptyListTextStyle,
-                                      textAlign: TextAlign.center,
-                                    ),
-
-                                    // No contract history description
-                                    Text(
-                                      LocaleKeys
-                                          .no_contract_changes_until_now_description
-                                          .tr(),
-                                      style: emptyListDescriptionTextStyle,
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                    ]
-                  : <Widget>[
-                      ResponsiveSliverGridList(
-                        minItemWidth: kMinItemWidthRGL,
-                        maxItemsPerRow: kMaxItemsPerRowRGL,
-                        verticalGridSpacing: kVerticalGridSpacingRGL,
-                        sliverChildBuilderDelegateOptions:
-                            kSliverChildBuilderDelegateOptionsRGL,
-                        verticalGridMargin: kVerticalGridMargin,
-                        horizontalGridMargin: kHorizontalGridSpacingRGL,
-                        children: contracts.map(
-                          (Contract contract) {
-                            final Contract? previousContract =
-                                contracts.getNext(contract);
-
-                            return ContractRecord(
-                              isActive: contract.isActive,
-                              contract: contract,
-                              previousContract: previousContract,
-                              margin: EdgeInsets.zero,
-                              dateFormat: dateFormat,
-                              timeFormat: timeFormat,
-                              contractTextPadding: contractTextPadding,
-                              currency: currency,
-                              isShimmer: false,
-                              showPreviousContractWidget:
-                                  (!hasMoreData && state.dateRange == null) ||
-                                      previousContract != null,
-                              noPreviousContractTitle: hasMoreData
-                                  ? LocaleKeys.load_more_contract_changes.tr()
-                                  : null,
-                            );
-                          },
-                        ).toList(),
-                      ),
-                    ],
-              if (contracts.isNotEmpty)
-                const FooterLocator.sliver(
-                  clearExtent: false,
-                ),
-            ],
-          ),
         );
       },
     );

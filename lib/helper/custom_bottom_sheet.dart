@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:lottie/lottie.dart';
 import 'package:otp_autofill/otp_autofill.dart';
@@ -30,6 +32,7 @@ import 'package:salon_template/widgets/invoice_download_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -174,13 +177,15 @@ class CustomBottomSheet {
     bool enableDrag = true,
     double? height,
     EdgeInsetsGeometry? margin,
+    EdgeInsetsGeometry? bodyPadding,
+
     bool useRootNavigator = false,
   }) async {
     const EdgeInsets actionPadding = EdgeInsets.symmetric(
       horizontal: 0,
       vertical: 15.0,
     );
-    const EdgeInsets sheetPadding = EdgeInsets.symmetric(
+    final EdgeInsetsGeometry sheetPadding = const EdgeInsets.symmetric(
       horizontal: 15,
       vertical: 8,
     );
@@ -209,6 +214,7 @@ class CustomBottomSheet {
               onCancel: onCancel,
               cancelText: cancelText,
               actionPadding: actionPadding,
+              bodyPadding: bodyPadding,
               sheetPadding: sheetPadding,
               height: height,
             ),
@@ -250,6 +256,7 @@ class CustomBottomSheet {
           cancelText: cancelText,
           actionPadding: actionPadding,
           sheetPadding: sheetPadding,
+          bodyPadding: bodyPadding,
           height: height,
         ),
       ),
@@ -269,60 +276,73 @@ class CustomBottomSheet {
     double? height,
     EdgeInsetsGeometry? sheetPadding,
     EdgeInsetsGeometry? actionPadding,
-  }) => Container(
-    padding: sheetPadding,
-    decoration: BoxDecoration(color: Colors.white, borderRadius: borderRadius),
-    child: SafeArea(
-      child: Material(
-        color: Colors.transparent,
-        child: SizedBox(
-          height: height,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (title != null)
-                      Container(
-                        color: kWhiteColor,
-                        child: SheetHeader(
-                          title: title,
-                          prefixWidget: prefixWidget,
-                          onCancel: () {
-                            if (onCancel != null) {
-                              onCancel(context);
-                            }
-                            Navigator.of(context).pop();
-                          },
-                          cancelText: cancelText,
-                          actionPadding: actionPadding ?? EdgeInsets.zero,
+    EdgeInsetsGeometry? bodyPadding,
+  }) {
+    final bool useBodyPadding = bodyPadding != null;
+    return Container(
+      padding: useBodyPadding ? null : sheetPadding,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: borderRadius,
+      ),
+      child: SafeArea(
+        child: Material(
+          color: Colors.transparent,
+          child: SizedBox(
+            height: height,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (title != null)
+                        Container(
+                          padding: useBodyPadding ? sheetPadding : null,
+                          color: kWhiteColor,
+                          child: SheetHeader(
+                            title: title,
+                            prefixWidget: prefixWidget,
+                            onCancel: () {
+                              if (onCancel != null) {
+                                onCancel(context);
+                              }
+                              Navigator.of(context).pop();
+                            },
+                            cancelText: cancelText,
+                            actionPadding: actionPadding ?? EdgeInsets.zero,
+                          ),
+                        ),
+                      Expanded(
+                        child: Padding(
+                          padding: bodyPadding ?? EdgeInsets.zero,
+                          child: widget.call(context),
                         ),
                       ),
-                    Expanded(child: widget.call(context)),
-                  ],
-                ),
-              ),
-              if (onConfirm != null)
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: actionPadding ?? EdgeInsets.zero,
-                    child: ElevatedButton(
-                      onPressed: () => onConfirm.call(context),
-                      child: Text(confirmText ?? LocaleKeys.confirm.tr()),
-                    ),
+                    ],
                   ),
                 ),
-            ],
+                if (onConfirm != null)
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: actionPadding ?? EdgeInsets.zero,
+                      child: ElevatedButton(
+                        onPressed: () => onConfirm.call(context),
+                        child: Text(confirmText ?? LocaleKeys.confirm.tr()),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   /// Shows the custom bottom sheet with full customization.
   ///
@@ -391,6 +411,8 @@ class CustomBottomSheet {
     required BuildContext context,
     required String currency,
     required double actualPrice,
+    String? reservationId,
+    bool isEdit = false,
 
     /// Optional: A ValueNotifier that allows dynamic updates to enableNearpay
     /// after the sheet is already open. This is useful when the value comes
@@ -405,6 +427,25 @@ class CustomBottomSheet {
     )?
     onConfirm,
   }) async {
+    final EventSender? eventSender = GetIt.I.isRegistered<EventSender>()
+        ? GetIt.I<EventSender>()
+        : null;
+    final ShareekEventTags eventTags = ShareekEventTags.instance;
+
+    // Track payment screen view
+    if (reservationId != null) {
+      eventSender?.addEvent(
+        AnalyticsEvent(
+          eventTags.payAppointmentScreen,
+          properties: <String, dynamic>{
+            'is_shareek_pay_enabled': enableNearpayNotifier?.value == true,
+            'selected_payment_method':
+                (defaultPaymentMethod ?? PaymentMethod.credit).name,
+          },
+        ),
+      );
+    }
+
     bool showNearpay = false;
     PaymentMethod selectedPaymentMethod =
         defaultPaymentMethod ?? PaymentMethod.credit;
@@ -429,6 +470,16 @@ class CustomBottomSheet {
     creditController.text = credit > 0 ? credit.toString() : '';
 
     void changePaymentMethod(PaymentMethod paymentMethod) {
+      if (reservationId != null) {
+        eventSender?.addEvent(
+          AnalyticsEvent(
+            eventTags.changePaymentMethod,
+            properties: <String, dynamic>{
+              'selected_payment_method': paymentMethod.name,
+            },
+          ),
+        );
+      }
       // Capture previous values & edited flags before clearing
       final double prevCash = cash;
       final double prevCredit = credit;
@@ -635,6 +686,9 @@ class CustomBottomSheet {
       final double constrainedCashValue = cashValue.clamp(0.0, maxCashAllowed);
 
       setState(() {
+        if (reservationId != null && value.isNotEmpty) {
+          eventSender?.addEvent(AnalyticsEvent(eventTags.editPaidAmout));
+        }
         cash = constrainedCashValue;
         cashUserEdited =
             value.isNotEmpty; // Only mark as edited if there's actual content
@@ -684,6 +738,9 @@ class CustomBottomSheet {
       );
 
       setState(() {
+        if (reservationId != null && value.isNotEmpty) {
+          eventSender?.addEvent(AnalyticsEvent(eventTags.editPaidAmout));
+        }
         credit = constrainedCreditValue;
         creditUserEdited =
             value.isNotEmpty; // Only mark as edited if there's actual content
@@ -773,6 +830,17 @@ class CustomBottomSheet {
                                   isLoading: isLoading,
                                   onToggle: (bool value) {
                                     setState(() => useNearpay = value);
+                                    if (reservationId != null) {
+                                      eventSender?.addEvent(
+                                        AnalyticsEvent(
+                                          value
+                                              ? eventTags
+                                                    .enableShareekPayClicked
+                                              : eventTags
+                                                    .disableShareekPayClicked,
+                                        ),
+                                      );
+                                    }
                                   },
                                 ),
                                 kGap30,
@@ -1215,6 +1283,15 @@ class CustomBottomSheet {
                                 return;
                               }
 
+                              // Track confirm button click (only for new appointments)
+                              if (!isEdit) {
+                                eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    eventTags.confirmNewAppointmentClicked,
+                                  ),
+                                );
+                              }
+
                               bool closeSheet = true;
 
                               final double finalCredit =
@@ -1225,6 +1302,18 @@ class CustomBottomSheet {
                                   showNearpay &&
                                   useNearpay &&
                                   finalCredit > 0;
+
+                              // Track confirm appointment payment (for existing appointments)
+                              if (isEdit && reservationId != null) {
+                                eventSender?.addEvent(
+                                  AnalyticsEvent(
+                                    shouldUseNearpay
+                                        ? eventTags
+                                              .confirmAppointmentPaymentWithShareekPay
+                                        : eventTags.confirmAppointmentPayment,
+                                  ),
+                                );
+                              }
 
                               Tuple5<PaymentMethod, double, double, bool, bool>
                               resultTuple =
@@ -1409,6 +1498,15 @@ class CustomBottomSheet {
     DateTime? maxDate,
     DateTime? startDate,
     DateTime? endDate,
+
+    // Optional defaults that reset should return to. If null, reset will
+    // use the 'natural' defaults (range mode, all months selected, no period).
+    bool? defaultIsDateFilterFixed,
+    bool? defaultIsAllMonthsSelected,
+    PeriodFilter? defaultPeriodFilter,
+    DateTime? defaultStartDate,
+    DateTime? defaultEndDate,
+
     Function(
       DateTime? startDate,
       DateTime? endDate,
@@ -1464,12 +1562,12 @@ class CustomBottomSheet {
                 },
                 children: <Widget>[
                   ToggleOption(
-                    title: LocaleKeys.range.tr(),
+                    title: LocaleKeys.range.tr().capitalizeFirst,
                     isSelected: !currentIsDateFilterFixed,
                     minWidth: 120,
                   ),
                   ToggleOption(
-                    title: LocaleKeys.months.tr(),
+                    title: LocaleKeys.months.tr().capitalizeFirst,
                     isSelected: currentIsDateFilterFixed,
                     minWidth: 120,
                   ),
@@ -1897,8 +1995,36 @@ class CustomBottomSheet {
                     flex: 2,
                     child: ElevatedButton(
                       onPressed: () => setState(() {
-                        dateRange = null;
-                        dateRangeController.selectedRange = null;
+                        // Clear or restore defaults
+                        if (defaultStartDate != null ||
+                            defaultEndDate != null) {
+                          dateRange = PickerDateRange(
+                            defaultStartDate,
+                            defaultEndDate,
+                          );
+                          dateRangeController.selectedRange = dateRange;
+                        } else {
+                          dateRange = null;
+                          dateRangeController.selectedRange = null;
+                        }
+
+                        currentPeriodFilter = defaultPeriodFilter;
+                        currentIsDateFilterFixed =
+                            defaultIsDateFilterFixed ?? false;
+                        currentIsAllMonthsSelected =
+                            defaultIsAllMonthsSelected ?? true;
+
+                        // Reset selected year to default or current year
+                        final DateTime selected =
+                            defaultStartDate ?? DateTime.now();
+                        selectedYear.text = selected.year.toString();
+
+                        // Go to corresponding page
+                        pageController.animateToPage(
+                          currentIsDateFilterFixed ? 1 : 0,
+                          duration: kThemeAnimationDuration,
+                          curve: Curves.easeInOut,
+                        );
                       }),
                       style: kElevatedOutlinedButtonTheme,
                       child: FittedBox(
@@ -2057,6 +2183,8 @@ class CustomBottomSheet {
                           length: 6,
                           defaultPinTheme: kDefaultPinTheme,
                           focusedPinTheme: kFocusedPinTheme,
+                          separatorBuilder: (int index) =>
+                              const SizedBox(width: 8),
                           onChanged: (String value) {
                             // Clear error when user starts typing
                             if (errorMessage != null) {
@@ -2326,7 +2454,7 @@ class CustomBottomSheet {
                         Expanded(
                           child: ElevatedButton(
                             style: kElevatedOutlinedButtonTheme,
-                            onPressed: () => appRouter.maybePop(),
+                            onPressed: () => Navigator.of(context).pop(),
                             child: Text(LocaleKeys.close.tr()),
                           ),
                         ),
@@ -2444,10 +2572,11 @@ class _SmartPayWidget extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
+                    spacing: 16,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
                       // Smart Pay Icon
                       _buildIcon(isActive, showDisabledState),
-                      const SizedBox(width: 16),
 
                       // Content section
                       Expanded(
@@ -2458,8 +2587,6 @@ class _SmartPayWidget extends StatelessWidget {
                           showDisabledState,
                         ),
                       ),
-
-                      const SizedBox(width: 16),
 
                       // Toggle switch
                       _buildToggle(showDisabledState, _isCheckingAvailability),

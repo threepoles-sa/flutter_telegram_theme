@@ -18,36 +18,34 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
-
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/cubit/financial_history_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/widgets/financial_history_filter_button.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
-import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/contract_record.dart';
 import 'package:sharik_app_core/widgets/incentive_card.dart';
-import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:world_countries/world_countries.dart';
-import 'package:salon_template/helper/permission_helper.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 
 part 'financial_history_contracts_page.dart';
 part 'financial_history_incentives_page.dart';
 
 @RoutePage()
 class FinancialHistoryView extends StatefulWidget {
-  final String specialistId;
+  final String? specialistId;
   final QueryList<Contract>? initQueryContracts;
   final QueryList<Incentive>? initQueryIncentives;
   final Function(Incentive incentive)? onIncentiveUpdated;
 
   const FinancialHistoryView({
-    @PathParam('id') required this.specialistId,
+    @PathParam('id') this.specialistId,
     this.initQueryContracts,
     this.initQueryIncentives,
     this.onIncentiveUpdated,
@@ -58,7 +56,8 @@ class FinancialHistoryView extends StatefulWidget {
   State<FinancialHistoryView> createState() => _FinancialHistoryViewState();
 }
 
-class _FinancialHistoryViewState extends State<FinancialHistoryView> {
+class _FinancialHistoryViewState extends State<FinancialHistoryView>
+    with SingleTickerProviderStateMixin {
   final AppServices appServices = GetIt.I<AppServices>();
   late final User currentUser;
   late final bool isAdmin = PermissionHelper.hasAnyPermission(<Object?>[
@@ -66,14 +65,14 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
     PermissionKey.viewTeamIncentivesDeductions,
   ]);
   final PageController pageController = PageController();
+  late final TabController tabController = TabController(
+    length: 2,
+    vsync: this,
+  );
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final EasyRefreshController incentivesRefreshController =
       EasyRefreshController();
   final ScrollController scrollController = ScrollController();
-
-  final DateRangePickerController dateRangeController =
-      DateRangePickerController();
-  final TextEditingController selectedYear = TextEditingController();
 
   @override
   void initState() {
@@ -85,51 +84,15 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
   void dispose() {
     super.dispose();
     pageController.dispose();
+    tabController.dispose();
     easyRefreshController.dispose();
     incentivesRefreshController.dispose();
     scrollController.dispose();
-    dateRangeController.dispose();
-    selectedYear.dispose();
   }
-
-  Widget getFilterTab({
-    required String title,
-    required Function() onPressed,
-    required TextTheme textTheme,
-  }) => Expanded(
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onPressed,
-      child: Container(
-        decoration: kContainerDecoration,
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        margin: const EdgeInsets.fromLTRB(0, 12, 0, 20),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Text(
-              title,
-              style: textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor500),
-            ),
-            const Padding(
-              padding: EdgeInsetsDirectional.only(start: 8.0),
-              child: Icon(
-                Icons.expand_more_outlined,
-                color: kDarkWhiteColor500,
-                size: 16,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-
-    final StackRouter appRouter = context.appRouter;
 
     const EdgeInsetsGeometry contractTextPadding = EdgeInsets.symmetric(
       vertical: 2.0,
@@ -204,258 +167,172 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                       state.userPreferences.dateFormat,
                       state.salonSettings?.currency,
                     ),
-                builder: (BuildContext context, Tuple3<String, String, Currency?> settings) {
-                  final String timeFormat = settings.value1;
-                  final String dateFormat = settings.value2;
-                  final String currency = settings.value3?.code ?? '';
+                builder:
+                    (
+                      BuildContext context,
+                      Tuple3<String, String, Currency?> settings,
+                    ) {
+                      final String timeFormat = settings.value1;
+                      final String dateFormat = settings.value2;
+                      final String currency = settings.value3?.code ?? '';
 
-                  return Column(
-                    children: <Widget>[
-                      // Filters
-                      BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
-                        buildWhen:
-                            (
-                              FinancialHistoryState previous,
-                              FinancialHistoryState current,
-                            ) =>
-                                previous.isContractShown !=
-                                    current.isContractShown ||
-                                previous.dateRange != current.dateRange ||
-                                previous.isAllMonthsSelected !=
-                                    current.isAllMonthsSelected ||
-                                previous.isDateFilterFixed !=
-                                    current.isDateFilterFixed,
-                        builder:
-                            (
-                              BuildContext context,
-                              FinancialHistoryState state,
-                            ) => Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                              ),
-                              child: Row(
-                                spacing: 14,
-                                children: <Widget>[
-                                  getFilterTab(
-                                    textTheme: textTheme,
-                                    title: state.isContractShown
-                                        ? LocaleKeys.contract_changes.tr()
-                                        : LocaleKeys.incentives_and_deductions
-                                              .tr(),
-                                    onPressed: () => CustomBottomSheet.show(
-                                      context,
-                                      height: 350,
-                                      title: LocaleKeys.the_change.tr(),
-                                      widget: (BuildContext sheetContext) => Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          // Title
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 16,
-                                            ),
-                                            child: Text(
-                                              LocaleKeys.record_changes.tr(),
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                  ),
-                                            ),
-                                          ),
+                      Future<String?> applyFinancialHistoryFilters(
+                        FinancialHistoryFilterResult r,
+                      ) async {
+                        final String? normalizedUserId =
+                            r.selectedUserId == widget.specialistId
+                            ? null
+                            : r.selectedUserId;
+                        context.read<FinancialHistoryCubit>().setSelectedUserId(
+                          normalizedUserId,
+                        );
+                        context.read<FinancialHistoryCubit>().setDateRange(
+                          r.dateRange,
+                        );
+                        final String? errorMessage = await context
+                            .read<FinancialHistoryCubit>()
+                            .initData();
+                        if (errorMessage != null && context.mounted) {
+                          CustomSnackBar.error(context, message: errorMessage);
+                        }
+                        return errorMessage;
+                      }
 
-                                          // Radio buttons for contracts and incentives
-                                          Container(
-                                            margin: const EdgeInsets.only(
-                                              bottom: 16,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              border: Border.all(
-                                                color: state.isContractShown
-                                                    ? kPrimaryColor
-                                                    : kLighterGrayColor,
-                                                width: 1.5,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                            ),
-                                            child: RadioListTile<bool>(
-                                              title: Text(
-                                                LocaleKeys.contract_changes
-                                                    .tr(),
-                                                style: textTheme.bodyLarge,
-                                              ),
-                                              value: true,
-                                              shape: InputBorder.none,
-                                              groupValue: state.isContractShown,
-                                              contentPadding: EdgeInsets.zero,
-                                              onChanged: (bool? value) {
-                                                appRouter.maybePop();
-                                                pageController.animateToPage(
-                                                  value! ? 0 : 1,
-                                                  duration:
-                                                      kThemeAnimationDuration,
-                                                  curve: Curves.easeInOut,
-                                                );
-
-                                                // Update the state
-                                                context
-                                                    .read<
-                                                      FinancialHistoryCubit
-                                                    >()
-                                                    .toggleContract(value);
-                                              },
-                                            ),
-                                          ),
-
-                                          Container(
-                                            margin: const EdgeInsets.only(
-                                              bottom: 16,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              border: Border.all(
-                                                color: !state.isContractShown
-                                                    ? kPrimaryColor
-                                                    : kLighterGrayColor,
-                                                width: 1.5,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                            ),
-                                            child: RadioListTile<bool>(
-                                              title: Text(
-                                                LocaleKeys
-                                                    .incentives_and_deductions
-                                                    .tr(),
-                                                style: textTheme.bodyLarge,
-                                              ),
-                                              value: false,
-                                              groupValue: state.isContractShown,
-                                              contentPadding: EdgeInsets.zero,
-                                              shape: InputBorder.none,
-                                              onChanged: (bool? value) {
-                                                appRouter.maybePop();
-                                                pageController.animateToPage(
-                                                  value! ? 0 : 1,
-                                                  duration:
-                                                      kThemeAnimationDuration,
-                                                  curve: Curves.easeInOut,
-                                                );
-
-                                                // Update the state
-                                                context
-                                                    .read<
-                                                      FinancialHistoryCubit
-                                                    >()
-                                                    .toggleContract(value);
-                                              },
-                                            ),
-                                          ),
+                      return Column(
+                        children: <Widget>[
+                          // Filters
+                          BlocBuilder<
+                            FinancialHistoryCubit,
+                            FinancialHistoryState
+                          >(
+                            buildWhen:
+                                (
+                                  FinancialHistoryState previous,
+                                  FinancialHistoryState current,
+                                ) =>
+                                    previous.specialists !=
+                                        current.specialists ||
+                                    previous.selectedUserId !=
+                                        current.selectedUserId ||
+                                    previous.dateRange != current.dateRange ||
+                                    previous.isAllMonthsSelected !=
+                                        current.isAllMonthsSelected ||
+                                    previous.isDateFilterFixed !=
+                                        current.isDateFilterFixed,
+                            builder:
+                                (
+                                  BuildContext context,
+                                  FinancialHistoryState state,
+                                ) => Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                  ),
+                                  child: Column(
+                                    spacing: 14,
+                                    children: <Widget>[
+                                      UnderlineTabs(
+                                        tabs: <String>[
+                                          LocaleKeys.contract_changes,
+                                          LocaleKeys.incentives_and_deductions,
                                         ],
+                                        controller: tabController,
+                                        fillWidth: true,
+                                        slim: true,
+                                        backgroundColor: Colors.transparent,
+                                        onTap: (int index) {
+                                          pageController.animateToPage(
+                                            index,
+                                            duration: kThemeAnimationDuration,
+                                            curve: Curves.easeInOut,
+                                          );
+                                        },
                                       ),
-                                    ),
-                                  ),
-                                  getFilterTab(
-                                    textTheme: textTheme,
-                                    title: state.dateRange == null
-                                        ? LocaleKeys.date.tr()
-                                        : '${state.dateRange!.startDate?.formatDate(dateFormat: dateFormat)} - ${state.dateRange!.endDate?.formatDate(dateFormat: dateFormat)}',
-                                    onPressed: () =>
-                                        CustomBottomSheet.filterDatePicker(
-                                          context: context,
-                                          maxDate: DateTime.now(),
-                                          endDate: state.dateRange?.endDate,
-                                          startDate: state.dateRange?.startDate,
-                                          isAllMonthsSelected:
-                                              state.isAllMonthsSelected,
-                                          isDateFilterFixed:
-                                              state.isDateFilterFixed,
-                                          onConfirm:
-                                              (
-                                                DateTime? startDate,
-                                                DateTime? endDate,
-                                                PeriodFilter? periodFilter,
-                                                bool isDateFilterFixed,
-                                                bool isAllMonthsSelected,
-                                              ) {
-                                                context
-                                                    .read<
-                                                      FinancialHistoryCubit
-                                                    >()
-                                                    .setDateRange(
-                                                      startDate == null &&
-                                                              endDate == null
-                                                          ? null
-                                                          : PickerDateRange(
-                                                              startDate ??
-                                                                  endDate,
-                                                              endDate ??
-                                                                  startDate,
-                                                            ),
-                                                    );
-                                                pageController.offset == 0
-                                                    ? easyRefreshController
-                                                          .callRefresh(
-                                                            force: true,
-                                                            scrollController:
-                                                                scrollController,
-                                                          )
-                                                    : incentivesRefreshController
-                                                          .callRefresh(
-                                                            force: true,
-                                                            scrollController:
-                                                                scrollController,
-                                                          );
-                                              },
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: FinancialHistoryFilterButton(
+                                          activeCount: () {
+                                            int count = 0;
+                                            if (state.dateRange?.startDate !=
+                                                    null ||
+                                                state.dateRange?.endDate !=
+                                                    null) {
+                                              count += 1;
+                                            }
+                                            if (state.selectedUserId != null) {
+                                              count += 1;
+                                            }
+                                            return count;
+                                          }(),
+                                          onTap: () =>
+                                              FinancialHistoryFiltersSheet.show(
+                                                context: context,
+                                                initialDateRange:
+                                                    state.dateRange,
+                                                initialUserId:
+                                                    state.selectedUserId ??
+                                                    widget.specialistId,
+                                                specialists: state.specialists,
+                                                showUsersFilter: isAdmin,
+                                                onApply:
+                                                    applyFinancialHistoryFilters,
+                                              ),
                                         ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                      ),
+                                ),
+                          ),
 
-                      // Records
-                      Expanded(
-                        child: PageView(
-                          controller: pageController,
-                          onPageChanged: (int index) => context
-                              .read<FinancialHistoryCubit>()
-                              .toggleContract(index == 0),
-                          children: <Widget>[
-                            // Contracts Page
-                            FinancialHistoryContractsPage(
-                              dateFormat: dateFormat,
-                              timeFormat: timeFormat,
-                              currency: currency,
-                              emptyListTextStyle: emptyListTextStyle,
-                              emptyListDescriptionTextStyle:
-                                  emptyListDescriptionTextStyle,
-                              contractTextPadding: contractTextPadding,
-                              easyRefreshController: easyRefreshController,
-                              scrollController: scrollController,
-                            ),
+                          // Records
+                          Expanded(
+                            child: PageView(
+                              controller: pageController,
+                              onPageChanged: (int index) {
+                                try {
+                                  tabController.animateTo(
+                                    index,
+                                    duration: kThemeAnimationDuration,
+                                    curve: Curves.easeInOut,
+                                  );
+                                } catch (_) {
+                                  // ignore if controller not ready
+                                }
+                              },
+                              children: <Widget>[
+                                // Contracts Page
+                                FinancialHistoryContractsPage(
+                                  dateFormat: dateFormat,
+                                  timeFormat: timeFormat,
+                                  currency: currency,
+                                  emptyListTextStyle: emptyListTextStyle,
+                                  emptyListDescriptionTextStyle:
+                                      emptyListDescriptionTextStyle,
+                                  contractTextPadding: contractTextPadding,
+                                  easyRefreshController: easyRefreshController,
+                                  scrollController: scrollController,
+                                ),
 
-                            // Incentives Page
-                            FinancialHistoryIncentivesPage(
-                              currentUser: currentUser,
-                              onIncentiveUpdated: widget.onIncentiveUpdated,
-                              dateFormat: dateFormat,
-                              timeFormat: timeFormat,
-                              currency: currency,
-                              emptyListTextStyle: emptyListTextStyle,
-                              emptyListDescriptionTextStyle:
-                                  emptyListDescriptionTextStyle,
-                              scrollController: scrollController,
-                              easyRefreshController:
-                                  incentivesRefreshController,
-                              contractTextPadding: contractTextPadding,
+                                // Incentives Page
+                                FinancialHistoryIncentivesPage(
+                                  currentUser: currentUser,
+                                  onIncentiveUpdated: widget.onIncentiveUpdated,
+                                  dateFormat: dateFormat,
+                                  timeFormat: timeFormat,
+                                  currency: currency,
+                                  emptyListTextStyle: emptyListTextStyle,
+                                  emptyListDescriptionTextStyle:
+                                      emptyListDescriptionTextStyle,
+                                  scrollController: scrollController,
+                                  easyRefreshController:
+                                      incentivesRefreshController,
+                                  contractTextPadding: contractTextPadding,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                },
+                          ),
+                        ],
+                      );
+                    },
               ),
         ),
       ),

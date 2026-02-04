@@ -307,24 +307,30 @@ class _RoleCard extends StatelessWidget {
             child: Row(
               spacing: 16,
               children: <Widget>[
-                // Icon
-                _RoleIcon(
-                  roleIcon: roleIcon,
-                  isSelected: isSelected,
-                  role: role,
-                ),
-
-                // Title and description
-                Expanded(
-                  child: _RoleTextContent(
-                    roleTitle: roleTitle,
-                    roleDescription: roleDescription,
+                // Icon (faded when coming soon)
+                Opacity(
+                  opacity: 1.0,
+                  child: _RoleIcon(
+                    roleIcon: roleIcon,
                     isSelected: isSelected,
-                    textTheme: textTheme,
+                    role: role,
                   ),
                 ),
 
-                // Selection indicator
+                // Title and description (faded when coming soon)
+                Expanded(
+                  child: Opacity(
+                    opacity: 1.0,
+                    child: _RoleTextContent(
+                      roleTitle: roleTitle,
+                      roleDescription: roleDescription,
+                      isSelected: isSelected,
+                      textTheme: textTheme,
+                    ),
+                  ),
+                ),
+
+                // Soon badge or selection indicator (badge stays fully opaque)
                 _SelectionIndicator(isSelected: isSelected),
               ],
             ),

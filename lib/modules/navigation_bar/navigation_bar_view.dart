@@ -8,6 +8,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/widgets/adaptive_navigation_scaffold.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
@@ -41,6 +42,7 @@ class _NavigationBarViewState extends State<NavigationBarView> {
     final List<PageRouteInfo> routes = <PageRouteInfo>[
       // Reservations - shown if user has permission
       if (canViewAppointments) const ReservationManagementBaseRoute(),
+
       // Purchases - shown if user has permission
       if (canViewPurchases) const PurchasesManagementBaseRoute(),
       const ReportsRoute(),
@@ -80,48 +82,88 @@ class _NavigationBarViewState extends State<NavigationBarView> {
               BuildContext context,
               Widget child,
               PageController pageController,
-            ) {
-              final TabsRouter tabsRouter = AutoTabsRouter.of(context);
-              final int index = tabsRouter.activeIndex;
+            ) => _buildAdaptiveLayout(
+              context,
+              child,
+              canViewAppointments,
+              canViewPurchases,
+            ),
+      ),
+    );
+  }
 
-              if (!_isInit) {
-                _isInit = true;
+  Widget _buildAdaptiveLayout(
+    BuildContext context,
+    Widget child,
+    bool canViewAppointments,
+    bool canViewPurchases,
+  ) {
+    final TabsRouter tabsRouter = AutoTabsRouter.of(context);
+    final int index = tabsRouter.activeIndex;
 
-                if (GetIt.I.isRegistered<TabsRouter>()) {
-                  GetIt.I.unregister<TabsRouter>();
-                }
+    if (!_isInit) {
+      _isInit = true;
 
-                GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
-              }
+      if (GetIt.I.isRegistered<TabsRouter>()) {
+        GetIt.I.unregister<TabsRouter>();
+      }
 
-              return PopScope(
-                canPop: true,
-                onPopInvoked: (bool value) => context
-                    .read<NavigationCubit>()
-                    .onPop(context: context, page: tabsRouter.pageCount),
-                child: BlocBuilder<NavigationCubit, NavigationState>(
-                  builder: (BuildContext context, NavigationState state) =>
-                      AdaptiveNavigationScaffold(
-                        body: child,
-                        salon: state.salon,
-                        user: state.user,
-                        canViewAppointments: canViewAppointments,
-                        canViewPurchases: canViewPurchases,
-                        // Map TabsRouter index to bottom navigation index.
-                        // When both Appointments and Purchases are visible
-                        // the action button occupies the middle slot (index 2),
-                        // so tabs with index > 1 need to be shifted by +1.
-                        currentIndex: (canViewAppointments && canViewPurchases)
-                            ? (index > 1 ? index + 1 : index)
-                            : index,
-                        pageController: tabsRouter,
-                        onIndexChanged: (int newIndex) => context
-                            .read<NavigationCubit>()
-                            .changePage(newIndex),
-                      ),
-                ),
+      GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
+    }
+
+    // Determine the body content.
+    // Avoid AnimatedSwitcher here to prevent duplicate GlobalKey issues
+    // with AutoTabsRouter's internal AutoPageView during transitions.
+    final Widget bodyContent = child;
+
+    return PopScope(
+      canPop: true,
+      onPopInvoked: (bool value) => context.read<NavigationCubit>().onPop(
+        context: context,
+        page: tabsRouter.pageCount,
+      ),
+      child: BlocBuilder<NavigationCubit, NavigationState>(
+        builder: (BuildContext context, NavigationState state) {
+          AdaptiveNavigationScaffold scaffoldBuilder(bool visible) =>
+              AdaptiveNavigationScaffold(
+                body: bodyContent,
+                salon: state.salon,
+                user: state.user,
+                canViewAppointments: canViewAppointments,
+                canViewPurchases: canViewPurchases,
+                isNavBarVisible: visible,
+                // Pass TabsRouter's page index (0-based) to children; they
+                // will map it to their own selected index/display as needed.
+                currentIndex: index,
+                pageController: tabsRouter,
+                onIndexChanged: (int newIndex) =>
+                    context.read<NavigationCubit>().changePage(newIndex),
               );
-            },
+
+          if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
+            final ReservationManagementCubit resCubit =
+                GetIt.I<ReservationManagementCubit>();
+            return BlocBuilder<
+              ReservationManagementCubit,
+              ReservationManagementState
+            >(
+              bloc: resCubit,
+              buildWhen:
+                  (
+                    ReservationManagementState previous,
+                    ReservationManagementState current,
+                  ) => previous.viewMode != current.viewMode,
+              builder:
+                  (BuildContext ctx, ReservationManagementState resState) =>
+                      scaffoldBuilder(
+                        resState.viewMode == ReservationViewMode.list ||
+                            resState.viewMode == ReservationViewMode.currentDay,
+                      ),
+            );
+          }
+
+          return scaffoldBuilder(true);
+        },
       ),
     );
   }

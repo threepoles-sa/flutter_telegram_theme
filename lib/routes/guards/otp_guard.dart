@@ -7,7 +7,7 @@ class OtpGuard extends AutoRouteGuard {
     if (resolver.route.args != null) {
       resolver.next(true);
     } else {
-      resolver.redirectUntil(const LoginRoute());
+      resolver.redirectUntil(OnboardingRoute());
     }
   }
 }

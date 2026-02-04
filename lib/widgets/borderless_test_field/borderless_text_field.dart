@@ -48,11 +48,15 @@ class BorderlessTextField extends StatelessWidget {
   final TextStyle? style;
 
   final bool autofocus;
+  final double? height;
 
   final InputDecoration? inputDecoration;
 
   final TextDirection? textDirection;
   final TextAlign textAlign;
+
+  /// Use onboarding theme colors (dark background compatible)
+  final bool useOnboardingTheme;
   final String? hintText;
 
   const BorderlessTextField({
@@ -83,9 +87,11 @@ class BorderlessTextField extends StatelessWidget {
     this.initialValue,
     this.style,
     this.autofocus = false,
+    this.height,
     this.inputDecoration,
     this.textDirection,
     this.textAlign = TextAlign.start,
+    this.useOnboardingTheme = false,
     this.hintText,
   });
 
@@ -125,11 +131,22 @@ class BorderlessTextField extends StatelessWidget {
                   onTap: onTap,
                   behavior: HitTestBehavior.opaque,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    height: height,
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     decoration: BoxDecoration(
-                      color: kInputBackgroundColor,
+                      color: useOnboardingTheme
+                          ? const Color(
+                              0x14FFFFFF,
+                            ) // OnboardingStyles.cardColor
+                          : kInputBackgroundColor,
                       borderRadius: kDefaultRadius,
-                      border: Border.all(color: kWhiteColor200),
+                      border: Border.all(
+                        color: useOnboardingTheme
+                            ? const Color(
+                                0x1FFFFFFF,
+                              ) // OnboardingStyles.cardStroke
+                            : kWhiteColor200,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -156,61 +173,55 @@ class BorderlessTextField extends StatelessWidget {
                               onChanged: (String value) {
                                 onChanged?.call(value);
 
-                                if (autoValidate == true) {
-                                  autoValidation(context, value);
-                                }
-                              },
-                              enabled: enabled,
-                              readOnly: readOnly,
-                              minLines: 1,
-                              maxLines: maxLines,
-                              initialValue: initialValue,
-                              onTap: onTap,
-                              validator: (String? value) {
-                                final String? error = validator?.call(value);
-                                context
-                                    .read<BorderlessTextFieldCubit>()
-                                    .setErrorMessage(error);
-                                return error.isBlank ? null : '';
-                              },
-                              cursorColor: kSecondaryColor,
-                              textInputAction: textInputAction,
-                              focusNode: focusNode,
-                              obscureText: isTextObscure,
-                              onEditingComplete: onEditingComplete,
-                              onTapOutside: (PointerDownEvent details) =>
-                                  FocusScope.of(context).unfocus(),
-                              style: style,
-                              decoration:
-                                  inputDecoration ??
-                                  InputDecoration(
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    focusedErrorBorder: InputBorder.none,
-                                    disabledBorder: InputBorder.none,
-                                    errorStyle: const TextStyle(
-                                      height: 0,
-                                      fontSize: 0,
-                                    ),
-                                    label: labelWidget != null
-                                        ? DefaultTextStyle(
-                                            style:
-                                                context.textTheme.labelLarge
-                                                    ?.copyWith(
-                                                      color: kBlackColor,
-                                                      fontSize: 16,
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                    ) ??
-                                                const TextStyle(
-                                                  fontSize: 16,
-                                                  color: kBlackColor,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                            child: labelWidget!,
-                                          )
-                                        : null,
+                            if (autoValidate == true) {
+                              autoValidation(context, value);
+                            }
+                          },
+                          enabled: enabled,
+                          readOnly: readOnly,
+                          minLines: 1,
+                          maxLines: maxLines,
+                          initialValue: initialValue,
+                          onTap: onTap,
+                          validator: (String? value) {
+                            final String? error = validator?.call(value);
+                            context
+                                .read<BorderlessTextFieldCubit>()
+                                .setErrorMessage(error);
+                            return error.isBlank ? null : '';
+                          },
+                          cursorColor: kSecondaryColor,
+                          textInputAction: textInputAction,
+                          focusNode: focusNode,
+                          obscureText: isTextObscure,
+                          onEditingComplete: onEditingComplete,
+                          onTapOutside: (PointerDownEvent details) => FocusScope.of(context).unfocus(),
+                          style: style,
+                          decoration: inputDecoration ??
+                              InputDecoration(
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                focusedErrorBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                errorStyle:
+                                    const TextStyle(height: 0, fontSize: 0),
+                                label: labelWidget != null
+                                    ? DefaultTextStyle(
+                                        style: context.textTheme.labelLarge
+                                                ?.copyWith(
+                                              color: kBlackColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w400,
+                                            ) ??
+                                            const TextStyle(
+                                              fontSize: 16,
+                                              color: kBlackColor,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                        child: labelWidget!,
+                                      )
+                                    : null,
                                     hint: hintText != null
                                         ? DefaultTextStyle(
                                             style:
@@ -229,11 +240,11 @@ class BorderlessTextField extends StatelessWidget {
                                             child: Text(hintText!),
                                           )
                                         : null,
-                                    counterText: '',
-                                  ),
-                            ),
-                          ),
+                                counterText: '',
+                              ),
                         ),
+                      ),
+                    ),
 
                         // Suffix
                         if (suffixWidget != null)

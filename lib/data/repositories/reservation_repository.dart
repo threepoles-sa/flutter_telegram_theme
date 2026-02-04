@@ -40,29 +40,28 @@ class ReservationRepository extends AbstractRepository {
   final String ordersCancel = '${Endpoints.orders}/cancel';
   final String ordersConfirm = '${Endpoints.orders}/confirm';
 
-  DateTime Function(String)? get getSalonLocalTimeFromUtc =>
-      (String utcDateTime) {
-        final String? salonCountryCode =
-            GetIt.I<AppServices>().salon?.countryCode;
-        if (salonCountryCode == null) {
-          return DateTime.parse(utcDateTime).toLocal();
-        }
+  DateTime Function(String)?
+  get getSalonLocalTimeFromUtc => (String utcDateTime) {
+    final String? salonCountryCode = GetIt.I<AppServices>().salon?.countryCode;
+    final ITimezoneService timezoneService = GetIt.I<ITimezoneService>();
 
-        final ITimezoneService timezoneService = GetIt.I<ITimezoneService>();
-        final tz.TZDateTime salonTime = timezoneService.utcToLocalTime(
-          DateTime.parse(utcDateTime).toUtc(),
-          salonCountryCode,
-        );
+    final DateTime? utc = timezoneService.parseServerTimeToUtc(utcDateTime);
+    if (utc == null) {
+      // Keep previous behavior as a last resort.
+      try {
+        return DateTime.parse(utcDateTime).toLocal();
+      } catch (_) {
+        return DateTime.now();
+      }
+    }
 
-        return DateTime(
-          salonTime.year,
-          salonTime.month,
-          salonTime.day,
-          salonTime.hour,
-          salonTime.minute,
-          salonTime.second,
-        );
-      };
+    if (salonCountryCode == null) {
+      return utc.toLocal();
+    }
+
+    // IMPORTANT: return the TZDateTime so the instance carries the salon timezone.
+    return timezoneService.utcToLocalTime(utc, salonCountryCode);
+  };
 
   final LocalReservationDataSource _localReservationDataSource =
       LocalReservationDataSource();
@@ -72,6 +71,36 @@ class ReservationRepository extends AbstractRepository {
     required super.userId,
     required super.salonId,
   });
+
+  // Format a DateTime to server timezone-aware string using the salon timezone.
+  String _formatToServerTimezone(DateTime dt) {
+    final String? salonCountryCode = GetIt.I<AppServices>().salon?.countryCode;
+    final ITimezoneService timezoneService = GetIt.I<ITimezoneService>();
+
+    if (salonCountryCode == null) {
+      // Fallback: use UTC formatting from extension
+      return dt.toUtc().toServerDateTimeOnlyFormat;
+    }
+
+    final tz.Location location = timezoneService.getLocationForCountry(
+      salonCountryCode,
+    );
+
+    // Construct a TZDateTime in the salon's timezone using local datetime components.
+    final tz.TZDateTime salonLocal = tz.TZDateTime(
+      location,
+      dt.year,
+      dt.month,
+      dt.day,
+      dt.hour,
+      dt.minute,
+      dt.second,
+      dt.millisecond,
+      dt.microsecond,
+    );
+
+    return timezoneService.formatToServerTime(salonLocal);
+  }
 
   /// Returns a list of reservations for the current user either is a specialist or a user.
   /// - [oldQueryList] is an optional parameter to get the next page of the reservations.
@@ -126,11 +155,11 @@ class ReservationRepository extends AbstractRepository {
 
       final Map<String, dynamic> queryParameters = <String, dynamic>{
         if (filterData?.isDateFilterNotEmpty ?? false) ...<String, dynamic>{
-          'start_time': filterData!.startDate!.toServerDateOnlyFormat,
+          'start_time': filterData!.startDate!.toLocalServerDateOnlyFormat,
           'end_time':
               (filterData.endDate ??
                       filterData.startDate?.add(const Duration(days: 1)))
-                  ?.toServerDateOnlyFormat,
+                  ?.toLocalServerDateOnlyFormat,
         },
         ...<String, dynamic>{
           if (filterData?.paymentMethods != null)
@@ -280,11 +309,25 @@ class ReservationRepository extends AbstractRepository {
           }
 
           // Prepend any reservations from the initially fetched first page
+          // and avoid duplicates by reservation id (preserve order: first page then remaining).
+          final Set<String?> seenIds = <String?>{};
           final List<Reservation> combined = <Reservation>[];
-          combined.addAll(newQueryList.data);
-          combined.addAll(allReservations);
 
-          // Update newQueryList with all reservations
+          // Add first page items and record ids
+          for (final Reservation r in newQueryList.data) {
+            combined.add(r);
+            seenIds.add(r.id);
+          }
+
+          // Add remaining reservations only if id not already present
+          for (final Reservation r in allReservations) {
+            if (!seenIds.contains(r.id)) {
+              combined.add(r);
+              seenIds.add(r.id);
+            }
+          }
+
+          // Update newQueryList with deduplicated combined reservations
           newQueryList = newQueryList.copyWith(
             data: combined,
             currentPage: totalPages,
@@ -476,12 +519,21 @@ class ReservationRepository extends AbstractRepository {
         if (client.id.isNotBlank) {
           newClient = client;
         } else {
-          await createClient(client).then(
-            (Either<ApiException, Client> value) => value.fold(
-              (ApiException l) => null,
-              (Client r) => newClient = r,
-            ),
+          final Either<ApiException, Client> clientResult = await createClient(
+            client,
           );
+          ApiException? clientError;
+          clientResult.fold(
+            (ApiException l) => clientError = l,
+            (Client r) => newClient = r,
+          );
+
+          // If client creation failed, return the error immediately.
+          if (clientError != null) {
+            return Left<ApiException, Tuple2<Reservation, Client?>>(
+              clientError!,
+            );
+          }
         }
       }
 
@@ -498,10 +550,12 @@ class ReservationRepository extends AbstractRepository {
                       'total': reservation.paidPrice,
                       'amount': reservation.totalPrice,
                       'payment_method': reservation.paymentMethod.name,
-                      'start_time':
-                          reservation.startTime.toServerDateTimeOnlyFormat,
-                      'end_time':
-                          reservation.finishTime.toServerDateTimeOnlyFormat,
+                      'start_time': _formatToServerTimezone(
+                        reservation.startTime,
+                      ),
+                      'end_time': _formatToServerTimezone(
+                        reservation.finishTime,
+                      ),
                       'CardPaymentTotal': reservation.totalPriceCredit,
                       'CashPaymentTotal': reservation.totalPriceCash,
                     }
@@ -510,11 +564,13 @@ class ReservationRepository extends AbstractRepository {
                       'created_by_id': reservation.createdBy,
                       'user_id': reservation.specialistId,
                       'customer_id': newClient?.id,
-                      'payment_method': reservation.paymentMethod.name,
-                      'start_time':
-                          reservation.startTime.toServerDateTimeOnlyFormat,
-                      'end_time':
-                          reservation.finishTime.toServerDateTimeOnlyFormat,
+                      // 'payment_method': reservation.paymentMethod.name,
+                      'start_time': _formatToServerTimezone(
+                        reservation.startTime,
+                      ),
+                      'end_time': _formatToServerTimezone(
+                        reservation.finishTime,
+                      ),
                       'CardPaymentTotal': reservation.totalPriceCredit,
                       'CashPaymentTotal': reservation.totalPriceCash,
                     },
@@ -610,16 +666,20 @@ class ReservationRepository extends AbstractRepository {
         'Removed Packages: $removedServicesPackages',
       );
 
-      // Create new client if it is exist & confirm reservation, if it's completed.
-      await Future.wait(<Future<void>>[
-        if (newClient != null)
-          createClient(newClient).then(
-            (Either<ApiException, Client> value) => value.fold(
-              (ApiException l) => null,
-              (Client r) => newClientId = r.id,
-            ),
-          ),
-      ]);
+      // Create new client if it exists & confirm reservation if it's completed.
+      if (newClient != null) {
+        final Either<ApiException, Client> clientResult = await createClient(
+          newClient,
+        );
+        ApiException? clientError;
+        clientResult.fold(
+          (ApiException l) => clientError = l,
+          (Client r) => newClientId = r.id,
+        );
+        if (clientError != null) {
+          return Left<ApiException, Tuple2<Reservation, Client?>>(clientError!);
+        }
+      }
 
       // Step 1: Detach removed services/packages first
       if ((removedServices?.isNotEmpty ?? false) ||
@@ -649,13 +709,14 @@ class ReservationRepository extends AbstractRepository {
             body: <String, dynamic>{
               'reservation_id': reservation.id,
               'user_id': reservation.specialistId,
-              'created_by_id': reservation.createdBy,
+              // 'created_by_id': reservation.createdBy,
               if (newClientId != null || clearClient)
                 'customer_id': newClientId,
               'amount': reservation.totalPrice,
-              'payment_method': reservation.paymentMethod.name,
-              'start_time': reservation.startTime.toServerDateTimeOnlyFormat,
-              'end_time': reservation.finishTime.toServerDateTimeOnlyFormat,
+              if (!reservation.status.isCompleted)
+                'payment_method': reservation.paymentMethod.name,
+              'start_time': _formatToServerTimezone(reservation.startTime),
+              'end_time': _formatToServerTimezone(reservation.finishTime),
               'CardPaymentTotal': reservation.totalPriceCredit,
               'CashPaymentTotal': reservation.totalPriceCash,
             },
@@ -973,10 +1034,12 @@ class ReservationRepository extends AbstractRepository {
   }
 
   /// Get all clients.
-  Future<Either<ApiException, List<Client>>> getClients({
+  Future<Either<ApiException, QueryList<Client>>> getClients({
     String? userId,
     String? name,
     String? phoneNumber,
+    QueryList<Client>? oldQueryList,
+    int? perPage,
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
@@ -984,73 +1047,46 @@ class ReservationRepository extends AbstractRepository {
         return await _localReservationDataSource.getCachedClients();
       }
 
-      final List<Client> clients = <Client>[];
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
             endpoint: userId == null
                 ? Endpoints.customers
                 : '${Endpoints.customers}/$userId',
             queryParameters: <String, dynamic>{
-              AppStrings.perPage: 100,
+              AppStrings.perPage: perPage ?? kPerPage,
+              if (oldQueryList?.isNotLastPage ?? false)
+                AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
               if (name != null) 'nickname': name,
               if (phoneNumber != null) 'mobile': phoneNumber,
             },
           )
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
+      QueryList<Client> newQueryList =
+          oldQueryList ?? const QueryList<Client>(data: <Client>[]);
+
       if (response['data'] != null) {
-        final QueryList<Client> queryList = QueryList<Client>.fromResponse(
-          response,
-          (Map<String, dynamic> p0) => Client.fromAttributesResponse(p0),
-        );
-
-        // Get all clients, if the response is not the last page.
-        // Using Future.wait to get all clients.
-        if (queryList.isNotLastPage) {
-          final List<Future<void>> futures = <Future<void>>[];
-          for (
-            int i = queryList.currentPage + 1;
-            i <= queryList.lastPage;
-            i++
-          ) {
-            futures.add(
-              apiBaseHelper
-                  .get(
-                    endpoint: Endpoints.customers,
-                    queryParameters: <String, dynamic>{
-                      AppStrings.page: i,
-                      AppStrings.perPage: '500',
-                    },
-                  )
-                  .then((Response<dynamic> value) {
-                    final QueryList<Client> newQueryList =
-                        QueryList<Client>.fromResponse(
-                          value.data ?? <String, dynamic>{},
-                          (Map<String, dynamic> p0) =>
-                              Client.fromAttributesResponse(p0),
-                        );
-                    queryList.data.addAll(newQueryList.data);
-                  }),
-            );
-          }
-
-          await Future.wait(
-            futures,
-          ).then((List<void> value) => clients.addAll(queryList.data));
-        } else {
-          clients.addAll(queryList.data);
-        }
+        newQueryList = oldQueryList == null
+            ? QueryList<Client>.fromResponse(
+                response,
+                (Map<String, dynamic> p0) => Client.fromAttributesResponse(p0),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (Map<String, dynamic> p0) =>
+                    Client.fromAttributesResponse(p0),
+              );
       }
 
-      await _localReservationDataSource.cacheClients(clients);
+      await _localReservationDataSource.cacheClients(newQueryList.data);
 
-      return Right<ApiException, List<Client>>(clients);
+      return Right<ApiException, QueryList<Client>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
       logger.e('Get clients error', error: error, stackTrace: stackTrace);
-      return Left<ApiException, List<Client>>(error);
+      return Left<ApiException, QueryList<Client>>(error);
     } catch (error, stackTrace) {
       logger.e('Get clients error', error: error, stackTrace: stackTrace);
-      return Left<ApiException, List<Client>>(
+      return Left<ApiException, QueryList<Client>>(
         UnknownException(message: error.toString(), url: ordersEndpoint),
       );
     }

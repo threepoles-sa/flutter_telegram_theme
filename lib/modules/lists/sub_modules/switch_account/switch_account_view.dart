@@ -99,7 +99,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                     await appServices.signOut(isLogoutPermanently: true);
                   } finally {
                     await appRouter.replaceAll(<PageRouteInfo<dynamic>>[
-                      const LoginRoute(),
+                      OnboardingRoute(isLoginMode: true),
                     ]);
                     final BaseViewCubit? baseViewCubit =
                         GetIt.I.isRegistered<BaseViewCubit>()

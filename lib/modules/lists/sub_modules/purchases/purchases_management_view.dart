@@ -9,6 +9,8 @@ import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
+import 'package:flutter_svg/svg.dart';
+// gap not required after replacing with AnimatedSize/SizedBox
 import 'package:get_it/get_it.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
@@ -17,34 +19,29 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/purchase_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/purchase_card.dart';
-import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
-import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:world_countries/world_countries.dart';
-
-part 'widgets/filter_section.dart';
 
 @RoutePage()
 class PurchasesManagementView extends StatefulWidget {
-  const PurchasesManagementView({super.key});
+  /// The ID of the currently selected purchase (for desktop highlighting).
+  final String? selectedPurchaseId;
+
+  const PurchasesManagementView({this.selectedPurchaseId, super.key});
 
   @override
   State<PurchasesManagementView> createState() =>
@@ -52,7 +49,6 @@ class PurchasesManagementView extends StatefulWidget {
 }
 
 class _PurchasesManagementViewState extends State<PurchasesManagementView> {
-  final TextEditingController selectedYear = TextEditingController();
   final AppServices appServices = GetIt.I<AppServices>();
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
@@ -62,9 +58,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
   late Salon salon;
   late User user;
 
-  final EdgeInsetsGeometry filterBoxMargin = const EdgeInsets.symmetric(
-    horizontal: 4,
-  );
   final ScrollController scrollController = ScrollController();
   final EasyRefreshController easyRefreshController = EasyRefreshController();
 
@@ -99,7 +92,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
 
   @override
   void dispose() {
-    selectedYear.dispose();
     easyRefreshController.dispose();
     scrollController.dispose();
     super.dispose();
@@ -134,41 +126,11 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
           radius: 1.2,
         ),
       ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      child: BlocProvider<UserSettingsCubit>.value(
+        value: GetIt.I<UserSettingsCubit>(),
+        child: Scaffold(
           backgroundColor: Colors.transparent,
-          title: Text(LocaleKeys.purchases.tr()),
-          automaticallyImplyLeading: true,
-        ),
-        body: MultiBlocProvider(
-          providers: <BlocProvider>[
-            BlocProvider<PurchasesManagementCubit>(
-              create: (BuildContext context) {
-                final PurchasesManagementCubit cubit = PurchasesManagementCubit(
-                  PurchasesRepository(
-                    apiBaseHelper: apiBaseHelper,
-                    salonId: salon.id ?? '0',
-                    userId: user.id ?? '0',
-                  ),
-                  UserRepository(
-                    apiBaseHelper: apiBaseHelper,
-                    salonId: salon.id ?? '0',
-                    userId: user.id ?? '0',
-                  ),
-                  user,
-                );
-
-                // Initialize the cubit with data when created
-                cubit.init();
-                return cubit;
-              },
-            ),
-            BlocProvider<UserSettingsCubit>.value(
-              value: GetIt.I<UserSettingsCubit>(),
-            ),
-          ],
-          child: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple3<String, String, Currency?>>(
+          body: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
                 Tuple3<String, String, Currency?>(
                   state.userPreferences.timeFormat,
@@ -182,18 +144,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
 
               return Column(
                 children: <Widget>[
-                  // Filter
-                  FilterSection(
-                    easyRefreshController: easyRefreshController,
-                    scrollController: scrollController,
-                    selectedYear: selectedYear,
-                    user: user,
-                    isFunctionActionAccessible: isFunctionActionAccessible,
-                    currency: currency,
-                    eventTags: _eventTags,
-                    eventSender: _eventSender,
-                  ),
-
                   // List of purchases
                   Expanded(
                     child: BlocBuilder<PurchasesManagementCubit, PurchasesManagementState>(
@@ -212,7 +162,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                             state.dailyPurchases;
                         return EasyRefresh.builder(
                           controller: easyRefreshController,
-                          refreshOnStart: true,
+                          refreshOnStart: state.purchases.data.isEmpty,
                           scrollController: scrollController,
                           resetAfterRefresh: true,
                           callRefreshOverOffset: 100,
@@ -339,7 +289,28 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                             physics: physics,
                             controller: scrollController,
                             slivers: <Widget>[
-                              const HeaderLocator.sliver(clearExtent: false),
+                              SliverAppBar(
+                                expandedHeight: 1,
+                                stretchTriggerOffset: 1,
+                                toolbarHeight: 50,
+                                automaticallyImplyLeading: false,
+                                pinned: false,
+                                floating: true,
+                                snap: true,
+                                backgroundColor: kWhiteColor,
+                                elevation: 0,
+                                stretch: false,
+                                flexibleSpace: FlexibleSpaceBar(
+                                  background: PurchasesQuickFilter(
+                                    easyRefreshController:
+                                        easyRefreshController,
+                                    scrollController: scrollController,
+                                    user: user,
+                                  ),
+                                ),
+                              ),
+                              const HeaderLocator.sliver(),
+
                               ...dailyPurchases.isEmpty
                                   ? <Widget>[
                                       state.requestStatus.isLoading &&
@@ -358,8 +329,24 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                   kHorizontalGridSpacingRGL,
                                               children: List<Widget>.generate(
                                                 10,
-                                                (int i) =>
-                                                    const ReservationPurchaseShimmerCard(),
+                                                (int i) => Skeletonizer(
+                                                  enabled: true,
+                                                  child: PurchaseCard(
+                                                    purchase:
+                                                        DummyData.purchases[i %
+                                                            DummyData
+                                                                .purchases
+                                                                .length],
+                                                    user:
+                                                        DummyData.users[i %
+                                                            DummyData
+                                                                .users
+                                                                .length],
+                                                    currency: currency,
+                                                    timeFormat: timeFormat,
+                                                    dateFormat: dateFormat,
+                                                  ),
+                                                ),
                                               ),
                                             )
                                           : SliverPadding(
@@ -382,7 +369,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                           const EdgeInsets.all(
                                                             10.0,
                                                           ),
-                                                      child: Image.asset(
+                                                      child: SvgPicture.asset(
                                                         AppStrings
                                                             .calenderImage,
                                                         width: 130,
@@ -490,10 +477,15 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                                       .w500,
                                                             ),
                                                       ),
+                                                      const Spacer(),
 
-                                                      // Numbers of purchases in this day
+                                                      // Numbers of purchases in this day (animated)
                                                       Text(
                                                         '(${dailyPurchases[dayIndex]!.length})',
+                                                        key: ValueKey<int>(
+                                                          dailyPurchases[dayIndex]!
+                                                              .length,
+                                                        ),
                                                         style: textTheme
                                                             .titleMedium
                                                             ?.copyWith(
@@ -539,6 +531,9 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                               timeFormat: timeFormat,
                                               user: beneficiary,
                                               showDate: false,
+                                              isSelected:
+                                                  purchase.id ==
+                                                  widget.selectedPurchaseId,
                                               onTap: () {
                                                 sendPurchaseCardClickEvent(
                                                   purchase.id ?? '',
@@ -547,7 +542,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                   action: FunctionAction
                                                       .localAction,
                                                 )) {
-                                                  context.router.push(
+                                                  context.router.navigate(
                                                     PurchaseDetailsRoute(
                                                       id: purchase.id ?? '',
                                                       purchase: purchase,
@@ -608,6 +603,9 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                             timeFormat: timeFormat,
                                             user: beneficiary,
                                             showDate: true,
+                                            isSelected:
+                                                purchase.id ==
+                                                widget.selectedPurchaseId,
                                             onTap: () {
                                               sendPurchaseCardClickEvent(
                                                 purchase.id ?? '',
@@ -616,7 +614,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                 action:
                                                     FunctionAction.localAction,
                                               )) {
-                                                context.router.push(
+                                                context.router.navigate(
                                                   PurchaseDetailsRoute(
                                                     id: purchase.id ?? '',
                                                     purchase:

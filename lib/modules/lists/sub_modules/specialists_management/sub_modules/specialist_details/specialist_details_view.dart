@@ -20,6 +20,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
@@ -611,7 +612,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                         kVerticalSpace,
 
                         // Working Hours
-                        if (isActive &&
+                        if (flavor.isNotProduction &&
+                            isActive &&
                             state.specialist.roles.contains(
                               UserRole.specialist,
                             ))
@@ -963,6 +965,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           key: ValueKey<String>(
                                             index.toString(),
                                           ),
+                                          user: state.specialist,
                                           incentive: DummyData.incentives.first,
                                           currency: currency,
                                           dateFormat: dateFormat,
@@ -1007,6 +1010,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           key: ValueKey<String>(
                                             incentive.id ?? '',
                                           ),
+                                          user: state.specialist,
                                           incentive: incentive,
                                           currency: currency,
                                           dateFormat: dateFormat,
@@ -1172,6 +1176,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             key: ValueKey<String>(
                                               index.toString(),
                                             ),
+                                            user: state.specialist,
                                             contract: DummyData.contracts.first,
                                             previousContract: null,
                                             margin: const EdgeInsets.symmetric(
@@ -1234,6 +1239,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 contracts.getNext(contract);
 
                                             return ContractRecord(
+                                              user: state.specialist,
                                               contract: contract,
                                               dateFormat: dateFormat,
                                               previousContract:

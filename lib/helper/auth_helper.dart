@@ -1,8 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -10,6 +12,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -18,6 +21,10 @@ import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 class AuthHelper {
   AuthHelper._();
+
+  static final ShareekEventTags _eventTags = ShareekEventTags();
+  static EventSender? get _eventSender =>
+      GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
 
   static Future<void> _isBioAuthorized({
     required BuildContext context,
@@ -28,12 +35,28 @@ class AuthHelper {
   }) async {
     final bool isAuthorized = await biometricAuthHelper.isAuthorizedToLogin();
     if (isAuthorized) {
+      // Track fingerprint login success
+      _eventSender?.addEvent(
+        AnalyticsEvent(_eventTags.fingerprintLoginSuccess),
+      );
+
       // Close the bottom sheet
       await appRouter.maybePop();
 
       // Login via fingerprint
       await onSubmitForm.call(null, true);
     } else {
+      // Track fingerprint login failed
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.fingerprintLoginFailed,
+          properties: <String, dynamic>{
+            'failure_reason': 'biometric_auth_failed',
+            'response_code': 'LOCAL_AUTH_FAILED',
+          },
+        ),
+      );
+
       if (!context.mounted) {
         return;
       }
@@ -134,12 +157,20 @@ class AuthHelper {
                               : LocaleKeys.using_fingerprint.tr(),
                           onLoadingText: LocaleKeys.logging_in.tr(),
                           isLoading: isQuickLoginLoading,
-                          onPressed: () => _isBioAuthorized(
-                            context: context,
-                            biometricAuthHelper: biometricAuthHelper,
-                            appRouter: appRouter,
-                            onSubmitForm: onSubmitForm,
-                          ),
+                          onPressed: () {
+                            // Track login by fingerprint clicked
+                            _eventSender?.addEvent(
+                              AnalyticsEvent(
+                                _eventTags.loginByFingerprintClicked,
+                              ),
+                            );
+                            _isBioAuthorized(
+                              context: context,
+                              biometricAuthHelper: biometricAuthHelper,
+                              appRouter: appRouter,
+                              onSubmitForm: onSubmitForm,
+                            );
+                          },
                         ),
                       ),
 
@@ -150,6 +181,13 @@ class AuthHelper {
                             ? ElevatedButton(
                                 style: kElevatedOutlinedButtonTheme,
                                 onPressed: () async {
+                                  // Track login by password clicked
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.loginByPasswordClicked,
+                                    ),
+                                  );
+
                                   // Close the current bottom sheet
                                   await appRouter.maybePop();
 
@@ -167,10 +205,17 @@ class AuthHelper {
                               )
                             : ElevatedButton(
                                 onPressed: () async {
+                                  // Track login by OTP clicked
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.loginByOtpClicked,
+                                    ),
+                                  );
+
                                   // Close the bottom sheet
                                   appRouter.maybePop();
 
-                                  // Login via OTP
+                                  // Login via OTP - generate_otp events tracked at call site
                                   await onMoveToOTP.call();
                                 },
                                 style: kElevatedOutlinedButtonTheme,
@@ -192,6 +237,8 @@ class AuthHelper {
         onCancel?.call(context);
       });
     } else if (isPasswordExist) {
+      // Don't track login_by_password_clicked here - it should only fire when user explicitly clicks
+      // If password sheet opens automatically (no fingerprint), it's not a user "click"
       await openPasswordSheet(
         context: context,
         onMoveToOTP: onMoveToOTP,
@@ -251,10 +298,12 @@ class AuthHelper {
               setState(() => requestStatus = RequestStatus.loading);
               try {
                 await onSubmitForm.call(passwordController.text, false);
+                // Success/failure events are tracked in LoginCubit.login()
                 if (context.mounted) {
                   setState(() => requestStatus = RequestStatus.success);
                 }
               } catch (e) {
+                // This catch is for unexpected errors - password_login_failed is tracked in LoginCubit
                 if (context.mounted) {
                   setState(() => requestStatus = RequestStatus.initial);
                   CustomSnackBar.error(
@@ -346,7 +395,7 @@ class AuthHelper {
                                       otpRequestStatus.isLoading) {
                                     return;
                                   }
-                                  if (passwordController.text.isEmpty) {
+                                  if (!(formKey.currentState?.validate() ?? false)) {
                                     return;
                                   }
                                   handleSubmit();
@@ -361,6 +410,13 @@ class AuthHelper {
                                         requestStatus.isLoading
                                     ? null
                                     : () async {
+                                        // Track login by OTP clicked
+                                        _eventSender?.addEvent(
+                                          AnalyticsEvent(
+                                            _eventTags.loginByOtpClicked,
+                                          ),
+                                        );
+
                                         if (context.mounted) {
                                           FocusScope.of(context).unfocus();
                                         }
@@ -368,14 +424,12 @@ class AuthHelper {
                                           () => otpRequestStatus =
                                               RequestStatus.loading,
                                         );
-                                        await onMoveToOTP.call().then((
-                                          bool value,
-                                        ) {
-                                          if (value) {
-                                            appRouter.maybePop();
-                                          }
-                                          return value;
-                                        });
+                                        // Login via OTP - generate_otp events tracked at call site
+                                        final bool success = await onMoveToOTP
+                                            .call();
+                                        if (success) {
+                                          appRouter.maybePop();
+                                        }
                                         if (sheetContext.mounted) {
                                           setState(
                                             () => otpRequestStatus =

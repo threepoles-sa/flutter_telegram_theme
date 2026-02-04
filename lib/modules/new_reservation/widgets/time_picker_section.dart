@@ -6,6 +6,10 @@ import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cub
 import 'package:salon_template/modules/new_reservation/widgets/advanced_time_picker.dart';
 import 'package:salon_template/modules/new_reservation/widgets/quick_time_picker.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:event_tracker/helper/event_sender.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
+import 'package:event_tracker/data/analytics_event.dart';
+import 'package:get_it/get_it.dart';
 
 class TimePickerSection extends StatelessWidget {
   const TimePickerSection({super.key});
@@ -17,6 +21,7 @@ class TimePickerSection extends StatelessWidget {
             p.isQuickTimeMode != c.isQuickTimeMode ||
             p.requestStatus != c.requestStatus,
         builder: (BuildContext context, NewReservationState state) => Column(
+          spacing: 8,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Center(
@@ -35,9 +40,24 @@ class TimePickerSection extends StatelessWidget {
                         ],
                         onPressed: state.requestStatus.isLoading
                             ? null
-                            : (int idx) => context
-                                  .read<NewReservationCubit>()
-                                  .updateTimeMode(idx == 0),
+                            : (int idx) {
+                                final bool isPickTime = idx == 0;
+                                // Track event
+                                if (GetIt.I.isRegistered<EventSender>()) {
+                                  GetIt.I<EventSender>().addEvent(
+                                    AnalyticsEvent(
+                                      isPickTime
+                                          ? ShareekEventTags.instance
+                                              .pickTimeFilterClicked
+                                          : ShareekEventTags.instance
+                                              .customTimeFilterClicked,
+                                    ),
+                                  );
+                                }
+                                context
+                                    .read<NewReservationCubit>()
+                                    .updateTimeMode(isPickTime);
+                              },
                         children: <Widget>[
                           ToggleOption(
                             isSelected: state.isQuickTimeMode,
@@ -52,7 +72,7 @@ class TimePickerSection extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+
             if (state.isQuickTimeMode)
               // Quick Time Picker
               BlocConsumer<NewReservationCubit, NewReservationState>(

@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 1.8.0+139
+version: 1.8.0+144
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -45,7 +45,6 @@ dependencies:
   hijri: ^3.0.0
   url_launcher: ^6.3.0
   permission_handler: ^12.0.0
-  flutter_secure_storage: ^9.2.4
   connectivity_plus: ^6.1.4
   world_countries:
     git:
@@ -58,8 +57,8 @@ dependencies:
   flutter_contacts: ^1.1.9+2
   dynamic_page:
     path: ../tp_flutter_packages/packages/dynamic_page
-  in_app_whatsapp:
-    path: ../tp_flutter_modules/modules/in_app_whatsapp
+  # in_app_whatsapp:
+  #   path: ../tp_flutter_modules/modules/in_app_whatsapp
   module_config:
     path: ../tp_flutter_modules/modules/module_config
   nfc_manager: ^4.1.1
@@ -94,7 +93,7 @@ dependencies:
   easy_refresh: ^3.4.0
   shimmer: ^3.0.0
   mirai_dropdown_menu: ^0.0.8+2
-  expansion_tile_group: ^2.2.0
+  expansion_tile_group: ^2.3.0
   flutter_staggered_grid_view: ^0.7.0
   app_settings: ^6.1.1
   system_settings_2: ^3.0.1
@@ -120,6 +119,11 @@ dependencies:
   blurrycontainer: ^2.1.0
   animated_toggle_switch: ^0.8.5
   flutter_markdown_plus: ^1.0.5
+  super_animations:
+    path: ../tp_flutter_packages/packages/widgets/super_animations
+  banner_widget:
+    path: ../tp_flutter_packages/packages/widgets/banner_widget
+  fluentui_system_icons: ^1.1.273
 
   # Networking Libraries
   dio: ^5.7.0
@@ -183,6 +187,7 @@ dependency_overrides:
       url: https://github.com/AHED200/Flutter_Pinput.git
       ref: feat/enableEditingInMiddle
   freezed_annotation: ^3.0.0
+  flutter_secure_storage: ^10.0.0
 
 flutter_launcher_icons:
   android: true
@@ -207,8 +212,10 @@ flutter:
   assets:
     - assets/translations/
     - assets/images/
+    - assets/images/icons/
     - assets/templates/
     - assets/lottie/
+    - onboarding_response.json
 
   fonts:
     - family: Almarai

@@ -4,6 +4,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -50,12 +52,22 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   late Salon salon;
   late int _currentIndex;
 
+  int _pageCount() {
+    int count = 2; // Reports + Settings
+    if (widget.canViewAppointments) count += 1;
+    return count;
+  }
+
   @override
   void initState() {
     super.initState();
     user = widget.user;
     salon = widget.salon;
     _currentIndex = widget.currentIndex;
+    final int pages = _pageCount();
+    if (_currentIndex < 0 || _currentIndex >= pages) {
+      _currentIndex = pages > 0 ? 0 : 0;
+    }
   }
 
   @override
@@ -69,15 +81,25 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
     }
     if (widget.currentIndex != oldWidget.currentIndex) {
       _currentIndex = widget.currentIndex;
+      final int pages = _pageCount();
+      if (_currentIndex < 0 || _currentIndex >= pages) {
+        _currentIndex = pages > 0 ? 0 : 0;
+      }
     }
   }
 
-  void _updateIndex(int index) {
+  void _updateIndex(int pageIndex) {
     setState(() {
-      _currentIndex = index;
+      _currentIndex = pageIndex;
     });
-    widget.onIndexChanged(index);
-    widget.pageController.setActiveIndex(index > 1 ? index - 1 : index);
+    // Notify parent with page index (TabsRouter index)
+    widget.onIndexChanged(pageIndex);
+    try {
+      widget.pageController.setActiveIndex(pageIndex);
+    } catch (e) {
+      // ignore: avoid_print
+      print('Warning: failed to set TabsRouter active index to $pageIndex: $e');
+    }
   }
 
   void _onAddNewReservation() {
@@ -96,7 +118,8 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
       NewReservationRoute(
         onReservationCreated: (Reservation value) {
           if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
-            GetIt.I<ReservationManagementCubit>().updateReservationGroup();
+            final cubit = GetIt.I<ReservationManagementCubit>();
+            cubit.upsertReservation(value, refreshAfter: true);
           }
         },
       ),
@@ -107,7 +130,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   Widget build(BuildContext context) {
     final StackRouter appRouter = context.appRouter;
     final bool isRtl = context.isRtl;
-    final bool isExtended = context.is4K;
+    final bool isExtended = context.isLargerThanTablet;
 
     return Container(
       decoration: BoxDecoration(
@@ -123,7 +146,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
       ),
       child: NavigationRail(
         backgroundColor: kWhiteColor,
-        selectedIndex: _getRailIndex(),
+        selectedIndex: _currentIndex,
         extended: isExtended,
         minWidth: 80,
         minExtendedWidth: 220,
@@ -144,7 +167,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
         useIndicator: true,
         indicatorColor: kPrimaryColor.withValues(alpha: 0.15),
         leading: _buildLeading(),
-        trailing: _buildTrailing(isRtl),
+        trailing: _shouldShowActionButton ? _buildTrailing(isRtl) : null,
         destinations: _buildDestinations(),
         onDestinationSelected: (int index) =>
             _onDestinationSelected(index, appRouter),
@@ -152,33 +175,24 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
     );
   }
 
-  /// Get the rail index from the current display index.
-  /// Maps: [0: Bookings, 1: Purchases, 3: Reports, 4: Settings] -> [0, 1, 2, 3]
-  int _getRailIndex() {
-    if (_currentIndex > 2) {
-      return _currentIndex - 1;
-    }
-    return _currentIndex;
-  }
+  bool get _shouldShowActionButton =>
+      widget.canViewAppointments && widget.canViewPurchases;
 
-  /// Convert rail index back to display index.
-  /// Maps: [0, 1, 2, 3] -> [0: Bookings, 1: Purchases, 3: Reports, 4: Settings]
-  int _displayIndexFromRailIndex(int railIndex) {
-    if (railIndex > 1) {
-      return railIndex + 1;
-    }
-    return railIndex;
-  }
+  // Destinations are built sequentially to match TabsRouter page indices.
+  // When appointments/purchases are omitted the page indices shift accordingly.
+  // See `_buildDestinations` which uses the same ordering.
+
+  // No longer using display-typed indices; rail indexes map directly to page indices.
 
   void _onDestinationSelected(int railIndex, StackRouter appRouter) {
-    final int displayIndex = _displayIndexFromRailIndex(railIndex);
+    final int pageIndex = railIndex; // rail index maps directly to page index
 
-    if (displayIndex == _currentIndex) {
+    if (pageIndex == _currentIndex) {
       if (widget.pageController.canPop()) {
         appRouter.maybePopTop();
       }
     } else {
-      _updateIndex(displayIndex);
+      _updateIndex(pageIndex);
     }
   }
 
@@ -202,36 +216,73 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
     ),
   );
 
-  List<NavigationRailDestination> _buildDestinations() =>
-      <NavigationRailDestination>[
-        // Bookings
+  List<NavigationRailDestination> _buildDestinations() {
+    final List<NavigationRailDestination> list = <NavigationRailDestination>[];
+
+    if (widget.canViewAppointments) {
+      list.add(
         NavigationRailDestination(
-          icon: const Icon(Icons.calendar_today_outlined),
-          selectedIcon: const Icon(Icons.calendar_today),
+          icon: SvgPicture.asset(
+            AppStrings.calendarMonthOutlineIcon,
+            width: 24,
+            height: 24,
+            colorFilter: const ColorFilter.mode(
+              kDarkWhiteColor,
+              BlendMode.srcIn,
+            ),
+          ),
+          selectedIcon: SvgPicture.asset(
+            AppStrings.clarityDateSolidIcon,
+            width: 24,
+            height: 24,
+            colorFilter: const ColorFilter.mode(kPrimaryColor, BlendMode.srcIn),
+          ),
           label: Text(LocaleKeys.bookings.tr()),
         ),
+      );
+    }
 
-        // Purchases
+    if (widget.canViewPurchases) {
+      list.add(
         NavigationRailDestination(
-          icon: const Icon(Icons.shopping_cart_outlined),
-          selectedIcon: const Icon(Icons.shopping_cart),
+          icon: SvgPicture.asset(
+            AppStrings.storeOutlinedIcon,
+            width: 22,
+            height: 22,
+            colorFilter: const ColorFilter.mode(
+              kDarkWhiteColor,
+              BlendMode.srcIn,
+            ),
+          ),
+          selectedIcon: SvgPicture.asset(
+            AppStrings.streamlinePlumpStore2SolidIcon,
+            width: 24,
+            height: 24,
+            colorFilter: const ColorFilter.mode(kPrimaryColor, BlendMode.srcIn),
+          ),
           label: Text(LocaleKeys.purchases.tr()),
         ),
+      );
+    }
 
-        // Reports
-        NavigationRailDestination(
-          icon: const Icon(Icons.bar_chart_outlined),
-          selectedIcon: const Icon(Icons.bar_chart_rounded),
-          label: Text(LocaleKeys.the_reports.tr()),
-        ),
+    list.add(
+      NavigationRailDestination(
+        icon: const Icon(Icons.bar_chart_rounded),
+        selectedIcon: const Icon(Icons.bar_chart_rounded),
+        label: Text(LocaleKeys.the_reports.tr()),
+      ),
+    );
 
-        // Settings/Lists
-        NavigationRailDestination(
-          icon: _buildProfileIcon(isSelected: false),
-          selectedIcon: _buildProfileIcon(isSelected: true),
-          label: Text(LocaleKeys.settings.tr()),
-        ),
-      ];
+    list.add(
+      NavigationRailDestination(
+        icon: _buildProfileIcon(isSelected: false),
+        selectedIcon: _buildProfileIcon(isSelected: true),
+        label: Text(LocaleKeys.settings.tr()),
+      ),
+    );
+
+    return list;
+  }
 
   Widget _buildProfileIcon({required bool isSelected}) {
     final String? imageUrl = user.roles.any((r) => r.isAdmin)

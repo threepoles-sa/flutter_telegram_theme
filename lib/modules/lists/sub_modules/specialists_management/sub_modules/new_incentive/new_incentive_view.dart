@@ -690,8 +690,9 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                   ),
 
                   // Confirm incentive
-                  Padding(
-                    padding: kScaffoldPadding,
+                  SafeArea(
+                    top: false,
+                    minimum: kScaffoldPadding,
                     child: BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
                       builder:
                           (

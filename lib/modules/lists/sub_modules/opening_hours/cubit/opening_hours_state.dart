@@ -61,10 +61,6 @@ class OpeningHoursState extends Equatable {
   /// The owner's user ID (salon owner). Used to identify default salon hours.
   final String? ownerId;
 
-  /// Set of specialist IDs that have been reset to salon defaults.
-  /// These specialists' periods with IDs should be deleted on submit.
-  final Set<String> resetSpecialistIds;
-
   /// Set of user IDs (null for salon, specialistId for specialists) that failed to submit.
   /// Used for retry logic - only these will be resubmitted on next attempt.
   final Set<String?> failedSubmissions;
@@ -72,48 +68,6 @@ class OpeningHoursState extends Equatable {
   /// Map of specialist ID to their excluded salon shifts (shifts that can be returned).
   /// Key: specialist userId, Value: List of WeekDay with excluded salon periods
   final Map<String, List<WeekDay>> excludedSalonShifts;
-
-  /// Map of specialist ID to list of shift IDs to be returned (pending operation for submitForm).
-  /// Key: specialist userId, Value: List of shift IDs to return
-  final Map<String, List<String>> shiftsToReturn;
-
-  /// Map of specialist ID to list of shift IDs to be excluded (pending operation for submitForm).
-  /// Key: specialist userId, Value: List of shift IDs to exclude
-  final Map<String, List<String>> shiftsToExclude;
-
-  /// Map of specialist ID to list of replace operations to perform on submit.
-  /// Each entry is a record: (dayIndex, excludedShiftId, customShifts, isOpen)
-  final Map<
-    String,
-    List<
-      ({
-        int dayIndex,
-        String excludedShiftId,
-        List<Period> customShifts,
-        bool isOpen,
-      })
-    >
-  >
-  shiftsToReplace;
-
-  /// Map of specialist ID to list of replace operations that do not target
-  /// an existing salon shift (no excludedShiftId). These should be sent
-  /// to the replace endpoint without `excluded_shift_id` so the backend
-  /// creates specialist-only shifts instead of creating salon shifts.
-  final Map<
-    String,
-    List<({int dayIndex, List<Period> customShifts, bool isOpen})>
-  >
-  shiftsToReplaceWithoutExcluded;
-
-  /// Map of specialist ID to shift IDs to toggle active status for.
-  /// Used when we need to close/open existing custom shifts (PeriodType.customUserShift)
-  /// without creating REPLACE operations against salon shifts.
-  final Map<
-    String,
-    List<({int dayIndex, List<String> shiftIds, bool isActive})>
-  >
-  shiftsToToggle;
 
   /// Pending force update data for specialist working hours when 409 error occurs
   final _PendingForceUpdateData? pendingForceUpdateData;
@@ -146,33 +100,8 @@ class OpeningHoursState extends Equatable {
     this.selectedTabIndex = 0,
     this.workingHoursByUser = const <String, List<WeekDay>>{},
     this.ownerId,
-    this.resetSpecialistIds = const <String>{},
     this.failedSubmissions = const <String?>{},
     this.excludedSalonShifts = const <String, List<WeekDay>>{},
-    this.shiftsToReturn = const <String, List<String>>{},
-    this.shiftsToExclude = const <String, List<String>>{},
-    this.shiftsToReplace =
-        const <
-          String,
-          List<
-            ({
-              int dayIndex,
-              String excludedShiftId,
-              List<Period> customShifts,
-              bool isOpen,
-            })
-          >
-        >{},
-    this.shiftsToReplaceWithoutExcluded =
-        const <
-          String,
-          List<({int dayIndex, List<Period> customShifts, bool isOpen})>
-        >{},
-    this.shiftsToToggle =
-        const <
-          String,
-          List<({int dayIndex, List<String> shiftIds, bool isActive})>
-        >{},
     this.pendingForceUpdateData,
     this.pendingSalonForceUpdateData,
   });
@@ -204,29 +133,10 @@ class OpeningHoursState extends Equatable {
     int? selectedTabIndex,
     Map<String, List<WeekDay>>? workingHoursByUser,
     String? ownerId,
-    Set<String>? resetSpecialistIds,
     Set<String?>? failedSubmissions,
     Map<String, List<WeekDay>>? excludedSalonShifts,
-    Map<String, List<String>>? shiftsToReturn,
-    Map<String, List<String>>? shiftsToExclude,
-    Map<
-      String,
-      List<
-        ({
-          int dayIndex,
-          String excludedShiftId,
-          List<Period> customShifts,
-          bool isOpen,
-        })
-      >
-    >?
-    shiftsToReplace,
-    Map<String, List<({int dayIndex, List<String> shiftIds, bool isActive})>>?
-    shiftsToToggle,
     _PendingForceUpdateData? pendingForceUpdateData,
     bool clearPendingForceUpdateData = false,
-    Map<String, List<({int dayIndex, List<Period> customShifts, bool isOpen})>>?
-    shiftsToReplaceWithoutExcluded,
     _PendingSalonForceUpdateData? pendingSalonForceUpdateData,
     bool clearPendingSalonForceUpdateData = false,
   }) => OpeningHoursState(
@@ -263,15 +173,8 @@ class OpeningHoursState extends Equatable {
     selectedTabIndex: selectedTabIndex ?? this.selectedTabIndex,
     workingHoursByUser: workingHoursByUser ?? this.workingHoursByUser,
     ownerId: ownerId ?? this.ownerId,
-    resetSpecialistIds: resetSpecialistIds ?? this.resetSpecialistIds,
     failedSubmissions: failedSubmissions ?? this.failedSubmissions,
     excludedSalonShifts: excludedSalonShifts ?? this.excludedSalonShifts,
-    shiftsToReturn: shiftsToReturn ?? this.shiftsToReturn,
-    shiftsToExclude: shiftsToExclude ?? this.shiftsToExclude,
-    shiftsToReplace: shiftsToReplace ?? this.shiftsToReplace,
-    shiftsToReplaceWithoutExcluded:
-        shiftsToReplaceWithoutExcluded ?? this.shiftsToReplaceWithoutExcluded,
-    shiftsToToggle: shiftsToToggle ?? this.shiftsToToggle,
     pendingForceUpdateData: clearPendingForceUpdateData
         ? null
         : pendingForceUpdateData ?? this.pendingForceUpdateData,
@@ -452,14 +355,8 @@ class OpeningHoursState extends Equatable {
     selectedTabIndex,
     workingHoursByUser,
     ownerId,
-    resetSpecialistIds,
     failedSubmissions,
     excludedSalonShifts,
-    shiftsToReturn,
-    shiftsToExclude,
-    shiftsToReplace,
-    shiftsToReplaceWithoutExcluded,
-    shiftsToToggle,
     pendingForceUpdateData,
     pendingSalonForceUpdateData,
   ];

@@ -11,17 +11,19 @@ import 'package:three_poles_core_app/data/models/query_list.dart';
 
 class LocalReservationDataSource {
   Future<Either<ApiException, QueryList<Reservation>>>
-      getCachedReservations() async {
+  getCachedReservations() async {
     try {
       final Box<QueryList<dynamic>> reservationsBox =
           await Hive.openBox<QueryList<dynamic>>(
-        AppStrings.reservationsBoxName,
-      );
+            AppStrings.reservationsBoxName,
+          );
 
-      final QueryList<dynamic>? cachedData =
-          reservationsBox.get(AppStrings.currentReservationsKey);
+      final QueryList<dynamic>? cachedData = reservationsBox.get(
+        AppStrings.currentReservationsKey,
+      );
       final QueryList<Reservation> cachedReservations = QueryList<Reservation>(
-        data: cachedData?.data.map((e) => e as Reservation).toList() ??
+        data:
+            cachedData?.data.map((e) => e as Reservation).toList() ??
             <Reservation>[],
         currentPage: cachedData?.currentPage ?? 0,
         lastPage: cachedData?.lastPage ?? 0,
@@ -30,10 +32,7 @@ class LocalReservationDataSource {
       return Right<ApiException, QueryList<Reservation>>(cachedReservations);
     } catch (error) {
       return Left<ApiException, QueryList<Reservation>>(
-        UnknownException(
-          message: error.toString(),
-          url: 'local_cache',
-        ),
+        UnknownException(message: error.toString(), url: 'local_cache'),
       );
     }
   }
@@ -49,8 +48,8 @@ class LocalReservationDataSource {
 
       final Box<QueryList<Reservation>> reservationsBox =
           await Hive.openBox<QueryList<Reservation>>(
-        AppStrings.reservationsBoxName,
-      );
+            AppStrings.reservationsBoxName,
+          );
 
       await reservationsBox.put(
         AppStrings.currentReservationsKey,
@@ -63,33 +62,39 @@ class LocalReservationDataSource {
     }
   }
 
-  Future<Either<ApiException, List<Client>>> getCachedClients() async {
+  Future<Either<ApiException, QueryList<Client>>> getCachedClients() async {
     try {
-      final Box<Client> clientsBox =
-          await Hive.openBox<Client>(AppStrings.clientsBoxName);
+      final Box<Client> clientsBox = await Hive.openBox<Client>(
+        AppStrings.clientsBoxName,
+      );
 
       final List<Client> cachedClients = clientsBox.values
           .whereType<Client>()
           .map((Client element) => element)
           .toList();
 
-      return Right<ApiException, List<Client>>(cachedClients);
-    } catch (error) {
-      return Left<ApiException, List<Client>>(
-        UnknownException(
-          message: error.toString(),
-          url: 'local_cache',
+      return Right<ApiException, QueryList<Client>>(
+        QueryList<Client>(
+          data: cachedClients,
+          currentPage: cachedClients.isEmpty ? 0 : 1,
+          lastPage: cachedClients.isEmpty ? 0 : 1,
         ),
+      );
+    } catch (error) {
+      return Left<ApiException, QueryList<Client>>(
+        UnknownException(message: error.toString(), url: 'local_cache'),
       );
     }
   }
 
   Future<bool> cacheClients(List<Client> clients) async {
     try {
-      final Box<Client> clientsBox =
-          await Hive.openBox<Client>(AppStrings.clientsBoxName);
-      await clientsBox
-          .putAll(<dynamic, Client>{for (Client v in clients) v.id: v});
+      final Box<Client> clientsBox = await Hive.openBox<Client>(
+        AppStrings.clientsBoxName,
+      );
+      await clientsBox.putAll(<dynamic, Client>{
+        for (Client v in clients) v.id: v,
+      });
 
       return true;
     } catch (error) {
@@ -102,16 +107,14 @@ class LocalReservationDataSource {
   ) async {
     try {
       final Either<ApiException, QueryList<Reservation>>
-          cachedReservationsResult = await getCachedReservations();
+      cachedReservationsResult = await getCachedReservations();
 
       return cachedReservationsResult.fold(
         (ApiException error) => Left<ApiException, Reservation>(error),
         (QueryList<Reservation> reservations) {
           try {
             final Reservation? reservation = reservations.data
-                .where(
-                  (Reservation r) => r.id == reservationId,
-                )
+                .where((Reservation r) => r.id == reservationId)
                 .firstOrNull;
             if (reservation == null) {
               throw NotFoundException(
@@ -132,10 +135,7 @@ class LocalReservationDataSource {
       );
     } catch (error) {
       return Left<ApiException, Reservation>(
-        UnknownException(
-          message: error.toString(),
-          url: 'local_cache',
-        ),
+        UnknownException(message: error.toString(), url: 'local_cache'),
       );
     }
   }
@@ -144,17 +144,15 @@ class LocalReservationDataSource {
     String phoneNumber,
   ) async {
     try {
-      final Either<ApiException, List<Client>> cachedClientsResult =
+      final Either<ApiException, QueryList<Client>> cachedClientsResult =
           await getCachedClients();
 
       return cachedClientsResult.fold(
         (ApiException error) => Left<ApiException, Client>(error),
-        (List<Client> clients) {
+        (QueryList<Client> clients) {
           try {
-            final Client? client = clients
-                .where(
-                  (Client c) => c.phoneNumber == phoneNumber,
-                )
+            final Client? client = clients.data
+                .where((Client c) => c.phoneNumber == phoneNumber)
                 .firstOrNull;
 
             if (client == null) {
@@ -177,10 +175,7 @@ class LocalReservationDataSource {
       );
     } catch (error) {
       return Left<ApiException, Client>(
-        UnknownException(
-          message: error.toString(),
-          url: 'local_cache',
-        ),
+        UnknownException(message: error.toString(), url: 'local_cache'),
       );
     }
   }

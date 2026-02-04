@@ -13,6 +13,7 @@ import 'package:salon_template/utilities/date_time_utils.dart'
     as LocalDateTimeUtils;
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
@@ -27,24 +28,30 @@ part 'opening_hours_state.dart';
 
 /// Data class to hold pending force update information for specialist working hours
 class _PendingForceUpdateData {
-  final String specialistId;
-  final int dayIndex;
-  final String? excludedShiftId;
-  final List<Period> customShifts;
+  final Map<String, List<WeekDay>> specialistWeekDaysMap;
 
-  const _PendingForceUpdateData({
-    required this.specialistId,
-    required this.dayIndex,
-    required this.customShifts,
-    this.excludedShiftId,
-  });
+  const _PendingForceUpdateData({required this.specialistWeekDaysMap});
+
+  String? get firstSpecialistId => specialistWeekDaysMap.keys.isNotEmpty
+      ? specialistWeekDaysMap.keys.first
+      : null;
+
+  List<WeekDay>? forSpecialist(String id) => specialistWeekDaysMap[id];
 }
 
 /// Data class to hold pending force update information for salon working hours
 class _PendingSalonForceUpdateData {
+  final List<String> idsToDelete;
+  final List<WeekDay> periodsToCreate;
   final List<WeekDay> periodsToUpdate;
+  final String message;
 
-  const _PendingSalonForceUpdateData({required this.periodsToUpdate});
+  const _PendingSalonForceUpdateData({
+    required this.idsToDelete,
+    required this.periodsToCreate,
+    required this.periodsToUpdate,
+    required this.message,
+  });
 }
 
 class OpeningHoursCubit extends Cubit<OpeningHoursState> {
@@ -57,19 +64,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   }
 
   bool _isLocalShiftId(String id) => id.startsWith(_localShiftIdPrefix);
-
-  void _debugAssertNoLocalShiftIds(
-    Iterable<String> ids, {
-    required String context,
-  }) {
-    assert(() {
-      final List<String> badIds = ids.where(_isLocalShiftId).toList();
-      if (badIds.isNotEmpty) {
-        logger.e('Local shift IDs leaked into $context: $badIds');
-      }
-      return badIds.isEmpty;
-    }(), 'Local shift IDs leaked into $context');
-  }
 
   final SalonRepository _salonRepository;
   final UserRepository _userRepository;
@@ -86,11 +80,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
            originalWeekDays: weekDays.isNotEmpty
                ? List<WeekDay>.from(weekDays)
                : null,
-           shiftsToReplaceWithoutExcluded:
-               const <
-                 String,
-                 List<({int dayIndex, List<Period> customShifts, bool isOpen})>
-               >{},
          ),
        );
 
@@ -673,12 +662,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         continue;
       }
 
-      if (_hasWorkingHoursChanges(currentDays, originalDays ?? <WeekDay>[]) ||
-          state.resetSpecialistIds.contains(specialistId) ||
-          (state.shiftsToReplace[specialistId]?.isNotEmpty ?? false) ||
-          (state.shiftsToExclude[specialistId]?.isNotEmpty ?? false) ||
-          (state.shiftsToReturn[specialistId]?.isNotEmpty ?? false) ||
-          (state.shiftsToToggle[specialistId]?.isNotEmpty ?? false)) {
+      if (_hasWorkingHoursChanges(currentDays, originalDays ?? <WeekDay>[])) {
         specialistsHaveChanges = true;
         break;
       }
@@ -837,22 +821,14 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           continue;
         }
 
-        final bool hasPendingOps =
-            (state.shiftsToReplace[specialistId]?.isNotEmpty ?? false) ||
-            (state.shiftsToExclude[specialistId]?.isNotEmpty ?? false) ||
-            (state.shiftsToReturn[specialistId]?.isNotEmpty ?? false) ||
-            (state.shiftsToToggle[specialistId]?.isNotEmpty ?? false);
-
         // Include if: (1) it's a retry and this specialist failed, OR
-        // (2) it's not a retry and there are changes, pending ops, or a reset.
+        // (2) it's not a retry and there are schedule changes.
         final bool shouldInclude = isRetry
             ? state.failedSubmissions.contains(specialistId)
             : (_hasWorkingHoursChanges(
-                    currentDays,
-                    originalDays ?? <WeekDay>[],
-                  ) ||
-                  hasPendingOps ||
-                  state.resetSpecialistIds.contains(specialistId));
+                currentDays,
+                originalDays ?? <WeekDay>[],
+              ));
 
         if (shouldInclude) {
           specialistsToUpdate.add(specialistId);
@@ -907,77 +883,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         }
       }
 
-      // Step 1.5: If we have ID mappings, update specialist operations to use real IDs
+      // Step 1.5: If we have ID mappings, update local period IDs to real IDs
       if (allLocalToRealIdMap.isNotEmpty) {
-        final Map<String, List<String>> updatedShiftsToExclude =
-            Map<String, List<String>>.from(state.shiftsToExclude);
-        final Map<
-          String,
-          List<
-            ({
-              int dayIndex,
-              String excludedShiftId,
-              List<Period> customShifts,
-              bool isOpen,
-            })
-          >
-        >
-        updatedShiftsToReplace =
-            Map<
-              String,
-              List<
-                ({
-                  int dayIndex,
-                  String excludedShiftId,
-                  List<Period> customShifts,
-                  bool isOpen,
-                })
-              >
-            >.from(state.shiftsToReplace);
-
-        // Update exclude lists: replace local IDs with real IDs
-        for (final String specialistId in updatedShiftsToExclude.keys) {
-          final List<String> shifts =
-              updatedShiftsToExclude[specialistId] ?? <String>[];
-          updatedShiftsToExclude[specialistId] = shifts.map((String shiftId) {
-            return allLocalToRealIdMap[shiftId] ?? shiftId;
-          }).toList();
-        }
-
-        // Update replace operations: replace local IDs in excludedShiftId
-        for (final String specialistId in updatedShiftsToReplace.keys) {
-          final List<
-            ({
-              int dayIndex,
-              String excludedShiftId,
-              List<Period> customShifts,
-              bool isOpen,
-            })
-          >
-          operations =
-              updatedShiftsToReplace[specialistId] ??
-              <
-                ({
-                  int dayIndex,
-                  String excludedShiftId,
-                  List<Period> customShifts,
-                  bool isOpen,
-                })
-              >[];
-
-          updatedShiftsToReplace[specialistId] = operations.map((operation) {
-            final String realShiftId =
-                allLocalToRealIdMap[operation.excludedShiftId] ??
-                operation.excludedShiftId;
-            return (
-              dayIndex: operation.dayIndex,
-              excludedShiftId: realShiftId,
-              customShifts: operation.customShifts,
-              isOpen: operation.isOpen,
-            );
-          }).toList();
-        }
-
         // Update Period IDs in specialist week days: replace local IDs with real IDs
         final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
             Map<String, List<WeekDay>>.from(state.specialistWeekDays);
@@ -988,7 +895,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             final List<Period> updatedPeriods = day.periods.map((
               Period period,
             ) {
-              // If this period has a local ID that was just created, update it
               if (period.id != null &&
                   allLocalToRealIdMap.containsKey(period.id!)) {
                 return period.copyWith(id: allLocalToRealIdMap[period.id!]);
@@ -1017,13 +923,10 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           return day.copyWith(periods: updatedPeriods);
         }).toList();
 
-        // Emit updated state with remapped IDs in all places
         emit(
           state.copyWith(
             weekDays: updatedSalonWeekDays,
             specialistWeekDays: updatedSpecialistWeekDays,
-            shiftsToExclude: updatedShiftsToExclude,
-            shiftsToReplace: updatedShiftsToReplace,
           ),
         );
       }
@@ -1138,66 +1041,64 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           );
         }
 
+        // Build a combined payload for all specialists and send once.
+        final Map<String, List<WeekDay>> specialistPayload =
+            <String, List<WeekDay>>{};
+
         for (final String specialistId in specialistsToUpdate) {
-          // Handle reset operations
-          if (state.resetSpecialistIds.contains(specialistId)) {
-            final Either<ApiException, void> resetResult =
-                await _salonRepository.resetUserWorkingHours(specialistId);
+          final List<WeekDay>? currentDays =
+              state.specialistWeekDays[specialistId];
+          final List<WeekDay>? originalDays =
+              state.originalSpecialistWeekDays[specialistId];
 
-            if (resetResult.isLeft()) {
-              final String errorMsg = resetResult.fold(
-                (ApiException l) => l.message,
-                (r) => '',
-              );
-              results[specialistId] = Left<String, void>(errorMsg);
-              continue;
-            }
-
-            // Update original after successful reset
-            final Map<String, List<WeekDay>> updatedOriginalSpecialistWeekDays =
-                Map<String, List<WeekDay>>.from(
-                  state.originalSpecialistWeekDays,
-                );
-            final List<WeekDay>? currentDays =
-                state.specialistWeekDays[specialistId];
-            if (currentDays != null) {
-              updatedOriginalSpecialistWeekDays[specialistId] = currentDays
-                  .map((WeekDay day) => day.copyWith())
-                  .toList();
-            }
-
-            // Remove from resetIds
-            final Set<String> updatedResetIds = Set<String>.from(
-              state.resetSpecialistIds,
-            )..remove(specialistId);
-
-            emit(
-              state.copyWith(
-                originalSpecialistWeekDays: updatedOriginalSpecialistWeekDays,
-                resetSpecialistIds: updatedResetIds,
-              ),
-            );
-
+          if (currentDays == null) {
+            // No data for this specialist — treat as no-op success
             results[specialistId] = const Right<String, void>(null);
-          } else {
-            // Regular specialist hours update
-            final Either<String, void> specialistResult =
-                await saveSpecialistWorkingHours(
-                  specialistId,
-                  skipStatusEmit: true,
-                );
+            continue;
+          }
 
-            // A specialist can end up in `specialistsToUpdate` due to placeholder
-            // refresh calculations, but after salon updates are applied there may
-            // be nothing to send for that specialist. Do not treat that as a
-            // failure; otherwise we surface a misleading "no changes" warning
-            // even though salon updates succeeded.
-            results[specialistId] = specialistResult.fold(
-              (String message) => message == AppStrings.noChanges
-                  ? const Right<String, void>(null)
-                  : Left<String, void>(message),
-              (_) => const Right<String, void>(null),
+          if (!_hasWorkingHoursChanges(
+            currentDays,
+            originalDays ?? <WeekDay>[],
+          )) {
+            // Nothing to send for this specialist after salon updates
+            results[specialistId] = const Right<String, void>(null);
+            continue;
+          }
+
+          // Normalize periods and attach userId
+          final List<WeekDay> normalizedDays = currentDays.map((WeekDay day) {
+            final List<Period> normalized = day.periods
+                .map(
+                  (Period p) => _normalizePeriodToWeekDay(
+                    p,
+                    weekDay: day,
+                  ).copyWith(userId: specialistId),
+                )
+                .toList();
+            return day.copyWith(periods: normalized, userId: specialistId);
+          }).toList();
+
+          specialistPayload[specialistId] = normalizedDays;
+        }
+
+        if (specialistPayload.isNotEmpty) {
+          final Either<ApiException, void> batchResult =
+              await _replaceMultipleSpecialistsWithRetry(specialistPayload);
+
+          if (batchResult.isLeft()) {
+            final String err = batchResult.fold(
+              (ApiException e) => e.message,
+              (r) => '',
             );
+            // Mark all included specialists as failed
+            for (final String id in specialistPayload.keys) {
+              results[id] = Left<String, void>(err);
+            }
+          } else {
+            for (final String id in specialistPayload.keys) {
+              results[id] = const Right<String, void>(null);
+            }
           }
         }
       }
@@ -1227,31 +1128,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
       // Clear pending flags BEFORE refreshing; `init()` uses state.copyWith and
       // will preserve any fields we don't overwrite.
-      emit(
-        state.copyWith(
-          failedSubmissions: <String?>{},
-          resetSpecialistIds: <String>{},
-          shiftsToExclude: const <String, List<String>>{},
-          shiftsToReturn: const <String, List<String>>{},
-          shiftsToReplace:
-              const <
-                String,
-                List<
-                  ({
-                    int dayIndex,
-                    String excludedShiftId,
-                    List<Period> customShifts,
-                    bool isOpen,
-                  })
-                >
-              >{},
-          shiftsToReplaceWithoutExcluded:
-              const <
-                String,
-                List<({int dayIndex, List<Period> customShifts, bool isOpen})>
-              >{},
-        ),
-      );
+      emit(state.copyWith(failedSubmissions: <String?>{}));
 
       // Reload data from backend to ensure periods have server IDs.
       // If this fails, we must surface the error; otherwise flows like
@@ -1259,7 +1136,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       final Either<String, List<WeekDay>> refreshResult = await init();
       if (refreshResult.isLeft()) {
         return Left<String, void>(
-          refreshResult.fold((String l) => l, (r) => ''),
+          refreshResult.fold((String l) => l, (List<WeekDay> r) => ''),
         );
       }
 
@@ -1268,7 +1145,17 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           ? GetIt.I<AppServices>()
           : null;
 
-      if (appServices != null && appServices.isAbleToCompleteSetupProcess) {
+      final Salon? salon = appServices?.salon;
+      final List<WeekDay>? originalSalonWeekDays = salon?.weekDays;
+      bool updatedSalonSetupProgress = false;
+
+      if (originalSalonWeekDays == null ||
+          originalSalonWeekDays.isEmpty ||
+          originalSalonWeekDays.expand((WeekDay day) => day.periods).isEmpty) {
+        updatedSalonSetupProgress = true;
+      }
+
+      if (salon != null && updatedSalonSetupProgress) {
         GetIt.I<AppServices>()
           ..updateSalon(
             GetIt.I<AppServices>().salon!.copyWith(weekDays: state.weekDays),
@@ -1518,94 +1405,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
   int _minutesOfDay(DateTime t) => t.hour * 60 + t.minute;
 
-  /// Finds the best salon shift id in the same day to attach a custom shift to.
-  ///
-  /// Preference order:
-  /// 1) A salon shift whose time range contains the custom shift midpoint.
-  /// 2) Nearest salon shift by midpoint distance.
-  String? _findBestSalonShiftIdForCustom(
-    List<Period> salonPeriodsForDay,
-    Period customShift,
-  ) {
-    final List<Period> candidates = salonPeriodsForDay
-        .where(
-          (Period p) =>
-              p.id != null &&
-              p.id!.isNotEmpty &&
-              (p.type == PeriodType.salonShift || p.type == null),
-        )
-        .toList();
-    if (candidates.isEmpty) {
-      return null;
-    }
-
-    final int start = _minutesOfDay(customShift.from);
-    int end = _minutesOfDay(customShift.to);
-    if (end <= start) {
-      end += 24 * 60;
-    }
-    final int mid = ((start + end) / 2).round();
-
-    Period? bestContained;
-    for (final Period p in candidates) {
-      final int s = _minutesOfDay(p.from);
-      int e = _minutesOfDay(p.to);
-      if (e <= s) {
-        e += 24 * 60;
-      }
-      if (s <= mid && mid <= e) {
-        bestContained = p;
-        break;
-      }
-    }
-    if (bestContained != null) {
-      return bestContained.id;
-    }
-
-    Period best = candidates.first;
-    int bestDist = 1 << 30;
-    for (final Period p in candidates) {
-      final int s = _minutesOfDay(p.from);
-      int e = _minutesOfDay(p.to);
-      if (e <= s) {
-        e += 24 * 60;
-      }
-      final int pMid = ((s + e) / 2).round();
-      final int dist = (pMid - mid).abs();
-      if (dist < bestDist) {
-        best = p;
-        bestDist = dist;
-      }
-    }
-    return best.id;
-  }
-
-  /// Ensures the excluded salon shift id exists; otherwise falls back to the
-  /// nearest shift in the same day.
-  String? _resolveExcludedShiftIdForReplacement({
-    required int dayIndex,
-    required List<Period> customShifts,
-    String? excludedShiftId,
-  }) {
-    if (excludedShiftId == null) return null;
-    if (dayIndex < 0 || dayIndex >= state.weekDays.length) {
-      return excludedShiftId;
-    }
-    final WeekDay salonDay = state.weekDays[dayIndex];
-    final bool exists = salonDay.periods.any(
-      (Period p) => p.id == excludedShiftId,
-    );
-    if (exists) {
-      return excludedShiftId;
-    }
-
-    final Period pivot = customShifts.isNotEmpty
-        ? customShifts.first
-        : Period(from: DateTime.now(), to: DateTime.now());
-
-    return _findBestSalonShiftIdForCustom(salonDay.periods, pivot);
-  }
-
   /// Collects the working hours changes for a user without executing API calls.
   /// Returns a record with periodsToCreate, periodsToUpdate, and idsToDelete.
   ({
@@ -1622,162 +1421,136 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     final List<WeekDay> periodsToUpdate = <WeekDay>[];
     final List<String> idsToDelete = <String>[];
 
-    // If this specialist was reset, collect all original period IDs for deletion
-    if (userId != null && state.resetSpecialistIds.contains(userId)) {
-      if (originalWeekDays != null) {
-        for (final WeekDay day in originalWeekDays) {
-          for (final Period period in day.periods) {
-            if (period.id != null && period.id!.isNotEmpty) {
-              idsToDelete.add(period.id!);
-            }
-          }
-        }
-      }
-      // All current non-placeholder periods should be created
-      // Normalize times to current day before sending
-      for (final WeekDay day in currentWeekDays) {
-        final List<Period> realPeriods = day.periods
-            .where((Period p) => p.type != PeriodType.salonShift)
-            .map((Period p) => _normalizePeriodToWeekDay(p, weekDay: day))
-            .toList();
-        if (realPeriods.isNotEmpty) {
-          periodsToCreate.add(
-            day.copyWith(userId: userId, periods: realPeriods),
-          );
-        }
-      }
-    } else {
-      // Build a map of original periods by ID for quick lookup
-      final Map<String, Period> originalPeriodsById = <String, Period>{};
-      // Also map original days by canonical name to detect isOpen changes
-      final Map<String, WeekDay> originalDaysByName = <String, WeekDay>{};
-      if (originalWeekDays != null) {
-        for (final WeekDay day in originalWeekDays) {
-          // store by lowercased day name for case-insensitive match
-          originalDaysByName[day.name.toLowerCase()] = day;
-          for (final Period period in day.periods) {
-            if (period.id != null) {
-              originalPeriodsById[period.id!] = period;
-            }
-          }
-        }
-      }
-
-      // Process current periods
-      // For specialists (userId != null), periods with type `salonShift` are UI
-      // placeholders and must be skipped.
-      // For salon (userId == null), `salonShift` is the real persisted type and
-      // must be processed.
-      for (final WeekDay day in currentWeekDays) {
-        final List<Period> createPeriods = <Period>[];
-        final List<Period> updatePeriods = <Period>[];
-
+    // Build a map of original periods by ID for quick lookup
+    final Map<String, Period> originalPeriodsById = <String, Period>{};
+    // Also map original days by canonical name to detect isOpen changes
+    final Map<String, WeekDay> originalDaysByName = <String, WeekDay>{};
+    if (originalWeekDays != null) {
+      for (final WeekDay day in originalWeekDays) {
+        // store by lowercased day name for case-insensitive match
+        originalDaysByName[day.name.toLowerCase()] = day;
         for (final Period period in day.periods) {
-          final bool isSpecialistPlaceholder =
-              userId != null && period.type == PeriodType.salonShift;
-
-          // Skip specialist placeholders only
-          if (isSpecialistPlaceholder) {
-            continue;
+          if (period.id != null) {
+            originalPeriodsById[period.id!] = period;
           }
+        }
+      }
+    }
 
-          final bool hasLocalId =
-              period.id != null &&
-              period.id!.isNotEmpty &&
-              _isLocalShiftId(period.id!);
-          final bool shouldTreatAsNew =
-              (period.id == null || period.id!.isEmpty) ||
-              (userId == null && hasLocalId);
+    // Process current periods
+    // For specialists (userId != null), periods with type `salonShift` are UI
+    // placeholders and must be skipped.
+    // For salon (userId == null), `salonShift` is the real persisted type and
+    // must be processed.
+    for (final WeekDay day in currentWeekDays) {
+      final List<Period> createPeriods = <Period>[];
+      final List<Period> updatePeriods = <Period>[];
 
-          if (shouldTreatAsNew) {
-            // New period without ID - needs to be created
-            // For salon (userId == null): type should be null (server interprets as salon shift)
-            // For specialists: type should be customUserShift
-            createPeriods.add(
-              _normalizePeriodToWeekDay(period, weekDay: day).copyWith(
-                // Keep local client IDs in-memory so we can map them to the
-                // real server IDs after create. The repository does not send
-                // `id` in the create payload.
-                id: period.id,
-                userId: userId,
-                type: userId != null ? PeriodType.customUserShift : null,
-              ),
-            );
-          } else {
-            // Existing period - check if it changed
-            final Period? original = originalPeriodsById[period.id];
+      for (final Period period in day.periods) {
+        final bool isSpecialistPlaceholder =
+            userId != null && period.type == PeriodType.salonShift;
 
-            if (original != null) {
-              // Compare times by hour and minute only, not full DateTime
-              final bool timeChanged =
-                  original.from.hour != period.from.hour ||
-                  original.from.minute != period.from.minute ||
-                  original.to.hour != period.to.hour ||
-                  original.to.minute != period.to.minute;
+        // Skip specialist placeholders only
+        if (isSpecialistPlaceholder) {
+          continue;
+        }
 
-              // Also detect day-level isOpen changes (e.g., toggling day off/on)
-              final WeekDay? originalDay =
-                  originalDaysByName[day.name.toLowerCase()];
-              final bool activeChanged =
-                  originalDay != null && (originalDay.isOpen != day.isOpen);
+        final bool hasLocalId =
+            period.id != null &&
+            period.id!.isNotEmpty &&
+            _isLocalShiftId(period.id!);
+        final bool shouldTreatAsNew =
+            (period.id == null || period.id!.isEmpty) ||
+            (userId == null && hasLocalId);
 
-              if (timeChanged || activeChanged) {
-                // Normalize to current day before sending
-                // For salon, preserve original type; for specialists, use customUserShift
-                updatePeriods.add(
-                  _normalizePeriodToWeekDay(period, weekDay: day).copyWith(
-                    userId: userId,
-                    type: userId != null
-                        ? PeriodType.customUserShift
-                        : original.type,
-                  ),
-                );
-              }
-              // Remove from map to track what's left (deleted periods)
-              originalPeriodsById.remove(period.id);
+        if (shouldTreatAsNew) {
+          // New period without ID - needs to be created
+          // For salon (userId == null): type should be null (server interprets as salon shift)
+          // For specialists: type should be customUserShift
+          createPeriods.add(
+            _normalizePeriodToWeekDay(period, weekDay: day).copyWith(
+              // Keep local client IDs in-memory so we can map them to the
+              // real server IDs after create. The repository does not send
+              // `id` in the create payload.
+              id: period.id,
+              userId: userId,
+              type: userId != null ? PeriodType.customUserShift : null,
+            ),
+          );
+        } else {
+          // Existing period - check if it changed
+          final Period? original = originalPeriodsById[period.id];
+
+          if (original != null) {
+            // Compare times by hour and minute only, not full DateTime
+            final bool timeChanged =
+                original.from.hour != period.from.hour ||
+                original.from.minute != period.from.minute ||
+                original.to.hour != period.to.hour ||
+                original.to.minute != period.to.minute;
+
+            // Also detect day-level isOpen changes (e.g., toggling day off/on)
+            final WeekDay? originalDay =
+                originalDaysByName[day.name.toLowerCase()];
+            final bool activeChanged =
+                originalDay != null && (originalDay.isOpen != day.isOpen);
+
+            if (timeChanged || activeChanged) {
+              // Normalize to current day before sending
+              // For salon, preserve original type; for specialists, use customUserShift
+              updatePeriods.add(
+                _normalizePeriodToWeekDay(period, weekDay: day).copyWith(
+                  userId: userId,
+                  type: userId != null
+                      ? PeriodType.customUserShift
+                      : original.type,
+                ),
+              );
             }
-            // If original is null but period has ID, it means the period already exists in DB
-            // and hasn't been modified in this session (e.g., after reload), so skip it
+            // Remove from map to track what's left (deleted periods)
+            originalPeriodsById.remove(period.id);
           }
-        }
-
-        if (createPeriods.isNotEmpty) {
-          periodsToCreate.add(
-            day.copyWith(periods: createPeriods, userId: userId),
-          );
-        }
-
-        if (updatePeriods.isNotEmpty) {
-          periodsToUpdate.add(
-            day.copyWith(periods: updatePeriods, userId: userId),
-          );
+          // If original is null but period has ID, it means the period already exists in DB
+          // and hasn't been modified in this session (e.g., after reload), so skip it
         }
       }
 
-      // Determine deleted IDs by comparing original IDs vs current IDs
-      final Set<String> currentIds = <String>{};
-      for (final WeekDay d in currentWeekDays) {
+      if (createPeriods.isNotEmpty) {
+        periodsToCreate.add(
+          day.copyWith(periods: createPeriods, userId: userId),
+        );
+      }
+
+      if (updatePeriods.isNotEmpty) {
+        periodsToUpdate.add(
+          day.copyWith(periods: updatePeriods, userId: userId),
+        );
+      }
+    }
+
+    // Determine deleted IDs by comparing original IDs vs current IDs
+    final Set<String> currentIds = <String>{};
+    for (final WeekDay d in currentWeekDays) {
+      for (final Period p in d.periods) {
+        if (p.id != null && p.id!.isNotEmpty) {
+          currentIds.add(p.id!);
+        }
+      }
+    }
+
+    final Set<String> originalIds = <String>{};
+    if (originalWeekDays != null) {
+      for (final WeekDay d in originalWeekDays) {
         for (final Period p in d.periods) {
           if (p.id != null && p.id!.isNotEmpty) {
-            currentIds.add(p.id!);
+            originalIds.add(p.id!);
           }
         }
       }
-
-      final Set<String> originalIds = <String>{};
-      if (originalWeekDays != null) {
-        for (final WeekDay d in originalWeekDays) {
-          for (final Period p in d.periods) {
-            if (p.id != null && p.id!.isNotEmpty) {
-              originalIds.add(p.id!);
-            }
-          }
-        }
-      }
-
-      final Set<String> deletedIds = originalIds.difference(currentIds);
-      idsToDelete.addAll(deletedIds);
     }
+
+    final Set<String> deletedIds = originalIds.difference(currentIds);
+    idsToDelete.addAll(deletedIds);
 
     return (
       periodsToCreate: periodsToCreate,
@@ -1793,6 +1566,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     required List<String> idsToDelete,
     required List<WeekDay> periodsToCreate,
     required List<WeekDay> periodsToUpdate,
+    bool forceUpdate = false,
   }) async {
     final Map<String, String> localToRealIdMap = <String, String>{};
 
@@ -1801,9 +1575,23 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       final Either<ApiException, void> deleteResult = await _salonRepository
           .deleteWorkingHours(idsToDelete);
       if (deleteResult.isLeft()) {
-        return Left<String, Map<String, String>>(
-          deleteResult.fold((ApiException l) => l.message, (r) => ''),
+        final ApiException error = deleteResult.fold(
+          (ApiException l) => l,
+          (_) => throw StateError('Expected deleteWorkingHours error'),
         );
+        if (error.statusNumber == 409 && !forceUpdate) {
+          emit(
+            state.copyWith(
+              pendingSalonForceUpdateData: _PendingSalonForceUpdateData(
+                idsToDelete: idsToDelete,
+                periodsToCreate: periodsToCreate,
+                periodsToUpdate: periodsToUpdate,
+                message: error.message,
+              ),
+            ),
+          );
+        }
+        return Left<String, Map<String, String>>(error.message);
       }
     }
 
@@ -1812,9 +1600,23 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       final Either<ApiException, List<Period>> createResult =
           await _salonRepository.createWorkingHours(periodsToCreate);
       if (createResult.isLeft()) {
-        return Left<String, Map<String, String>>(
-          createResult.fold((ApiException l) => l.message, (r) => ''),
+        final ApiException error = createResult.fold(
+          (ApiException l) => l,
+          (_) => throw StateError('Expected createWorkingHours error'),
         );
+        if (error.statusNumber == 409 && !forceUpdate) {
+          emit(
+            state.copyWith(
+              pendingSalonForceUpdateData: _PendingSalonForceUpdateData(
+                idsToDelete: idsToDelete,
+                periodsToCreate: periodsToCreate,
+                periodsToUpdate: periodsToUpdate,
+                message: error.message,
+              ),
+            ),
+          );
+        }
+        return Left<String, Map<String, String>>(error.message);
       }
 
       // Build mapping from local IDs to real IDs
@@ -1843,7 +1645,16 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     // Update existing periods
     if (periodsToUpdate.isNotEmpty) {
       final Either<ApiException, void> updateResult =
-          await _updateSalonWorkingHoursWithRetry(periodsToUpdate);
+          await _updateSalonWorkingHoursWithRetry(
+            periodsToUpdate,
+            forceUpdate: forceUpdate,
+            pendingData: _PendingSalonForceUpdateData(
+              idsToDelete: idsToDelete,
+              periodsToCreate: periodsToCreate,
+              periodsToUpdate: periodsToUpdate,
+              message: '',
+            ),
+          );
       if (updateResult.isLeft()) {
         return Left<String, Map<String, String>>(
           updateResult.fold((ApiException l) => l.message, (r) => ''),
@@ -1861,6 +1672,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   Future<Either<ApiException, void>> _updateSalonWorkingHoursWithRetry(
     List<WeekDay> periodsToUpdate, {
     bool forceUpdate = false,
+    _PendingSalonForceUpdateData? pendingData,
   }) async {
     final Either<ApiException, void> result = await _salonRepository
         .updateWorkingHours(periodsToUpdate, forceUpdate: forceUpdate);
@@ -1874,7 +1686,10 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         emit(
           state.copyWith(
             pendingSalonForceUpdateData: _PendingSalonForceUpdateData(
+              idsToDelete: pendingData?.idsToDelete ?? <String>[],
+              periodsToCreate: pendingData?.periodsToCreate ?? <WeekDay>[],
               periodsToUpdate: periodsToUpdate,
+              message: error.message,
             ),
           ),
         );
@@ -2011,7 +1826,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           }
         }
 
-        emit(
+        safeEmit(
           state.copyWith(
             specialists: specialists,
             specialistWeekDays: specialistWeekDays,
@@ -2085,17 +1900,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       return;
     }
 
-    // Track shifts to be returned
-    final Map<String, List<String>> updatedShiftsToReturn =
-        Map<String, List<String>>.from(state.shiftsToReturn);
-
-    final List<String> existingShifts =
-        updatedShiftsToReturn[specialistId] ?? <String>[];
-    updatedShiftsToReturn[specialistId] = <String>{
-      ...existingShifts,
-      ...shiftIds,
-    }.toList();
-
     // Add the excluded shifts to the specialist's current schedule
     final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
         Map<String, List<WeekDay>>.from(state.specialistWeekDays);
@@ -2162,27 +1966,15 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       state.copyWith(
         specialistWeekDays: updatedSpecialistWeekDays,
         excludedSalonShifts: updatedExcludedShifts,
-        shiftsToReturn: updatedShiftsToReturn,
       ),
     );
   }
 
   /// Mark salon shifts as excluded for a specialist (user action).
-  /// The actual API call will happen in submitForm where `shiftsToExclude` is read.
   void excludeSalonShifts(String specialistId, List<String> shiftIds) {
     if (shiftIds.isEmpty) {
       return;
     }
-
-    // Update shiftsToExclude
-    final Map<String, List<String>> updatedShiftsToExclude =
-        Map<String, List<String>>.from(state.shiftsToExclude);
-    final List<String> existing =
-        updatedShiftsToExclude[specialistId] ?? <String>[];
-    updatedShiftsToExclude[specialistId] = <String>{
-      ...existing,
-      ...shiftIds,
-    }.toList();
 
     // Update excludedSalonShifts map to include these ids for UI
     final Map<String, List<WeekDay>> updatedExcluded =
@@ -2254,7 +2046,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     emit(
       state.copyWith(
         excludedSalonShifts: updatedExcluded,
-        shiftsToExclude: updatedShiftsToExclude,
         specialistWeekDays: updatedSpecialistWeekDays,
       ),
     );
@@ -2293,11 +2084,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     updatedEqualTimesErrors.remove(specialistId);
     updatedPeriodErrors.remove(specialistId);
 
-    // Add to reset IDs to be processed in submitForm
-    final Set<String> updatedResetIds = Set<String>.from(
-      state.resetSpecialistIds,
-    )..add(specialistId);
-
     emit(
       state.copyWith(
         specialistWeekDays: updatedSpecialistWeekDays,
@@ -2305,324 +2091,12 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         specialistStartTimeErrors: updatedStartTimeErrors,
         specialistEqualTimesErrors: updatedEqualTimesErrors,
         specialistPeriodErrors: updatedPeriodErrors,
-        resetSpecialistIds: updatedResetIds,
       ),
     );
   }
 
   /// Collects specialist-specific working hours changes.
   /// Returns operations needed: periods to replace, IDs to delete custom shifts, IDs to exclude salon shifts, periods to create, periods to update.
-  ({
-    List<
-      ({
-        int dayIndex,
-        String excludedShiftId,
-        List<Period> customShifts,
-        bool isOpen,
-      })
-    >
-    periodsToReplace,
-    List<String> idsToDeleteCustom,
-    List<String> idsToExcludeSalon,
-    List<WeekDay> periodsToCreate,
-    List<WeekDay> periodsToUpdate,
-  })
-  _collectSpecialistWorkingHoursChanges({
-    required String specialistId,
-    required List<WeekDay> currentWeekDays,
-    required List<WeekDay>? originalWeekDays,
-    required List<WeekDay> salonWeekDays,
-  }) {
-    final List<
-      ({
-        int dayIndex,
-        String excludedShiftId,
-        List<Period> customShifts,
-        bool isOpen,
-      })
-    >
-    periodsToReplace =
-        <
-          ({
-            int dayIndex,
-            String excludedShiftId,
-            List<Period> customShifts,
-            bool isOpen,
-          })
-        >[];
-    final List<String> idsToDeleteCustom = <String>[];
-    final List<String> idsToExcludeSalon = <String>[];
-    final List<WeekDay> periodsToCreate = <WeekDay>[];
-    final List<WeekDay> periodsToUpdate = <WeekDay>[];
-
-    // Build maps for quick lookup
-    final Map<String, Period> originalPeriodsById = <String, Period>{};
-
-    if (originalWeekDays != null) {
-      for (final WeekDay day in originalWeekDays) {
-        for (final Period period in day.periods) {
-          if (period.id != null && period.id!.isNotEmpty) {
-            originalPeriodsById[period.id!] = period;
-          }
-        }
-      }
-    }
-
-    // Collect all salon period ids for quick lookup (to detect removed salon periods)
-    final Set<String> salonPeriodIds = <String>{};
-    for (final WeekDay sDay in salonWeekDays) {
-      for (final Period p in sDay.periods) {
-        if (p.id != null && p.id!.isNotEmpty) {
-          salonPeriodIds.add(p.id!);
-        }
-      }
-    }
-
-    // Collect current specialist period IDs
-    final Set<String> currentIds = <String>{};
-    for (final WeekDay day in currentWeekDays) {
-      for (final Period period in day.periods) {
-        if (period.type != PeriodType.salonShift &&
-            period.id != null &&
-            period.id!.isNotEmpty) {
-          currentIds.add(period.id!);
-        }
-      }
-    }
-
-    // Find deleted periods - separate by type
-    // NOTE: Do NOT auto-add salon period IDs to exclusion here. Exclusion
-    // must be explicit (user-marked). Only custom user shifts should be
-    // collected for deletion automatically when removed.
-    for (final String originalId in originalPeriodsById.keys) {
-      if (!currentIds.contains(originalId)) {
-        final Period originalPeriod = originalPeriodsById[originalId]!;
-        if (originalPeriod.type == PeriodType.customUserShift) {
-          idsToDeleteCustom.add(originalId);
-        }
-      }
-    }
-
-    // Track which salon period IDs are being handled by replace operations
-    final Set<String> replacedSalonPeriodIds = <String>{};
-    // Track which custom shift IDs are being handled by update operations
-    final Set<String> updatedCustomShiftIds = <String>{};
-
-    // Process current periods to find replaces, excludes, and new shifts.
-    // New shifts are preferably sent via REPLACE (list payload) by attaching
-    // them to a matched salon shift. If no match exists, we attach them to the
-    // nearest salon shift in the same day.
-    for (final WeekDay currentDay in currentWeekDays) {
-      final int dayIndex = currentDay.index;
-      final List<Period> salonPeriodsForDay =
-          (dayIndex >= 0 && dayIndex < salonWeekDays.length)
-          ? salonWeekDays[dayIndex].periods
-          : <Period>[];
-      // Fallback buckets used only when there are no salon shifts to attach to.
-      // In the normal case we prefer REPLACE for specialist edits.
-      final List<Period> modifiedCustomPeriodsForUpdateFallback = <Period>[];
-      final List<Period> newCustomPeriodsToCreateFallback = <Period>[];
-
-      // Build replace payloads grouped by salon shift id.
-      final Map<String, List<Period>> replaceCustomBySalonId =
-          <String, List<Period>>{};
-
-      void addReplaceShift(String salonShiftId, Period customShift) {
-        final List<Period> list =
-            replaceCustomBySalonId[salonShiftId] ?? <Period>[];
-
-        // De-dupe by hour/minute times to avoid duplicate submissions.
-        final bool exists = list.any(
-          (Period p) =>
-              p.from.hour == customShift.from.hour &&
-              p.from.minute == customShift.from.minute &&
-              p.to.hour == customShift.to.hour &&
-              p.to.minute == customShift.to.minute,
-        );
-        if (!exists) {
-          list.add(customShift);
-          replaceCustomBySalonId[salonShiftId] = list;
-        }
-      }
-
-      for (final Period currentPeriod in currentDay.periods) {
-        if (currentPeriod.type == PeriodType.salonShift) {
-          continue;
-        }
-
-        // New custom period: attach to a matched (or nearest) salon shift via REPLACE.
-        // If there are no salon shifts in this day, fall back to CREATE.
-        if (currentPeriod.id == null || currentPeriod.id!.isEmpty) {
-          final Period normalized = _normalizePeriodToWeekDay(
-            currentPeriod,
-            weekDay: currentDay,
-          ).copyWith(userId: specialistId, type: PeriodType.customUserShift);
-
-          final String? targetSalonShiftId = _findBestSalonShiftIdForCustom(
-            salonPeriodsForDay,
-            normalized,
-          );
-
-          if (targetSalonShiftId != null) {
-            addReplaceShift(targetSalonShiftId, normalized);
-            replacedSalonPeriodIds.add(targetSalonShiftId);
-          } else {
-            // No salon shift exists to attach to; fall back to CREATE.
-            newCustomPeriodsToCreateFallback.add(normalized);
-          }
-          continue;
-        }
-
-        // Check if this is an existing custom user shift that was modified
-        final Period? originalPeriod = originalPeriodsById[currentPeriod.id];
-        if (originalPeriod != null &&
-            originalPeriod.type == PeriodType.customUserShift) {
-          // Check if times were modified
-          final bool timesDiffer =
-              originalPeriod.from.hour != currentPeriod.from.hour ||
-              originalPeriod.from.minute != currentPeriod.from.minute ||
-              originalPeriod.to.hour != currentPeriod.to.hour ||
-              originalPeriod.to.minute != currentPeriod.to.minute;
-
-          if (timesDiffer) {
-            // Prefer REPLACE for specialist edits, even for existing custom shifts.
-            // Attach the shift to a best-matching salon shift in the same day.
-            final Period normalized = _normalizePeriodToWeekDay(
-              currentPeriod,
-              weekDay: currentDay,
-            ).copyWith(userId: specialistId, type: PeriodType.customUserShift);
-
-            final String? targetSalonShiftId = _findBestSalonShiftIdForCustom(
-              salonPeriodsForDay,
-              normalized,
-            );
-
-            if (targetSalonShiftId != null) {
-              addReplaceShift(targetSalonShiftId, normalized);
-              replacedSalonPeriodIds.add(targetSalonShiftId);
-            } else {
-              // If there is no salon shift to attach to, fall back to PATCH by id.
-              modifiedCustomPeriodsForUpdateFallback.add(normalized);
-              updatedCustomShiftIds.add(currentPeriod.id!);
-            }
-          }
-          continue;
-        }
-
-        // Check if this period's ID matches a salon period
-        final Period? matchingSalonPeriod = salonPeriodsForDay
-            .cast<Period?>()
-            .firstWhere(
-              (Period? p) => p?.id == currentPeriod.id,
-              orElse: () => null,
-            );
-
-        if (matchingSalonPeriod != null) {
-          // This period has a salon ID - check if times were modified
-          final bool timesDiffer =
-              matchingSalonPeriod.from.hour != currentPeriod.from.hour ||
-              matchingSalonPeriod.from.minute != currentPeriod.from.minute ||
-              matchingSalonPeriod.to.hour != currentPeriod.to.hour ||
-              matchingSalonPeriod.to.minute != currentPeriod.to.minute;
-
-          if (timesDiffer) {
-            // Modified salon period - this is a REPLACE operation (list payload)
-            final Period normalized = _normalizePeriodToWeekDay(
-              currentPeriod,
-              weekDay: currentDay,
-            ).copyWith(userId: specialistId, type: PeriodType.customUserShift);
-            addReplaceShift(currentPeriod.id!, normalized);
-            replacedSalonPeriodIds.add(currentPeriod.id!);
-          }
-          // else: times match salon - no action needed
-          continue;
-        }
-
-        // No salon match by ID: if this was originally a salon-derived period,
-        // attach it to the nearest salon shift in this day.
-        if (originalPeriod != null &&
-            originalPeriod.type != PeriodType.customUserShift) {
-          final Period normalized = _normalizePeriodToWeekDay(
-            currentPeriod,
-            weekDay: currentDay,
-          ).copyWith(userId: specialistId, type: PeriodType.customUserShift);
-          final String? targetSalonShiftId = _findBestSalonShiftIdForCustom(
-            salonPeriodsForDay,
-            normalized,
-          );
-          if (targetSalonShiftId != null) {
-            addReplaceShift(targetSalonShiftId, normalized);
-            replacedSalonPeriodIds.add(targetSalonShiftId);
-          }
-        }
-      }
-
-      // Finalize grouped REPLACE operations for this day.
-      for (final MapEntry<String, List<Period>> entry
-          in replaceCustomBySalonId.entries) {
-        final String salonShiftId = entry.key;
-        final List<Period> custom = entry.value;
-
-        custom.sort((Period a, Period b) {
-          final int c = _minutesOfDay(a.from).compareTo(_minutesOfDay(b.from));
-          if (c != 0) return c;
-          return _minutesOfDay(a.to).compareTo(_minutesOfDay(b.to));
-        });
-
-        periodsToReplace.add((
-          dayIndex: dayIndex,
-          excludedShiftId: salonShiftId,
-          customShifts: custom,
-          isOpen: currentDay.isOpen,
-        ));
-      }
-
-      // Add day with new custom periods to create list (fallback)
-      if (newCustomPeriodsToCreateFallback.isNotEmpty) {
-        periodsToCreate.add(
-          currentDay.copyWith(
-            userId: specialistId,
-            periods: newCustomPeriodsToCreateFallback,
-          ),
-        );
-      }
-
-      // Add day with modified custom periods to update list (fallback)
-      if (modifiedCustomPeriodsForUpdateFallback.isNotEmpty) {
-        periodsToUpdate.add(
-          currentDay.copyWith(
-            userId: specialistId,
-            periods: modifiedCustomPeriodsForUpdateFallback,
-          ),
-        );
-      }
-
-      // NOTE: Do not auto-detect excluded salon periods here.
-      // Exclusion must be explicit: only include IDs that the user marked
-      // for return/exclusion (tracked in `state.shiftsToReturn`). We'll
-      // collect exclusions after processing all days to avoid duplicates
-      // and to keep replace/update precedence.
-    }
-
-    // Collect explicit excludes only (user-marked). We track excludes in
-    // `shiftsToExclude` map (user-selected salon shifts to exclude).
-    // Remove any IDs that are currently handled by replace operations to avoid conflicts.
-    final List<String> explicitExcludes =
-        state.shiftsToExclude[specialistId] ?? <String>[];
-    for (final String id in explicitExcludes) {
-      if (!replacedSalonPeriodIds.contains(id)) {
-        idsToExcludeSalon.add(id);
-      }
-    }
-
-    return (
-      periodsToReplace: periodsToReplace,
-      idsToDeleteCustom: idsToDeleteCustom,
-      idsToExcludeSalon: idsToExcludeSalon,
-      periodsToCreate: periodsToCreate,
-      periodsToUpdate: periodsToUpdate,
-    );
-  }
 
   /// Save working hours for a specific specialist
   /// - [skipStatusEmit] if true, will not emit loading/success/failure status (used when called from submitForm)
@@ -2643,15 +2117,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       originalDays ?? <WeekDay>[],
     );
 
-    final bool hasPendingOps =
-        (state.shiftsToReplace[specialistId]?.isNotEmpty ?? false) ||
-        (state.shiftsToExclude[specialistId]?.isNotEmpty ?? false) ||
-        (state.shiftsToReturn[specialistId]?.isNotEmpty ?? false) ||
-        (state.shiftsToToggle[specialistId]?.isNotEmpty ?? false);
-
-    if (!hasChanges &&
-        !hasPendingOps &&
-        !state.resetSpecialistIds.contains(specialistId)) {
+    if (!hasChanges) {
       return const Left<String, void>(AppStrings.noChanges);
     }
 
@@ -2716,450 +2182,34 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     }
 
     try {
-      // Handle reset operation if this specialist is marked for reset
-      if (state.resetSpecialistIds.contains(specialistId)) {
-        final Either<ApiException, void> resetResult = await _salonRepository
-            .resetUserWorkingHours(specialistId);
-
-        if (resetResult.isLeft()) {
-          final String errorMsg = resetResult.fold(
-            (ApiException l) => l.message,
-            (r) => '',
-          );
-          if (!skipStatusEmit) {
-            emit(state.copyWith(requestStatus: RequestStatus.failure));
-          }
-          return Left<String, void>(errorMsg);
-        }
-      }
-
-      // Handle return shifts operation if this specialist has shifts to return
-      final List<String>? shiftsToReturn = state.shiftsToReturn[specialistId];
-      if (shiftsToReturn != null && shiftsToReturn.isNotEmpty) {
-        _debugAssertNoLocalShiftIds(
-          shiftsToReturn,
-          context: 'returnSalonShift(specialistId=$specialistId)',
-        );
-        final Either<ApiException, void> returnResult = await _salonRepository
-            .returnSalonShift(specialistId, shiftsToReturn);
-
-        if (returnResult.isLeft()) {
-          final String errorMsg = returnResult.fold(
-            (ApiException l) => l.message,
-            (r) => '',
-          );
-          if (!skipStatusEmit) {
-            emit(state.copyWith(requestStatus: RequestStatus.failure));
-          }
-          return Left<String, void>(errorMsg);
-        }
-      }
-
-      // Collect specialist-specific operations
-      final ({
-        List<String> idsToDeleteCustom,
-        List<String> idsToExcludeSalon,
-        List<WeekDay> periodsToCreate,
-        List<
-          ({
-            int dayIndex,
-            String excludedShiftId,
-            List<Period> customShifts,
-            bool isOpen,
-          })
-        >
-        periodsToReplace,
-        List<WeekDay> periodsToUpdate,
-      })
-      changes = _collectSpecialistWorkingHoursChanges(
-        specialistId: specialistId,
-        currentWeekDays: currentDays,
-        originalWeekDays: originalDays,
-        salonWeekDays: state.weekDays,
-      );
-
-      // Execute operations in parallel
-      final List<Future<Either<ApiException, void>>> operations =
-          <Future<Either<ApiException, void>>>[];
-
-      // Delete custom shifts (type: customUserShift)
-      // Avoid deleting any IDs that are also scheduled to be returned
-      // (in `state.shiftsToReturn`) to prevent duplicate requests.
-      final List<String> shiftsMarkedForReturn =
-          state.shiftsToReturn[specialistId] ?? <String>[];
-      final List<String> idsToDeleteFiltered = changes.idsToDeleteCustom
-          .where((String id) => !shiftsMarkedForReturn.contains(id))
-          .toList();
-
-      if (idsToDeleteFiltered.isNotEmpty) {
-        operations.add(
-          _salonRepository.deleteSpecialistWorkingHours(
-            specialistId,
-            idsToDeleteFiltered,
-          ),
-        );
-      }
-
-      // NOTE:
-      // For specialists, we prefer using the REPLACE endpoint to represent
-      // overrides against salon shifts, and avoid sending generic updateWorkingHours
-      // alongside replace operations.
-      //
-      // Edge case: if a specialist has custom shifts on a day where the salon has
-      // no shifts to attach to, we fall back to create/update by id.
-      if (changes.periodsToCreate.isNotEmpty) {
-        for (final WeekDay d in changes.periodsToCreate) {
-          final List<Period> customShifts = d.periods
-              .map(
-                (Period p) =>
-                    _normalizePeriodToWeekDay(
-                      p,
-                      weekDayIndex: d.index,
-                    ).copyWith(
-                      userId: specialistId,
-                      type: PeriodType.customUserShift,
-                    ),
-              )
-              .toList();
-
-          operations.add(
-            _replaceSpecialistWorkingHoursWithRetry(
-              specialistId: specialistId,
-              dayIndex: d.index,
-              excludedShiftId: null,
-              customShifts: customShifts,
-              isOpen: d.isOpen,
-            ),
-          );
-        }
-      }
-      if (changes.periodsToUpdate.isNotEmpty) {
-        operations.add(
-          _salonRepository.updateWorkingHours(changes.periodsToUpdate),
-        );
-      }
-
-      // Exclude salon shifts (type: salonShift or null)
-      // Do not schedule excludes for any salon IDs that are going to be
-      // replaced (either detected in `changes.periodsToReplace` or queued
-      // in `state.shiftsToReplace`). This ensures a replace prevails and
-      // avoids sending an exclude when we actually intend to REPLACE the
-      // salon shift (e.g., when closing a whole weekday).
-      if (changes.idsToExcludeSalon.isNotEmpty) {
-        final Set<String> pendingReplaceIds = <String>{};
-        // Add replaces detected by collector
-        for (final ({
-              List<Period> customShifts,
-              int dayIndex,
-              String excludedShiftId,
-              bool isOpen,
-            })
-            r
-            in changes.periodsToReplace) {
-          pendingReplaceIds.add(r.excludedShiftId);
-        }
-        // Add replaces queued in state for this specialist
-        final List<
-          ({
-            List<Period> customShifts,
-            int dayIndex,
-            String excludedShiftId,
-            bool isOpen,
-          })
-        >?
-        queued = state.shiftsToReplace[specialistId];
-        if (queued != null) {
-          for (final ({
-                List<Period> customShifts,
-                int dayIndex,
-                String excludedShiftId,
-                bool isOpen,
-              })
-              r
-              in queued) {
-            pendingReplaceIds.add(r.excludedShiftId);
-          }
-        }
-
-        final List<String> finalExcludes = <String>[];
-        for (final String id in changes.idsToExcludeSalon) {
-          if (!pendingReplaceIds.contains(id)) {
-            finalExcludes.add(id);
-          }
-        }
-
-        if (finalExcludes.isNotEmpty) {
-          _debugAssertNoLocalShiftIds(
-            finalExcludes,
-            context:
-                'excludeSpecialistWorkingHours(specialistId=$specialistId)',
-          );
-          operations.add(
-            _salonRepository.excludeSpecialistWorkingHours(
-              specialistId,
-              finalExcludes,
-            ),
-          );
-        }
-      }
-
-      // Replace salon shifts with custom times
-      final List<
-        ({
-          int dayIndex,
-          String excludedShiftId,
-          List<Period> customShifts,
-          bool isOpen,
-        })
-      >
-      combinedReplaces =
-          <
-            ({
-              int dayIndex,
-              String excludedShiftId,
-              List<Period> customShifts,
-              bool isOpen,
-            })
-          >[];
-      combinedReplaces.addAll(changes.periodsToReplace);
-      final List<
-        ({
-          int dayIndex,
-          String excludedShiftId,
-          List<Period> customShifts,
-          bool isOpen,
-        })
-      >?
-      pendingReplaces = state.shiftsToReplace[specialistId];
-      if (pendingReplaces != null && pendingReplaces.isNotEmpty) {
-        final Map<
-          String,
-          ({
-            int dayIndex,
-            String excludedShiftId,
-            List<Period> customShifts,
-            bool isOpen,
-          })
-        >
-        byId =
-            <
-              String,
-              ({
-                int dayIndex,
-                String excludedShiftId,
-                List<Period> customShifts,
-                bool isOpen,
-              })
-            >{};
-        for (final ({
-              String excludedShiftId,
-              bool isOpen,
-              int dayIndex,
-              List<Period> customShifts,
-            })
-            r
-            in combinedReplaces) {
-          byId[r.excludedShiftId] = r;
-        }
-        for (final ({
-              String excludedShiftId,
-              bool isOpen,
-              int dayIndex,
-              List<Period> customShifts,
-            })
-            r
-            in pendingReplaces) {
-          byId[r.excludedShiftId] = r;
-        }
-        combinedReplaces
-          ..clear()
-          ..addAll(byId.values);
-      }
-
-      for (final ({
-            int dayIndex,
-            String excludedShiftId,
-            List<Period> customShifts,
-            bool isOpen,
-          })
-          replace
-          in combinedReplaces) {
-        final String? resolvedExcludedShiftId =
-            _resolveExcludedShiftIdForReplacement(
-              dayIndex: replace.dayIndex,
-              excludedShiftId: replace.excludedShiftId,
-              customShifts: replace.customShifts,
-            );
-
-        // Ensure all custom shifts are normalized and have correct type/user.
-        final List<Period> customShifts = replace.customShifts
+      // Send the full specialist schedule (all days + their periods, with user_id)
+      final List<WeekDay> normalizedDays = currentDays.map((WeekDay day) {
+        final List<Period> normalized = day.periods
             .map(
-              (Period p) =>
-                  _normalizePeriodToWeekDay(
-                    p,
-                    weekDayIndex: replace.dayIndex,
-                  ).copyWith(
-                    userId: specialistId,
-                    type: PeriodType.customUserShift,
-                  ),
+              (Period p) => _normalizePeriodToWeekDay(
+                p,
+                weekDay: day,
+              ).copyWith(userId: specialistId),
             )
             .toList();
+        return day.copyWith(periods: normalized, userId: specialistId);
+      }).toList();
 
-        // Only send `isOpen` when there has been a relevant change
-        // or when the new shifts are closed.
-        bool? isOpenToSend;
-        if (!replace.isOpen) {
-          isOpenToSend = false;
-        } else {
-          final WeekDay? salonDay =
-              (replace.dayIndex >= 0 &&
-                  replace.dayIndex < state.weekDays.length)
-              ? state.weekDays[replace.dayIndex]
-              : null;
-
-          final bool dayStatusChanged =
-              salonDay != null && salonDay.isOpen != replace.isOpen;
-
-          final Period? salonPeriod = salonDay?.periods
-              .cast<Period?>()
-              .firstWhere(
-                (Period? p) => p?.id == resolvedExcludedShiftId,
-                orElse: () => null,
-              );
-
-          bool timesDiffer = false;
-          if (salonPeriod != null) {
-            timesDiffer = customShifts.any(
-              (Period p) =>
-                  p.from.hour != salonPeriod.from.hour ||
-                  p.from.minute != salonPeriod.from.minute ||
-                  p.to.hour != salonPeriod.to.hour ||
-                  p.to.minute != salonPeriod.to.minute,
-            );
-          }
-
-          if (dayStatusChanged || timesDiffer) {
-            isOpenToSend = true;
-          }
-        }
-
-        final Either<ApiException, void> replaceResult =
-            await _replaceSpecialistWorkingHoursWithRetry(
-              specialistId: specialistId,
-              dayIndex: replace.dayIndex,
-              excludedShiftId: resolvedExcludedShiftId,
-              customShifts: customShifts,
-              isOpen: isOpenToSend,
-            );
-
-        if (replaceResult.isLeft()) {
-          final String errorMsg = replaceResult.fold(
-            (ApiException l) => l.message,
-            (r) => '',
+      final Either<ApiException, void> replaceResult =
+          await _replaceSpecialistWorkingHoursWithRetry(
+            specialistId: specialistId,
+            specialistWeekDays: normalizedDays,
           );
-          if (!skipStatusEmit) {
-            emit(state.copyWith(requestStatus: RequestStatus.failure));
-          }
-          return Left<String, void>(errorMsg);
-        }
-      }
 
-      // Also handle queued replace operations that explicitly do NOT target
-      // any salon shift (these should create specialist-only shifts).
-      final List<({int dayIndex, List<Period> customShifts, bool isOpen})>?
-      queuedWithout = state.shiftsToReplaceWithoutExcluded[specialistId];
-      if (queuedWithout != null && queuedWithout.isNotEmpty) {
-        for (final ({int dayIndex, List<Period> customShifts, bool isOpen}) r
-            in queuedWithout) {
-          final List<Period> customShifts = r.customShifts
-              .map(
-                (Period p) =>
-                    _normalizePeriodToWeekDay(
-                      p,
-                      weekDayIndex: r.dayIndex,
-                    ).copyWith(
-                      userId: specialistId,
-                      type: PeriodType.customUserShift,
-                    ),
-              )
-              .toList();
-
-          final Either<ApiException, void> replaceResult =
-              await _replaceSpecialistWorkingHoursWithRetry(
-                specialistId: specialistId,
-                dayIndex: r.dayIndex,
-                excludedShiftId: null,
-                customShifts: customShifts,
-                isOpen: r.isOpen,
-              );
-
-          if (replaceResult.isLeft()) {
-            final String errorMsg = replaceResult.fold(
-              (ApiException l) => l.message,
-              (r) => '',
-            );
-            if (!skipStatusEmit) {
-              emit(state.copyWith(requestStatus: RequestStatus.failure));
-            }
-            return Left<String, void>(errorMsg);
-          }
-        }
-      }
-
-      // // Toggle existing custom shifts (with IDs) when closing/opening a day.
-      // // These are queued by `changeSpecialistDayStatus` and must not be handled
-      // // via replace against salon shift IDs.
-      // final List<({int dayIndex, List<String> shiftIds, bool isActive})>?
-      // pendingToggles = state.shiftsToToggle[specialistId];
-      // if (pendingToggles != null && pendingToggles.isNotEmpty) {
-      //   final Map<bool, Set<String>> idsByStatus = <bool, Set<String>>{};
-      //   for (final ({int dayIndex, List<String> shiftIds, bool isActive}) e
-      //       in pendingToggles) {
-      //     final Set<String> bucket = idsByStatus.putIfAbsent(
-      //       e.isActive,
-      //       () => <String>{},
-      //     );
-      //     bucket.addAll(e.shiftIds);
-      //   }
-
-      //   for (final MapEntry<bool, Set<String>> entry in idsByStatus.entries) {
-      //     if (entry.value.isEmpty) {
-      //       continue;
-      //     }
-      //     final Either<ApiException, void> toggleResult = await _salonRepository
-      //         .toggleShiftsActiveStatus(entry.value.toList(), entry.key);
-      //     if (toggleResult.isLeft()) {
-      //       final String errorMsg = toggleResult.fold(
-      //         (ApiException l) => l.message,
-      //         (r) => '',
-      //       );
-      //       if (!skipStatusEmit) {
-      //         emit(state.copyWith(requestStatus: RequestStatus.failure));
-      //       }
-      //       return Left<String, void>(errorMsg);
-      //     }
-      //   }
-      // }
-
-      // Wait for delete/exclude operations
-      if (operations.isNotEmpty) {
-        final List<Either<ApiException, void>> results = await Future.wait(
-          operations,
+      if (replaceResult.isLeft()) {
+        final String errorMsg = replaceResult.fold(
+          (ApiException l) => l.message,
+          (r) => '',
         );
-
-        // Check for errors
-        for (final Either<ApiException, void> result in results) {
-          if (result.isLeft()) {
-            final String errorMsg = result.fold(
-              (ApiException l) => l.message,
-              (r) => '',
-            );
-            if (!skipStatusEmit) {
-              emit(state.copyWith(requestStatus: RequestStatus.failure));
-            }
-            return Left<String, void>(errorMsg);
-          }
+        if (!skipStatusEmit) {
+          emit(state.copyWith(requestStatus: RequestStatus.failure));
         }
+        return Left<String, void>(errorMsg);
       }
 
       // Update original to match current after successful save
@@ -3168,28 +2218,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       updatedOriginalSpecialistWeekDays[specialistId] = currentDays
           .map((WeekDay day) => day.copyWith())
           .toList();
-
-      // Remove from reset IDs since it's been saved
-      final Set<String> updatedResetIds = Set<String>.from(
-        state.resetSpecialistIds,
-      )..remove(specialistId);
-
-      // Remove from shiftsToReturn since it's been saved
-      final Map<String, List<String>> updatedShiftsToReturn =
-          Map<String, List<String>>.from(state.shiftsToReturn);
-      updatedShiftsToReturn.remove(specialistId);
-
-      // Remove from shiftsToToggle since it's been saved
-      final Map<
-        String,
-        List<({int dayIndex, List<String> shiftIds, bool isActive})>
-      >
-      updatedShiftsToToggle =
-          Map<
-            String,
-            List<({int dayIndex, List<String> shiftIds, bool isActive})>
-          >.from(state.shiftsToToggle);
-      updatedShiftsToToggle.remove(specialistId);
 
       // Clear any errors for this specialist
       final Map<String, List<String>> updatedCrossedErrors =
@@ -3215,9 +2243,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             specialistStartTimeErrors: updatedStartTimeErrors,
             specialistEqualTimesErrors: updatedEqualTimesErrors,
             specialistPeriodErrors: updatedPeriodErrors,
-            resetSpecialistIds: updatedResetIds,
-            shiftsToReturn: updatedShiftsToReturn,
-            shiftsToToggle: updatedShiftsToToggle,
           ),
         );
       } else {
@@ -3229,9 +2254,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             specialistStartTimeErrors: updatedStartTimeErrors,
             specialistEqualTimesErrors: updatedEqualTimesErrors,
             specialistPeriodErrors: updatedPeriodErrors,
-            resetSpecialistIds: updatedResetIds,
-            shiftsToReturn: updatedShiftsToReturn,
-            shiftsToToggle: updatedShiftsToToggle,
           ),
         );
       }
@@ -3260,236 +2282,13 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     }
 
     final List<WeekDay> updatedDays = List<WeekDay>.from(days);
-
-    // Build replace entries for ALL periods that can be mapped to salon shifts.
-    // We never use exclude; all changes are sent as replace operations.
     final WeekDay currentDay = updatedDays[dayIndex];
-    final WeekDay salonDay = state.weekDays.length > dayIndex
-        ? state.weekDays[dayIndex]
-        : WeekDay(
-            index: currentDay.index,
-            name: currentDay.name,
-            isOpen: currentDay.isOpen,
-            periods: <Period>[],
-          );
-
-    // Build replace entries for all periods that correspond to salon shifts.
-    // This ensures closing/opening a whole day produces REPLACE calls
-    // for salon shifts instead of creating excludes when specialist has
-    // no custom periods for that day.
-    final List<
-      ({
-        int dayIndex,
-        String excludedShiftId,
-        List<Period> customShifts,
-        bool isOpen,
-      })
-    >
-    dayReplaces =
-        <
-          ({
-            int dayIndex,
-            String excludedShiftId,
-            List<Period> customShifts,
-            bool isOpen,
-          })
-        >[];
-
-    final int maxLen = (currentDay.periods.length > salonDay.periods.length)
-        ? currentDay.periods.length
-        : salonDay.periods.length;
-
-    for (int i = 0; i < maxLen; i++) {
-      Period? specPeriod = i < currentDay.periods.length
-          ? currentDay.periods[i]
-          : null;
-      Period? salonPeriod = i < salonDay.periods.length
-          ? salonDay.periods[i]
-          : null;
-
-      // If this is an existing custom shift with an ID, do NOT send a replace
-      // using a salon shift id. We'll toggle the existing custom shift instead.
-      if (specPeriod != null &&
-          (specPeriod.type?.isCustomUserShift ?? false) &&
-          specPeriod.id != null &&
-          specPeriod.id!.isNotEmpty) {
-        continue;
-      }
-
-      // Determine the salon shift id (prefer explicit salonPeriod.id, then specPeriod.id)
-      String? salonShiftId;
-      if (salonPeriod != null &&
-          salonPeriod.id != null &&
-          salonPeriod.id!.isNotEmpty) {
-        salonShiftId = salonPeriod.id;
-      } else if (specPeriod != null &&
-          specPeriod.id != null &&
-          specPeriod.id!.isNotEmpty) {
-        salonShiftId = specPeriod.id;
-      }
-
-      // Decide times: prefer specialist's custom times when present,
-      // otherwise fall back to salon period times.
-      DateTime? startTime = specPeriod?.from ?? salonPeriod?.from;
-      DateTime? endTime = specPeriod?.to ?? salonPeriod?.to;
-
-      if (salonShiftId != null && startTime != null && endTime != null) {
-        dayReplaces.add((
-          dayIndex: dayIndex,
-          excludedShiftId: salonShiftId,
-          customShifts: <Period>[
-            _normalizePeriodToWeekDay(
-              Period(
-                from: startTime,
-                to: endTime,
-                userId: specialistId,
-                type: PeriodType.customUserShift,
-              ),
-              weekDayIndex: dayIndex,
-            ),
-          ],
-          isOpen: isOpen,
-        ));
-      }
-    }
-
-    // Collect custom shift IDs to toggle (existing custom shifts only).
-    final Set<String> idsToToggle = <String>{};
-    for (final Period p in currentDay.periods) {
-      if ((p.type?.isCustomUserShift ?? false) &&
-          p.id != null &&
-          p.id!.isNotEmpty) {
-        idsToToggle.add(p.id!);
-      }
-    }
-
-    final Map<
-      String,
-      List<({int dayIndex, List<String> shiftIds, bool isActive})>
-    >
-    updatedShiftsToToggle =
-        Map<
-          String,
-          List<({int dayIndex, List<String> shiftIds, bool isActive})>
-        >.from(state.shiftsToToggle);
-    if (idsToToggle.isNotEmpty) {
-      final List<({int dayIndex, List<String> shiftIds, bool isActive})>
-      existing =
-          updatedShiftsToToggle[specialistId] ??
-          <({int dayIndex, List<String> shiftIds, bool isActive})>[];
-
-      // Merge by dayIndex so the latest change wins.
-      final Map<int, ({int dayIndex, List<String> shiftIds, bool isActive})>
-      mergedByDay =
-          <int, ({int dayIndex, List<String> shiftIds, bool isActive})>{};
-      for (final ({int dayIndex, List<String> shiftIds, bool isActive}) e
-          in existing) {
-        mergedByDay[e.dayIndex] = e;
-      }
-      mergedByDay[dayIndex] = (
-        dayIndex: dayIndex,
-        shiftIds: idsToToggle.toList(),
-        isActive: isOpen,
-      );
-      updatedShiftsToToggle[specialistId] = mergedByDay.values.toList();
-    }
-
-    final Map<
-      String,
-      List<
-        ({
-          int dayIndex,
-          String excludedShiftId,
-          List<Period> customShifts,
-          bool isOpen,
-        })
-      >
-    >
-    updatedShiftsToReplace =
-        Map<
-          String,
-          List<
-            ({
-              int dayIndex,
-              String excludedShiftId,
-              List<Period> customShifts,
-              bool isOpen,
-            })
-          >
-        >.from(state.shiftsToReplace);
-    if (dayReplaces.isNotEmpty) {
-      final List<
-        ({
-          int dayIndex,
-          String excludedShiftId,
-          List<Period> customShifts,
-          bool isOpen,
-        })
-      >
-      existing =
-          updatedShiftsToReplace[specialistId] ??
-          <
-            ({
-              int dayIndex,
-              String excludedShiftId,
-              List<Period> customShifts,
-              bool isOpen,
-            })
-          >[];
-      // merge, replacing entries with same excludedShiftId
-      final Map<
-        String,
-        ({
-          int dayIndex,
-          String excludedShiftId,
-          List<Period> customShifts,
-          bool isOpen,
-        })
-      >
-      mergedById =
-          <
-            String,
-            ({
-              int dayIndex,
-              String excludedShiftId,
-              List<Period> customShifts,
-              bool isOpen,
-            })
-          >{};
-      for (final ({
-            String excludedShiftId,
-            bool isOpen,
-            int dayIndex,
-            List<Period> customShifts,
-          })
-          e
-          in existing) {
-        mergedById[e.excludedShiftId] = e;
-      }
-      for (final ({
-            String excludedShiftId,
-            bool isOpen,
-            int dayIndex,
-            List<Period> customShifts,
-          })
-          e
-          in dayReplaces) {
-        mergedById[e.excludedShiftId] = e;
-      }
-      updatedShiftsToReplace[specialistId] = mergedById.values.toList();
-    }
-
-    // Apply updated day
     updatedDays[dayIndex] = currentDay.copyWith(isOpen: isOpen);
     updatedSpecialistWeekDays[specialistId] = updatedDays;
 
-    emit(
-      state.copyWith(
-        specialistWeekDays: updatedSpecialistWeekDays,
-        shiftsToReplace: updatedShiftsToReplace,
-        shiftsToToggle: updatedShiftsToToggle,
-      ),
-    );
+    emit(state.copyWith(specialistWeekDays: updatedSpecialistWeekDays));
+
+    _validateSpecialistWeekDay(specialistId, updatedDays[dayIndex], dayIndex);
   }
 
   /// Add a period to a specific day for a specialist
@@ -3769,7 +2568,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   /// Reset a single specialist day back to salon defaults.
   /// - Restores all salon shifts for that day.
   /// - Removes custom user shifts for that day.
-  /// - Marks previously-excluded salon shifts for return (server-side) if present.
   void resetSpecialistDayToSalonDefaults(String specialistId, int dayIndex) {
     final Map<String, List<WeekDay>> updatedSpecialistWeekDays =
         Map<String, List<WeekDay>>.from(state.specialistWeekDays);
@@ -3782,59 +2580,18 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     final WeekDay salonDay = state.weekDays[dayIndex];
 
-    // Mark excluded salon shifts for this day to be returned on submit
-    final List<WeekDay>? excludedDays = state.excludedSalonShifts[specialistId];
-    final List<String> idsToReturnForDay = <String>[];
-    if (excludedDays != null) {
-      try {
-        final WeekDay excludedDay = excludedDays.firstWhere(
-          (WeekDay d) => d.name.toLowerCase() == salonDay.name.toLowerCase(),
-        );
-        for (final Period p in excludedDay.periods) {
-          if (p.id != null && p.id!.isNotEmpty) {
-            idsToReturnForDay.add(p.id!);
-          }
-        }
-      } catch (_) {
-        // ignore not found
-      }
-    }
-
-    // Update shiftsToReturn map
-    final Map<String, List<String>> updatedShiftsToReturn =
-        Map<String, List<String>>.from(state.shiftsToReturn);
-    if (idsToReturnForDay.isNotEmpty) {
-      final List<String> existing =
-          updatedShiftsToReturn[specialistId] ?? <String>[];
-      updatedShiftsToReturn[specialistId] = <String>{
-        ...existing,
-        ...idsToReturnForDay,
-      }.toList();
-    }
-
-    // Update excludedSalonShifts map (remove returned ids for this day)
+    // Update excludedSalonShifts map by removing this day (if any)
     final Map<String, List<WeekDay>> updatedExcludedShifts =
         Map<String, List<WeekDay>>.from(state.excludedSalonShifts);
-    if (excludedDays != null && idsToReturnForDay.isNotEmpty) {
-      final List<WeekDay> newExcludedDays = excludedDays
-          .map((WeekDay d) {
-            if (d.name.toLowerCase() != salonDay.name.toLowerCase()) {
-              return d;
-            }
-            final List<Period> kept = d.periods
-                .where(
-                  (Period p) =>
-                      p.id == null || !idsToReturnForDay.contains(p.id),
-                )
-                .toList();
-            return d.copyWith(periods: kept);
-          })
-          .where((WeekDay d) => d.periods.isNotEmpty)
+    final List<WeekDay>? excludedDays = updatedExcludedShifts[specialistId];
+    if (excludedDays != null) {
+      updatedExcludedShifts[specialistId] = excludedDays
+          .where(
+            (WeekDay d) => d.name.toLowerCase() != salonDay.name.toLowerCase(),
+          )
           .toList();
-      if (newExcludedDays.isEmpty) {
+      if (updatedExcludedShifts[specialistId]!.isEmpty) {
         updatedExcludedShifts.remove(specialistId);
-      } else {
-        updatedExcludedShifts[specialistId] = newExcludedDays;
       }
     }
 
@@ -3854,7 +2611,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       state.copyWith(
         specialistWeekDays: updatedSpecialistWeekDays,
         excludedSalonShifts: updatedExcludedShifts,
-        shiftsToReturn: updatedShiftsToReturn,
       ),
     );
 
@@ -3952,24 +2708,13 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   /// On 409 error, emits state with showForceUpdateDialog flag
   Future<Either<ApiException, void>> _replaceSpecialistWorkingHoursWithRetry({
     required String specialistId,
-    required int dayIndex,
-    required List<Period> customShifts,
-    String? excludedShiftId,
-    bool? isOpen,
+    required List<WeekDay> specialistWeekDays,
     bool forceUpdate = false,
   }) async {
-    if (excludedShiftId != null) {
-      _debugAssertNoLocalShiftIds(<String>[
-        excludedShiftId,
-      ], context: 'replaceSpecialistWorkingHours(userId=$specialistId)');
-    }
     final Either<ApiException, Map<String, dynamic>> result =
         await _salonRepository.replaceSpecialistWorkingHours(
-          userId: specialistId,
-          excludedShiftId: excludedShiftId,
-          customShifts: customShifts,
+          specialistWeekDays: specialistWeekDays,
           forceUpdate: forceUpdate,
-          isOpen: isOpen,
         );
 
     return await result.fold(
@@ -3981,53 +2726,52 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
           emit(
             state.copyWith(
               pendingForceUpdateData: _PendingForceUpdateData(
-                specialistId: specialistId,
-                dayIndex: dayIndex,
-                excludedShiftId: excludedShiftId,
-                customShifts: customShifts,
+                specialistWeekDaysMap: <String, List<WeekDay>>{
+                  specialistId: specialistWeekDays,
+                },
               ),
             ),
           );
         }
         return Left<ApiException, void>(error);
       },
-      (Map<String, dynamic> data) async {
-        // After replace, if caller requested an explicit isOpen value, toggle
-        // the newly created shifts' active status accordingly.
-        if (isOpen != null) {
-          final List<String> createdIds = <String>[];
+      (Map<String, dynamic> data) async =>
+          const Right<ApiException, void>(null),
+    );
+  }
 
-          try {
-            if (data['custom_shifts'] is List) {
-              for (final dynamic item in data['custom_shifts'] as List) {
-                if (item is Map && item['id'] != null) {
-                  createdIds.add(item['id'].toString());
-                }
-              }
-            }
-          } catch (e) {
-            logger.w('Failed to parse replace response IDs: $e');
-          }
+  /// Replace multiple specialists in a single batch call.
+  Future<Either<ApiException, void>> _replaceMultipleSpecialistsWithRetry(
+    Map<String, List<WeekDay>> specialistData, {
+    bool forceUpdate = false,
+  }) async {
+    // Combine all WeekDay lists into a single list; each WeekDay already has userId set.
+    final List<WeekDay> combined = <WeekDay>[];
+    for (final List<WeekDay> days in specialistData.values) {
+      combined.addAll(days);
+    }
 
-          if (createdIds.isNotEmpty) {
-            final Either<ApiException, void> toggleResult =
-                await _salonRepository.toggleShiftsActiveStatus(
-                  createdIds,
-                  isOpen,
-                );
+    final Either<ApiException, Map<String, dynamic>> result =
+        await _salonRepository.replaceSpecialistWorkingHours(
+          specialistWeekDays: combined,
+          forceUpdate: forceUpdate,
+        );
 
-            // If toggle failed, surface the error
-            if (toggleResult.isLeft()) {
-              return toggleResult.fold(
-                (ApiException err) => Left<ApiException, void>(err),
-                (_) => const Right<ApiException, void>(null),
-              );
-            }
-          }
+    return await result.fold(
+      (ApiException error) {
+        if (error.statusNumber == 409 && !forceUpdate) {
+          emit(
+            state.copyWith(
+              pendingForceUpdateData: _PendingForceUpdateData(
+                specialistWeekDaysMap: specialistData,
+              ),
+            ),
+          );
         }
-
-        return const Right<ApiException, void>(null);
+        return Left<ApiException, void>(error);
       },
+      (Map<String, dynamic> data) async =>
+          const Right<ApiException, void>(null),
     );
   }
 
@@ -4045,15 +2789,21 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     // Clear pending data
     emit(state.copyWith(clearPendingForceUpdateData: true));
 
-    // Retry the replace operation with forceUpdate: true.
-    // The backend is responsible for handling force updates; we should not
-    // issue an extra updateWorkingHours request here.
+    // Retry the replace operation with forceUpdate: true for this specialist.
+    final List<WeekDay>? weekDaysForSpecialist = pendingData.forSpecialist(
+      specialistId,
+    );
+
+    if (weekDaysForSpecialist == null) {
+      return const Left<String, void>(
+        'No pending force update for this specialist',
+      );
+    }
+
     final Either<ApiException, void> replaceResult =
         await _replaceSpecialistWorkingHoursWithRetry(
-          specialistId: pendingData.specialistId,
-          dayIndex: pendingData.dayIndex,
-          excludedShiftId: pendingData.excludedShiftId,
-          customShifts: pendingData.customShifts,
+          specialistId: specialistId,
+          specialistWeekDays: weekDaysForSpecialist,
           forceUpdate: true,
         );
 
@@ -4089,15 +2839,17 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     // Clear pending data before retrying.
     emit(state.copyWith(clearPendingSalonForceUpdateData: true));
 
-    final Either<ApiException, void> salonUpdateResult =
-        await _updateSalonWorkingHoursWithRetry(
-          pendingData.periodsToUpdate,
+    final Either<String, Map<String, String>> salonUpdateResult =
+        await _processUserWorkingHours(
+          idsToDelete: pendingData.idsToDelete,
+          periodsToCreate: pendingData.periodsToCreate,
+          periodsToUpdate: pendingData.periodsToUpdate,
           forceUpdate: true,
         );
 
     return await salonUpdateResult.fold(
-      (ApiException error) => Left<String, void>(error.message),
-      (void _) async {
+      (String error) => Left<String, void>(error),
+      (Map<String, String> _) async {
         // Mark salon as successfully saved to prevent re-sending salon changes
         // on the follow-up submit.
         final Set<String?> updatedFailed = Set<String?>.from(

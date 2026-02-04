@@ -249,15 +249,30 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                           int index,
                         ) {
                           final Incentive incentive = incentives[index];
+                          final User? user =
+                              state.specialists
+                                  .where(
+                                    (User u) => u.id == incentive.specialistId,
+                                  )
+                                  .isNotEmpty
+                              ? state.specialists
+                                    .where(
+                                      (User u) =>
+                                          u.id == incentive.specialistId,
+                                    )
+                                    .first
+                              : null;
 
                           return IncentiveCard(
+                            user: user,
                             currency: currency,
                             dateFormat: dateFormat,
                             incentive: incentive,
                             padding: EdgeInsets.zero,
                             trailing:
                                 PermissionHelper.hasPermission(
-                                      PermissionKey.manageTeamIncentivesDeductions,
+                                      PermissionKey
+                                          .manageTeamIncentivesDeductions,
                                     ) &&
                                     !incentive.isCancelled
                                 ? GestureDetector(

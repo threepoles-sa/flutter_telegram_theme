@@ -176,7 +176,7 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
                               gradient: LinearGradient(
                                 colors: <Color>[
                                   colorScheme.primary,
-                                  colorScheme.secondary,
+                                  colorScheme.surfaceBright,
                                 ],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,

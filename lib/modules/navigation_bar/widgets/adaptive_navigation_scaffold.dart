@@ -10,7 +10,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 
 /// An adaptive scaffold that uses [NavigationRail] for desktop/tablet
 /// and [BottomNavigationBar] for mobile devices.
-class AdaptiveNavigationScaffold extends StatelessWidget {
+class AdaptiveNavigationScaffold extends StatefulWidget {
   const AdaptiveNavigationScaffold({
     required this.body,
     required this.currentIndex,
@@ -20,6 +20,7 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
     required this.onIndexChanged,
     required this.canViewAppointments,
     required this.canViewPurchases,
+    required this.isNavBarVisible,
     super.key,
   });
 
@@ -31,6 +32,56 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
   final ValueChanged<int> onIndexChanged;
   final bool canViewAppointments;
   final bool canViewPurchases;
+  final bool isNavBarVisible;
+
+  @override
+  State<AdaptiveNavigationScaffold> createState() =>
+      _AdaptiveNavigationScaffoldState();
+}
+
+class _AdaptiveNavigationScaffoldState extends State<AdaptiveNavigationScaffold>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<Offset> _slideAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 400),
+      vsync: this,
+    );
+
+    _slideAnimation = Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: Curves.easeInOut,
+          ),
+        );
+
+    if (widget.isNavBarVisible) {
+      _animationController.value = 1.0;
+    }
+  }
+
+  @override
+  void didUpdateWidget(AdaptiveNavigationScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isNavBarVisible != oldWidget.isNavBarVisible) {
+      if (widget.isNavBarVisible) {
+        _animationController.forward();
+      } else {
+        _animationController.reverse();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,32 +99,42 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
     body: Row(
       children: <Widget>[
         CustomNavigationRail(
-          currentIndex: currentIndex,
-          pageController: pageController,
-          user: user,
-          salon: salon,
-          onIndexChanged: onIndexChanged,
-          canViewAppointments: canViewAppointments,
-          canViewPurchases: canViewPurchases,
+          currentIndex: widget.currentIndex,
+          pageController: widget.pageController,
+          user: widget.user,
+          salon: widget.salon,
+          onIndexChanged: widget.onIndexChanged,
+          canViewAppointments: widget.canViewAppointments,
+          canViewPurchases: widget.canViewPurchases,
         ),
-        Expanded(child: body),
+        Expanded(child: widget.body),
       ],
     ),
   );
 
   Widget _buildMobileLayout(BuildContext context) => Scaffold(
-    body: body,
-    bottomNavigationBar: BlocBuilder<NavigationCubit, NavigationState>(
-      builder: (BuildContext context, NavigationState state) =>
-          CustomSalonNavBarWidget(
-            salon: state.salon,
-            user: state.user,
-            currentIndex: currentIndex,
-            pageController: pageController,
-            onChanged: onIndexChanged,
-            canViewAppointments: canViewAppointments,
-            canViewPurchases: canViewPurchases,
+    body: widget.body,
+    bottomNavigationBar: SizeTransition(
+      sizeFactor: _animationController,
+      axis: Axis.vertical,
+      axisAlignment: 1.0,
+      child: ClipRect(
+        child: SlideTransition(
+          position: _slideAnimation,
+          child: BlocBuilder<NavigationCubit, NavigationState>(
+            builder: (BuildContext context, NavigationState state) =>
+                CustomSalonNavBarWidget(
+                  salon: state.salon,
+                  user: state.user,
+                  currentIndex: widget.currentIndex,
+                  pageController: widget.pageController,
+                  onChanged: widget.onIndexChanged,
+                  canViewAppointments: widget.canViewAppointments,
+                  canViewPurchases: widget.canViewPurchases,
+                ),
           ),
+        ),
+      ),
     ),
   );
 }

@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:salon_template/helper/dev_mode_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -23,6 +25,7 @@ import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/device_model.dart';
@@ -40,6 +43,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'new_reservation_state.dart';
@@ -61,6 +65,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     milliseconds: 800,
   );
 
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+
   NewReservationCubit(
     this._appServices,
     this._userSettingsCubit,
@@ -71,9 +80,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     this.reservationId,
     Reservation? reservation,
     Client? client,
-    List<Service> availableServices = const <Service>[],
-    List<ServicesPackage> availableServicesPackages = const <ServicesPackage>[],
-    List<User> availableUsers = const <User>[],
+    List<Service>? availableServices,
+    List<ServicesPackage>? availableServicesPackages,
+    List<User>? availableUsers,
   }) : super(
          NewReservationState(
            reservation: reservation,
@@ -90,7 +99,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                reservation?.servicesPackage ?? <ServicesPackage>[],
            client: client,
            isDone: reservation?.startTime.isPast ?? true,
-           isClintDataEnabled: client != null,
            availableServices: availableServices,
            availableServicesPackages: availableServicesPackages,
            availableUsers: availableUsers,
@@ -104,8 +112,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
            originalSelectedServicesPackages: reservation?.servicesPackage,
            originalClient: client,
            originalIsDone: reservation?.startTime.isPast,
-           foundedServices: availableServices,
-           foundedServicesPackages: availableServicesPackages,
+           foundedServices: availableServices ?? <Service>[],
+           foundedServicesPackages:
+               availableServicesPackages ?? <ServicesPackage>[],
            servicesPageIndex: 0, // <-- Add this line
          ),
        ) {
@@ -118,7 +127,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     initNearPay();
 
     // After attempting initialization, check POS readiness
-    checkPosReadiness(askPermission: false);
+    checkPosReadiness(askPermission: false).then((_) => _trackScreenView());
   }
 
   Future<void> initNearPay() async {
@@ -546,7 +555,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                           <ReferenceableOrderItem>[],
                     ),
                 client: fetchedReservation?.client,
-                isClintDataEnabled: fetchedReservation?.client != null,
                 isDone: fetchedReservation?.startTime.isPast,
                 foundedServices: state.searchQuery.isEmpty
                     ? services
@@ -583,7 +591,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   void updateTimeMode(bool isQuickTimeMode) =>
       validateForm(state.copyWith(isQuickTimeMode: isQuickTimeMode));
 
-  /// Update [state.selectedTime] with the given [time].
+  /// Update selected time with the given [time].
   void updateSelectedTime(DateTime time) {
     final DateTime newTime = state.selectedTime.copyWith(
       hour: time.hour,
@@ -598,7 +606,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  /// Update [state.selectedTime] with the given [date].
+  /// Update selected date with the given [date].
   void updateSelectedDate(DateTime date) {
     final DateTime newDateTime = state.selectedTime.copyWith(
       year: date.year,
@@ -610,11 +618,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  /// Update [state.selectedServices] with the given [services].
+  /// Update selected services with the given [services].
   void updateSelectedServices(List<Service> services) =>
       validateForm(state.copyWith(selectedServices: services));
 
-  /// Update [state.selectedServicesPackages] with the given [servicesPackages].
+  /// Update selected service packages with the given [servicesPackages].
   void updateSelectedServicesPackages(List<ServicesPackage> servicesPackages) =>
       validateForm(state.copyWith(selectedServicesPackages: servicesPackages));
 
@@ -635,7 +643,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void addService(Service service) {
     final List<Service> availableServices = List<Service>.from(
-      state.availableServices,
+      state.availableServices ?? const <Service>[],
     );
 
     // Check if the service already exists in the available services
@@ -658,7 +666,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   }
 
   void addSpecialist(User specialist) {
-    final List<User> availableUsers = List<User>.from(state.availableUsers);
+    final List<User> availableUsers = List<User>.from(
+      state.availableUsers ?? const <User>[],
+    );
 
     // Check if the specialist already exists in the available users
     if (availableUsers.any((User u) => u.id == specialist.id)) {
@@ -690,14 +700,29 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  /// Update [state.selectedSpecialist] with the given [specialist].
+  /// Update selected specialist with the given [specialistId].
   void onSelectSpecialist(String specialistId) =>
       validateForm(state.copyWith(selectedSpecialistId: specialistId));
 
-  /// Update [state.isClintDataEnabled].
-  void updateClintAvailability() => validateForm(
-    state.copyWith(isClintDataEnabled: !state.isClintDataEnabled),
-  );
+  bool _hasAnyClientInput(NewReservationState s) {
+    final String name = s.client?.name?.trim() ?? '';
+    final String phone = s.client?.phoneNumber?.trim() ?? '';
+    return name.isNotEmpty || phone.isNotEmpty;
+  }
+
+  bool _isClientValid(NewReservationState s) {
+    if (!_hasAnyClientInput(s)) {
+      return true;
+    }
+    final String phone = s.client?.phoneNumber?.trim() ?? '';
+    if (phone.isEmpty) {
+      return false;
+    }
+    if (phone.length < 9) {
+      return false;
+    }
+    return true;
+  }
 
   void setClientName(String? name) {
     if (name != null) {
@@ -812,7 +837,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   /// Perform the actual client search via repository
   Future<void> _performClientSearch({String? name, String? phoneNumber}) async {
     try {
-      final Either<ApiException, List<Client>> result =
+      final Either<ApiException, QueryList<Client>> result =
           await _reservationRepository.getClients(
             name: name,
             phoneNumber: phoneNumber,
@@ -826,9 +851,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             emit(state.copyWith(isSearchingClients: false));
           }
         },
-        (List<Client> clients) {
+        (QueryList<Client> clients) {
           if (!isClosed) {
-            emit(state.copyWith(clients: clients, isSearchingClients: false));
+            emit(
+              state.copyWith(clients: clients.data, isSearchingClients: false),
+            );
           }
         },
       );
@@ -871,11 +898,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       isValid = false;
     }
 
-    if (state.isClintDataEnabled &&
-        (state.client == null ||
-            (state.client?.name?.isEmpty ?? true) ||
-            (state.client?.phoneNumber?.isEmpty ?? true) ||
-            (state.client?.phoneNumber?.length ?? 0) < 9)) {
+    if (!_isClientValid(state)) {
       isValid = false;
     }
 
@@ -917,9 +940,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     Reservation reservation, {
     required bool payViaNearpay,
   }) async {
+    final bool attachClient = _hasAnyClientInput(state);
     Reservation newReservation = reservation.copyWith(
-      client: state.isClintDataEnabled ? state.client : null,
-      clearClient: !state.isClintDataEnabled,
+      client: attachClient ? state.client : null,
+      clearClient: !attachClient,
     );
 
     emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -939,39 +963,59 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         .createReservation(
           reservation: newReservation,
           // Pass client if client data is enabled and client exists
-          client: state.isClintDataEnabled ? state.client : null,
+          client: attachClient ? state.client : null,
           payViaNearpay: payViaNearpay,
         )
         .then(
-          (
-            Either<ApiException, Tuple2<Reservation, Client?>> value,
-          ) => value.fold(
-            (ApiException l) {
-              emit(state.copyWith(requestStatus: RequestStatus.failure));
-              return Left<String, Reservation>(l.message);
-            },
-            (Tuple2<Reservation, Client?> result) async {
-              final Reservation newReservation = result.value1.copyWith(
-                services: state.selectedServices,
-                servicesPackage: state.selectedServicesPackages,
-                paymentStatus: payViaNearpay ? PaymentStatus.pending : null,
-              );
-              final Client? client = result.value2;
-              if (client != null) {
-                addClientIfNotExist(client);
-              }
+          (Either<ApiException, Tuple2<Reservation, Client?>> value) =>
+              value.fold(
+                (ApiException l) {
+                  // Track failure based on flow type
+                  _eventSender?.addEvent(
+                    AnalyticsEvent(
+                      state.isDone
+                          ? _eventTags.confirmNewAppointmentFailure
+                          : _eventTags.scheduleNewAppointmentFailure,
+                      properties: <String, dynamic>{
+                        'failure_reason': l.message,
+                        'response_code': l.statusCode ?? '',
+                      },
+                    ),
+                  );
+                  emit(state.copyWith(requestStatus: RequestStatus.failure));
+                  return Left<String, Reservation>(l.message);
+                },
 
-              // Update the reservation management cubit with the new reservation
-              emit(
-                state.copyWith(
-                  requestStatus: RequestStatus.success,
-                  reservation: newReservation,
-                ),
-              );
+                (Tuple2<Reservation, Client?> result) async {
+                  final Reservation newReservation = result.value1.copyWith(
+                    services: state.selectedServices,
+                    servicesPackage: state.selectedServicesPackages,
+                    paymentStatus: payViaNearpay ? PaymentStatus.pending : null,
+                  );
+                  final Client? client = result.value2;
+                  if (client != null) {
+                    addClientIfNotExist(client);
+                  }
 
-              return Right<String, Reservation>(newReservation);
-            },
-          ),
+                  // Track success based on flow type
+                  _eventSender?.addEvent(
+                    AnalyticsEvent(
+                      state.isDone
+                          ? _eventTags.confirmNewAppointmentSuccessfull
+                          : _eventTags.scheduleNewAppointmentSuccessfull,
+                    ),
+                  );
+
+                  emit(
+                    state.copyWith(
+                      requestStatus: RequestStatus.success,
+                      reservation: newReservation,
+                    ),
+                  );
+
+                  return Right<String, Reservation>(newReservation);
+                },
+              ),
         );
   }
 
@@ -997,6 +1041,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     Reservation reservation, {
     required bool compareWithOriginal,
     required bool payViaNearpay,
+    bool isConfirm = false,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
@@ -1085,15 +1130,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       'Updating reservation. New packages: ${newServicesPackages.map((ServicesPackage p) => p.id).join(', ')}, Removed packages: ${removedServicesPackages.map((ServicesPackage p) => p.id).join(', ')}',
     );
 
+    final bool attachClient = _hasAnyClientInput(state);
+
     return _reservationRepository
         .updateReservation(
-          clearClient: !state.isClintDataEnabled,
+          clearClient: !attachClient,
           reservation: reservation.copyWith(
-            client: state.isClintDataEnabled ? state.client : null,
-            clearClient: !state.isClintDataEnabled,
+            client: attachClient ? state.client : null,
+            clearClient: !attachClient,
           ),
           // Pass new client only if client data is enabled and client has no ID (new client)
-          newClient: state.isClintDataEnabled && state.client?.id == null
+          newClient: attachClient && state.client?.id == null
               ? state.client
               : null,
           newServices: newServices,
@@ -1107,9 +1154,22 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             Either<ApiException, Tuple2<Reservation, Client?>> value,
           ) => value.fold(
             (ApiException l) {
+              // Track update failure
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  isConfirm
+                      ? _eventTags.confirmAppointmentFailure
+                      : _eventTags.editAppointmentFailure,
+                  properties: <String, dynamic>{
+                    'failure_reason': l.message,
+                    'response_code': l.statusCode ?? '',
+                  },
+                ),
+              );
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               return Left<String, Reservation>(l.message);
             },
+
             (Tuple2<Reservation, Client?> result) async {
               final Reservation newReservation = result.value1.copyWith(
                 services: state.selectedServices,
@@ -1122,6 +1182,15 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               }
 
               // Update the reservation management cubit with the new reservation
+              // Track update success
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  isConfirm
+                      ? _eventTags.confirmAppointmentSuccessfull
+                      : _eventTags.editAppointmentSuccessfull,
+                ),
+              );
+
               emit(
                 state.copyWith(
                   requestStatus: RequestStatus.success,
@@ -1135,8 +1204,16 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   }
 
   void setCashierMode(bool value) {
+    // Track cashier mode toggle
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        value ? _eventTags.cashierModeEnabled : _eventTags.cashierModeDisabled,
+      ),
+    );
+
     emit(state.copyWith(cashierMode: value));
     // Feature: If enabling cashier mode and no data is selected, set time to now
+
     if (value && !state.hasSelectedData) {
       final DateTime now = DateTimeUtils.getCurrentTimeInSalonTimezone();
       emit(
@@ -1192,15 +1269,16 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       selectedServicesPackages: <ServicesPackage>[],
       client: null,
       isDone: true,
-      isClintDataEnabled: false,
-      selectedSpecialistId: state.availableUsers.length == 1
-          ? state.availableUsers.first.id
+      selectedSpecialistId: state.availableUsers?.length == 1
+          ? state.availableUsers!.first.id
           : null,
       availableServices: state.availableServices,
       availableServicesPackages: state.availableServicesPackages,
-      foundedServices: List<Service>.from(state.availableServices),
+      foundedServices: List<Service>.from(
+        state.availableServices ?? const <Service>[],
+      ),
       foundedServicesPackages: List<ServicesPackage>.from(
-        state.availableServicesPackages,
+        state.availableServicesPackages ?? const <ServicesPackage>[],
       ),
       availableUsers: state.availableUsers,
       clients: state.clients,
@@ -1224,13 +1302,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   );
 
   void setServicesPageIndex(int index, {bool resetSearch = false}) {
+    // Track services/packages filter click
+    if (index == 0) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(_eventTags.sheetServicesFilterClicked),
+      );
+    } else if (index == 1) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(_eventTags.sheetPackagesFilterClicked),
+      );
+    }
+
     if (resetSearch) {
       emit(
         state.copyWith(
           servicesPageIndex: index,
           searchQuery: '',
-          foundedServices: state.availableServices,
-          foundedServicesPackages: state.availableServicesPackages,
+          foundedServices: state.availableServices ?? const <Service>[],
+          foundedServicesPackages:
+              state.availableServicesPackages ?? const <ServicesPackage>[],
         ),
       );
     } else {
@@ -1240,13 +1330,14 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void updateSearchQuery(String query) {
     final String trimmedQuery = query.trim();
-    final List<Service> foundedServices = state.availableServices
-        .toList()
-        .search(trimmedQuery);
-    final List<ServicesPackage> foundedServicesPackages = state
-        .availableServicesPackages
-        .toList()
-        .search(trimmedQuery);
+    final List<Service> foundedServices =
+        (state.availableServices ?? const <Service>[]).toList().search(
+          trimmedQuery,
+        );
+    final List<ServicesPackage> foundedServicesPackages =
+        (state.availableServicesPackages ?? const <ServicesPackage>[])
+            .toList()
+            .search(trimmedQuery);
     emit(
       state.copyWith(
         searchQuery: trimmedQuery,
@@ -1320,5 +1411,62 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     }
 
     return super.close();
+  }
+
+  bool _isScreenViewTracked = false;
+
+  void _trackScreenView() {
+    if (_isScreenViewTracked) return;
+    _isScreenViewTracked = true;
+
+    if (reservationId == null) {
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.addAppointmentScreen,
+          properties: <String, dynamic>{
+            'is_shareek_pay_enabled': state.isDeviceActivated,
+            'is_single_specialist': _appServices.salon?.specialists.length == 1,
+          },
+        ),
+      );
+    } else {
+      final Reservation? r = state.reservation;
+      final User? specialist = state.availableUsers?.firstWhereOrNull(
+        (User u) => u.id == r?.specialistId,
+      );
+      final User? createdBy = state.availableUsers?.firstWhereOrNull(
+        (User u) => u.id == r?.createdBy,
+      );
+      final String dayName = r != null
+          ? DateFormat('EEEE', 'en_US').format(r.startTime)
+          : '';
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.editAppointmentScreen,
+          properties: <String, dynamic>{
+            'id': r?.id ?? '',
+            'number': r?.id ?? '',
+            'create_date': r != null
+                ? DateFormat('yyyy-MM-dd').format(r.startTime)
+                : '',
+            'date': r != null
+                ? DateFormat('yyyy-MM-dd').format(r.startTime)
+                : '',
+            'time': r != null ? DateFormat('HH:mm').format(r.startTime) : '',
+            'day_name': dayName,
+            'status': r?.status.name ?? '',
+            'amount': r?.totalPrice.toString() ?? '0.0',
+            'specialist_name': specialist?.name ?? '',
+            'created_by': createdBy?.name ?? '',
+            'services':
+                r?.services.map((Service s) => s.name).toList() ?? <String>[],
+            'customer_name': state.client?.name ?? '',
+            'customer_phone': state.client?.phoneNumber ?? '',
+            'customer_country_code': state.client?.dialCode ?? '',
+            'payment_method': r?.paymentMethod.name ?? '',
+          },
+        ),
+      );
+    }
   }
 }

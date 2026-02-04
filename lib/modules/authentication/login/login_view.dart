@@ -3,7 +3,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
-import 'package:flutter/src/services/text_formatter.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
@@ -19,7 +19,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/language_selector_dropdown.dart';
+import 'package:salon_template/widgets/language_selector_widget.dart';
 import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
@@ -34,7 +34,6 @@ import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
-@RoutePage()
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
@@ -91,21 +90,13 @@ class _LoginViewState extends State<LoginView> {
                     'Error occurred while sending OTP: ${error.statusCode}',
                   );
                   if (error.statusNumber == 404) {
-                    // Route to register page
+                    // Route to onboarding (register flow)
+                    CustomSnackBar.error(context, message: error.message);
                     await context.appRouter.push(
-                      RegisterRoute(
-                        initialDialCode: state.selectedCountry.phoneCode,
-                        initialPhoneNumber: state.phoneNumber,
-                        onInit: (BuildContext context) {
-                          CustomSnackBar.warning(
-                            context,
-                            message: error.message,
-                          );
-                        },
-                      ),
+                      OnboardingRoute(isCompleteAccount: false),
                     );
                   } else {
-                    CustomSnackBar.error(context, message: error.message);
+                    CustomSnackBar.warning(context, message: error.message);
                   }
 
                   return false;
@@ -158,222 +149,237 @@ class _LoginViewState extends State<LoginView> {
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      body: Padding(
-        padding: kScaffoldPadding,
-        child: BlocProvider<LoginCubit>(
-          create: (BuildContext context) => LoginCubit(
-            currentCountryCode:
-                DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
-            userRepository: UserRepository(
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              userId: '0',
-              salonId: '0',
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.max,
-            children: <Widget>[
-              // Top space
-              const Spacer(),
-
-              // Login title
-              Text(
-                LocaleKeys.login.tr(),
-                style: textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: Colors.transparent,
+        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.white,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: Padding(
+          padding: kScaffoldPadding,
+          child: BlocProvider<LoginCubit>(
+            create: (BuildContext context) => LoginCubit(
+              currentCountryCode:
+                  DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
+              userRepository: UserRepository(
+                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                userId: '0',
+                salonId: '0',
               ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.max,
+              children: <Widget>[
+                // Top space
+                const Spacer(),
 
-              // Subtitle
-              Padding(
-                padding: const EdgeInsets.only(top: 8.0, bottom: 20),
-                child: Text(
-                  LocaleKeys.login_subtitle.tr(),
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: kDarkWhiteColor500,
+                // Login title
+                Text(
+                  LocaleKeys.login.tr(),
+                  style: textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ),
 
-              // Phone number
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: BlocBuilder<LoginCubit, LoginState>(
-                  buildWhen: (LoginState previous, LoginState current) =>
-                      previous.loginStatus != current.loginStatus ||
-                      previous.selectedCountry != current.selectedCountry ||
-                      previous.phoneNumber != current.phoneNumber,
-                  builder: (BuildContext context, LoginState state) {
-                    final intl_countries.Country? selectedCountrySettings =
-                        state.selectedCountry.intlCountry;
+                // Subtitle
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0, bottom: 20),
+                  child: Text(
+                    LocaleKeys.login_subtitle.tr(),
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: kDarkWhiteColor500,
+                    ),
+                  ),
+                ),
 
-                    return Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Form(
-                        key: formKey,
-                        child: BorderlessTextField(
-                          controller: _phoneNumberController,
-                          enabled: !state.loginStatus.isLoading,
-                          keyboardType: TextInputType.phone,
-                          maxLength: selectedCountrySettings?.maxLength ?? 0,
-                          inputFormatters: <TextInputFormatter>[
-                            ...kPhoneNumberFormatter,
-                            PhonePasteFormatter(
-                              dialCode: state.selectedCountry.phoneCode,
-                            ),
-                          ],
-                          labelWidget: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              // Red asterisk
-                              const Text(
-                                '* ',
-                                style: TextStyle(
-                                  color: kRedColor,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Text(
-                                LocaleKeys.phone_number.tr(),
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: kBlackColor900,
-                                ),
+                // Phone number
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: BlocBuilder<LoginCubit, LoginState>(
+                    buildWhen: (LoginState previous, LoginState current) =>
+                        previous.loginStatus != current.loginStatus ||
+                        previous.selectedCountry != current.selectedCountry ||
+                        previous.phoneNumber != current.phoneNumber,
+                    builder: (BuildContext context, LoginState state) {
+                      final intl_countries.Country? selectedCountrySettings =
+                          state.selectedCountry.intlCountry;
+
+                      return Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Form(
+                          key: formKey,
+                          child: BorderlessTextField(
+                            controller: _phoneNumberController,
+                            enabled: !state.loginStatus.isLoading,
+                            keyboardType: TextInputType.phone,
+                            maxLength: selectedCountrySettings?.maxLength ?? 0,
+                            inputFormatters: <TextInputFormatter>[
+                              ...kPhoneNumberFormatter,
+                              PhonePasteFormatter(
+                                dialCode: state.selectedCountry.phoneCode,
                               ),
                             ],
-                          ),
-                          prefixWidget: Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                            child: IntrinsicHeight(
-                              child: Row(
-                                spacing: 6,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: <Widget>[
-                                  // Dial code
-                                  BlocBuilder<LoginCubit, LoginState>(
-                                    buildWhen:
-                                        (
-                                          LoginState previous,
-                                          LoginState current,
-                                        ) =>
-                                            previous.selectedCountry !=
-                                            current.selectedCountry,
-                                    builder:
-                                        (
-                                          BuildContext context,
-                                          LoginState state,
-                                        ) => DialPicker(
-                                          listenable: CountryPreferencesService
-                                              .instance,
-                                          favoriteCountries:
-                                              CountryPreferencesService
-                                                  .instance
-                                                  .favoriteCountries,
-                                          selectedCountry:
-                                              state.selectedCountry,
-                                          onSelectCountry: (Country country) {
-                                            context
-                                                .read<LoginCubit>()
-                                                .setSelectedCountry(country);
-                                            CountryPreferencesService.instance
-                                                .moveToTop(country.countryCode);
-                                          },
-                                        ),
+                            labelWidget: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                // Red asterisk
+                                const Text(
+                                  '* ',
+                                  style: TextStyle(
+                                    color: kRedColor,
+                                    fontSize: 16,
                                   ),
+                                ),
+                                Text(
+                                  LocaleKeys.phone_number.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            prefixWidget: Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                              child: IntrinsicHeight(
+                                child: Row(
+                                  spacing: 6,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: <Widget>[
+                                    // Dial code
+                                    BlocBuilder<LoginCubit, LoginState>(
+                                      buildWhen:
+                                          (
+                                            LoginState previous,
+                                            LoginState current,
+                                          ) =>
+                                              previous.selectedCountry !=
+                                              current.selectedCountry,
+                                      builder:
+                                          (
+                                            BuildContext context,
+                                            LoginState state,
+                                          ) => DialPicker(
+                                            listenable:
+                                                CountryPreferencesService
+                                                    .instance,
+                                            favoriteCountries:
+                                                CountryPreferencesService
+                                                    .instance
+                                                    .favoriteCountries,
+                                            selectedCountry:
+                                                state.selectedCountry,
+                                            onSelectCountry: (Country country) {
+                                              context
+                                                  .read<LoginCubit>()
+                                                  .setSelectedCountry(country);
+                                              CountryPreferencesService.instance
+                                                  .moveToTop(
+                                                    country.countryCode,
+                                                  );
+                                            },
+                                          ),
+                                    ),
 
-                                  // Divider
-                                  const VerticalDivider(
-                                    width: 3,
-                                    endIndent: 2,
-                                    indent: 2,
-                                    color: kBlackColor,
-                                  ),
-                                ],
+                                    // Divider
+                                    const VerticalDivider(
+                                      width: 3,
+                                      endIndent: 2,
+                                      indent: 2,
+                                      color: kBlackColor,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          suffixWidget: state.phoneNumber.isNotEmpty
-                              ? GestureDetector(
-                                  onTap: () {
-                                    _phoneNumberController.clear();
+                            suffixWidget: state.phoneNumber.isNotEmpty
+                                ? GestureDetector(
+                                    onTap: () {
+                                      _phoneNumberController.clear();
 
-                                    context
-                                        .read<LoginCubit>()
-                                        .validatePhoneNumber('');
-                                  },
-                                  child: const ClearWidget(),
-                                )
-                              : kEmptyIcon,
-                          onChanged: (String value) => context
-                              .read<LoginCubit>()
-                              .validatePhoneNumber(value),
-                          onEditingComplete: () => login(context, state),
-                          validator: (String? value) =>
-                              FormValidator.phoneNumber(
-                                value: value,
-                                length: selectedCountrySettings?.maxLength ?? 0,
-                                message: LocaleKeys
-                                    .you_must_enter_the_phone_number_correctly
-                                    .tr(),
-                              ),
+                                      context
+                                          .read<LoginCubit>()
+                                          .validatePhoneNumber('');
+                                    },
+                                    child: const ClearWidget(),
+                                  )
+                                : kEmptyIcon,
+                            onChanged: (String value) => context
+                                .read<LoginCubit>()
+                                .validatePhoneNumber(value),
+                            onEditingComplete: () => login(context, state),
+                            validator: (String? value) =>
+                                FormValidator.phoneNumber(
+                                  value: value,
+                                  length:
+                                      selectedCountrySettings?.maxLength ?? 0,
+                                  message: LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr(),
+                                ),
+                          ),
                         ),
+                      );
+                    },
+                  ),
+                ),
+
+                // Login button
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: BlocBuilder<LoginCubit, LoginState>(
+                    builder: (BuildContext context, LoginState state) =>
+                        IndicatorButton(
+                          text: LocaleKeys.login_short.tr(),
+                          isLoading: state.loginStatus.isLoading,
+                          onPressed: () async => login(context, state),
+                        ),
+                  ),
+                ),
+                kVerticalSpace,
+
+                // Register text button
+                BlocBuilder<LoginCubit, LoginState>(
+                  buildWhen: (LoginState previous, LoginState current) =>
+                      previous.loginStatus != current.loginStatus,
+                  builder: (BuildContext context, LoginState state) =>
+                      ElevatedButton(
+                        style: kElevatedOutlinedButtonTheme,
+                        onPressed: state.loginStatus.isLoading
+                            ? null
+                            : () => AutoRouter.of(context).push(
+                                OnboardingRoute(isCompleteAccount: false),
+                              ),
+                        child: Text(LocaleKeys.create_new_salon_account.tr()),
                       ),
+                ),
+
+                const Spacer(),
+
+                // Change app language
+                LanguageSelectorWidget(
+                  selectedLanguageCode: currentLocale.languageCode,
+                  onLanguageChanged: (String languageCode) async {
+                    setState(() {
+                      currentLocale = Locale(languageCode);
+                    });
+                    await LanguageHelper.updateLanguage(
+                      context: context,
+                      languageCode: languageCode,
                     );
                   },
                 ),
-              ),
+                kVerticalSpace,
+                kVerticalSpace,
 
-              // Login button
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: BlocBuilder<LoginCubit, LoginState>(
-                  builder: (BuildContext context, LoginState state) =>
-                      IndicatorButton(
-                        text: LocaleKeys.login_short.tr(),
-                        isLoading: state.loginStatus.isLoading,
-                        onPressed: () async => login(context, state),
-                      ),
-                ),
-              ),
-              kVerticalSpace,
-
-              // Register text button
-              BlocBuilder<LoginCubit, LoginState>(
-                buildWhen: (LoginState previous, LoginState current) =>
-                    previous.loginStatus != current.loginStatus,
-                builder: (BuildContext context, LoginState state) =>
-                    ElevatedButton(
-                      style: kElevatedOutlinedButtonTheme,
-                      onPressed: state.loginStatus.isLoading
-                          ? null
-                          : () => appRouter.push(RegisterRoute()),
-                      child: Text(LocaleKeys.create_new_salon_account.tr()),
-                    ),
-              ),
-
-              const Spacer(),
-
-              // Change app language
-              SimpleLanguageSelector(
-                selectedLanguageCode: currentLocale.languageCode,
-                onLanguageChanged: (String languageCode) async {
-                  setState(() {
-                    currentLocale = Locale(languageCode);
-                  });
-                  await LanguageHelper.updateLanguage(
-                    context: context,
-                    languageCode: languageCode,
-                  );
-                },
-              ),
-              kVerticalSpace,
-              kVerticalSpace,
-
-              const Spacer(),
-            ],
+                const Spacer(),
+              ],
+            ),
           ),
         ),
       ),

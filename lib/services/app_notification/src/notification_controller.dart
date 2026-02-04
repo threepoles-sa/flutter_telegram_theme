@@ -48,15 +48,17 @@ final class NotificationController {
     if (receivedAction.channelKey ==
         NotificationChannels.reservationChannelKey) {
       // Check if the reservation management page is already open.
-      if (globalAppRouter.navigationHistory
-          .isRouteActive(const ReservationManagementRoute().routeName)) {
+      if (globalAppRouter.navigationHistory.isRouteActive(
+        ReservationManagementRoute().routeName,
+      )) {
         // If the reservation management page is open, navigate to the new reservation page.
         globalAppRouter.push(
           NewReservationRoute(
             reservationId: payload?[AppStrings.reservationIdKey] ?? '',
             onReservationCreated: (Reservation reservation) {
               if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
-                GetIt.I<ReservationManagementCubit>().updateReservationGroup();
+                final cubit = GetIt.I<ReservationManagementCubit>();
+                cubit.upsertReservation(reservation, refreshAfter: true);
               }
             },
           ),
@@ -69,16 +71,21 @@ final class NotificationController {
             ImplementedOnInitialized(
               onInitialized: ({BuildContext? context}) =>
                   (context?.appRouter ?? globalAppRouter).push(
-                NewReservationRoute(
-                  reservationId: payload?[AppStrings.reservationIdKey] ?? '',
-                  onReservationCreated: (Reservation reservation) {
-                    if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
-                      GetIt.I<ReservationManagementCubit>()
-                          .updateReservationGroup();
-                    }
-                  },
-                ),
-              ),
+                    NewReservationRoute(
+                      reservationId:
+                          payload?[AppStrings.reservationIdKey] ?? '',
+                      onReservationCreated: (Reservation reservation) {
+                        if (GetIt.I
+                            .isRegistered<ReservationManagementCubit>()) {
+                          final cubit = GetIt.I<ReservationManagementCubit>();
+                          cubit.upsertReservation(
+                            reservation,
+                            refreshAfter: true,
+                          );
+                        }
+                      },
+                    ),
+                  ),
             ),
           );
         }
