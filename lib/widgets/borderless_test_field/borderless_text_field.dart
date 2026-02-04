@@ -25,6 +25,7 @@ class BorderlessTextField extends StatelessWidget {
   final FocusNode? focusNode;
   final bool isTextObscure;
   final int maxLines;
+  final int minLines;
 
   /// If true, the suffix will be hidden when the text field is empty.
   final bool autoHideSuffix;
@@ -75,6 +76,7 @@ class BorderlessTextField extends StatelessWidget {
     this.onFocus,
     this.textInputAction,
     this.maxLines = 1,
+    this.minLines = 1,
     this.focusNode,
     this.isTextObscure = false,
     this.autoHideSuffix = false,
@@ -132,7 +134,7 @@ class BorderlessTextField extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Container(
                     height: height,
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     decoration: BoxDecoration(
                       color: useOnboardingTheme
                           ? const Color(
@@ -173,55 +175,61 @@ class BorderlessTextField extends StatelessWidget {
                               onChanged: (String value) {
                                 onChanged?.call(value);
 
-                            if (autoValidate == true) {
-                              autoValidation(context, value);
-                            }
-                          },
-                          enabled: enabled,
-                          readOnly: readOnly,
-                          minLines: 1,
-                          maxLines: maxLines,
-                          initialValue: initialValue,
-                          onTap: onTap,
-                          validator: (String? value) {
-                            final String? error = validator?.call(value);
-                            context
-                                .read<BorderlessTextFieldCubit>()
-                                .setErrorMessage(error);
-                            return error.isBlank ? null : '';
-                          },
-                          cursorColor: kSecondaryColor,
-                          textInputAction: textInputAction,
-                          focusNode: focusNode,
-                          obscureText: isTextObscure,
-                          onEditingComplete: onEditingComplete,
-                          onTapOutside: (PointerDownEvent details) => FocusScope.of(context).unfocus(),
-                          style: style,
-                          decoration: inputDecoration ??
-                              InputDecoration(
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                focusedErrorBorder: InputBorder.none,
-                                disabledBorder: InputBorder.none,
-                                errorStyle:
-                                    const TextStyle(height: 0, fontSize: 0),
-                                label: labelWidget != null
-                                    ? DefaultTextStyle(
-                                        style: context.textTheme.labelLarge
-                                                ?.copyWith(
-                                              color: kBlackColor,
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w400,
-                                            ) ??
-                                            const TextStyle(
-                                              fontSize: 16,
-                                              color: kBlackColor,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                        child: labelWidget!,
-                                      )
-                                    : null,
+                                if (autoValidate == true) {
+                                  autoValidation(context, value);
+                                }
+                              },
+                              enabled: enabled,
+                              readOnly: readOnly,
+                              minLines: minLines,
+                              maxLines: maxLines,
+                              initialValue: initialValue,
+                              onTap: onTap,
+                              validator: (String? value) {
+                                final String? error = validator?.call(value);
+                                context
+                                    .read<BorderlessTextFieldCubit>()
+                                    .setErrorMessage(error);
+                                return error.isBlank ? null : '';
+                              },
+                              cursorColor: kSecondaryColor,
+                              textInputAction: textInputAction,
+                              focusNode: focusNode,
+                              obscureText: isTextObscure,
+                              onEditingComplete: onEditingComplete,
+                              onTapOutside: (PointerDownEvent details) =>
+                                  FocusScope.of(context).unfocus(),
+                              style: style,
+                              decoration:
+                                  inputDecoration ??
+                                  InputDecoration(
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    focusedErrorBorder: InputBorder.none,
+                                    disabledBorder: InputBorder.none,
+                                    errorStyle: const TextStyle(
+                                      height: 0,
+                                      fontSize: 0,
+                                    ),
+                                    label: labelWidget != null
+                                        ? DefaultTextStyle(
+                                            style:
+                                                context.textTheme.labelLarge
+                                                    ?.copyWith(
+                                                      color: kBlackColor,
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                    ) ??
+                                                const TextStyle(
+                                                  fontSize: 16,
+                                                  color: kBlackColor,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                            child: labelWidget!,
+                                          )
+                                        : null,
                                     hint: hintText != null
                                         ? DefaultTextStyle(
                                             style:
@@ -240,11 +248,11 @@ class BorderlessTextField extends StatelessWidget {
                                             child: Text(hintText!),
                                           )
                                         : null,
-                                counterText: '',
-                              ),
+                                    counterText: '',
+                                  ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
 
                         // Suffix
                         if (suffixWidget != null)

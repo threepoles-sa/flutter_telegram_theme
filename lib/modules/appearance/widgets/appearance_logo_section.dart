@@ -17,10 +17,7 @@ import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 class AppearanceLogoSection extends StatelessWidget {
-  const AppearanceLogoSection({
-    required this.settings,
-    super.key,
-  });
+  const AppearanceLogoSection({required this.settings, super.key});
 
   final AppearanceSettings settings;
 
@@ -78,6 +75,7 @@ class AppearanceLogoSection extends StatelessWidget {
                 isLoading: false,
                 text: LocaleKeys.change.tr(),
                 height: 40,
+                bgColor: kDarkGreenColor,
               ),
             ),
           ],
@@ -101,7 +99,7 @@ class AppearanceLogoSection extends StatelessWidget {
         fit: BoxFit.cover,
         placeholder: (BuildContext context, String url) =>
             Container(color: kWhiteColor200),
-        errorWidget: (BuildContext context, String url, dynamic error) =>
+        errorWidget: (BuildContext context, String url, Object error) =>
             const Icon(Icons.error_outline, color: kRedColor, size: 24),
       );
     }
@@ -120,7 +118,9 @@ class AppearanceLogoSection extends StatelessWidget {
       (String error) => CustomSnackBar.error(context, message: error),
       (FilePickerResult? pickerResult) {
         if (pickerResult != null && pickerResult.files.isNotEmpty) {
-          context.read<AppearanceCubit>().updateLogoImage(pickerResult.files.first);
+          context.read<AppearanceCubit>().updateLogoImage(
+            pickerResult.files.first,
+          );
         }
       },
     );

@@ -40,6 +40,7 @@ class _AppearanceWelcomeTextFieldState
       children: <Widget>[
         BorderlessTextField(
           controller: _controller,
+          minLines: 4,
           maxLines: 4,
           hintText: LocaleKeys.welcome_text_placeholder.tr(),
           onChanged: (String value) {

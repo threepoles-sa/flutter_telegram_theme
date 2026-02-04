@@ -19,8 +19,8 @@ class AppearanceViewBody extends StatelessWidget {
       const AppearanceSectionDivider(),
       AppearanceColorPicker(settings: settings),
       const AppearanceSectionDivider(),
-      AppearanceWelcomeTextField(settings: settings),
       AppearanceGallerySection(settings: settings),
+      AppearanceWelcomeTextField(settings: settings),
     ],
   );
 }

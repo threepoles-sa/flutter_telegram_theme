@@ -1539,10 +1539,10 @@
   "change": "Modifier",
   "select_color": "Sélectionner la couleur",
   "welcome_text_placeholder": "Texte de bienvenue qui apparaît sur la page d'accueil",
-  "gallery": "Galerie",
+  "uploadSiteImages": "Télécharger des images du site",
+  "chooseOrDragImage": "Choisissez l'image ou faites-la glisser pour la placer",
+  "maxUploadSize": "Taille maximale de téléchargement autorisée est de 1 GB",
   "add_images": "Ajouter des images",
-  "welcome_text": "Welcome Text",
-  "tap_to_add_images": "Tap here to select your images",
-  "no_images_added": "No images added",
-  "something_went_wrong": "Something went wrong"
+  "welcome_text": "Texte de bienvenue",
+  "something_went_wrong": "Quelque chose s'est mal passé"
 }

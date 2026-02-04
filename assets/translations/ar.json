@@ -1601,9 +1601,9 @@
   "select_color": "تحديد اللون",
   "welcome_text": "النص الترحيبي",
   "welcome_text_placeholder": "نص ترحيبي يظهر بالصفحة الترحيبية",
-  "tap_to_add_images": "اضغط هنا لاختيار صورك",
-  "no_images_added": "لا توجد صور مضافة",
-  "gallery": "المعرض",
+  "uploadSiteImages": "رفع صور الموقع",
+  "chooseOrDragImage": "اختر الصورة او اسحبها لوضعها",
+  "maxUploadSize": "الحجم الاقصى المسموح برفعه 1 GB",
   "add_images": "إضافة صور",
   "something_went_wrong": "حدث خطأ ما"
 }

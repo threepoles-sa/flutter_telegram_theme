@@ -153,6 +153,13 @@ final class AppStrings {
   static const String streamlineWrappedGiftIcon =
       'assets/images/streamline-emojis_wrapped-gift-2.svg';
 
+  static const String deleteIcon =
+      'assets/images/icons/delete.svg';
+  static const String uploadIcon =
+      'assets/images/icons/upload.svg';
+
+
+
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =

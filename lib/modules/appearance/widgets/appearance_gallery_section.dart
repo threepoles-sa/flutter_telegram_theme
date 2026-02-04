@@ -2,16 +2,18 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
+import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
@@ -42,94 +44,53 @@ class AppearanceGallerySection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               // Header row
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      LocaleKeys.gallery.tr(),
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  SizedBox(
-                    width: 90,
-                    child: IndicatorButton(
-                      onPressed: () => _pickImages(context),
-                      isLoading: false,
-                      text: LocaleKeys.add.tr(),
-                      height: 40,
-                    ),
-                  ),
-                ],
+              Text(
+                LocaleKeys.uploadSiteImages.tr(),
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
 
               const SizedBox(height: 16),
 
-              // Gallery Content
-              if (hasAnyImages)
-                SizedBox(
-                  height: 120,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    itemCount: (displayImages.length + pickedImages.length),
-                    separatorBuilder: (BuildContext context, int index) =>
-                        const SizedBox(width: 12),
-                    itemBuilder: (BuildContext context, int index) {
-                      if (index < displayImages.length) {
-                        return _buildImageTile(
-                          context,
-                          imageUrl: displayImages[index],
-                        );
-                      }
-                      final int pickedIndex = index - displayImages.length;
-                      return _buildImageTile(
-                        context,
-                        file: pickedImages[pickedIndex],
-                        onRemove: () => context
-                            .read<AppearanceCubit>()
-                            .removeGalleryImage(pickedIndex),
-                      );
-                    },
-                  ),
-                )
-              else
-                // Redesigned Empty State (Premium Look)
-                GestureDetector(
-                  onTap: () => _pickImages(context),
-                  child: Container(
-                    width: double.infinity,
-                    height: 140,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: kWhiteColor,
-                      border: Border.all(color: kWhiteColor200, width: 1.5),
+              // Redesigned Empty State (Premium Look)
+              GestureDetector(
+                onTap: () => _pickImages(context),
+                child: Skeleton.shade(
+                  child: DottedBorder(
+                    options: const RoundedRectDottedBorderOptions(
+                      radius: Radius.circular(8),
+                      strokeWidth: 1.5,
+                      color: kBlueColor,
+                      dashPattern: <double>[8, 8],
                     ),
-                    child: Center(
+                    child: Container(
+                      width: double.infinity,
+                      height: 140,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: kInputBackgroundColor,
+                      ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: kPrimaryColor.withValues(alpha: 0.08),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.add_photo_alternate_rounded,
-                              size: 36,
-                              color: kPrimaryColor,
+                          Skeleton.leaf(
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: kWhiteColor,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: SvgPicture.asset(AppStrings.uploadIcon),
                             ),
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            LocaleKeys.no_images_added.tr(),
+                            LocaleKeys.chooseOrDragImage.tr(),
                             style: textTheme.bodyLarge?.copyWith(
                               color: kBlackColor.withValues(alpha: 0.6),
                               fontWeight: FontWeight.w600,
@@ -137,7 +98,7 @@ class AppearanceGallerySection extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            LocaleKeys.tap_to_add_images.tr(),
+                            LocaleKeys.maxUploadSize.tr(),
                             style: textTheme.bodySmall?.copyWith(
                               color: kGrayColor,
                             ),
@@ -146,6 +107,87 @@ class AppearanceGallerySection extends StatelessWidget {
                       ),
                     ),
                   ),
+                ),
+              ),
+
+              // Gallery Content
+              if (hasAnyImages)
+                Column(
+                  children: <Widget>[
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 120,
+                      child: LayoutBuilder(
+                        builder:
+                            (BuildContext context, BoxConstraints constraints) {
+                              final int totalItems =
+                                  displayImages.length + pickedImages.length;
+                              final double estimatedWidth =
+                                  totalItems *
+                                  122.0; // 110 width + 12 separator
+                              final bool shouldCenter =
+                                  estimatedWidth < constraints.maxWidth;
+
+                              if (shouldCenter) {
+                                return Center(
+                                  child: Wrap(
+                                    spacing: 12,
+                                    alignment: WrapAlignment.center,
+                                    children: List.generate(totalItems, (
+                                      int index,
+                                    ) {
+                                      if (index < displayImages.length) {
+                                        return _buildImageTile(
+                                          context,
+                                          imageUrl: displayImages[index],
+                                        );
+                                      }
+                                      final int pickedIndex =
+                                          index - displayImages.length;
+                                      return _buildImageTile(
+                                        context,
+                                        file: pickedImages[pickedIndex],
+                                        onRemove: () => context
+                                            .read<AppearanceCubit>()
+                                            .removeGalleryImage(pickedIndex),
+                                      );
+                                    }),
+                                  ),
+                                );
+                              }
+
+                              return ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
+                                itemCount: totalItems,
+                                separatorBuilder:
+                                    (BuildContext context, int index) =>
+                                        const SizedBox(width: 12),
+                                itemBuilder: (BuildContext context, int index) {
+                                  if (index < displayImages.length) {
+                                    return _buildImageTile(
+                                      context,
+                                      imageUrl: displayImages[index],
+                                    );
+                                  }
+                                  final int pickedIndex =
+                                      index - displayImages.length;
+                                  return _buildImageTile(
+                                    context,
+                                    file: pickedImages[pickedIndex],
+                                    onRemove: () => context
+                                        .read<AppearanceCubit>()
+                                        .removeGalleryImage(pickedIndex),
+                                  );
+                                },
+                              );
+                            },
+                      ),
+                    ),
+                  ],
                 ),
             ],
           ),
@@ -194,22 +236,17 @@ class AppearanceGallerySection extends StatelessWidget {
                 ),
 
               if (onRemove != null)
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: GestureDetector(
-                    onTap: onRemove,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.close,
-                        size: 14,
-                        color: kRedColor,
-                      ),
+                Positioned.fill(
+                  child: Container(color: kWhiteColor.withValues(alpha: 0.5)),
+                ),
+
+              if (onRemove != null)
+                Align(
+                  alignment: Alignment.center,
+                  child: Skeleton.leaf(
+                    child: GestureDetector(
+                      onTap: onRemove,
+                      child: SvgPicture.asset(AppStrings.deleteIcon),
                     ),
                   ),
                 ),
@@ -228,9 +265,7 @@ class AppearanceGallerySection extends StatelessWidget {
       (String error) => CustomSnackBar.error(context, message: error),
       (FilePickerResult? pickerResult) {
         if (pickerResult != null && pickerResult.files.isNotEmpty) {
-          context.read<AppearanceCubit>().addGalleryImages(
-                pickerResult.files,
-              );
+          context.read<AppearanceCubit>().addGalleryImages(pickerResult.files);
         }
       },
     );

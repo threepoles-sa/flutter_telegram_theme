@@ -50,14 +50,9 @@ class AppearanceColorPicker extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: settings.themeColor ?? kPrimaryColor,
+                  color: settings.themeColor ?? const Color(0xFF6E8381),
                   shape: BoxShape.circle,
                   border: Border.all(color: kWhiteColor200, width: 2),
-                ),
-                child: const Icon(
-                  Icons.colorize_rounded,
-                  color: Colors.white,
-                  size: 20,
                 ),
               ),
             ),

@@ -1602,9 +1602,9 @@
   "select_color": "Select color",
   "welcome_text": "Welcome Text",
   "welcome_text_placeholder": "Welcome text that appears on the welcome page",
-  "tap_to_add_images": "Tap here to select your images",
-  "no_images_added": "No images added",
-  "gallery": "Gallery",
+  "uploadSiteImages": "Upload Site Images",
+  "chooseOrDragImage": "Choose the image or drag it to place it",
+  "maxUploadSize": "Maximum upload size allowed is 1 GB",
   "add_images": "Add Images",
   "something_went_wrong": "Something went wrong"
 }
