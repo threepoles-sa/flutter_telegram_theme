@@ -26,6 +26,8 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/role_chips.dart';
+import 'package:salon_template/widgets/specialists/contract_record.dart';
+import 'package:salon_template/widgets/specialists/incentive_card.dart';
 import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
@@ -34,11 +36,8 @@ import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
-import 'package:sharik_app_core/widgets/contract_record.dart';
-import 'package:sharik_app_core/widgets/incentive_card.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart';
 
 part './pages/financial_history_contracts_page.dart';
@@ -250,7 +249,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                     tabs: <String>[
                                       LocaleKeys.team,
                                       LocaleKeys.contracts,
-                                      LocaleKeys.incentives_and_deductions,
+                                      LocaleKeys.incentives,
                                     ],
                                     controller: tabController,
                                     backgroundColor: Colors.transparent,

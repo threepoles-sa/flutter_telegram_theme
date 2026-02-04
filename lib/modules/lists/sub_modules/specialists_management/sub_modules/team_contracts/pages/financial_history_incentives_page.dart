@@ -191,6 +191,7 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                                       (int i) => IncentiveCard(
                                         currency: currency,
                                         dateFormat: dateFormat,
+                                        timeFormat: timeFormat,
                                         incentive: DummyData.incentives.first,
                                         padding: EdgeInsets.zero,
                                         isShimmer: true,
@@ -282,193 +283,24 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
                                 return IncentiveCard(
                                   user: user,
                                   currency: currency,
+                                  timeFormat: timeFormat,
                                   dateFormat: dateFormat,
                                   incentive: incentive,
                                   padding: EdgeInsets.zero,
-                                  trailing:
+                                  onCancel:
                                       PermissionHelper.hasPermission(
                                             PermissionKey
                                                 .manageTeamIncentivesDeductions,
                                           ) &&
                                           !incentive.isCancelled
-                                      ? GestureDetector(
-                                          onTap: () {
-                                            /// Show confirmation bottom sheet before send request to API.
-                                            /// Return true if the user confirm the action, otherwise return false.
-                                            bool isLoading = false;
-                                            CustomBottomSheet.show(
-                                              context,
-                                              height: 350,
-                                              widget: (BuildContext sheetContext) => StatefulBuilder(
-                                                builder:
-                                                    (
-                                                      BuildContext sheetContext,
-                                                      setState,
-                                                    ) => Column(
-                                                      children: <Widget>[
-                                                        const Spacer(),
-                                                        // Remove asset image
-                                                        Image.asset(
-                                                          AppStrings
-                                                              .emptyBoxImage,
-                                                          height: 130,
-                                                          width: 130,
-                                                        ),
-                                                        kVerticalSpace,
-
-                                                        // Title
-                                                        Text(
-                                                          LocaleKeys
-                                                              .are_you_sure_to_delete
-                                                              .tr(),
-                                                          style: textTheme
-                                                              .headlineMedium
-                                                              ?.copyWith(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w500,
-                                                              ),
-                                                        ),
-
-                                                        const Spacer(),
-
-                                                        // Buttons
-                                                        Padding(
-                                                          padding:
-                                                              const EdgeInsets.only(
-                                                                top: 12.0,
-                                                              ),
-                                                          child: Row(
-                                                            mainAxisAlignment:
-                                                                MainAxisAlignment
-                                                                    .spaceBetween,
-                                                            children: <Widget>[
-                                                              // Confirm button
-                                                              Expanded(
-                                                                child: IndicatorButton(
-                                                                  isLoading:
-                                                                      isLoading,
-                                                                  text: LocaleKeys
-                                                                      .yes_delete
-                                                                      .tr(),
-                                                                  onLoadingText:
-                                                                      LocaleKeys
-                                                                          .deleting
-                                                                          .tr(),
-                                                                  bgColor:
-                                                                      kRedColor,
-                                                                  onPressed: () {
-                                                                    setState(
-                                                                      () => isLoading =
-                                                                          true,
-                                                                    );
-                                                                    context
-                                                                        .read<
-                                                                          FinancialHistoryCubit
-                                                                        >()
-                                                                        .cancelIncentive(
-                                                                          incentive,
-                                                                        )
-                                                                        .then((
-                                                                          Either<
-                                                                            String,
-                                                                            Incentive
-                                                                          >
-                                                                          value,
-                                                                        ) {
-                                                                          setState(
-                                                                            () =>
-                                                                                isLoading = false,
-                                                                          );
-                                                                          return value.fold(
-                                                                            (
-                                                                              String
-                                                                              l,
-                                                                            ) {
-                                                                              CustomSnackBar.error(
-                                                                                context,
-                                                                                message: l,
-                                                                              );
-                                                                            },
-                                                                            (
-                                                                              Incentive
-                                                                              r,
-                                                                            ) {
-                                                                              CustomSnackBar.successful(
-                                                                                context,
-                                                                                message: LocaleKeys.successfully_confirmed.tr(),
-                                                                              );
-                                                                              onIncentiveUpdated?.call(
-                                                                                r,
-                                                                              );
-                                                                              Navigator.of(
-                                                                                sheetContext,
-                                                                              ).pop();
-                                                                            },
-                                                                          );
-                                                                        });
-                                                                  },
-                                                                ),
-                                                              ),
-                                                              kHorizontalSpace,
-
-                                                              // Undo button
-                                                              Expanded(
-                                                                child: ElevatedButton(
-                                                                  onPressed: () =>
-                                                                      Navigator.of(
-                                                                        sheetContext,
-                                                                      ).pop(),
-                                                                  style: elevatedButtonStyle?.copyWith(
-                                                                    shape: WidgetStateProperty.all(
-                                                                      RoundedRectangleBorder(
-                                                                        borderRadius:
-                                                                            BorderRadius.circular(
-                                                                              kRadius,
-                                                                            ),
-                                                                        side: const BorderSide(
-                                                                          color:
-                                                                              kWhiteColor300,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                    backgroundColor:
-                                                                        WidgetStateProperty.all(
-                                                                          kTransparent,
-                                                                        ),
-                                                                  ),
-                                                                  child: Text(
-                                                                    LocaleKeys
-                                                                        .undo
-                                                                        .tr(),
-                                                                    style: elevatedButtonStyle
-                                                                        ?.textStyle
-                                                                        ?.resolve(
-                                                                          WidgetState
-                                                                              .values
-                                                                              .toSet(),
-                                                                        )
-                                                                        ?.copyWith(
-                                                                          color:
-                                                                              kDarkWhiteColor500,
-                                                                        ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                        kVerticalSpace,
-                                                      ],
-                                                    ),
-                                              ),
-                                            );
-                                          },
-                                          child: const Icon(
-                                            Icons.delete_outline,
-                                            color: kRedColor,
-                                          ),
-                                        )
+                                      ? () {
+                                          _showDeleteIncentiveConfirmation(
+                                            context,
+                                            incentive,
+                                            textTheme,
+                                            elevatedButtonStyle,
+                                          );
+                                        }
                                       : null,
                                 );
                               }),
@@ -507,32 +339,36 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
 
                   return SafeArea(
                     top: false,
-                    minimum: const EdgeInsets.fromLTRB(12, 4, 12, 10),
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        if (!appServices.isFunctionAccessible(
-                          action: FunctionAction.other,
-                          showSheet: true,
-                          context: context,
-                        )) {
-                          return;
-                        }
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 12,
+                      ),
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          if (!appServices.isFunctionAccessible(
+                            action: FunctionAction.other,
+                            showSheet: true,
+                            context: context,
+                          )) {
+                            return;
+                          }
 
-                        await context.appRouter.push(
-                          NewIncentiveRoute(
-                            specialistId: specialistId,
-                            onIncentiveAdded: (Incentive? incentive) {
-                              if (incentive != null) {
-                                onIncentiveUpdated?.call(incentive);
-                                context
-                                    .read<FinancialHistoryCubit>()
-                                    .initData();
-                              }
-                            },
-                          ),
-                        );
-                      },
-                      child: Text(LocaleKeys.add_incentive_or_deduction.tr()),
+                          await context.appRouter.push(
+                            NewIncentiveRoute(
+                              onIncentiveAdded: (Incentive? incentive) {
+                                if (incentive != null) {
+                                  onIncentiveUpdated?.call(incentive);
+                                  context
+                                      .read<FinancialHistoryCubit>()
+                                      .initData();
+                                }
+                              },
+                            ),
+                          );
+                        },
+                        child: Text(LocaleKeys.add_incentive_or_deduction.tr()),
+                      ),
                     ),
                   );
                 },
@@ -540,6 +376,107 @@ class FinancialHistoryIncentivesPage extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  void _showDeleteIncentiveConfirmation(
+    BuildContext context,
+    Incentive incentive,
+    TextTheme textTheme,
+    ButtonStyle? elevatedButtonStyle,
+  ) {
+    /// Show confirmation bottom sheet before send request to API.
+    /// Return true if the user confirm the action, otherwise return false.
+    bool isLoading = false;
+    CustomBottomSheet.show(
+      context,
+      height: 350,
+      widget: (BuildContext sheetContext) => StatefulBuilder(
+        builder: (BuildContext sheetContext, setState) => Column(
+          children: <Widget>[
+            const Spacer(),
+            // Remove asset image
+            Image.asset(AppStrings.emptyBoxImage, height: 130, width: 130),
+            kVerticalSpace,
+
+            // Title
+            Text(
+              LocaleKeys.are_you_sure_to_delete.tr(),
+              style: textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+
+            const Spacer(),
+
+            // Buttons
+            Padding(
+              padding: const EdgeInsets.only(top: 12.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  // Confirm button
+                  Expanded(
+                    child: IndicatorButton(
+                      isLoading: isLoading,
+                      text: LocaleKeys.yes_delete.tr(),
+                      onLoadingText: LocaleKeys.deleting.tr(),
+                      bgColor: kRedColor,
+                      onPressed: () {
+                        setState(() => isLoading = true);
+                        context
+                            .read<FinancialHistoryCubit>()
+                            .cancelIncentive(incentive)
+                            .then((Either<String, Incentive> value) {
+                              setState(() => isLoading = false);
+                              return value.fold(
+                                (String l) {
+                                  CustomSnackBar.error(context, message: l);
+                                },
+                                (Incentive r) {
+                                  CustomSnackBar.successful(
+                                    context,
+                                    message: LocaleKeys.successfully_confirmed
+                                        .tr(),
+                                  );
+                                  onIncentiveUpdated?.call(r);
+                                  Navigator.of(sheetContext).pop();
+                                },
+                              );
+                            });
+                      },
+                    ),
+                  ),
+                  kHorizontalSpace,
+
+                  // Undo button
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      style: elevatedButtonStyle?.copyWith(
+                        shape: WidgetStateProperty.all(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(kRadius),
+                            side: const BorderSide(color: kWhiteColor300),
+                          ),
+                        ),
+                        backgroundColor: WidgetStateProperty.all(kTransparent),
+                      ),
+                      child: Text(
+                        LocaleKeys.undo.tr(),
+                        style: elevatedButtonStyle?.textStyle
+                            ?.resolve(WidgetState.values.toSet())
+                            ?.copyWith(color: kDarkWhiteColor500),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            kVerticalSpace,
+          ],
+        ),
+      ),
     );
   }
 }

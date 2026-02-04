@@ -34,6 +34,8 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:salon_template/widgets/specialists/contract_record.dart';
+import 'package:salon_template/widgets/specialists/incentive_card.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
@@ -44,8 +46,6 @@ import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
-import 'package:sharik_app_core/widgets/contract_record.dart';
-import 'package:sharik_app_core/widgets/incentive_card.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -969,7 +969,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           incentive: DummyData.incentives.first,
                                           currency: currency,
                                           dateFormat: dateFormat,
-                                          trailing: null,
+                                          timeFormat: timeFormat,
                                           isShimmer: true,
                                         ),
                                       )
@@ -1014,30 +1014,21 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           incentive: incentive,
                                           currency: currency,
                                           dateFormat: dateFormat,
-                                          trailing:
-                                              isActive &&
+                                          timeFormat: timeFormat,
+                                          onCancel: !incentive.isCancelled &&
                                                   PermissionHelper.hasPermission(
                                                     PermissionKey
                                                         .manageTeamIncentivesDeductions,
-                                                  ) &&
-                                                  !incentive.isCancelled
-                                              ? GestureDetector(
-                                                  behavior:
-                                                      HitTestBehavior.opaque,
-                                                  onTap: () {
-                                                    _showDeleteIncentiveConfirmation(
-                                                      context: context,
-                                                      incentive: incentive,
-                                                      textTheme: textTheme,
-                                                      elevatedButtonStyle:
-                                                          elevatedButtonStyle,
-                                                    );
-                                                  },
-                                                  child: const Icon(
-                                                    Icons.delete_outline,
-                                                    color: kRedColor,
-                                                  ),
-                                                )
+                                                  )
+                                              ? () {
+                                                  _showDeleteIncentiveConfirmation(
+                                                    context: context,
+                                                    incentive: incentive,
+                                                    textTheme: textTheme,
+                                                    elevatedButtonStyle:
+                                                        elevatedButtonStyle,
+                                                  );
+                                                }
                                               : null,
                                         ),
                                       ),
