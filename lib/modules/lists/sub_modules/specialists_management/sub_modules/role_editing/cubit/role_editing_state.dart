@@ -1,14 +1,14 @@
 part of 'role_editing_cubit.dart';
 
 class RoleEditingState extends Equatable {
-  final User specialist;
+  final User? specialist;
   final List<UserRole> selectedRoles;
   final RequestStatus requestStatus;
   final String? errorMessage;
 
   const RoleEditingState({
-    required this.specialist,
     required this.selectedRoles,
+    this.specialist,
     this.requestStatus = RequestStatus.initial,
     this.errorMessage,
   });
@@ -26,7 +26,7 @@ class RoleEditingState extends Equatable {
   );
 
   bool get hasChanges {
-    final Set<String> originalValues = specialist.roles
+    final Set<String> originalValues = (specialist?.roles ?? <UserRole>[])
         .map((r) => r.value)
         .toSet();
     final Set<String> currentValues = selectedRoles.map((r) => r.value).toSet();

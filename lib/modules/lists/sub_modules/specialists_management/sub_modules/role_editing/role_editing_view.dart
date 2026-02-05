@@ -22,13 +22,17 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 @RoutePage()
 class RoleEditingView extends StatelessWidget {
-  final User specialist;
+  final User? specialist;
+  final List<UserRole>? preselectedRoles;
   final void Function(User)? onRoleUpdated;
+  final bool pickOnly;
 
   const RoleEditingView({
     super.key,
-    required this.specialist,
+    this.specialist,
+    this.preselectedRoles,
     this.onRoleUpdated,
+    this.pickOnly = false,
   });
 
   @override
@@ -39,22 +43,25 @@ class RoleEditingView extends StatelessWidget {
     return MultiBlocProvider(
       providers: <SingleChildWidget>[
         BlocProvider<RoleEditingCubit>(
-          create: (BuildContext context) =>
-              RoleEditingCubit(specialist: specialist),
+          create: (BuildContext context) => RoleEditingCubit(
+            specialist: specialist,
+            initialRoles: preselectedRoles,
+          ),
         ),
         BlocProvider<AvailableRolesCubit>.value(
           value: GetIt.I<AvailableRolesCubit>(),
         ),
       ],
       child: BlocListener<RoleEditingCubit, RoleEditingState>(
+        // Only listen for save results when not in pick-only (local) mode
         listenWhen: (RoleEditingState previous, RoleEditingState current) =>
-            previous.requestStatus != current.requestStatus,
+            !pickOnly && previous.requestStatus != current.requestStatus,
         listener: (BuildContext context, RoleEditingState state) {
           if (state.requestStatus.isSuccess) {
             context.showSuccessSnackBar(
               message: LocaleKeys.role_updated_successfully.tr(),
             );
-            onRoleUpdated?.call(state.specialist);
+            onRoleUpdated?.call(state.specialist ?? kNullUser);
             appRouter.maybePop();
           } else if (state.requestStatus.isFailure) {
             context.showErrorSnackBar(
@@ -84,31 +91,38 @@ class RoleEditingView extends StatelessWidget {
                                 RoleEditingState current,
                               ) => previous.specialist != current.specialist,
                           builder:
-                              (BuildContext context, RoleEditingState state) =>
-                                  CustomListTile(
-                                    selectable: false,
-                                    leadingHeight: 80,
-                                    image: state.specialist.imgUrl.isBlank
-                                        ? kPersonPlaceholder.image
-                                        : CachedNetworkImageProvider(
-                                            state.specialist.imgUrl ?? '',
+                              (BuildContext context, RoleEditingState state) {
+                                final User? specialist = state.specialist;
+
+                                return specialist == null
+                                    ? kEmptyWidget
+                                    : CustomListTile(
+                                        selectable: false,
+                                        leadingHeight: 80,
+                                        image: specialist.imgUrl.isBlank
+                                            ? kPersonPlaceholder.image
+                                            : CachedNetworkImageProvider(
+                                                specialist.imgUrl ?? '',
+                                              ),
+                                        title: Text(
+                                          specialist.name,
+                                          style: textTheme.titleLarge,
+                                        ),
+                                        subTitle1: Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 8,
                                           ),
-                                    title: Text(
-                                      state.specialist.name,
-                                      style: textTheme.titleLarge,
-                                    ),
-                                    subTitle1: Padding(
-                                      padding: const EdgeInsets.only(top: 8),
-                                      child: Text(
-                                        ((state.specialist.dialCode ?? '') +
-                                                (state.specialist.phoneNumber ??
-                                                    ''))
-                                            .formatPhoneNumber,
-                                        textDirection: TextDirection.ltr,
-                                        style: textTheme.bodyMedium,
-                                      ),
-                                    ),
-                                  ),
+                                          child: Text(
+                                            ((specialist.dialCode ?? '') +
+                                                    (specialist.phoneNumber ??
+                                                        ''))
+                                                .formatPhoneNumber,
+                                            textDirection: TextDirection.ltr,
+                                            style: textTheme.bodyMedium,
+                                          ),
+                                        ),
+                                      );
+                              },
                         ),
 
                         const SizedBox(height: 24),
@@ -121,7 +135,6 @@ class RoleEditingView extends StatelessWidget {
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
-                          
                           ),
                         ),
 
@@ -222,10 +235,6 @@ class RoleEditingView extends StatelessWidget {
 
                 // Save button
                 BlocBuilder<RoleEditingCubit, RoleEditingState>(
-                  buildWhen:
-                      (RoleEditingState previous, RoleEditingState current) =>
-                          previous.hasChanges != current.hasChanges ||
-                          previous.requestStatus != current.requestStatus,
                   builder: (BuildContext context, RoleEditingState state) =>
                       Container(
                         padding: const EdgeInsets.all(16),
@@ -243,8 +252,22 @@ class RoleEditingView extends StatelessWidget {
                           text: LocaleKeys.save.tr(),
                           isLoading: state.requestStatus.isLoading,
                           onPressed: state.hasChanges
-                              ? () =>
-                                    context.read<RoleEditingCubit>().saveRoles()
+                              ? () {
+                                  if (pickOnly) {
+                                    // Return selected roles immediately without saving to server
+                                    final User updated =
+                                        (state.specialist ?? kNullUser)
+                                            .copyWith(
+                                              roles: state.selectedRoles,
+                                            );
+                                    onRoleUpdated?.call(updated);
+                                    appRouter.maybePop();
+                                  } else {
+                                    context
+                                        .read<RoleEditingCubit>()
+                                        .saveRoles();
+                                  }
+                                }
                               : null,
                         ),
                       ),

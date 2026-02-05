@@ -2051,15 +2051,19 @@ class ReservationWebsiteManagementRoute extends PageRouteInfo<void> {
 class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
   RoleEditingRoute({
     Key? key,
-    required User specialist,
+    User? specialist,
+    List<UserRole>? preselectedRoles,
     void Function(User)? onRoleUpdated,
+    bool pickOnly = false,
     List<PageRouteInfo>? children,
   }) : super(
          RoleEditingRoute.name,
          args: RoleEditingRouteArgs(
            key: key,
            specialist: specialist,
+           preselectedRoles: preselectedRoles,
            onRoleUpdated: onRoleUpdated,
+           pickOnly: pickOnly,
          ),
          initialChildren: children,
        );
@@ -2073,7 +2077,9 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
       return RoleEditingView(
         key: args.key,
         specialist: args.specialist,
+        preselectedRoles: args.preselectedRoles,
         onRoleUpdated: args.onRoleUpdated,
+        pickOnly: args.pickOnly,
       );
     },
   );
@@ -2082,30 +2088,39 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
 class RoleEditingRouteArgs {
   const RoleEditingRouteArgs({
     this.key,
-    required this.specialist,
+    this.specialist,
+    this.preselectedRoles,
     this.onRoleUpdated,
+    this.pickOnly = false,
   });
 
   final Key? key;
 
-  final User specialist;
+  final User? specialist;
+
+  final List<UserRole>? preselectedRoles;
 
   final void Function(User)? onRoleUpdated;
 
+  final bool pickOnly;
+
   @override
   String toString() {
-    return 'RoleEditingRouteArgs{key: $key, specialist: $specialist, onRoleUpdated: $onRoleUpdated}';
+    return 'RoleEditingRouteArgs{key: $key, specialist: $specialist, preselectedRoles: $preselectedRoles, onRoleUpdated: $onRoleUpdated, pickOnly: $pickOnly}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! RoleEditingRouteArgs) return false;
-    return key == other.key && specialist == other.specialist;
+    return key == other.key &&
+        specialist == other.specialist &&
+        pickOnly == other.pickOnly;
   }
 
   @override
-  int get hashCode => key.hashCode ^ specialist.hashCode;
+  int get hashCode =>
+      key.hashCode ^ (specialist?.hashCode ?? 0) ^ pickOnly.hashCode;
 }
 
 /// generated route for

@@ -6,15 +6,18 @@ import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:salon_template/constants/app_constants.dart';
 
 part 'role_editing_state.dart';
 
 class RoleEditingCubit extends Cubit<RoleEditingState> {
-  RoleEditingCubit({required User specialist})
+  RoleEditingCubit({User? specialist, List<UserRole>? initialRoles})
     : super(
         RoleEditingState(
           specialist: specialist,
-          selectedRoles: List<UserRole>.from(specialist.roles),
+          selectedRoles: List<UserRole>.from(
+            initialRoles ?? specialist?.roles ?? <dynamic>[],
+          ),
         ),
       );
 
@@ -30,7 +33,9 @@ class RoleEditingCubit extends Cubit<RoleEditingState> {
       state.selectedRoles,
     );
 
-    final int index = updatedRoles.indexWhere((r) => r.value == role.value);
+    final int index = updatedRoles.indexWhere(
+      (UserRole r) => r.value == role.value,
+    );
 
     if (index != -1) {
       // If it's the last selected role, don't allow deselection
@@ -55,11 +60,11 @@ class RoleEditingCubit extends Cubit<RoleEditingState> {
 
     try {
       await _userRepository.setUserRole(
-        userId: state.specialist.id ?? '',
+        userId: state.specialist?.id ?? '',
         roles: state.selectedRoles,
       );
 
-      final User updatedUser = state.specialist.copyWith(
+      final User updatedUser = (state.specialist ?? kNullUser).copyWith(
         roles: state.selectedRoles,
       );
 
@@ -83,7 +88,9 @@ class RoleEditingCubit extends Cubit<RoleEditingState> {
   void resetRoles() {
     emit(
       state.copyWith(
-        selectedRoles: List<UserRole>.from(state.specialist.roles),
+        selectedRoles: List<UserRole>.from(
+          state.specialist?.roles ?? <UserRole>[],
+        ),
       ),
     );
   }

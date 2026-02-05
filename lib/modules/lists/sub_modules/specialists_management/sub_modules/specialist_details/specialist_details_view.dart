@@ -586,6 +586,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             context.appRouter.push(
                                               RoleEditingRoute(
                                                 specialist: state.specialist,
+                                                preselectedRoles:
+                                                    state.specialist.roles,
                                                 onRoleUpdated:
                                                     (User updatedUser) {
                                                       context
@@ -623,36 +625,44 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                               if (PermissionHelper.hasPermission(
                                 PermissionKey.editWorkingHours,
                               ))
-                                BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
-                                  builder: (BuildContext context, OpeningHoursState state) => _LinkAction(
-                                      icon: const Icon(
-                                        Icons.edit_outlined,
-                                        color: kDarkGreenColor,
+                                BlocBuilder<
+                                  OpeningHoursCubit,
+                                  OpeningHoursState
+                                >(
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        OpeningHoursState state,
+                                      ) => _LinkAction(
+                                        icon: const Icon(
+                                          Icons.edit_outlined,
+                                          color: kDarkGreenColor,
+                                        ),
+                                        label: LocaleKeys.edit_opening_hours
+                                            .tr(),
+                                        onPressed: () {
+                                          if (!isFunctionActionAccessible()) {
+                                            return;
+                                          }
+                                          appRouter.push(
+                                            OpeningHoursRoute(
+                                              onWeekDaysChanged:
+                                                  (List<WeekDay> weekDays) {
+                                                    // Re-init the local OpeningHoursCubit so the specialist details reflect changes
+                                                    try {
+                                                      context
+                                                          .read<
+                                                            OpeningHoursCubit
+                                                          >()
+                                                          .init();
+                                                    } catch (_) {
+                                                      // If cubit is not available, ignore
+                                                    }
+                                                  },
+                                            ),
+                                          );
+                                        },
                                       ),
-                                      label: LocaleKeys.edit_opening_hours.tr(),
-                                      onPressed: () {
-                                        if (!isFunctionActionAccessible()) {
-                                          return;
-                                        }
-                                        appRouter.push(
-                                          OpeningHoursRoute(
-                                            onWeekDaysChanged:
-                                                (List<WeekDay> weekDays) {
-                                                  // Re-init the local OpeningHoursCubit so the specialist details reflect changes
-                                                  try {
-                                                    context
-                                                        .read<
-                                                          OpeningHoursCubit
-                                                        >()
-                                                        .init();
-                                                  } catch (_) {
-                                                    // If cubit is not available, ignore
-                                                  }
-                                                },
-                                          ),
-                                        );
-                                      },
-                                    ),
                                 ),
                             ],
                             child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
@@ -808,7 +818,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                         '',
                                                     latestContract:
                                                         latestContract,
-                                                    user: detailsState.specialist,
+                                                    user:
+                                                        detailsState.specialist,
                                                     onContractAdded: (Contract contract) {
                                                       context
                                                           .read<
@@ -832,27 +843,27 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         ),
 
                                         // Deactivate contract
-                                        if(latestContract != null &&
+                                        if (latestContract != null &&
                                             latestContract.isActive)
-                                        _LinkAction(
-                                          icon: const Icon(
-                                            FontAwesomeIcons.fileCircleXmark,
-                                            color: kRedColor,
+                                          _LinkAction(
+                                            icon: const Icon(
+                                              FontAwesomeIcons.fileCircleXmark,
+                                              color: kRedColor,
+                                            ),
+                                            label: LocaleKeys.deactivate.tr(),
+                                            onPressed: () {
+                                              PremiumHelper.wrapMethodWithPremium(
+                                                () async =>
+                                                    _showDeleteContractConfirmation(
+                                                      context: context,
+                                                      elevatedButtonStyle:
+                                                          elevatedButtonStyle,
+                                                      textTheme: textTheme,
+                                                    ),
+                                                context: context,
+                                              );
+                                            },
                                           ),
-                                          label: LocaleKeys.deactivate.tr(),
-                                          onPressed: () {
-                                            PremiumHelper.wrapMethodWithPremium(
-                                              () async =>
-                                                  _showDeleteContractConfirmation(
-                                                    context: context,
-                                                    elevatedButtonStyle:
-                                                        elevatedButtonStyle,
-                                                    textTheme: textTheme,
-                                                  ),
-                                              context: context,
-                                            );
-                                          },
-                                        ),
                                       ],
                                       _LinkAction(
                                         icon: const Icon(
@@ -867,7 +878,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           appRouter.push(
                                             FinancialHistoryContractsStandaloneRoute(
                                               user: detailsState.specialist,
-                                              
+
                                               onContractAdded: (Contract contract) {
                                                 // Update the details cubit and bubble up if needed
                                                 final SpecialistDetailsCubit
@@ -895,8 +906,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           )
                                         : latestContract == null
                                         ? Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 18),
-                                          child: Text(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 18,
+                                            ),
+                                            child: Text(
                                               LocaleKeys.no_details_until_now
                                                   .tr(),
                                               style: textTheme.bodyMedium
@@ -904,7 +917,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                     color: kDarkWhiteColor500,
                                                   ),
                                             ),
-                                        )
+                                          )
                                         : CurrentContractSummary(
                                             contract: latestContract,
                                             currency: currency,

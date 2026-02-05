@@ -1033,32 +1033,31 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                               ? null
                                               : () {
                                                   PremiumHelper.wrapMethodWithPremium(
-                                                    () {
-                                                      context.appRouter.push(
-                                                        RoleEditingRoute(
-                                                          specialist: state
-                                                              .specialist!
-                                                              .copyWith(
-                                                                roles: state
-                                                                    .selectedRoles,
-                                                              ),
-                                                          onRoleUpdated:
-                                                              (
-                                                                User
-                                                                updatedUser,
-                                                              ) {
-                                                                context
-                                                                    .read<
-                                                                      SpecialistEditingCubit
-                                                                    >()
-                                                                    .updateRoles(
-                                                                      updatedUser
-                                                                          .roles,
-                                                                    );
-                                                              },
-                                                        ),
-                                                      );
-                                                    },
+                                                    () => context.appRouter.push(
+                                                      RoleEditingRoute(
+                                                        specialist: state
+                                                            .specialist
+                                                            ?.copyWith(
+                                                              roles: state
+                                                                  .selectedRoles,
+                                                            ),
+                                                        preselectedRoles:
+                                                            state.selectedRoles,
+                                                        pickOnly:
+                                                            !widget.isEditing,
+                                                        onRoleUpdated:
+                                                            (
+                                                              User updatedUser,
+                                                            ) => context
+                                                                .read<
+                                                                  SpecialistEditingCubit
+                                                                >()
+                                                                .updateRoles(
+                                                                  updatedUser
+                                                                      .roles,
+                                                                ),
+                                                      ),
+                                                    ),
                                                     context: context,
                                                     openManageDirect:
                                                         isSetupFlow,

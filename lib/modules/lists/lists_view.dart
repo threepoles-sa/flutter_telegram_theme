@@ -395,7 +395,7 @@ class ListsView extends StatelessWidget {
                                 ),
                               ),
                               borderSides: borderSides,
-                              title: 'تغيير الفرع',
+                              title: 'تغيير الصالون',
                               // onTap: () => context.router.push(
                               //   const BranchesRoute(),
                               // ),
