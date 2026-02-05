@@ -39,6 +39,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart';
 
 part './pages/financial_history_contracts_page.dart';
@@ -676,11 +677,11 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
     final AppServices appServices = GetIt.I<AppServices>();
     final StackRouter appRouter = context.appRouter;
 
-    final bool Function() isFunctionActionAccessible = () => appServices.isFunctionAccessible(
-        action: FunctionAction.other,
-        showSheet: true,
-        context: context,
-      );
+    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+      action: FunctionAction.other,
+      showSheet: true,
+      context: context,
+    );
 
     switch (currentTabIndex) {
       // Team tab - Add new team member button
@@ -698,26 +699,32 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                   SpecialistsManagementState
                 >(
                   builder:
-                      (BuildContext context, SpecialistsManagementState state) => ElevatedButton(
-                          onPressed: () async {
-                            if (!isFunctionActionAccessible()) {
-                              return;
-                            }
-                            await appRouter.push(
-                              SpecialistEditingRoute(
-                                onSpecialistAdded: (User? specialist) {
-                                  if (specialist != null) {
-                                    context
-                                        .read<SpecialistsManagementCubit>()
-                                        .addNewSpecialist(specialist);
-                                  }
-                                  widget.onSpecialistAdded?.call();
-                                },
-                              ),
-                            );
-                          },
-                          child: Text(LocaleKeys.add_new_team_member.tr()),
-                        ),
+                      (
+                        BuildContext context,
+                        SpecialistsManagementState state,
+                      ) => ElevatedButton(
+                        onPressed: () async {
+                          if (!isFunctionActionAccessible()) {
+                            return;
+                          }
+                          await appRouter.push(
+                            SpecialistEditingRoute(
+                              onSpecialistAdded: (User? specialist) {
+                                context
+                                    .read<SpecialistsManagementCubit>()
+                                    .getAllSpecialists();
+                                widget.onSpecialistAdded?.call();
+                              },
+                              onSpecialistUpdated: (User? specialist) {
+                                context
+                                    .read<SpecialistsManagementCubit>()
+                                    .getAllSpecialists();
+                              },
+                            ),
+                          );
+                        },
+                        child: Text(LocaleKeys.add_new_team_member.tr()),
+                      ),
                 ),
           ),
         );
@@ -734,39 +741,39 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             child: BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
-              builder: (BuildContext context, FinancialHistoryState state) => ElevatedButton(
-                  onPressed: () async {
-                    if (!isFunctionActionAccessible()) {
-                      return;
-                    }
-
-                    // If we have a selected user ID, use that specialist
-                    final String? selectedUserId = state.selectedUserId;
-                    if (selectedUserId != null) {
-                      final User? selectedUser = state.specialists
-                          .where((User u) => u.id == selectedUserId)
-                          .firstOrNull;
-                      if (selectedUser != null) {
-                        await appRouter.push(
-                          NewContractRoute(
-                            specialistId: selectedUser.id ?? '',
-                            user: selectedUser,
-                            onContractAdded: (Contract? newContract) async {
-                              await context
-                                  .read<FinancialHistoryCubit>()
-                                  .initData();
-                            },
-                          ),
-                        );
+              builder: (BuildContext context, FinancialHistoryState state) =>
+                  ElevatedButton(
+                    onPressed: () async {
+                      if (!isFunctionActionAccessible()) {
                         return;
                       }
-                    }
 
-                    // Otherwise show specialist selection sheet
-                    _showSpecialistSelectionSheet(context, state);
-                  },
-                  child: Text(LocaleKeys.add_contract.tr()),
-                ),
+                      // If we have a selected user ID, use that specialist
+                      final String? selectedUserId = state.selectedUserId;
+                      if (selectedUserId != null) {
+                        final User? selectedUser = state.specialists
+                            .where((User u) => u.id == selectedUserId)
+                            .firstOrNull;
+                        if (selectedUser != null) {
+                          await appRouter.push(
+                            NewContractRoute(
+                              specialistId: selectedUser.id ?? '',
+                              user: selectedUser,
+                              onContractAdded: (Contract? newContract) async =>
+                                  context
+                                      .read<FinancialHistoryCubit>()
+                                      .initData(),
+                            ),
+                          );
+                          return;
+                        }
+                      }
+
+                      // Otherwise show specialist selection sheet
+                      _showSpecialistSelectionSheet(context, state);
+                    },
+                    child: Text(LocaleKeys.add_contract.tr()),
+                  ),
             ),
           ),
         );
@@ -804,9 +811,9 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                     await appRouter.push(
                       NewIncentiveRoute(
                         onIncentiveAdded: (Incentive? incentive) {
+                          context.read<FinancialHistoryCubit>().initData();
                           if (incentive != null) {
                             widget.onIncentiveUpdated?.call(incentive);
-                            context.read<FinancialHistoryCubit>().initData();
                           }
                         },
                       ),

@@ -43,13 +43,13 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
        );
 
   static List<UserRole> _getUserRoles(User? specialist) {
-    // If specialist exists and has roles, return them; otherwise default to 'specialist'
+    // If specialist exists and has roles, return them; otherwise return empty list
     final List<UserRole>? roles = specialist?.roles;
     if (roles != null && roles.isNotEmpty) {
       return roles;
     }
 
-    return <UserRole>[const UserRole(value: 'specialist', name: 'specialist')];
+    return <UserRole>[];
   }
 
   static bool _rolesEqual(List<UserRole> roles1, List<UserRole> roles2) {

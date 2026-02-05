@@ -16,7 +16,12 @@ class RoleChips extends StatefulWidget {
     this.maxVisible,
     this.textOnly = false,
     this.textStyle,
+    this.placeholder,
   });
+
+  /// Optional placeholder widget to show when there are no roles to display.
+  /// If null, a default em dash text is shown.
+  final Widget? placeholder;
 
   final List<UserRole> roles;
   final double spacing;
@@ -91,13 +96,14 @@ class _RoleChipsState extends State<RoleChips> {
     final TextStyle baseTextStyle = textTheme.bodySmall ?? const TextStyle();
 
     if (_roleNames.isEmpty) {
-      return Text(
-        '—',
-        style: textTheme.titleMedium?.copyWith(
-          color: kDarkWhiteColor500,
-          fontWeight: FontWeight.w400,
-        ),
-      );
+      return widget.placeholder ??
+          Text(
+            '—',
+            style: textTheme.titleMedium?.copyWith(
+              color: kDarkWhiteColor500,
+              fontWeight: FontWeight.w400,
+            ),
+          );
     }
 
     // When textOnly is requested, show a comma-separated list like "Role1, Role2"

@@ -139,7 +139,10 @@ class _NewContractViewState extends State<NewContractView> {
                           // Selected specialist card
                           if (widget.user != null)
                             Padding(
-                              padding: const EdgeInsets.only(top:  12.0, bottom: 16),
+                              padding: const EdgeInsets.only(
+                                top: 12.0,
+                                bottom: 16,
+                              ),
                               child: CustomListTile(
                                 leadingHeight: 80,
                                 selectable: false,

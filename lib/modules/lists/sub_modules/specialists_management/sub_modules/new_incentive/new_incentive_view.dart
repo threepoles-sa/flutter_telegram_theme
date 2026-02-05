@@ -37,11 +37,7 @@ class NewIncentiveView extends StatefulWidget {
   /// It returns only the current user incentive.
   final Function(Incentive?)? onIncentiveAdded;
 
-  const NewIncentiveView({
-    this.specialistId,
-    this.onIncentiveAdded,
-    super.key,
-  });
+  const NewIncentiveView({this.specialistId, this.onIncentiveAdded, super.key});
 
   @override
   State<NewIncentiveView> createState() => _NewIncentiveViewState();

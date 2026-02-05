@@ -477,31 +477,37 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         ),
 
                                         // Vertical line
-                                        const TextSpan(
-                                          text: ' | ',
-                                          style: TextStyle(
-                                            color: kWhiteColor300,
-                                            fontWeight: FontWeight.bold,
+                                        if (state.specialist.roles.contains(
+                                          UserRole.specialist,
+                                        )) ...<TextSpan>[
+                                          const TextSpan(
+                                            text: ' | ',
+                                            style: TextStyle(
+                                              color: kWhiteColor300,
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                           ),
-                                        ),
 
-                                        // Service time
-                                        TextSpan(
-                                          text:
-                                              '${LocaleKeys.service_time_per_client.tr()}: ',
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kBlackColor900,
-                                            fontWeight: FontWeight.w400,
+                                          // Service time
+                                          TextSpan(
+                                            text:
+                                                '${LocaleKeys.service_time_per_client.tr()}: ',
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(
+                                                  color: kBlackColor900,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
                                           ),
-                                        ),
-                                        TextSpan(
-                                          text:
-                                              '${state.specialist.aveTime} ${LocaleKeys.minute_symbol.tr()}',
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kDarkWhiteColor500,
-                                            fontWeight: FontWeight.w400,
+                                          TextSpan(
+                                            text:
+                                                '${state.specialist.aveTime} ${LocaleKeys.minute_symbol.tr()}',
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
                                           ),
-                                        ),
+                                        ],
                                       ],
                                     ),
                                   ),
