@@ -129,7 +129,6 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     _headerScrollController.removeListener(_updateResetButtonVisibility);
     _headerScrollController.dispose();
     _verticalScrollController.dispose();
-  
 
     super.dispose();
   }
@@ -137,8 +136,6 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   @override
   void initState() {
     super.initState();
-
-
 
     // Initialize today as salon time at the start of initState
     _today = DateTimeUtils.getCurrentTimeInSalonTimezone();
@@ -1108,17 +1105,14 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         children: <Widget>[
           // Grid background using time slots with animations
           GestureDetector(
-            // Open day detail when timeline is tapped
-            onTap: () => widget.onDayTap(date, dayReservations),
-            onLongPressStart: !kIsWeb
-                ? (LongPressStartDetails details) => _handleTimeSelection(
-                    details.localPosition.dy,
-                    timeSlots,
-                    hourHeight,
-                    collapsedEmptySlotHeight,
-                    date,
-                  )
-                : null,
+            // Tap timeline to select a time slot (replaces long-press)
+            onTapDown: (TapDownDetails details) => _handleTimeSelection(
+              details.localPosition.dy,
+              timeSlots,
+              hourHeight,
+              collapsedEmptySlotHeight,
+              date,
+            ),
             onSecondaryTapUp: kIsWeb
                 ? (TapUpDetails details) => _handleTimeSelection(
                     details.localPosition.dy,
