@@ -957,7 +957,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                       detailsState.moduleStatus.isLoading;
 
                                   return _ActiveDataCard(
-                                    title: LocaleKeys.bonuses_or_deductions
+                                    title: LocaleKeys.bonuses_and_deductions
                                         .tr(),
                                     actions: <Widget>[
                                       if (isActive &&

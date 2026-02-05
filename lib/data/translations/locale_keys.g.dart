@@ -629,6 +629,7 @@ abstract class LocaleKeys {
   static const note = 'note';
   static const saved_successfully = 'saved_successfully';
   static const incentives_and_deductions = 'incentives_and_deductions';
+  static const bonuses_and_deductions = 'bonuses_and_deductions';
   static const contract_changes = 'contract_changes';
   static const there_are_no_incentives_or_deduction =
       'there_are_no_incentives_or_deduction';
