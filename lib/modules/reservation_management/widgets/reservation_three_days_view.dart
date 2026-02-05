@@ -1108,8 +1108,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         children: <Widget>[
           // Grid background using time slots with animations
           GestureDetector(
-            // Tap timeline to select a time slot (replaces long-press)
-            onTapDown: (TapDownDetails details) => _handleTimeSelection(
+            // Tap timeline to select a time slot (taps snap to slot START times)
+            onTapUp: (TapUpDetails details) => _handleTimeSelectionFromTap(
               details.localPosition.dy,
               timeSlots,
               hourHeight,
@@ -1117,14 +1117,14 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
               date,
             ),
             onSecondaryTapUp: kIsWeb
-                ? (TapUpDetails details) => _handleTimeSelection(
+                ? (TapUpDetails details) => _handleTimeSelectionFromTap(
                     details.localPosition.dy,
                     timeSlots,
                     hourHeight,
                     collapsedEmptySlotHeight,
                     date,
                   )
-                : null, // Add secondary tap handler for web
+                : null,
             child: Column(
               children: timeSlots.map((_TimeSlotRange slot) {
                 final double slotHeight =
@@ -1662,7 +1662,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  void _handleTimeSelection(
+  // Handle tap selection: snap to slot START time (hour: slot.start, minute: 0)
+  // If the tapped slot has a reservation (isEmpty == false), select the START of the next cell.
+  void _handleTimeSelectionFromTap(
     double localY,
     List<_TimeSlotRange> timeSlots,
     double hourHeight,
@@ -1676,7 +1678,8 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
     double accumulatedHeight = 0.0;
 
-    for (final _TimeSlotRange slot in timeSlots) {
+    for (int i = 0; i < timeSlots.length; i++) {
+      final _TimeSlotRange slot = timeSlots[i];
       final double slotHeight =
           slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
           ? collapsedEmptySlotHeight
@@ -1684,26 +1687,29 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
       if (localY >= accumulatedHeight &&
           localY < accumulatedHeight + slotHeight) {
-        // Found the slot - calculate specific hour and minute
-        final double offsetInSlot = localY - accumulatedHeight;
-        final double fractionInSlot = offsetInSlot / slotHeight;
+        // If slot is occupied, pick the START hour of the next slot (or next hour)
+        int chosenHour;
+        if (!slot.isEmpty) {
+          if (i + 1 < timeSlots.length) {
+            chosenHour = timeSlots[i + 1].start;
+          } else {
+            chosenHour = slot.start + slot.hourCount;
+          }
+        } else {
+          chosenHour = slot.start;
+        }
 
-        // For multi-hour slots, calculate which hour within the range
-        final int hourOffset = (fractionInSlot * slot.hourCount).floor();
-        final int targetHour = slot.start + hourOffset;
-
-        // Calculate minute within the hour
-        final double hourFraction =
-            (fractionInSlot * slot.hourCount) - hourOffset;
-        final int minute = (hourFraction * 60).floor();
+        // Clamp to valid hour range
+        if (chosenHour < 0) chosenHour = 0;
+        if (chosenHour > 23) chosenHour = 23;
 
         final DateTime selectedDateTime = tz.TZDateTime(
           _salonLocation,
           date.year,
           date.month,
           date.day,
-          targetHour.clamp(0, 23),
-          minute.clamp(0, 59),
+          chosenHour,
+          0,
         );
 
         widget.onTimeLongPress!(selectedDateTime, true);
