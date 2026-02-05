@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/services/callback_manager.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -24,6 +25,8 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
   final UserRepository _userRepository;
   final String? _userId;
 
+  final CallbackManager _callbackManager = GetIt.I<CallbackManager>();
+
   FinancialHistoryCubit(
     this._userRepository,
     this._userId, {
@@ -42,6 +45,22 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
     if (tabController != null) {
       attachTabController(tabController);
     }
+
+    // Register global callbacks
+    _callbackManager.registerContractAddedCallback(_handleContractAdded);
+    _callbackManager.registerIncentiveAddedCallback(_handleIncentiveAdded);
+  }
+
+  void _handleContractAdded(Contract? contract) {
+    if (isClosed) return;
+    // Refresh data when any contract is added
+    initData();
+  }
+
+  void _handleIncentiveAdded(Incentive? incentive) {
+    if (isClosed) return;
+    // Refresh data when an incentive is added
+    initData();
   }
 
   TabController? _tabController;
@@ -75,6 +94,10 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
 
   @override
   Future<void> close() async {
+    // Unregister callbacks
+    _callbackManager.unregisterContractAddedCallback(_handleContractAdded);
+    _callbackManager.unregisterIncentiveAddedCallback(_handleIncentiveAdded);
+
     if (_tabController != null) {
       try {
         _tabController!.removeListener(_onTabChanged);

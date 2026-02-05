@@ -16,6 +16,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart' as _i190;
 import '../bloc/available_roles/available_roles_cubit.dart' as _i643;
 import '../data/repositories/salon_repository.dart' as _i286;
 import '../data/repositories/user_repository.dart' as _i977;
+import '../services/callback_manager.dart' as _i434;
 import '../utilities/timezone_helper.dart' as _i802;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -25,6 +26,7 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    gh.lazySingleton<_i434.CallbackManager>(() => _i434.CallbackManager());
     gh.factory<_i286.SalonRepository>(
       () => _i286.SalonRepository(
         apiBaseHelper: gh<_i190.ApiBaseHelper>(),

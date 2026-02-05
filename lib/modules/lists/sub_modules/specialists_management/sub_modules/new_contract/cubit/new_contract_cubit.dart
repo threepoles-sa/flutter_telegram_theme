@@ -8,11 +8,14 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/services/callback_manager.dart';
 
 part 'new_contract_state.dart';
 
 class NewContractCubit extends Cubit<NewContractState> {
   final UserRepository _userRepository;
+  final CallbackManager _callbackManager = GetIt.I<CallbackManager>();
 
   NewContractCubit(
     this._userRepository, {
@@ -62,8 +65,12 @@ class NewContractCubit extends Cubit<NewContractState> {
               },
               (Contract newContract) async {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
+                try {
+                  _callbackManager.notifyContractAdded(newContract);
+                } catch (_) {}
                 return right(newContract);
               },
+
             ),
           );
     } catch (e) {

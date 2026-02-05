@@ -1286,7 +1286,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               value.fold(
                 (ApiException l) =>
                     context.showErrorSnackBar(message: l.message),
-                (User r) {
+                (User r) async {
                   if (isSetupFlow) {
                     // Show success message
                     context.showSuccessSnackBar(
@@ -1308,12 +1308,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                     context.showSuccessSnackBar(
                       message: LocaleKeys.updated_successfully.tr(),
                     );
-
-                    // Close the screen
-                    appRouter.maybePop();
+                    await appRouter.maybePop();
                   }
                 },
-              );
+            );
             });
       } else {
         await context

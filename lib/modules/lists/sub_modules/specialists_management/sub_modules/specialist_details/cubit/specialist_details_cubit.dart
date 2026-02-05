@@ -10,6 +10,8 @@ import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/services/callback_manager.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
@@ -19,6 +21,8 @@ part 'specialist_details_state.dart';
 class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   final UserRepository _userRepository;
 
+  final CallbackManager _callbackManager = GetIt.I<CallbackManager>();
+
   SpecialistDetailsCubit(this._userRepository, {required User specialist})
     : super(
         SpecialistDetailsState(
@@ -26,7 +30,33 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
           moduleStatus: RequestStatus.loading,
         ),
       ) {
+    // Register callbacks
+    _callbackManager.registerContractAddedCallback(_handleContractAdded);
+    _callbackManager.registerIncentiveAddedCallback(_handleIncentiveAdded);
+    _callbackManager.registerSpecialistUpdatedCallback(_handleSpecialistUpdated);
+
     initData();
+  }
+
+  void _handleContractAdded(Contract? contract) {
+    if (contract == null || isClosed) return;
+    if (contract.specialistId == state.specialist.id) {
+      addContract(contract);
+    }
+  }
+
+  void _handleIncentiveAdded(Incentive? incentive) {
+    if (incentive == null || isClosed) return;
+    if (incentive.specialistId == state.specialist.id) {
+      addIncentive(incentive);
+    }
+  }
+
+  void _handleSpecialistUpdated(User? updated) {
+    if (updated == null || isClosed) return;
+    if (updated.id == state.specialist.id) {
+      updateSpecialist(specialist: updated);
+    }
   }
 
   Future<void> initData() async {
@@ -197,6 +227,15 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
             QueryList<Incentive>(data: incentives),
       ),
     );
+  }
+
+  @override
+  Future<void> close() async {
+    // Unregister callbacks
+    _callbackManager.unregisterContractAddedCallback(_handleContractAdded);
+    _callbackManager.unregisterIncentiveAddedCallback(_handleIncentiveAdded);
+    _callbackManager.unregisterSpecialistUpdatedCallback(_handleSpecialistUpdated);
+    return super.close();
   }
 
   /// Update contract in the list and repository

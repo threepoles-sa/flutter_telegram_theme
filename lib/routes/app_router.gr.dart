@@ -2073,7 +2073,9 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<RoleEditingRouteArgs>();
+      final args = data.argsAs<RoleEditingRouteArgs>(
+        orElse: () => const RoleEditingRouteArgs(),
+      );
       return RoleEditingView(
         key: args.key,
         specialist: args.specialist,
@@ -2115,12 +2117,19 @@ class RoleEditingRouteArgs {
     if (other is! RoleEditingRouteArgs) return false;
     return key == other.key &&
         specialist == other.specialist &&
+        const ListEquality<UserRole>().equals(
+          preselectedRoles,
+          other.preselectedRoles,
+        ) &&
         pickOnly == other.pickOnly;
   }
 
   @override
   int get hashCode =>
-      key.hashCode ^ (specialist?.hashCode ?? 0) ^ pickOnly.hashCode;
+      key.hashCode ^
+      specialist.hashCode ^
+      const ListEquality<UserRole>().hash(preselectedRoles) ^
+      pickOnly.hashCode;
 }
 
 /// generated route for
@@ -2711,6 +2720,7 @@ class SpecialistsManagementRoute
     bool isSetup = false,
     bool isSubModule = false,
     dynamic Function()? onSpecialistAdded,
+    bool hideBottomAction = false,
     List<PageRouteInfo>? children,
   }) : super(
          SpecialistsManagementRoute.name,
@@ -2719,6 +2729,7 @@ class SpecialistsManagementRoute
            isSetup: isSetup,
            isSubModule: isSubModule,
            onSpecialistAdded: onSpecialistAdded,
+           hideBottomAction: hideBottomAction,
          ),
          initialChildren: children,
        );
@@ -2736,6 +2747,7 @@ class SpecialistsManagementRoute
         isSetup: args.isSetup,
         isSubModule: args.isSubModule,
         onSpecialistAdded: args.onSpecialistAdded,
+        hideBottomAction: args.hideBottomAction,
       );
     },
   );
@@ -2747,6 +2759,7 @@ class SpecialistsManagementRouteArgs {
     this.isSetup = false,
     this.isSubModule = false,
     this.onSpecialistAdded,
+    this.hideBottomAction = false,
   });
 
   final Key? key;
@@ -2757,9 +2770,11 @@ class SpecialistsManagementRouteArgs {
 
   final dynamic Function()? onSpecialistAdded;
 
+  final bool hideBottomAction;
+
   @override
   String toString() {
-    return 'SpecialistsManagementRouteArgs{key: $key, isSetup: $isSetup, isSubModule: $isSubModule, onSpecialistAdded: $onSpecialistAdded}';
+    return 'SpecialistsManagementRouteArgs{key: $key, isSetup: $isSetup, isSubModule: $isSubModule, onSpecialistAdded: $onSpecialistAdded, hideBottomAction: $hideBottomAction}';
   }
 
   @override
@@ -2768,11 +2783,16 @@ class SpecialistsManagementRouteArgs {
     if (other is! SpecialistsManagementRouteArgs) return false;
     return key == other.key &&
         isSetup == other.isSetup &&
-        isSubModule == other.isSubModule;
+        isSubModule == other.isSubModule &&
+        hideBottomAction == other.hideBottomAction;
   }
 
   @override
-  int get hashCode => key.hashCode ^ isSetup.hashCode ^ isSubModule.hashCode;
+  int get hashCode =>
+      key.hashCode ^
+      isSetup.hashCode ^
+      isSubModule.hashCode ^
+      hideBottomAction.hashCode;
 }
 
 /// generated route for

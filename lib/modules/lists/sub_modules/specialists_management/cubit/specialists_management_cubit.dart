@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/services/callback_manager.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -18,13 +19,28 @@ part 'specialists_management_state.dart';
 
 class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
   final UserRepository _userRepository;
+  final CallbackManager _callbackManager = GetIt.I<CallbackManager>();
 
   SpecialistsManagementCubit(this._userRepository, {required bool isSetup})
     : super(
         SpecialistsManagementState(
           moduleStatus: isSetup ? RequestStatus.initial : RequestStatus.loading,
         ),
-      );
+      ) {
+    // Register global callbacks
+    _callbackManager.registerSpecialistAddedCallback(_handleSpecialistAdded);
+    _callbackManager.registerSpecialistUpdatedCallback(_handleSpecialistUpdated);
+  }
+
+  void _handleSpecialistAdded(User? specialist) {
+    if (specialist == null || isClosed) return;
+    addNewSpecialist(specialist);
+  }
+
+  void _handleSpecialistUpdated(User? specialist) {
+    if (specialist == null || isClosed) return;
+    updateSpecialist(specialist);
+  }
 
   Future<void> getAllSpecialists() async {
     emit(state.copyWith(moduleStatus: RequestStatus.loading));
@@ -138,5 +154,13 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
     final List<User> specialists = state.specialists.toList();
     specialists.add(specialist);
     emit(state.copyWith(specialists: specialists));
+  }
+
+  @override
+  Future<void> close() async {
+    // Unregister callbacks
+    _callbackManager.unregisterSpecialistAddedCallback(_handleSpecialistAdded);
+    _callbackManager.unregisterSpecialistUpdatedCallback(_handleSpecialistUpdated);
+    return super.close();
   }
 }
