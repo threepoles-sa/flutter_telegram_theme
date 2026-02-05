@@ -3,11 +3,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -25,7 +28,24 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
 
   Future<void> getAllSpecialists() async {
     emit(state.copyWith(moduleStatus: RequestStatus.loading));
-
+    if (state.specialists.isEmpty) {
+      try {
+        final AppServices appServices = GetIt.I<AppServices>();
+        List<User>? specialists = List.from(appServices.salon?.users ?? []);
+        logger.i(
+          'Fetched salon specialists from AppServices: ${specialists.length}',
+        );
+        if (specialists.isNotEmpty) {
+          specialists = specialists
+              .where((User user) => !user.roles.contains(UserRole.admin))
+              .toList();
+          logger.i(
+            'Using salon specialists from AppServices as placeholders: ${specialists.map((e) => e.id).toList()}',
+          );
+        }
+        emit(state.copyWith(specialists: specialists));
+      } catch (_) {}
+    }
     return _userRepository
         .getFilteredUsers(excludeOwnerUser: true)
         .then(
