@@ -13,6 +13,7 @@ class FinancialHistoryIncentivesPage extends StatefulWidget {
   final User? user;
 
   final Function(Incentive incentive)? onIncentiveUpdated;
+  final bool hideBottomAction;
 
   const FinancialHistoryIncentivesPage({
     required this.currentUser,
@@ -26,6 +27,7 @@ class FinancialHistoryIncentivesPage extends StatefulWidget {
     this.contractTextPadding,
     this.user,
     this.onIncentiveUpdated,
+    this.hideBottomAction = false,
     super.key,
   });
 
@@ -369,9 +371,10 @@ class _FinancialHistoryIncentivesPageState
             ),
 
             // Add new incentive button
-            if (PermissionHelper.hasPermission(
-              PermissionKey.manageTeamIncentivesDeductions,
-            ))
+            if (!widget.hideBottomAction &&
+                PermissionHelper.hasPermission(
+                  PermissionKey.manageTeamIncentivesDeductions,
+                ))
               BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
                 builder: (BuildContext context, FinancialHistoryState state) {
                   final String? specialistId =

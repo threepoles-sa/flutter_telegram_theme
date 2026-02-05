@@ -12,6 +12,7 @@ class FinancialHistoryContractsPage extends StatefulWidget {
   final bool isInFinancialHistoryView;
   final User? user;
   final void Function(Contract contract)? onContractAdded;
+  final bool hideBottomAction;
 
   const FinancialHistoryContractsPage({
     required this.dateFormat,
@@ -25,6 +26,7 @@ class FinancialHistoryContractsPage extends StatefulWidget {
     this.isInFinancialHistoryView = false,
     this.user,
     this.onContractAdded,
+    this.hideBottomAction = false,
     super.key,
   });
 
@@ -415,7 +417,8 @@ class _FinancialHistoryContractsPageState
             ),
 
             // Add new contract button
-            if (widget.isInFinancialHistoryView &&
+            if (!widget.hideBottomAction &&
+                widget.isInFinancialHistoryView &&
                 PermissionHelper.hasPermission(
                   PermissionKey.manageTeamContracts,
                 ))

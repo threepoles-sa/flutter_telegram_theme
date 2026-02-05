@@ -311,6 +311,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
     length: 3,
     vsync: this,
   );
+  // Tab index is managed by FinancialHistoryCubit; no local state needed here.
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final EasyRefreshController incentivesRefreshController =
       EasyRefreshController();
@@ -320,15 +321,17 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
   void initState() {
     super.initState();
     currentUser = appServices.user!;
+    // TabController is attached to the cubit in its constructor (see FinancialHistoryCubit).
   }
 
   @override
   void dispose() {
-    super.dispose();
+    // TabController listener is managed by the cubit; just dispose locally.
     tabController.dispose();
     easyRefreshController.dispose();
     incentivesRefreshController.dispose();
     scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -425,6 +428,19 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                   title: Text(LocaleKeys.team_and_contracts.tr()),
                   leading: NavigationHelper.buildBackButton(context),
                 ),
+                bottomNavigationBar:
+                    BlocSelector<
+                      FinancialHistoryCubit,
+                      FinancialHistoryState,
+                      int
+                    >(
+                      selector: (FinancialHistoryState state) =>
+                          state.currentTabIndex,
+                      builder: (BuildContext context, int tabIndex) {
+                        final Widget? w = _buildBottomAction(context, tabIndex);
+                        return w ?? const SizedBox.shrink();
+                      },
+                    ),
                 body:
                     BlocSelector<
                       UserSettingsCubit,
@@ -523,6 +539,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                           onSpecialistAdded:
                                               widget.onSpecialistAdded,
                                           isSubModule: true,
+                                          hideBottomAction: true,
                                         ),
                                       ),
 
@@ -540,6 +557,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                             easyRefreshController,
                                         scrollController: scrollController,
                                         isInFinancialHistoryView: false,
+                                        hideBottomAction: true,
                                       ),
 
                                       // Incentives Page with filter
@@ -634,6 +652,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                                   incentivesRefreshController,
                                               contractTextPadding:
                                                   contractTextPadding,
+                                              hideBottomAction: true,
                                             ),
                                           ),
                                         ],
@@ -649,6 +668,216 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget? _buildBottomAction(BuildContext context, int currentTabIndex) {
+    final AppServices appServices = GetIt.I<AppServices>();
+    final StackRouter appRouter = context.appRouter;
+
+    final bool Function() isFunctionActionAccessible = () => appServices.isFunctionAccessible(
+        action: FunctionAction.other,
+        showSheet: true,
+        context: context,
+      );
+
+    switch (currentTabIndex) {
+      // Team tab - Add new team member button
+      case 0:
+        if (!PermissionHelper.hasPermission(PermissionKey.addTeamMember)) {
+          return null;
+        }
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            child:
+                BlocBuilder<
+                  SpecialistsManagementCubit,
+                  SpecialistsManagementState
+                >(
+                  builder:
+                      (BuildContext context, SpecialistsManagementState state) => ElevatedButton(
+                          onPressed: () async {
+                            if (!isFunctionActionAccessible()) {
+                              return;
+                            }
+                            await appRouter.push(
+                              SpecialistEditingRoute(
+                                onSpecialistAdded: (User? specialist) {
+                                  if (specialist != null) {
+                                    context
+                                        .read<SpecialistsManagementCubit>()
+                                        .addNewSpecialist(specialist);
+                                  }
+                                  widget.onSpecialistAdded?.call();
+                                },
+                              ),
+                            );
+                          },
+                          child: Text(LocaleKeys.add_new_team_member.tr()),
+                        ),
+                ),
+          ),
+        );
+
+      // Contracts tab - Add contract button
+      case 1:
+        if (!PermissionHelper.hasPermission(
+          PermissionKey.manageTeamContracts,
+        )) {
+          return null;
+        }
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            child: BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
+              builder: (BuildContext context, FinancialHistoryState state) => ElevatedButton(
+                  onPressed: () async {
+                    if (!isFunctionActionAccessible()) {
+                      return;
+                    }
+
+                    // If we have a selected user ID, use that specialist
+                    final String? selectedUserId = state.selectedUserId;
+                    if (selectedUserId != null) {
+                      final User? selectedUser = state.specialists
+                          .where((User u) => u.id == selectedUserId)
+                          .firstOrNull;
+                      if (selectedUser != null) {
+                        await appRouter.push(
+                          NewContractRoute(
+                            specialistId: selectedUser.id ?? '',
+                            user: selectedUser,
+                            onContractAdded: (Contract? newContract) async {
+                              await context
+                                  .read<FinancialHistoryCubit>()
+                                  .initData();
+                            },
+                          ),
+                        );
+                        return;
+                      }
+                    }
+
+                    // Otherwise show specialist selection sheet
+                    _showSpecialistSelectionSheet(context, state);
+                  },
+                  child: Text(LocaleKeys.add_contract.tr()),
+                ),
+            ),
+          ),
+        );
+
+      // Incentives tab - Add incentive/deduction button
+      case 2:
+        if (!PermissionHelper.hasPermission(
+          PermissionKey.manageTeamIncentivesDeductions,
+        )) {
+          return null;
+        }
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            child: BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
+              builder: (BuildContext context, FinancialHistoryState state) {
+                final String? specialistId =
+                    state.selectedUserId ?? currentUser.id;
+                final User? selectedUser = state.specialists
+                    .where((User u) => u.id == specialistId)
+                    .firstOrNull;
+
+                // If the selected specialist is not active, don't show the button
+                if (selectedUser != null && !selectedUser.isActivated) {
+                  return const SizedBox.shrink();
+                }
+
+                return ElevatedButton(
+                  onPressed: () async {
+                    if (!isFunctionActionAccessible()) {
+                      return;
+                    }
+
+                    await appRouter.push(
+                      NewIncentiveRoute(
+                        onIncentiveAdded: (Incentive? incentive) {
+                          if (incentive != null) {
+                            widget.onIncentiveUpdated?.call(incentive);
+                            context.read<FinancialHistoryCubit>().initData();
+                          }
+                        },
+                      ),
+                    );
+                  },
+                  child: Text(LocaleKeys.add_incentive_or_deduction.tr()),
+                );
+              },
+            ),
+          ),
+        );
+
+      default:
+        return null;
+    }
+  }
+
+  void _showSpecialistSelectionSheet(
+    BuildContext context,
+    FinancialHistoryState state,
+  ) {
+    final AppServices appServices = GetIt.I<AppServices>();
+    final List<User> activeSpecialists = state.specialists
+        .where((User u) => u.isActivated)
+        .toList();
+
+    if (activeSpecialists.isEmpty) {
+      CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
+      return;
+    }
+
+    CustomBottomSheet.show(
+      context,
+      height: 500,
+      title: LocaleKeys.select_specialist.tr(),
+      widget: (BuildContext sheetContext) => ListView.builder(
+        itemCount: activeSpecialists.length,
+        itemBuilder: (BuildContext context, int index) {
+          final User specialist = activeSpecialists[index];
+          return CustomListTile(
+            leadingHeight: 80,
+            selectable: false,
+            margin: const EdgeInsets.symmetric(vertical: 6),
+            image: (specialist.imgUrl?.trim().isEmpty ?? true)
+                ? kPersonPlaceholder.image
+                : CachedNetworkImageProvider(specialist.imgUrl!),
+            title: Text(specialist.name, style: context.textTheme.titleMedium),
+            subTitle1: RoleChips(roles: specialist.roles),
+            onPress: () async {
+              Navigator.of(sheetContext).pop();
+
+              if (!appServices.isFunctionAccessible(
+                action: FunctionAction.other,
+                showSheet: true,
+                context: context,
+              )) {
+                return;
+              }
+
+              await context.appRouter.push(
+                NewContractRoute(
+                  specialistId: specialist.id ?? '',
+                  user: specialist,
+                  onContractAdded: (Contract? newContract) async {
+                    await context.read<FinancialHistoryCubit>().initData();
+                  },
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }

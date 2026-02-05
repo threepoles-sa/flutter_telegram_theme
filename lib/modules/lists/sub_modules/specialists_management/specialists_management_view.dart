@@ -37,12 +37,14 @@ class SpecialistsManagementView extends StatefulWidget {
 
   /// If true, indicates that this view is being used as a sub-module within another module.
   final bool isSubModule;
+  final bool hideBottomAction;
 
   const SpecialistsManagementView({
     super.key,
     this.isSetup = false,
     this.isSubModule = false,
     this.onSpecialistAdded,
+    this.hideBottomAction = false,
   });
 
   @override
@@ -538,9 +540,10 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                   ),
 
                   // Add new specialist button
-                  if (PermissionHelper.hasPermission(
-                    PermissionKey.addTeamMember,
-                  ))
+                  if (!widget.hideBottomAction &&
+                      PermissionHelper.hasPermission(
+                        PermissionKey.addTeamMember,
+                      ))
                     SafeArea(
                       top: false,
                       child:

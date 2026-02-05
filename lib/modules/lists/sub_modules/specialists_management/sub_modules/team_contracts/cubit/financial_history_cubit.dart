@@ -1,19 +1,21 @@
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
-import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'financial_history_state.dart';
@@ -46,14 +48,15 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
 
   void _onTabChanged() {
     if (_tabController == null) return;
+    final int currentIndex = _tabController!.index;
     final bool allowPop =
-        _tabController!.index == 0 &&
+        currentIndex == 0 &&
         state.selectedUserId == null &&
         state.dateRange == null;
-    setCanPop(allowPop);
+    emit(state.copyWith(currentTabIndex: currentIndex, canPop: allowPop));
   }
 
-  /// Attach a [TabController] so the cubit can update `canPop` when the active tab changes.
+  /// Attach a [TabController] so the cubit can update `canPop` and `currentTabIndex` when the active tab changes.
   void attachTabController(TabController controller) {
     if (_tabController == controller) return;
     // detach previous

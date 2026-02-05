@@ -28,6 +28,8 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
 
   Future<void> getAllSpecialists() async {
     emit(state.copyWith(moduleStatus: RequestStatus.loading));
+
+    // Use specialists from AppServices as placeholders while fetching
     if (state.specialists.isEmpty) {
       try {
         final AppServices appServices = GetIt.I<AppServices>();
@@ -46,6 +48,8 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
         emit(state.copyWith(specialists: specialists));
       } catch (_) {}
     }
+
+    // Fetch specialists from API
     return _userRepository
         .getFilteredUsers(excludeOwnerUser: true)
         .then(

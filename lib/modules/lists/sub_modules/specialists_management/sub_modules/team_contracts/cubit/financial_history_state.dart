@@ -10,6 +10,7 @@ class FinancialHistoryState extends Equatable {
   final bool isDateFilterFixed;
   final bool isAllMonthsSelected;
   final bool canPop;
+  final int currentTabIndex;
 
   const FinancialHistoryState({
     this.requestStatus = RequestStatus.initial,
@@ -21,6 +22,7 @@ class FinancialHistoryState extends Equatable {
     this.isDateFilterFixed = false,
     this.isAllMonthsSelected = false,
     this.canPop = true,
+    this.currentTabIndex = 0,
   });
 
   FinancialHistoryState copyWith({
@@ -35,6 +37,7 @@ class FinancialHistoryState extends Equatable {
     bool? isDateFilterFixed,
     bool? isAllMonthsSelected,
     bool? canPop,
+    int? currentTabIndex,
   }) => FinancialHistoryState(
     requestStatus: requestStatus ?? this.requestStatus,
     dateRange: clearDateRange ? null : dateRange ?? this.dateRange,
@@ -47,6 +50,7 @@ class FinancialHistoryState extends Equatable {
     isDateFilterFixed: isDateFilterFixed ?? this.isDateFilterFixed,
     isAllMonthsSelected: isAllMonthsSelected ?? this.isAllMonthsSelected,
     canPop: canPop ?? this.canPop,
+    currentTabIndex: currentTabIndex ?? this.currentTabIndex,
   );
 
   @override
@@ -60,5 +64,6 @@ class FinancialHistoryState extends Equatable {
     isDateFilterFixed,
     isAllMonthsSelected,
     canPop,
+    currentTabIndex,
   ];
 }
