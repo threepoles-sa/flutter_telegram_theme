@@ -486,6 +486,8 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                     ],
                                     controller: tabController,
                                     backgroundColor: Colors.transparent,
+                                    fillWidth: true,
+                                    slim: true,
                                     onTap: (int index) {
                                       tabController.animateTo(
                                         index,
