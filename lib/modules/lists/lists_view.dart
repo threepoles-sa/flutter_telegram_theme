@@ -654,7 +654,7 @@ class ListsView extends StatelessWidget {
                         builder: (BuildContext ctx) {
                           final List<BannerResource>
                           bannerResources = <BannerResource>[
-                            if (userPreferences.showSupportTeamCard)
+                            if (state.showPaymentIssuesBanner)
                               BannerResource.widget(
                                 type: BannerResourceType.widget,
                                 widget: PlatformMessageCard(
