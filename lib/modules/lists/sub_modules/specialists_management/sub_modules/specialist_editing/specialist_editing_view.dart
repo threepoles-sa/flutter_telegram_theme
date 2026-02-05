@@ -1401,6 +1401,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                               appRouter.replace(
                                                 NewContractRoute(
                                                   specialistId: user.id ?? '',
+                                                  user: user,
                                                 ),
                                               );
                                             },

@@ -360,6 +360,7 @@ class _FinancialHistoryContractsPageState
                                         NewContractRoute(
                                           specialistId: contract.specialistId,
                                           latestContract: contract,
+                                          user: user,
                                           onContractAdded:
                                               (Contract? newContract) async {
                                                 if (widget
@@ -430,6 +431,7 @@ class _FinancialHistoryContractsPageState
                         ? context.appRouter.push(
                             NewContractRoute(
                               specialistId: user.id ?? '',
+                              user: user,
                               onContractAdded: (Contract? newContract) async {
                                 if (widget.isInFinancialHistoryView) {
                                   await context
@@ -499,6 +501,7 @@ class _FinancialHistoryContractsPageState
               await context.appRouter.push(
                 NewContractRoute(
                   specialistId: specialist.id ?? '',
+                  user: specialist,
                   onContractAdded: (Contract? newContract) async {
                     await context.read<FinancialHistoryCubit>().initData();
 

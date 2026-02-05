@@ -20,22 +20,28 @@ import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/num_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 
 @RoutePage()
 class NewContractView extends StatefulWidget {
   final String specialistId;
   final Contract? latestContract;
+  final User? user;
   final bool isEditing;
   final void Function(Contract)? onContractAdded;
 
   const NewContractView({
     required this.specialistId,
     this.latestContract,
+    this.user,
     super.key,
     this.onContractAdded,
   }) : isEditing = latestContract == null;
@@ -130,6 +136,29 @@ class _NewContractViewState extends State<NewContractView> {
                     Expanded(
                       child: ListView(
                         children: <Widget>[
+                          // Selected specialist card
+                          if (widget.user != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top:  12.0, bottom: 16),
+                              child: CustomListTile(
+                                leadingHeight: 80,
+                                selectable: false,
+                                margin: EdgeInsets.zero,
+                                image:
+                                    (widget.user?.imgUrl?.trim().isEmpty ??
+                                        true)
+                                    ? kPersonPlaceholder.image
+                                    : CachedNetworkImageProvider(
+                                        widget.user!.imgUrl!,
+                                      ),
+                                title: Text(
+                                  widget.user!.name,
+                                  style: context.textTheme.titleMedium,
+                                ),
+                                subTitle1: RoleChips(roles: widget.user!.roles),
+                              ),
+                            ),
+
                           // Contract type title
                           Text(
                             LocaleKeys.contract_type.tr(),
@@ -484,9 +513,7 @@ class _NewContractViewState extends State<NewContractView> {
                     SafeArea(
                       top: false,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: IndicatorButton(
                           onPressed: () async {
                             _eventSender?.addEvent(

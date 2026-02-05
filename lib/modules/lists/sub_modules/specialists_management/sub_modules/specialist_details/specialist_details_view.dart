@@ -808,6 +808,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                         '',
                                                     latestContract:
                                                         latestContract,
+                                                    user: detailsState.specialist,
                                                     onContractAdded: (Contract contract) {
                                                       context
                                                           .read<

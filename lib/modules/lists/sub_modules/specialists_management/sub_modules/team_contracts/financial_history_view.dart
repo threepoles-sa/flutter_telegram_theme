@@ -537,8 +537,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                         easyRefreshController:
                                             easyRefreshController,
                                         scrollController: scrollController,
-                                        isInFinancialHistoryView:
-                                            widget.specialistId == null,
+                                        isInFinancialHistoryView: false,
                                       ),
 
                                       // Incentives Page with filter

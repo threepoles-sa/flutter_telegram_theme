@@ -234,7 +234,7 @@ class FinancialHistoryContractsStandaloneRoute
     extends PageRouteInfo<FinancialHistoryContractsStandaloneRouteArgs> {
   FinancialHistoryContractsStandaloneRoute({
     User? user,
-    void Function(Contract contract)? onContractAdded,
+    void Function(Contract)? onContractAdded,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -273,7 +273,7 @@ class FinancialHistoryContractsStandaloneRouteArgs {
 
   final User? user;
 
-  final void Function(Contract contract)? onContractAdded;
+  final void Function(Contract)? onContractAdded;
 
   final Key? key;
 
@@ -286,9 +286,7 @@ class FinancialHistoryContractsStandaloneRouteArgs {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! FinancialHistoryContractsStandaloneRouteArgs) return false;
-    return user == other.user &&
-        onContractAdded == other.onContractAdded &&
-        key == other.key;
+    return user == other.user && key == other.key;
   }
 
   @override
@@ -761,6 +759,7 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
   NewContractRoute({
     required String specialistId,
     Contract? latestContract,
+    User? user,
     Key? key,
     void Function(Contract)? onContractAdded,
     List<PageRouteInfo>? children,
@@ -769,6 +768,7 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
          args: NewContractRouteArgs(
            specialistId: specialistId,
            latestContract: latestContract,
+           user: user,
            key: key,
            onContractAdded: onContractAdded,
          ),
@@ -784,6 +784,7 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
       return NewContractView(
         specialistId: args.specialistId,
         latestContract: args.latestContract,
+        user: args.user,
         key: args.key,
         onContractAdded: args.onContractAdded,
       );
@@ -795,6 +796,7 @@ class NewContractRouteArgs {
   const NewContractRouteArgs({
     required this.specialistId,
     this.latestContract,
+    this.user,
     this.key,
     this.onContractAdded,
   });
@@ -803,13 +805,15 @@ class NewContractRouteArgs {
 
   final Contract? latestContract;
 
+  final User? user;
+
   final Key? key;
 
   final void Function(Contract)? onContractAdded;
 
   @override
   String toString() {
-    return 'NewContractRouteArgs{specialistId: $specialistId, latestContract: $latestContract, key: $key, onContractAdded: $onContractAdded}';
+    return 'NewContractRouteArgs{specialistId: $specialistId, latestContract: $latestContract, user: $user, key: $key, onContractAdded: $onContractAdded}';
   }
 
   @override
@@ -818,12 +822,16 @@ class NewContractRouteArgs {
     if (other is! NewContractRouteArgs) return false;
     return specialistId == other.specialistId &&
         latestContract == other.latestContract &&
+        user == other.user &&
         key == other.key;
   }
 
   @override
   int get hashCode =>
-      specialistId.hashCode ^ latestContract.hashCode ^ key.hashCode;
+      specialistId.hashCode ^
+      latestContract.hashCode ^
+      user.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for
