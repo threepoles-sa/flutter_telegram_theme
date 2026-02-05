@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -1622,7 +1625,33 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         specialists: widget.specialists,
         textTheme: context.textTheme,
         timeFormat: _userTimeFormat,
-        onTap: () => widget.onDayTap(day, <Reservation>[reservation]),
+        onTap: () {
+          // If the reservation has a valid id, navigate directly to details.
+          final String? id = reservation.id;
+          if (id != null && id.isNotEmpty) {
+            final User specialist = widget.specialists.firstWhere(
+              (User u) => u.id == reservation.specialistId,
+              orElse: () => widget.specialists.isNotEmpty
+                  ? widget.specialists.first
+                  : kNullUser,
+            );
+
+            // Navigate using the router; provide an update callback like other callers.
+            context.router.navigate(
+              ReservationDetailsRoute(
+                id: id,
+                reservation: reservation,
+                specialist: specialist.copyWith(),
+                onReservationUpdated: (Reservation value) => context
+                    .read<ReservationManagementCubit>()
+                    .updateReservation(value),
+              ),
+            );
+          } else {
+            // Fallback: open the day detail view with this reservation selected
+            widget.onDayTap(day, <Reservation>[reservation]);
+          }
+        },
         enableShimmer:
             widget.enableShimmer &&
             (reservation.id?.startsWith('dummy_') ?? false),
