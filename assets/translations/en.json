@@ -1548,6 +1548,7 @@
   "basic_plan": "Basic",
   "plus_plan": "Plus",
   "basic_features": "Basic features included",
+
   "limited_reservations": "Limited appointments",
   "unlimited_reservations": "Unlimited appointments",
   "advanced_reports": "Advanced reports & analytics",
@@ -1606,5 +1607,11 @@
   "chooseOrDragImage": "Choose the image or drag it to place it",
   "maxUploadSize": "Maximum upload size allowed is 1 GB",
   "add_images": "Add Images",
-  "something_went_wrong": "Something went wrong"
+  "something_went_wrong": "Something went wrong",
+  "google_maps_link": "Google Maps Link",
+  "place_valid": "Place verified: {placeName} (ID: {placeId})",
+  "place_name_mismatch": "Name mismatch: Salon '{salonName}' doesn't match place '{placeName}'",
+  "invalid_google_maps_url": "Invalid Google Maps URL. Please provide a valid Google Maps link.",
+  "could_not_fetch_place": "Could not find a place. Please check the URL and try again.",
+  "place_id_empty": "Please enter a Google Maps link to validate."
 }

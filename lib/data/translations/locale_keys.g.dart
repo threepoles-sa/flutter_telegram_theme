@@ -1854,4 +1854,10 @@ abstract class LocaleKeys {
   static const maxUploadSize = 'maxUploadSize';
   static const add_images = 'add_images';
   static const something_went_wrong = 'something_went_wrong';
+  static const google_maps_link = 'google_maps_link';
+  static const place_valid = 'place_valid';
+  static const place_name_mismatch = 'place_name_mismatch';
+  static const invalid_google_maps_url = 'invalid_google_maps_url';
+  static const could_not_fetch_place = 'could_not_fetch_place';
+  static const place_id_empty = 'place_id_empty';
 }

@@ -1544,5 +1544,11 @@
   "maxUploadSize": "Ang maximum na upload size na pinapayagan ay 1 GB",
   "add_images": "Magdagdag ng mga larawan",
   "welcome_text": "Teksto ng Pagtanggap",
-  "something_went_wrong": "May nangyaring mali"
+  "something_went_wrong": "May nangyaring mali",
+  "google_maps_link": "Google Maps Link",
+  "place_valid": "Na-verify ang lugar: {placeName} (ID: {placeId})",
+  "place_name_mismatch": "Hindi tumutugma ang pangalan: Ang salon '{salonName}' ay hindi tumutugma sa lugar '{placeName}'",
+  "invalid_google_maps_url": "Hindi wastong Google Maps URL. Mangyaring maglagay ng wastong URL.",
+  "could_not_fetch_place": "Hindi makuha ang lugar. Pakisubukan ulit.",
+  "place_id_empty": "Mangyaring maglagay ng Google Maps URL para ma-verify."
 }

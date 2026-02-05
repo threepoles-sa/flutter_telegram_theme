@@ -19,11 +19,32 @@ class AppearanceWelcomeTextField extends StatefulWidget {
 class _AppearanceWelcomeTextFieldState
     extends State<AppearanceWelcomeTextField> {
   late final TextEditingController _controller;
+  bool _initialized = false;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Initialize the controller with the current value once loaded
+    if (!_initialized && widget.settings.welcomeText != null) {
+      _controller.text = widget.settings.welcomeText!;
+      _initialized = true;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AppearanceWelcomeTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Update controller if settings changed (e.g., after save)
+    if (!_initialized && widget.settings.welcomeText != null) {
+      _controller.text = widget.settings.welcomeText!;
+      _initialized = true;
+    }
   }
 
   @override

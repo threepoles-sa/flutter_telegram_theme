@@ -1544,5 +1544,11 @@
   "maxUploadSize": "İzin verilen maksimum yükleme boyutu 1 GB",
   "add_images": "Resim ekle",
   "welcome_text": "Hoş Geldiniz Metni",
-  "something_went_wrong": "Bir şeyler yanlış gitti"
+  "something_went_wrong": "Bir şeyler yanlış gitti",
+  "google_maps_link": "Google Haritalar Linki",
+  "place_valid": "Yer doğrulandı: {placeName} (ID: {placeId})",
+  "place_name_mismatch": "İsim uyuşmuyor: Salon '{salonName}' ile yer '{placeName}' eşleşmiyor",
+  "invalid_google_maps_url": "Geçersiz Google Haritalar URL'si. Lütfen geçerli bir URL girin.",
+  "could_not_fetch_place": "Yer getirilemedi. Lütfen tekrar deneyin.",
+  "place_id_empty": "Doğrulamak için lütfen bir Google Haritalar URL'si girin."
 }

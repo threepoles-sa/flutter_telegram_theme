@@ -1544,5 +1544,11 @@
   "maxUploadSize": "زیادہ سے زیادہ اپ لوڈ سائز کی اجازت 1 GB ہے",
   "add_images": "تصاویر شامل کریں",
   "welcome_text": "خوش آمدید کا متن",
-  "something_went_wrong": "کچھ غلط ہو گیا"
+  "something_went_wrong": "کچھ غلط ہو گیا",
+  "google_maps_link": "گوگل میپس لنک",
+  "place_valid": "جگہ تصدیق شدہ: {placeName} (ID: {placeId})",
+  "place_name_mismatch": "نام مماثل نہیں: سیلون '{salonName}' جگہ '{placeName}' سے مماثل نہیں ہے",
+  "invalid_google_maps_url": "غلط گوگل میپس URL۔ براہ کرم درست URL درج کریں۔",
+  "could_not_fetch_place": "جگہ حاصل نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔",
+  "place_id_empty": "تصدیق کے لیے براہ کرم گوگل میپس URL درج کریں۔"
 }

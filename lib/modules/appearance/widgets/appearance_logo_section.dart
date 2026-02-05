@@ -27,7 +27,8 @@ class AppearanceLogoSection extends StatelessWidget {
 
     return BlocBuilder<AppearanceCubit, AppearanceState>(
       buildWhen: (AppearanceState previous, AppearanceState current) =>
-          previous.logoImage != current.logoImage,
+          previous.pendingLogoImage != current.pendingLogoImage ||
+          previous.settings.logoAttribute != current.settings.logoAttribute,
       builder: (BuildContext context, AppearanceState state) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
         child: Row(
@@ -85,17 +86,23 @@ class AppearanceLogoSection extends StatelessWidget {
   }
 
   Widget _getLogoWidget(AppearanceState state) {
-    if (state.logoImage != null) {
-      if (kIsWeb && state.logoImage!.bytes != null) {
-        return Image.memory(state.logoImage!.bytes!, fit: BoxFit.cover);
-      } else if (state.logoImage!.path != null) {
-        return Image.file(File(state.logoImage!.path!), fit: BoxFit.cover);
+    // Priority 1: Show pending logo image (user just picked)
+    if (state.pendingLogoImage != null) {
+      if (kIsWeb && state.pendingLogoImage!.bytes != null) {
+        return Image.memory(state.pendingLogoImage!.bytes!, fit: BoxFit.cover);
+      } else if (state.pendingLogoImage!.path != null) {
+        return Image.file(
+          File(state.pendingLogoImage!.path!),
+          fit: BoxFit.cover,
+        );
       }
     }
 
-    if (settings.logoUrl != null && settings.logoUrl!.isNotEmpty) {
+    // Priority 2: Show existing logo from backend
+    final String? logoUrl = state.settings.logoUrl;
+    if (logoUrl != null && logoUrl.isNotEmpty) {
       return CachedNetworkImage(
-        imageUrl: settings.logoUrl!,
+        imageUrl: logoUrl,
         fit: BoxFit.cover,
         placeholder: (BuildContext context, String url) =>
             Container(color: kWhiteColor200),
@@ -104,6 +111,7 @@ class AppearanceLogoSection extends StatelessWidget {
       );
     }
 
+    // Priority 3: Show placeholder
     return Container(
       color: kInputBackgroundColor,
       child: const Icon(Icons.storefront_outlined, color: kGrayColor, size: 24),

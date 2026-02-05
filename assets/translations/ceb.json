@@ -1498,6 +1498,7 @@
   "basic_plan": "Basic",
   "plus_plan": "Plus",
   "basic_features": "Mga basic nga feature naapil",
+
   "limited_reservations": "Limitado nga mga reserbasyon",
   "unlimited_reservations": "Walay limitasyon nga mga reserbasyon",
   "advanced_reports": "Advanced nga mga report ug analytics",
@@ -1544,5 +1545,11 @@
   "maxUploadSize": "Ang maximum nga upload size nga gitugotan mao ang 1 GB",
   "add_images": "Pagdugang og mga hulagway",
   "welcome_text": "Teksto sa Pag-abiabi",
-  "something_went_wrong": "May sayop nga nahitabo"
+  "something_went_wrong": "May sayop nga nahitabo",
+  "google_maps_link": "Google Maps Link",
+  "place_valid": "Naberipikahan ang lugar: {placeName} (ID: {placeId})",
+  "place_name_mismatch": "Dili parehas ang ngalan: Ang salon '{salonName}' dili parehas sa lugar '{placeName}'",
+  "invalid_google_maps_url": "Invalid nga Google Maps URL. Palihog isulod og balido nga URL.",
+  "could_not_fetch_place": "Dili makita ang lugar. Palihog sulayan pag-usab.",
+  "place_id_empty": "Palihog isulod og Google Maps URL aron maberipikahan."
 }

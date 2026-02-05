@@ -1498,6 +1498,7 @@
   "basic_plan": "Basique",
   "plus_plan": "Plus",
   "basic_features": "Fonctionnalités de base incluses",
+
   "limited_reservations": "Réservations limitées",
   "unlimited_reservations": "Réservations illimitées",
   "advanced_reports": "Rapports et analyses avancés",
@@ -1544,5 +1545,11 @@
   "maxUploadSize": "Taille maximale de téléchargement autorisée est de 1 GB",
   "add_images": "Ajouter des images",
   "welcome_text": "Texte de bienvenue",
-  "something_went_wrong": "Quelque chose s'est mal passé"
+  "something_went_wrong": "Quelque chose s'est mal passé",
+  "google_maps_link": "Lien Google Maps",
+  "place_valid": "Lieu vérifié : {placeName} (ID : {placeId})",
+  "place_name_mismatch": "Correspondance du nom incorrecte : Le salon '{salonName}' ne correspond pas au lieu '{placeName}'",
+  "invalid_google_maps_url": "URL Google Maps invalide. Veuillez entrer une URL valide.",
+  "could_not_fetch_place": "Lieu introuvable. Veuillez vérifier l'URL et réessayer.",
+  "place_id_empty": "Veuillez entrer une URL Google Maps pour vérifier."
 }

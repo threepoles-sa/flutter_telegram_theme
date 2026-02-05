@@ -14,6 +14,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
+import 'package:salon_template/modules/appearance/model/salon_attribute.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
@@ -30,13 +31,18 @@ class AppearanceGallerySection extends StatelessWidget {
 
     return BlocBuilder<AppearanceCubit, AppearanceState>(
       buildWhen: (AppearanceState previous, AppearanceState current) =>
-          previous.galleryImages != current.galleryImages,
+          previous.pendingGalleryImages != current.pendingGalleryImages ||
+          previous.removedGalleryIds != current.removedGalleryIds ||
+          previous.settings.galleryAttributes !=
+              current.settings.galleryAttributes,
       builder: (BuildContext context, AppearanceState state) {
-        final List<String> displayImages = settings.galleryImages;
-        final List<PlatformFile> pickedImages = state.galleryImages;
+        // Get existing gallery images (excluding removed ones)
+        final List<SalonAttribute> existingImages =
+            state.activeGalleryAttributes;
+        final List<PlatformFile> pendingImages = state.pendingGalleryImages;
 
         final bool hasAnyImages =
-            displayImages.isNotEmpty || pickedImages.isNotEmpty;
+            existingImages.isNotEmpty || pendingImages.isNotEmpty;
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
@@ -55,7 +61,7 @@ class AppearanceGallerySection extends StatelessWidget {
 
               const SizedBox(height: 16),
 
-              // Redesigned Empty State (Premium Look)
+              // Upload Area (Premium Look)
               GestureDetector(
                 onTap: () => _pickImages(context),
                 child: Skeleton.shade(
@@ -121,7 +127,7 @@ class AppearanceGallerySection extends StatelessWidget {
                         builder:
                             (BuildContext context, BoxConstraints constraints) {
                               final int totalItems =
-                                  displayImages.length + pickedImages.length;
+                                  existingImages.length + pendingImages.length;
                               final double estimatedWidth =
                                   totalItems *
                                   122.0; // 110 width + 12 separator
@@ -133,25 +139,11 @@ class AppearanceGallerySection extends StatelessWidget {
                                   child: Wrap(
                                     spacing: 12,
                                     alignment: WrapAlignment.center,
-                                    children: List.generate(totalItems, (
-                                      int index,
-                                    ) {
-                                      if (index < displayImages.length) {
-                                        return _buildImageTile(
-                                          context,
-                                          imageUrl: displayImages[index],
-                                        );
-                                      }
-                                      final int pickedIndex =
-                                          index - displayImages.length;
-                                      return _buildImageTile(
-                                        context,
-                                        file: pickedImages[pickedIndex],
-                                        onRemove: () => context
-                                            .read<AppearanceCubit>()
-                                            .removeGalleryImage(pickedIndex),
-                                      );
-                                    }),
+                                    children: _buildGalleryItems(
+                                      context,
+                                      existingImages: existingImages,
+                                      pendingImages: pendingImages,
+                                    ),
                                   ),
                                 );
                               }
@@ -167,20 +159,33 @@ class AppearanceGallerySection extends StatelessWidget {
                                     (BuildContext context, int index) =>
                                         const SizedBox(width: 12),
                                 itemBuilder: (BuildContext context, int index) {
-                                  if (index < displayImages.length) {
+                                  // Show existing images first
+                                  if (index < existingImages.length) {
+                                    final SalonAttribute attr =
+                                        existingImages[index];
                                     return _buildImageTile(
                                       context,
-                                      imageUrl: displayImages[index],
+                                      imageUrl: attr.attributeValue,
+                                      onRemove: attr.id != null
+                                          ? () => context
+                                                .read<AppearanceCubit>()
+                                                .removeExistingGalleryImage(
+                                                  attr.id!,
+                                                )
+                                          : null,
                                     );
                                   }
-                                  final int pickedIndex =
-                                      index - displayImages.length;
+                                  // Then show pending images
+                                  final int pendingIndex =
+                                      index - existingImages.length;
                                   return _buildImageTile(
                                     context,
-                                    file: pickedImages[pickedIndex],
+                                    file: pendingImages[pendingIndex],
                                     onRemove: () => context
                                         .read<AppearanceCubit>()
-                                        .removeGalleryImage(pickedIndex),
+                                        .removePendingGalleryImage(
+                                          pendingIndex,
+                                        ),
                                   );
                                 },
                               );
@@ -194,6 +199,43 @@ class AppearanceGallerySection extends StatelessWidget {
         );
       },
     );
+  }
+
+  List<Widget> _buildGalleryItems(
+    BuildContext context, {
+    required List<SalonAttribute> existingImages,
+    required List<PlatformFile> pendingImages,
+  }) {
+    final List<Widget> items = <Widget>[];
+
+    // Add existing images
+    for (final SalonAttribute attr in existingImages) {
+      items.add(
+        _buildImageTile(
+          context,
+          imageUrl: attr.attributeValue,
+          onRemove: attr.id != null
+              ? () => context
+                    .read<AppearanceCubit>()
+                    .removeExistingGalleryImage(attr.id!)
+              : null,
+        ),
+      );
+    }
+
+    // Add pending images
+    for (int i = 0; i < pendingImages.length; i++) {
+      items.add(
+        _buildImageTile(
+          context,
+          file: pendingImages[i],
+          onRemove: () =>
+              context.read<AppearanceCubit>().removePendingGalleryImage(i),
+        ),
+      );
+    }
+
+    return items;
   }
 
   Widget _buildImageTile(
@@ -235,6 +277,7 @@ class AppearanceGallerySection extends StatelessWidget {
                   child: const Icon(Icons.image, color: kBlackColor800),
                 ),
 
+              // Delete overlay (always show for removable items)
               if (onRemove != null)
                 Positioned.fill(
                   child: Container(color: kWhiteColor.withValues(alpha: 0.5)),

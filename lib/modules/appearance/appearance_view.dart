@@ -31,6 +31,8 @@ class AppearanceView extends StatelessWidget {
           leading: NavigationHelper.buildBackButton(context),
         ),
         body: BlocConsumer<AppearanceCubit, AppearanceState>(
+          listenWhen: (AppearanceState previous, AppearanceState current) =>
+              previous.saveStatus != current.saveStatus,
           listener: (BuildContext context, AppearanceState state) {
             if (state.saveStatus == RequestStatus.success) {
               CustomSnackBar.successful(
@@ -40,7 +42,8 @@ class AppearanceView extends StatelessWidget {
             } else if (state.saveStatus == RequestStatus.failure) {
               CustomSnackBar.error(
                 context,
-                message: LocaleKeys.something_went_wrong.tr(),
+                message:
+                    state.errorMessage ?? LocaleKeys.something_went_wrong.tr(),
               );
             }
           },
