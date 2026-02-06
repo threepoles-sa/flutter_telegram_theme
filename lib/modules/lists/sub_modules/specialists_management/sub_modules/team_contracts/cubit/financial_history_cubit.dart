@@ -47,6 +47,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
     // Register global callbacks
     _callbackManager.registerContractAddedCallback(_handleContractAdded);
     _callbackManager.registerIncentiveAddedCallback(_handleIncentiveAdded);
+    _callbackManager.registerContractUpdatedCallback(_handleContractUpdated);
   }
 
   void _handleContractAdded(Contract? contract) {
@@ -62,6 +63,14 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
       return;
     }
     // Refresh data when an incentive is added
+    initData();
+  }
+
+  void _handleContractUpdated(Contract? contract) {
+    if (isClosed) {
+      return;
+    }
+    // Refresh data when any contract is updated (including deactivation)
     initData();
   }
 
@@ -101,6 +110,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
     // Unregister callbacks
     _callbackManager.unregisterContractAddedCallback(_handleContractAdded);
     _callbackManager.unregisterIncentiveAddedCallback(_handleIncentiveAdded);
+    _callbackManager.unregisterContractUpdatedCallback(_handleContractUpdated);
 
     if (_tabController != null) {
       try {
@@ -370,5 +380,66 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
     } catch (e) {
       return Left<String, Incentive>(LocaleKeys.error_happened.tr());
     }
+  }
+
+  /// Cancel / deactivate a contract and update local state
+  Future<String?> cancelContract(Contract contract) async {
+    String? errorMessage;
+
+    final List<String> contractIds = <String>[];
+
+    if (contract.isSalaryOnly && contract.salaryId != null) {
+      contractIds.add(contract.salaryId!);
+    } else if (contract.isPercentageOnly && contract.percentageId != null) {
+      contractIds.add(contract.percentageId!);
+    } else {
+      if (contract.salaryId != null) {
+        contractIds.add(contract.salaryId!);
+      }
+      if (contract.percentageId != null) {
+        contractIds.add(contract.percentageId!);
+      }
+    }
+
+    if (contractIds.isNotEmpty) {
+      await _userRepository
+          .cancelContract(contractIds)
+          .then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => errorMessage = l.message,
+              (_) => null,
+            ),
+          );
+    } else {
+      errorMessage = LocaleKeys.error_happened.tr();
+    }
+
+    if (errorMessage != null) {
+      return errorMessage;
+    }
+
+    // Update local contracts list: set matching contracts to inactive
+    final List<Contract> contracts =
+        state.queryContracts?.data.toList() ?? <Contract>[];
+
+    final List<Contract> updatedContracts = contracts.map((Contract c) {
+      if ((contract.salaryId != null && c.salaryId == contract.salaryId) ||
+          (contract.percentageId != null &&
+              c.percentageId == contract.percentageId)) {
+        return c.copyWith(isActive: false);
+      }
+      return c;
+    }).toList();
+
+    emit(
+      state.copyWith(
+        queryContracts: state.queryContracts?.copyWith(data: updatedContracts),
+      ),
+    );
+
+    // Notify listeners about updated contract
+    _callbackManager.notifyContractUpdated(contract.copyWith(isActive: false));
+
+    return null;
   }
 }

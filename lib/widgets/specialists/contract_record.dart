@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sharik_app_core/constants/app_constants.dart';
@@ -23,6 +24,7 @@ class ContractRecord extends StatelessWidget {
   final String? noPreviousContractTitle;
   final bool showPreviousContractWidget;
   final User? user;
+  final VoidCallback? onDeactivate;
 
   const ContractRecord({
     required this.contract,
@@ -36,6 +38,7 @@ class ContractRecord extends StatelessWidget {
     this.noPreviousContractTitle,
     this.showPreviousContractWidget = true,
     this.user,
+    this.onDeactivate,
     super.key,
   });
 
@@ -50,259 +53,312 @@ class ContractRecord extends StatelessWidget {
       enabled: isShimmer,
       child: Container(
         margin: margin,
-        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: kWhiteColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: colorScheme.outline, width: 1),
         ),
         child: Column(
-          spacing: 16,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            // Header row with created date/time and status
-            Row(
-              spacing: 12,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                // Left shaded box with created date/time and an icon — mirrors ReservationCard style
-                Skeleton.unite(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isActive ? kPrimaryColorAlt : kTransparent,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: kPrimaryColorAlt, width: 1),
-                    ),
-                    child: Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                spacing: 16,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  // Header row with created date/time and status
+                  Row(
+                    spacing: 12,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      // Left shaded box with created date/time and an icon — mirrors ReservationCard style
+                      Skeleton.unite(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isActive ? kPrimaryColorAlt : kTransparent,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: kPrimaryColorAlt,
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            spacing: 8,
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: <Widget>[
+                              Text(
+                                dateFormat != null
+                                    ? contract.createdTime.formatDate(
+                                        dateFormat: dateFormat ?? '',
+                                      )
+                                    : contract.createdTime.formatDate(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  height: 1,
+                                ),
+                              ),
+
+                              Container(
+                                width: 2,
+                                height: 20,
+                                color: isActive
+                                    ? kWhiteColor
+                                    : kPrimaryColorAlt,
+                              ),
+
+                              Text(
+                                timeFormat != null
+                                    ? contract.createdTime.formatDateToTime(
+                                        timeFormat: timeFormat ?? '',
+                                      )
+                                    : contract.createdTime.formatDateToTime(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  height: 1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: <Widget>[
+                          // Status badge
+                          Container(
+                            alignment: Alignment.center,
+                            constraints: const BoxConstraints(minWidth: 80),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isActive
+                                  ? colorScheme.tertiary.withValues(alpha: 0.1)
+                                  : colorScheme.error.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Text(
+                              isActive
+                                  ? LocaleKeys.active.tr()
+                                  : LocaleKeys.inactive.tr(),
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: isActive
+                                    ? colorScheme.tertiary
+                                    : colorScheme.error,
+                              ),
+                            ),
+                          ),
+
+                          // Contract type badge
+                          Text(
+                            contract.type.name.tr(),
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+
+                  if (user != null)
+                    Row(
                       spacing: 8,
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: <Widget>[
-                        Text(
-                          dateFormat != null
-                              ? contract.createdTime.formatDate(
-                                  dateFormat: dateFormat ?? '',
-                                )
-                              : contract.createdTime.formatDate(),
-                          style: textTheme.titleMedium?.copyWith(height: 1),
+                        Skeleton.shade(
+                          child: CircleAvatar(
+                            radius: 16,
+                            backgroundImage: user?.imgUrl.isNotBlank ?? false
+                                ? CachedNetworkImageProvider(user!.imgUrl!)
+                                : null,
+                            child: user?.imgUrl.isBlank ?? true
+                                ? Text(
+                                    (user?.name
+                                                .split(' ')
+                                                .map(
+                                                  (String s) =>
+                                                      s.isNotEmpty ? s[0] : '',
+                                                )
+                                                .take(2)
+                                                .join())
+                                            ?.toUpperCase() ??
+                                        '',
+                                    style: const TextStyle(fontSize: 12),
+                                  )
+                                : null,
+                          ),
                         ),
-
-                        Container(
-                          width: 2,
-                          height: 20,
-                          color: isActive ? kWhiteColor : kPrimaryColorAlt,
-                        ),
-
-                        Text(
-                          timeFormat != null
-                              ? contract.createdTime.formatDateToTime(
-                                  timeFormat: timeFormat ?? '',
-                                )
-                              : contract.createdTime.formatDateToTime(),
-                          style: textTheme.titleMedium?.copyWith(height: 1),
-                        ),
+                        Text(user?.name ?? '', style: textTheme.titleMedium),
                       ],
                     ),
-                  ),
-                ),
 
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    // Status badge
-                    Container(
-                      alignment: Alignment.center,
-                      constraints: const BoxConstraints(
-                        minWidth: 80,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isActive
-                            ? colorScheme.tertiary.withValues(alpha: 0.1)
-                            : colorScheme.error.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(100),
-                      ),
-                      child: Text(
-                        isActive
-                            ? LocaleKeys.active.tr()
-                            : LocaleKeys.inactive.tr(),
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: isActive ? colorScheme.tertiary : colorScheme.error,
-                        ),
-                      ),
-                    ),
+                  IntrinsicHeight(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: <Widget>[
+                        // Previous contract
+                        if (showPreviousContractWidget) ...<Widget>[
+                          // Before
+                          Expanded(
+                            flex: 2,
+                            child: previousContract == null
+                                ? Text(
+                                    noPreviousContractTitle ??
+                                        LocaleKeys.no_previous_contract_changes
+                                            .tr(),
+                                    style: textTheme.titleSmall,
+                                    maxLines: 3,
+                                  )
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Padding(
+                                        padding: contractTextPadding,
+                                        child: Text(
+                                          LocaleKeys.before_change.tr(),
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kDarkWhiteColor400,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ),
+                                      if (previousContract?.isPercentageOnly ==
+                                          false)
+                                        Padding(
+                                          padding: contractTextPadding,
+                                          child: MoneyText(
+                                            currency: currency,
+                                            value:
+                                                previousContract?.salary ?? 0,
+                                            valueStyle: textTheme.titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                          ),
+                                        ),
+                                      if (previousContract?.isSalaryOnly ==
+                                          false)
+                                        Padding(
+                                          padding: contractTextPadding,
+                                          child: Text(
+                                            '${previousContract?.percentage.decimalMultiply(100) ?? 0}%',
+                                            style: textTheme.titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                          ),
 
-                    // Contract type badge
-                    Text(
-                      contract.type.name.tr(),
-                      style: textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                          // Arrow image
+                          Expanded(
+                            flex: 2,
+                            child: Skeleton.shade(
+                              child: Transform(
+                                alignment: Alignment.center,
+                                transform: context.direction.isLtr
+                                    ? Matrix4.rotationY(3.14159)
+                                    : Matrix4.identity(),
+                                child: SvgPicture.asset(
+                                  AppStrings.doubleArrowImage,
+                                  height: 16,
+                                  width: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
 
-            if (user != null)
-              Row(
-                spacing: 8,
-                children: <Widget>[
-                  Skeleton.shade(
-                    child: CircleAvatar(
-                      radius: 16,
-                      backgroundImage: user?.imgUrl.isNotBlank ?? false
-                          ? CachedNetworkImageProvider(user!.imgUrl!)
-                          : null,
-                      child: user?.imgUrl.isBlank ?? true
-                          ? Text(
-                              (user?.name
-                                          .split(' ')
-                                          .map(
-                                            (String s) =>
-                                                s.isNotEmpty ? s[0] : '',
-                                          )
-                                          .take(2)
-                                          .join())
-                                      ?.toUpperCase() ??
-                                  '',
-                              style: const TextStyle(fontSize: 12),
-                            )
-                          : null,
-                    ),
-                  ),
-                  Text(user?.name ?? '', style: textTheme.titleMedium),
-                ],
-              ),
-
-            IntrinsicHeight(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: <Widget>[
-                  // Previous contract
-                  if (showPreviousContractWidget) ...<Widget>[
-                    // Before
-                    Expanded(
-                      flex: 2,
-                      child: previousContract == null
-                          ? Text(
-                              noPreviousContractTitle ??
-                                  LocaleKeys.no_previous_contract_changes.tr(),
-                              style: textTheme.titleSmall,
-                              maxLines: 3,
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
+                        // After
+                        Expanded(
+                          flex: 3,
+                          child: Column(
+                            crossAxisAlignment: showPreviousContractWidget
+                                ? CrossAxisAlignment.start
+                                : CrossAxisAlignment.center,
+                            children: <Widget>[
+                              if (showPreviousContractWidget)
                                 Padding(
                                   padding: contractTextPadding,
                                   child: Text(
-                                    LocaleKeys.before_change.tr(),
+                                    LocaleKeys.after_change.tr(),
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kDarkWhiteColor400,
                                       fontWeight: FontWeight.w400,
                                     ),
                                   ),
                                 ),
-                                if (previousContract?.isPercentageOnly == false)
-                                  Padding(
-                                    padding: contractTextPadding,
-                                    child: MoneyText(
-                                      currency: currency,
-                                      value: previousContract?.salary ?? 0,
-                                      valueStyle: textTheme.titleSmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w400,
-                                          ),
+                              if (!contract.isPercentageOnly)
+                                Padding(
+                                  padding: contractTextPadding,
+                                  child: MoneyText(
+                                    currency: currency,
+                                    value: contract.salary,
+                                    valueStyle: textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w400,
                                     ),
                                   ),
-                                if (previousContract?.isSalaryOnly == false)
-                                  Padding(
-                                    padding: contractTextPadding,
-                                    child: Text(
-                                      '${previousContract?.percentage.decimalMultiply(100) ?? 0}%',
-                                      style: textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.w400,
-                                      ),
+                                ),
+                              if (!contract.isSalaryOnly)
+                                Padding(
+                                  padding: contractTextPadding,
+                                  child: Text(
+                                    '${contract.percentage.decimalMultiply(100)}%',
+                                    style: textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w400,
                                     ),
                                   ),
-                              ],
-                            ),
-                    ),
-
-                    // Arrow image
-                    Expanded(
-                      flex: 2,
-                      child: Skeleton.shade(
-                        child: Transform(
-                          alignment: Alignment.center,
-                          transform: context.direction.isLtr
-                              ? Matrix4.rotationY(3.14159)
-                              : Matrix4.identity(),
-                          child: SvgPicture.asset(
-                            AppStrings.doubleArrowImage,
-                            height: 16,
-                            width: 16,
+                                ),
+                            ],
                           ),
                         ),
-                      ),
-                    ),
-                  ],
-
-                  // After
-                  Expanded(
-                    flex: 3,
-                    child: Column(
-                      crossAxisAlignment: showPreviousContractWidget
-                          ? CrossAxisAlignment.start
-                          : CrossAxisAlignment.center,
-                      children: <Widget>[
-                        if (showPreviousContractWidget)
-                          Padding(
-                            padding: contractTextPadding,
-                            child: Text(
-                              LocaleKeys.after_change.tr(),
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kDarkWhiteColor400,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ),
-                        if (!contract.isPercentageOnly)
-                          Padding(
-                            padding: contractTextPadding,
-                            child: MoneyText(
-                              currency: currency,
-                              value: contract.salary,
-                              valueStyle: textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ),
-                        if (!contract.isSalaryOnly)
-                          Padding(
-                            padding: contractTextPadding,
-                            child: Text(
-                              '${contract.percentage.decimalMultiply(100)}%',
-                              style: textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
+
+            // Deactivate button
+            if (onDeactivate != null && isActive)
+              InkWell(
+                onTap: onDeactivate,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 22,
+                    horizontal: 16,
+                  ),
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    border: Border(top: BorderSide(color: kWhiteColor200)),
+                  ),
+                  child: Row(
+                    spacing: 8,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Icon(
+                        FontAwesomeIcons.fileCircleXmark,
+                        size: 16,
+                        color: colorScheme.error,
+                      ),
+
+                      Text(
+                        LocaleKeys.cancel_contract.tr(),
+                        style: textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
       ),

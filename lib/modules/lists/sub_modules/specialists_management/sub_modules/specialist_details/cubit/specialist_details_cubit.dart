@@ -296,6 +296,14 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     } else {
       // Update current contracts status
       updateContracts();
+
+      // Notify listeners about updated (deactivated) contract
+      try {
+        _callbackManager.notifyContractUpdated(
+          activeContract.copyWith(isActive: false),
+        );
+      } catch (_) {}
+
       return null; // Successfully deleted
     }
   }

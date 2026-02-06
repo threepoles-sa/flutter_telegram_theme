@@ -71,6 +71,8 @@ class _FinancialHistoryContractsPageState
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
+    final ButtonStyle? elevatedButtonStyle =
+        context.appTheme.elevatedButtonTheme.style;
     final User? user = widget.user;
 
     return BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
@@ -402,6 +404,162 @@ class _FinancialHistoryContractsPageState
                                             ? LocaleKeys
                                                   .load_more_contract_changes
                                                   .tr()
+                                            : null,
+                                        onDeactivate:
+                                            PermissionHelper.hasPermission(
+                                              PermissionKey.manageTeamContracts,
+                                            )
+                                            ? () {
+                                                bool isLoading = false;
+                                                CustomBottomSheet.show(
+                                                  context,
+                                                  height: 400,
+                                                  enableDrag: false,
+                                                  isDismissible: false,
+                                                  widget: (BuildContext sheetContext) => StatefulBuilder(
+                                                    builder:
+                                                        (
+                                                          BuildContext
+                                                          sheetContext,
+                                                          setState,
+                                                        ) => Column(
+                                                          children: <Widget>[
+                                                            const Spacer(),
+                                                            const Icon(
+                                                              Icons
+                                                                  .warning_amber_rounded,
+                                                              color: kYellow,
+                                                              size: 80,
+                                                            ),
+                                                            kVerticalSpace,
+                                                            Text(
+                                                              LocaleKeys
+                                                                  .cancel_contract_confirmation
+                                                                  .tr(),
+                                                              style: textTheme
+                                                                  .headlineSmall
+                                                                  ?.copyWith(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w500,
+                                                                  ),
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                            ),
+                                                            const Spacer(),
+                                                            Padding(
+                                                              padding:
+                                                                  const EdgeInsets.only(
+                                                                    top: 12.0,
+                                                                  ),
+                                                              child: Row(
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .spaceBetween,
+                                                                children: <Widget>[
+                                                                  Expanded(
+                                                                    child: IndicatorButton(
+                                                                      isLoading:
+                                                                          isLoading,
+                                                                      text: LocaleKeys
+                                                                          .yes_cancel
+                                                                          .tr(),
+                                                                      onLoadingText: LocaleKeys
+                                                                          .deleting
+                                                                          .tr(),
+                                                                      bgColor:
+                                                                          kRedColor,
+                                                                      onPressed: () {
+                                                                        if (isLoading) {
+                                                                          return;
+                                                                        }
+                                                                        setState(
+                                                                          () => isLoading =
+                                                                              true,
+                                                                        );
+                                                                        context
+                                                                            .read<
+                                                                              FinancialHistoryCubit
+                                                                            >()
+                                                                            .cancelContract(
+                                                                              contract,
+                                                                            )
+                                                                            .then((
+                                                                              String?
+                                                                              error,
+                                                                            ) {
+                                                                              setState(
+                                                                                () => isLoading = false,
+                                                                              );
+
+                                                                              if (error !=
+                                                                                  null) {
+                                                                                CustomSnackBar.error(
+                                                                                  context,
+                                                                                  message: error,
+                                                                                );
+                                                                              } else {
+                                                                                context.showSuccessSnackBar(
+                                                                                  message: LocaleKeys.contract_cancelled_successfully.tr(),
+                                                                                );
+                                                                                Navigator.of(
+                                                                                  sheetContext,
+                                                                                ).pop();
+                                                                              }
+                                                                            });
+                                                                      },
+                                                                    ),
+                                                                  ),
+                                                                  kHorizontalSpace,
+                                                                  Expanded(
+                                                                    child: ElevatedButton(
+                                                                      onPressed: () =>
+                                                                          isLoading
+                                                                          ? null
+                                                                          : Navigator.of(
+                                                                              sheetContext,
+                                                                            ).pop(),
+                                                                      style: elevatedButtonStyle?.copyWith(
+                                                                        shape: WidgetStateProperty.all(
+                                                                          RoundedRectangleBorder(
+                                                                            borderRadius: BorderRadius.circular(
+                                                                              kRadius,
+                                                                            ),
+                                                                            side: const BorderSide(
+                                                                              color: kWhiteColor300,
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                        backgroundColor:
+                                                                            WidgetStateProperty.all(
+                                                                              kTransparent,
+                                                                            ),
+                                                                      ),
+                                                                      child: Text(
+                                                                        LocaleKeys
+                                                                            .undo
+                                                                            .tr(),
+                                                                        style: elevatedButtonStyle
+                                                                            ?.textStyle
+                                                                            ?.resolve(
+                                                                              WidgetState.values.toSet(),
+                                                                            )
+                                                                            ?.copyWith(
+                                                                              color: kDarkWhiteColor500,
+                                                                            ),
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                            kVerticalSpace,
+                                                          ],
+                                                        ),
+                                                  ),
+                                                );
+                                              }
                                             : null,
                                       ),
                                     );
