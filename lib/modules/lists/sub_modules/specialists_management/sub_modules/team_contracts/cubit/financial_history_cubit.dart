@@ -4,16 +4,14 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/services/callback_manager.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/services/callback_manager.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
@@ -73,11 +71,9 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
     if (_tabController == null) {
       return;
     }
-    final int currentIndex = _tabController?.animation?.value.round()??_tabController!.index;
-    final bool allowPop =
-        currentIndex == 0 &&
-        state.selectedUserId == null &&
-        state.dateRange == null;
+    final int currentIndex =
+        _tabController?.animation?.value.round() ?? _tabController!.index;
+    final bool allowPop = currentIndex == 0;
     emit(state.copyWith(currentTabIndex: currentIndex, canPop: allowPop));
   }
 

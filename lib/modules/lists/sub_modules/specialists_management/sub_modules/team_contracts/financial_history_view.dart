@@ -40,7 +40,6 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart';
 
 part './pages/financial_history_contracts_page.dart';
