@@ -1017,6 +1017,8 @@
   "retry": "Réessayer",
   "no_internet_connection": "Pas d'Internet",
   "contract_deactivated_at": "Contrat désactivé le",
+  "no_active_contract": "Il n\'y a pas de contrat actif",
+  "no_active_contract_description": "Créez des contrats pour votre équipe afin de gérer et de suivre facilement les rapports financiers du salon.",
   "share_app": "Partager l'application",
   "share_code": "Partager le code",
   "share_app_earn_reward": "Partagez l'application et gagnez votre récompense",

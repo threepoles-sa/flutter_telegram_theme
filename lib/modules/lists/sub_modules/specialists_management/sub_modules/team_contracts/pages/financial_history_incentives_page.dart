@@ -263,48 +263,24 @@ class _FinancialHistoryIncentivesPageState
                                       0,
                                     ),
                                     sliver: SliverToBoxAdapter(
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.max,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: <Widget>[
-                                          // Incentive asset image
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 16.0,
-                                            ),
-                                            child: Image.asset(
-                                              AppStrings.contractChangesImage,
-                                              height: 100,
-                                              width: 100,
-                                            ),
-                                          ),
-
-                                          // No incentives & deductions history
-                                          Text(
-                                            state.dateRange == null
-                                                ? LocaleKeys
-                                                      .no_incentives_or_deductions_until_now
-                                                      .tr()
-                                                : LocaleKeys
-                                                      .no_incentives_or_deductions_in_this_period
-                                                      .tr(),
-                                            style: widget.emptyListTextStyle,
-                                            textAlign: TextAlign.center,
-                                          ),
-
-                                          // No incentives & deductions history description
-                                          if (state.dateRange == null)
-                                            Text(
-                                              LocaleKeys
-                                                  .no_incentives_or_discounts_have_been_added_yet
+                                      child: EmptyState(
+                                        imageAsset:
+                                            AppStrings.contractChangesImage,
+                                        title: state.dateRange == null
+                                            ? LocaleKeys
+                                                  .no_incentives_or_deductions_until_now
+                                                  .tr()
+                                            : LocaleKeys
+                                                  .no_incentives_or_deductions_in_this_period
                                                   .tr(),
-                                              style: widget
-                                                  .emptyListDescriptionTextStyle,
-                                              textAlign: TextAlign.center,
-                                            ),
-                                          kVerticalSpace,
-                                        ],
+                                        description: state.dateRange == null
+                                            ? LocaleKeys
+                                                  .no_incentives_or_discounts_have_been_added_yet
+                                                  .tr()
+                                            : null,
+                                        titleStyle: widget.emptyListTextStyle,
+                                        descriptionStyle: widget
+                                            .emptyListDescriptionTextStyle,
                                       ),
                                     ),
                                   ),

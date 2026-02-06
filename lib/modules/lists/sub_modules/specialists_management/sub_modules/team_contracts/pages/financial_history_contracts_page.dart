@@ -87,6 +87,14 @@ class _FinancialHistoryContractsPageState
         final bool hasMoreData = queryContracts.isNotLastPage;
         final List<Contract> contracts = queryContracts.data;
 
+        // Visible contracts after applying `isActive` filter (unless in financial history view)
+        final List<Contract> visibleContracts = contracts
+            .where(
+              (Contract c) => widget.isInFinancialHistoryView || c.isActive,
+            )
+            .toList();
+        final bool isVisibleContractsEmpty = visibleContracts.isEmpty;
+
         return Column(
           children: <Widget>[
             if (user != null)
@@ -229,7 +237,7 @@ class _FinancialHistoryContractsPageState
                   controller: widget.scrollController,
                   slivers: <Widget>[
                     const HeaderLocator.sliver(clearExtent: false),
-                    ...contracts.isEmpty
+                    ...isVisibleContractsEmpty
                         ? <Widget>[
                             state.requestStatus.isLoading &&
                                     state.queryContracts == null
@@ -265,42 +273,35 @@ class _FinancialHistoryContractsPageState
                                       0,
                                     ),
                                     sliver: SliverToBoxAdapter(
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.max,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: <Widget>[
-                                          // Contract asset image
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 12.0,
-                                            ),
-                                            child: Image.asset(
-                                              AppStrings.contractChangesImage,
-                                              height: 100,
-                                              width: 100,
-                                            ),
-                                          ),
+                                      child: Builder(
+                                        builder: (BuildContext context) {
+                                          final String emptyTitle =
+                                              widget.isInFinancialHistoryView
+                                              ? LocaleKeys
+                                                    .no_contract_changes_until_now
+                                                    .tr()
+                                              : LocaleKeys.no_active_contract
+                                                    .tr();
+                                          final String? emptyDescription =
+                                              widget.isInFinancialHistoryView
+                                              ? LocaleKeys
+                                                    .no_contract_changes_until_now_description
+                                                    .tr()
+                                              : LocaleKeys
+                                                    .no_active_contract_description
+                                                    .tr();
 
-                                          // No contract history
-                                          Text(
-                                            LocaleKeys
-                                                .no_contract_changes_until_now
-                                                .tr(),
-                                            style: widget.emptyListTextStyle,
-                                            textAlign: TextAlign.center,
-                                          ),
-
-                                          // No contract history description
-                                          Text(
-                                            LocaleKeys
-                                                .no_contract_changes_until_now_description
-                                                .tr(),
-                                            style: widget
+                                          return EmptyState(
+                                            imageAsset:
+                                                AppStrings.contractChangesImage,
+                                            title: emptyTitle,
+                                            description: emptyDescription,
+                                            titleStyle:
+                                                widget.emptyListTextStyle,
+                                            descriptionStyle: widget
                                                 .emptyListDescriptionTextStyle,
-                                            textAlign: TextAlign.center,
-                                          ),
-                                        ],
+                                          );
+                                        },
                                       ),
                                     ),
                                   ),
@@ -314,257 +315,253 @@ class _FinancialHistoryContractsPageState
                                   kSliverChildBuilderDelegateOptionsRGL,
                               verticalGridMargin: kVerticalGridMargin,
                               horizontalGridMargin: kHorizontalGridSpacingRGL,
-                              children: contracts
-                                  .where(
-                                    (Contract c) =>
-                                        widget.isInFinancialHistoryView ||
-                                        c.isActive,
-                                  )
-                                  .map((Contract contract) {
-                                    // Find the previous contract for the same specialist (not just the next item in the global list)
-                                    final List<Contract> previousForSpecialist =
-                                        contracts
-                                            .where(
-                                              (Contract c) =>
-                                                  c.specialistId ==
-                                                      contract.specialistId &&
-                                                  c.createdTime.isBefore(
-                                                    contract.createdTime,
-                                                  ),
-                                            )
-                                            .toList()
-                                          ..sort(
-                                            (Contract a, Contract b) => a
-                                                .createdTime
-                                                .compareTo(b.createdTime),
-                                          );
-                                    final Contract? previousContract =
-                                        previousForSpecialist.isNotEmpty
-                                        ? previousForSpecialist.last
-                                        : null;
+                              children: visibleContracts.map((
+                                Contract contract,
+                              ) {
+                                // Find the previous contract for the same specialist (not just the next item in the global list)
+                                final List<Contract> previousForSpecialist =
+                                    contracts
+                                        .where(
+                                          (Contract c) =>
+                                              c.specialistId ==
+                                                  contract.specialistId &&
+                                              c.createdTime.isBefore(
+                                                contract.createdTime,
+                                              ),
+                                        )
+                                        .toList()
+                                      ..sort(
+                                        (Contract a, Contract b) => a
+                                            .createdTime
+                                            .compareTo(b.createdTime),
+                                      );
+                                final Contract? previousContract =
+                                    previousForSpecialist.isNotEmpty
+                                    ? previousForSpecialist.last
+                                    : null;
 
-                                    final User? user =
-                                        state.specialists
-                                            .where(
-                                              (User u) =>
-                                                  u.id == contract.specialistId,
-                                            )
-                                            .isNotEmpty
-                                        ? state.specialists
-                                              .where(
-                                                (User u) =>
-                                                    u.id ==
-                                                    contract.specialistId,
-                                              )
-                                              .first
-                                        : null;
+                                final User? user =
+                                    state.specialists
+                                        .where(
+                                          (User u) =>
+                                              u.id == contract.specialistId,
+                                        )
+                                        .isNotEmpty
+                                    ? state.specialists
+                                          .where(
+                                            (User u) =>
+                                                u.id == contract.specialistId,
+                                          )
+                                          .first
+                                    : null;
 
-                                    return InkWell(
-                                      onTap: () => context.appRouter.push(
-                                        NewContractRoute(
-                                          specialistId: contract.specialistId,
-                                          latestContract: contract,
-                                          user: user,
-                                          onContractAdded:
-                                              (Contract? newContract) async {
-                                                if (widget
-                                                    .isInFinancialHistoryView) {
-                                                  await context
-                                                      .read<
-                                                        FinancialHistoryCubit
-                                                      >()
-                                                      .initData();
-                                                }
+                                return InkWell(
+                                  onTap: () => context.appRouter.push(
+                                    NewContractRoute(
+                                      specialistId: contract.specialistId,
+                                      latestContract: contract,
+                                      user: user,
+                                      onContractAdded:
+                                          (Contract? newContract) async {
+                                            if (widget
+                                                .isInFinancialHistoryView) {
+                                              await context
+                                                  .read<FinancialHistoryCubit>()
+                                                  .initData();
+                                            }
 
-                                                if (newContract != null) {
-                                                  widget.onContractAdded?.call(
-                                                    newContract,
-                                                  );
-                                                }
-                                              },
-                                        ),
-                                      ),
+                                            if (newContract != null) {
+                                              widget.onContractAdded?.call(
+                                                newContract,
+                                              );
+                                            }
+                                          },
+                                    ),
+                                  ),
 
-                                      child: ContractRecord(
-                                        user: user,
-                                        contract: contract,
-                                        previousContract: previousContract,
-                                        margin: EdgeInsets.zero,
-                                        dateFormat: widget.dateFormat,
-                                        timeFormat: widget.timeFormat,
-                                        contractTextPadding:
-                                            widget.contractTextPadding,
-                                        currency: widget.currency,
-                                        isShimmer: false,
-                                        showPreviousContractWidget:
-                                            (!hasMoreData &&
-                                                state.dateRange == null) ||
-                                            previousContract != null,
-                                        noPreviousContractTitle: hasMoreData
-                                            ? LocaleKeys
-                                                  .load_more_contract_changes
-                                                  .tr()
-                                            : null,
-                                        onDeactivate:
-                                            PermissionHelper.hasPermission(
-                                              PermissionKey.manageTeamContracts,
-                                            )
-                                            ? () {
-                                                bool isLoading = false;
-                                                CustomBottomSheet.show(
-                                                  context,
-                                                  height: 400,
-                                                  enableDrag: false,
-                                                  isDismissible: false,
-                                                  widget: (BuildContext sheetContext) => StatefulBuilder(
-                                                    builder:
-                                                        (
-                                                          BuildContext
-                                                          sheetContext,
-                                                          setState,
-                                                        ) => Column(
-                                                          children: <Widget>[
-                                                            const Spacer(),
-                                                            const Icon(
-                                                              Icons
-                                                                  .warning_amber_rounded,
-                                                              color: kYellow,
-                                                              size: 80,
-                                                            ),
-                                                            kVerticalSpace,
-                                                            Text(
-                                                              LocaleKeys
-                                                                  .cancel_contract_confirmation
-                                                                  .tr(),
-                                                              style: textTheme
-                                                                  .headlineSmall
-                                                                  ?.copyWith(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w500,
-                                                                  ),
-                                                              textAlign:
-                                                                  TextAlign
-                                                                      .center,
-                                                            ),
-                                                            const Spacer(),
-                                                            Padding(
-                                                              padding:
-                                                                  const EdgeInsets.only(
-                                                                    top: 12.0,
-                                                                  ),
-                                                              child: Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceBetween,
-                                                                children: <Widget>[
-                                                                  Expanded(
-                                                                    child: IndicatorButton(
-                                                                      isLoading:
-                                                                          isLoading,
-                                                                      text: LocaleKeys
-                                                                          .yes_cancel
-                                                                          .tr(),
-                                                                      onLoadingText: LocaleKeys
+                                  child: ContractRecord(
+                                    user: user,
+                                    contract: contract,
+                                    previousContract: previousContract,
+                                    margin: EdgeInsets.zero,
+                                    dateFormat: widget.dateFormat,
+                                    timeFormat: widget.timeFormat,
+                                    contractTextPadding:
+                                        widget.contractTextPadding,
+                                    currency: widget.currency,
+                                    isShimmer: false,
+                                    showPreviousContractWidget:
+                                        (!hasMoreData &&
+                                            state.dateRange == null) ||
+                                        previousContract != null,
+                                    noPreviousContractTitle: hasMoreData
+                                        ? LocaleKeys.load_more_contract_changes
+                                              .tr()
+                                        : null,
+                                    onDeactivate:
+                                        PermissionHelper.hasPermission(
+                                          PermissionKey.manageTeamContracts,
+                                        )
+                                        ? () {
+                                            bool isLoading = false;
+                                            CustomBottomSheet.show(
+                                              context,
+                                              height: 400,
+                                              enableDrag: false,
+                                              isDismissible: false,
+                                              widget: (BuildContext sheetContext) => StatefulBuilder(
+                                                builder:
+                                                    (
+                                                      BuildContext sheetContext,
+                                                      setState,
+                                                    ) => Column(
+                                                      children: <Widget>[
+                                                        const Spacer(),
+                                                        const Icon(
+                                                          Icons
+                                                              .warning_amber_rounded,
+                                                          color: kYellow,
+                                                          size: 80,
+                                                        ),
+                                                        kVerticalSpace,
+                                                        Text(
+                                                          LocaleKeys
+                                                              .cancel_contract_confirmation
+                                                              .tr(),
+                                                          style: textTheme
+                                                              .headlineSmall
+                                                              ?.copyWith(
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w500,
+                                                              ),
+                                                          textAlign:
+                                                              TextAlign.center,
+                                                        ),
+                                                        const Spacer(),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets.only(
+                                                                top: 12.0,
+                                                              ),
+                                                          child: Row(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .spaceBetween,
+                                                            children: <Widget>[
+                                                              Expanded(
+                                                                child: IndicatorButton(
+                                                                  isLoading:
+                                                                      isLoading,
+                                                                  text: LocaleKeys
+                                                                      .yes_cancel
+                                                                      .tr(),
+                                                                  onLoadingText:
+                                                                      LocaleKeys
                                                                           .deleting
                                                                           .tr(),
-                                                                      bgColor:
-                                                                          kRedColor,
-                                                                      onPressed: () {
-                                                                        if (isLoading) {
-                                                                          return;
-                                                                        }
-                                                                        setState(
-                                                                          () => isLoading =
-                                                                              true,
-                                                                        );
-                                                                        context
-                                                                            .read<
-                                                                              FinancialHistoryCubit
-                                                                            >()
-                                                                            .cancelContract(
-                                                                              contract,
-                                                                            )
-                                                                            .then((
-                                                                              String?
-                                                                              error,
-                                                                            ) {
-                                                                              setState(
-                                                                                () => isLoading = false,
-                                                                              );
+                                                                  bgColor:
+                                                                      kRedColor,
+                                                                  onPressed: () {
+                                                                    if (isLoading) {
+                                                                      return;
+                                                                    }
+                                                                    setState(
+                                                                      () => isLoading =
+                                                                          true,
+                                                                    );
+                                                                    context
+                                                                        .read<
+                                                                          FinancialHistoryCubit
+                                                                        >()
+                                                                        .cancelContract(
+                                                                          contract,
+                                                                        )
+                                                                        .then((
+                                                                          String?
+                                                                          error,
+                                                                        ) {
+                                                                          setState(
+                                                                            () =>
+                                                                                isLoading = false,
+                                                                          );
 
-                                                                              if (error !=
-                                                                                  null) {
-                                                                                CustomSnackBar.error(
-                                                                                  context,
-                                                                                  message: error,
-                                                                                );
-                                                                              } else {
-                                                                                context.showSuccessSnackBar(
-                                                                                  message: LocaleKeys.contract_cancelled_successfully.tr(),
-                                                                                );
-                                                                                Navigator.of(
-                                                                                  sheetContext,
-                                                                                ).pop();
-                                                                              }
-                                                                            });
-                                                                      },
-                                                                    ),
-                                                                  ),
-                                                                  kHorizontalSpace,
-                                                                  Expanded(
-                                                                    child: ElevatedButton(
-                                                                      onPressed: () =>
-                                                                          isLoading
-                                                                          ? null
-                                                                          : Navigator.of(
+                                                                          if (error !=
+                                                                              null) {
+                                                                            CustomSnackBar.error(
+                                                                              context,
+                                                                              message: error,
+                                                                            );
+                                                                          } else {
+                                                                            context.showSuccessSnackBar(
+                                                                              message: LocaleKeys.contract_cancelled_successfully.tr(),
+                                                                            );
+                                                                            Navigator.of(
                                                                               sheetContext,
-                                                                            ).pop(),
-                                                                      style: elevatedButtonStyle?.copyWith(
-                                                                        shape: WidgetStateProperty.all(
-                                                                          RoundedRectangleBorder(
-                                                                            borderRadius: BorderRadius.circular(
+                                                                            ).pop();
+                                                                          }
+                                                                        });
+                                                                  },
+                                                                ),
+                                                              ),
+                                                              kHorizontalSpace,
+                                                              Expanded(
+                                                                child: ElevatedButton(
+                                                                  onPressed: () =>
+                                                                      isLoading
+                                                                      ? null
+                                                                      : Navigator.of(
+                                                                          sheetContext,
+                                                                        ).pop(),
+                                                                  style: elevatedButtonStyle?.copyWith(
+                                                                    shape: WidgetStateProperty.all(
+                                                                      RoundedRectangleBorder(
+                                                                        borderRadius:
+                                                                            BorderRadius.circular(
                                                                               kRadius,
                                                                             ),
-                                                                            side: const BorderSide(
-                                                                              color: kWhiteColor300,
-                                                                            ),
-                                                                          ),
+                                                                        side: const BorderSide(
+                                                                          color:
+                                                                              kWhiteColor300,
                                                                         ),
-                                                                        backgroundColor:
-                                                                            WidgetStateProperty.all(
-                                                                              kTransparent,
-                                                                            ),
-                                                                      ),
-                                                                      child: Text(
-                                                                        LocaleKeys
-                                                                            .undo
-                                                                            .tr(),
-                                                                        style: elevatedButtonStyle
-                                                                            ?.textStyle
-                                                                            ?.resolve(
-                                                                              WidgetState.values.toSet(),
-                                                                            )
-                                                                            ?.copyWith(
-                                                                              color: kDarkWhiteColor500,
-                                                                            ),
                                                                       ),
                                                                     ),
+                                                                    backgroundColor:
+                                                                        WidgetStateProperty.all(
+                                                                          kTransparent,
+                                                                        ),
                                                                   ),
-                                                                ],
+                                                                  child: Text(
+                                                                    LocaleKeys
+                                                                        .undo
+                                                                        .tr(),
+                                                                    style: elevatedButtonStyle
+                                                                        ?.textStyle
+                                                                        ?.resolve(
+                                                                          WidgetState
+                                                                              .values
+                                                                              .toSet(),
+                                                                        )
+                                                                        ?.copyWith(
+                                                                          color:
+                                                                              kDarkWhiteColor500,
+                                                                        ),
+                                                                  ),
+                                                                ),
                                                               ),
-                                                            ),
-                                                            kVerticalSpace,
-                                                          ],
+                                                            ],
+                                                          ),
                                                         ),
-                                                  ),
-                                                );
-                                              }
-                                            : null,
-                                      ),
-                                    );
-                                  })
-                                  .toList(),
+                                                        kVerticalSpace,
+                                                      ],
+                                                    ),
+                                              ),
+                                            );
+                                          }
+                                        : null,
+                                  ),
+                                );
+                              }).toList(),
                             ),
                           ],
                     if (contracts.isNotEmpty)

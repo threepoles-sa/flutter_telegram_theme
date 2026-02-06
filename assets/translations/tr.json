@@ -1017,6 +1017,8 @@
   "retry": "Tekrar Dene",
   "no_internet_connection": "İnternet yok",
   "contract_deactivated_at": "Sözleşme şu tarihte devre dışı bırakıldı:",
+  "no_active_contract": "Aktif sözleşme yok",
+  "no_active_contract_description": "Ekip üyeleriniz için sözleşmeler oluşturun, salonun finansal raporlarını kolayca yönetip izleyin.",
   "share_app": "Uygulamayı paylaş",
   "share_code": "Kodu paylaş",
   "share_app_earn_reward": "Uygulamayı paylaş ve ödülünü kazan",

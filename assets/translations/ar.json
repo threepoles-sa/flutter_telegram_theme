@@ -1017,6 +1017,8 @@
   "retry": "حاول مرة أخرى",
   "no_internet_connection": "لا يوجد اتصال",
   "contract_deactivated_at": "تم إلغاء تفعيل العقد في",
+  "no_active_contract": "لا يوجد عقد نشط",
+  "no_active_contract_description": "أنشئ عقودًا لفريقك لتسهيل إدارة ومراقبة التقارير المالية للصالون.",
   "share_app": "مشاركة التطبيق",
   "share_code": "مشاركة الكود",
   "share_app_earn_reward": "شارك التطبيق واكسب مكافأتك",

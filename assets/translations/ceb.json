@@ -1017,6 +1017,8 @@
   "retry": "Sulayi Pag-usab",
   "no_internet_connection": "Walay internet",
   "contract_deactivated_at": "Gideactivate ang kontrata sa",
+  "no_active_contract": "Walay aktibong kontrata",
+  "no_active_contract_description": "Paghimo og mga kontrata alang sa imong team aron dali mapangasiwaan ug masubay ang mga financial report sa salon.",
   "share_app": "Ipaambit ang app",
   "share_code": "Ipaambit ang kodigo",
   "share_app_earn_reward": "Ipaambit ang app ug kuhaa imong ganti",

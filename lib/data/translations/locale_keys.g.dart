@@ -1141,6 +1141,9 @@ abstract class LocaleKeys {
   static const retry = 'retry';
   static const no_internet_connection = 'no_internet_connection';
   static const contract_deactivated_at = 'contract_deactivated_at';
+  static const no_active_contract = 'no_active_contract';
+  static const no_active_contract_description =
+      'no_active_contract_description';
   static const share_app = 'share_app';
   static const share_code = 'share_code';
   static const share_app_earn_reward = 'share_app_earn_reward';

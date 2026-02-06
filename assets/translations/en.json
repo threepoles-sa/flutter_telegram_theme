@@ -1016,6 +1016,8 @@
   "retry": "Try Again",
   "no_internet_connection": "No internet",
   "contract_deactivated_at": "Contract deactivated at",
+  "no_active_contract": "There is no active contract",
+  "no_active_contract_description": "Create contracts for your team to easily manage and monitor the salon's financial reports.",
   "share_app": "Share app",
   "share_code": "Share code",
   "share_app_earn_reward": "Share app and earn your reward",

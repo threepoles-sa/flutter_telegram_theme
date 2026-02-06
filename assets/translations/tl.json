@@ -1017,6 +1017,8 @@
   "retry": "Subukang Muli",
   "no_internet_connection": "Walang internet",
   "contract_deactivated_at": "Na-deactivate ang kontrata noong",
+  "no_active_contract": "Walang aktibong kontrata",
+  "no_active_contract_description": "Gumawa ng mga kontrata para sa iyong team upang madaling pamahalaan at subaybayan ang mga financial report ng salon.",
   "share_app": "Ibahagi ang app",
   "share_code": "Ibahagi ang code",
   "share_app_earn_reward": "Ibahagi ang app at kunin ang iyong gantimpala",

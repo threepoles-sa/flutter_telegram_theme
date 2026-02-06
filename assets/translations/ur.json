@@ -1017,6 +1017,8 @@
   "retry": "دوبارہ کوشش کریں",
   "no_internet_connection": "انٹرنیٹ نہیں ہے",
   "contract_deactivated_at": "معاہدہ غیر فعال کیا گیا",
+  "no_active_contract": "کوئی فعال معاہدہ موجود نہیں ہے",
+  "no_active_contract_description": "اپنی ٹیم کے لیے معاہدے بنائیں تاکہ آپ آسانی سے سیلون کی مالی رپورٹس کو منظم اور مانیٹر کر سکیں۔",
   "share_app": "ایپ شیئر کریں",
   "share_code": "کوڈ شیئر کریں",
   "share_app_earn_reward": "ایپ شیئر کریں اور اپنا انعام حاصل کریں",

@@ -30,6 +30,7 @@ import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/specialists/contract_record.dart';
 import 'package:salon_template/widgets/specialists/incentive_card.dart';
+import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
