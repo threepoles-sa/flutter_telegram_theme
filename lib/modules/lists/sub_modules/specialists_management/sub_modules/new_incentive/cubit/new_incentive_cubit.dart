@@ -23,7 +23,9 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
     : super(
         NewIncentiveState(
           moduleStatus: RequestStatus.loading,
-          selectedSpecialistId: specialistId != null ? <String>[specialistId] : <String>[],
+          selectedSpecialistId: specialistId != null
+              ? <String>[specialistId]
+              : <String>[],
         ),
       );
 

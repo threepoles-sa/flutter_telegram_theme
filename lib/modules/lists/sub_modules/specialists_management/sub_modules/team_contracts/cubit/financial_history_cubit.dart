@@ -52,13 +52,17 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
   }
 
   void _handleContractAdded(Contract? contract) {
-    if (isClosed) return;
+    if (isClosed) {
+      return;
+    }
     // Refresh data when any contract is added
     initData();
   }
 
   void _handleIncentiveAdded(Incentive? incentive) {
-    if (isClosed) return;
+    if (isClosed) {
+      return;
+    }
     // Refresh data when an incentive is added
     initData();
   }
@@ -66,8 +70,10 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
   TabController? _tabController;
 
   void _onTabChanged() {
-    if (_tabController == null) return;
-    final int currentIndex = _tabController!.index;
+    if (_tabController == null) {
+      return;
+    }
+    final int currentIndex = _tabController?.animation?.value.round()??_tabController!.index;
     final bool allowPop =
         currentIndex == 0 &&
         state.selectedUserId == null &&
@@ -77,16 +83,18 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
 
   /// Attach a [TabController] so the cubit can update `canPop` and `currentTabIndex` when the active tab changes.
   void attachTabController(TabController controller) {
-    if (_tabController == controller) return;
+    if (_tabController == controller) {
+      return;
+    }
     // detach previous
     if (_tabController != null) {
       try {
-        _tabController!.removeListener(_onTabChanged);
+        _tabController?.animation!.removeListener(_onTabChanged);
       } catch (_) {}
     }
 
     _tabController = controller;
-    _tabController!.addListener(_onTabChanged);
+    _tabController?.animation!.addListener(_onTabChanged);
 
     // Initialize state based on current tab
     _onTabChanged();
@@ -100,7 +108,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
 
     if (_tabController != null) {
       try {
-        _tabController!.removeListener(_onTabChanged);
+        _tabController?.animation!.removeListener(_onTabChanged);
       } catch (_) {}
     }
     return super.close();

@@ -1311,7 +1311,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                     await appRouter.maybePop();
                   }
                 },
-            );
+              );
             });
       } else {
         await context

@@ -727,7 +727,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
         return SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
             child:
                 BlocBuilder<
                   SpecialistsManagementCubit,
@@ -760,7 +760,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
         return SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
             child: BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
               builder: (BuildContext context, FinancialHistoryState state) =>
                   ElevatedButton(
@@ -805,7 +805,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
         return SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
             child: BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
               builder: (BuildContext context, FinancialHistoryState state) {
                 final String? specialistId =

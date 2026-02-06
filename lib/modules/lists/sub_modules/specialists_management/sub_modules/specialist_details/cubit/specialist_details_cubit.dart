@@ -33,7 +33,9 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     // Register callbacks
     _callbackManager.registerContractAddedCallback(_handleContractAdded);
     _callbackManager.registerIncentiveAddedCallback(_handleIncentiveAdded);
-    _callbackManager.registerSpecialistUpdatedCallback(_handleSpecialistUpdated);
+    _callbackManager.registerSpecialistUpdatedCallback(
+      _handleSpecialistUpdated,
+    );
 
     initData();
   }
@@ -79,11 +81,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
       // Prevent removing the last role - user must have at least one role
       if (currentRoles.length <= 1) {
         return Left<ApiException, User>(
-          ApiException(
-          LocaleKeys.at_least_one_role_required.tr(),
-            null,
-            null,
-          ),
+          ApiException(LocaleKeys.at_least_one_role_required.tr(), null, null),
         );
       }
       currentRoles.removeWhere((r) => r.value == role.value);
@@ -234,7 +232,9 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     // Unregister callbacks
     _callbackManager.unregisterContractAddedCallback(_handleContractAdded);
     _callbackManager.unregisterIncentiveAddedCallback(_handleIncentiveAdded);
-    _callbackManager.unregisterSpecialistUpdatedCallback(_handleSpecialistUpdated);
+    _callbackManager.unregisterSpecialistUpdatedCallback(
+      _handleSpecialistUpdated,
+    );
     return super.close();
   }
 

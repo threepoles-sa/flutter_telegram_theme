@@ -29,7 +29,9 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
       ) {
     // Register global callbacks
     _callbackManager.registerSpecialistAddedCallback(_handleSpecialistAdded);
-    _callbackManager.registerSpecialistUpdatedCallback(_handleSpecialistUpdated);
+    _callbackManager.registerSpecialistUpdatedCallback(
+      _handleSpecialistUpdated,
+    );
   }
 
   void _handleSpecialistAdded(User? specialist) {
@@ -160,7 +162,9 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
   Future<void> close() async {
     // Unregister callbacks
     _callbackManager.unregisterSpecialistAddedCallback(_handleSpecialistAdded);
-    _callbackManager.unregisterSpecialistUpdatedCallback(_handleSpecialistUpdated);
+    _callbackManager.unregisterSpecialistUpdatedCallback(
+      _handleSpecialistUpdated,
+    );
     return super.close();
   }
 }

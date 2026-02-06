@@ -17,17 +17,15 @@ class NewContractCubit extends Cubit<NewContractState> {
   final UserRepository _userRepository;
   final CallbackManager _callbackManager = GetIt.I<CallbackManager>();
 
-  NewContractCubit(
-    this._userRepository, {
-    Contract? currentContract,
-  }) : super(
-          NewContractState(
-            contractType: currentContract?.type ?? ContractType.salary_only,
-            salary: currentContract?.salary ?? 0,
-            percentage: currentContract?.percentage ?? 0,
-            originalContract: currentContract,
-          ),
-        );
+  NewContractCubit(this._userRepository, {Contract? currentContract})
+    : super(
+        NewContractState(
+          contractType: currentContract?.type ?? ContractType.salary_only,
+          salary: currentContract?.salary ?? 0,
+          percentage: currentContract?.percentage ?? 0,
+          originalContract: currentContract,
+        ),
+      );
 
   void setContractType(ContractType contractType) =>
       emit(state.copyWith(contractType: contractType));
@@ -52,8 +50,9 @@ class NewContractCubit extends Cubit<NewContractState> {
               specialistId: specialistId,
               type: state.contractType,
               salary: state.contractType.isPercentageOnly ? 0 : state.salary,
-              percentage:
-                  state.contractType.isSalaryOnly ? 0 : state.percentage,
+              percentage: state.contractType.isSalaryOnly
+                  ? 0
+                  : state.percentage,
               createdTime: DateTime.now(),
             ),
           )
@@ -70,7 +69,6 @@ class NewContractCubit extends Cubit<NewContractState> {
                 } catch (_) {}
                 return right(newContract);
               },
-
             ),
           );
     } catch (e) {
