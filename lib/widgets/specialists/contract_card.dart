@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:sharik_app_core/constants/app_constants.dart';
 import 'package:sharik_app_core/constants/app_strings.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
@@ -12,7 +12,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
-class ContractRecord extends StatelessWidget {
+class ContractCard extends StatelessWidget {
   final Contract contract;
   final String? dateFormat;
   final String? timeFormat;
@@ -26,7 +26,7 @@ class ContractRecord extends StatelessWidget {
   final User? user;
   final VoidCallback? onDeactivate;
 
-  const ContractRecord({
+  const ContractCard({
     required this.contract,
     required this.previousContract,
     required this.margin,
@@ -52,16 +52,17 @@ class ContractRecord extends StatelessWidget {
     return Skeletonizer(
       enabled: isShimmer,
       child: Container(
+        padding: const EdgeInsets.all(18),
         margin: margin,
         decoration: BoxDecoration(
           color: kWhiteColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: colorScheme.outline, width: 1),
         ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(18),
+        child: Row(
+          spacing: 12,
+          children: <Widget>[
+            Expanded(
               child: Column(
                 spacing: 16,
                 mainAxisSize: MainAxisSize.min,
@@ -73,7 +74,7 @@ class ContractRecord extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
                       // Left shaded box with created date/time and an icon — mirrors ReservationCard style
-                      Skeleton.unite(
+                      Skeleton.leaf(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -125,48 +126,10 @@ class ContractRecord extends StatelessWidget {
                           ),
                         ),
                       ),
-
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: <Widget>[
-                          // Status badge
-                          Container(
-                            alignment: Alignment.center,
-                            constraints: const BoxConstraints(minWidth: 80),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isActive
-                                  ? colorScheme.tertiary.withValues(alpha: 0.1)
-                                  : colorScheme.error.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(100),
-                            ),
-                            child: Text(
-                              isActive
-                                  ? LocaleKeys.active.tr()
-                                  : LocaleKeys.inactive.tr(),
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: isActive
-                                    ? colorScheme.tertiary
-                                    : colorScheme.error,
-                              ),
-                            ),
-                          ),
-
-                          // Contract type badge
-                          Text(
-                            contract.type.name.tr(),
-                            style: textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
 
+                  // User info row
                   if (user != null)
                     Row(
                       spacing: 8,
@@ -206,7 +169,7 @@ class ContractRecord extends StatelessWidget {
                         if (showPreviousContractWidget) ...<Widget>[
                           // Before
                           Expanded(
-                            flex: 2,
+                            flex: 3,
                             child: previousContract == null
                                 ? Text(
                                     noPreviousContractTitle ??
@@ -281,44 +244,48 @@ class ContractRecord extends StatelessWidget {
                         // After
                         Expanded(
                           flex: 3,
-                          child: Column(
-                            crossAxisAlignment: showPreviousContractWidget
-                                ? CrossAxisAlignment.start
-                                : CrossAxisAlignment.center,
-                            children: <Widget>[
-                              if (showPreviousContractWidget)
-                                Padding(
-                                  padding: contractTextPadding,
-                                  child: Text(
-                                    LocaleKeys.after_change.tr(),
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      color: kDarkWhiteColor400,
-                                      fontWeight: FontWeight.w400,
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Column(
+                              crossAxisAlignment: showPreviousContractWidget
+                                  ? CrossAxisAlignment.start
+                                  : CrossAxisAlignment.center,
+                              children: <Widget>[
+                                if (showPreviousContractWidget)
+                                  Padding(
+                                    padding: contractTextPadding,
+                                    child: Text(
+                                      LocaleKeys.after_change.tr(),
+                                      style: textTheme.bodyLarge?.copyWith(
+                                        color: kDarkWhiteColor400,
+                                        fontWeight: FontWeight.w400,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              if (!contract.isPercentageOnly)
-                                Padding(
-                                  padding: contractTextPadding,
-                                  child: MoneyText(
-                                    currency: currency,
-                                    value: contract.salary,
-                                    valueStyle: textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w400,
+                                if (!contract.isPercentageOnly)
+                                  Padding(
+                                    padding: contractTextPadding,
+                                    child: MoneyText(
+                                      currency: currency,
+                                      value: contract.salary,
+                                      valueStyle: textTheme.titleSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w400,
+                                          ),
                                     ),
                                   ),
-                                ),
-                              if (!contract.isSalaryOnly)
-                                Padding(
-                                  padding: contractTextPadding,
-                                  child: Text(
-                                    '${contract.percentage.decimalMultiply(100)}%',
-                                    style: textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w400,
+                                if (!contract.isSalaryOnly)
+                                  Padding(
+                                    padding: contractTextPadding,
+                                    child: Text(
+                                      '${contract.percentage.decimalMultiply(100)}%',
+                                      style: textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.w400,
+                                      ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -328,37 +295,76 @@ class ContractRecord extends StatelessWidget {
               ),
             ),
 
-            // Deactivate button
-            if (onDeactivate != null && isActive)
-              InkWell(
-                onTap: onDeactivate,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 22,
-                    horizontal: 16,
-                  ),
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    border: Border(top: BorderSide(color: kWhiteColor200)),
-                  ),
-                  child: Row(
-                    spacing: 8,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        FontAwesomeIcons.fileCircleXmark,
-                        size: 16,
-                        color: colorScheme.error,
+            // Status, contract type, and action button column
+            Column(
+              spacing: 8,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                // Status badge
+                Skeleton.leaf(
+                  child: Container(
+                    alignment: Alignment.center,
+                    constraints: const BoxConstraints(minWidth: 80),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isActive
+                          ? colorScheme.tertiary.withValues(alpha: 0.1)
+                          : colorScheme.error.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: Text(
+                      isActive
+                          ? LocaleKeys.active.tr()
+                          : LocaleKeys.inactive.tr(),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: isActive
+                            ? colorScheme.tertiary
+                            : colorScheme.error,
                       ),
-
-                      Text(
-                        LocaleKeys.cancel_contract.tr(),
-                        style: textTheme.bodyMedium,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+
+                // Contract type badge
+                Text(
+                  contract.type.name.tr(),
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Spacer(),
+
+                // Deactivate button for active contracts
+                // Deactivate button
+                if (onDeactivate != null && isActive)
+                  Skeleton.ignore(
+                    child: InkWell(
+                      onTap: onDeactivate,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 8,
+                          horizontal: 16,
+                        ),
+                        alignment: Alignment.center,
+                        child: Row(
+                          spacing: 8,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Icon(
+                              FontAwesomeIcons.fileCircleXmark,
+                              size: 16,
+                              color: colorScheme.error,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ),

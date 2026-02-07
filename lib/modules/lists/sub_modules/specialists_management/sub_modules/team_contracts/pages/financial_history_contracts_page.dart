@@ -253,7 +253,7 @@ class _FinancialHistoryContractsPageState
                                         kHorizontalGridSpacingRGL,
                                     children: List<Widget>.generate(
                                       10,
-                                      (int i) => ContractRecord(
+                                      (int i) => ContractCard(
                                         user: null,
                                         contract: DummyData.contracts.first,
                                         previousContract: null,
@@ -379,7 +379,7 @@ class _FinancialHistoryContractsPageState
                                     ),
                                   ),
 
-                                  child: ContractRecord(
+                                  child: ContractCard(
                                     user: user,
                                     contract: contract,
                                     previousContract: previousContract,

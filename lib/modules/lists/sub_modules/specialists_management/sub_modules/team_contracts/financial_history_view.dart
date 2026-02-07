@@ -28,7 +28,7 @@ import 'package:salon_template/services/callback_manager.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/role_chips.dart';
-import 'package:salon_template/widgets/specialists/contract_record.dart';
+import 'package:salon_template/widgets/specialists/contract_card.dart';
 import 'package:salon_template/widgets/specialists/incentive_card.dart';
 import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/underline_tab.dart';
