@@ -1017,6 +1017,8 @@
   "share_app": "Share app",
   "share_code": "Share code",
   "share_app_earn_reward": "Share app and earn your reward",
+  "operation_timed_out": "Operation timed out",
+  "operation_timed_out_description": "The operation took too long. Please try again.",
   "logout_confirmation_title": "Logout Confirmation",
   "logout_confirmation_message": "Are you sure you want to logout?",
   "help_center": "Help Center",

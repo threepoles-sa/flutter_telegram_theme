@@ -1015,6 +1015,8 @@
   "share_app": "مشاركة التطبيق",
   "share_code": "مشاركة الكود",
   "share_app_earn_reward": "شارك التطبيق واكسب مكافأتك",
+  "operation_timed_out": "انتهت مهلة العملية",
+  "operation_timed_out_description": "استغرقت العملية وقتًا أطول من اللازم. الرجاء المحاولة مرة أخرى.",
   "logout_confirmation_title": "تأكيد تسجيل الخروج",
   "logout_confirmation_message": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
   "help_center": "مركز المساعدة",

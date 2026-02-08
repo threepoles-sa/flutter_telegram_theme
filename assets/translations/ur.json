@@ -1015,6 +1015,8 @@
   "share_app": "ایپ شیئر کریں",
   "share_code": "کوڈ شیئر کریں",
   "share_app_earn_reward": "ایپ شیئر کریں اور اپنا انعام حاصل کریں",
+  "operation_timed_out": "آپریشن کا وقت ختم ہو گیا",
+  "operation_timed_out_description": "آپریشن بہت زیادہ وقت لے رہا ہے۔ برائے مہربانی دوبارہ کوشش کریں۔",
   "logout_confirmation_title": "لاگ آؤٹ کی تصدیق",
   "logout_confirmation_message": "کیا آپ واقعی لاگ آؤٹ کرنا چاہتے ہیں؟",
   "help_center": "مدد مرکز",

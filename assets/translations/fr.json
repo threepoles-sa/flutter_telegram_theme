@@ -1015,6 +1015,8 @@
   "share_app": "Partager l'application",
   "share_code": "Partager le code",
   "share_app_earn_reward": "Partagez l'application et gagnez votre récompense",
+  "operation_timed_out": "Opération expirée",
+  "operation_timed_out_description": "L'opération a pris trop de temps. Veuillez réessayer.",
   "logout_confirmation_title": "Confirmation de déconnexion",
   "logout_confirmation_message": "Êtes-vous sûr de vouloir vous déconnecter ?",
   "help_center": "Centre d'aide",

@@ -2470,7 +2470,7 @@ class CustomBottomSheet {
                               invoiceData: InvoiceData(
                                 salonName: appServices.salon?.name ?? '',
                                 salonLogo: appServices.salon?.imagePath ?? '',
-                                creatorName: specialist.name ?? '',
+                                creatorName: specialist.name,
                                 currency: currency,
                                 reservation: reservation,
                                 user: appServices.user ?? kNullUser,

@@ -1019,6 +1019,8 @@ abstract class  LocaleKeys {
   static const share_app = 'share_app';
   static const share_code = 'share_code';
   static const share_app_earn_reward = 'share_app_earn_reward';
+  static const operation_timed_out = 'operation_timed_out';
+  static const operation_timed_out_description = 'operation_timed_out_description';
   static const logout_confirmation_title = 'logout_confirmation_title';
   static const logout_confirmation_message = 'logout_confirmation_message';
   static const help_center = 'help_center';
