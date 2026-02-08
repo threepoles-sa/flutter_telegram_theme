@@ -385,21 +385,21 @@ class ListsView extends StatelessWidget {
                             //   ),
                             // ),
                             // Switch Branch
-                            PatternGridTile(
-                              position: PatternGridTilePosition.middle,
-                              iconWidget: Center(
-                                child: SvgPicture.asset(
-                                  AppStrings.switchIcon,
-                                  width: 13,
-                                  height: 13,
-                                ),
-                              ),
-                              borderSides: borderSides,
-                              title: 'تغيير الصالون',
-                              // onTap: () => context.router.push(
-                              //   const BranchesRoute(),
-                              // ),
-                            ),
+                            // PatternGridTile(
+                            //   position: PatternGridTilePosition.middle,
+                            //   iconWidget: Center(
+                            //     child: SvgPicture.asset(
+                            //       AppStrings.switchIcon,
+                            //       width: 13,
+                            //       height: 13,
+                            //     ),
+                            //   ),
+                            //   borderSides: borderSides,
+                            //   title: 'تغيير الصالون',
+                            //   // onTap: () => context.router.push(
+                            //   //   const BranchesRoute(),
+                            //   // ),
+                            // ),
                             PatternGridTile(
                               position: PatternGridTilePosition.middle,
                               icon: Icons.person_2_outlined,
