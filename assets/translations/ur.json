@@ -739,6 +739,7 @@
   "reservation_added": "ریزرویشن شامل ہو گئی",
   "reservation_confirmed": "ریزرویشن کی تصدیق ہو گئی",
   "reservation_confirmed_successfully": "ریزرویشن کامیابی سے تصدیق ہو گئی",
+  "reservation_created_from_booking_site": "ریزرویشن بکنگ سائٹ سے بنایا گیا",
   "future_appointment_warning": "بکنگ کا وقت ابھی نہیں آیا ہے۔ کیا آپ ابھی آگے بڑھنا اور ادائیگی کرنا چاہیں گے؟",
   "past_appointment_warning": "بکنگ کا وقت پہلے ہی گزر چکا ہے۔ کیا آپ پھر بھی یہ ریزرویشن شیڈول کرنا چاہتے ہیں؟",
   "refreshing": "ریفریش کیا جا رہا ہے...",

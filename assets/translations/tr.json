@@ -739,6 +739,7 @@
   "reservation_added": "Rezervasyon eklendi",
   "reservation_confirmed": "Rezervasyon onaylandı",
   "reservation_confirmed_successfully": "Rezervasyon başarıyla onaylandı",
+  "reservation_created_from_booking_site": "Rezervasyon rezervasyon sitesinden oluşturuldu",
   "future_appointment_warning": "Rezervasyon saati henüz gelmedi. Devam edip şimdi ödeme yapmak ister misiniz?",
   "past_appointment_warning": "Rezervasyon saati zaten geçti. Yine de bu rezervasyonu planlamak istiyor musunuz?",
   "refreshing": "Yenileniyor...",

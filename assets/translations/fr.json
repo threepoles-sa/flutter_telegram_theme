@@ -739,6 +739,7 @@
   "reservation_added": "Réservation ajoutée",
   "reservation_confirmed": "Réservation confirmée",
   "reservation_confirmed_successfully": "Réservation confirmée avec succès",
+  "reservation_created_from_booking_site": "La réservation a été créée depuis le site de réservation",
   "future_appointment_warning": "L'heure de la réservation n'est pas encore arrivée. Voulez-vous continuer et payer maintenant ?",
   "past_appointment_warning": "L'heure de la réservation est déjà passée. Voulez-vous quand même planifier cette réservation ?",
   "refreshing": "Actualisation...",

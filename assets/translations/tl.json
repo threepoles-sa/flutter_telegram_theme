@@ -739,6 +739,7 @@
   "reservation_added": "Naidagdag ang reservation",
   "reservation_confirmed": "Nakumpirma ang reservation",
   "reservation_confirmed_successfully": "Matagumpay na nakumpirma ang reservation",
+  "reservation_created_from_booking_site": "Nilikha ang reservation mula sa booking site",
   "future_appointment_warning": "Hindi pa dumarating ang oras ng booking. Gusto mo bang magpatuloy at magbayad ngayon?",
   "past_appointment_warning": "Lumipas na ang oras ng booking. Gusto mo pa ring i-iskedyul ang reservation na ito?",
   "refreshing": "Nagre-refresh...",
