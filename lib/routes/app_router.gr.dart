@@ -961,6 +961,7 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
     Key? key,
     bool isLoginMode = false,
     bool isCompleteAccount = false,
+    OnboardingFlowType flowType = OnboardingFlowType.standard,
     List<PageRouteInfo>? children,
   }) : super(
          OnboardingRoute.name,
@@ -968,6 +969,7 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
            key: key,
            isLoginMode: isLoginMode,
            isCompleteAccount: isCompleteAccount,
+           flowType: flowType,
          ),
          initialChildren: children,
        );
@@ -984,6 +986,7 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
         key: args.key,
         isLoginMode: args.isLoginMode,
         isCompleteAccount: args.isCompleteAccount,
+        flowType: args.flowType,
       );
     },
   );
@@ -994,6 +997,7 @@ class OnboardingRouteArgs {
     this.key,
     this.isLoginMode = false,
     this.isCompleteAccount = false,
+    this.flowType = OnboardingFlowType.standard,
   });
 
   final Key? key;
@@ -1002,9 +1006,11 @@ class OnboardingRouteArgs {
 
   final bool isCompleteAccount;
 
+  final OnboardingFlowType flowType;
+
   @override
   String toString() {
-    return 'OnboardingRouteArgs{key: $key, isLoginMode: $isLoginMode, isCompleteAccount: $isCompleteAccount}';
+    return 'OnboardingRouteArgs{key: $key, isLoginMode: $isLoginMode, isCompleteAccount: $isCompleteAccount, flowType: $flowType}';
   }
 
   @override
@@ -1013,12 +1019,16 @@ class OnboardingRouteArgs {
     if (other is! OnboardingRouteArgs) return false;
     return key == other.key &&
         isLoginMode == other.isLoginMode &&
-        isCompleteAccount == other.isCompleteAccount;
+        isCompleteAccount == other.isCompleteAccount &&
+        flowType == other.flowType;
   }
 
   @override
   int get hashCode =>
-      key.hashCode ^ isLoginMode.hashCode ^ isCompleteAccount.hashCode;
+      key.hashCode ^
+      isLoginMode.hashCode ^
+      isCompleteAccount.hashCode ^
+      flowType.hashCode;
 }
 
 /// generated route for
@@ -1074,6 +1084,22 @@ class OpeningHoursRouteArgs {
 
   @override
   int get hashCode => key.hashCode;
+}
+
+/// generated route for
+/// [OrganizationInvitesView]
+class OrganizationInvitesRoute extends PageRouteInfo<void> {
+  const OrganizationInvitesRoute({List<PageRouteInfo>? children})
+    : super(OrganizationInvitesRoute.name, initialChildren: children);
+
+  static const String name = 'OrganizationInvitesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const OrganizationInvitesView();
+    },
+  );
 }
 
 /// generated route for
@@ -2789,4 +2815,20 @@ class UpdatePhoneNumberRouteArgs {
 
   @override
   int get hashCode => key.hashCode;
+}
+
+/// generated route for
+/// [UserInvitationsView]
+class UserInvitationsRoute extends PageRouteInfo<void> {
+  const UserInvitationsRoute({List<PageRouteInfo>? children})
+    : super(UserInvitationsRoute.name, initialChildren: children);
+
+  static const String name = 'UserInvitationsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const UserInvitationsView();
+    },
+  );
 }

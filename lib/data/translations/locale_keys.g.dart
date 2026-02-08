@@ -43,6 +43,13 @@ abstract class LocaleKeys {
   static const salon_invitation_request_desc = 'salon_invitation_request_desc';
   static const invitation_accepted_successfully =
       'invitation_accepted_successfully';
+  static const accept_invitation_title = 'accept_invitation_title';
+  static const accept_invitation_message = 'accept_invitation_message';
+  static const reject_invitation_title = 'reject_invitation_title';
+  static const reject_invitation_message = 'reject_invitation_message';
+  static const assign_role_title = 'assign_role_title';
+  static const assign_role_message = 'assign_role_message';
+  static const assign_role_confirm = 'assign_role_confirm';
   static const invitation_pending = 'invitation_pending';
   static const continue_ = 'continue_';
   static const commercial_register = 'commercial_register';
@@ -189,6 +196,9 @@ abstract class LocaleKeys {
   static const sat = 'sat';
   static const you_should_select_day = 'you_should_select_day';
   static const success = 'success';
+  static const branch_created_successfully = 'branch_created_successfully';
+  static const organization_created_successfully =
+      'organization_created_successfully';
   static const opening_hours_updated = 'opening_hours_updated';
   static const edit_opening_hours = 'edit_opening_hours';
   static const specialist_shift_exceeds_salon_boundary =
@@ -289,9 +299,14 @@ abstract class LocaleKeys {
   static const no_salons_yet = 'no_salons_yet';
   static const add_salon = 'add_salon';
   static const join_salon_request = 'join_salon_request';
+  static const join_salon = 'join_salon';
+  static const join_requests = 'join_requests';
   static const example_text = 'example_text';
   static const reject = 'reject';
   static const accept = 'accept';
+  static const accept_all = 'accept_all';
+  static const reject_all = 'reject_all';
+  static const copy_invite_link = 'copy_invite_link';
   static const add_new_salon = 'add_new_salon';
   static const edit = 'edit';
   static const update_phone_number = 'update_phone_number';

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
@@ -23,6 +24,7 @@ class PlatformMessageCard extends StatelessWidget {
   final EdgeInsetsGeometry margin;
   final EdgeInsetsGeometry padding;
   final Color? backgroundColor;
+  final bool isLoading;
 
   const PlatformMessageCard({
     this.title,
@@ -38,6 +40,7 @@ class PlatformMessageCard extends StatelessWidget {
     this.margin = const EdgeInsets.all(16),
     this.padding = const EdgeInsets.all(16),
     this.backgroundColor,
+    this.isLoading = false,
     super.key,
   });
 
@@ -80,91 +83,110 @@ class PlatformMessageCard extends StatelessWidget {
 
     return InkWell(
       borderRadius: BorderRadius.circular(8),
-      onTap: onTap,
-      child: Container(
-        margin: margin,
-        padding: padding,
-        decoration: BoxDecoration(
-          color: backgroundColor ?? colors.surfaceVariant,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: colors.outline.withOpacity(0.5), width: 1),
-        ),
-        child: Row(
-          spacing: 16,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            if (leading != null) leading!,
-
-            Flexible(
-              child: Column(
-                spacing: 8,
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  DefaultTextStyle(
-                    maxLines: 2,
-                    softWrap: true,
-                    textAlign: TextAlign.start,
-                    style:
-                        textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 19,
-                          color: colors.onSurface,
-                        ) ??
-                        const TextStyle(),
-                    child: titleWidget,
-                  ),
-              
-                  DefaultTextStyle(
-                    softWrap: true,
-                    textAlign: TextAlign.start,
-                    style:
-                        textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 12,
-                          color: colors.onSurface.withOpacity(0.7),
-                        ) ??
-                        const TextStyle(),
-                    child: descriptionWidget,
-                  ),
-              
-                  kGap0,
-              
-                  if(primaryActionText != null || secondaryActionText != null)
-                  Row(
-                    spacing: 18,
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: <Widget>[
-                      // Action buttons
-                      if (secondaryActionText != null)
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            foregroundColor: colors.surfaceBright,
-                          ),
-                          onPressed: onSecondaryAction,
-                          child: Text(secondaryActionText!),
-                        ),
-                      if (primaryActionText != null)
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            foregroundColor: colors.tertiary,
-                          ),
-                          onPressed: onPrimaryAction,
-                          child: Text(primaryActionText!),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+      onTap: isLoading ? null : onTap,
+      child: Skeletonizer(
+        enabled: isLoading,
+        child: Container(
+          margin: margin,
+          padding: padding,
+          decoration: BoxDecoration(
+            color: backgroundColor ?? colors.surfaceVariant,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: colors.outline.withOpacity(0.5),
+              width: 1,
             ),
-          ],
+          ),
+          child: Row(
+            spacing: 16,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (leading != null)
+                Skeletonizer(enabled: isLoading, child: leading!),
+
+              Flexible(
+                child: Column(
+                  spacing: 8,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    DefaultTextStyle(
+                      maxLines: 2,
+                      softWrap: true,
+                      textAlign: TextAlign.start,
+                      style:
+                          textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 19,
+                            color: colors.onSurface,
+                          ) ??
+                          const TextStyle(),
+                      child: Skeletonizer(
+                        enabled: isLoading,
+                        child: titleWidget,
+                      ),
+                    ),
+
+                    DefaultTextStyle(
+                      softWrap: true,
+                      textAlign: TextAlign.start,
+                      style:
+                          textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 12,
+                            color: colors.onSurface.withOpacity(0.7),
+                          ) ??
+                          const TextStyle(),
+                      child: Skeletonizer(
+                        enabled: isLoading,
+                        child: descriptionWidget,
+                      ),
+                    ),
+
+                    kGap0,
+
+                    if (primaryActionText != null ||
+                        secondaryActionText != null)
+                      Skeletonizer(
+                        enabled: isLoading,
+                        child: Row(
+                          spacing: 18,
+                          mainAxisSize: MainAxisSize.max,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: <Widget>[
+                            // Action buttons
+                            if (secondaryActionText != null)
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  foregroundColor: colors.surfaceBright,
+                                ),
+                                onPressed: isLoading ? null : onSecondaryAction,
+                                child: Text(secondaryActionText!),
+                              ),
+                            if (primaryActionText != null)
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  foregroundColor: colors.tertiary,
+                                ),
+                                onPressed: isLoading ? null : onPrimaryAction,
+                                child: Text(primaryActionText!),
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

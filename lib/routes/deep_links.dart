@@ -48,6 +48,8 @@ final class DeepLinks {
   static const String completeAccount = '/complete_account';
   static const String posManagement = 'pos_management';
   static const String invitation = 'invitation';
+  static const String organizationInvites = 'organization_invites';
+  static const String userInvitations = 'user_invitations';
   static const String subscriptions = 'subscriptions';
   static const String checkout = 'checkout';
   static const String paymentResult = 'payment_result';

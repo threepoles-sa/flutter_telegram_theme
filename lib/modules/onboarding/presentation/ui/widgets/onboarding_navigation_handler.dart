@@ -13,6 +13,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
@@ -57,7 +58,14 @@ class OnboardingNavigationHandler {
                 },
               ),
             );
-            cubit.nextScreen();
+
+            // For branch/organization flows, registration happens on step1
+            if (registerCubit1.flowType == OnboardingFlowType.newBranch ||
+                registerCubit1.flowType == OnboardingFlowType.newOrganization) {
+              await registerCubit1.registerSalon(context);
+            } else {
+              cubit.nextScreen();
+            }
           }
         } else {
           cubit.nextScreen();

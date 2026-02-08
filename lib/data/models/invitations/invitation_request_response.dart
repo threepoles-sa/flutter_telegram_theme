@@ -1,0 +1,4 @@
+enum InvitationRequestResponse {
+  accept,
+  reject,
+}

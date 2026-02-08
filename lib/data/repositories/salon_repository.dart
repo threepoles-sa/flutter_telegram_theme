@@ -11,6 +11,7 @@ import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
@@ -21,6 +22,8 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/utilities/date_time_utils.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:salon_template/data/models/invitations/invitation_request.dart';
+import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -254,18 +257,31 @@ class SalonRepository extends AbstractRepository {
   /// `/organizations/{id}/salons` (organization-scoped branches).
   /// Otherwise it falls back to `/salons`.
   Future<Either<ApiException, Salon>> createBranch({
-    String? organizationId,
     required String name,
     PlaceGeometry? placeGeometry,
     MultipartFile? salonLogo,
     MultipartFile? commercialRegister,
     String? countryCode,
   }) async {
-    final String endpoint = (organizationId?.isNotEmpty ?? false)
-        ? Endpoints.organizationSalons(organizationId!)
-        : salonsEndpoint;
+    final String endpoint = salonsEndpoint;
 
     try {
+      // Determine currency using provided countryCode or fall back to salon's country
+      final String? effectiveCountryCode =
+          countryCode ?? _getSalonCountryCode();
+      Currency? currency;
+      if (effectiveCountryCode != null && effectiveCountryCode.isNotEmpty) {
+        try {
+          final WorldCountry fiatCountry = WorldCountry.fromCodeShort(
+            effectiveCountryCode,
+          );
+          if (fiatCountry.currencies != null &&
+              fiatCountry.currencies!.isNotEmpty) {
+            currency = fiatCountry.currencies!.first;
+          }
+        } catch (_) {}
+      }
+
       final Map<String, dynamic> body = _cloneMultipartFiles(<String, dynamic>{
         'name': name,
         if (countryCode != null && countryCode.isNotEmpty)
@@ -274,6 +290,8 @@ class SalonRepository extends AbstractRepository {
         if (salonLogo != null) 'image': salonLogo,
         if (commercialRegister != null)
           'commercial_register': commercialRegister,
+        // Include currency (fallback to SAR)
+        'currency': currency?.code ?? 'SAR',
       });
 
       final Map<String, dynamic> response = await apiBaseHelper
@@ -402,6 +420,74 @@ class SalonRepository extends AbstractRepository {
     } catch (error) {
       return Left<ApiException, List<Organization>>(
         UnknownException(message: error.toString(), url: orgEndpoint),
+      );
+    }
+  }
+
+  Future<Either<ApiException, Organization>> createOrganization({
+    required String name,
+    MultipartFile? image,
+  }) async {
+    const String endpoint = Endpoints.organizations;
+    try {
+      final Map<String, dynamic> body = _cloneMultipartFiles(<String, dynamic>{
+        'name': name,
+        if (image != null) 'image': image,
+      });
+
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(endpoint: endpoint, body: FormData.fromMap(body))
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      if (response['data'] != null) {
+        try {
+          final Map<String, dynamic> data = response['data'] is Map
+              ? Map<String, dynamic>.from(response['data'])
+              : <String, dynamic>{};
+          final Map<String, dynamic> attrs = data['attributes'] is Map
+              ? Map<String, dynamic>.from(data['attributes'])
+              : data;
+
+          final String? id = data['id']?.toString() ?? attrs['id']?.toString();
+          final String orgName = attrs['name']?.toString() ?? name;
+          final OrganizationStatus status = OrganizationStatus.fromString(
+            attrs['status']?.toString(),
+          );
+
+          return Right<ApiException, Organization>(
+            Organization(
+              id: id,
+              name: orgName,
+              status: status,
+              salons: <Salon>[],
+            ),
+          );
+        } catch (_) {
+          return Right<ApiException, Organization>(
+            Organization(
+              id: response['data']['id']?.toString(),
+              name: response['data']['name']?.toString() ?? name,
+              status: OrganizationStatus.fromString(
+                response['data']['status']?.toString(),
+              ),
+              salons: <Salon>[],
+            ),
+          );
+        }
+      }
+
+      return Left<ApiException, Organization>(
+        UnknownException(
+          message:
+              response['message']?.toString() ?? LocaleKeys.error_happened.tr(),
+          url: endpoint,
+        ),
+      );
+    } on ApiException catch (error) {
+      return Left<ApiException, Organization>(error);
+    } catch (error) {
+      return Left<ApiException, Organization>(
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }
@@ -1917,5 +2003,233 @@ class SalonRepository extends AbstractRepository {
     );
 
     return _timezoneService.formatToServerTime(salonLocal);
+  }
+
+  /// Get the salon's public invitation URL.
+  ///
+  /// Returns the invitation URL string that can be shared for users to join the salon.
+  Future<Either<ApiException, String>> getSalonPublicInvitationUrl() async {
+    final String endpoint = '$salonsEndpoint/urls/invitations';
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+      );
+
+      final String? url = response.data?['data']?['url'] as String?;
+      if (url == null) {
+        return Left<ApiException, String>(
+          UnknownException(
+            message: 'Invalid response: missing url',
+            url: endpoint,
+          ),
+        );
+      }
+
+      return Right<ApiException, String>(url);
+    } on ApiException catch (error) {
+      return Left<ApiException, String>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, String>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Get list of salon invitations.
+  ///
+  /// Returns a list of invitations sent by the salon to users as `InvitationRequest` models.
+  Future<Either<ApiException, List<InvitationRequest>>>
+  getSalonInvitations() async {
+    final String endpoint = '$salonsEndpoint/invitations';
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+      );
+
+      final List<dynamic>? data = response.data?['data'] as List<dynamic>?;
+      if (data == null) {
+        return const Right<ApiException, List<InvitationRequest>>(
+          <InvitationRequest>[],
+        );
+      }
+
+      final List<InvitationRequest> invitations = data
+          .map(
+            (dynamic e) =>
+                InvitationRequest.fromJson(e as Map<String, dynamic>),
+          )
+          .toList();
+
+      return Right<ApiException, List<InvitationRequest>>(invitations);
+    } on ApiException catch (error) {
+      return Left<ApiException, List<InvitationRequest>>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, List<InvitationRequest>>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Manage a salon invitation (accept/reject).
+  ///
+  /// Parameters:
+  /// - [invitationId] is the ID of the invitation to manage.
+  /// - [action] is the action to perform ('accept' or 'reject').
+  Future<Either<ApiException, void>> manageSalonInvitation({
+    required String invitationId,
+    required InvitationRequestResponse action,
+  }) async {
+    final String endpoint = '$salonsEndpoint/invitations/manage';
+
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'invitation_id': invitationId,
+          'action': action.name,
+        }),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Get list of invitations for the current user.
+  ///
+  /// Returns a list of invitations the user has received from salons as `InvitationRequest` models.
+  Future<Either<ApiException, List<InvitationRequest>>>
+  getUserInvitations() async {
+    return Right([
+      InvitationRequest(
+        id: 'gf',
+        user: DummyData.users.first,
+        status: InvitationStatus.pending,
+        type: InvitationType.userToSalon,
+      ),
+    ]);
+    const String endpoint = '${Endpoints.users}/invitations';
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+      );
+
+      final List<dynamic>? data = response.data?['data'] as List<dynamic>?;
+      if (data == null) {
+        return const Right<ApiException, List<InvitationRequest>>(
+          <InvitationRequest>[],
+        );
+      }
+
+      final List<InvitationRequest> invitations = data
+          .map(
+            (dynamic e) =>
+                InvitationRequest.fromJson(e as Map<String, dynamic>),
+          )
+          .toList();
+
+      return Right<ApiException, List<InvitationRequest>>(invitations);
+    } on ApiException catch (error) {
+      return Left<ApiException, List<InvitationRequest>>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, List<InvitationRequest>>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Manage a user invitation (accept/reject).
+  ///
+  /// Parameters:
+  /// - [invitationId] is the ID of the invitation to manage.
+  /// - [action] is the action to perform ('accept' or 'reject').
+  Future<Either<ApiException, void>> manageUserInvitation({
+    required String invitationId,
+    required InvitationRequestResponse action,
+  }) async {
+    const String endpoint = '${Endpoints.users}/invitations/manage';
+
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'invitation_id': invitationId,
+          'action': action.name,
+        }),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// User joins a salon using a public invitation URL.
+  ///
+  /// Parameters:
+  /// - [url] is the public invitation URL or code.
+  Future<Either<ApiException, void>> joinSalonByUrl({
+    required String url,
+  }) async {
+    const String endpoint = '${Endpoints.users}/invitations/join';
+
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{'url': url}),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// User selects an active salon.
+  ///
+  /// Parameters:
+  /// - [salonId] is the ID of the salon to set as active.
+  Future<Either<ApiException, void>> selectActiveSalon({
+    required String salonId,
+  }) async {
+    const String endpoint = '${Endpoints.users}/salons/active';
+
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{'salon_id': salonId}),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
   }
 }

@@ -18,6 +18,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -36,6 +37,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   final EventSender? eventSender;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
   final VoidCallback? onRegistrationComplete;
+  final OnboardingFlowType flowType;
 
   /// Callback to validate step 1 form (RegisterStep1Screen)
   bool Function()? validateStep1;
@@ -47,6 +49,7 @@ class RegisterCubit extends Cubit<RegisterState> {
     this._salonRepository, {
     this.eventSender,
     this.onRegistrationComplete,
+    this.flowType = OnboardingFlowType.standard,
     String? initialCountryCode,
     String? initialPhoneNumber,
   }) : super(
@@ -157,6 +160,18 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// - salonLogo [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
   /// - commercialRegister [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
   Future<void> registerSalon(BuildContext context) async {
+    // Handle new branch/organization flows differently
+    if (flowType == OnboardingFlowType.newBranch) {
+      await _createNewBranch(context);
+      return;
+    }
+
+    if (flowType == OnboardingFlowType.newOrganization) {
+      await _createNewOrganization(context);
+      return;
+    }
+
+    // Standard registration flow
     eventSender?.addEvent(
       AnalyticsEvent(
         shareekEventTags.registrationAttempt,
@@ -317,6 +332,100 @@ class RegisterCubit extends Cubit<RegisterState> {
       } catch (e) {
         logger.e('Failed to update opening hours after registration: $e');
       }
+    }
+  }
+
+  /// Create a new branch within an existing organization
+  Future<void> _createNewBranch(BuildContext context) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    try {
+      MultipartFile? salonLogo;
+      MultipartFile? commercialRegister;
+
+      await Future.wait(<Future<MultipartFile>>[
+        if (state.salonLogo != null)
+          state.salonLogo!.createMultipartFile().then(
+            (MultipartFile file) => salonLogo = file,
+          ),
+        if (state.commercialRegister != null)
+          state.commercialRegister!.createMultipartFile().then(
+            (MultipartFile file) => commercialRegister = file,
+          ),
+      ]);
+
+      final Either<ApiException, dynamic> result = await _salonRepository
+          .createBranch(
+            name: state.salonName ?? '',
+            placeGeometry: state.placeGeometry,
+            salonLogo: salonLogo,
+            commercialRegister: commercialRegister,
+            countryCode: state.selectedCountry.countryCode,
+          );
+
+      result.fold(
+        (ApiException error) {
+          emit(state.copyWith(requestStatus: RequestStatus.failure));
+          if (context.mounted) {
+            context.showErrorSnackBar(message: error.message);
+          }
+        },
+        (dynamic salon) {
+          emit(state.copyWith(requestStatus: RequestStatus.success));
+          if (context.mounted) {
+            context.showSuccessSnackBar(
+              message: LocaleKeys.branch_created_successfully.tr(),
+            );
+          }
+          onRegistrationComplete?.call();
+        },
+      );
+    } catch (e, s) {
+      logger.e('Error while creating branch', error: e, stackTrace: s);
+      if (context.mounted) {
+        context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
+      }
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
+    }
+  }
+
+  /// Create a new organization
+  Future<void> _createNewOrganization(BuildContext context) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    try {
+      MultipartFile? orgImage;
+
+      if (state.salonLogo != null) {
+        orgImage = await state.salonLogo!.createMultipartFile();
+      }
+
+      final Either<ApiException, dynamic> result = await _salonRepository
+          .createOrganization(name: state.salonName ?? '', image: orgImage);
+
+      result.fold(
+        (ApiException error) {
+          emit(state.copyWith(requestStatus: RequestStatus.failure));
+          if (context.mounted) {
+            context.showErrorSnackBar(message: error.message);
+          }
+        },
+        (dynamic organization) {
+          emit(state.copyWith(requestStatus: RequestStatus.success));
+          if (context.mounted) {
+            context.showSuccessSnackBar(
+              message: LocaleKeys.organization_created_successfully.tr(),
+            );
+          }
+          onRegistrationComplete?.call();
+        },
+      );
+    } catch (e, s) {
+      logger.e('Error while creating organization', error: e, stackTrace: s);
+      if (context.mounted) {
+        context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
+      }
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
     }
   }
 }

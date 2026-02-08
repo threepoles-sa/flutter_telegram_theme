@@ -21,6 +21,8 @@ import 'package:salon_template/modules/lists/lists_view_base.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/account_information_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/app_settings_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/views/invitation_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/organization_invites/views/organization_invites_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/user_invitations/user_invitations_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/opening_hours_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/pos_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_management_base_view.dart';
@@ -44,6 +46,7 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentat
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/onboarding_view.dart';
 import 'package:salon_template/modules/post_details/post_details_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
@@ -322,6 +325,14 @@ class AppRouter extends RootStackRouter {
         ),
         AutoRoute(page: PaymentResultRoute.page, path: DeepLinks.paymentResult),
         AutoRoute(page: InvitationRoute.page, path: DeepLinks.invitation),
+        AutoRoute(
+          page: OrganizationInvitesRoute.page,
+          path: DeepLinks.organizationInvites,
+        ),
+        AutoRoute(
+          page: UserInvitationsRoute.page,
+          path: DeepLinks.userInvitations,
+        ),
         AutoRoute(page: HelpCenterRoute.page, path: DeepLinks.helpCenter),
         AutoRoute(page: SwitchAccountRoute.page, path: _switchAccountPath),
         AutoRoute(page: PosManagementRoute.page, path: DeepLinks.posManagement),
