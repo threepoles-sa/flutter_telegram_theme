@@ -32,6 +32,22 @@ class InvoiceActionsBottomSheet extends StatefulWidget {
 class _InvoiceActionsBottomSheetState extends State<InvoiceActionsBottomSheet> {
   bool _isLoading = false;
 
+  // Controller to access PDF viewer document info
+  late final PdfViewerController _pdfViewerController;
+  PdfPageLayoutMode _pageLayoutMode = PdfPageLayoutMode.single;
+
+  @override
+  void initState() {
+    super.initState();
+    _pdfViewerController = PdfViewerController();
+  }
+
+  @override
+  void dispose() {
+    _pdfViewerController.dispose();
+    super.dispose();
+  }
+
   Future<void> _shareInvoice(BuildContext context) async {
     if (_isLoading) {
       return; // guard single flag
@@ -110,7 +126,10 @@ class _InvoiceActionsBottomSheetState extends State<InvoiceActionsBottomSheet> {
   @override
   Widget build(BuildContext context) => SafeArea(
     child: Column(
-      mainAxisSize: MainAxisSize.min,
+      // Use max so `Expanded` inside this Column receives bounded height from
+      // the bottom sheet container and LayoutBuilder used by internal PDF
+      // viewer widgets doesn't cause 'RenderBox was not laid out' errors.
+      mainAxisSize: MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         kGap30,
@@ -125,10 +144,30 @@ class _InvoiceActionsBottomSheetState extends State<InvoiceActionsBottomSheet> {
               borderRadius: BorderRadius.circular(12),
               child: SfPdfViewer.memory(
                 widget.pdfBytes,
+                controller: _pdfViewerController,
                 canShowScrollHead: false,
                 canShowScrollStatus: false,
                 enableDoubleTapZooming: false,
-                pageLayoutMode: PdfPageLayoutMode.single,
+                pageLayoutMode: _pageLayoutMode,
+                onDocumentLoaded: (PdfDocumentLoadedDetails details) {
+                  try {
+                    final int pages = details.document.pages.count;
+                    if (mounted) {
+                      setState(() {
+                        _pageLayoutMode = pages > 1
+                            ? PdfPageLayoutMode.continuous
+                            : PdfPageLayoutMode.single;
+                      });
+                    }
+                  } catch (_) {
+                    // Fallback: keep single page layout on error
+                    if (mounted) {
+                      setState(
+                        () => _pageLayoutMode = PdfPageLayoutMode.single,
+                      );
+                    }
+                  }
+                },
               ),
             ),
           ),

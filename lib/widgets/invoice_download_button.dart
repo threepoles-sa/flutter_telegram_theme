@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'dart:typed_data';
 import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -14,10 +13,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-
-// Imports for future local PDF generation:
-// import 'package:salon_template/helper/invoice_helper.dart';
-// import 'package:sharik_app_core/data/models/invoice_data.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class InvoiceDownloadButton extends StatefulWidget {
   final String reservationId;
@@ -64,19 +60,34 @@ class _InvoiceDownloadButtonState extends State<InvoiceDownloadButton> {
     // If InvoiceData is passed to the widget, generate locally using InvoiceHelper
     if (widget.invoiceData != null) {
       final InvoiceData invoice = widget.invoiceData!;
-      final ImageProvider? salonImg = (invoice.salonLogo?.isNotEmpty ?? false)
-          ? NetworkImage(invoice.salonLogo!)
+      final String? salonLogoUrl = (invoice.salonLogo?.isNotEmpty ?? false)
+          ? invoice.salonLogo
           : null;
 
-      final InvoiceHelper helper = await InvoiceHelper.init(
-        invoiceData: invoice,
-        salonImage: salonImg,
-      );
+      final Map<String, dynamic> payload =
+          InvoiceHelper.buildReservationInvoicePayload(invoice);
 
-      final Uint8List pdfBytes = await helper.buildPdfReservationInvoice(
-        context,
-        invoiceData: invoice,
-      );
+      Uint8List pdfBytes;
+      try {
+        pdfBytes =
+            await InvoiceHelper.buildPdfReservationInvoiceInFlutterIsolate(
+              payload: payload,
+              salonLogoUrl: salonLogoUrl,
+            );
+      } catch (error) {
+        logger.e('Error generating invoice PDF in isolate', error: error);
+        final ImageProvider? salonImg = salonLogoUrl == null
+            ? null
+            : NetworkImage(salonLogoUrl);
+        final InvoiceHelper helper = await InvoiceHelper.init(
+          invoiceData: invoice,
+          salonImage: salonImg,
+        );
+        pdfBytes = await helper.buildPdfReservationInvoice(
+          context,
+          invoiceData: invoice,
+        );
+      }
 
       if (!mounted) return;
       widget.onSuccess?.call();
