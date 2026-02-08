@@ -742,6 +742,7 @@
   "reservation_added": "Appointment added",
   "reservation_confirmed": "Appointment confirmed",
   "reservation_confirmed_successfully": "Appointment confirmed successfully",
+  "reservation_created_from_booking_site": "Reservation created via booking site",
   "future_appointment_warning": "The booking time hasn’t come yet. Would you like to proceed and pay now?",
   "past_appointment_warning": "The booking time has already passed. Do you still want to schedule this appointment?",
   "refreshing": "Refreshing...",

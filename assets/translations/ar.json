@@ -743,6 +743,7 @@
   "reservation_added": "تمت إضافة الحجز",
   "reservation_confirmed": "تم تأكيد الحجز",
   "reservation_confirmed_successfully": "تم تأكيد الحجز بنجاح",
+  "reservation_created_from_booking_site": "تم إنشاء الحجز من موقع الحجوزات",
   "future_appointment_warning": "وقت الحجز لم يحن بعد. هل ترغب في المتابعة والدفع الآن؟",
   "past_appointment_warning": "وقت الحجز قد مر بالفعل. هل تريد جدولة هذا الحجز على أي حال؟",
   "refreshing": "جاري التحديث...",

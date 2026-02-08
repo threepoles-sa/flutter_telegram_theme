@@ -744,6 +744,7 @@
   "reservation_added": "Nadugang ang reserbasyon",
   "reservation_confirmed": "Gikumpirma ang reserbasyon",
   "reservation_confirmed_successfully": "Malampuson nga gikumpirma ang reserbasyon",
+  "reservation_created_from_booking_site": "Ang reserbasyon gihimo gikan sa booking site",
   "future_appointment_warning": "Wala pa moabot ang oras sa pag-book. Gusto ba nimo mopadayon ug mobayad karon?",
   "past_appointment_warning": "Nakalabay na ang oras sa pag-book. Gusto pa ba nimo i-schedule kini nga reserbasyon?",
   "refreshing": "Nag-refresh...",
