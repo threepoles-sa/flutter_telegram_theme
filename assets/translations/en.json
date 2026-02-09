@@ -281,6 +281,7 @@
   "join_salon_request": "Salon join request",
   "join_salon": "Join salon",
   "join_requests": "Join requests",
+  "join_request_sent": "A request to join the salon has been sent",
   "example_text": "Example text",
   "reject": "Reject",
   "accept": "Accept",

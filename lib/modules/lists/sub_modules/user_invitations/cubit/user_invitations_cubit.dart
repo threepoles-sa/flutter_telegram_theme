@@ -28,7 +28,9 @@ class UserInvitationsCubit extends Cubit<UserInvitationsState> {
 
     // Await both concurrently. If any unexpected error occurs, surface as failure.
     try {
-      final List<Either<ApiException, Object>?> results = await Future.wait(<Future<Either<ApiException, Object>?>>[futureInvites, futureLink]);
+      final List<Either<ApiException, Object>?> results = await Future.wait(
+        <Future<Either<ApiException, Object>?>>[futureInvites, futureLink],
+      );
       result = results[0] as Either<ApiException, List<InvitationRequest>>;
       publicLinkResult = results[1] as Either<ApiException, String>?;
     } catch (error) {
@@ -99,5 +101,11 @@ class UserInvitationsCubit extends Cubit<UserInvitationsState> {
     if (state.showCodeCopied) {
       emit(state.copyWith(showCodeCopied: false));
     }
+  }
+
+  /// Marks the public link action as busy (used by UI to prevent duplicate presses)
+  void setPublicLinkBusy(bool busy) {
+    if (state.isPublicLinkBusy == busy) return;
+    emit(state.copyWith(isPublicLinkBusy: busy));
   }
 }

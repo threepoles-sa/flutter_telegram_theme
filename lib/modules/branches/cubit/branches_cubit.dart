@@ -10,7 +10,6 @@ import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
-import 'package:three_poles_core_app/global.dart';
 
 part 'branches_state.dart';
 
@@ -24,7 +23,14 @@ class BranchesCubit extends Cubit<BranchesState> {
       ? GetIt.I<NavigationCubit>()
       : null;
 
-  BranchesCubit(this.salonRepository) : super(const BranchesState());
+  BranchesCubit(this.salonRepository, {String? inviteCode})
+    : super(const BranchesState()) {
+    // If an invite code is provided at construction time, trigger join.
+    if (inviteCode != null && inviteCode.isNotEmpty) {
+      // Fire-and-forget: join process updates cubit state when done.
+      joinByInviteCode(inviteCode);
+    }
+  }
 
   Future<void> loadBranches() async {
     emit(
@@ -33,7 +39,6 @@ class BranchesCubit extends Cubit<BranchesState> {
 
     final Either<ApiException, List<Organization>> result =
         await salonRepository.getOrganizations();
-
 
     result.fold(
       (ApiException error) => emit(
@@ -90,6 +95,38 @@ class BranchesCubit extends Cubit<BranchesState> {
 
   Future<void> selectOrganization(String organizationId) async {
     emit(state.copyWith(expandedOrganizationId: organizationId));
+  }
+
+  Future<Either<ApiException, void>> joinByInviteCode(String code) async {
+    emit(
+      state.copyWith(
+        joinStatus: RequestStatus.loading,
+        clearErrorMessage: true,
+      ),
+    );
+
+    final Either<ApiException, void> result = await salonRepository
+        .joinSalonByUrl(url: code);
+
+    result.fold(
+      (ApiException error) {
+        emit(
+          state.copyWith(
+            joinStatus: RequestStatus.failure,
+            errorMessage: error.message,
+          ),
+        );
+      },
+      (_) {
+        emit(state.copyWith(joinStatus: RequestStatus.success));
+        // Reset transient status shortly after emitting so listeners can react once.
+        Future.microtask(
+          () => emit(state.copyWith(joinStatus: RequestStatus.initial)),
+        );
+      },
+    );
+
+    return result;
   }
 
   List<Organization>? _applyFilter(List<Organization> source, String query) {

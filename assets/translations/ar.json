@@ -280,6 +280,7 @@
   "join_salon_request": "طلب الانضمام للصالون",
   "join_salon": "الانضمام للصالون",
   "join_requests": "طلبات الإنضمام",
+  "join_request_sent": "تم إرسال طلب الانضمام إلى الصالون",
   "example_text": "هذا النص مثال لنص يمكن أن يستبدل ",
   "reject": "رفض",
   "accept": "قبول",

@@ -8,6 +8,7 @@ class BranchesState extends Equatable {
   final String? errorMessage;
   final String? expandedOrganizationId;
   final String? switchingBranchId;
+  final RequestStatus joinStatus;
 
   const BranchesState({
     this.status = RequestStatus.initial,
@@ -17,6 +18,7 @@ class BranchesState extends Equatable {
     this.errorMessage,
     this.expandedOrganizationId,
     this.switchingBranchId,
+    this.joinStatus = RequestStatus.initial,
   });
 
   BranchesState copyWith({
@@ -29,6 +31,7 @@ class BranchesState extends Equatable {
     String? expandedOrganizationId,
     String? switchingBranchId,
     bool clearSwitchingBranchId = false,
+    RequestStatus? joinStatus,
   }) => BranchesState(
     status: status ?? this.status,
     organizations: organizations ?? this.organizations,
@@ -37,7 +40,10 @@ class BranchesState extends Equatable {
     errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
     expandedOrganizationId:
         expandedOrganizationId ?? this.expandedOrganizationId,
-    switchingBranchId: clearSwitchingBranchId ? null : switchingBranchId ?? this.switchingBranchId,
+    switchingBranchId: clearSwitchingBranchId
+        ? null
+        : switchingBranchId ?? this.switchingBranchId,
+    joinStatus: joinStatus ?? this.joinStatus,
   );
 
   @override
@@ -49,5 +55,6 @@ class BranchesState extends Equatable {
     errorMessage,
     expandedOrganizationId,
     switchingBranchId,
+    joinStatus,
   ];
 }

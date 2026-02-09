@@ -1,16 +1,27 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/invitations/invitation_request.dart';
+import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/organization_invites/cubit/organization_invites_cubit.dart';
-import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
-import 'package:salon_template/data/models/invitations/invitation_request.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/platform_message_card.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 @RoutePage()
 class OrganizationInvitesView extends StatefulWidget {
@@ -22,6 +33,119 @@ class OrganizationInvitesView extends StatefulWidget {
 }
 
 class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
+  Future<bool> _showInvitationConfirmSheet({
+    required OrganizationInvitesCubit cubit,
+    required BuildContext context,
+    required String title,
+    required String message,
+    required String confirmText,
+    bool isDanger = false,
+    Future<void> Function()? onConfirmAction,
+  }) async {
+    bool isLoading = false;
+    final dynamic result = await CustomBottomSheet.show(
+      context,
+      title: title,
+      height: 260,
+      widget: (BuildContext sheetContext) {
+        final TextTheme textTheme = sheetContext.textTheme;
+
+        return BlocProvider<OrganizationInvitesCubit>.value(
+          value: cubit,
+          child: StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter setState) => Column(
+              spacing: 20,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  message,
+                  style: textTheme.bodyLarge,
+                  textAlign: TextAlign.start,
+                ),
+                Spacer(),
+                Row(
+                  spacing: 12,
+                  children: <Widget>[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => Navigator.of(sheetContext).maybePop(false),
+                        child: Text(LocaleKeys.cancel.tr()),
+                      ),
+                    ),
+                    Expanded(
+                      child: IndicatorButton(
+                        isLoading: isLoading,
+                        onPressed: () async {
+                          if (isLoading) return;
+
+                          if (onConfirmAction == null) {
+                            Navigator.of(sheetContext).maybePop(true);
+                            return;
+                          }
+
+                          setState(() => isLoading = true);
+
+                          try {
+                            await onConfirmAction();
+                            if (sheetContext.mounted) {
+                              Navigator.of(sheetContext).maybePop(true);
+                            }
+                          } catch (_) {
+                            setState(() => isLoading = false);
+                            if (sheetContext.mounted) {
+                              sheetContext.showErrorSnackBar(
+                                message: LocaleKeys.error_happened.tr(),
+                              );
+                            }
+                          }
+                        },
+                        text: confirmText,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    return (result as bool?) ?? false;
+  }
+
+  Future<void> _handleInvitationAction({
+    required BuildContext context,
+    required InvitationRequest invitation,
+    required InvitationRequestResponse action,
+  }) async {
+    final String invitationId = invitation.id ?? '';
+    if (invitationId.isEmpty) {
+      return;
+    }
+
+    final bool isAccept = action == InvitationRequestResponse.accept;
+    await _showInvitationConfirmSheet(
+      context: context,
+      cubit: context.read<OrganizationInvitesCubit>(),
+      title: isAccept
+          ? LocaleKeys.accept_invitation_title.tr()
+          : LocaleKeys.reject_invitation_title.tr(),
+      message: isAccept
+          ? LocaleKeys.accept_invitation_message.tr()
+          : LocaleKeys.reject_invitation_message.tr(),
+      confirmText: isAccept ? LocaleKeys.accept.tr() : LocaleKeys.reject.tr(),
+      isDanger: !isAccept,
+      onConfirmAction: () => context.read<OrganizationInvitesCubit>().manage(
+        invitationId: invitationId,
+        action: action,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppServices appServices = GetIt.I.get<AppServices>();
@@ -37,26 +161,52 @@ class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
         ),
       )..load(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Organization Invites')),
+        appBar: AppBar(title: Text(LocaleKeys.join_requests.tr())),
         body: BlocConsumer<OrganizationInvitesCubit, OrganizationInvitesState>(
-          listener: (context, state) {
+          listener: (BuildContext context, OrganizationInvitesState state) {
             if (state.manageStatus == RequestStatus.success) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Action completed')));
+              context.showSuccessSnackBar(message: LocaleKeys.success.tr());
             } else if (state.manageStatus == RequestStatus.failure) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.manageError ?? 'Failed')),
+              context.showErrorSnackBar(
+                message: state.manageError ?? LocaleKeys.error_happened.tr(),
               );
             }
           },
-          builder: (context, state) {
+          builder: (BuildContext context, OrganizationInvitesState state) {
             if (state.status == RequestStatus.loading) {
-              return const Center(child: CircularProgressIndicator());
+              return ListView.separated(
+                padding: const EdgeInsets.all(12),
+                itemCount: 3,
+                separatorBuilder: (_, __) => kGap10,
+                itemBuilder: (BuildContext context, int index) {
+                  final User user = DummyData.users.first;
+                  final String name = user.name;
+                  final String phone = user.phoneNumber ?? '';
+
+                  return PlatformMessageCard(
+                    isLoading: true,
+                    margin: EdgeInsets.zero,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 12,
+                    ),
+                    leading: Avatar(name: user.name, size: 40),
+                    title: Text(name),
+                    description: Text(
+                      phone,
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  );
+                },
+              );
             }
 
             if (state.status == RequestStatus.failure) {
-              return Center(child: Text(state.errorMessage ?? 'Error'));
+              return Center(
+                child: Text(
+                  state.errorMessage ?? LocaleKeys.error_happened.tr(),
+                ),
+              );
             }
 
             final List<InvitationRequest> invites = state.invites;
@@ -65,48 +215,124 @@ class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
               return Center(child: Text(LocaleKeys.there_is_no_data.tr()));
             }
 
-            return ListView.separated(
-              padding: const EdgeInsets.all(12),
-              itemCount: invites.length,
-              separatorBuilder: (_, __) => const Divider(),
-              itemBuilder: (context, index) {
-                final InvitationRequest inv = invites[index];
-                final String id = inv.id?.toString() ?? '';
-                final String title =
-                    inv.user?.name ??
-                    inv.user?.email ??
-                    inv.salon?.name ??
-                    LocaleKeys.salon_invitation_request.tr();
-                final String status = inv.status.name;
+            final ThemeData theme = Theme.of(context);
+            final TextTheme textTheme = theme.textTheme;
 
-                return ListTile(
-                  title: Text(title),
-                  subtitle: Text(
-                    'ID: $id${status.isNotEmpty ? ' • $status' : ''}',
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.check, color: Colors.green),
-                        onPressed: () =>
-                            context.read<OrganizationInvitesCubit>().manage(
-                              invitationId: id,
-                              action: InvitationRequestResponse.accept,
+            return EasyRefresh.builder(
+              refreshOnStart: false,
+              resetAfterRefresh: true,
+              callRefreshOverOffset: 80,
+              scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                  const ScrollBehavior(),
+              header: ClassicHeader(
+                position: IndicatorPosition.locator,
+                showMessage: false,
+                safeArea: true,
+                clamping: false,
+                spacing: 0,
+                triggerOffset: 40,
+                textBuilder:
+                    (BuildContext context, IndicatorState state, String text) =>
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            text,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: textTheme.bodySmall?.color,
                             ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close, color: Colors.red),
-                        onPressed: () =>
-                            context.read<OrganizationInvitesCubit>().manage(
-                              invitationId: id,
-                              action: InvitationRequestResponse.reject,
-                            ),
-                      ),
-                    ],
-                  ),
-                );
+                          ),
+                        ),
+                dragText: LocaleKeys.pull_to_refresh.tr(),
+                armedText: LocaleKeys.drop_to_refresh.tr(),
+                readyText: LocaleKeys.refreshing.tr(),
+                processingText: LocaleKeys.refreshing.tr(),
+                processedText: LocaleKeys.refreshed_successfully.tr(),
+                failedText: LocaleKeys.failed_refreshed.tr(),
+                noMoreText: LocaleKeys.no_more_data.tr(),
+                messageText: LocaleKeys.loading.tr(),
+              ),
+              onRefresh: () async {
+                try {
+                  await context.read<OrganizationInvitesCubit>().load();
+                  return IndicatorResult.success;
+                } catch (_) {
+                  return IndicatorResult.fail;
+                }
               },
+              childBuilder: (BuildContext context, ScrollPhysics physics) =>
+                  ListView.separated(
+                    physics: physics,
+                    padding: const EdgeInsets.all(12),
+                    itemCount: invites.length + 1,
+                    separatorBuilder: (BuildContext context, int index) =>
+                        kGap10,
+                    itemBuilder: (BuildContext context, int index) {
+                      if (index == 0) {
+                        return const HeaderLocator();
+                      }
+
+                      final InvitationRequest inv = invites[index - 1];
+
+                      // Display salon name and user info
+                      final Salon? salon = inv.salon;
+                      final String salonName = salon?.name ?? '';
+                      final String title = salonName.isNotEmpty
+                          ? salonName
+                          : LocaleKeys.salon_invitation_request.tr();
+
+
+                      return PlatformMessageCard(
+                        margin: EdgeInsets.zero,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 12,
+                        ),
+                        leading: Avatar(name: title, 
+                        imageUrl: salon?.imagePath,
+                        size: 40),
+                        title: Text(title),
+                        description:
+                            salon?.placeGeometry?.address.isNotBlank == true
+                            ? FutureBuilder<String?>(
+                                future:
+                                    salon?.placeGeometry
+                                        ?.getReadableAddress(
+                                          context.locale.languageCode,
+                                        ) ??
+                                    Future.value(null),
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      AsyncSnapshot<String?> asyncSnapshot,
+                                    ) {
+                                      final String? effectiveSubtitle =
+                                          asyncSnapshot.data;
+                                      return effectiveSubtitle != null
+                                          ? Text(
+                                              effectiveSubtitle,
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                              ),
+                                            )
+                                          : kEmptyWidget;
+                                    },
+                              )
+                            : null,
+                        secondaryActionText: LocaleKeys.reject.tr(),
+                        onSecondaryAction: () => _handleInvitationAction(
+                          context: context,
+                          invitation: inv,
+                          action: InvitationRequestResponse.reject,
+                        ),
+                        primaryActionText: LocaleKeys.accept.tr(),
+                        onPrimaryAction: () => _handleInvitationAction(
+                          context: context,
+                          invitation: inv,
+                          action: InvitationRequestResponse.accept,
+                        ),
+                      );
+                    },
+                  ),
             );
           },
         ),

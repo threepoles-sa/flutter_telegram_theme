@@ -301,6 +301,7 @@ abstract class LocaleKeys {
   static const join_salon_request = 'join_salon_request';
   static const join_salon = 'join_salon';
   static const join_requests = 'join_requests';
+  static const join_request_sent = 'join_request_sent';
   static const example_text = 'example_text';
   static const reject = 'reject';
   static const accept = 'accept';
