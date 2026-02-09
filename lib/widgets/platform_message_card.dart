@@ -159,7 +159,7 @@ class PlatformMessageCard extends StatelessWidget {
                               TextButton(
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
-                                  minimumSize: const Size(60, 50),
+                                  minimumSize: const Size(60, 40),
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                   foregroundColor: colors.surfaceBright,
@@ -171,7 +171,7 @@ class PlatformMessageCard extends StatelessWidget {
                               TextButton(
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
-                                  minimumSize: const Size(60, 50),
+                                  minimumSize: const Size(60, 40),
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                   foregroundColor: colors.tertiary,
