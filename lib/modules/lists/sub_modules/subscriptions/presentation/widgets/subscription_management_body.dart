@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -197,9 +198,12 @@ class _SubscriptionManagementBodyState
   }
 
   Future<void> _downloadInvoice(String subscriptionId) async {
-    final Uint8List? bytes = await context
+    final result = await context
         .read<SubscriptionManagementCubit>()
         .downloadInvoice(subscriptionId);
+
+    final Uint8List? bytes = result.bytes;
+    final String? errorMessage = result.errorMessage;
 
     if (bytes != null && mounted) {
       await saveSubscriptionFile(
@@ -214,7 +218,10 @@ class _SubscriptionManagementBodyState
         },
       );
     } else if (mounted) {
-      CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
+      CustomSnackBar.error(
+        context,
+        message: errorMessage ?? LocaleKeys.error_happened.tr(),
+      );
     }
   }
 

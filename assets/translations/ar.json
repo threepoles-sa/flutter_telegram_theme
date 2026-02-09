@@ -82,6 +82,7 @@
   "specialist": "أخصائي",
   "specialist_role_description": "يمكنه إضافة حجوزاته ومشترياته الخاصة، ومراقبة تقاريره الشخصية فقط",
   "specialists": "الأخصائيين",
+  "suppliers": "الموردين",
   "select_role_for_team_member": "اختر الدور المناسب لعضو الفريق هذا",
   "please_select_a_role_for_member": "يرجى اختيار دور للعضو",
   "role_updated_successfully": "تم تحديث الدور بنجاح",
@@ -1489,7 +1490,7 @@
   "home_quick_booking": "حجز سريع",
   "home_add_reservation_now": "أضف حجزًا الآن",
   "reservation_website_management": {
-    "title": "إدارة موقع الحجوزات",
+    "title": "موقع الحجوزات",
     "current_link": "الرابط الحالي",
     "copy_link": "نسخ الرابط",
     "open_link": "فتح الرابط",
@@ -1498,7 +1499,8 @@
     "reservations_count": "عدد الحجوزات",
     "visitors_count": "عدد الزائرين",
     "total_amount": "إجمالي مبلغ الحجوزات",
-    "confirm": "تأكيد"
+    "confirm": "تأكيد",
+    "no_changes": "لا توجد تغييرات لحفظها"
   },
   "welcome_fallback_title": "مرحباً بك في شريك",
   "welcome_fallback_subtitle": "أدر صالونك بذكاء",

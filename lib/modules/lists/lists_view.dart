@@ -35,6 +35,7 @@ import 'package:salon_template/widgets/compact_setup_card.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/role_chips.dart';
+import 'package:banner_widget/banner_widget.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -47,6 +48,7 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:super_animations/super_animations.dart';
+
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -324,106 +326,124 @@ class ListsView extends StatelessWidget {
                             )
                           : kEmptyWidget,
 
-                      // Platform message card (payment issue)
-                      // Show when subscription is expired or expiring soon (within 3 days).
-                      SuperAnimatedVisibility(
-                        visible: state.showPaymentIssuesBanner,
-                        animations: <SuperAnimationStep>[
-                          const SuperAnimationStep.size(
-                            begin: 0.0,
-                            end: 1.0,
-                            axisAlignment: 0,
-                            axis: Axis.vertical,
-                            curve: Curves.easeOut,
-                          ),
-                          const SuperAnimationStep.fade(
-                            begin: 0,
-                            end: 1,
-                            curve: Curves.easeOut,
-                          ),
-                        ],
-                        child: PlatformMessageCard(
-                          leading: SvgPicture.asset(
-                            AppStrings.reportProblemIcon,
-                            width: 48,
-                            height: 48,
-                          ),
-                          titleKey: LocaleKeys.payment_issue_title,
-                          descriptionKey: LocaleKeys.payment_issue_desc,
-                          primaryActionText: LocaleKeys
-                              .payment_issue_manage_subscriptions
-                              .tr(),
-                          onPrimaryAction: () async {
-                            try {
-                              await launchUrl(
-                                Uri.parse(
-                                  FirebaseRemoteConfig.instance.getString(
-                                    RemoteConfigKeys
-                                        .subscriptionManagementLoginUrl,
+                      // Platform message cards shown inside a banner carousel when available.
+                      Builder(
+                        builder: (BuildContext ctx) {
+                          final List<BannerResource>
+                          bannerResources = <BannerResource>[
+                            if (userPreferences.showSupportTeamCard)
+                              BannerResource.widget(
+                                type: BannerResourceType.widget,
+                                widget: PlatformMessageCard(
+                                  leading: SvgPicture.asset(
+                                    AppStrings.reportProblemIcon,
+                                    width: 48,
+                                    height: 48,
                                   ),
-                                ),
-                                mode: LaunchMode.externalApplication,
-                              );
-                            } catch (e) {}
-                          },
-                          secondaryActionText: LocaleKeys
-                              .payment_issue_remind_me_later
-                              .tr(),
-                          onSecondaryAction: () => context
-                              .read<ListsCubit>()
-                              .markPaymentIssuesBannerAsSeen(),
-                        ),
-                      ),
-
-                      // Platform message card (contact expert / support)
-                      SuperAnimatedVisibility(
-                        visible: userPreferences.showSupportTeamCard,
-                        animations: <SuperAnimationStep>[
-                          const SuperAnimationStep.size(
-                            begin: 0.0,
-                            end: 1.0,
-                            axisAlignment: 0,
-                            axis: Axis.vertical,
-                            curve: Curves.easeOut,
-                          ),
-                          const SuperAnimationStep.fade(
-                            begin: 0,
-                            end: 1,
-                            curve: Curves.easeOut,
-                          ),
-                        ],
-                        child: PlatformMessageCard(
-                          leading: SvgPicture.asset(
-                            AppStrings.personSupportIcon,
-                            width: 48,
-                            height: 48,
-                          ),
-                          titleKey: LocaleKeys.contact_expert_title,
-                          descriptionKey: LocaleKeys.contact_expert_desc,
-                          primaryActionText: LocaleKeys
-                              .contact_expert_schedule_now
-                              .tr(),
-                          onPrimaryAction: () async {
-                            final String? supportUrl =
-                                FeatureControl.instance.supportContactUrl;
-                            if (supportUrl.isNotBlank) {
-                              try {
-                                await launchUrl(
-                                  Uri.parse(supportUrl ?? ''),
-                                  mode: LaunchMode.externalApplication,
-                                );
-                              } catch (e) {}
-                            }
-                          },
-                          secondaryActionText: LocaleKeys.contact_expert_not_now
-                              .tr(),
-                          onSecondaryAction: () =>
-                              appServices.updateUserPreferences(
-                                userPreferences.copyWith(
-                                  showSupportTeamCard: false,
+                                  titleKey: LocaleKeys.payment_issue_title,
+                                  descriptionKey: LocaleKeys.payment_issue_desc,
+                                  primaryActionText: LocaleKeys
+                                      .payment_issue_manage_subscriptions
+                                      .tr(),
+                                  onPrimaryAction: () async {
+                                    try {
+                                      await launchUrl(
+                                        Uri.parse(
+                                          FirebaseRemoteConfig.instance.getString(
+                                            RemoteConfigKeys
+                                                .subscriptionManagementLoginUrl,
+                                          ),
+                                        ),
+                                        mode: LaunchMode.externalApplication,
+                                      );
+                                    } catch (e) {}
+                                  },
+                                  secondaryActionText: LocaleKeys
+                                      .payment_issue_remind_me_later
+                                      .tr(),
+                                  onSecondaryAction: () => context
+                                      .read<ListsCubit>()
+                                      .markPaymentIssuesBannerAsSeen(),
                                 ),
                               ),
-                        ),
+
+                            if (userPreferences.showSupportTeamCard)
+                              BannerResource.widget(
+                                type: BannerResourceType.widget,
+                                widget: PlatformMessageCard(
+                                  leading: SvgPicture.asset(
+                                    AppStrings.personSupportIcon,
+                                    width: 48,
+                                    height: 48,
+                                  ),
+                                  titleKey: LocaleKeys.contact_expert_title,
+                                  descriptionKey:
+                                      LocaleKeys.contact_expert_desc,
+                                  primaryActionText: LocaleKeys
+                                      .contact_expert_schedule_now
+                                      .tr(),
+                                  onPrimaryAction: () async {
+                                    final String? supportUrl = FeatureControl
+                                        .instance
+                                        .supportContactUrl;
+                                    if (supportUrl.isNotBlank) {
+                                      try {
+                                        await launchUrl(
+                                          Uri.parse(supportUrl ?? ''),
+                                          mode: LaunchMode.externalApplication,
+                                        );
+                                      } catch (e) {}
+                                    }
+                                  },
+                                  secondaryActionText: LocaleKeys
+                                      .contact_expert_not_now
+                                      .tr(),
+                                  onSecondaryAction: () =>
+                                      appServices.updateUserPreferences(
+                                        userPreferences.copyWith(
+                                          showSupportTeamCard: false,
+                                        ),
+                                      ),
+                                ),
+                              ),
+                          ];
+
+                          return SuperAnimatedVisibility(
+                            key: const Key('lists_view_banner_carousel'),
+                            visible: bannerResources.isNotEmpty,
+                            animations: <SuperAnimationStep>[
+                              const SuperAnimationStep.size(
+                                begin: 0.0,
+                                end: 1.0,
+                                axisAlignment: 0,
+                                axis: Axis.vertical,
+                                curve: Curves.easeOut,
+                              ),
+                              const SuperAnimationStep.fade(
+                                begin: 0,
+                                end: 1,
+                                curve: Curves.easeOut,
+                              ),
+                            ],
+                            child: CustomBannerWidget(
+                              resources: bannerResources,
+                              showIndicators: true,
+                              autoPlay: bannerResources.length > 1,
+                              autoPlayDuration: const Duration(seconds: 10),
+                              indicatorPosition: IndicatorPosition.belowCenter,
+                              indicatorPadding: const EdgeInsets.only(
+                                bottom: 0,
+                              ),
+                              indicatorActiveColor: Theme.of(
+                                ctx,
+                              ).colorScheme.onTertiary,
+                              indicatorInactiveColor: Theme.of(ctx)
+                                  .colorScheme
+                                  .tertiaryContainer
+                                  .withValues(alpha: 0.53),
+                            ),
+                          );
+                        },
                       ),
 
                       // Main title
@@ -525,11 +545,8 @@ class ListsView extends StatelessWidget {
                                 position: PatternGridTilePosition.middle,
                                 icon: Icons.account_balance_wallet_outlined,
                                 title: LocaleKeys.contracts_record.tr(),
-                                onTap: () => appRouter.push(
-                                  FinancialHistoryRoute(
-                                    specialistId: user.id ?? '',
-                                  ),
-                                ),
+                                onTap: () =>
+                                    appRouter.push(FinancialHistoryRoute()),
                               ),
                             // Feedback tile
                             PatternGridTile(
@@ -1009,7 +1026,56 @@ class ListsView extends StatelessWidget {
                               ),
                             ),
                       ),
-],
+
+                      if (flavor.isNotProduction)
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'User Data: ',
+                                  style: textTheme.titleLarge,
+                                ),
+                                kVerticalSpace,
+                                SelectableText(
+                                  user
+                                      .toJson()
+                                      .entries
+                                      .map(
+                                        (MapEntry<String, dynamic> e) =>
+                                            '${e.key}: ${e.value}',
+                                      )
+                                      .join('\n'),
+                                  textDirection: TextDirection.ltr,
+                                  style: textTheme.titleMedium,
+                                ),
+                                kVerticalSpace,
+                                kVerticalSpace,
+                                Text(
+                                  'Salon Data: ',
+                                  style: textTheme.titleLarge,
+                                ),
+                                kVerticalSpace,
+                                SelectableText(
+                                  salon
+                                      .toJson()
+                                      .entries
+                                      .map(
+                                        (MapEntry<String, dynamic> e) =>
+                                            '${e.key}: ${e.value}',
+                                      )
+                                      .join('\n'),
+                                  textDirection: TextDirection.ltr,
+                                  style: textTheme.titleMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
                   );
                 },
               );

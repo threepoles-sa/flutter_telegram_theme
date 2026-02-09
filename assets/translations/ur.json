@@ -86,6 +86,7 @@
   "specialist": "ماہر",
   "specialist_role_description": "اپنی بکنگ اور خریداری شامل کر سکتا ہے، اور صرف اپنی ذاتی رپورٹس دیکھ سکتا ہے",
   "specialists": "ماہرین",
+  "suppliers": "سپلائرز",
   "select_role_for_team_member": "اس ٹیم ممبر کے لیے مناسب کردار منتخب کریں",
   "please_select_a_role_for_member": "براہِ مہربانی رکن کے لیے ایک کردار منتخب کریں۔",
   "role_updated_successfully": "کردار کامیابی سے اپ ڈیٹ ہو گیا",
@@ -1442,7 +1443,7 @@
   "home_quick_booking": "فوری بکنگ",
   "home_add_reservation_now": "ابھی ریزرویشن شامل کریں",
   "reservation_website_management": {
-    "title": "ریزرویشن ویب سائٹ مینجمنٹ",
+    "title": "ملاقاتوں کی سائٹ",
     "current_link": "موجودہ لنک",
     "copy_link": "لنک نقل کریں",
     "open_link": "لنک کھولیں",
@@ -1451,7 +1452,8 @@
     "reservations_count": "رزرویشنز کی تعداد",
     "visitors_count": "زائرین کی تعداد",
     "total_amount": "کل ریزرویشن رقم",
-    "confirm": "تصدیق کریں"
+    "confirm": "تصدیق کریں",
+    "no_changes": "محفوظ کرنے کے لیے کوئی تبدیلی نہیں"
   },
   "welcome_fallback_title": "Sharik میں خوش آمدید",
   "welcome_fallback_subtitle": "اسمارٹ سیلون مینجمنٹ",

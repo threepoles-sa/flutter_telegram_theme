@@ -86,6 +86,7 @@
   "specialist": "Espesyalista",
   "specialist_role_description": "Maaaring magdagdag ng sariling mga reserbasyon at pagbili, at sumubaybay sa kanilang mga personal na ulat lamang",
   "specialists": "Mga Espesyalista",
+  "suppliers": "Mga Supplier",
   "select_role_for_team_member": "Pumili ng angkop na tungkulin para sa miyembrong ito ng koponan",
   "please_select_a_role_for_member": "Paki-pili ng papel para sa miyembro",
   "role_updated_successfully": "Matagumpay na na-update ang tungkulin",
@@ -1442,7 +1443,7 @@
   "home_quick_booking": "Mabilis na booking",
   "home_add_reservation_now": "Magdagdag ng mga reserbasyon ngayon",
   "reservation_website_management": {
-    "title": "Pamamahala ng Website ng Reserba",
+    "title": "Website ng mga appointment",
     "current_link": "Kasalukuyang link",
     "copy_link": "Kopyahin ang link",
     "open_link": "Buksan ang link",
@@ -1451,7 +1452,8 @@
     "reservations_count": "Bilang ng mga reserbasyon",
     "visitors_count": "Bilang ng mga bisita",
     "total_amount": "Kabuuang halaga ng mga reserbasyon",
-    "confirm": "Kumpirmahin"
+    "confirm": "Kumpirmahin",
+    "no_changes": "Walang mga pagbabago na i-save"
   },
   "welcome_fallback_title": "Maligayang pagdating sa Sharik",
   "welcome_fallback_subtitle": "Matalinong Pamamahala ng Salon",

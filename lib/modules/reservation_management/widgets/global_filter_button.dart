@@ -608,8 +608,8 @@ class GlobalFiltersSheet {
                       children: <Widget>[
                         UnderlineTabs(
                           tabs: <String>[
-                            LocaleKeys.services.tr(),
-                            LocaleKeys.services_packages.tr(),
+                            LocaleKeys.services,
+                            LocaleKeys.services_packages,
                           ],
                           fillWidth: true,
                           slim: true,

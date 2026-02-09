@@ -232,7 +232,7 @@ class FeedbackRoute extends PageRouteInfo<void> {
 /// [FinancialHistoryView]
 class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
   FinancialHistoryRoute({
-    required String specialistId,
+    String? specialistId,
     QueryList<Contract>? initQueryContracts,
     QueryList<Incentive>? initQueryIncentives,
     dynamic Function(Incentive)? onIncentiveUpdated,
@@ -259,7 +259,7 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
       final pathParams = data.inheritedPathParams;
       final args = data.argsAs<FinancialHistoryRouteArgs>(
         orElse: () =>
-            FinancialHistoryRouteArgs(specialistId: pathParams.getString('id')),
+            FinancialHistoryRouteArgs(specialistId: pathParams.optString('id')),
       );
       return FinancialHistoryView(
         specialistId: args.specialistId,
@@ -274,14 +274,14 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
 
 class FinancialHistoryRouteArgs {
   const FinancialHistoryRouteArgs({
-    required this.specialistId,
+    this.specialistId,
     this.initQueryContracts,
     this.initQueryIncentives,
     this.onIncentiveUpdated,
     this.key,
   });
 
-  final String specialistId;
+  final String? specialistId;
 
   final QueryList<Contract>? initQueryContracts;
 

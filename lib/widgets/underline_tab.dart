@@ -77,6 +77,9 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
             children: <Widget>[
               Expanded(
                 child: TabBar(
+                  key: Key(
+                    'underline_tab_bar_${tabs.join("_")}_${context.locale.languageCode}',
+                  ),
                   controller: controller,
                   isScrollable: isScrollable,
                   labelColor: labelColor,
@@ -102,7 +105,14 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
                         : EdgeInsets.zero,
                   ),
                   tabs: tabs
-                      .map((String t) => Tab(text: t))
+                      .map(
+                        (String t) => Tab(
+                          key: ValueKey(
+                            'underline_tab_$t-${context.locale.languageCode}',
+                          ),
+                          text: t.tr(),
+                        ),
+                      )
                       .toList(growable: false),
                 ),
               ),

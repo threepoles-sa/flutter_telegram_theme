@@ -291,7 +291,12 @@ class _ReservationWebsiteManagementBodyState
                                 data.previousExpiresAt != null &&
                                 data.isPreviousActive)
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  20,
+                                  20,
+                                  0,
+                                ),
                                 child: PreviousPathItem(
                                   path: data.previous!,
                                   expiresAt: data.previousExpiresAt!,
@@ -301,7 +306,6 @@ class _ReservationWebsiteManagementBodyState
                                   isLoading: state.requestStatus.isLoading,
                                 ),
                               ),
-
 
                             Padding(
                               padding: const EdgeInsets.all(20),
@@ -397,23 +401,14 @@ class _ReservationWebsiteManagementBodyState
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: context.isLtr
-                                ? <Widget>[
-                                    const Icon(Icons.chevron_left, size: 20),
+                            children: <Widget>[
+                              Text(
+                                LocaleKeys.more_reports.tr(),
+                                style: theme.textTheme.bodyMedium,
+                              ),
 
-                                    Text(
-                                      LocaleKeys.more_reports.tr(),
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-                                  ]
-                                : <Widget>[
-                                    Text(
-                                      LocaleKeys.more_reports.tr(),
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-
-                                    const Icon(Icons.chevron_right, size: 20),
-                                  ],
+                              const Icon(Icons.chevron_right, size: 20),
+                            ],
                           ),
                         ),
                         children: <SummaryStatTile>[
@@ -506,14 +501,39 @@ class _ReservationWebsiteManagementBodyState
                                 if (!valid) {
                                   return;
                                 }
-                                final String candidate = state.candidate ?? '';
-                                await context.read<SalonPathCubit>().save(
-                                  candidate.trim(),
-                                );
+                                final String candidate = (state.candidate ?? '')
+                                    .trim();
 
-                                if (isCustomSiteManagementEnabled &&
+                                final String currentNormalized =
+                                    data.current.startsWith('/')
+                                    ? data.current.substring(1)
+                                    : data.current;
+
+                                final bool candidateChanged =
+                                    candidate.isNotEmpty &&
+                                    candidate != currentNormalized;
+                                final bool settingsChanged =
+                                    isCustomSiteManagementEnabled &&
                                     canEditSettings &&
-                                    settingsState.isThereAnyChanges) {
+                                    settingsState.isThereAnyChanges;
+
+                                if (!candidateChanged && !settingsChanged) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys
+                                        .reservation_website_management_no_changes
+                                        .tr(),
+                                  );
+                                  return;
+                                }
+
+                                if (candidateChanged) {
+                                  await context.read<SalonPathCubit>().save(
+                                    candidate,
+                                  );
+                                }
+
+                                if (settingsChanged) {
                                   await context
                                       .read<SalonSettingsCubit>()
                                       .submit(context: context);

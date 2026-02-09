@@ -86,6 +86,7 @@
   "specialist": "Uzman",
   "specialist_role_description": "Kendi rezervasyonlarını ve satın alımlarını ekleyebilir ve yalnızca kişisel raporlarını izleyebilir",
   "specialists": "Uzmanlar",
+  "suppliers": "Tedarikçiler",
   "select_role_for_team_member": "Bu ekip üyesi için uygun rolü seçin",
   "please_select_a_role_for_member": "Lütfen üye için bir rol seçin",
   "role_updated_successfully": "Rol başarıyla güncellendi",
@@ -1442,7 +1443,7 @@
   "home_quick_booking": "Hızlı rezervasyon",
   "home_add_reservation_now": "Şimdi rezervasyon ekleyin",
   "reservation_website_management": {
-    "title": "Rezervasyon Web Sitesi Yönetimi",
+    "title": "Randevu Sitesi",
     "current_link": "Geçerli bağlantı",
     "copy_link": "Bağlantıyı kopyala",
     "open_link": "Bağlantıyı aç",
@@ -1451,7 +1452,8 @@
     "reservations_count": "Rezervasyon sayısı",
     "visitors_count": "Ziyaretçi sayısı",
     "total_amount": "Toplam rezervasyon tutarı",
-    "confirm": "Onayla"
+    "confirm": "Onayla",
+    "no_changes": "Kaydedilecek değişiklik yok"
   },
   "welcome_fallback_title": "Sharik'e Hoş Geldiniz",
   "welcome_fallback_subtitle": "Akıllı Salon Yönetimi",
