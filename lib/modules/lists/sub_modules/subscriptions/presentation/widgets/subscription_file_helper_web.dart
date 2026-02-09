@@ -10,11 +10,15 @@ Future<void> saveSubscriptionFile({
 }) async {
   try {
     final html.Blob blob = html.Blob(<Uint8List>[bytes]);
+
     final String url = html.Url.createObjectUrlFromBlob(blob);
+
     html.AnchorElement(href: url)
       ..setAttribute('download', fileName)
       ..click();
+
     html.Url.revokeObjectUrl(url);
+
     onSuccess();
   } catch (e) {
     onError();
