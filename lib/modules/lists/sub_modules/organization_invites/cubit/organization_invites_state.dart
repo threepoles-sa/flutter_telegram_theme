@@ -2,14 +2,14 @@ part of 'organization_invites_cubit.dart';
 
 class OrganizationInvitesState extends Equatable {
   final RequestStatus status;
-  final List<InvitationRequest> invites;
+  final List<InvitationRequest>? invites;
   final String? errorMessage;
   final RequestStatus manageStatus;
   final String? manageError;
 
   const OrganizationInvitesState({
     this.status = RequestStatus.initial,
-    this.invites = const <InvitationRequest>[],
+    this.invites,
     this.errorMessage,
     this.manageStatus = RequestStatus.initial,
     this.manageError,

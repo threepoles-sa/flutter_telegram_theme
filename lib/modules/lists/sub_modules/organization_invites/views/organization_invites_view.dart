@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -15,6 +16,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/organization_invites/cubit/organization_invites_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
+import 'package:salon_template/widgets/empty_state.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -148,6 +150,8 @@ class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
     final AppServices appServices = GetIt.I.get<AppServices>();
     final String userId = appServices.user?.id ?? '';
     final String salonId = appServices.salon?.id ?? '';
@@ -173,7 +177,10 @@ class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
             }
           },
           builder: (BuildContext context, OrganizationInvitesState state) {
-            if (state.status == RequestStatus.loading) {
+            final List<InvitationRequest> invites =
+                state.invites ?? <InvitationRequest>[];
+            if (state.status == RequestStatus.loading &&
+                state.invites == null) {
               return ListView.separated(
                 padding: const EdgeInsets.all(12),
                 itemCount: 3,
@@ -200,23 +207,6 @@ class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
                 },
               );
             }
-
-            if (state.status == RequestStatus.failure) {
-              return Center(
-                child: Text(
-                  state.errorMessage ?? LocaleKeys.error_happened.tr(),
-                ),
-              );
-            }
-
-            final List<InvitationRequest> invites = state.invites;
-
-            if (invites.isEmpty) {
-              return Center(child: Text(LocaleKeys.there_is_no_data.tr()));
-            }
-
-            final ThemeData theme = Theme.of(context);
-            final TextTheme textTheme = theme.textTheme;
 
             return EasyRefresh.builder(
               refreshOnStart: false,
@@ -259,80 +249,117 @@ class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
                   return IndicatorResult.fail;
                 }
               },
-              childBuilder: (BuildContext context, ScrollPhysics physics) =>
-                  ListView.separated(
+              childBuilder: (BuildContext context, ScrollPhysics physics) {
+                // Failure state inside the refreshable area
+                if (state.status == RequestStatus.failure) {
+                  return ListView(
                     physics: physics,
                     padding: const EdgeInsets.all(12),
-                    itemCount: invites.length + 1,
-                    separatorBuilder: (BuildContext context, int index) =>
-                        kGap10,
-                    itemBuilder: (BuildContext context, int index) {
-                      if (index == 0) {
-                        return const HeaderLocator();
-                      }
+                    children: <Widget>[
+                      const HeaderLocator(),
+                      const Gap(150),
 
-                      final InvitationRequest inv = invites[index - 1];
-
-                      // Display salon name and user info
-                      final Salon? salon = inv.salon;
-                      final String salonName = salon?.name ?? '';
-                      final String title = salonName.isNotEmpty
-                          ? salonName
-                          : LocaleKeys.salon_invitation_request.tr();
-
-
-                      return PlatformMessageCard(
-                        margin: EdgeInsets.zero,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 10,
-                          horizontal: 12,
+                      Center(
+                        child: Text(
+                          state.errorMessage ?? LocaleKeys.error_happened.tr(),
                         ),
-                        leading: Avatar(name: title, 
+                      ),
+                    ],
+                  );
+                }
+
+                // Empty state inside the refreshable area
+                if ((state.invites ?? <InvitationRequest>[]).isEmpty) {
+                  return ListView(
+                    physics: physics,
+                    padding: const EdgeInsets.all(12),
+                    children: <Widget>[
+                      const HeaderLocator(),
+                      const Gap(150),
+
+                      Center(
+                        child: EmptyState(
+                          title: LocaleKeys.no_join_requests.tr(),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                // Normal list with invites
+                return ListView.separated(
+                  physics: physics,
+                  padding: const EdgeInsets.all(12),
+                  itemCount: invites.length + 1,
+                  separatorBuilder: (BuildContext context, int index) => kGap10,
+                  itemBuilder: (BuildContext context, int index) {
+                    if (index == 0) {
+                      return const HeaderLocator();
+                    }
+
+                    final InvitationRequest inv = invites[index - 1];
+
+                    // Display salon name and user info
+                    final Salon? salon = inv.salon;
+                    final String salonName = salon?.name ?? '';
+                    final String title = salonName.isNotEmpty
+                        ? salonName
+                        : LocaleKeys.salon_invitation_request.tr();
+
+                    return PlatformMessageCard(
+                      margin: EdgeInsets.zero,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 10,
+                        horizontal: 12,
+                      ),
+                      leading: Avatar(
+                        name: title,
                         imageUrl: salon?.imagePath,
-                        size: 40),
-                        title: Text(title),
-                        description:
-                            salon?.placeGeometry?.address.isNotBlank == true
-                            ? FutureBuilder<String?>(
-                                future:
-                                    salon?.placeGeometry
-                                        ?.getReadableAddress(
-                                          context.locale.languageCode,
-                                        ) ??
-                                    Future.value(null),
-                                builder:
-                                    (
-                                      BuildContext context,
-                                      AsyncSnapshot<String?> asyncSnapshot,
-                                    ) {
-                                      final String? effectiveSubtitle =
-                                          asyncSnapshot.data;
-                                      return effectiveSubtitle != null
-                                          ? Text(
-                                              effectiveSubtitle,
-                                              style: const TextStyle(
-                                                fontSize: 13,
-                                              ),
-                                            )
-                                          : kEmptyWidget;
-                                    },
-                              )
-                            : null,
-                        secondaryActionText: LocaleKeys.reject.tr(),
-                        onSecondaryAction: () => _handleInvitationAction(
-                          context: context,
-                          invitation: inv,
-                          action: InvitationRequestResponse.reject,
-                        ),
-                        primaryActionText: LocaleKeys.accept.tr(),
-                        onPrimaryAction: () => _handleInvitationAction(
-                          context: context,
-                          invitation: inv,
-                          action: InvitationRequestResponse.accept,
-                        ),
-                      );
-                    },
-                  ),
+                        size: 40,
+                      ),
+                      title: Text(title),
+                      description:
+                          salon?.placeGeometry?.address.isNotBlank == true
+                          ? FutureBuilder<String?>(
+                              future:
+                                  salon?.placeGeometry?.getReadableAddress(
+                                    context.locale.languageCode,
+                                  ) ??
+                                  Future.value(null),
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    AsyncSnapshot<String?> asyncSnapshot,
+                                  ) {
+                                    final String? effectiveSubtitle =
+                                        asyncSnapshot.data;
+                                    return effectiveSubtitle != null
+                                        ? Text(
+                                            effectiveSubtitle,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                            ),
+                                          )
+                                        : kEmptyWidget;
+                                  },
+                            )
+                          : null,
+                      secondaryActionText: LocaleKeys.reject.tr(),
+                      onSecondaryAction: () => _handleInvitationAction(
+                        context: context,
+                        invitation: inv,
+                        action: InvitationRequestResponse.reject,
+                      ),
+                      primaryActionText: LocaleKeys.accept.tr(),
+                      onPrimaryAction: () => _handleInvitationAction(
+                        context: context,
+                        invitation: inv,
+                        action: InvitationRequestResponse.accept,
+                      ),
+                    );
+                  },
+                );
+              },
             );
           },
         ),
