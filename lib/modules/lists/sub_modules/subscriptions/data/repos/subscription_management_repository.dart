@@ -1,7 +1,7 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/coupon_validation_result.dart';
@@ -9,8 +9,6 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/mode
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:dio/dio.dart';
 
 /// Repository for subscription management features (Web only).
 /// This is separate from the existing SubscriptionRepository which handles
@@ -36,8 +34,9 @@ class SubscriptionManagementRepository extends AbstractRepository {
       final List<dynamic> dataList =
           response.data?['data'] as List<dynamic>? ?? <dynamic>[];
       final List<SubscriptionPlan> plans = dataList
-          .map((dynamic item) =>
-              SubscriptionPlan.fromJson(item as Map<String, dynamic>))
+          .map(
+            (item) => SubscriptionPlan.fromJson(item as Map<String, dynamic>),
+          )
           .toList();
 
       return Right<ApiException, List<SubscriptionPlan>>(plans);
@@ -127,19 +126,19 @@ class SubscriptionManagementRepository extends AbstractRepository {
 
       // Try multiple paths for the redirect URL
       final Map<String, dynamic>? data = response.data;
-      final Map<String, dynamic>? innerData = 
-          data?['data'] is Map<String, dynamic> 
-              ? data!['data'] as Map<String, dynamic> 
-              : null;
-      final Map<String, dynamic>? transaction = 
+      final Map<String, dynamic>? innerData =
+          data?['data'] is Map<String, dynamic>
+          ? data!['data'] as Map<String, dynamic>
+          : null;
+      final Map<String, dynamic>? transaction =
           data?['transaction'] is Map<String, dynamic>
-              ? data!['transaction'] as Map<String, dynamic>
-              : innerData?['transaction'] is Map<String, dynamic>
-                  ? innerData!['transaction'] as Map<String, dynamic>
-                  : null;
+          ? data!['transaction'] as Map<String, dynamic>
+          : innerData?['transaction'] is Map<String, dynamic>
+          ? innerData!['transaction'] as Map<String, dynamic>
+          : null;
 
       // Check various paths where the URL might be
-      final String? redirectUrl = 
+      final String? redirectUrl =
           transaction?['url']?.toString() ??
           data?['redirect_url']?.toString() ??
           innerData?['redirect_url']?.toString() ??
@@ -179,7 +178,9 @@ class SubscriptionManagementRepository extends AbstractRepository {
       );
 
       return Right<ApiException, PaymentVerificationResult>(
-        PaymentVerificationResult.fromJson(response.data ?? <String, dynamic>{}),
+        PaymentVerificationResult.fromJson(
+          response.data ?? <String, dynamic>{},
+        ),
       );
     } on ApiException catch (error) {
       return Left<ApiException, PaymentVerificationResult>(error);
@@ -199,10 +200,7 @@ class SubscriptionManagementRepository extends AbstractRepository {
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: endpoint,
-        body: <String, dynamic>{
-          'plan_id': planId,
-          'coupon': couponCode.trim(),
-        },
+        body: <String, dynamic>{'plan_id': planId, 'coupon': couponCode.trim()},
       );
 
       return Right<ApiException, CouponValidationResult>(
@@ -219,22 +217,24 @@ class SubscriptionManagementRepository extends AbstractRepository {
 
   /// Returns the invoice endpoint path for a subscription.
   /// The caller should construct the full URL and open in browser.
-  String getInvoiceEndpoint(String subscriptionId) {
-    return Endpoints.salonSubscriptionsInvoice(subscriptionId);
-  }
+  String getInvoiceEndpoint(String subscriptionId) =>
+      Endpoints.salonSubscriptionsInvoice(subscriptionId);
 
   /// Downloads the invoice bytes for a subscription.
   Future<Either<ApiException, Uint8List>> downloadInvoiceByBytes(
     String subscriptionId,
   ) async {
     final String endpoint = getInvoiceEndpoint(subscriptionId);
+
     try {
-      final Response<Uint8List> response = await apiBaseHelper.dio.get<Uint8List>(
-        endpoint,
-        options: Options(responseType: ResponseType.bytes),
-      );
+      final Response<Uint8List> response = await apiBaseHelper.dio
+          .get<Uint8List>(
+            endpoint,
+            options: Options(responseType: ResponseType.bytes),
+          );
 
       final Uint8List? bytes = response.data;
+
       if (bytes == null || bytes.isEmpty) {
         return Left<ApiException, Uint8List>(
           UnknownException(
@@ -245,6 +245,31 @@ class SubscriptionManagementRepository extends AbstractRepository {
       }
 
       return Right<ApiException, Uint8List>(bytes);
+    } on DioException catch (dioError) {
+      // Parse the response body to extract the backend error message
+      String errorMessage = dioError.message ?? dioError.toString();
+      final dynamic responseData = dioError.response?.data;
+
+      if (responseData is Uint8List) {
+        try {
+          final String jsonString = String.fromCharCodes(responseData);
+
+          final Map<String, dynamic> jsonData =
+              json.decode(jsonString) as Map<String, dynamic>;
+          if (jsonData.containsKey('message') && jsonData['message'] != null) {
+            errorMessage = jsonData['message'].toString();
+          }
+        } catch (e) {}
+      } else if (responseData is Map<String, dynamic>) {
+        if (responseData.containsKey('message') &&
+            responseData['message'] != null) {
+          errorMessage = responseData['message'].toString();
+        }
+      }
+
+      return Left<ApiException, Uint8List>(
+        UnknownException(message: errorMessage, url: endpoint),
+      );
     } catch (error) {
       return Left<ApiException, Uint8List>(
         UnknownException(message: error.toString(), url: endpoint),
