@@ -56,6 +56,9 @@ abstract class LocaleKeys {
   static const invitation_code = 'invitation_code';
   static const invalid_invitation_code = 'invalid_invitation_code';
   static const cancel = 'cancel';
+  static const view = 'view';
+  static const dismiss = 'dismiss';
+  static const hide = 'hide';
   static const configurations = 'configurations';
   static const direction = 'direction';
   static const detail = 'detail';

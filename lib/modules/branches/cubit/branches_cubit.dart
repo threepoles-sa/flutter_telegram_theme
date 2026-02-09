@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/invitations/invitation_request.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
@@ -10,6 +11,7 @@ import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'branches_state.dart';
 
@@ -30,6 +32,8 @@ class BranchesCubit extends Cubit<BranchesState> {
       // Fire-and-forget: join process updates cubit state when done.
       joinByInviteCode(inviteCode);
     }
+    // Fetch invitations on initialization
+    _fetchInvitations();
   }
 
   Future<void> loadBranches() async {
@@ -146,5 +150,54 @@ class BranchesCubit extends Cubit<BranchesState> {
     }
 
     return result;
+  }
+
+  /// Fetch both salon and user invitations on initialization
+  Future<void> _fetchInvitations() async {
+    try {
+      // Run both requests in parallel
+      final List<Either<ApiException, List<InvitationRequest>>> results =
+          await Future.wait(<Future<Either<ApiException, List<InvitationRequest>>>>[
+            salonRepository.getSalonInvitations(),
+            salonRepository.getUserInvitations(),
+          ]);
+
+      final Either<ApiException, List<InvitationRequest>>
+      salonInvitationsResult = results[0];
+      final Either<ApiException, List<InvitationRequest>>
+      userInvitationsResult = results[1];
+
+      final List<InvitationRequest> salonInvitations = salonInvitationsResult
+          .fold(
+            (_) => <InvitationRequest>[],
+            (List<InvitationRequest> invitations) => invitations,
+          );
+
+      final List<InvitationRequest> userInvitations = userInvitationsResult
+          .fold(
+            (_) => <InvitationRequest>[],
+            (List<InvitationRequest> invitations) => invitations,
+          );
+
+      // Only emit if there are invitations
+      logger.i('Fetched ${salonInvitations.length} salon invitations and '
+          '${userInvitations.length} user invitations');
+      if (salonInvitations.isNotEmpty || userInvitations.isNotEmpty) {
+        emit(
+          state.copyWith(
+            salonInvitations: salonInvitations,
+            userInvitations: userInvitations,
+            hasNewInvitations: true,
+          ),
+        );
+      }
+    } catch (_) {
+      // Non-fatal: ignore unexpected errors to avoid breaking the branches screen
+    }
+  }
+
+  /// Mark invitations as shown (called after toasts are displayed)
+  void markInvitationsShown() {
+    emit(state.copyWith(hasNewInvitations: false));
   }
 }

@@ -4,9 +4,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
@@ -18,11 +20,13 @@ import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_ty
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
+import 'package:salon_template/widgets/platform_message_card.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 
 @RoutePage()
 class BranchesView extends StatefulWidget {
@@ -43,6 +47,107 @@ class _BranchesViewState extends State<BranchesView> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _showInvitationToast({
+    required BuildContext context,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    toastification.showCustom(
+      context: context,
+      autoCloseDuration: const Duration(seconds: 10),
+      alignment: const Alignment(0, 0.88),
+      dismissDirection: DismissDirection.vertical,
+      builder: (BuildContext context, ToastificationItem item) {
+        double dy = 0;
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onVerticalDragStart: (_) {
+                // pause auto-close timer while user interacts
+                try {
+                  item.pause();
+                } catch (_) {}
+              },
+              onVerticalDragUpdate: (DragUpdateDetails details) {
+                setState(() => dy += details.delta.dy);
+              },
+              onVerticalDragEnd: (DragEndDetails details) {
+                final bool swipedFarEnough = dy.abs() > 80;
+                final bool swipedFastEnough =
+                    details.primaryVelocity != null &&
+                    details.primaryVelocity!.abs() > 400;
+                if (swipedFarEnough || swipedFastEnough) {
+                  toastification.dismiss(item);
+                  return;
+                }
+
+                // animate back to origin
+                setState(() => dy = 0);
+
+                // resume auto-close timer
+                try {
+                  item.start();
+                } catch (_) {}
+              },
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: dy),
+                duration: const Duration(milliseconds: 180),
+                builder: (BuildContext context, double value, Widget? child) {
+                  final double opacity = (1 - (value.abs() / 400)).clamp(
+                    0.0,
+                    1.0,
+                  );
+                  return Transform.translate(
+                    offset: Offset(0, value),
+                    child: Opacity(opacity: opacity, child: child),
+                  );
+                },
+                child: Container(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x26000000),
+                        offset: Offset(0, -4),
+                        blurRadius: 50,
+                        spreadRadius: 0,
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: PlatformMessageCard(
+                      margin: EdgeInsets.zero,
+                      padding: const EdgeInsets.all(12),
+                      leading: SvgPicture.asset(
+                        AppStrings.mapBeautySalonIcon,
+                        width: 30,
+                        height: 30,
+                      ),
+                      title: Text(LocaleKeys.salon_invitation_request.tr()),
+                      description: Text(title),
+                      primaryActionText: LocaleKeys.view.tr(),
+                      secondaryActionText: LocaleKeys.hide.tr(),
+                      onPrimaryAction: () {
+                        // Ensure toast is dismissed before navigation
+                        toastification.dismiss(item);
+                        onTap();
+                      },
+                      onSecondaryAction: () => toastification.dismiss(item),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        );
+      },
+    );
   }
 
   @override
@@ -70,24 +175,47 @@ class _BranchesViewState extends State<BranchesView> {
             ),
             inviteCode: widget.invitationCode,
           )..loadBranches(),
-          child: BlocListener<BranchesCubit, BranchesState>(
-            listenWhen: (BranchesState previous, BranchesState current) =>
-                previous.joinStatus != current.joinStatus ||
-                previous.errorMessage != current.errorMessage,
-            listener: (BuildContext context, BranchesState state) {
+          child: MultiBlocListener(
+            listeners: <BlocListener<dynamic, dynamic>>[
               // Handle invite code join result
-              if (state.joinStatus.isFailure &&
-                  widget.invitationCode != null &&
-                  state.errorMessage != null) {
-                context.showErrorSnackBar(message: state.errorMessage!);
-              } else if (state.joinStatus.isSuccess) {
-                // Show localized success message and reload branches
-                context.showSuccessSnackBar(
-                  message: LocaleKeys.join_request_sent.tr(),
-                );
-                context.read<BranchesCubit>().loadBranches();
-              }
-            },
+              BlocListener<BranchesCubit, BranchesState>(
+                listenWhen: (BranchesState previous, BranchesState current) =>
+                    previous.joinStatus != current.joinStatus ||
+                    previous.errorMessage != current.errorMessage,
+                listener: (BuildContext context, BranchesState state) {
+                  if (state.joinStatus.isFailure &&
+                      widget.invitationCode != null &&
+                      state.errorMessage != null) {
+                    context.showErrorSnackBar(message: state.errorMessage!);
+                  } else if (state.joinStatus.isSuccess) {
+                    context.showSuccessSnackBar(
+                      message: LocaleKeys.join_request_sent.tr(),
+                    );
+                    context.read<BranchesCubit>().loadBranches();
+                  }
+                },
+              ),
+              // Handle invitation notifications
+              BlocListener<BranchesCubit, BranchesState>(
+                listenWhen: (BranchesState previous, BranchesState current) =>
+                    current.hasNewInvitations && !previous.hasNewInvitations,
+                listener: (BuildContext context, BranchesState state) {
+                  // Show notifications for salon invitations (join requests from users)
+                  if (state.salonInvitations.isNotEmpty ||
+                      state.userInvitations.isNotEmpty) {
+                    _showInvitationToast(
+                      context: context,
+                      title: LocaleKeys.join_requests.tr(),
+                      onTap: () =>
+                          context.router.push(const UserInvitationsRoute()),
+                    );
+                  }
+
+                  // Mark invitations as shown after displaying toasts
+                  context.read<BranchesCubit>().markInvitationsShown();
+                },
+              ),
+            ],
             child: Column(
               children: <Widget>[
                 Expanded(

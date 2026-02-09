@@ -9,6 +9,9 @@ class BranchesState extends Equatable {
   final String? expandedOrganizationId;
   final String? switchingBranchId;
   final RequestStatus joinStatus;
+  final List<InvitationRequest> salonInvitations;
+  final List<InvitationRequest> userInvitations;
+  final bool hasNewInvitations;
 
   const BranchesState({
     this.status = RequestStatus.initial,
@@ -19,6 +22,9 @@ class BranchesState extends Equatable {
     this.expandedOrganizationId,
     this.switchingBranchId,
     this.joinStatus = RequestStatus.initial,
+    this.salonInvitations = const <InvitationRequest>[],
+    this.userInvitations = const <InvitationRequest>[],
+    this.hasNewInvitations = false,
   });
 
   BranchesState copyWith({
@@ -32,6 +38,9 @@ class BranchesState extends Equatable {
     String? switchingBranchId,
     bool clearSwitchingBranchId = false,
     RequestStatus? joinStatus,
+    List<InvitationRequest>? salonInvitations,
+    List<InvitationRequest>? userInvitations,
+    bool? hasNewInvitations,
   }) => BranchesState(
     status: status ?? this.status,
     organizations: organizations ?? this.organizations,
@@ -44,6 +53,9 @@ class BranchesState extends Equatable {
         ? null
         : switchingBranchId ?? this.switchingBranchId,
     joinStatus: joinStatus ?? this.joinStatus,
+    salonInvitations: salonInvitations ?? this.salonInvitations,
+    userInvitations: userInvitations ?? this.userInvitations,
+    hasNewInvitations: hasNewInvitations ?? this.hasNewInvitations,
   );
 
   @override
@@ -56,5 +68,8 @@ class BranchesState extends Equatable {
     expandedOrganizationId,
     switchingBranchId,
     joinStatus,
+    salonInvitations,
+    userInvitations,
+    hasNewInvitations,
   ];
 }
