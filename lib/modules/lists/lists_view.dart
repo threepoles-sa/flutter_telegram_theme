@@ -337,43 +337,7 @@ class ListsView extends StatelessWidget {
                                   ? appRouter.push(const SwitchAccountRoute())
                                   : null,
                             ),
-                            // InkWell(
-                            //   // onTap: () => appRouter.push(BranchesRoute()),
-                            //   child: Container(
-                            //     padding: const EdgeInsets.symmetric(
-                            //       vertical: 22,
-                            //       horizontal: 16,
-                            //     ),
-                            //     alignment: Alignment.center,
-                            //     decoration: const BoxDecoration(
-                            //       border: Border(
-                            //         top: BorderSide(color: kWhiteColor200),
-                            //       ),
-                            //       borderRadius: BorderRadius.only(
-                            //         bottomLeft: Radius.circular(16),
-                            //         bottomRight: Radius.circular(16),
-                            //       ),
-                            //     ),
-                            //     child: Row(
-                            //       crossAxisAlignment: CrossAxisAlignment.center,
-                            //       children: <Widget>[
-                            //         const Gap(14),
-                            //         const Spacer(),
-
-                            //         Text(
-                            //           LocaleKeys.change_branch.tr(),
-                            //           style: textTheme.bodyLarge,
-                            //         ),
-                            //         const Spacer(),
-                            //         SvgPicture.asset(
-                            //           AppStrings.switchIcon,
-                            //           width: 14,
-                            //           height: 14,
-                            //         ),
-                            //       ],
-                            //     ),
-                            //   ),
-                            // ),
+                            
                             // Switch Branch
                             PatternGridTile(
                               position: PatternGridTilePosition.middle,
@@ -385,7 +349,7 @@ class ListsView extends StatelessWidget {
                                 ),
                               ),
                               borderSides: borderSides,
-                              title: LocaleKeys.change_branch.tr(),
+                              title: LocaleKeys.change_salon.tr(),
                               onTap: () => context.router.push(BranchesRoute()),
                             ),
                             PatternGridTile(
@@ -1341,6 +1305,50 @@ class ListsView extends StatelessWidget {
                                 ],
                               ),
                             ),
+                      ),
+
+                      
+                    if (flavor.isNotProduction)
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text('User Data: ', style: textTheme.titleLarge),
+                              kVerticalSpace,
+                              SelectableText(
+                                user
+                                    .toJson()
+                                    .entries
+                                    .map(
+                                      (MapEntry<String, dynamic> e) =>
+                                          '${e.key}: ${e.value}',
+                                    )
+                                    .join('\n'),
+                                textDirection: TextDirection.ltr,
+                                style: textTheme.titleMedium,
+                              ),
+                              kVerticalSpace,
+                              kVerticalSpace,
+                              Text('Salon Data: ', style: textTheme.titleLarge),
+                              kVerticalSpace,
+                              SelectableText(
+                                salon
+                                    .toJson()
+                                    .entries
+                                    .map(
+                                      (MapEntry<String, dynamic> e) =>
+                                          '${e.key}: ${e.value}',
+                                    )
+                                    .join('\n'),
+                                textDirection: TextDirection.ltr,
+                                style: textTheme.titleMedium,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   );
