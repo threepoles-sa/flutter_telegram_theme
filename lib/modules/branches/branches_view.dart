@@ -26,6 +26,7 @@ import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 
 @RoutePage()
@@ -62,89 +63,90 @@ class _BranchesViewState extends State<BranchesView> {
       builder: (BuildContext context, ToastificationItem item) {
         double dy = 0;
         return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setState) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onVerticalDragStart: (_) {
-                // pause auto-close timer while user interacts
-                try {
-                  item.pause();
-                } catch (_) {}
-              },
-              onVerticalDragUpdate: (DragUpdateDetails details) {
-                setState(() => dy += details.delta.dy);
-              },
-              onVerticalDragEnd: (DragEndDetails details) {
-                final bool swipedFarEnough = dy.abs() > 80;
-                final bool swipedFastEnough =
-                    details.primaryVelocity != null &&
-                    details.primaryVelocity!.abs() > 400;
-                if (swipedFarEnough || swipedFastEnough) {
-                  toastification.dismiss(item);
-                  return;
-                }
-
-                // animate back to origin
-                setState(() => dy = 0);
-
-                // resume auto-close timer
-                try {
-                  item.start();
-                } catch (_) {}
-              },
-              child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0, end: dy),
-                duration: const Duration(milliseconds: 180),
-                builder: (BuildContext context, double value, Widget? child) {
-                  final double opacity = (1 - (value.abs() / 400)).clamp(
-                    0.0,
-                    1.0,
-                  );
-                  return Transform.translate(
-                    offset: Offset(0, value),
-                    child: Opacity(opacity: opacity, child: child),
-                  );
+          builder: (BuildContext context, StateSetter setState) =>
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragStart: (_) {
+                  // pause auto-close timer while user interacts
+                  try {
+                    item.pause();
+                  } catch (_) {}
                 },
-                child: Container(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: const <BoxShadow>[
-                      BoxShadow(
-                        color: Color(0x26000000),
-                        offset: Offset(0, -4),
-                        blurRadius: 50,
-                        spreadRadius: 0,
+                onVerticalDragUpdate: (DragUpdateDetails details) {
+                  setState(() => dy += details.delta.dy);
+                },
+                onVerticalDragEnd: (DragEndDetails details) {
+                  final bool swipedFarEnough = dy.abs() > 80;
+                  final bool swipedFastEnough =
+                      details.primaryVelocity != null &&
+                      details.primaryVelocity!.abs() > 400;
+                  if (swipedFarEnough || swipedFastEnough) {
+                    toastification.dismiss(item);
+                    return;
+                  }
+
+                  // animate back to origin
+                  setState(() => dy = 0);
+
+                  // resume auto-close timer
+                  try {
+                    item.start();
+                  } catch (_) {}
+                },
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: dy),
+                  duration: const Duration(milliseconds: 180),
+                  builder: (BuildContext context, double value, Widget? child) {
+                    final double opacity = (1 - (value.abs() / 400)).clamp(
+                      0.0,
+                      1.0,
+                    );
+                    return Transform.translate(
+                      offset: Offset(0, value),
+                      child: Opacity(opacity: opacity, child: child),
+                    );
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: const <BoxShadow>[
+                        BoxShadow(
+                          color: Color(0x26000000),
+                          offset: Offset(0, -4),
+                          blurRadius: 50,
+                          spreadRadius: 0,
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: PlatformMessageCard(
+                        margin: EdgeInsets.zero,
+                        padding: const EdgeInsets.all(12),
+                        leading: SvgPicture.asset(
+                          AppStrings.mapBeautySalonIcon,
+                          width: 30,
+                          height: 30,
+                        ),
+                        title: Text(LocaleKeys.salon_invitation_request.tr()),
+                        description: Text(title),
+                        primaryActionText: LocaleKeys.view.tr(),
+                        secondaryActionText: LocaleKeys.hide.tr(),
+                        onPrimaryAction: () {
+                          // Ensure toast is dismissed before navigation
+                          toastification.dismiss(item);
+                          onTap();
+                        },
+                        onSecondaryAction: () => toastification.dismiss(item),
                       ),
-                    ],
-                  ),
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: PlatformMessageCard(
-                      margin: EdgeInsets.zero,
-                      padding: const EdgeInsets.all(12),
-                      leading: SvgPicture.asset(
-                        AppStrings.mapBeautySalonIcon,
-                        width: 30,
-                        height: 30,
-                      ),
-                      title: Text(LocaleKeys.salon_invitation_request.tr()),
-                      description: Text(title),
-                      primaryActionText: LocaleKeys.view.tr(),
-                      secondaryActionText: LocaleKeys.hide.tr(),
-                      onPrimaryAction: () {
-                        // Ensure toast is dismissed before navigation
-                        toastification.dismiss(item);
-                        onTap();
-                      },
-                      onSecondaryAction: () => toastification.dismiss(item),
                     ),
                   ),
                 ),
               ),
-            ),
         );
       },
     );
@@ -445,13 +447,16 @@ class _BranchesViewState extends State<BranchesView> {
                                           },
                                           switchingBranchId:
                                               state.switchingBranchId,
-                                          onAddBranch: () =>
-                                              context.router.push(
-                                                OnboardingRoute(
-                                                  flowType: OnboardingFlowType
-                                                      .newBranch,
-                                                ),
+                                          onAddBranch: () {
+                                            logger.i('Navigating to onboarding flow for new branch creation under organization ${org.name} (ID: ${org.id})');
+                                            context.router.push(
+                                              OnboardingRoute(
+                                                flowType: OnboardingFlowType
+                                                    .newBranch,
+                                                organizationId: org.id,
                                               ),
+                                            );
+                                          },
                                         ),
                                       ),
                                     ),

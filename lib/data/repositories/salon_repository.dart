@@ -5,6 +5,8 @@ import 'package:injectable/injectable.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_salon_data_source.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/invitations/invitation_request.dart';
+import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/utilities/timezone_helper.dart';
@@ -22,14 +24,11 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/utilities/date_time_utils.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:salon_template/data/models/invitations/invitation_request.dart';
-import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:world_countries/world_countries.dart';
-import 'dart:convert';
 
 @injectable
 class SalonRepository extends AbstractRepository {
@@ -258,6 +257,7 @@ class SalonRepository extends AbstractRepository {
   /// Otherwise it falls back to `/salons`.
   Future<Either<ApiException, Salon>> createBranch({
     required String name,
+    required String organizationId,
     PlaceGeometry? placeGeometry,
     MultipartFile? salonLogo,
     MultipartFile? commercialRegister,
@@ -284,6 +284,7 @@ class SalonRepository extends AbstractRepository {
 
       final Map<String, dynamic> body = _cloneMultipartFiles(<String, dynamic>{
         'name': name,
+        'organization_id': organizationId,
         if (countryCode != null && countryCode.isNotEmpty)
           'country_code': countryCode,
         if (placeGeometry != null) 'location': placeGeometry.toJson(),

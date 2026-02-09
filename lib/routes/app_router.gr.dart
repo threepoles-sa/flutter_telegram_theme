@@ -1118,6 +1118,7 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
     bool isLoginMode = false,
     bool isCompleteAccount = false,
     OnboardingFlowType flowType = OnboardingFlowType.standard,
+    String? organizationId,
     List<PageRouteInfo>? children,
   }) : super(
          OnboardingRoute.name,
@@ -1126,6 +1127,7 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
            isLoginMode: isLoginMode,
            isCompleteAccount: isCompleteAccount,
            flowType: flowType,
+           organizationId: organizationId,
          ),
          initialChildren: children,
        );
@@ -1143,6 +1145,7 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
         isLoginMode: args.isLoginMode,
         isCompleteAccount: args.isCompleteAccount,
         flowType: args.flowType,
+        organizationId: args.organizationId,
       );
     },
   );
@@ -1154,6 +1157,7 @@ class OnboardingRouteArgs {
     this.isLoginMode = false,
     this.isCompleteAccount = false,
     this.flowType = OnboardingFlowType.standard,
+    this.organizationId,
   });
 
   final Key? key;
@@ -1164,9 +1168,11 @@ class OnboardingRouteArgs {
 
   final OnboardingFlowType flowType;
 
+  final String? organizationId;
+
   @override
   String toString() {
-    return 'OnboardingRouteArgs{key: $key, isLoginMode: $isLoginMode, isCompleteAccount: $isCompleteAccount, flowType: $flowType}';
+    return 'OnboardingRouteArgs{key: $key, isLoginMode: $isLoginMode, isCompleteAccount: $isCompleteAccount, flowType: $flowType, organizationId: $organizationId}';
   }
 
   @override
@@ -1176,7 +1182,8 @@ class OnboardingRouteArgs {
     return key == other.key &&
         isLoginMode == other.isLoginMode &&
         isCompleteAccount == other.isCompleteAccount &&
-        flowType == other.flowType;
+        flowType == other.flowType &&
+        organizationId == other.organizationId;
   }
 
   @override
@@ -1184,7 +1191,8 @@ class OnboardingRouteArgs {
       key.hashCode ^
       isLoginMode.hashCode ^
       isCompleteAccount.hashCode ^
-      flowType.hashCode;
+      flowType.hashCode ^
+      organizationId.hashCode;
 }
 
 /// generated route for

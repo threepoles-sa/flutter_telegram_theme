@@ -37,11 +37,17 @@ class OnboardingView extends StatefulWidget {
     this.isLoginMode = false,
     this.isCompleteAccount = false,
     this.flowType = OnboardingFlowType.standard,
-  });
+    this.organizationId,
+  }):   assert(
+          flowType != OnboardingFlowType.newBranch || organizationId != null,
+          'organizationId must be provided for newBranch flow and must be null for other flows',
+        );
 
   final bool isLoginMode;
   final bool isCompleteAccount;
   final OnboardingFlowType flowType;
+  /// Optional organization ID to use for new branch creation. Should be provided when flowType is newBranch.
+  final String? organizationId;
 
   @override
   State<OnboardingView> createState() => _OnboardingViewState();
@@ -117,6 +123,7 @@ class _OnboardingViewState extends State<OnboardingView> {
               userId: '0',
               salonId: '0',
             ),
+            organizationId: widget.organizationId,
             eventSender: GetIt.I.isRegistered<EventSender>()
                 ? GetIt.I<EventSender>()
                 : null,

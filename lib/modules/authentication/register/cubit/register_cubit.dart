@@ -33,6 +33,8 @@ import 'package:world_countries/world_countries.dart' hide Country;
 part 'register_state.dart';
 
 class RegisterCubit extends Cubit<RegisterState> {
+  /// Optional organization ID for new branch creation
+  final String? organizationId; 
   final SalonRepository _salonRepository;
   final EventSender? eventSender;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
@@ -50,6 +52,7 @@ class RegisterCubit extends Cubit<RegisterState> {
     this.eventSender,
     this.onRegistrationComplete,
     this.flowType = OnboardingFlowType.standard,
+    this.organizationId,
     String? initialCountryCode,
     String? initialPhoneNumber,
   }) : super(
@@ -357,6 +360,7 @@ class RegisterCubit extends Cubit<RegisterState> {
       final Either<ApiException, dynamic> result = await _salonRepository
           .createBranch(
             name: state.salonName ?? '',
+            organizationId: organizationId ?? '',
             placeGeometry: state.placeGeometry,
             salonLogo: salonLogo,
             commercialRegister: commercialRegister,
