@@ -208,10 +208,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                       fillWidth: true,
                       backgroundColor: kTransparent,
                       slim: true,
-                      tabs: <String>[
-                        LocaleKeys.salon.tr(),
-                        LocaleKeys.specialists.tr(),
-                      ],
+                      tabs: <String>[LocaleKeys.salon, LocaleKeys.specialists],
                     )
                   : null,
             ),

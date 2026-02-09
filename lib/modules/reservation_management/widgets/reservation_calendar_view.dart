@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -54,6 +55,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
   @override
   void initState() {
     super.initState();
+
     _selectedMonth = DateTime(_today.year, _today.month);
     _allMonths = _generateMonthsList();
 
@@ -92,6 +94,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
   void dispose() {
     _pageController.dispose();
     _monthScrollController.dispose();
+
     super.dispose();
   }
 
@@ -498,17 +501,21 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
     onTap: reservations.isEmpty
         ? null
         : () => widget.onDayTap(date, reservations),
-    onLongPress: widget.onTimeLongPress != null
+    onLongPress: !kIsWeb && widget.onTimeLongPress != null
         ? () {
             // For month view long-press, pass date-only (midnight) and hasTime=false
-            final DateTime dateTime = DateTime(
-              date.year,
-              date.month,
-              date.day,
-              0,
-              0,
+            widget.onTimeLongPress!(
+              DateTime(date.year, date.month, date.day),
+              false,
             );
-            widget.onTimeLongPress!(dateTime, false);
+          }
+        : null,
+    onSecondaryTap: kIsWeb && widget.onTimeLongPress != null
+        ? () {
+            widget.onTimeLongPress!(
+              DateTime(date.year, date.month, date.day),
+              false,
+            );
           }
         : null,
     child: Hero(

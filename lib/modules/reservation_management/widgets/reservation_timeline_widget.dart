@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 
 /// Generic timeline widget for displaying reservations in a day timeline view

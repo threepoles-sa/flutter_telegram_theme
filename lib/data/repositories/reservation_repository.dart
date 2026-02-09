@@ -155,11 +155,11 @@ class ReservationRepository extends AbstractRepository {
 
       final Map<String, dynamic> queryParameters = <String, dynamic>{
         if (filterData?.isDateFilterNotEmpty ?? false) ...<String, dynamic>{
-          'start_time': filterData!.startDate!.toServerDateOnlyFormat,
+          'start_time': filterData!.startDate!.toLocalServerDateOnlyFormat,
           'end_time':
               (filterData.endDate ??
                       filterData.startDate?.add(const Duration(days: 1)))
-                  ?.toServerDateOnlyFormat,
+                  ?.toLocalServerDateOnlyFormat,
         },
         ...<String, dynamic>{
           if (filterData?.paymentMethods != null)
@@ -564,7 +564,7 @@ class ReservationRepository extends AbstractRepository {
                       'created_by_id': reservation.createdBy,
                       'user_id': reservation.specialistId,
                       'customer_id': newClient?.id,
-                      'payment_method': reservation.paymentMethod.name,
+                      // 'payment_method': reservation.paymentMethod.name,
                       'start_time': _formatToServerTimezone(
                         reservation.startTime,
                       ),
@@ -713,7 +713,8 @@ class ReservationRepository extends AbstractRepository {
               if (newClientId != null || clearClient)
                 'customer_id': newClientId,
               'amount': reservation.totalPrice,
-              'payment_method': reservation.paymentMethod.name,
+              if (!reservation.status.isCompleted)
+                'payment_method': reservation.paymentMethod.name,
               'start_time': _formatToServerTimezone(reservation.startTime),
               'end_time': _formatToServerTimezone(reservation.finishTime),
               'CardPaymentTotal': reservation.totalPriceCredit,

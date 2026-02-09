@@ -12,12 +12,13 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/app_choice_chip.dart';
-import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:salon_template/modules/reservation_management/widgets/filters/year_selector.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class PurchasesFilterButton extends StatelessWidget {
@@ -127,9 +128,7 @@ class PurchasesFiltersSheet {
     bool currentIsAllMonthsSelected = filterData.isAllMonthsSelected;
     final DateRangePickerController dateRangeController =
         DateRangePickerController();
-    final TextEditingController selectedYear = TextEditingController(
-      text: (dateRange.startDate ?? DateTime.now()).year.toString(),
-    );
+    DateTime selectedYear = dateRange.startDate ?? DateTime.now();
     final PageController datePageController = PageController(
       initialPage: currentIsDateFilterFixed ? 1 : 0,
     );
@@ -152,186 +151,187 @@ class PurchasesFiltersSheet {
             borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
           ),
           child: StatefulBuilder(
-            builder:
-                (
-                  BuildContext statefulContext,
-                  void Function(void Function()) setState,
-                ) {
-                  final List<_GlobalFilterSection>
-                  sections = <_GlobalFilterSection>[
-                    _GlobalFilterSection(
-                      id: LocaleKeys.sort,
-                      title: LocaleKeys.sort.tr(),
-                      builder: () => Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          _buildSortTile(
-                            context: context,
-                            label: LocaleKeys.newest.tr(),
-                            value: SortBy.newest,
-                            groupValue: sortBy,
-                            onChanged: (SortBy? value) =>
-                                setState(() => sortBy = value),
-                          ),
-                          _buildSortTile(
-                            context: context,
-                            label: LocaleKeys.oldest.tr(),
-                            value: SortBy.oldest,
-                            groupValue: sortBy,
-                            onChanged: (SortBy? value) =>
-                                setState(() => sortBy = value),
-                          ),
-                          _buildSortTile(
-                            context: context,
-                            label: LocaleKeys.the_highest_cost.tr(),
-                            value: SortBy.highest,
-                            groupValue: sortBy,
-                            onChanged: (SortBy? value) =>
-                                setState(() => sortBy = value),
-                          ),
-                          _buildSortTile(
-                            context: context,
-                            label: LocaleKeys.the_lowest_cost.tr(),
-                            value: SortBy.lowest,
-                            groupValue: sortBy,
-                            onChanged: (SortBy? value) =>
-                                setState(() => sortBy = value),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
+            builder: (BuildContext statefulContext, void Function(void Function()) setState) {
+              final List<_GlobalFilterSection>
+              sections = <_GlobalFilterSection>[
+                _GlobalFilterSection(
+                  id: LocaleKeys.sort,
+                  title: LocaleKeys.sort.tr(),
+                  builder: () => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      _buildSortTile(
+                        context: context,
+                        label: LocaleKeys.newest.tr(),
+                        value: SortBy.newest,
+                        groupValue: sortBy,
+                        onChanged: (SortBy? value) =>
+                            setState(() => sortBy = value),
                       ),
-                    ),
-                    _GlobalFilterSection(
-                      id: LocaleKeys.date,
-                      title: LocaleKeys.date.tr(),
-                      builder: () => Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: <Widget>[
-                          kVerticalSpace,
-                          Center(
-                            child: ToggleButtons(
-                              isSelected: <bool>[
-                                !currentIsDateFilterFixed,
-                                currentIsDateFilterFixed,
-                              ],
-                              onPressed: (int index) {
-                                setState(() {
-                                  currentIsDateFilterFixed = index == 1;
-                                });
-                                datePageController.animateToPage(
-                                  index,
-                                  duration: kThemeAnimationDuration,
-                                  curve: Curves.easeInOut,
-                                );
-                              },
-                              children: <Widget>[
-                                ToggleOption(
-                                  title: LocaleKeys.range.tr().capitalizeFirst,
-                                  isSelected: !currentIsDateFilterFixed,
-                                  minWidth: 120,
-                                ),
-                                ToggleOption(
-                                  title: LocaleKeys.months.tr().capitalizeFirst,
-                                  isSelected: currentIsDateFilterFixed,
-                                  minWidth: 120,
-                                ),
-                              ],
+                      _buildSortTile(
+                        context: context,
+                        label: LocaleKeys.oldest.tr(),
+                        value: SortBy.oldest,
+                        groupValue: sortBy,
+                        onChanged: (SortBy? value) =>
+                            setState(() => sortBy = value),
+                      ),
+                      _buildSortTile(
+                        context: context,
+                        label: LocaleKeys.the_highest_cost.tr(),
+                        value: SortBy.highest,
+                        groupValue: sortBy,
+                        onChanged: (SortBy? value) =>
+                            setState(() => sortBy = value),
+                      ),
+                      _buildSortTile(
+                        context: context,
+                        label: LocaleKeys.the_lowest_cost.tr(),
+                        value: SortBy.lowest,
+                        groupValue: sortBy,
+                        onChanged: (SortBy? value) =>
+                            setState(() => sortBy = value),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ),
+                ),
+                _GlobalFilterSection(
+                  id: LocaleKeys.date,
+                  title: LocaleKeys.date.tr(),
+                  builder: () => Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      kVerticalSpace,
+                      Center(
+                        child: ToggleButtons(
+                          isSelected: <bool>[
+                            !currentIsDateFilterFixed,
+                            currentIsDateFilterFixed,
+                          ],
+                          onPressed: (int index) {
+                            setState(() {
+                              currentIsDateFilterFixed = index == 1;
+                            });
+                            datePageController.animateToPage(
+                              index,
+                              duration: kThemeAnimationDuration,
+                              curve: Curves.easeInOut,
+                            );
+                          },
+                          children: <Widget>[
+                            ToggleOption(
+                              title: LocaleKeys.range.tr().capitalizeFirst,
+                              isSelected: !currentIsDateFilterFixed,
+                              minWidth: 120,
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          SizedBox(
-                            height: 420,
-                            child: PageView(
-                              controller: datePageController,
-                              physics: const NeverScrollableScrollPhysics(),
+                            ToggleOption(
+                              title: LocaleKeys.months.tr().capitalizeFirst,
+                              isSelected: currentIsDateFilterFixed,
+                              minWidth: 120,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 420,
+                        child: PageView(
+                          controller: datePageController,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: <Widget>[
+                            SfDateRangePicker(
+                              controller: dateRangeController,
+                              selectionMode: DateRangePickerSelectionMode.range,
+                              view: DateRangePickerView.month,
+                              initialSelectedRange: dateRange,
+                              showActionButtons: false,
+                              toggleDaySelection: true,
+                              showTodayButton: false,
+                              showNavigationArrow: true,
+                              backgroundColor: kTransparent,
+                              headerHeight: 90,
+                              headerStyle: DateRangePickerHeaderStyle(
+                                textAlign: TextAlign.center,
+                                textStyle: textTheme.titleLarge,
+                                backgroundColor: kTransparent,
+                              ),
+                              maxDate: DateTime.now(),
+                              onSelectionChanged:
+                                  (DateRangePickerSelectionChangedArgs args) {
+                                    if (args.value is PickerDateRange) {
+                                      final PickerDateRange picked =
+                                          args.value as PickerDateRange;
+                                      dateRangeController.selectedRange =
+                                          picked;
+                                      setState(() => dateRange = picked);
+                                    }
+                                  },
+                            ),
+
+                            Column(
                               children: <Widget>[
-                                SfDateRangePicker(
-                                  controller: dateRangeController,
-                                  selectionMode:
-                                      DateRangePickerSelectionMode.range,
-                                  view: DateRangePickerView.month,
-                                  initialSelectedRange: dateRange,
-                                  showActionButtons: false,
-                                  toggleDaySelection: true,
-                                  showTodayButton: false,
-                                  showNavigationArrow: true,
-                                  backgroundColor: kTransparent,
-                                  headerHeight: 90,
-                                  headerStyle: DateRangePickerHeaderStyle(
-                                    textAlign: TextAlign.center,
-                                    textStyle: textTheme.titleLarge,
-                                    backgroundColor: kTransparent,
-                                  ),
-                                  maxDate: DateTime.now(),
-                                  onSelectionChanged:
-                                      (
-                                        DateRangePickerSelectionChangedArgs
-                                        args,
-                                      ) {
-                                        if (args.value is PickerDateRange) {
-                                          final PickerDateRange picked =
-                                              args.value as PickerDateRange;
-                                          dateRangeController.selectedRange =
-                                              picked;
-                                          setState(() => dateRange = picked);
-                                        }
-                                      },
-                                ),
-                                Column(
-                                  children: <Widget>[
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12.0,
-                                      ),
-                                      child: BorderlessTextField(
-                                        controller: selectedYear,
-                                        readOnly: true,
-                                        suffixWidget: const Icon(
-                                          Icons.calendar_today_outlined,
-                                          color: kBlackColor,
-                                        ),
-                                        onTap: () => _showYearPicker(
-                                          statefulContext,
-                                          textTheme,
-                                          dateRange,
-                                          (PickerDateRange? updatedRange) {
-                                            setState(() {
-                                              final DateTime now =
-                                                  DateTime.now();
-                                              final int year =
-                                                  updatedRange
-                                                      ?.startDate
-                                                      ?.year ??
-                                                  now.year;
-                                              selectedYear.text = year
-                                                  .toString();
-                                              dateRange = PickerDateRange(
-                                                (dateRange?.startDate ?? now)
-                                                    .copyWith(year: year),
-                                                (dateRange?.endDate ?? now)
-                                                    .copyWith(year: year),
-                                              );
-                                            });
-                                          },
-                                        ),
-                                      ),
+                                // Year selector: horizontal scrollable list
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12.0,
                                     ),
-                                    GridView.builder(
-                                      shrinkWrap: true,
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      itemCount: 12,
-                                      gridDelegate:
-                                          const SliverGridDelegateWithFixedCrossAxisCount(
-                                            crossAxisCount: 4,
-                                            mainAxisSpacing: 1,
-                                            crossAxisSpacing: 8,
-                                            childAspectRatio: 16 / 9,
-                                          ),
-                                      itemBuilder: (BuildContext context, int index) {
+                                    child: Text(
+                                      LocaleKeys.year.tr().capitalizeFirst,
+                                      style: textTheme.titleMedium,
+                                    ),
+                                  ),
+                                ),
+                                kGap5,
+                                SizedBox(
+                                  height: 40,
+                                  child: YearSelector(
+                                    selectedYear: selectedYear,
+                                    onYearSelected: (DateTime yearDt) {
+                                      setState(() {
+                                        selectedYear = yearDt;
+                                        // reset month/year related flags
+                                        currentIsAllMonthsSelected = false;
+                                      });
+                                    },
+                                  ),
+                                ),
+                                kGap20,
+
+                                // Months grid
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12.0,
+                                    ),
+                                    child: Text(
+                                      LocaleKeys.month.tr().capitalizeFirst,
+                                      style: textTheme.titleMedium,
+                                    ),
+                                  ),
+                                ),
+                                kGap5,
+                                GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: 12,
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 4,
+                                        mainAxisSpacing: 12,
+                                        crossAxisSpacing: 12,
+                                        childAspectRatio: 2,
+                                      ),
+                                  itemBuilder:
+                                      (BuildContext context, int index) {
                                         final String month =
                                             DateTimeUtils.months[index];
                                         final bool isCurrentMonth =
+                                            selectedYear.year ==
+                                                DateTime.now().year &&
                                             DateTime.now().month == index + 1;
                                         final bool isSelected =
                                             dateRange?.startDate?.month ==
@@ -340,9 +340,7 @@ class PurchasesFiltersSheet {
 
                                         return GestureDetector(
                                           onTap: () {
-                                            final int year = int.parse(
-                                              selectedYear.text,
-                                            );
+                                            final int year = selectedYear.year;
                                             final int monthIndex = index + 1;
                                             final DateTime monthStart =
                                                 DateTime(year, monthIndex, 1);
@@ -360,587 +358,571 @@ class PurchasesFiltersSheet {
                                             currentIsAllMonthsSelected = false;
                                             setState(() {});
                                           },
-                                          child: Center(
-                                            child: Container(
-                                              width: double.maxFinite,
-                                              decoration: isSelected
-                                                  ? BoxDecoration(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            kBorderRadius,
-                                                          ),
+                                          child: Container(
+                                            width: double.maxFinite,
+                                            alignment: Alignment.center,
+                                            decoration: isSelected
+                                                ? BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          kBorderRadius,
+                                                        ),
+                                                    color: kPrimaryColor,
+                                                    border: Border.all(
                                                       color: kPrimaryColor,
-                                                      border: Border.all(
-                                                        color: kPrimaryColor,
-                                                      ),
-                                                    )
-                                                  : BoxDecoration(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            kBorderRadius,
-                                                          ),
-                                                      color: kWhiteColor100,
-                                                      border: isCurrentMonth
-                                                          ? Border.all(
-                                                              color:
-                                                                  kPrimaryColor,
-                                                            )
-                                                          : null,
                                                     ),
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      vertical: 8.0,
-                                                      horizontal: 15,
-                                                    ),
-                                                child: Text(
-                                                  month.tr(),
-                                                  softWrap: false,
-                                                  textAlign: TextAlign.center,
-                                                  style: textTheme.titleSmall
-                                                      ?.copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        color: isSelected
-                                                            ? kWhiteColor
-                                                            : isCurrentMonth
-                                                            ? kPrimaryColor
-                                                            : kDarkWhiteColor500,
-                                                      ),
-                                                ),
-                                              ),
+                                                  )
+                                                : BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          kBorderRadius,
+                                                        ),
+                                                    color: kWhiteColor100,
+                                                    border: isCurrentMonth
+                                                        ? Border.all(
+                                                            color:
+                                                                kPrimaryColor,
+                                                          )
+                                                        : null,
+                                                  ),
+
+                                            child: Text(
+                                              month.tr(),
+                                              softWrap: false,
+                                              textAlign: TextAlign.center,
+                                              style: textTheme.bodyLarge,
                                             ),
                                           ),
                                         );
                                       },
+                                ),
+                                Align(
+                                  alignment: Alignment.topCenter,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(
+                                        kBorderRadius,
+                                      ),
+                                      color: currentIsAllMonthsSelected
+                                          ? kPrimaryColor
+                                          : kWhiteColor100,
                                     ),
-                                    Center(
-                                      child: Container(
-                                        decoration: currentIsAllMonthsSelected
-                                            ? BoxDecoration(
-                                                borderRadius:
-                                                    const BorderRadius.all(
-                                                      Radius.circular(
-                                                        kBorderRadius,
-                                                      ),
-                                                    ),
-                                                color: kPrimaryColor,
-                                                border: Border.all(
-                                                  color:
-                                                      currentIsAllMonthsSelected
-                                                      ? kPrimaryColor
-                                                      : kBlackColor.withOpacity(
-                                                          0.8,
-                                                        ),
-                                                ),
-                                              )
-                                            : BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      kBorderRadius,
-                                                    ),
-                                                color: kWhiteColor100,
-                                              ),
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            final int year = int.parse(
-                                              selectedYear.text,
-                                            );
-                                            setState(() {
-                                              dateRange = PickerDateRange(
-                                                DateTime(year, 1, 1),
-                                                DateTime(year, 12, 31),
-                                              );
-                                              currentIsAllMonthsSelected =
-                                                  !currentIsAllMonthsSelected;
-                                            });
-                                          },
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 8.0,
-                                              horizontal: 18,
-                                            ),
-                                            child: Text(
-                                              LocaleKeys.all_months.tr(),
-                                              style: textTheme.titleSmall
-                                                  ?.copyWith(
-                                                    fontWeight: FontWeight.w500,
-                                                    color:
-                                                        currentIsAllMonthsSelected
-                                                        ? kWhiteColor
-                                                        : kDarkWhiteColor500,
-                                                  ),
-                                            ),
-                                          ),
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        final int year = selectedYear.year;
+                                        setState(() {
+                                          dateRange = PickerDateRange(
+                                            DateTime(year, 1, 1),
+                                            DateTime(year, 12, 31),
+                                          );
+                                          currentIsAllMonthsSelected =
+                                              !currentIsAllMonthsSelected;
+                                        });
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                          horizontal: 18,
+                                        ),
+                                        child: Text(
+                                          LocaleKeys.all_months.tr(),
+                                          style: textTheme.bodyLarge,
                                         ),
                                       ),
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    _GlobalFilterSection(
-                      id: LocaleKeys.invoice_category,
-                      title: LocaleKeys.invoice_category.tr(),
-                      builder: () {
-                        final List<String> allCategories =
-                            AppStrings.purchaseCategories;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            kGap20,
-                            ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: allCategories.length,
-                              itemBuilder: (BuildContext context, int index) {
-                                final String category = allCategories[index];
-                                final bool isSelected = selectedCategories
-                                    .contains(category);
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 16),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? kPrimaryColor
-                                          : kLighterGrayColor,
-                                      width: 1.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: ListTile(
-                                    shape: InputBorder.none,
-                                    horizontalTitleGap: 0,
-                                    onTap: () {
+                    ],
+                  ),
+                ),
+                _GlobalFilterSection(
+                  id: LocaleKeys.invoice_category,
+                  title: LocaleKeys.invoice_category.tr(),
+                  builder: () {
+                    final List<String> allCategories =
+                        AppStrings.purchaseCategories;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        kGap20,
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: allCategories.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final String category = allCategories[index];
+                            final bool isSelected = selectedCategories.contains(
+                              category,
+                            );
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: isSelected
+                                      ? kPrimaryColor
+                                      : kLighterGrayColor,
+                                  width: 1.5,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: ListTile(
+                                shape: InputBorder.none,
+                                horizontalTitleGap: 0,
+                                onTap: () {
+                                  selectedCategories.onSelect(category);
+                                  setState(() {});
+                                },
+                                title: Text(
+                                  category.tr(),
+                                  style: textTheme.bodyLarge,
+                                ),
+                                leading: Checkbox(
+                                  value: isSelected,
+                                  onChanged: (bool? value) {
+                                    if (value != null) {
                                       selectedCategories.onSelect(category);
                                       setState(() {});
-                                    },
-                                    title: Text(
-                                      category.tr(),
-                                      style: textTheme.bodyLarge,
-                                    ),
-                                    leading: Checkbox(
-                                      value: isSelected,
-                                      onChanged: (bool? value) {
-                                        if (value != null) {
-                                          selectedCategories.onSelect(category);
-                                          setState(() {});
-                                        }
-                                      },
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    if (PermissionHelper.hasPermission(
-                      PermissionKey.viewAllPurchases,
-                    ))
-                      _GlobalFilterSection(
-                        id: LocaleKeys.specialist,
-                        title: LocaleKeys.specialist.tr(),
-                        builder: () => Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            kGap20,
-                            ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: state.specialists.length,
-                              itemBuilder: (BuildContext context, int index) {
-                                final User specialist =
-                                    state.specialists[index];
-                                final bool isSelected = selectedSpecialistsIds
-                                    .contains(specialist.id);
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 16),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? kPrimaryColor
-                                          : kLighterGrayColor,
-                                      width: 1.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: ListTile(
-                                    shape: InputBorder.none,
-                                    horizontalTitleGap: 0,
-                                    onTap: () {
+                                    }
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                if (PermissionHelper.hasPermission(
+                  PermissionKey.viewAllPurchases,
+                ))
+                  _GlobalFilterSection(
+                    id: LocaleKeys.specialist,
+                    title: LocaleKeys.specialist.tr(),
+                    builder: () => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        kGap20,
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: state.specialists.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final User specialist = state.specialists[index];
+                            final bool isSelected = selectedSpecialistsIds
+                                .contains(specialist.id);
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: isSelected
+                                      ? kPrimaryColor
+                                      : kLighterGrayColor,
+                                  width: 1.5,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: ListTile(
+                                shape: InputBorder.none,
+                                horizontalTitleGap: 0,
+                                onTap: () {
+                                  selectedSpecialistsIds.onSelect(
+                                    specialist.id ?? 'a',
+                                  );
+                                  setState(() {});
+                                },
+                                title: Text(
+                                  specialist.name,
+                                  style: textTheme.bodyLarge,
+                                ),
+                                leading: Checkbox(
+                                  value: isSelected,
+                                  onChanged: (bool? value) {
+                                    if (value != null) {
                                       selectedSpecialistsIds.onSelect(
                                         specialist.id ?? 'a',
                                       );
                                       setState(() {});
-                                    },
-                                    title: Text(
-                                      specialist.name,
-                                      style: textTheme.bodyLarge,
-                                    ),
-                                    leading: Checkbox(
-                                      value: isSelected,
-                                      onChanged: (bool? value) {
-                                        if (value != null) {
-                                          selectedSpecialistsIds.onSelect(
-                                            specialist.id ?? 'a',
-                                          );
-                                          setState(() {});
-                                        }
-                                      },
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    _GlobalFilterSection(
-                      id: LocaleKeys.payment_method,
-                      title: LocaleKeys.payment_method.tr(),
-                      builder: () => Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          kGap20,
-                          ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: PaymentMethod.values.length,
-                            itemBuilder: (BuildContext context, int index) {
-                              final PaymentMethod paymentMethod =
-                                  PaymentMethod.values[index];
-                              final bool isSelected = selectedPaymentMethods
-                                  .contains(paymentMethod);
-                              return Container(
-                                margin: const EdgeInsets.only(bottom: 16),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? kPrimaryColor
-                                        : kLighterGrayColor,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: ListTile(
-                                  shape: InputBorder.none,
-                                  horizontalTitleGap: 0,
-                                  onTap: () {
-                                    if (isSelected) {
-                                      selectedPaymentMethods.remove(
-                                        paymentMethod,
-                                      );
-                                    } else {
-                                      selectedPaymentMethods.add(paymentMethod);
                                     }
-                                    setState(() {});
                                   },
-                                  title: Text(
-                                    paymentMethod.name.tr(),
-                                    style: textTheme.bodyLarge,
-                                  ),
-                                  leading: Checkbox(
-                                    value: isSelected,
-                                    onChanged: (bool? value) {
-                                      if (value != null) {
-                                        if (value) {
-                                          selectedPaymentMethods.add(
-                                            paymentMethod,
-                                          );
-                                        } else {
-                                          selectedPaymentMethods.remove(
-                                            paymentMethod,
-                                          );
-                                        }
-                                        setState(() {});
-                                      }
-                                    },
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ];
-
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Text(
-                              LocaleKeys.purchases.tr(),
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  sortBy = SortBy.newest;
-                                  dateRange = null;
-                                  dateRangeController.selectedRange = null;
-                                  currentIsDateFilterFixed = false;
-                                  currentIsAllMonthsSelected = true;
-                                  selectedYear.text = DateTime.now().year
-                                      .toString();
-                                  selectedCategories = <String>[];
-                                  selectedPaymentMethods = <PaymentMethod>[];
-                                  selectedSpecialistsIds = <String>[];
-                                });
-                              },
-                              child: Text(LocaleKeys.reset.tr()),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Flexible(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: size.height * 0.85,
-                          ),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            switchInCurve: Curves.easeInOutCubic,
-                            switchOutCurve: Curves.easeInOutCubic,
-                            transitionBuilder:
-                                (Widget child, Animation<double> animation) {
-                                  final Animation<double> sizeAnimation =
-                                      CurvedAnimation(
-                                        parent: animation,
-                                        curve: Curves.easeInOutCubic,
-                                      );
-
-                                  final Animation<Offset> slideAnimation =
-                                      Tween<Offset>(
-                                        begin: const Offset(0.0, 0.03),
-                                        end: Offset.zero,
-                                      ).animate(
-                                        CurvedAnimation(
-                                          parent: animation,
-                                          curve: const Interval(
-                                            0.0,
-                                            0.8,
-                                            curve: Curves.easeOutCubic,
-                                          ),
-                                        ),
-                                      );
-
-                                  return ClipRect(
-                                    child: FadeTransition(
-                                      opacity: sizeAnimation,
-                                      child: SlideTransition(
-                                        position: slideAnimation,
-                                        child: child,
-                                      ),
-                                    ),
-                                  );
-                                },
-                            layoutBuilder:
-                                (
-                                  Widget? currentChild,
-                                  List<Widget> previousChildren,
-                                ) => SizedBox(
-                                  width: double.infinity,
-                                  child: AnimatedSize(
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.easeInOutCubic,
-                                    alignment: Alignment.topCenter,
-                                    child:
-                                        currentChild ?? const SizedBox.shrink(),
-                                  ),
-                                ),
-                            child: SingleChildScrollView(
-                              key: ValueKey<String>(sections[pageIndex].id),
-                              child: Padding(
-                                padding: sectionBodyPadding,
-                                child: Column(
-                                  spacing: 12,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      sections[pageIndex].title,
-                                      style: textTheme.titleSmall?.copyWith(
-                                        color: kDarkWhiteColor500,
-                                      ),
-                                    ),
-                                    sections[pageIndex].builder(),
-                                  ],
                                 ),
                               ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      kGap8,
-                      SizedBox(
-                        height: 48,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: sections.length,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          separatorBuilder: (_, __) => kGap8,
-                          itemBuilder: (BuildContext context, int index) {
-                            final bool isSelected = pageIndex == index;
-                            Widget iconWidget = const SizedBox.shrink();
-                            int activeCount = 0;
-
-                            if (sections[index].id == LocaleKeys.date) {
-                              iconWidget = const Icon(
-                                FluentIcons.calendar_month_24_regular,
-                              );
-
-                              final bool hasSelectedRange =
-                                  dateRangeController
-                                          .selectedRange
-                                          ?.startDate !=
-                                      null ||
-                                  dateRangeController.selectedRange?.endDate !=
-                                      null;
-                              final bool hasBaselineRange =
-                                  dateRange?.startDate != null ||
-                                  dateRange?.endDate != null;
-                              final bool flagsDiffer =
-                                  currentIsDateFilterFixed !=
-                                      filterData.isDateFilterFixed ||
-                                  currentIsAllMonthsSelected !=
-                                      filterData.isAllMonthsSelected;
-
-                              activeCount =
-                                  (hasSelectedRange ||
-                                      hasBaselineRange ||
-                                      flagsDiffer)
-                                  ? 1
-                                  : 0;
-                            } else if (sections[index].id ==
-                                LocaleKeys.payment_method) {
-                              iconWidget = const Icon(
-                                FluentIcons.wallet_24_regular,
-                              );
-                              activeCount = selectedPaymentMethods.length;
-                            } else if (sections[index].id ==
-                                LocaleKeys.specialist) {
-                              iconWidget = const Icon(
-                                FluentIcons.people_audience_32_regular,
-                              );
-                              activeCount = selectedSpecialistsIds.length;
-                            } else if (sections[index].id ==
-                                LocaleKeys.invoice_category) {
-                              iconWidget = const Icon(
-                                FluentIcons.tag_24_regular,
-                              );
-                              activeCount = selectedCategories.length;
-                            } else if (sections[index].id == LocaleKeys.sort) {
-                              iconWidget = const Icon(
-                                FluentIcons.arrow_sort_24_regular,
-                              );
-                              activeCount = sortBy != filterData.sortBy ? 1 : 0;
-                            } else {
-                              iconWidget = const Icon(
-                                FluentIcons.filter_24_regular,
-                              );
-                            }
-
-                            return Stack(
-                              clipBehavior: Clip.none,
-                              children: <Widget>[
-                                Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: AppChoiceChip(
-                                    selected: isSelected,
-                                    onSelected: (bool selected) {
-                                      if (!selected) return;
-                                      setState(() => pageIndex = index);
-                                    },
-                                    icon: iconWidget,
-                                    label: Text(sections[index].title),
-                                    hideLabelWhenUnselected: true,
-                                  ),
-                                ),
-
-                                // Applied count badge (top-right)
-                                if (activeCount > 0)
-                                  Positioned(
-                                    top: -2,
-                                    left: -2,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(6),
-                                      decoration: BoxDecoration(
-                                        color: colorScheme.secondary,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Text(
-                                        activeCount.toString(),
-                                        style: TextStyle(
-                                          color: colorScheme.onSecondary,
-                                          fontSize: 11,
-                                          height: 0.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
                             );
                           },
                         ),
+                      ],
+                    ),
+                  ),
+                _GlobalFilterSection(
+                  id: LocaleKeys.payment_method,
+                  title: LocaleKeys.payment_method.tr(),
+                  builder: () => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      kGap20,
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: PaymentMethod.values.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final PaymentMethod paymentMethod =
+                              PaymentMethod.values[index];
+                          final bool isSelected = selectedPaymentMethods
+                              .contains(paymentMethod);
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: isSelected
+                                    ? kPrimaryColor
+                                    : kLighterGrayColor,
+                                width: 1.5,
+                              ),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: ListTile(
+                              shape: InputBorder.none,
+                              horizontalTitleGap: 0,
+                              onTap: () {
+                                if (isSelected) {
+                                  selectedPaymentMethods.remove(paymentMethod);
+                                } else {
+                                  selectedPaymentMethods.add(paymentMethod);
+                                }
+                                setState(() {});
+                              },
+                              title: Text(
+                                paymentMethod.name.tr(),
+                                style: textTheme.bodyLarge,
+                              ),
+                              leading: Checkbox(
+                                value: isSelected,
+                                onChanged: (bool? value) {
+                                  if (value != null) {
+                                    if (value) {
+                                      selectedPaymentMethods.add(paymentMethod);
+                                    } else {
+                                      selectedPaymentMethods.remove(
+                                        paymentMethod,
+                                      );
+                                    }
+                                    setState(() {});
+                                  }
+                                },
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                      kGap14,
-                      const Divider(height: 1, color: kLighterGrayColor),
-                      kGap14,
-                      SafeArea(
-                        bottom: true,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                          child: ElevatedButton(
-                            onPressed: () {
-                              DateTime? newStart =
-                                  dateRangeController
-                                      .selectedRange
-                                      ?.startDate ??
-                                  dateRange?.startDate;
-                              DateTime? newEnd =
-                                  dateRangeController.selectedRange?.endDate ??
-                                  dateRange?.endDate;
+                    ],
+                  ),
+                ),
+              ];
 
-                              updateFilter(
-                                filterData.copyWith(
-                                  sortBy: sortBy,
-                                  startDate: newStart,
-                                  endDate: newEnd,
-                                  clearStartDate: newStart == null,
-                                  clearEndDate: newEnd == null,
-                                  isDateFilterFixed: currentIsDateFilterFixed,
-                                  isAllMonthsSelected:
-                                      currentIsAllMonthsSelected,
-                                  categories: selectedCategories,
-                                  paymentMethods: selectedPaymentMethods,
-                                  specialistsIds: selectedSpecialistsIds,
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Text(
+                          LocaleKeys.purchases.tr(),
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              sortBy = SortBy.newest;
+                              dateRange = null;
+                              dateRangeController.selectedRange = null;
+                              currentIsDateFilterFixed = false;
+                              currentIsAllMonthsSelected = true;
+                              selectedYear = DateTime.now();
+                              selectedCategories = <String>[];
+                              selectedPaymentMethods = <PaymentMethod>[];
+                              selectedSpecialistsIds = <String>[];
+                            });
+
+                            // Reset date page index and clear picker selection after frame
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              try {
+                                datePageController.jumpToPage(0);
+                              } catch (_) {
+                                // ignore if controller not attached
+                              }
+
+                              try {
+                                dateRangeController.selectedRange = null;
+                                dateRangeController.displayDate =
+                                    DateTime.now();
+                              } catch (_) {
+                                // ignore if controller not ready
+                              }
+                            });
+                          },
+                          child: Text(LocaleKeys.reset.tr()),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: size.height * 0.85,
+                      ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        switchInCurve: Curves.easeInOutCubic,
+                        switchOutCurve: Curves.easeInOutCubic,
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) {
+                              final Animation<double> sizeAnimation =
+                                  CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeInOutCubic,
+                                  );
+
+                              final Animation<Offset> slideAnimation =
+                                  Tween<Offset>(
+                                    begin: const Offset(0.0, 0.03),
+                                    end: Offset.zero,
+                                  ).animate(
+                                    CurvedAnimation(
+                                      parent: animation,
+                                      curve: const Interval(
+                                        0.0,
+                                        0.8,
+                                        curve: Curves.easeOutCubic,
+                                      ),
+                                    ),
+                                  );
+
+                              return ClipRect(
+                                child: FadeTransition(
+                                  opacity: sizeAnimation,
+                                  child: SlideTransition(
+                                    position: slideAnimation,
+                                    child: child,
+                                  ),
                                 ),
                               );
-
-                              Navigator.of(statefulContext).maybePop();
                             },
-                            child: Text(LocaleKeys.show_results.tr()),
+                        layoutBuilder:
+                            (
+                              Widget? currentChild,
+                              List<Widget> previousChildren,
+                            ) => SizedBox(
+                              width: double.infinity,
+                              child: AnimatedSize(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOutCubic,
+                                alignment: Alignment.topCenter,
+                                child: currentChild ?? const SizedBox.shrink(),
+                              ),
+                            ),
+                        child: SingleChildScrollView(
+                          key: ValueKey<String>(sections[pageIndex].id),
+                          child: Padding(
+                            padding: sectionBodyPadding,
+                            child: Column(
+                              spacing: 12,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  sections[pageIndex].title,
+                                  style: textTheme.titleSmall?.copyWith(
+                                    color: kDarkWhiteColor500,
+                                  ),
+                                ),
+                                sections[pageIndex].builder(),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ],
-                  );
-                },
+                    ),
+                  ),
+                  kGap8,
+                  SizedBox(
+                    height: 48,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: sections.length,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      separatorBuilder: (_, __) => kGap8,
+                      itemBuilder: (BuildContext context, int index) {
+                        final bool isSelected = pageIndex == index;
+                        Widget iconWidget = const SizedBox.shrink();
+                        int activeCount = 0;
+
+                        if (sections[index].id == LocaleKeys.date) {
+                          iconWidget = const Icon(
+                            FluentIcons.calendar_month_24_regular,
+                          );
+
+                          // Prefer the local `dateRange` which reflects
+                          // explicit month/year selection and programmatic
+                          // changes. Fall back to the controller's selected
+                          // range which may be set after interaction.
+                          final bool hasSelectedRange =
+                              (dateRange?.startDate != null ||
+                                  dateRange?.endDate != null) ||
+                              (dateRangeController.selectedRange?.startDate !=
+                                      null ||
+                                  dateRangeController.selectedRange?.endDate !=
+                                      null);
+                          // Baseline comes from the persisted filter data.
+                          final bool hasBaselineRange =
+                              (filterData.startDate != null ||
+                              filterData.endDate != null);
+                          final bool flagsDiffer =
+                              currentIsDateFilterFixed !=
+                                  filterData.isDateFilterFixed ||
+                              currentIsAllMonthsSelected !=
+                                  filterData.isAllMonthsSelected;
+
+                          activeCount =
+                              (hasSelectedRange ||
+                                  hasBaselineRange ||
+                                  flagsDiffer)
+                              ? 1
+                              : 0;
+                        } else if (sections[index].id ==
+                            LocaleKeys.payment_method) {
+                          iconWidget = const Icon(
+                            FluentIcons.wallet_24_regular,
+                          );
+                          activeCount = selectedPaymentMethods.length;
+                        } else if (sections[index].id ==
+                            LocaleKeys.specialist) {
+                          iconWidget = const Icon(
+                            FluentIcons.people_audience_32_regular,
+                          );
+                          activeCount = selectedSpecialistsIds.length;
+                        } else if (sections[index].id ==
+                            LocaleKeys.invoice_category) {
+                          iconWidget = const Icon(FluentIcons.tag_24_regular);
+                          activeCount = selectedCategories.length;
+                        } else if (sections[index].id == LocaleKeys.sort) {
+                          iconWidget = const Icon(
+                            FluentIcons.arrow_sort_24_regular,
+                          );
+                          activeCount = sortBy != filterData.sortBy ? 1 : 0;
+                        } else {
+                          iconWidget = const Icon(
+                            FluentIcons.filter_24_regular,
+                          );
+                        }
+
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: <Widget>[
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: AppChoiceChip(
+                                selected: isSelected,
+                                onSelected: (bool selected) {
+                                  if (!selected) return;
+                                  setState(() => pageIndex = index);
+                                },
+                                icon: iconWidget,
+                                label: Text(sections[index].title),
+                                hideLabelWhenUnselected: true,
+                              ),
+                            ),
+
+                            // Applied count badge (top-right)
+                            if (activeCount > 0)
+                              Positioned(
+                                top: -2,
+                                left: -2,
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.secondary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    activeCount.toString(),
+                                    style: TextStyle(
+                                      color: colorScheme.onSecondary,
+                                      fontSize: 11,
+                                      height: 0.5,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  kGap14,
+                  const Divider(height: 1, color: kLighterGrayColor),
+                  kGap14,
+                  SafeArea(
+                    bottom: true,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: ElevatedButton(
+                        onPressed: () {
+                          DateTime? newStart =
+                              dateRangeController.selectedRange?.startDate ??
+                              dateRange?.startDate;
+                          DateTime? newEnd =
+                              dateRangeController.selectedRange?.endDate ??
+                              dateRange?.endDate;
+
+                          // If a single day is selected (start present, end null),
+                          // interpret it as a full-day range for server queries
+                          // by using start + 1 day as end. Mirror UI by keeping
+                          // the picker selection as a single day.
+                          if (newStart != null && newEnd == null) {
+                            newEnd = newStart.add(const Duration(days: 1));
+                            try {
+                              dateRangeController.selectedRange =
+                                  PickerDateRange(newStart, newStart);
+                            } catch (_) {
+                              // ignore if controller not ready
+                            }
+                          }
+
+                          updateFilter(
+                            filterData.copyWith(
+                              sortBy: sortBy,
+                              startDate: newStart,
+                              endDate: newEnd,
+                              clearStartDate: newStart == null,
+                              clearEndDate: newEnd == null,
+                              isDateFilterFixed: currentIsDateFilterFixed,
+                              isAllMonthsSelected: currentIsAllMonthsSelected,
+                              categories: selectedCategories,
+                              paymentMethods: selectedPaymentMethods,
+                              specialistsIds: selectedSpecialistsIds,
+                            ),
+                          );
+
+                          Navigator.of(statefulContext).maybePop();
+                        },
+                        child: Text(LocaleKeys.show_results.tr()),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -1011,58 +993,4 @@ class _GlobalFilterSection {
     required this.title,
     required this.builder,
   });
-}
-
-void _showYearPicker(
-  BuildContext context,
-  TextTheme textTheme,
-  PickerDateRange? dateRange,
-  ValueChanged<PickerDateRange?> onYearSelected,
-) {
-  showModalBottomSheet<void>(
-    context: context,
-    backgroundColor: Colors.transparent,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (BuildContext sheetContext) => Padding(
-      padding: EdgeInsets.fromLTRB(
-        0,
-        8,
-        0,
-        MediaQuery.of(sheetContext).viewInsets.bottom,
-      ),
-      child: Container(
-        height: 350,
-        decoration: const BoxDecoration(
-          color: kWhiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
-        ),
-        child: SfDateRangePicker(
-          selectionMode: DateRangePickerSelectionMode.single,
-          view: DateRangePickerView.decade,
-          confirmText: LocaleKeys.choose.tr(),
-          cancelText: LocaleKeys.cancel.tr(),
-          showActionButtons: false,
-          initialSelectedDate: dateRange?.startDate,
-          allowViewNavigation: false,
-          onSelectionChanged:
-              (DateRangePickerSelectionChangedArgs? dateTimeRange) {
-                if (dateTimeRange != null) {
-                  final int year = (dateTimeRange.value as DateTime).year;
-                  onYearSelected(
-                    PickerDateRange(
-                      dateRange?.startDate?.copyWith(year: year),
-                      dateRange?.endDate?.copyWith(year: year),
-                    ),
-                  );
-                  Navigator.of(context).maybePop();
-                }
-              },
-          onCancel: () => Navigator.of(context).maybePop(),
-          rangeTextStyle: textTheme.bodyMedium,
-          maxDate: DateTime.now(),
-        ),
-      ),
-    ),
-  );
 }

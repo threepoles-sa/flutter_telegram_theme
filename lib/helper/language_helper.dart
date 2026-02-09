@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:salon_template/services/one_signal_service.dart';
@@ -50,5 +51,16 @@ final class LanguageHelper {
     // Update language in app services
     await AppNotificationsServices.setLanguage(languageCode);
     await OneSignalService.setLanguage(languageCode);
+
+    // Refresh available roles if registered. This ensures role labels are re-fetched
+    // in case they are localized by the server or depend on current locale.
+    if (GetIt.I.isRegistered<AvailableRolesCubit>()) {
+      try {
+        // Fire-and-forget; we don't want to block the language change flow.
+        GetIt.I<AvailableRolesCubit>().fetchAvailableRoles(forceRefresh: true);
+      } catch (_) {
+        // ignore errors here
+      }
+    }
   }
 }

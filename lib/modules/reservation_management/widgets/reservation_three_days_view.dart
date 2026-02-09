@@ -1,15 +1,18 @@
 import 'dart:async';
 
-// easy_localization removed (not used in this file)
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/reservation_management/widgets/reservation_block.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/utilities/timezone_helper.dart';
@@ -129,6 +132,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
     _headerScrollController.removeListener(_updateResetButtonVisibility);
     _headerScrollController.dispose();
     _verticalScrollController.dispose();
+
     super.dispose();
   }
 
@@ -1104,56 +1108,23 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         children: <Widget>[
           // Grid background using time slots with animations
           GestureDetector(
-            // Open day detail when timeline is tapped
-            onTap: () => widget.onDayTap(date, dayReservations),
-            onLongPressStart: (LongPressStartDetails details) {
-              if (widget.onTimeLongPress != null) {
-                // Calculate which hour was long-pressed based on Y position
-                final RenderBox? box = context.findRenderObject() as RenderBox?;
-                if (box != null) {
-                  final double localY = details.localPosition.dy;
-                  double accumulatedHeight = 0.0;
-
-                  for (final _TimeSlotRange slot in timeSlots) {
-                    final double slotHeight =
-                        slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
-                        ? collapsedEmptySlotHeight
-                        : slot.hourCount * hourHeight;
-
-                    if (localY >= accumulatedHeight &&
-                        localY < accumulatedHeight + slotHeight) {
-                      // Found the slot - calculate specific hour and minute
-                      final double offsetInSlot = localY - accumulatedHeight;
-                      final double fractionInSlot = offsetInSlot / slotHeight;
-
-                      // For multi-hour slots, calculate which hour within the range
-                      final int hourOffset = (fractionInSlot * slot.hourCount)
-                          .floor();
-                      final int targetHour = slot.start + hourOffset;
-
-                      // Calculate minute within the hour
-                      final double hourFraction =
-                          (fractionInSlot * slot.hourCount) - hourOffset;
-                      final int minute = (hourFraction * 60).floor();
-
-                      final DateTime selectedDateTime = tz.TZDateTime(
-                        _salonLocation,
-                        date.year,
-                        date.month,
-                        date.day,
-                        targetHour.clamp(0, 23),
-                        minute.clamp(0, 59),
-                      );
-
-                      widget.onTimeLongPress!(selectedDateTime, true);
-                      break;
-                    }
-
-                    accumulatedHeight += slotHeight;
-                  }
-                }
-              }
-            },
+            // Tap timeline to select a time slot (taps snap to slot START times)
+            onTapUp: (TapUpDetails details) => _handleTimeSelectionFromTap(
+              details.localPosition.dy,
+              timeSlots,
+              hourHeight,
+              collapsedEmptySlotHeight,
+              date,
+            ),
+            onSecondaryTapUp: kIsWeb
+                ? (TapUpDetails details) => _handleTimeSelectionFromTap(
+                    details.localPosition.dy,
+                    timeSlots,
+                    hourHeight,
+                    collapsedEmptySlotHeight,
+                    date,
+                  )
+                : null,
             child: Column(
               children: timeSlots.map((_TimeSlotRange slot) {
                 final double slotHeight =
@@ -1654,7 +1625,33 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         specialists: widget.specialists,
         textTheme: context.textTheme,
         timeFormat: _userTimeFormat,
-        onTap: () => widget.onDayTap(day, <Reservation>[reservation]),
+        onTap: () {
+          // If the reservation has a valid id, navigate directly to details.
+          final String? id = reservation.id;
+          if (id != null && id.isNotEmpty) {
+            final User specialist = widget.specialists.firstWhere(
+              (User u) => u.id == reservation.specialistId,
+              orElse: () => widget.specialists.isNotEmpty
+                  ? widget.specialists.first
+                  : kNullUser,
+            );
+
+            // Navigate using the router; provide an update callback like other callers.
+            context.router.navigate(
+              ReservationDetailsRoute(
+                id: id,
+                reservation: reservation,
+                specialist: specialist.copyWith(),
+                onReservationUpdated: (Reservation value) => context
+                    .read<ReservationManagementCubit>()
+                    .updateReservation(value),
+              ),
+            );
+          } else {
+            // Fallback: open the day detail view with this reservation selected
+            widget.onDayTap(day, <Reservation>[reservation]);
+          }
+        },
         enableShimmer:
             widget.enableShimmer &&
             (reservation.id?.startsWith('dummy_') ?? false),
@@ -1664,4 +1661,62 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
+
+  // Handle tap selection: snap to slot START time (hour: slot.start, minute: 0)
+  // If the tapped slot has a reservation (isEmpty == false), select the START of the next cell.
+  void _handleTimeSelectionFromTap(
+    double localY,
+    List<_TimeSlotRange> timeSlots,
+    double hourHeight,
+    double collapsedEmptySlotHeight,
+    DateTime date,
+  ) {
+    if (widget.onTimeLongPress == null) return;
+
+    final RenderBox? box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+
+    double accumulatedHeight = 0.0;
+
+    for (int i = 0; i < timeSlots.length; i++) {
+      final _TimeSlotRange slot = timeSlots[i];
+      final double slotHeight =
+          slot.isEmpty && !widget.isExpanded && slot.hourCount > 1
+          ? collapsedEmptySlotHeight
+          : slot.hourCount * hourHeight;
+
+      if (localY >= accumulatedHeight &&
+          localY < accumulatedHeight + slotHeight) {
+        // If slot is occupied, pick the START hour of the next slot (or next hour)
+        int chosenHour;
+        if (!slot.isEmpty) {
+          if (i + 1 < timeSlots.length) {
+            chosenHour = timeSlots[i + 1].start;
+          } else {
+            chosenHour = slot.start + slot.hourCount;
+          }
+        } else {
+          chosenHour = slot.start;
+        }
+
+        // Clamp to valid hour range
+        if (chosenHour < 0) chosenHour = 0;
+        if (chosenHour > 23) chosenHour = 23;
+
+        final DateTime selectedDateTime = tz.TZDateTime(
+          _salonLocation,
+          date.year,
+          date.month,
+          date.day,
+          chosenHour,
+          0,
+        );
+
+        widget.onTimeLongPress!(selectedDateTime, true);
+        break;
+      }
+
+      accumulatedHeight += slotHeight;
+    }
+  }
 }

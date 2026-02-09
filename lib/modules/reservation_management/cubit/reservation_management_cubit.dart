@@ -911,7 +911,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           state.currentDayDate.month,
           state.currentDayDate.day,
         );
-        return (currentDay.add(const Duration(days: 1)), currentDay.add(const Duration(days: 2)));
+        return (currentDay, currentDay.add(const Duration(days: 1)));
 
       case ReservationViewMode.month:
         // Calculate visible month

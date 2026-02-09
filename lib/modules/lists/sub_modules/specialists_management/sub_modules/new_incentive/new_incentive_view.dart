@@ -31,17 +31,13 @@ import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class NewIncentiveView extends StatefulWidget {
-  final String specialistId;
+  final String? specialistId;
 
   /// Callback when the incentive is added successfully.
   /// It returns only the current user incentive.
   final Function(Incentive?)? onIncentiveAdded;
 
-  const NewIncentiveView({
-    required this.specialistId,
-    this.onIncentiveAdded,
-    super.key,
-  });
+  const NewIncentiveView({this.specialistId, this.onIncentiveAdded, super.key});
 
   @override
   State<NewIncentiveView> createState() => _NewIncentiveViewState();
@@ -690,8 +686,9 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                   ),
 
                   // Confirm incentive
-                  Padding(
-                    padding: kScaffoldPadding,
+                  SafeArea(
+                    top: false,
+                    minimum: kScaffoldPadding,
                     child: BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
                       builder:
                           (

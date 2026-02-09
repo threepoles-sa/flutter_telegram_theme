@@ -67,6 +67,12 @@ class PurchaseCard extends StatelessWidget {
       fontWeight: FontWeight.normal,
     );
 
+    final Widget separator = Container(
+      width: 2,
+      height: 20,
+      color: kWhiteColor,
+    );
+
     return GestureDetector(
       onTap: onTap ?? () {},
       child: Container(
@@ -111,7 +117,6 @@ class PurchaseCard extends StatelessWidget {
                       border: Border.all(color: kPrimaryColorAlt, width: 1),
                     ),
                     child: Row(
-                      spacing: 8,
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: <Widget>[
@@ -123,16 +128,23 @@ class PurchaseCard extends StatelessWidget {
                           '#',
                           style: textTheme.titleLarge!.copyWith(height: 1),
                         ),
-                  
+                        kGap8,
+
                         // Vertical divider (simple container for consistent layout)
-                        Container(width: 2, height: 20, color: kWhiteColor),
-                  
-                        if (showDate)
+                        separator,
+                        kGap8,
+
+                        // Date and time
+                        if (showDate) ...<Widget>[
                           Text(
-                            '${boughtAt.formatDate(dateFormat: dateFormat)} / ',
+                            boughtAt.formatDate(dateFormat: dateFormat),
                             style: textTheme.titleLarge!.copyWith(height: 1),
                           ),
-                  
+                          kGap8,
+                          separator,
+                          kGap8,
+                        ],
+
                         Text(
                           boughtAt.formatDateToTime(timeFormat: timeFormat),
                           style: textTheme.titleLarge!.copyWith(height: 1),
@@ -142,30 +154,51 @@ class PurchaseCard extends StatelessWidget {
                   ),
                 ),
 
-                const Spacer(),
-
-                // Purchase status
-                Skeleton.unite(
+                // Purchase status (match ReservationCard header pattern)
+                Expanded(
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    spacing: 8,
                     children: <Widget>[
-                      // Status badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8.0,
-                          vertical: 4.0,
+                      Flexible(
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 90),
+                          child: Skeleton.unite(
+                            child: Row(
+                              spacing: 6,
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: <Widget>[
+                                // Status text
+                                Flexible(
+                                  fit: FlexFit.loose,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Text(
+                                      badgeString,
+                                      style: textTheme.titleSmall?.copyWith(
+                                        height: 1,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+
+                                // Status badge (small)
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: badgeColor,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        width: 12,
-                        decoration: BoxDecoration(
-                          color: badgeColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                  
-                      // Status text
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 6),
-                        child: Text(badgeString, style: textTheme.titleSmall!),
                       ),
                     ],
                   ),

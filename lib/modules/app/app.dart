@@ -16,6 +16,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/observer/global_navigation_observer.dart';
 import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/themes/app_theme.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:world_countries/world_countries.dart';
@@ -66,6 +67,12 @@ class _MyAppState extends State<MyApp> {
 
     // 4. Start Fade In
     setState(() => _opacity = 1.0);
+
+    // Refresh available roles for the new locale (translations may affect role names).
+    // Fire-and-forget so we don't block UI animations.
+    if (GetIt.I.isRegistered<AvailableRolesCubit>()) {
+      GetIt.I<AvailableRolesCubit>().fetchAvailableRoles(forceRefresh: true);
+    }
   }
 
   @override

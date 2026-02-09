@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/app_choice_chip.dart';
 
 class ViewModeTabBar extends StatelessWidget {

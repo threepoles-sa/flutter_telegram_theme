@@ -10,17 +10,22 @@ import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/services/callback_manager.dart';
 
 part 'new_incentive_state.dart';
 
 class NewIncentiveCubit extends Cubit<NewIncentiveState> {
   final UserRepository _userRepository;
+  final CallbackManager _callbackManager = GetIt.I<CallbackManager>();
 
-  NewIncentiveCubit(this._userRepository, {required String specialistId})
+  NewIncentiveCubit(this._userRepository, {String? specialistId})
     : super(
         NewIncentiveState(
           moduleStatus: RequestStatus.loading,
-          selectedSpecialistId: <String>[specialistId],
+          selectedSpecialistId: specialistId != null
+              ? <String>[specialistId]
+              : <String>[],
         ),
       );
 
@@ -127,6 +132,12 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
       });
 
       emit(state.copyWith(requestStatus: RequestStatus.success));
+      // Notify global listeners about created incentives
+      try {
+        for (final Incentive i in newIncentives) {
+          _callbackManager.notifyIncentiveAdded(i);
+        }
+      } catch (_) {}
       return errorMessage == null
           ? Right<String, List<Incentive>>(newIncentives)
           : Left<String, List<Incentive>>(

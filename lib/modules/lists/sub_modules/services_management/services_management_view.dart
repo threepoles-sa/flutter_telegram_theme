@@ -254,10 +254,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               fillWidth: true,
               backgroundColor: kTransparent,
               slim: true,
-              tabs: <String>[
-                LocaleKeys.services.tr(),
-                LocaleKeys.services_packages.tr(),
-              ],
+              tabs: <String>[LocaleKeys.services, LocaleKeys.services_packages],
             ),
           ),
           body: BlocSelector<UserSettingsCubit, UserSettingsState, Tuple2<UserPreferences, Currency?>>(

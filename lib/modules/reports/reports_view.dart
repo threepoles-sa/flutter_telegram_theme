@@ -227,20 +227,20 @@ class _ReportsViewState extends State<ReportsView>
                 state.financialSummary == null));
 
     if (isFinancialSummaryVisible) {
-      tabs.add(LocaleKeys.summary.tr());
+      tabs.add(LocaleKeys.summary);
     }
 
     // Other tabs
     if (state.isGeneralTabVisible) {
-      tabs.add(LocaleKeys.general.tr());
+      tabs.add(LocaleKeys.general);
     }
 
     if (state.isPurchasesTabVisible) {
-      tabs.add(LocaleKeys.purchases.tr());
+      tabs.add(LocaleKeys.purchases);
     }
 
     if (state.isFinancialTabVisible) {
-      tabs.add(LocaleKeys.team.tr());
+      tabs.add(LocaleKeys.team);
     }
 
     return tabs;

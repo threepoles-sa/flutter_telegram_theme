@@ -501,14 +501,39 @@ class _ReservationWebsiteManagementBodyState
                                 if (!valid) {
                                   return;
                                 }
-                                final String candidate = state.candidate ?? '';
-                                await context.read<SalonPathCubit>().save(
-                                  candidate.trim(),
-                                );
+                                final String candidate = (state.candidate ?? '')
+                                    .trim();
 
-                                if (isCustomSiteManagementEnabled &&
+                                final String currentNormalized =
+                                    data.current.startsWith('/')
+                                    ? data.current.substring(1)
+                                    : data.current;
+
+                                final bool candidateChanged =
+                                    candidate.isNotEmpty &&
+                                    candidate != currentNormalized;
+                                final bool settingsChanged =
+                                    isCustomSiteManagementEnabled &&
                                     canEditSettings &&
-                                    settingsState.isThereAnyChanges) {
+                                    settingsState.isThereAnyChanges;
+
+                                if (!candidateChanged && !settingsChanged) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys
+                                        .reservation_website_management_no_changes
+                                        .tr(),
+                                  );
+                                  return;
+                                }
+
+                                if (candidateChanged) {
+                                  await context.read<SalonPathCubit>().save(
+                                    candidate,
+                                  );
+                                }
+
+                                if (settingsChanged) {
                                   await context
                                       .read<SalonSettingsCubit>()
                                       .submit(context: context);

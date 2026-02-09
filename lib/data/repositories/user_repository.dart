@@ -567,7 +567,7 @@ class UserRepository extends AbstractRepository {
               'mobile_number': user.phoneNumber,
               if (user.email.isNotBlank) 'email': user.email,
               'nationality': user.nationality,
-              'avgTime': user.aveTime,
+              'avgTime': user.aveTime.isEmpty ? '0' : user.aveTime,
               'status': ElementStatus.active.name,
               if (image != null) 'img': image,
             }),
@@ -1003,7 +1003,7 @@ class UserRepository extends AbstractRepository {
   /// Get all contracts of the user.
   /// - [userId] is the id of the user to be fetched. If null, the current user id will be used.
   Future<Either<ApiException, QueryList<Contract>>> getUserContracts({
-    required String userId,
+    String? userId,
     QueryList<Contract>? oldQueryList,
     PickerDateRange? pickedDateRange,
   }) async {
@@ -1012,7 +1012,9 @@ class UserRepository extends AbstractRepository {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
         final Either<ApiException, QueryList<Contract>> cachedResult =
-            await _localUserDataSource.getCachedContracts(userId: userId);
+            await _localUserDataSource.getCachedContracts(
+              userId: userId ?? 'all',
+            );
 
         return cachedResult.fold(
           (ApiException error) =>
@@ -1048,7 +1050,7 @@ class UserRepository extends AbstractRepository {
                 AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
             },
             body: <String, dynamic>{
-              'user_id': userId,
+              if (userId != null) 'user_id': userId,
               if (pickedDateRange?.startDate != null &&
                   pickedDateRange?.endDate != null) ...<String, dynamic>{
                 'start':
@@ -1085,7 +1087,7 @@ class UserRepository extends AbstractRepository {
               );
         await _localUserDataSource.cacheContracts(
           contracts: newQueryList,
-          userId: userId,
+          userId: userId ?? 'all',
           isHaveFilter:
               pickedDateRange?.startDate != null &&
               pickedDateRange?.endDate != null,
@@ -1110,7 +1112,7 @@ class UserRepository extends AbstractRepository {
   /// Get all incentives of the user.
   /// - [userId] is the id of the user to be fetched. If null, the current user id will be used.
   Future<Either<ApiException, QueryList<Incentive>>> getIncentives({
-    required String userId,
+    String? userId,
     QueryList<Incentive>? oldQueryList,
     PickerDateRange? pickedDateRange,
   }) async {
@@ -1119,7 +1121,9 @@ class UserRepository extends AbstractRepository {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
         final Either<ApiException, QueryList<Incentive>> cachedResult =
-            await _localUserDataSource.getCachedIncentives(userId: userId);
+            await _localUserDataSource.getCachedIncentives(
+              userId: userId ?? 'all',
+            );
 
         return cachedResult.fold(
           (ApiException error) =>
@@ -1179,7 +1183,7 @@ class UserRepository extends AbstractRepository {
               );
         await _localUserDataSource.cacheIncentives(
           incentives: newQueryList,
-          userId: userId,
+          userId: userId ?? 'all',
           isHaveFilter:
               pickedDateRange?.startDate != null &&
               pickedDateRange?.endDate != null,
