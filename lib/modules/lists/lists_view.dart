@@ -1026,6 +1026,55 @@ class ListsView extends StatelessWidget {
                               ),
                             ),
                       ),
+
+                      if (flavor.isNotProduction)
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'User Data: ',
+                                  style: textTheme.titleLarge,
+                                ),
+                                kVerticalSpace,
+                                SelectableText(
+                                  user
+                                      .toJson()
+                                      .entries
+                                      .map(
+                                        (MapEntry<String, dynamic> e) =>
+                                            '${e.key}: ${e.value}',
+                                      )
+                                      .join('\n'),
+                                  textDirection: TextDirection.ltr,
+                                  style: textTheme.titleMedium,
+                                ),
+                                kVerticalSpace,
+                                kVerticalSpace,
+                                Text(
+                                  'Salon Data: ',
+                                  style: textTheme.titleLarge,
+                                ),
+                                kVerticalSpace,
+                                SelectableText(
+                                  salon
+                                      .toJson()
+                                      .entries
+                                      .map(
+                                        (MapEntry<String, dynamic> e) =>
+                                            '${e.key}: ${e.value}',
+                                      )
+                                      .join('\n'),
+                                  textDirection: TextDirection.ltr,
+                                  style: textTheme.titleMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                     ],
                   );
                 },
