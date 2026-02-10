@@ -338,69 +338,6 @@ class ListsView extends StatelessWidget {
                         bottomWidget: PatternGrid(
                           children: <Widget>[
                             PatternGridTile(
-                              showTopBorder: true,
-                              position: PatternGridTilePosition.middle,
-                              borderSides: borderSides,
-                              icon: FontAwesomeIcons.userGroup,
-                              title: LocaleKeys.switch_account.tr(),
-                              onTap: () => isFunctionAccessible(context)
-                                  ? appRouter.push(const SwitchAccountRoute())
-                                  : null,
-                            ),
-                            // InkWell(
-                            //   // onTap: () => appRouter.push(BranchesRoute()),
-                            //   child: Container(
-                            //     padding: const EdgeInsets.symmetric(
-                            //       vertical: 22,
-                            //       horizontal: 16,
-                            //     ),
-                            //     alignment: Alignment.center,
-                            //     decoration: const BoxDecoration(
-                            //       border: Border(
-                            //         top: BorderSide(color: kWhiteColor200),
-                            //       ),
-                            //       borderRadius: BorderRadius.only(
-                            //         bottomLeft: Radius.circular(16),
-                            //         bottomRight: Radius.circular(16),
-                            //       ),
-                            //     ),
-                            //     child: Row(
-                            //       crossAxisAlignment: CrossAxisAlignment.center,
-                            //       children: <Widget>[
-                            //         const Gap(14),
-                            //         const Spacer(),
-
-                            //         Text(
-                            //           LocaleKeys.change_branch.tr(),
-                            //           style: textTheme.bodyLarge,
-                            //         ),
-                            //         const Spacer(),
-                            //         SvgPicture.asset(
-                            //           AppStrings.switchIcon,
-                            //           width: 14,
-                            //           height: 14,
-                            //         ),
-                            //       ],
-                            //     ),
-                            //   ),
-                            // ),
-                            // Switch Branch
-                            // PatternGridTile(
-                            //   position: PatternGridTilePosition.middle,
-                            //   iconWidget: Center(
-                            //     child: SvgPicture.asset(
-                            //       AppStrings.switchIcon,
-                            //       width: 13,
-                            //       height: 13,
-                            //     ),
-                            //   ),
-                            //   borderSides: borderSides,
-                            //   title: 'تغيير الصالون',
-                            //   // onTap: () => context.router.push(
-                            //   //   const BranchesRoute(),
-                            //   // ),
-                            // ),
-                            PatternGridTile(
                               position: PatternGridTilePosition.middle,
                               icon: Icons.person_2_outlined,
                               borderSides: borderSides,
@@ -731,7 +668,8 @@ class ListsView extends StatelessWidget {
                               ),
                           ];
 
-                          final bool hasMultipleBanners = bannerResources.length > 1;
+                          final bool hasMultipleBanners =
+                              bannerResources.length > 1;
 
                           return SuperAnimatedVisibility(
                             key: const Key('lists_view_banner_carousel'),
@@ -1185,8 +1123,25 @@ class ListsView extends StatelessWidget {
                                   const ShareekWhatsRoute(),
                                 ),
                               ),
+                           ],
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24),
+                        child: PatternGrid(
+                          children: <Widget>[
+                            // Switch account
                             PatternGridTile(
-                              position: PatternGridTilePosition.last,
+                              icon: FontAwesomeIcons.userGroup,
+                              title: LocaleKeys.switch_account.tr(),
+                              onTap: () => isFunctionAccessible(context)
+                                  ? appRouter.push(const SwitchAccountRoute())
+                                  : null,
+                            ),
+
+                            // Sign out
+                            PatternGridTile(
                               icon: Icons.logout_outlined,
                               title: LocaleKeys.sign_out.tr(),
                               danger: true,
