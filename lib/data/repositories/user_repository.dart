@@ -558,6 +558,11 @@ class UserRepository extends AbstractRepository {
     MultipartFile? image,
   }) async {
     try {
+      final List<String> roles = user.roles.isNotEmpty
+          ? user.roles
+              .map((UserRole role) => role.value)
+              .toList()
+          : <String>[UserRole.specialist.value];
       return await apiBaseHelper
           .post(
             endpoint: _usersEndpoint,
@@ -567,9 +572,13 @@ class UserRepository extends AbstractRepository {
               'mobile_number': user.phoneNumber,
               if (user.email.isNotBlank) 'email': user.email,
               'nationality': user.nationality,
-              'avgTime': user.aveTime,
+              'avgTime': user.aveTime.isEmpty ? '0' : user.aveTime,
               'status': ElementStatus.active.name,
               if (image != null) 'img': image,
+            // TODO: Use `roles` key when backend is fixed to support array of roles
+              // for (int i = 0; i < roles.length; i++)
+              //   'roles[$i]': roles[i].value,
+              'role': 'specialist'
             }),
           )
           .then((Response<dynamic> response) async {
@@ -1050,8 +1059,7 @@ class UserRepository extends AbstractRepository {
                 AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
             },
             body: <String, dynamic>{
-              if(userId != null)
-              'user_id': userId,
+              if (userId != null) 'user_id': userId,
               if (pickedDateRange?.startDate != null &&
                   pickedDateRange?.endDate != null) ...<String, dynamic>{
                 'start':
@@ -1122,7 +1130,9 @@ class UserRepository extends AbstractRepository {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
         final Either<ApiException, QueryList<Incentive>> cachedResult =
-            await _localUserDataSource.getCachedIncentives(userId: userId ?? 'all');
+            await _localUserDataSource.getCachedIncentives(
+              userId: userId ?? 'all',
+            );
 
         return cachedResult.fold(
           (ApiException error) =>

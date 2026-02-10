@@ -1,19 +1,20 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:get_it/get_it.dart';
 import 'package:gradient_borders/box_borders/gradient_box_border.dart';
 import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/models/app_services.dart';
-import 'package:get_it/get_it.dart';
-import 'package:salon_template/utilities/timezone_helper.dart';
-import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
+import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -61,6 +62,8 @@ class ReservationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isLtr = context.isLtr;
+    final bool isFromWeb = reservation.byCustomer;
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     const BorderRadius radius = BorderRadius.all(Radius.circular(12));
@@ -149,63 +152,200 @@ class ReservationCard extends StatelessWidget {
               children: <Widget>[
                 // Reservation number and time
                 Skeleton.shade(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isReservationInNextDays
-                          ? kTransparent
-                          : kPrimaryColorAlt,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: kPrimaryColorAlt, width: 1),
-                    ),
+                  child: IntrinsicHeight(
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: <Widget>[
-                        if (requestState.isFailure)
-                          const Icon(
-                            Icons.error_outline_rounded,
-                            size: 30,
-                            color: kOrangeColor,
-                          )
-                        else ...<Widget>[
-                          Text(
-                            reservation.id.toString(),
-                            style: textTheme.titleLarge!.copyWith(height: 1),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
                           ),
-                          Text(
-                            '#',
-                            style: textTheme.titleLarge!.copyWith(height: 1),
-                          ),
-                        ],
-                        kGap8,
+                          decoration: isFromWeb
+                              ? isLtr
+                                    ? BoxDecoration(
+                                        color: isReservationInNextDays
+                                            ? kTransparent
+                                            : kPrimaryColorAlt,
+                                        borderRadius: const BorderRadius.only(
+                                          topLeft: Radius.circular(8),
+                                          topRight: Radius.circular(0),
+                                          bottomLeft: Radius.circular(8),
+                                          bottomRight: Radius.circular(0),
+                                        ),
 
-                        // Vertical divider (simple container for consistent layout)
-                        separator,
-                        kGap8,
+                                        border: Border.all(
+                                          color: kPrimaryColorAlt,
+                                          width: 1,
+                                        ),
+                                      )
+                                    : BoxDecoration(
+                                        color: isReservationInNextDays
+                                            ? kTransparent
+                                            : kPrimaryColorAlt,
+                                        borderRadius: const BorderRadius.only(
+                                          topLeft: Radius.circular(0),
+                                          topRight: Radius.circular(8),
+                                          bottomLeft: Radius.circular(0),
+                                          bottomRight: Radius.circular(8),
+                                        ),
+                                        border: Border.all(
+                                          color: kPrimaryColorAlt,
+                                          width: 1,
+                                        ),
+                                      )
+                              : BoxDecoration(
+                                  color: isReservationInNextDays
+                                      ? kTransparent
+                                      : kPrimaryColorAlt,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: kPrimaryColorAlt,
+                                    width: 1,
+                                  ),
+                                ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: <Widget>[
+                              if (requestState.isFailure)
+                                const Icon(
+                                  Icons.error_outline_rounded,
+                                  size: 30,
+                                  color: kOrangeColor,
+                                )
+                              else ...<Widget>[
+                                Text(
+                                  reservation.id.toString(),
+                                  style: textTheme.titleLarge!.copyWith(
+                                    height: 1,
+                                  ),
+                                ),
+                                Text(
+                                  '#',
+                                  style: textTheme.titleLarge!.copyWith(
+                                    height: 1,
+                                  ),
+                                ),
+                              ],
+                              kGap8,
 
-                        // Date and time
-                        if (showDate) ...<Widget>[
-                          Text(
-                            reservation.startTime.formatDate(
-                              dateFormat: dateFormat,
-                            ),
-                            style: textTheme.titleLarge!.copyWith(height: 1),
-                          ),
-                          kGap8,
-                          separator,
-                          kGap8,
-                        ],
+                              // Vertical divider (simple container for consistent layout)
+                              separator,
+                              kGap8,
 
-                        Text(
-                          reservation.startTime.formatDateToTime(
-                            timeFormat: timeFormat,
+                              // Date and time
+                              if (showDate) ...<Widget>[
+                                Text(
+                                  reservation.startTime.formatDate(
+                                    dateFormat: dateFormat,
+                                  ),
+                                  style: textTheme.titleLarge!.copyWith(
+                                    height: 1,
+                                  ),
+                                ),
+                                kGap8,
+                                separator,
+                                kGap8,
+                              ],
+
+                              Text(
+                                reservation.startTime.formatDateToTime(
+                                  timeFormat: timeFormat,
+                                ),
+                                style: textTheme.titleLarge!.copyWith(
+                                  height: 1,
+                                ),
+                              ),
+                            ],
                           ),
-                          style: textTheme.titleLarge!.copyWith(height: 1),
                         ),
+
+                        // Web reservation flag
+                        if (isFromWeb)
+                          FractionallySizedBox(
+                            heightFactor: 1,
+                            child: CustomTooltip(
+                              message: LocaleKeys.reservation_created_from_booking_site.tr(),
+                              icon: Container(
+                                alignment: Alignment.center,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                decoration: isLtr
+                                    ? const BoxDecoration(
+                                        // color: kPrimaryColor.withValues(alpha: 0.25),
+                                        borderRadius: BorderRadius.only(
+                                          topLeft: Radius.circular(0),
+                                          topRight: Radius.circular(8),
+                                          bottomLeft: Radius.circular(0),
+                                          bottomRight: Radius.circular(8),
+                                        ),
+                                        border: Border(
+                                          bottom: BorderSide(
+                                            color: kPrimaryColorAlt,
+                                            width: 1,
+                                          ),
+                                          top: BorderSide(
+                                            color: kPrimaryColorAlt,
+                                            width: 1,
+                                          ),
+                                          right: BorderSide(
+                                            color: kPrimaryColorAlt,
+                                            width: 1,
+                                          ),
+                                        ),
+                                      )
+                                    : const BoxDecoration(
+                                        // color: kPrimaryColor.withValues(alpha: 0.25),
+                                        borderRadius: BorderRadius.only(
+                                          topLeft: Radius.circular(8),
+                                          topRight: Radius.circular(0),
+                                          bottomLeft: Radius.circular(8),
+                                          bottomRight: Radius.circular(0),
+                                        ),
+                                        border: Border(
+                                          bottom: BorderSide(
+                                            color: kPrimaryColorAlt,
+                                            width: 1,
+                                          ),
+                                          top: BorderSide(
+                                            color: kPrimaryColorAlt,
+                                            width: 1,
+                                          ),
+                                          left: BorderSide(
+                                            color: kPrimaryColorAlt,
+                                            width: 1,
+                                          ),
+                                        ),
+                                      ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const Center(
+                                      child: Icon(
+                                        FontAwesomeIcons.link,
+                                        size: 14,
+                                        color: kDarkGreenColor,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        LocaleKeys.web_reservation.tr(),
+                                        style: context.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: kDarkGreenColor,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),

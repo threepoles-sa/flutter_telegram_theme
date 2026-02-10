@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/services/callback_manager.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -22,6 +23,7 @@ part 'specialist_editing_state.dart';
 
 class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   final UserRepository _userRepository;
+  final CallbackManager _callbackManager = GetIt.I<CallbackManager>();
 
   SpecialistEditingCubit(
     this._userRepository, {
@@ -43,13 +45,13 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
        );
 
   static List<UserRole> _getUserRoles(User? specialist) {
-    // If specialist exists and has roles, return them; otherwise default to 'specialist'
+    // If specialist exists and has roles, return them; otherwise return empty list
     final List<UserRole>? roles = specialist?.roles;
     if (roles != null && roles.isNotEmpty) {
       return roles;
     }
 
-    return <UserRole>[const UserRole(value: 'specialist', name: 'specialist')];
+    return <UserRole>[];
   }
 
   static bool _rolesEqual(List<UserRole> roles1, List<UserRole> roles2) {
@@ -84,6 +86,11 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     }
 
     emit(state.copyWith(selectedRoles: currentRoles));
+  }
+
+  /// Updates the specialist's roles after returning from role editing page
+  void updateRoles(List<UserRole> roles) {
+    emit(state.copyWith(selectedRoles: roles));
   }
 
   void setName(String? name) {
@@ -313,6 +320,9 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                 specialist: user,
               ),
             );
+            try {
+              _callbackManager.notifySpecialistUpdated(user);
+            } catch (_) {}
             return Right<ApiException, User>(user);
           },
         );
@@ -339,6 +349,9 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
               ),
             );
             result = Right<ApiException, User>(updated);
+            try {
+              _callbackManager.notifySpecialistUpdated(updated);
+            } catch (_) {}
           },
         );
       }
@@ -401,6 +414,10 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                     specialist: user,
                   ),
                 );
+                // Notify global listeners about the new specialist
+                try {
+                  _callbackManager.notifySpecialistAdded(user);
+                } catch (_) {}
                 return Right<ApiException, User>(user);
               },
             ),

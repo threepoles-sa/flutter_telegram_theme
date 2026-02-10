@@ -17,10 +17,45 @@ class PatternGrid extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Column(children: children);
+  Widget build(BuildContext context) {
+    // Compute positions for any PatternGridTile children that don't have a position set.
+    final List<Widget> processed = <Widget>[];
+    // Collect indexes of tiles
+    final List<int> tileIndexes = <int>[];
+    for (int i = 0; i < children.length; i++) {
+      if (children[i] is PatternGridTile) tileIndexes.add(i);
+    }
+
+    for (int i = 0; i < children.length; i++) {
+      final Widget child = children[i];
+      if (child is PatternGridTile) {
+        if (child.position == null) {
+          final int tileIndex = tileIndexes.indexOf(i);
+          final int tilesCount = tileIndexes.length;
+          final PatternGridTilePosition pos = tilesCount == 1
+              ? PatternGridTilePosition.single
+              : (tileIndex == 0
+                    ? PatternGridTilePosition.first
+                    : (tileIndex == tilesCount - 1
+                          ? PatternGridTilePosition.last
+                          : PatternGridTilePosition.middle));
+
+          processed.add(child.copyWithPosition(pos));
+        } else {
+          processed.add(child);
+        }
+      } else {
+        processed.add(child);
+      }
+    }
+
+    return Column(children: processed);
+  }
 }
 
 enum PatternGridTilePosition { first, middle, last, single }
+
+enum PatternGridTileBorderSide { top, left, right, bottom }
 
 class PatternGridTile extends StatelessWidget {
   final IconData? icon;
@@ -37,11 +72,13 @@ class PatternGridTile extends StatelessWidget {
   final String? indicatorLabel;
   final Widget? trailing;
   final Widget? titleWidget;
-  final PatternGridTilePosition position;
+  final PatternGridTilePosition? position;
+  final bool showTopBorder;
+  final Set<PatternGridTileBorderSide>? borderSides;
 
   const PatternGridTile({
     required this.title,
-    required this.position,
+    this.position,
     this.iconWidget,
     this.icon,
     super.key,
@@ -56,7 +93,30 @@ class PatternGridTile extends StatelessWidget {
     this.indicatorLabel,
     this.trailing,
     this.titleWidget,
+    this.showTopBorder = false,
+    this.borderSides,
   });
+
+  PatternGridTile copyWithPosition(PatternGridTilePosition pos) => PatternGridTile(
+      title: title,
+      position: pos,
+      iconWidget: iconWidget,
+      icon: icon,
+      key: key,
+      onTap: onTap,
+      iconColor: iconColor,
+      backgroundColor: backgroundColor,
+      iconBackgroundColor: iconBackgroundColor,
+      trailingIconColor: trailingIconColor,
+      textStyle: textStyle,
+      danger: danger,
+      showIndicator: showIndicator,
+      indicatorLabel: indicatorLabel,
+      trailing: trailing,
+      titleWidget: titleWidget,
+      showTopBorder: showTopBorder,
+      borderSides: borderSides,
+    );
 
   @override
   Widget build(BuildContext context) {
@@ -74,21 +134,43 @@ class PatternGridTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: backgroundColor ?? Colors.white,
               border: Border(
-                top:
-                    position == PatternGridTilePosition.first ||
-                        position == PatternGridTilePosition.single
-                    ? const BorderSide(color: kLightGrayF2)
-                    : BorderSide.none,
-                left: const BorderSide(color: kLightGrayF2),
-                right: const BorderSide(color: kLightGrayF2),
-                bottom: const BorderSide(color: kLightGrayF2),
+                top: borderSides != null
+                    ? (borderSides!.contains(PatternGridTileBorderSide.top)
+                          ? const BorderSide(color: kLightGrayF2)
+                          : BorderSide.none)
+                    : (showTopBorder ||
+                              position == PatternGridTilePosition.first ||
+                              position == PatternGridTilePosition.single
+                          ? const BorderSide(color: kLightGrayF2)
+                          : BorderSide.none),
+                left: borderSides != null
+                    ? (borderSides!.contains(PatternGridTileBorderSide.left)
+                          ? const BorderSide(color: kLightGrayF2)
+                          : BorderSide.none)
+                    : const BorderSide(color: kLightGrayF2),
+                right: borderSides != null
+                    ? (borderSides!.contains(PatternGridTileBorderSide.right)
+                          ? const BorderSide(color: kLightGrayF2)
+                          : BorderSide.none)
+                    : const BorderSide(color: kLightGrayF2),
+                bottom: borderSides != null
+                    ? (borderSides!.contains(PatternGridTileBorderSide.bottom)
+                          ? const BorderSide(color: kLightGrayF2)
+                          : BorderSide.none)
+                    : const BorderSide(color: kLightGrayF2),
               ),
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(
-                  position == PatternGridTilePosition.first || position == PatternGridTilePosition.single ? 16 : 0,
+                  position == PatternGridTilePosition.first ||
+                          position == PatternGridTilePosition.single
+                      ? 16
+                      : 0,
                 ),
                 bottom: Radius.circular(
-                  position == PatternGridTilePosition.last || position == PatternGridTilePosition.single ? 16 : 0,
+                  position == PatternGridTilePosition.last ||
+                          position == PatternGridTilePosition.single
+                      ? 16
+                      : 0,
                 ),
               ),
             ),
