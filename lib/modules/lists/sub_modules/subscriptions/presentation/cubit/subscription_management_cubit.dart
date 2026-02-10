@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
@@ -346,7 +348,12 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
   }
 
   /// Downloads invoice bytes for a subscription.
-  Future<Uint8List?> downloadInvoice(String subscriptionId) async {
+  /// Returns a record with bytes (if successful) and error message (if failed).
+  Future<({Uint8List? bytes, String? errorMessage})> downloadInvoice(
+    String subscriptionId,
+  ) async {
+
+
     emit(
       state.copyWith(
         invoiceDownloadStatus: RequestStatus.loading,
@@ -354,29 +361,38 @@ class SubscriptionManagementCubit extends Cubit<SubscriptionManagementState> {
       ),
     );
 
+
+
     final Either<ApiException, Uint8List> result = await _repository
         .downloadInvoiceByBytes(subscriptionId);
 
-    if (isClosed) return null;
+
+
+    if (isClosed) {
+
+      return (bytes: null, errorMessage: null);
+    }
 
     return result.fold(
       (ApiException error) {
+
         emit(
           state.copyWith(
             invoiceDownloadStatus: RequestStatus.failure,
             clearDownloadingSubscriptionId: true,
           ),
         );
-        return null;
+        return (bytes: null, errorMessage: error.message);
       },
       (Uint8List bytes) {
+
         emit(
           state.copyWith(
             invoiceDownloadStatus: RequestStatus.success,
             clearDownloadingSubscriptionId: true,
           ),
         );
-        return bytes;
+        return (bytes: bytes, errorMessage: null);
       },
     );
   }

@@ -34,9 +34,11 @@ import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/compact_setup_card.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
+import 'package:salon_template/widgets/language_selector_widget.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:banner_widget/banner_widget.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
+import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -74,6 +76,11 @@ class ListsView extends StatelessWidget {
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
       : null;
+  late final bool canViewSettings = PermissionHelper.hasPermission(
+    PermissionKey.viewSalonSettings,
+  );
+  final bool isCustomSiteManagementEnabled =
+      FeatureControl.instance.isCustomerSiteManagementEnabled;
 
   Future<void> _updateQuickLogin({
     required BuildContext context,
@@ -157,6 +164,26 @@ class ListsView extends StatelessWidget {
         action: FunctionAction.other,
       );
 
+  void _trackSettingChange({
+    required String settingType,
+    required oldValue,
+    required newValue,
+    required Future<void> Function() updateFn,
+  }) {
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.settingsChanged,
+        properties: <String, dynamic>{
+          'item_type': 'app_setting',
+          'setting_type': settingType,
+          'old_value': oldValue,
+          'new_value': newValue,
+        },
+      ),
+    );
+    updateFn();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -167,6 +194,17 @@ class ListsView extends StatelessWidget {
     // Unified style for section titles used throughout this view
     final TextStyle sectionTitleStyle = const TextStyle(fontSize: 16);
     final StackRouter appRouter = context.appRouter;
+
+    const BoxConstraints toggleButtonConstraints = BoxConstraints(
+      maxHeight: 36.0,
+    );
+    const OutlineInputBorder dropDownDecoration = OutlineInputBorder(
+      borderRadius: kDefaultRadius,
+      borderSide: BorderSide(width: 1, color: kWhiteColor200),
+    );
+
+    final Set<PatternGridTileBorderSide> borderSides =
+        <PatternGridTileBorderSide>{PatternGridTileBorderSide.top};
 
     return GradientBackground(
       color: kPrimaryColor.withAlpha(100),
@@ -202,6 +240,20 @@ class ListsView extends StatelessWidget {
             BlocProvider<AvailableRolesCubit>.value(
               value: GetIt.I<AvailableRolesCubit>(),
             ),
+            BlocProvider<AppSettingsCubit>(
+              create: (BuildContext context) => AppSettingsCubit(
+                salon: salon,
+                user: user,
+                userPreferences:
+                    GetIt.I<UserSettingsCubit>().state.userPreferences,
+                userRepository: UserRepository(
+                  userId: user.id,
+                  salonId: salon.id,
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                ),
+                authSettings: appServices.authSettings,
+              ),
+            ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState, UserPreferences>(
             selector: (UserSettingsState state) => state.userPreferences,
@@ -221,9 +273,13 @@ class ListsView extends StatelessWidget {
                     children: <Widget>[
                       // User image
                       CustomListTile(
+                        // onPress: () => isFunctionAccessible(context)
+                        //     ? appRouter.push(const SwitchAccountRoute())
+                        //     : null,
                         backgroundColor: kWhiteColor.withAlpha(100),
                         selectable: false,
                         leadingHeight: 100,
+                        // borderRadius: BorderRadius.circular(16),
                         margin: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 8,
@@ -272,200 +328,19 @@ class ListsView extends StatelessWidget {
                             RoleChips(roles: user.roles),
                           ],
                         ),
-                      ),
-
-                      // - Completed setup if the user is owner and the setup isn't completed
-                      PermissionHelper.hasPermission(
-                            PermissionKey.createService,
-                          )
-                          ? BlocBuilder<ListsCubit, ListsState>(
-                              buildWhen:
-                                  (ListsState previous, ListsState current) =>
-                                      previous.isSalonSetupDone !=
-                                          current.isSalonSetupDone ||
-                                      state.isSpecialistsCompleted !=
-                                          current.isSpecialistsCompleted ||
-                                      state.isServicesCompleted !=
-                                          current.isServicesCompleted ||
-                                      state.isWorkingHoursCompleted !=
-                                          current.isWorkingHoursCompleted,
-                              builder: (BuildContext context, ListsState state) {
-                                double progressPercentage =
-                                    (state.isSpecialistsCompleted ? 1 : 0) +
-                                    (state.isServicesCompleted ? 1 : 0) +
-                                    (state.isWorkingHoursCompleted ? 1 : 0);
-
-                                return state.isSalonSetupDone
-                                    ? kEmptyWidget
-                                    : CompactSetupCard(
-                                        progress: progressPercentage / 3.0,
-                                        onTap: () {
-                                          final ListsCubit cubit = context
-                                              .read<ListsCubit>();
-                                          final ListsState st = cubit.state;
-                                          if (!st.isSpecialistsCompleted) {
-                                            cubit.scrollToIncompleteSetup(
-                                              center: true,
-                                            );
-                                          } else {
-                                            cubit
-                                                .requestCenterOnSalonSettingsOpen();
-                                            appRouter.push(
-                                              const SalonSettingsRoute(),
-                                            );
-                                          }
-                                        },
-                                        isSpecialistsCompleted:
-                                            state.isSpecialistsCompleted,
-                                        isServicesCompleted:
-                                            state.isServicesCompleted,
-                                        isWorkingHoursCompleted:
-                                            state.isWorkingHoursCompleted,
-                                      );
-                              },
-                            )
-                          : kEmptyWidget,
-
-                      // Platform message cards shown inside a banner carousel when available.
-                      Builder(
-                        builder: (BuildContext ctx) {
-                          final List<BannerResource>
-                          bannerResources = <BannerResource>[
-                            if (userPreferences.showSupportTeamCard)
-                              BannerResource.widget(
-                                type: BannerResourceType.widget,
-                                widget: PlatformMessageCard(
-                                  leading: SvgPicture.asset(
-                                    AppStrings.reportProblemIcon,
-                                    width: 48,
-                                    height: 48,
-                                  ),
-                                  titleKey: LocaleKeys.payment_issue_title,
-                                  descriptionKey: LocaleKeys.payment_issue_desc,
-                                  primaryActionText: LocaleKeys
-                                      .payment_issue_manage_subscriptions
-                                      .tr(),
-                                  onPrimaryAction: () async {
-                                    try {
-                                      await launchUrl(
-                                        Uri.parse(
-                                          FirebaseRemoteConfig.instance.getString(
-                                            RemoteConfigKeys
-                                                .subscriptionManagementLoginUrl,
-                                          ),
-                                        ),
-                                        mode: LaunchMode.externalApplication,
-                                      );
-                                    } catch (e) {}
-                                  },
-                                  secondaryActionText: LocaleKeys
-                                      .payment_issue_remind_me_later
-                                      .tr(),
-                                  onSecondaryAction: () => context
-                                      .read<ListsCubit>()
-                                      .markPaymentIssuesBannerAsSeen(),
-                                ),
-                              ),
-
-                            if (userPreferences.showSupportTeamCard)
-                              BannerResource.widget(
-                                type: BannerResourceType.widget,
-                                widget: PlatformMessageCard(
-                                  leading: SvgPicture.asset(
-                                    AppStrings.personSupportIcon,
-                                    width: 48,
-                                    height: 48,
-                                  ),
-                                  titleKey: LocaleKeys.contact_expert_title,
-                                  descriptionKey:
-                                      LocaleKeys.contact_expert_desc,
-                                  primaryActionText: LocaleKeys
-                                      .contact_expert_schedule_now
-                                      .tr(),
-                                  onPrimaryAction: () async {
-                                    final String? supportUrl = FeatureControl
-                                        .instance
-                                        .supportContactUrl;
-                                    if (supportUrl.isNotBlank) {
-                                      try {
-                                        await launchUrl(
-                                          Uri.parse(supportUrl ?? ''),
-                                          mode: LaunchMode.externalApplication,
-                                        );
-                                      } catch (e) {}
-                                    }
-                                  },
-                                  secondaryActionText: LocaleKeys
-                                      .contact_expert_not_now
-                                      .tr(),
-                                  onSecondaryAction: () =>
-                                      appServices.updateUserPreferences(
-                                        userPreferences.copyWith(
-                                          showSupportTeamCard: false,
-                                        ),
-                                      ),
-                                ),
-                              ),
-                          ];
-
-                          return SuperAnimatedVisibility(
-                            key: const Key('lists_view_banner_carousel'),
-                            visible: bannerResources.isNotEmpty,
-                            animations: <SuperAnimationStep>[
-                              const SuperAnimationStep.size(
-                                begin: 0.0,
-                                end: 1.0,
-                                axisAlignment: 0,
-                                axis: Axis.vertical,
-                                curve: Curves.easeOut,
-                              ),
-                              const SuperAnimationStep.fade(
-                                begin: 0,
-                                end: 1,
-                                curve: Curves.easeOut,
-                              ),
-                            ],
-                            child: CustomBannerWidget(
-                              resources: bannerResources,
-                              showIndicators: true,
-                              autoPlay: bannerResources.length > 1,
-                              autoPlayDuration: const Duration(seconds: 10),
-                              indicatorPosition: IndicatorPosition.belowCenter,
-                              indicatorPadding: const EdgeInsets.only(
-                                bottom: 0,
-                              ),
-                              indicatorActiveColor: Theme.of(
-                                ctx,
-                              ).colorScheme.onTertiary,
-                              indicatorInactiveColor: Theme.of(ctx)
-                                  .colorScheme
-                                  .tertiaryContainer
-                                  .withValues(alpha: 0.53),
-                            ),
-                          );
-                        },
-                      ),
-
-                      // Main title
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          top: 20,
-                          bottom: 12,
-                          start: 16,
-                        ),
-                        child: Text(
-                          LocaleKeys.main.tr(),
-                          style: sectionTitleStyle,
-                        ),
-                      ),
-
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: PatternGrid(
+                        // trailing: Icon(
+                        //   context.isLtr
+                        //       ? FontAwesomeIcons.chevronRight
+                        //       : FontAwesomeIcons.chevronLeft,
+                        //   size: 16,
+                        //   color: kDarkWhiteColor400,
+                        // ),
+                        bottomWidget: PatternGrid(
                           children: <Widget>[
                             PatternGridTile(
-                              position: PatternGridTilePosition.first,
+                              position: PatternGridTilePosition.middle,
                               icon: Icons.person_2_outlined,
+                              borderSides: borderSides,
                               title: LocaleKeys.account_data.tr(),
                               onTap: () async => appRouter.push(
                                 AccountInformationRoute(
@@ -486,100 +361,18 @@ class ListsView extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            PatternGridTile(
-                              position: PatternGridTilePosition.middle,
-                              icon: Icons.settings_outlined,
-                              title: LocaleKeys.app_settings.tr(),
-                              onTap: () =>
-                                  appRouter.push(const AppSettingsRoute()),
-                            ),
                             if (PermissionHelper.hasPermission(
-                              PermissionKey.viewSalonSettings,
+                              PermissionKey.manageSubscription,
                             ))
                               PatternGridTile(
                                 position: PatternGridTilePosition.middle,
-                                iconWidget: Center(
-                                  child: SvgPicture.asset(
-                                    AppStrings.mapBeautySalonIcon,
-                                    width: 18,
-                                    height: 18,
-                                  ),
-                                ),
-                                title: LocaleKeys.salon_settings.tr(),
-                                onTap: () =>
-                                    appRouter.push(const SalonSettingsRoute()),
-                              ),
-                            // Specialists management moved from Salon Settings
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewTeam,
-                            ))
-                              PatternGridTile(
-                                position: PatternGridTilePosition.middle,
-                                key: context.read<ListsCubit>().specialistsKey,
-                                iconWidget: Center(
-                                  child: SvgPicture.asset(
-                                    AppStrings.groupIcon,
-                                    width: 18,
-                                    height: 18,
-                                  ),
-                                ),
-                                title: LocaleKeys.team.tr(),
-                                showIndicator:
-                                    !state.isSpecialistsCompleted &&
-                                    !state.isSalonSetupDone,
-                                indicatorLabel: LocaleKeys.setup_required.tr(),
-                                onTap: () => appRouter.push(
-                                  SpecialistsManagementRoute(
-                                    onSpecialistAdded: () => context
-                                        .read<ListsCubit>()
-                                        .checkSalonSetupStatus(
-                                          isSpecialistsCompleted: true,
-                                        ),
-                                  ),
+                                icon: Icons.subscriptions,
+                                borderSides: borderSides,
+                                title: LocaleKeys.subscriptions_record.tr(),
+                                onTap: () => context.router.push(
+                                  const SubscriptionsRoute(),
                                 ),
                               ),
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewTeamContracts,
-                            ))
-                              PatternGridTile(
-                                position: PatternGridTilePosition.middle,
-                                icon: Icons.account_balance_wallet_outlined,
-                                title: LocaleKeys.contracts_record.tr(),
-                                onTap: () =>
-                                    appRouter.push(FinancialHistoryRoute()),
-                              ),
-                            // Feedback tile
-                            PatternGridTile(
-                              position: PatternGridTilePosition.last,
-                              iconWidget: Center(
-                                child: SvgPicture.asset(
-                                  AppStrings.suggestionsIcon,
-                                  width: 18,
-                                  height: 18,
-                                ),
-                              ),
-                              title: LocaleKeys.suggestions_and_complaints.tr(),
-                              onTap: () =>
-                                  appRouter.push(const FeedbackRoute()),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Quick Login + Share App
-                      Padding(
-                        padding: const EdgeInsetsDirectional.all(16),
-                        child: Text(
-                          LocaleKeys.quick_actions.tr(),
-                          style: sectionTitleStyle,
-                        ),
-                      ),
-
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: PatternGrid(
-                          startWithTwo: false,
-                          children: <Widget>[
                             if (!kIsWeb)
                               BlocProvider<AppSettingsCubit>(
                                 create: (BuildContext ctx) {
@@ -622,8 +415,9 @@ class ListsView extends StatelessWidget {
                                               );
                                           return PatternGridTile(
                                             position:
-                                                PatternGridTilePosition.first,
+                                                PatternGridTilePosition.last,
                                             icon: Icons.fingerprint,
+                                            borderSides: borderSides,
                                             title: LocaleKeys.enable_quick_login
                                                 .tr(),
                                             onTap: () async {
@@ -736,8 +530,337 @@ class ListsView extends StatelessWidget {
                                       ),
                                 ),
                               ),
+                          ],
+                        ),
+                      ),
+
+                      // - Completed setup if the user is owner and the setup isn't completed
+                      PermissionHelper.hasPermission(
+                            PermissionKey.createService,
+                          )
+                          ? BlocBuilder<ListsCubit, ListsState>(
+                              buildWhen:
+                                  (ListsState previous, ListsState current) =>
+                                      previous.isSalonSetupDone !=
+                                          current.isSalonSetupDone ||
+                                      state.isSpecialistsCompleted !=
+                                          current.isSpecialistsCompleted ||
+                                      state.isServicesCompleted !=
+                                          current.isServicesCompleted ||
+                                      state.isWorkingHoursCompleted !=
+                                          current.isWorkingHoursCompleted,
+                              builder: (BuildContext context, ListsState state) {
+                                double progressPercentage =
+                                    (state.isSpecialistsCompleted ? 1 : 0) +
+                                    (state.isServicesCompleted ? 1 : 0) +
+                                    (state.isWorkingHoursCompleted ? 1 : 0);
+
+                                return state.isSalonSetupDone
+                                    ? kEmptyWidget
+                                    : CompactSetupCard(
+                                        progress: progressPercentage / 3.0,
+                                        onTap: () {
+                                          final ListsCubit cubit = context
+                                              .read<ListsCubit>();
+                                          final ListsState st = cubit.state;
+                                          if (!st.isSpecialistsCompleted) {
+                                            cubit.scrollToIncompleteSetup(
+                                              center: true,
+                                            );
+                                          } else {
+                                            cubit
+                                                .requestCenterOnSalonSettingsOpen();
+                                            cubit.scrollToIncompleteSetup(
+                                              center: true,
+                                            );
+                                          }
+                                        },
+                                        isSpecialistsCompleted:
+                                            state.isSpecialistsCompleted,
+                                        isServicesCompleted:
+                                            state.isServicesCompleted,
+                                        isWorkingHoursCompleted:
+                                            state.isWorkingHoursCompleted,
+                                      );
+                              },
+                            )
+                          : kEmptyWidget,
+
+                      // Platform message cards shown inside a banner carousel when available.
+                      Builder(
+                        builder: (BuildContext ctx) {
+                          final List<BannerResource>
+                          bannerResources = <BannerResource>[
+                            if (state.showPaymentIssuesBanner)
+                              BannerResource.widget(
+                                type: BannerResourceType.widget,
+                                widget: PlatformMessageCard(
+                                  leading: SvgPicture.asset(
+                                    AppStrings.reportProblemIcon,
+                                    width: 48,
+                                    height: 48,
+                                  ),
+                                  titleKey: LocaleKeys.payment_issue_title,
+                                  descriptionKey: LocaleKeys.payment_issue_desc,
+                                  primaryActionText: LocaleKeys
+                                      .payment_issue_manage_subscriptions
+                                      .tr(),
+                                  onPrimaryAction: () async {
+                                    try {
+                                      await launchUrl(
+                                        Uri.parse(
+                                          FirebaseRemoteConfig.instance.getString(
+                                            RemoteConfigKeys
+                                                .subscriptionManagementLoginUrl,
+                                          ),
+                                        ),
+                                        mode: LaunchMode.externalApplication,
+                                      );
+                                    } catch (e) {}
+                                  },
+                                  secondaryActionText: LocaleKeys
+                                      .payment_issue_remind_me_later
+                                      .tr(),
+                                  onSecondaryAction: () => context
+                                      .read<ListsCubit>()
+                                      .markPaymentIssuesBannerAsSeen(),
+                                ),
+                              ),
+
+                            if (userPreferences.showSupportTeamCard)
+                              BannerResource.widget(
+                                type: BannerResourceType.widget,
+                                widget: PlatformMessageCard(
+                                  leading: SvgPicture.asset(
+                                    AppStrings.personSupportIcon,
+                                    width: 48,
+                                    height: 48,
+                                  ),
+                                  titleKey: LocaleKeys.contact_expert_title,
+                                  descriptionKey:
+                                      LocaleKeys.contact_expert_desc,
+                                  primaryActionText: LocaleKeys
+                                      .contact_expert_schedule_now
+                                      .tr(),
+                                  onPrimaryAction: () async {
+                                    final String? supportUrl = FeatureControl
+                                        .instance
+                                        .supportContactUrl;
+                                    if (supportUrl.isNotBlank) {
+                                      try {
+                                        await launchUrl(
+                                          Uri.parse(supportUrl ?? ''),
+                                          mode: LaunchMode.externalApplication,
+                                        );
+                                      } catch (e) {}
+                                    }
+                                  },
+                                  secondaryActionText: LocaleKeys
+                                      .contact_expert_not_now
+                                      .tr(),
+                                  onSecondaryAction: () =>
+                                      appServices.updateUserPreferences(
+                                        userPreferences.copyWith(
+                                          showSupportTeamCard: false,
+                                        ),
+                                      ),
+                                ),
+                              ),
+                          ];
+
+                          final bool hasMultipleBanners =
+                              bannerResources.length > 1;
+
+                          return SuperAnimatedVisibility(
+                            key: const Key('lists_view_banner_carousel'),
+                            visible: bannerResources.isNotEmpty,
+                            animations: <SuperAnimationStep>[
+                              const SuperAnimationStep.size(
+                                begin: 0.0,
+                                end: 1.0,
+                                axisAlignment: 0,
+                                axis: Axis.vertical,
+                                curve: Curves.easeOut,
+                              ),
+                              const SuperAnimationStep.fade(
+                                begin: 0,
+                                end: 1,
+                                curve: Curves.easeOut,
+                              ),
+                            ],
+                            child: CustomBannerWidget(
+                              resources: bannerResources,
+                              showIndicators: hasMultipleBanners,
+                              autoPlay: hasMultipleBanners,
+                              autoPlayDuration: const Duration(seconds: 10),
+                              indicatorPosition: IndicatorPosition.belowCenter,
+                              indicatorPadding: const EdgeInsets.only(
+                                bottom: 0,
+                              ),
+                              indicatorActiveColor: Theme.of(
+                                ctx,
+                              ).colorScheme.onTertiary,
+                              indicatorInactiveColor: Theme.of(ctx)
+                                  .colorScheme
+                                  .tertiaryContainer
+                                  .withValues(alpha: 0.53),
+                            ),
+                          );
+                        },
+                      ),
+
+                      // Setting options grid
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          top: 20,
+                          bottom: 12,
+                          start: 16,
+                        ),
+                        child: Text(
+                          LocaleKeys.salon_settings.tr(),
+                          style: sectionTitleStyle,
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: PatternGrid(
+                          children: <Widget>[
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewServices,
+                            ))
+                              PatternGridTile(
+                                key: context.read<ListsCubit>().servicesKey,
+                                iconWidget: Center(
+                                  child: SvgPicture.asset(
+                                    AppStrings.mapBeautySalonIcon,
+                                    width: 18,
+                                    height: 18,
+                                  ),
+                                ),
+                                title: LocaleKeys.services_and_packages.tr(),
+                                showIndicator:
+                                    !state.isServicesCompleted &&
+                                    !state.isSalonSetupDone,
+                                indicatorLabel: LocaleKeys.setup_required.tr(),
+                                onTap: () => context.router.push(
+                                  ServicesManagementRoute(
+                                    onServicesChanged: () => context
+                                        .read<ListsCubit>()
+                                        .checkSalonSetupStatus(
+                                          isServicesCompleted: true,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewSalonSettings,
+                            ))
+                              PatternGridTile(
+                                icon: Icons.settings_rounded,
+                                title: LocaleKeys.salon_settings.tr(),
+                                onTap: () =>
+                                    appRouter.push(const SalonSettingsRoute()),
+                              ),
+                            // Specialists management moved from Salon Settings
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewTeam,
+                            ))
+                              PatternGridTile(
+                                key: context.read<ListsCubit>().specialistsKey,
+                                iconWidget: Center(
+                                  child: SvgPicture.asset(
+                                    AppStrings.groupIcon,
+                                    width: 18,
+                                    height: 18,
+                                  ),
+                                ),
+                                title: LocaleKeys.team_and_contracts.tr(),
+                                showIndicator:
+                                    !state.isSpecialistsCompleted &&
+                                    !state.isSalonSetupDone,
+                                indicatorLabel: LocaleKeys.setup_required.tr(),
+                                onTap: () => appRouter.push(
+                                  FinancialHistoryRoute(
+                                    onSpecialistAdded: () => context
+                                        .read<ListsCubit>()
+                                        .checkSalonSetupStatus(
+                                          isSpecialistsCompleted: true,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewWorkingHours,
+                            ))
+                              PatternGridTile(
+                                key: context.read<ListsCubit>().workingHoursKey,
+                                icon: Icons.access_time_outlined,
+                                title: LocaleKeys.opening_hours.tr(),
+                                showIndicator:
+                                    !state.isWorkingHoursCompleted &&
+                                    !state.isSalonSetupDone,
+                                indicatorLabel: LocaleKeys.setup_required.tr(),
+                                onTap: () => context.router.push(
+                                  OpeningHoursRoute(
+                                    onWeekDaysChanged: (_) => context
+                                        .read<ListsCubit>()
+                                        .checkSalonSetupStatus(
+                                          isWorkingHoursCompleted: true,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+
+                      // Advanced
+                      Padding(
+                        padding: const EdgeInsetsDirectional.all(16),
+                        child: Text(
+                          LocaleKeys.advanced_settings.tr(),
+                          style: sectionTitleStyle,
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: PatternGrid(
+                          startWithTwo: false,
+                          children: <Widget>[
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewPosDevices,
+                            ))
+                              PatternGridTile(
+                                iconWidget: Center(
+                                  child: Image.asset(
+                                    context.isRtl
+                                        ? AppStrings.shareekPayArDarkImage
+                                        : AppStrings.shareekPayEnDarkImage,
+                                    width: 28,
+                                    height: 28,
+                                  ),
+                                ),
+                                title: LocaleKeys.pos_management.tr(),
+                                onTap: () =>
+                                    context.router.push(PosManagementRoute()),
+                              ),
+
+                            if (canViewSettings &&
+                                isCustomSiteManagementEnabled)
+                              PatternGridTile(
+                                position: PatternGridTilePosition.last,
+                                icon: FontAwesomeIcons.link,
+                                title: LocaleKeys
+                                    .reservation_website_management_title
+                                    .tr(),
+                                onTap: () => context.router.push(
+                                  const ReservationWebsiteManagementRoute(),
+                                ),
+                              ),
+
                             PatternGridTile(
-                              position: PatternGridTilePosition.last,
                               icon: Icons.share_outlined,
                               iconColor: kWhiteColor100,
                               backgroundColor: kBlackColor,
@@ -758,6 +881,186 @@ class ListsView extends StatelessWidget {
                         ),
                       ),
 
+                      // App settings inline (moved from AppSettingsView)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.all(16),
+                        child: Text(
+                          LocaleKeys.app_settings.tr(),
+                          style: sectionTitleStyle,
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
+                          builder:
+                              (
+                                BuildContext context,
+                                AppSettingsState state,
+                              ) => PatternGrid(
+                                startWithTwo: false,
+                                children: <Widget>[
+                                  PatternGridTile(
+                                    icon: Icons.language,
+                                    title: LocaleKeys.app_language.tr(),
+                                    trailing: LanguageSelectorWidget(
+                                      selectedLanguageCode:
+                                          state.userPreferences.language ??
+                                          context.languageCode,
+                                      onLanguageChanged: (String languageCode) {
+                                        final String? oldValue =
+                                            state.userPreferences.language;
+                                        _trackSettingChange(
+                                          settingType: 'language',
+                                          oldValue: oldValue,
+                                          newValue: languageCode,
+                                          updateFn: () async {
+                                            context
+                                                .read<AppSettingsCubit>()
+                                                .updateLanguage(
+                                                  context,
+                                                  languageCode,
+                                                );
+                                          },
+                                        );
+                                      },
+                                    ),
+                                  ),
+
+                                  PatternGridTile(
+                                    icon: Icons.access_time,
+                                    title: LocaleKeys.time_format.tr(),
+                                    trailing: ToggleButtons(
+                                      constraints: toggleButtonConstraints,
+                                      onPressed: (int index) {
+                                        final String oldValue =
+                                            state.userPreferences.timeFormat;
+                                        final String newValue = index == 0
+                                            ? 'h:mm a'
+                                            : 'HH:mm';
+                                        _trackSettingChange(
+                                          settingType: 'time_format',
+                                          oldValue: oldValue,
+                                          newValue: newValue,
+                                          updateFn: () async {
+                                            context
+                                                .read<AppSettingsCubit>()
+                                                .updateTimeFormat(
+                                                  context,
+                                                  newValue,
+                                                );
+                                          },
+                                        );
+                                      },
+                                      isSelected: <bool>[
+                                        state.userPreferences.timeFormat ==
+                                            'h:mm a',
+                                        state.userPreferences.timeFormat ==
+                                            'HH:mm',
+                                      ],
+                                      children: <Widget>[
+                                        ToggleOption(
+                                          title: LocaleKeys.h_12.tr(),
+                                          minWidth: 100.0,
+                                          isSelected:
+                                              state
+                                                  .userPreferences
+                                                  .timeFormat ==
+                                              'h:mm a',
+                                        ),
+                                        ToggleOption(
+                                          title: LocaleKeys.h_24.tr(),
+                                          minWidth: 100.0,
+                                          isSelected:
+                                              state
+                                                  .userPreferences
+                                                  .timeFormat ==
+                                              'HH:mm',
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  PatternGridTile(
+                                    icon: Icons.date_range,
+                                    title: LocaleKeys.date_format.tr(),
+                                    trailing: SizedBox(
+                                      width: 200,
+                                      child: Material(
+                                        child: DropdownButtonFormField<String>(
+                                          isExpanded: true,
+                                          initialValue:
+                                              state.userPreferences.dateFormat,
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kWhiteColor200,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.expand_more_outlined,
+                                            color: kBlackColor,
+                                          ),
+                                          decoration: kTimeTextFieldDecoration
+                                              .copyWith(
+                                                fillColor:
+                                                    kInputBackgroundColor,
+                                                prefixIcon: const Icon(
+                                                  Icons.calendar_today_outlined,
+                                                  color: kBlackColor,
+                                                ),
+                                                labelStyle: textTheme.bodyLarge,
+                                                disabledBorder:
+                                                    dropDownDecoration,
+                                                focusedBorder:
+                                                    dropDownDecoration,
+                                                border: dropDownDecoration,
+                                                enabledBorder:
+                                                    dropDownDecoration,
+                                              ),
+                                          onChanged: (String? newValue) {
+                                            final String oldValue = state
+                                                .userPreferences
+                                                .dateFormat;
+                                            final String actualNewValue =
+                                                newValue ??
+                                                kDefaultDateTimeFormat;
+                                            _trackSettingChange(
+                                              settingType: 'date_format',
+                                              oldValue: oldValue,
+                                              newValue: actualNewValue,
+                                              updateFn: () async {
+                                                context
+                                                    .read<AppSettingsCubit>()
+                                                    .updateDateFormat(
+                                                      context,
+                                                      actualNewValue,
+                                                    );
+                                              },
+                                            );
+                                          },
+                                          items: kAvailableDateTimeFormats
+                                              .map<DropdownMenuItem<String>>(
+                                                (
+                                                  String value,
+                                                ) => DropdownMenuItem<String>(
+                                                  value: value,
+                                                  child: Text(
+                                                    DateFormat(
+                                                      value,
+                                                      kEnLocale.languageCode,
+                                                    ).format(DateTime.now()),
+                                                    style: textTheme.bodyLarge,
+                                                  ),
+                                                ),
+                                              )
+                                              .toList(),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                        ),
+                      ),
+
                       // Terms & Conditions + Contact Us + Help Center
                       Padding(
                         padding: const EdgeInsetsDirectional.all(16),
@@ -772,7 +1075,6 @@ class ListsView extends StatelessWidget {
                           startWithTwo: false,
                           children: <Widget>[
                             PatternGridTile(
-                              position: PatternGridTilePosition.first,
                               iconWidget: Center(
                                 child: SvgPicture.asset(
                                   AppStrings.contactUsIcon,
@@ -787,7 +1089,6 @@ class ListsView extends StatelessWidget {
                               ),
                             ),
                             PatternGridTile(
-                              position: PatternGridTilePosition.middle,
                               iconWidget: Center(
                                 child: SvgPicture.asset(
                                   AppStrings.termsConditionsIcon,
@@ -808,7 +1109,6 @@ class ListsView extends StatelessWidget {
 
                             if (_appFeaturesRepository.isHelpCenterEnabled)
                               PatternGridTile(
-                                position: PatternGridTilePosition.middle,
                                 icon: Icons.help_outline,
                                 title: LocaleKeys.help_center.tr(),
                                 onTap: () =>
@@ -817,46 +1117,31 @@ class ListsView extends StatelessWidget {
 
                             if (flavor.isNotProduction)
                               PatternGridTile(
-                                position: PatternGridTilePosition.last,
                                 icon: FontAwesomeIcons.whatsapp,
                                 title: LocaleKeys.shareek_whats.tr(),
                                 onTap: () => context.pushRoute(
                                   const ShareekWhatsRoute(),
                                 ),
                               ),
-                          ],
+                           ],
                         ),
                       ),
 
-                      // Switch Account + Logout
                       Padding(
-                        padding: const EdgeInsetsDirectional.all(16),
-                        child: Text(
-                          LocaleKeys.account_management.tr(),
-                          style: sectionTitleStyle,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24),
                         child: PatternGrid(
-                          startWithTwo: false,
                           children: <Widget>[
+                            // Switch account
                             PatternGridTile(
-                              position: PatternGridTilePosition.first,
-                              iconWidget: Center(
-                                child: SvgPicture.asset(
-                                  AppStrings.switchIcon,
-                                  width: 13,
-                                  height: 13,
-                                ),
-                              ),
+                              icon: FontAwesomeIcons.userGroup,
                               title: LocaleKeys.switch_account.tr(),
                               onTap: () => isFunctionAccessible(context)
                                   ? appRouter.push(const SwitchAccountRoute())
                                   : null,
                             ),
+
+                            // Sign out
                             PatternGridTile(
-                              position: PatternGridTilePosition.last,
                               icon: Icons.logout_outlined,
                               title: LocaleKeys.sign_out.tr(),
                               danger: true,
@@ -1026,6 +1311,55 @@ class ListsView extends StatelessWidget {
                               ),
                             ),
                       ),
+
+                      if (flavor.isNotProduction)
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'User Data: ',
+                                  style: textTheme.titleLarge,
+                                ),
+                                kVerticalSpace,
+                                SelectableText(
+                                  user
+                                      .toJson()
+                                      .entries
+                                      .map(
+                                        (MapEntry<String, dynamic> e) =>
+                                            '${e.key}: ${e.value}',
+                                      )
+                                      .join('\n'),
+                                  textDirection: TextDirection.ltr,
+                                  style: textTheme.titleMedium,
+                                ),
+                                kVerticalSpace,
+                                kVerticalSpace,
+                                Text(
+                                  'Salon Data: ',
+                                  style: textTheme.titleLarge,
+                                ),
+                                kVerticalSpace,
+                                SelectableText(
+                                  salon
+                                      .toJson()
+                                      .entries
+                                      .map(
+                                        (MapEntry<String, dynamic> e) =>
+                                            '${e.key}: ${e.value}',
+                                      )
+                                      .join('\n'),
+                                  textDirection: TextDirection.ltr,
+                                  style: textTheme.titleMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                     ],
                   );
                 },

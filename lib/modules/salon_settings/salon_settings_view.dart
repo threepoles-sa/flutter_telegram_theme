@@ -89,9 +89,6 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-  final bool isCustomSiteManagementEnabled =
-      FeatureControl.instance.isCustomerSiteManagementEnabled;
-
   @override
   void initState() {
     super.initState();
@@ -623,123 +620,6 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                             );
                           },
                         ),
-                      ),
-                      BlocBuilder<ListsCubit, ListsState>(
-                        bloc: _listsCubit,
-                        buildWhen: (ListsState prev, ListsState curr) =>
-                            prev != curr,
-                        builder: (BuildContext context, ListsState listsState) {
-                          final bool isSalonSetupDone =
-                              listsState.isSalonSetupDone;
-                          final bool showServicesIndicator =
-                              !listsState.isServicesCompleted &&
-                              !isSalonSetupDone;
-                          final bool showWorkingHoursIndicator =
-                              !listsState.isWorkingHoursCompleted &&
-                              !isSalonSetupDone;
-
-                          final List<Widget> quickAccessTiles = <Widget>[
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewPosDevices,
-                            ))
-                              PatternGridTile(
-                                position: PatternGridTilePosition.first,
-                                iconWidget: Center(
-                                  child: Image.asset(
-                                    context.isRtl
-                                        ? AppStrings.shareekPayArDarkImage
-                                        : AppStrings.shareekPayEnDarkImage,
-                                    width: 28,
-                                    height: 28,
-                                  ),
-                                ),
-                                title: LocaleKeys.pos_management.tr(),
-                                onTap: () =>
-                                    context.router.push(PosManagementRoute()),
-                              ),
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.manageSubscription,
-                            ))
-                              PatternGridTile(
-                                position: PatternGridTilePosition.middle,
-                                icon: Icons.subscriptions,
-                                title: LocaleKeys.subscriptions_record.tr(),
-                                onTap: () => context.router.push(
-                                  const SubscriptionsRoute(),
-                                ),
-                              ),
-
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewServices,
-                            ))
-                              PatternGridTile(
-                                position: PatternGridTilePosition.middle,
-                                key: _listsCubit.servicesKey,
-                                iconWidget: Center(
-                                  child: SvgPicture.asset(
-                                    AppStrings.mapBeautySalonIcon,
-                                    width: 18,
-                                    height: 18,
-                                  ),
-                                ),
-                                title: LocaleKeys.services_and_packages.tr(),
-                                showIndicator: showServicesIndicator,
-                                indicatorLabel: LocaleKeys.setup_required.tr(),
-                                onTap: () => context.router.push(
-                                  ServicesManagementRoute(
-                                    onServicesChanged: () =>
-                                        _listsCubit.checkSalonSetupStatus(
-                                          isServicesCompleted: true,
-                                        ),
-                                  ),
-                                ),
-                              ),
-
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewWorkingHours,
-                            ))
-                              PatternGridTile(
-                                position:
-                                    (canViewSettings &&
-                                        isCustomSiteManagementEnabled)
-                                    ? PatternGridTilePosition.middle
-                                    : PatternGridTilePosition.last,
-                                key: _listsCubit.workingHoursKey,
-                                icon: Icons.access_time_outlined,
-                                title: LocaleKeys.opening_hours.tr(),
-                                showIndicator: showWorkingHoursIndicator,
-                                indicatorLabel: LocaleKeys.setup_required.tr(),
-                                onTap: () => context.router.push(
-                                  OpeningHoursRoute(
-                                    onWeekDaysChanged: (_) =>
-                                        _listsCubit.checkSalonSetupStatus(
-                                          isWorkingHoursCompleted: true,
-                                        ),
-                                  ),
-                                ),
-                              ),
-                            if (canViewSettings &&
-                                isCustomSiteManagementEnabled)
-                              PatternGridTile(
-                                position: PatternGridTilePosition.last,
-                                icon: FontAwesomeIcons.link,
-                                title: LocaleKeys
-                                    .reservation_website_management_title
-                                    .tr(),
-                                onTap: () => context.router.push(
-                                  const ReservationWebsiteManagementRoute(),
-                                ),
-                              ),
-                          ];
-
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12.0,
-                              vertical: 24,
-                            ),
-                            child: PatternGrid(children: quickAccessTiles),
-                          );
-                        },
                       ),
                     ],
                   ),

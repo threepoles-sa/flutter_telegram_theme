@@ -88,8 +88,8 @@ abstract class LocaleKeys {
   static const specialists = 'specialists';
   static const suppliers = 'suppliers';
   static const select_role_for_team_member = 'select_role_for_team_member';
-  static const please_select_a_role_for_member =
-      'please_select_a_role_for_member';
+  static const please_select_a_role_for_member = 'please_select_a_role_for_member';
+  static const manage_roles = 'manage_roles';
   static const role_updated_successfully = 'role_updated_successfully';
   static const at_least_one_role_required = 'at_least_one_role_required';
   static const search = 'search';
@@ -124,6 +124,9 @@ abstract class LocaleKeys {
   static const choose = 'choose';
   static const salon_availability = 'salon_availability';
   static const settings = 'settings';
+  static const team_and_contracts = 'team_and_contracts';
+  static const advanced_features = 'advanced_features';
+  static const advanced_settings = 'advanced_settings';
   static const salon_data = 'salon_data';
   static const year = 'year';
   static const completed = 'completed';
@@ -625,6 +628,7 @@ abstract class LocaleKeys {
   static const note = 'note';
   static const saved_successfully = 'saved_successfully';
   static const incentives_and_deductions = 'incentives_and_deductions';
+  static const bonuses_and_deductions = 'bonuses_and_deductions';
   static const contract_changes = 'contract_changes';
   static const there_are_no_incentives_or_deduction =
       'there_are_no_incentives_or_deduction';
@@ -810,10 +814,8 @@ abstract class LocaleKeys {
   static const please_fill_out_the_form = 'please_fill_out_the_form';
   static const reservation_added = 'reservation_added';
   static const reservation_confirmed = 'reservation_confirmed';
-  static const reservation_confirmed_successfully =
-      'reservation_confirmed_successfully';
-  static const reservation_created_from_booking_site =
-      'reservation_created_from_booking_site';
+  static const reservation_confirmed_successfully = 'reservation_confirmed_successfully';
+  static const reservation_created_from_booking_site = 'reservation_created_from_booking_site';
   static const future_appointment_warning = 'future_appointment_warning';
   static const past_appointment_warning = 'past_appointment_warning';
   static const refreshing = 'refreshing';
@@ -1138,6 +1140,8 @@ abstract class LocaleKeys {
   static const retry = 'retry';
   static const no_internet_connection = 'no_internet_connection';
   static const contract_deactivated_at = 'contract_deactivated_at';
+  static const no_active_contract = 'no_active_contract';
+  static const no_active_contract_description = 'no_active_contract_description';
   static const share_app = 'share_app';
   static const share_code = 'share_code';
   static const share_app_earn_reward = 'share_app_earn_reward';
@@ -1242,6 +1246,7 @@ abstract class LocaleKeys {
   static const description = 'description';
   static const connect = 'connect';
   static const activate = 'activate';
+  static const deactivate = 'deactivate';
   static const disconnect = 'disconnect';
   static const disconnecting = 'disconnecting';
   static const activating = 'activating';

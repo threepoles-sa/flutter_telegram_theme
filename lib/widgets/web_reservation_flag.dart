@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -24,16 +25,17 @@ class WebReservationFlag extends StatelessWidget {
           ),
         ),
         child: Column(
+          spacing: 8,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             const Center(
               child: Icon(
-                Icons.cloud_outlined,
+                FontAwesomeIcons.link,
                 size: 14,
                 color: kDarkGreenColor,
               ),
             ),
-            const SizedBox(width: 8),
+
             Flexible(
               child: Text(
                 LocaleKeys.web_reservation.tr(),

@@ -246,7 +246,6 @@ class GlobalFiltersSheet {
                                   textStyle: textTheme.titleLarge,
                                   backgroundColor: kTransparent,
                                 ),
-                                maxDate: DateTime.now(),
                                 onSelectionChanged:
                                     (DateRangePickerSelectionChangedArgs args) {
                                       if (args.value is PickerDateRange) {
