@@ -36,6 +36,8 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+        // Enable core library desugaring required by some AARs (e.g., flutter_local_notifications)
+        coreLibraryDesugaringEnabled true
     }
 
     kotlinOptions {
@@ -115,4 +117,7 @@ dependencies {
     configurations.all {
         exclude group: 'com.google.firebase', module: 'firebase-iid'
     }
+
+    // Required for core library desugaring (ensure version >= 2.1.4 to satisfy some AARs)
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 }

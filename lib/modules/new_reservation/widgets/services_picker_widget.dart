@@ -19,11 +19,41 @@ class ServicesPickerWidget extends StatefulWidget {
   State<ServicesPickerWidget> createState() => _ServicesPickerWidgetState();
 }
 
-class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
+class _ServicesPickerWidgetState extends State<ServicesPickerWidget>
+    with SingleTickerProviderStateMixin {
   late final Size size = context.mediaQuery.size;
   late final TextTheme textTheme = context.textTheme;
   final TextEditingController searchController = TextEditingController();
   final PageController pageController = PageController();
+  late final TabController tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    tabController = TabController(length: 2, vsync: this);
+    tabController.addListener(() {
+      final int selected = tabController.index;
+      final int currentIndex = context
+          .read<NewReservationCubit>()
+          .state
+          .servicesPageIndex;
+      if (selected != currentIndex) {
+        searchController.clear();
+        context.read<NewReservationCubit>().setServicesPageIndex(
+          selected,
+          resetSearch: true,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    tabController.dispose();
+    pageController.dispose();
+    searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -54,48 +84,34 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
             List<ServicesPackage>.from(state.foundedServicesPackages);
         final int servicesPageIndex = state.servicesPageIndex;
 
+        // Keep TabController in sync with current cubit page index
+        if (tabController.index != servicesPageIndex &&
+            !tabController.indexIsChanging) {
+          tabController.animateTo(servicesPageIndex);
+        }
+
         return Column(
           children: <Widget>[
-            // Services & packages toggle buttons
+            // Services & packages tabs
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12.0),
-              child: LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) =>
-                    ToggleButtons(
-                      isSelected: <bool>[
-                        servicesPageIndex == 0,
-                        servicesPageIndex == 1,
-                      ],
-                      constraints: BoxConstraints.expand(
-                        width: constraints.maxWidth * 0.45,
-                      ),
-                      onPressed: (int selected) {
-                        if (selected != servicesPageIndex) {
-                          searchController.clear();
-                          context
-                              .read<NewReservationCubit>()
-                              .setServicesPageIndex(
-                                selected,
-                                resetSearch: true,
-                              );
-                          pageController.animateToPage(
-                            selected,
-                            duration: kThemeAnimationDuration,
-                            curve: Curves.easeInOut,
-                          );
-                        }
-                      },
-                      children: <Widget>[
-                        ToggleOption(
-                          isSelected: servicesPageIndex == 0,
-                          title: LocaleKeys.services.tr(),
-                        ),
-                        ToggleOption(
-                          isSelected: servicesPageIndex == 1,
-                          title: LocaleKeys.services_packages.tr(),
-                        ),
-                      ],
-                    ),
+              child: UnderlineTabs(
+                controller: tabController,
+                fillWidth: true,
+                slim: true,
+                onTap: (int selected) {
+                  if (selected != servicesPageIndex) {
+                    searchController.clear();
+                    context.read<NewReservationCubit>().setServicesPageIndex(
+                      selected,
+                      resetSearch: true,
+                    );
+                  }
+                },
+                tabs: <String>[
+                  LocaleKeys.services,
+                  LocaleKeys.services_packages,
+                ],
               ),
             ),
 
@@ -130,15 +146,8 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget> {
 
             // Services & packages list
             Expanded(
-              child: PageView(
-                controller: pageController,
-                onPageChanged: (int page) {
-                  searchController.clear();
-                  context.read<NewReservationCubit>().setServicesPageIndex(
-                    page,
-                    resetSearch: true,
-                  );
-                },
+              child: TabBarView(
+                controller: tabController,
                 children: <Widget>[
                   // Services
                   foundedServices.isEmpty

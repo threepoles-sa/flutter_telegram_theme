@@ -201,7 +201,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                         state.selectedCountry.intlCountry;
 
                                     return Directionality(
-                                      textDirection: Directionality.of(context),
+                                      textDirection: TextDirection.ltr,
                                       child: BorderlessTextField(
                                         controller: _phoneController,
                                         focusNode: _phoneFocusNode,

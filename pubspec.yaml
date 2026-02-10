@@ -66,6 +66,7 @@ dependencies:
   injectable: ^2.4.4
   transparent_pointer: ^1.0.1
   timezone: ^0.10.1
+  flutter_isolate: ^2.1.0
 
   # UI Libraries
   intl_phone_field: ^3.2.0
@@ -129,6 +130,8 @@ dependencies:
   dio: ^5.7.0
   dio_cache_interceptor: ^3.5.1
   http_cache_hive_store: ^5.0.1
+  alice: ^1.0.0
+  alice_dio: ^1.0.0
 
   # Services
   sentry_flutter: ^9.9.1

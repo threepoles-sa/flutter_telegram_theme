@@ -57,6 +57,7 @@ import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/salon_timezone_notice.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
@@ -509,8 +510,7 @@ class _NewReservationViewState extends State<NewReservationView>
                                     required User specialist,
                                     required String currency,
                                     required Reservation reservation,
-                                    Function(Reservation)?
-                                    onReservationCreated,
+                                    Function(Reservation)? onReservationCreated,
                                   }) => NewReservationHelpers.handleConfirmedReservation(
                                     context: cubitContext,
                                     cubit: cubitContext
@@ -540,12 +540,10 @@ class _NewReservationViewState extends State<NewReservationView>
                                           isEdit = false;
                                         },
                                     appServices: appServices,
-                                    clientNameController:
-                                        clientNameController,
+                                    clientNameController: clientNameController,
                                     clientPhoneController:
                                         clientPhoneController,
-                                    clientPhoneFocusNode:
-                                        clientPhoneFocusNode,
+                                    clientPhoneFocusNode: clientPhoneFocusNode,
                                     clientFormKey: clientFormKey,
                                   ),
                             );
