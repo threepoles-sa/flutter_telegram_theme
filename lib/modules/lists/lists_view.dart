@@ -731,6 +731,8 @@ class ListsView extends StatelessWidget {
                               ),
                           ];
 
+                          final bool hasMultipleBanners = bannerResources.length > 1;
+
                           return SuperAnimatedVisibility(
                             key: const Key('lists_view_banner_carousel'),
                             visible: bannerResources.isNotEmpty,
@@ -750,8 +752,8 @@ class ListsView extends StatelessWidget {
                             ],
                             child: CustomBannerWidget(
                               resources: bannerResources,
-                              showIndicators: true,
-                              autoPlay: bannerResources.length > 1,
+                              showIndicators: hasMultipleBanners,
+                              autoPlay: hasMultipleBanners,
                               autoPlayDuration: const Duration(seconds: 10),
                               indicatorPosition: IndicatorPosition.belowCenter,
                               indicatorPadding: const EdgeInsets.only(
