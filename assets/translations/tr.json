@@ -1023,6 +1023,8 @@
   "share_app": "Uygulamayı paylaş",
   "share_code": "Kodu paylaş",
   "share_app_earn_reward": "Uygulamayı paylaş ve ödülünü kazan",
+  "operation_timed_out": "İşlem zaman aşımına uğradı",
+  "operation_timed_out_description": "İşlem çok uzun sürdü. Lütfen tekrar deneyin.",
   "logout_confirmation_title": "Çıkış Onayı",
   "logout_confirmation_message": "Çıkış yapmak istediğinizden emin misiniz?",
   "help_center": "Yardım Merkezi",

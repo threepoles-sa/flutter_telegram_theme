@@ -1023,6 +1023,8 @@
   "share_app": "Ibahagi ang app",
   "share_code": "Ibahagi ang code",
   "share_app_earn_reward": "Ibahagi ang app at kunin ang iyong gantimpala",
+  "operation_timed_out": "Natapos ang oras ng operasyon",
+  "operation_timed_out_description": "Masyadong nagtagal ang operasyon. Pakisubukang muli.",
   "logout_confirmation_title": "Kumpirmasyon sa Pag-logout",
   "logout_confirmation_message": "Sigurado ka bang gusto mong mag-logout?",
   "help_center": "Help Center",
