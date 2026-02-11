@@ -12,6 +12,7 @@ import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purch
     show QuickDateFilter;
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
+
 import 'package:three_poles_core_app/data/base/api_base.dart';
 part 'home_state.dart';
 
@@ -187,6 +188,13 @@ class HomeCubit extends Cubit<HomeState> {
           (ApiException _) {}, // Skip failed requests
           (List<FinancialReport> reports) {
             for (final FinancialReport report in reports) {
+              // TODO: Uncomment after BE fix roles error
+              // Skip if user data is missing or if user is not a specialist
+              // if (report.user == null ||
+              //     !report.user!.roles.contains(UserRole.specialist)) {
+              //   continue;
+              // }
+
               final String userName = report.user?.name ?? 'Unknown';
               final double income = report.totalIncome ?? 0.0;
 
@@ -214,9 +222,23 @@ class HomeCubit extends Cubit<HomeState> {
           )
           .toList();
 
-      emit(
-        state.copyWith(revenueUsers: revenueUsers, isLoadingRevenueData: false),
-      );
+      if (revenueUsers.length == 1) {
+        emit(
+          state.copyWith(
+            revenueUsers: revenueUsers,
+            isLoadingRevenueData: false,
+            focusedRevenueUserIndex: 0,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            revenueUsers: revenueUsers,
+            isLoadingRevenueData: false,
+            clearFocusedRevenueUserIndex: true,
+          ),
+        );
+      }
     } catch (e) {
       // On error, keep existing data and stop loading
       emit(state.copyWith(isLoadingRevenueData: false));

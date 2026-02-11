@@ -102,43 +102,45 @@ class HomeRevenueSection extends StatelessWidget {
               spacing: 16,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                HomeSectionHeader(
-                  title: LocaleKeys.revenue.tr(),
-                  children: <Widget>[
-                    AppChoiceChip(
-                      icon: const Text(
-                        '7',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                Skeleton.keep(
+                  child: HomeSectionHeader(
+                    title: LocaleKeys.revenue.tr(),
+                    children: <Widget>[
+                      AppChoiceChip(
+                        icon: const Text(
+                          '7',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        selected: effectiveFilter == QuickDateFilter.currentWeek,
+                        onSelected: (bool selected) {
+                          if (selected) {
+                            context.read<HomeCubit>().setRevenueQuickFilter(
+                              QuickDateFilter.currentWeek,
+                            );
+                          }
+                        },
+                        label: Text(LocaleKeys.current_week.tr()),
+                        hideLabelWhenUnselected: true,
                       ),
-                      selected: effectiveFilter == QuickDateFilter.currentWeek,
-                      onSelected: (bool selected) {
-                        if (selected) {
-                          context.read<HomeCubit>().setRevenueQuickFilter(
-                            QuickDateFilter.currentWeek,
-                          );
-                        }
-                      },
-                      label: Text(LocaleKeys.current_week.tr()),
-                      hideLabelWhenUnselected: true,
-                    ),
-                    const SizedBox(width: 8),
-                    AppChoiceChip(
-                      icon: const Text(
-                        '30',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                      const SizedBox(width: 8),
+                      AppChoiceChip(
+                        icon: const Text(
+                          '30',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        selected: effectiveFilter == QuickDateFilter.currentMonth,
+                        onSelected: (bool selected) {
+                          if (selected) {
+                            context.read<HomeCubit>().setRevenueQuickFilter(
+                              QuickDateFilter.currentMonth,
+                            );
+                          }
+                        },
+                        label: Text(LocaleKeys.current_month.tr()),
+                        hideLabelWhenUnselected: true,
                       ),
-                      selected: effectiveFilter == QuickDateFilter.currentMonth,
-                      onSelected: (bool selected) {
-                        if (selected) {
-                          context.read<HomeCubit>().setRevenueQuickFilter(
-                            QuickDateFilter.currentMonth,
-                          );
-                        }
-                      },
-                      label: Text(LocaleKeys.current_month.tr()),
-                      hideLabelWhenUnselected: true,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 SizedBox(
                   height: 200,
