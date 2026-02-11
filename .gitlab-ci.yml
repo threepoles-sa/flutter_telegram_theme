@@ -182,7 +182,14 @@ generate_changelog:
       echo "MR changelog range: ${BASE_SHA}..${CI_COMMIT_SHA}"
       git-cliff -o release-notes.md -- "${BASE_SHA}..${CI_COMMIT_SHA}"
       BRANCH_NAME="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_REF_NAME:-unknown}}"
+      # Try to get branch description from git config; fall back to last commit subject
+      BRANCH_DESCRIPTION="$(git config --get "branch.${BRANCH_NAME}.description" || true)"
+      if [ -z "$BRANCH_DESCRIPTION" ]; then
+        BRANCH_DESCRIPTION="$(git show -s --format=%B "${CI_COMMIT_SHA}" | head -n 1 || true)"
+      fi
+      BRANCH_DESCRIPTION="$(echo "$BRANCH_DESCRIPTION" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr '\n' ' ' )"
       echo "Source branch: ${BRANCH_NAME}" > release-notes-with-branch.md
+      echo "Branch description: ${BRANCH_DESCRIPTION}" >> release-notes-with-branch.md
       echo "" >> release-notes-with-branch.md
       cat release-notes.md >> release-notes-with-branch.md
       mv release-notes-with-branch.md release-notes.md
