@@ -170,7 +170,7 @@ class AppRouter extends RootStackRouter {
           restorationId: (RouteMatch route) =>
               '${route.name}-${route.params.get('id')}',
           page: PurchaseDetailsRoute.page,
-          path: 'purchase_details/:id',
+          path: '${DeepLinks.purchaseDetails}/:id',
           guards: <AutoRouteGuard>[CheckDataGuard()],
         ),
 
@@ -226,7 +226,7 @@ class AppRouter extends RootStackRouter {
                   restorationId: (RouteMatch route) =>
                       '${route.name}-${route.params.get('id')}',
                   page: PurchaseDetailsRoute.page,
-                  path: 'purchase_details/:id',
+                  path: '${DeepLinks.purchaseDetails}/:id',
                   guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
               ],
