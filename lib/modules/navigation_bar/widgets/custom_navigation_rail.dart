@@ -1,17 +1,19 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -48,13 +50,19 @@ class CustomNavigationRail extends StatefulWidget {
 class _CustomNavigationRailState extends State<CustomNavigationRail> {
   final AppServices appServices = GetIt.I<AppServices>();
 
+  final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
+      ? GetIt.I<EventSender>()
+      : null;
+  final ShareekEventTags _eventTags = ShareekEventTags.instance;
+
   late User user;
   late Salon salon;
   late int _currentIndex;
 
   int _pageCount() {
-    int count = 2; // Reports + Settings
+    int count = 2; // Home + Settings
     if (widget.canViewAppointments) count += 1;
+    if (widget.canViewPurchases) count += 1;
     return count;
   }
 
@@ -113,7 +121,11 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
       return;
     }
 
-    _updateIndex(0);
+    // Track main add appointment button click
+    _eventSender?.addEvent(AnalyticsEvent(_eventTags.mainAddAppointmentClicked));
+
+    // Navigate to Reservations page after creating new reservation
+    _updateIndex(1);
     appRouter.push(
       NewReservationRoute(
         onReservationCreated: (Reservation value) {
@@ -187,12 +199,50 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   void _onDestinationSelected(int railIndex, StackRouter appRouter) {
     final int pageIndex = railIndex; // rail index maps directly to page index
 
+    // Track navigation events
+    _trackRailEvent(pageIndex);
+
     if (pageIndex == _currentIndex) {
       if (widget.pageController.canPop()) {
         appRouter.maybePopTop();
       }
     } else {
       _updateIndex(pageIndex);
+    }
+  }
+
+  void _trackRailEvent(int pageIndex) {
+    String? eventName;
+
+    // Map rail/page index to events. Order: Home, Appointments?, Purchases?, Settings
+    final int homeIndex = 0;
+    int idx = 1;
+
+    if (pageIndex == homeIndex) {
+      eventName = _eventTags.homeScreen;
+    } else {
+      if (widget.canViewAppointments) {
+        if (pageIndex == idx) {
+          eventName = _eventTags.appointmentsScreen;
+        }
+        idx++;
+      }
+
+      if (widget.canViewPurchases) {
+        if (pageIndex == idx) {
+          eventName = _eventTags.purchasesScreen;
+        }
+        idx++;
+      }
+
+      // If the pageIndex is the last item, treat it as settings
+      if (pageIndex == idx) {
+        eventName = _eventTags.settingsScreen;
+      }
+    }
+
+    if (eventName != null) {
+      _eventSender?.addEvent(AnalyticsEvent(eventName));
     }
   }
 
@@ -218,6 +268,15 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
 
   List<NavigationRailDestination> _buildDestinations() {
     final List<NavigationRailDestination> list = <NavigationRailDestination>[];
+
+    // Home
+    list.add(
+      NavigationRailDestination(
+        icon: SvgPicture.asset(AppStrings.homeOutlineIcon, width: 22, height: 22),
+        selectedIcon: SvgPicture.asset(AppStrings.homeFilledIcon, width: 22, height: 22),
+        label: Text(LocaleKeys.nav_buttons_home.tr()),
+      ),
+    );
 
     if (widget.canViewAppointments) {
       list.add(
@@ -265,14 +324,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
       );
     }
 
-    list.add(
-      NavigationRailDestination(
-        icon: const Icon(Icons.bar_chart_rounded),
-        selectedIcon: const Icon(Icons.bar_chart_rounded),
-        label: Text(LocaleKeys.the_reports.tr()),
-      ),
-    );
-
+    // Settings
     list.add(
       NavigationRailDestination(
         icon: _buildProfileIcon(isSelected: false),

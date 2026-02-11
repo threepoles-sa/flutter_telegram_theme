@@ -4,11 +4,13 @@ class HomeSectionHeader extends StatelessWidget {
   final String title;
   final String? actionText;
   final VoidCallback? onAction;
+  final List<Widget>? children;
 
   const HomeSectionHeader({
     required this.title,
     this.actionText,
     this.onAction,
+    this.children,
     super.key,
   });
 
@@ -19,7 +21,8 @@ class HomeSectionHeader extends StatelessWidget {
     final ColorScheme colors = theme.colorScheme;
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: 8,
+      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Text(
           title,
@@ -34,6 +37,13 @@ class HomeSectionHeader extends StatelessWidget {
             child: Text(
               actionText!,
               style: textTheme.bodyMedium?.copyWith(color: colors.primary),
+            ),
+          ),
+        if (children != null)
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: children!,
             ),
           ),
       ],

@@ -9,7 +9,9 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/widgets/adaptive_navigation_scaffold.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
 class NavigationBarView extends StatefulWidget {
@@ -40,12 +42,12 @@ class _NavigationBarViewState extends State<NavigationBarView> {
 
     // Build routes based on user permissions/role
     final List<PageRouteInfo> routes = <PageRouteInfo>[
+      const HomeRoute(),
       // Reservations - shown if user has permission
       if (canViewAppointments) const ReservationManagementBaseRoute(),
 
       // Purchases - shown if user has permission
       if (canViewPurchases) const PurchasesManagementBaseRoute(),
-      const ReportsRoute(),
       ListsRoute(),
     ];
 
@@ -68,6 +70,22 @@ class _NavigationBarViewState extends State<NavigationBarView> {
               GetIt.I.unregister<NavigationCubit>();
             }
             GetIt.I.registerSingleton<NavigationCubit>(cubit);
+
+            return cubit;
+          },
+        ),
+        BlocProvider<ListsCubit>(
+          create: (BuildContext context) {
+            final ListsCubit cubit = ListsCubit(
+              user: appServices.user ?? kNullUser,
+              salon: appServices.salon ?? kNullSalon,
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            );
+
+            if (GetIt.I.isRegistered<ListsCubit>()) {
+              GetIt.I.unregister<ListsCubit>();
+            }
+            GetIt.I.registerSingleton<ListsCubit>(cubit);
 
             return cubit;
           },

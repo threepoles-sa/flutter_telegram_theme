@@ -10,6 +10,11 @@ class HomeState extends Equatable {
   final List<RevenueUserData> revenueUsers;
   final int unreadMessagesCount;
   final List<HomeAppointmentItem> upcomingAppointments;
+  final FinancialSummary? financialSummary;
+  final bool isLoadingSummary;
+  final QuickDateFilter revenueQuickFilter;
+  final int? focusedRevenueUserIndex;
+  final bool isLoadingRevenueData;
 
   const HomeState({
     this.user,
@@ -21,6 +26,11 @@ class HomeState extends Equatable {
     this.revenueUsers = const <RevenueUserData>[],
     this.unreadMessagesCount = 0,
     this.upcomingAppointments = const <HomeAppointmentItem>[],
+    this.financialSummary,
+    this.isLoadingSummary = false,
+    this.revenueQuickFilter = QuickDateFilter.currentWeek,
+    this.focusedRevenueUserIndex,
+    this.isLoadingRevenueData = false,
   });
 
   HomeState copyWith({
@@ -33,6 +43,12 @@ class HomeState extends Equatable {
     List<RevenueUserData>? revenueUsers,
     int? unreadMessagesCount,
     List<HomeAppointmentItem>? upcomingAppointments,
+    FinancialSummary? financialSummary,
+    bool? isLoadingSummary,
+    QuickDateFilter? revenueQuickFilter,
+    bool clearFocusedRevenueUserIndex = false,
+    int? focusedRevenueUserIndex,
+    bool? isLoadingRevenueData,
   }) => HomeState(
     user: user ?? this.user,
     profileCompletion: profileCompletion ?? this.profileCompletion,
@@ -43,6 +59,13 @@ class HomeState extends Equatable {
     revenueUsers: revenueUsers ?? this.revenueUsers,
     unreadMessagesCount: unreadMessagesCount ?? this.unreadMessagesCount,
     upcomingAppointments: upcomingAppointments ?? this.upcomingAppointments,
+    financialSummary: financialSummary ?? this.financialSummary,
+    isLoadingSummary: isLoadingSummary ?? this.isLoadingSummary,
+    revenueQuickFilter: revenueQuickFilter ?? this.revenueQuickFilter,
+    focusedRevenueUserIndex:
+    clearFocusedRevenueUserIndex ? null :
+        focusedRevenueUserIndex ?? this.focusedRevenueUserIndex,
+    isLoadingRevenueData: isLoadingRevenueData ?? this.isLoadingRevenueData,
   );
 
   @override
@@ -56,6 +79,11 @@ class HomeState extends Equatable {
     revenueUsers,
     unreadMessagesCount,
     upcomingAppointments,
+    financialSummary,
+    isLoadingSummary,
+    revenueQuickFilter,
+    focusedRevenueUserIndex,
+    isLoadingRevenueData,
   ];
 }
 

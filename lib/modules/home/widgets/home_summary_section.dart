@@ -1,160 +1,126 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/num_x.dart';
+import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/cubit/home_cubit.dart';
 import 'package:salon_template/modules/home/widgets/home_section_header.dart';
+import 'package:salon_template/widgets/summary_stats_card.dart';
 
 class HomeSummarySection extends StatelessWidget {
-  final List<HomeSummaryItem> items;
+  const HomeSummarySection({super.key});
 
-  const HomeSummarySection({required this.items, super.key});
+  String _formatInt(int? value) => value?.toString() ?? '--';
 
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
+  String _formatMoney(double? value) => value == null ? '--' : value.toCurrency;
 
-    return Column(
-      spacing: 12,
-      children: <Widget>[
-        HomeSectionHeader(title: LocaleKeys.summary_for_salon.tr()),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(kRadius),
-            border: Border.all(color: colors.outline),
+  List<SummaryStatTile> _buildTiles(FinancialSummary? summary) =>
+      <SummaryStatTile>[
+        SummaryStatTile(
+          iconWidget: SvgPicture.asset(
+            AppStrings.calendarIcon,
+            width: 18,
+            height: 18,
+            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
           ),
-          child: Column(
-            spacing: 12,
-            children: <Widget>[
-              LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) {
-                  const double gap = 12;
-                  final double itemWidth = (constraints.maxWidth - gap) / 2;
-
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: items
-                        .map(
-                          (HomeSummaryItem e) => SizedBox(
-                            width: itemWidth,
-                            child: _SummaryTile(item: e),
-                          ),
-                        )
-                        .toList(),
-                  );
-                },
-              ),
-
-              // Show more button
-              Align(
-                alignment: Alignment.center,
-                child: TextButton(
-                  onPressed: () {
-                    // TODO: navigate to detailed reports
-                  },
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 0),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    foregroundColor: colors.onSurface,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: context.isLtr
-                        ? <Widget>[
-                            const Icon(Icons.chevron_left, size: 20),
-
-                            Text(
-                              LocaleKeys.more_reports.tr(),
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ]
-                        : <Widget>[
-                            Text(
-                              LocaleKeys.more_reports.tr(),
-                              style: theme.textTheme.bodyMedium,
-                            ),
-
-                            const Icon(Icons.chevron_right, size: 20),
-                          ],
-                  ),
-                ),
-              ),
-            ],
+          value: _formatInt(
+            summary?.todayTotalAppointments ?? summary?.todayAppointments,
           ),
+          label: LocaleKeys.scheduled_today.tr(),
         ),
-      ],
-    );
-  }
-}
-
-class _SummaryTile extends StatelessWidget {
-  final HomeSummaryItem item;
-
-  const _SummaryTile({required this.item});
+        SummaryStatTile(
+          iconWidget: SvgPicture.asset(
+            AppStrings.peopleIcon,
+            width: 18,
+            height: 18,
+            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+          ),
+          value: _formatInt(summary?.todayTotalClients),
+          label: LocaleKeys.today_clients.tr(),
+        ),
+        SummaryStatTile(
+          iconWidget: SvgPicture.asset(
+            AppStrings.sarIcon,
+            width: 18,
+            height: 18,
+            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+          ),
+          value: _formatMoney(summary?.todaySale),
+          label: LocaleKeys.total_revenue.tr(),
+        ),
+        SummaryStatTile(
+          iconWidget: SvgPicture.asset(
+            AppStrings.packageReceiveIcon,
+            width: 18,
+            height: 18,
+            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+          ),
+          value: _formatMoney(summary?.netIncome ?? summary?.monthlyIncome),
+          label: LocaleKeys.monthly_net_income.tr(),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
     final ColorScheme colors = theme.colorScheme;
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
-      child: Row(
-        spacing: 12,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.all(8),
-            margin: const EdgeInsets.only(top: 4),
-            decoration: BoxDecoration(
-              color: colors.onTertiary,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: SvgPicture.asset(
-              item.icon,
-              width: 18,
-              height: 18,
-              colorFilter: const ColorFilter.mode(
-                Colors.black,
-                BlendMode.srcIn,
-              ),
-            ),
-          ),
+    return BlocBuilder<HomeCubit, HomeState>(
+      buildWhen: (HomeState previous, HomeState current) =>
+          previous.financialSummary != current.financialSummary ||
+          previous.isLoadingSummary != current.isLoadingSummary,
+      builder: (BuildContext context, HomeState state) {
+        // Hide section if not loading and no data
+        if (!state.isLoadingSummary && state.financialSummary == null) {
+          return const SizedBox.shrink();
+        }
 
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                item.value,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
+        return Column(
+          spacing: 12,
+          children: <Widget>[
+            HomeSectionHeader(title: LocaleKeys.summary_for_salon.tr()),
+            SummaryStatsCard(
+              isShimmer:
+                  state.isLoadingSummary && state.financialSummary == null,
+              moreButton: TextButton(
+                onPressed: () => context.appRouter.navigate(const ReportsRoute()),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 0),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: colors.onSurface,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: context.isLtr
+                      ? <Widget>[
+                          const Icon(Icons.chevron_left, size: 20),
+                          Text(
+                            LocaleKeys.more_reports.tr(),
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ]
+                      : <Widget>[
+                          Text(
+                            LocaleKeys.more_reports.tr(),
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          const Icon(Icons.chevron_right, size: 20),
+                        ],
                 ),
               ),
-
-              Text(
-                item.titleKey.tr(),
-                style: textTheme.bodySmall?.copyWith(
-                  color: colors.tertiary,
-                  height: 1,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+              children: _buildTiles(state.financialSummary),
+            ),
+          ],
+        );
+      },
     );
   }
 }

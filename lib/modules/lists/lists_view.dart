@@ -216,24 +216,7 @@ class ListsView extends StatelessWidget {
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
-            BlocProvider<ListsCubit>(
-              create: (BuildContext context) {
-                final ListsCubit cubit = ListsCubit(
-                  user: user,
-                  salon: salon,
-                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                );
-
-                if (GetIt.I.isRegistered<ListsCubit>()) {
-                  // Unregister the previous instance
-                  GetIt.I.unregister<ListsCubit>();
-                }
-                // Register the new instance
-                GetIt.I.registerSingleton<ListsCubit>(cubit);
-
-                return cubit;
-              },
-            ),
+            BlocProvider<ListsCubit>.value(value: GetIt.I<ListsCubit>()),
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
             ),
@@ -829,6 +812,22 @@ class ListsView extends StatelessWidget {
                         child: PatternGrid(
                           startWithTwo: false,
                           children: <Widget>[
+                            // Financial reports access
+                            if (PermissionHelper.canViewFinancialReports)
+                              PatternGridTile(
+                                icon: Icons.bar_chart_rounded,
+                                title: LocaleKeys.financial_reports.tr(),
+                                onTap: () {
+                                  // Track event and navigate to reports
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.financialReportsClicked,
+                                    ),
+                                  );
+                                  appRouter.push(const ReportsRoute());
+                                },
+                              ),
+
                             if (PermissionHelper.hasPermission(
                               PermissionKey.viewPosDevices,
                             ))
@@ -1123,12 +1122,15 @@ class ListsView extends StatelessWidget {
                                   const ShareekWhatsRoute(),
                                 ),
                               ),
-                           ],
+                          ],
                         ),
                       ),
 
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0,
+                          vertical: 24,
+                        ),
                         child: PatternGrid(
                           children: <Widget>[
                             // Switch account
