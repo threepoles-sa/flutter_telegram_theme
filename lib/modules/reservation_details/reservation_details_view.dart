@@ -1330,7 +1330,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                   .tr(),
                                               valueWidget: MoneyText(
                                                 currency: currency,
-                                                value: reservation.paidPrice,
+                                                value: reservation.actualPrice,
                                               ),
                                               isDark: getIsDark(),
                                             ),
