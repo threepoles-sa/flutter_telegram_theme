@@ -189,7 +189,9 @@ generate_changelog:
       fi
       BRANCH_DESCRIPTION="$(echo "$BRANCH_DESCRIPTION" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr '\n' ' ' )"
       echo "Source branch: ${BRANCH_NAME}" > release-notes-with-branch.md
-      echo "Branch description: ${BRANCH_DESCRIPTION}" >> release-notes-with-branch.md
+      if [ -n "${BRANCH_DESCRIPTION}" ]; then
+        echo "Branch description: ${BRANCH_DESCRIPTION}" >> release-notes-with-branch.md
+      fi
       echo "" >> release-notes-with-branch.md
       cat release-notes.md >> release-notes-with-branch.md
       mv release-notes-with-branch.md release-notes.md
