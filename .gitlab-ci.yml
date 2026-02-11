@@ -33,9 +33,9 @@ variables:
   NearpayPosGitlabReadToken: "${NearpayPosGitlabReadToken}"
 
   # Cache keys with version fingerprinting
-  CACHE_KEY_DEPS: "${CI_COMMIT_REF_SLUG}-deps-v3"
-  CACHE_KEY_GRADLE: "${CI_COMMIT_REF_SLUG}-gradle-v3"
-  CACHE_KEY_BUILD_RUNNER: "${CI_COMMIT_REF_SLUG}-codegen-v3"
+  CACHE_KEY_DEPS: "shareek-deps-v3"
+  CACHE_KEY_GRADLE: "shareek-gradle-v3"
+  CACHE_KEY_BUILD_RUNNER: "shareek-codegen-v3"
 
 # Default settings for all jobs
 default:
