@@ -1,25 +1,56 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
+import 'package:salon_template/data/repositories/reservation_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart'
     show QuickDateFilter;
-import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
-
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
+import 'package:three_poles_core_app/global.dart';
+
 part 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
   // Initialize repository
   final AppServices appServices = GetIt.I<AppServices>();
   late final ReportRepository _reportRepository = ReportRepository(
+    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+    salonId: appServices.salon?.id ?? '',
+    userId: appServices.user?.id ?? '',
+  );
+  late final ReservationRepository _reservationRepository =
+      ReservationRepository(
+        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+        salonId: appServices.salon?.id ?? '',
+        userId: appServices.user?.id ?? '',
+      );
+
+  late final UserRepository _userRepository = UserRepository(
+    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+    salonId: appServices.salon?.id ?? '',
+    userId: appServices.user?.id ?? '',
+  );
+
+  late final ServicesRepository _servicesRepository = ServicesRepository(
     apiBaseHelper: GetIt.I<ApiBaseHelper>(),
     salonId: appServices.salon?.id ?? '',
     userId: appServices.user?.id ?? '',
@@ -32,6 +63,8 @@ class HomeCubit extends Cubit<HomeState> {
     _loadFinancialSummary();
     // Load revenue data with default 7-day filter
     loadRevenueData();
+    // Load upcoming appointments
+    loadUpcomingAppointments();
     // 1- Load user data from AppService
     try {
       final User? user = GetIt.I<AppServices>().user;
@@ -73,30 +106,10 @@ class HomeCubit extends Cubit<HomeState> {
             <double>[6, 8, 7, 10, 12, 9],
           ],
           unreadMessagesCount: 2,
-          upcomingAppointments: const <HomeAppointmentItem>[
-            HomeAppointmentItem(
-              name: 'محمد سعد',
-              timeLabel: '10:00',
-              dayKey: LocaleKeys.today,
-              avatarAsset: 'assets/images/person_placeholder.png',
-            ),
-            HomeAppointmentItem(
-              name: 'سالم',
-              timeLabel: '12:30',
-              dayKey: LocaleKeys.today,
-              avatarAsset: 'assets/images/person_placeholder.png',
-            ),
-            HomeAppointmentItem(
-              name: 'سعيد',
-              timeLabel: '15:00',
-              dayKey: LocaleKeys.tomorrow,
-              avatarAsset: 'assets/images/person_placeholder.png',
-            ),
-          ],
         ),
       );
     } catch (e) {
-      // ignore errors
+      logger.e('Failed to load user data for home screen', error: e);
     }
   }
 
@@ -242,6 +255,138 @@ class HomeCubit extends Cubit<HomeState> {
     } catch (e) {
       // On error, keep existing data and stop loading
       emit(state.copyWith(isLoadingRevenueData: false));
+    }
+  }
+
+  /// Load upcoming appointments from ReservationRepository
+  Future<void> loadUpcomingAppointments() async {
+    emit(state.copyWith(isLoadingAppointments: true));
+
+    try {
+      Future.wait([
+        // Load available specialists
+        fetchSpecialists(),
+        // Load services and service packages
+        fetchServicesAndPackages(),
+      ]);
+      final DateTime now = DateTime.now();
+      final DateTime today = DateTime(now.year, now.month, now.day);
+      final DateTime endOfDay = DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+        0,
+        0,
+        0,
+      );
+
+      // Create filter for pending (active) reservations today
+      final FilterData filterData = FilterData(
+        startDate: today,
+        endDate: endOfDay,
+        statuses: <ElementStatus>[ElementStatus.active],
+        sortBy: SortBy.newest,
+      );
+
+      // Fetch reservations (pass empty lists for services and packages)
+      final Either<ApiException, QueryList<Reservation>> result =
+          await _reservationRepository.getReservations(
+            services: state.allServices,
+            servicesPackages: state.allServicesPackages,
+            filterData: filterData,
+          );
+
+      result.fold(
+        (ApiException failure) {
+          // On error, keep existing appointments and stop loading
+          emit(state.copyWith(isLoadingAppointments: false));
+        },
+        (QueryList<Reservation> queryList) {
+          // Store raw reservations in state so UI can resolve specialists if needed
+          emit(
+            state.copyWith(
+              upcomingAppointments: queryList.data,
+              isLoadingAppointments: false,
+            ),
+          );
+        },
+      );
+    } catch (e, st) {
+      logger.e(
+        'Failed to load upcoming appointments',
+        error: e,
+        stackTrace: st,
+      );
+      // On error, keep existing appointments and stop loading
+      emit(state.copyWith(isLoadingAppointments: false));
+    }
+  }
+
+  /// Fetch specialists (users with specialist role)
+  Future<void> fetchSpecialists() async {
+    try {
+      final Either<ApiException, List<User>> result = await _userRepository
+          .getFilteredUsers(
+            statuses: <String>[ElementStatus.active.name],
+            excludeOwnerUser: true,
+            roles: <String>[UserRole.specialist.value],
+          );
+
+      result.fold(
+        (ApiException l) => logger.e('Get specialists error: ${l.message}'),
+        (List<User> r) => emit(state.copyWith(specialists: r)),
+      );
+    } catch (e, st) {
+      logger.e('Failed to load specialists', error: e, stackTrace: st);
+    }
+  }
+
+  /// Fetch services and packages and store them in state
+  Future<void> fetchServicesAndPackages() async {
+    try {
+      final UserPreferences userPreferences =
+          GetIt.I<UserSettingsCubit>().state.userPreferences;
+
+      final Future<Either<ApiException, List<Service>>> servicesFut =
+          _servicesRepository.getAllServices(
+            userPreferences: userPreferences,
+            onlyActive: true,
+          );
+
+      final Future<Either<ApiException, List<ServicesPackage>>> packagesFut =
+          _servicesRepository.getAllServicesPackages(
+            userPreferences: userPreferences,
+            onlyActive: true,
+          );
+
+      final List results = await Future.wait(<Future<dynamic>>[
+        servicesFut,
+        packagesFut,
+      ]);
+
+      List<Service> services = <Service>[];
+      List<ServicesPackage> packages = <ServicesPackage>[];
+
+      final Either<ApiException, List<Service>> servicesResult =
+          results[0] as Either<ApiException, List<Service>>;
+      servicesResult.fold(
+        (ApiException l) => logger.e('Failed to load services: ${l.message}'),
+        (List<Service> r) => services = r,
+      );
+
+      final Either<ApiException, List<ServicesPackage>> packagesResult =
+          results[1] as Either<ApiException, List<ServicesPackage>>;
+      packagesResult.fold(
+        (ApiException l) =>
+            logger.e('Failed to load service packages: ${l.message}'),
+        (List<ServicesPackage> r) => packages = r,
+      );
+
+      emit(
+        state.copyWith(allServices: services, allServicesPackages: packages),
+      );
+    } catch (e, st) {
+      logger.e('Failed to fetch services/packages', error: e, stackTrace: st);
     }
   }
 }

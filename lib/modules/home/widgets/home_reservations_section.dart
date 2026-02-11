@@ -35,7 +35,7 @@ class HomeReservationsSection extends StatelessWidget {
                   HomeSectionHeader(title: LocaleKeys.reservations.tr()),
                   Text(
                     LocaleKeys.home_add_reservation_now.tr(),
-                    style: textTheme.bodySmall?.copyWith(
+                    style: textTheme.bodyLarge?.copyWith(
                       color: colors.onSurface.withOpacity(0.6),
                     ),
                   ),
@@ -90,8 +90,6 @@ class _ActionButton extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         backgroundColor: colors.primary,
         foregroundColor: colors.onPrimary,
-        minimumSize: const Size.fromHeight(44),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         elevation: 0,
       ),
       onPressed: onPressed,

@@ -22,7 +22,7 @@ class HomeSectionHeader extends StatelessWidget {
 
     return Row(
       spacing: 8,
-      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Text(
           title,
@@ -36,7 +36,7 @@ class HomeSectionHeader extends StatelessWidget {
             onPressed: onAction,
             child: Text(
               actionText!,
-              style: textTheme.bodyMedium?.copyWith(color: colors.primary),
+              style: TextStyle(fontSize: 16, color: colors.surfaceBright),
             ),
           ),
         if (children != null)

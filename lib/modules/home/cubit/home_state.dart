@@ -9,12 +9,16 @@ class HomeState extends Equatable {
   final List<List<double>> performanceSeries;
   final List<RevenueUserData> revenueUsers;
   final int unreadMessagesCount;
-  final List<HomeAppointmentItem> upcomingAppointments;
+  final List<Reservation> upcomingAppointments;
   final FinancialSummary? financialSummary;
   final bool isLoadingSummary;
   final QuickDateFilter revenueQuickFilter;
   final int? focusedRevenueUserIndex;
   final bool isLoadingRevenueData;
+  final bool isLoadingAppointments;
+  final List<User> specialists;
+  final List<Service> allServices;
+  final List<ServicesPackage> allServicesPackages;
 
   const HomeState({
     this.user,
@@ -25,12 +29,16 @@ class HomeState extends Equatable {
     this.performanceSeries = const <List<double>>[],
     this.revenueUsers = const <RevenueUserData>[],
     this.unreadMessagesCount = 0,
-    this.upcomingAppointments = const <HomeAppointmentItem>[],
+    this.upcomingAppointments = const <Reservation>[],
     this.financialSummary,
     this.isLoadingSummary = false,
     this.revenueQuickFilter = QuickDateFilter.currentWeek,
     this.focusedRevenueUserIndex,
     this.isLoadingRevenueData = false,
+    this.isLoadingAppointments = false,
+    this.specialists = const <User>[],
+    this.allServices = const <Service>[],
+    this.allServicesPackages = const <ServicesPackage>[],
   });
 
   HomeState copyWith({
@@ -42,13 +50,17 @@ class HomeState extends Equatable {
     List<List<double>>? performanceSeries,
     List<RevenueUserData>? revenueUsers,
     int? unreadMessagesCount,
-    List<HomeAppointmentItem>? upcomingAppointments,
+    List<Reservation>? upcomingAppointments,
     FinancialSummary? financialSummary,
     bool? isLoadingSummary,
     QuickDateFilter? revenueQuickFilter,
     bool clearFocusedRevenueUserIndex = false,
     int? focusedRevenueUserIndex,
     bool? isLoadingRevenueData,
+    bool? isLoadingAppointments,
+    List<User>? specialists,
+    List<Service>? allServices,
+    List<ServicesPackage>? allServicesPackages,
   }) => HomeState(
     user: user ?? this.user,
     profileCompletion: profileCompletion ?? this.profileCompletion,
@@ -62,10 +74,14 @@ class HomeState extends Equatable {
     financialSummary: financialSummary ?? this.financialSummary,
     isLoadingSummary: isLoadingSummary ?? this.isLoadingSummary,
     revenueQuickFilter: revenueQuickFilter ?? this.revenueQuickFilter,
-    focusedRevenueUserIndex:
-    clearFocusedRevenueUserIndex ? null :
-        focusedRevenueUserIndex ?? this.focusedRevenueUserIndex,
+    focusedRevenueUserIndex: clearFocusedRevenueUserIndex
+        ? null
+        : focusedRevenueUserIndex ?? this.focusedRevenueUserIndex,
     isLoadingRevenueData: isLoadingRevenueData ?? this.isLoadingRevenueData,
+    isLoadingAppointments: isLoadingAppointments ?? this.isLoadingAppointments,
+    specialists: specialists ?? this.specialists,
+    allServices: allServices ?? this.allServices,
+    allServicesPackages: allServicesPackages ?? this.allServicesPackages,
   );
 
   @override
@@ -83,7 +99,11 @@ class HomeState extends Equatable {
     isLoadingSummary,
     revenueQuickFilter,
     focusedRevenueUserIndex,
+    isLoadingAppointments,
     isLoadingRevenueData,
+    specialists,
+    allServices,
+    allServicesPackages,
   ];
 }
 
@@ -102,23 +122,6 @@ class HomeSummaryItem extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[titleKey, value, icon];
-}
-
-class HomeAppointmentItem extends Equatable {
-  final String name;
-  final String timeLabel;
-  final String dayKey;
-  final String? avatarAsset;
-
-  const HomeAppointmentItem({
-    required this.name,
-    required this.timeLabel,
-    required this.dayKey,
-    this.avatarAsset,
-  });
-
-  @override
-  List<Object?> get props => <Object?>[name, timeLabel, dayKey, avatarAsset];
 }
 
 class RevenuePoint extends Equatable {
