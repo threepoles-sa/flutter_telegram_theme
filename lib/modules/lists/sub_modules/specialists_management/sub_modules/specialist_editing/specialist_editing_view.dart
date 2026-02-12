@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -27,17 +28,20 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
-import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/widgets/role_selection_section.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -257,7 +261,15 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
         );
         // Update favorite countries
         CountryPreferencesService.instance.moveToTop(value.countryCode);
-        serviceTimeFocusNode.requestFocus();
+        // Move focus to service time if visible (specialist role selected), otherwise focus email
+        try {
+          final state = context.read<SpecialistEditingCubit>().state;
+          if (state.selectedRoles.any((UserRole role) => role.isSpecialist)) {
+            serviceTimeFocusNode.requestFocus();
+          } else {
+            emailFocusNode.requestFocus();
+          }
+        } catch (_) {}
       },
     );
   }
@@ -424,7 +436,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                             ),
                           ),
 
-                          // 3- Name field
+                          // 2- Name field
                           Padding(
                             padding: itemPadding.copyWith(top: 20),
                             child:
@@ -454,8 +466,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                         isFocused:
                                             state.currentFocusNode == 'name',
                                         onEditingComplete: () {
+                                          // Move focus to phone field instead of opening country picker
                                           nameFocusNode.unfocus();
-                                          openCountryPicker(context);
+                                          phoneFocusNode.requestFocus();
                                         },
                                         labelWidget: RichText(
                                           text: TextSpan(
@@ -519,176 +532,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 ),
                           ),
 
-                          // 4- Nationality field
-                          Padding(
-                            padding: itemPadding,
-                            child:
-                                BlocBuilder<
-                                  SpecialistEditingCubit,
-                                  SpecialistEditingState
-                                >(
-                                  buildWhen:
-                                      (
-                                        SpecialistEditingState previous,
-                                        SpecialistEditingState current,
-                                      ) =>
-                                          previous.requestStatus !=
-                                              current.requestStatus ||
-                                          previous.national != current.national,
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        SpecialistEditingState state,
-                                      ) => BorderlessTextField(
-                                        readOnly: true,
-                                        controller: nationalityController,
-                                        textInputAction: TextInputAction.next,
-                                        enabled: !state.requestStatus.isLoading,
-                                        onEditingComplete: () =>
-                                            serviceTimeFocusNode.requestFocus(),
-                                        onTap: () =>
-                                            state.requestStatus.isLoading
-                                            ? null
-                                            : openCountryPicker(context),
-                                        suffixWidget: const Icon(
-                                          Icons.keyboard_arrow_down,
-                                          color: kBlackColor,
-                                        ),
-                                        labelWidget: RichText(
-                                          text: TextSpan(
-                                            text: LocaleKeys.nationality.tr(),
-                                            style: textTheme.bodyLarge
-                                                ?.copyWith(
-                                                  color: kBlackColor900,
-                                                ),
-                                            children: <TextSpan>[
-                                              TextSpan(
-                                                text: ' *',
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                      color: kRedColor,
-                                                    ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        validator: (String? value) =>
-                                            FormValidator.required(
-                                              value,
-                                              LocaleKeys
-                                                  .select_specialist_nationality
-                                                  .tr(),
-                                            ),
-                                      ),
-                                ),
-                          ),
-
-                          // 5- Service time field
-                          Padding(
-                            padding: itemPadding,
-                            child:
-                                BlocBuilder<
-                                  SpecialistEditingCubit,
-                                  SpecialistEditingState
-                                >(
-                                  buildWhen:
-                                      (
-                                        SpecialistEditingState previous,
-                                        SpecialistEditingState current,
-                                      ) =>
-                                          previous.requestStatus !=
-                                              current.requestStatus ||
-                                          previous.currentFocusNode !=
-                                              current.currentFocusNode,
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        SpecialistEditingState state,
-                                      ) => BorderlessTextField(
-                                        controller: serviceTimeController,
-                                        focusNode: serviceTimeFocusNode,
-                                        textInputAction: TextInputAction.next,
-                                        enabled: !state.requestStatus.isLoading,
-                                        keyboardType: TextInputType.number,
-                                        inputFormatters: <TextInputFormatter>[
-                                          FilteringTextInputFormatter
-                                              .digitsOnly,
-                                        ],
-                                        autoHideSuffix: true,
-                                        isFocused:
-                                            state.currentFocusNode ==
-                                            'serviceTime',
-                                        onEditingComplete: () =>
-                                            phoneFocusNode.requestFocus(),
-                                        labelWidget: RichText(
-                                          text: TextSpan(
-                                            text: LocaleKeys
-                                                .ave_service_time_per_client
-                                                .tr(),
-                                            style: textTheme.bodyLarge
-                                                ?.copyWith(
-                                                  color: kBlackColor900,
-                                                ),
-                                            children: <TextSpan>[
-                                              TextSpan(
-                                                text: ' *',
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                      color: kRedColor,
-                                                    ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        suffixWidget: Center(
-                                          child:
-                                              serviceTimeController
-                                                  .text
-                                                  .isNotEmpty
-                                              ? GestureDetector(
-                                                  onTap: () {
-                                                    if (state
-                                                        .requestStatus
-                                                        .isLoading) {
-                                                      return;
-                                                    }
-                                                    serviceTimeController
-                                                        .clear();
-                                                    context
-                                                        .read<
-                                                          SpecialistEditingCubit
-                                                        >()
-                                                        .setPhoneNumber(null);
-                                                  },
-                                                  child: const ClearWidget(),
-                                                )
-                                              : kEmptyIcon,
-                                        ),
-                                        onChanged: (String value) => context
-                                            .read<SpecialistEditingCubit>()
-                                            .setAverageServiceTime(value),
-                                        onFocus: () {
-                                          if (serviceTimeFocusNode
-                                              .hasPrimaryFocus) {
-                                            context
-                                                .read<SpecialistEditingCubit>()
-                                                .updateCurrentFocusNode(
-                                                  'serviceTime',
-                                                );
-                                          }
-                                        },
-                                        validator: (String? value) =>
-                                            FormValidator.required(
-                                              value,
-                                              LocaleKeys
-                                                  .enter_service_average_time
-                                                  .tr(),
-                                            ),
-                                      ),
-                                ),
-                          ),
-
-                          // 6- Phone number
+                          // 3- Phone number
                           Padding(
                             padding: itemPadding,
                             child: Column(
@@ -727,6 +571,11 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                 !state.requestStatus.isLoading,
                                             textInputAction:
                                                 TextInputAction.next,
+                                            onEditingComplete: () {
+                                              // After phone, open nationality picker (which then sets focus to service time)
+                                              phoneFocusNode.unfocus();
+                                              openCountryPicker(context);
+                                            },
                                             keyboardType: TextInputType.phone,
                                             maxLength:
                                                 selectedCountrySettings
@@ -931,7 +780,310 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                             ),
                           ),
 
-                          // 7- Email
+                          // 4- Nationality field
+                          Padding(
+                            padding: itemPadding,
+                            child:
+                                BlocBuilder<
+                                  SpecialistEditingCubit,
+                                  SpecialistEditingState
+                                >(
+                                  buildWhen:
+                                      (
+                                        SpecialistEditingState previous,
+                                        SpecialistEditingState current,
+                                      ) =>
+                                          previous.selectedRoles !=
+                                              current.selectedRoles ||
+                                          previous.requestStatus !=
+                                              current.requestStatus ||
+                                          previous.national != current.national,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        SpecialistEditingState state,
+                                      ) => BorderlessTextField(
+                                        readOnly: true,
+                                        controller: nationalityController,
+                                        textInputAction: TextInputAction.next,
+                                        enabled: !state.requestStatus.isLoading,
+                                        onEditingComplete: () {
+                                          // state.selectedRoles.any(
+                                          //       (UserRole element) =>
+                                          //           element.isSpecialist,
+                                          //     )
+                                          //     ? serviceTimeFocusNode
+                                          //           .requestFocus()
+                                          //     : emailFocusNode.requestFocus();
+                                        },
+                                        onTap: () =>
+                                            state.requestStatus.isLoading
+                                            ? null
+                                            : openCountryPicker(context),
+                                        suffixWidget: const Icon(
+                                          Icons.keyboard_arrow_down,
+                                          color: kBlackColor,
+                                        ),
+                                        labelWidget: RichText(
+                                          text: TextSpan(
+                                            text: LocaleKeys.nationality.tr(),
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(
+                                                  color: kBlackColor900,
+                                                ),
+                                            children: <TextSpan>[
+                                              TextSpan(
+                                                text: ' *',
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                      color: kRedColor,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        validator: (String? value) =>
+                                            FormValidator.required(
+                                              value,
+                                              LocaleKeys
+                                                  .select_specialist_nationality
+                                                  .tr(),
+                                            ),
+                                      ),
+                                ),
+                          ),
+
+                          // 5- Role selection button (only shown if user has manageTeamRoles permission)
+                          if (PermissionHelper.hasPermission(
+                            PermissionKey.manageTeamRoles,
+                          ))
+                            Padding(
+                              padding: itemPadding,
+                              child: BlocBuilder<SpecialistEditingCubit, SpecialistEditingState>(
+                                buildWhen:
+                                    (
+                                      SpecialistEditingState previous,
+                                      SpecialistEditingState current,
+                                    ) =>
+                                        previous.selectedRoles !=
+                                            current.selectedRoles ||
+                                        previous.requestStatus !=
+                                            current.requestStatus,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      SpecialistEditingState state,
+                                    ) => InkWell(
+                                      onTap: state.requestStatus.isLoading
+                                          ? null
+                                          : () {
+                                              PremiumHelper.wrapMethodWithPremium(
+                                                () => context.appRouter.push(
+                                                  RoleEditingRoute(
+                                                    specialist: state.specialist
+                                                        ?.copyWith(
+                                                          roles: state
+                                                              .selectedRoles,
+                                                        ),
+                                                    preselectedRoles:
+                                                        state.selectedRoles,
+                                                    pickOnly: !widget.isEditing,
+                                                    onRoleUpdated:
+                                                        (
+                                                          User updatedUser,
+                                                        ) => context
+                                                            .read<
+                                                              SpecialistEditingCubit
+                                                            >()
+                                                            .updateRoles(
+                                                              updatedUser.roles,
+                                                            ),
+                                                  ),
+                                                ),
+                                                context: context,
+                                                openManageDirect: isSetupFlow,
+                                              );
+                                            },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(16),
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: kWhiteColor300,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: <Widget>[
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: <Widget>[
+                                                  Text(
+                                                    LocaleKeys.team_member_role
+                                                        .tr(),
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  RoleChips(
+                                                    roles: state.selectedRoles,
+                                                    placeholder: Text(
+                                                      LocaleKeys
+                                                          .please_select_a_role_for_member
+                                                          .tr(),
+                                                      style: textTheme
+                                                          .bodyMedium
+                                                          ?.copyWith(
+                                                            color:
+                                                                kDarkWhiteColor500,
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            const Icon(
+                                              Icons.arrow_forward_ios,
+                                              size: 16,
+                                              color: kDarkWhiteColor500,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                              ),
+                            ),
+
+                          // 6- Service time field
+                          BlocBuilder<
+                            SpecialistEditingCubit,
+                            SpecialistEditingState
+                          >(
+                            buildWhen:
+                                (
+                                  SpecialistEditingState previous,
+                                  SpecialistEditingState current,
+                                ) =>
+                                    previous.selectedRoles !=
+                                        current.selectedRoles ||
+                                    previous.requestStatus !=
+                                        current.requestStatus ||
+                                    previous.currentFocusNode !=
+                                        current.currentFocusNode,
+                            builder:
+                                (
+                                  BuildContext context,
+                                  SpecialistEditingState state,
+                                ) => SuperAnimatedVisibility(
+                                  key: const Key('service_time_field'),
+                                  visible: state.selectedRoles.any(
+                                    (UserRole role) => role.isSpecialist,
+                                  ),
+                                  animations: <SuperAnimationStep>[
+                                    const SuperAnimationStep.size(
+                                      begin: 0.0,
+                                      end: 1.0,
+                                      axisAlignment: 0,
+                                      axis: Axis.vertical,
+                                      curve: Curves.easeOut,
+                                    ),
+                                    const SuperAnimationStep.fade(
+                                      begin: 0,
+                                      end: 1,
+                                      curve: Curves.easeOut,
+                                    ),
+                                  ],
+                                  child: Padding(
+                                    padding: itemPadding,
+                                    child: BorderlessTextField(
+                                      controller: serviceTimeController,
+                                      focusNode: serviceTimeFocusNode,
+                                      textInputAction: TextInputAction.next,
+                                      enabled: !state.requestStatus.isLoading,
+                                      keyboardType: TextInputType.number,
+                                      inputFormatters: <TextInputFormatter>[
+                                        FilteringTextInputFormatter.digitsOnly,
+                                      ],
+                                      autoHideSuffix: true,
+                                      isFocused:
+                                          state.currentFocusNode ==
+                                          'serviceTime',
+                                      onEditingComplete: () =>
+                                          emailFocusNode.requestFocus(),
+                                      labelWidget: RichText(
+                                        text: TextSpan(
+                                          text: LocaleKeys
+                                              .ave_service_time_per_client
+                                              .tr(),
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kBlackColor900,
+                                          ),
+                                          children: <TextSpan>[
+                                            TextSpan(
+                                              text: ' *',
+                                              style: textTheme.bodyLarge
+                                                  ?.copyWith(color: kRedColor),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      suffixWidget: Center(
+                                        child:
+                                            serviceTimeController
+                                                .text
+                                                .isNotEmpty
+                                            ? GestureDetector(
+                                                onTap: () {
+                                                  if (state
+                                                      .requestStatus
+                                                      .isLoading) {
+                                                    return;
+                                                  }
+                                                  serviceTimeController.clear();
+                                                  context
+                                                      .read<
+                                                        SpecialistEditingCubit
+                                                      >()
+                                                      .setPhoneNumber(null);
+                                                },
+                                                child: const ClearWidget(),
+                                              )
+                                            : kEmptyIcon,
+                                      ),
+                                      onChanged: (String value) => context
+                                          .read<SpecialistEditingCubit>()
+                                          .setAverageServiceTime(value),
+                                      onFocus: () {
+                                        if (serviceTimeFocusNode
+                                            .hasPrimaryFocus) {
+                                          context
+                                              .read<SpecialistEditingCubit>()
+                                              .updateCurrentFocusNode(
+                                                'serviceTime',
+                                              );
+                                        }
+                                      },
+                                      validator: (String? value) =>
+                                          FormValidator.required(
+                                            value,
+                                            LocaleKeys
+                                                .enter_service_average_time
+                                                .tr(),
+                                          ),
+                                    ),
+                                  ),
+                                ),
+                          ),
+
+                          // 8- Email
                           Padding(
                             padding: itemPadding,
                             child: Directionality(
@@ -958,6 +1110,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                           focusNode: emailFocusNode,
                                           controller: emailController,
                                           textInputAction: TextInputAction.done,
+                                          onEditingComplete: () =>
+                                              emailFocusNode.unfocus(),
                                           enabled:
                                               !state.requestStatus.isLoading,
                                           keyboardType:
@@ -1001,12 +1155,6 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                         ),
                                   ),
                             ),
-                          ),
-
-                          // 8- Role selection (only shown if user has manageTeamRoles permission)
-                          RoleSelectionSection(
-                            itemPadding: itemPadding,
-                            openManageDirect: isSetupFlow,
                           ),
                         ],
                       ),
@@ -1138,7 +1286,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               value.fold(
                 (ApiException l) =>
                     context.showErrorSnackBar(message: l.message),
-                (User r) {
+                (User r) async {
                   if (isSetupFlow) {
                     // Show success message
                     context.showSuccessSnackBar(
@@ -1160,9 +1308,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                     context.showSuccessSnackBar(
                       message: LocaleKeys.updated_successfully.tr(),
                     );
-
-                    // Close the screen
-                    appRouter.maybePop();
+                    await appRouter.maybePop();
                   }
                 },
               );
@@ -1297,6 +1443,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                               appRouter.replace(
                                                 NewContractRoute(
                                                   specialistId: user.id ?? '',
+                                                  user: user,
                                                 ),
                                               );
                                             },

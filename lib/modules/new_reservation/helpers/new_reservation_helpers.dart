@@ -1426,7 +1426,7 @@ final class NewReservationHelpers {
                 totalPriceCredit: 0,
                 totalPriceCash: 0,
                 totalPrice: 0,
-                paidPrice: totalPrice,
+                actualPrice: totalPrice,
                 discount: 0,
                 totalTax: totalPrice * 0.15,
                 tax: 0.15,
@@ -1528,7 +1528,7 @@ final class NewReservationHelpers {
                               totalPriceCredit: 0,
                               totalPriceCash: 0,
                               totalPrice: 0,
-                              paidPrice: totalPrice,
+                              actualPrice: totalPrice,
                               discount: 0,
                               totalTax: totalPrice * 0.15,
                               tax: 0.15,
@@ -1733,9 +1733,9 @@ final class NewReservationHelpers {
             package.id: package,
         };
 
-    final PageController pageController = PageController();
     final TextEditingController searchController = TextEditingController();
     int pageIndex = 0;
+    bool _tabControllerListenerAdded = false;
 
     await CustomBottomSheet.show(
       context,
@@ -1797,18 +1797,80 @@ final class NewReservationHelpers {
           final bool hasPackagesWithNegativeDiscount = foundedServicesPackages
               .any((ServicesPackage package) => package.hasNegativeDiscount);
 
-          return Column(
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
-                child: LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints constraints) =>
-                      ToggleButtons(
-                        isSelected: <bool>[pageIndex == 0, pageIndex == 1],
-                        constraints: BoxConstraints.expand(
-                          width: constraints.maxWidth * 0.45,
+          return DefaultTabController(
+            length: 2,
+            child: Builder(
+              builder: (BuildContext context) {
+                final TabController? tabController = DefaultTabController.of(
+                  context,
+                );
+                if (!_tabControllerListenerAdded && tabController != null) {
+                  tabController.addListener(() {
+                    if (!tabController.indexIsChanging) {
+                      setter(() {
+                        pageIndex = tabController.index;
+                        // Keep current searchQuery when switching tabs so it applies to both lists
+                        // Track tab switch event
+                        if (pageIndex == 0) {
+                          _eventSender?.addEvent(
+                            AnalyticsEvent(
+                              _eventTags.sheetServicesFilterClicked,
+                            ),
+                          );
+                        } else if (pageIndex == 1) {
+                          _eventSender?.addEvent(
+                            AnalyticsEvent(
+                              _eventTags.sheetPackagesFilterClicked,
+                            ),
+                          );
+                        }
+                      });
+                    }
+                  });
+                  _tabControllerListenerAdded = true;
+                }
+
+                return Column(
+                  children: <Widget>[
+                    // Search field
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 18.0),
+                      child: BorderlessTextField(
+                        controller: searchController,
+                        labelWidget: Text(
+                          LocaleKeys.search_by_service_or_package_name.tr(),
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: kBlackColor900,
+                            fontSize: 17,
+                          ),
                         ),
-                        onPressed: (int selected) {
+                        onChanged: (String value) =>
+                            setter(() => searchQuery = value),
+                        suffixWidget: searchQuery.isNotEmpty
+                            ? IconButton(
+                                onPressed: () {
+                                  setter(() {
+                                    searchQuery = '';
+                                    searchController.clear();
+                                  });
+                                },
+                                icon: const Icon(
+                                  Icons.close,
+                                  color: kBlackColor,
+                                ),
+                              )
+                            : const Icon(Icons.search, color: kBlackColor),
+                      ),
+                    ),
+
+                    // Tabs for Services and Packages
+                    Padding(
+                      padding: const EdgeInsets.only( bottom: 12.0),
+                      child: UnderlineTabs(
+                        controller: tabController,
+                        fillWidth: true,
+                        slim: true,
+                        onTap: (int selected) {
                           if (selected != pageIndex) {
                             // Track tab switch
                             if (selected == 0) {
@@ -1826,518 +1888,522 @@ final class NewReservationHelpers {
                             }
                             setter(() {
                               pageIndex = selected;
-                              searchQuery = '';
-                              searchController.clear();
+                              // Keep current searchQuery when switching tabs so it applies to both lists
                             });
-                            pageController.animateToPage(
-                              selected,
-                              duration: kThemeAnimationDuration,
-                              curve: Curves.easeInOut,
-                            );
+                            tabController?.animateTo(selected);
                           }
                         },
-                        children: <Widget>[
-                          ToggleOption(
-                            isSelected: pageIndex == 0,
-                            title: LocaleKeys.services.tr(),
-                          ),
-                          ToggleOption(
-                            isSelected: pageIndex == 1,
-                            title: LocaleKeys.services_packages.tr(),
-                          ),
+                        tabs: <String>[
+                          LocaleKeys.services,
+                          LocaleKeys.services_packages,
                         ],
                       ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 18.0),
-                child: BorderlessTextField(
-                  controller: searchController,
-                  labelWidget: Text(
-                    LocaleKeys.search_by_service_or_package_name.tr(),
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: kBlackColor900,
-                      fontSize: 17,
                     ),
-                  ),
-                  onChanged: (String value) =>
-                      setter(() => searchQuery = value),
-                  suffixWidget: searchQuery.isNotEmpty
-                      ? IconButton(
-                          onPressed: () {
-                            setter(() {
-                              searchQuery = '';
-                              searchController.clear();
-                            });
-                          },
-                          icon: const Icon(Icons.close, color: kBlackColor),
-                        )
-                      : const Icon(Icons.search, color: kBlackColor),
-                ),
-              ),
 
-              // Pricing warning info message
-              if (hasPackagesWithNegativeDiscount && pageIndex == 1)
-                Container(
-                  margin: const EdgeInsets.fromLTRB(0, 0, 0, 12),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: Colors.orange.withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      const Icon(
-                        Icons.info_outline,
-                        color: Colors.orange,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          LocaleKeys.packages_negative_discount_warning.tr(),
-                          style: textTheme.bodySmall?.copyWith(
-                            color: Colors.orange.shade700,
+                    // Pricing warning info message
+                    if (hasPackagesWithNegativeDiscount && pageIndex == 1)
+                      Container(
+                        margin: const EdgeInsets.fromLTRB(0, 0, 0, 12),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: Colors.orange.withOpacity(0.3),
+                            width: 1,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-
-              Expanded(
-                child: Material(
-                  elevation: 0,
-                  child: PageView(
-                    controller: pageController,
-                    onPageChanged: (int page) {
-                      setter(() {
-                        pageIndex = page;
-                        searchQuery = '';
-                        searchController.clear();
-                      });
-                    },
-                    children: <Widget>[
-                      ListView.builder(
-                        itemCount: foundedServices.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          final Service service = foundedServices[index];
-                          final bool isSelected = selectedService.any(
-                            (Service s) => s.id == service.id,
-                          );
-                          final bool hasPriceUpdate = servicesWithPriceUpdates
-                              .any((Service s) => s.id == service.id);
-
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                if (hasPriceUpdate)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 8,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: kDarkGreenColor.withOpacity(0.15),
-                                      borderRadius: const BorderRadius.only(
-                                        topLeft: Radius.circular(8),
-                                        topRight: Radius.circular(8),
-                                      ),
-                                      border: Border(
-                                        top: BorderSide(
-                                          color: kDarkGreenColor.withOpacity(
-                                            0.3,
-                                          ),
-                                          width: 1.5,
-                                        ),
-                                        left: BorderSide(
-                                          color: kDarkGreenColor.withOpacity(
-                                            0.3,
-                                          ),
-                                          width: 1.5,
-                                        ),
-                                        right: BorderSide(
-                                          color: kDarkGreenColor.withOpacity(
-                                            0.3,
-                                          ),
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: <Widget>[
-                                        const Icon(
-                                          Icons.info_outline,
-                                          color: kDarkGreenColor,
-                                          size: 16,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          LocaleKeys.price_update_available
-                                              .tr(),
-                                          style: textTheme.bodySmall?.copyWith(
-                                            color: kDarkGreenColor,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        CustomTooltip(
-                                          message: LocaleKeys
-                                              .service_price_updated_info
-                                              .tr(),
-                                          size: 16,
-                                        ),
-                                        const Spacer(),
-                                        TextButton(
-                                          onPressed: () {
-                                            setter(() {
-                                              // Update in selectedService
-                                              final int selectedIndex =
-                                                  selectedService.indexWhere(
-                                                    (Service s) =>
-                                                        s.id == service.id,
-                                                  );
-                                              if (selectedIndex != -1) {
-                                                try {
-                                                  final Service newService =
-                                                      availableServices
-                                                          .firstWhere(
-                                                            (Service s) =>
-                                                                s.id ==
-                                                                service.id,
-                                                          );
-                                                  selectedService[selectedIndex] =
-                                                      newService;
-                                                  // Update in originalServicesMap to prevent showing price update again
-                                                  originalServicesMap[service
-                                                          .id] =
-                                                      newService;
-                                                } catch (_) {
-                                                  // If not found, keep the old one
-                                                }
-                                              }
-                                            });
-                                          },
-                                          style: TextButton.styleFrom(
-                                            foregroundColor: kDarkGreenColor,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 6,
-                                            ),
-                                            minimumSize: Size.zero,
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                            backgroundColor: Colors.white
-                                                .withOpacity(0.7),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            LocaleKeys.update_prices_now.tr(),
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                Container(
-                                  decoration: hasPriceUpdate
-                                      ? BoxDecoration(
-                                          border: Border(
-                                            left: BorderSide(
-                                              color: kDarkGreenColor
-                                                  .withOpacity(0.3),
-                                              width: 1.5,
-                                            ),
-                                            right: BorderSide(
-                                              color: kDarkGreenColor
-                                                  .withOpacity(0.3),
-                                              width: 1.5,
-                                            ),
-                                            bottom: BorderSide(
-                                              color: kDarkGreenColor
-                                                  .withOpacity(0.3),
-                                              width: 1.5,
-                                            ),
-                                          ),
-                                        )
-                                      : null,
-                                  child: ServiceListTile(
-                                    removeBorder: hasPriceUpdate,
-                                    currency: currency,
-                                    service: service,
-                                    isSelected: isSelected,
-                                    shape: hasPriceUpdate
-                                        ? const RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.zero,
-                                          )
-                                        : const RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.all(
-                                              Radius.circular(8),
-                                            ),
-                                          ),
-                                    onTap: () {
-                                      setter(
-                                        () => isSelected
-                                            ? selectedService.removeWhere(
-                                                (Service s) =>
-                                                    s.id == service.id,
-                                              )
-                                            : selectedService.add(service),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
+                        child: Row(
+                          children: <Widget>[
+                            const Icon(
+                              Icons.info_outline,
+                              color: Colors.orange,
+                              size: 20,
                             ),
-                          );
-                        },
-                      ),
-
-                      ListView.builder(
-                        itemCount: foundedServicesPackages.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          final ServicesPackage servicePackage =
-                              foundedServicesPackages[index];
-                          final bool isSelected = selectedServicesPackages.any(
-                            (ServicesPackage s) => s.id == servicePackage.id,
-                          );
-                          final bool hasPriceUpdate = packagesWithPriceUpdates
-                              .any(
-                                (ServicesPackage p) =>
-                                    p.id == servicePackage.id,
-                              );
-
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                if (hasPriceUpdate)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 8,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: kDarkGreenColor.withOpacity(0.15),
-                                      borderRadius: const BorderRadius.only(
-                                        topLeft: Radius.circular(8),
-                                        topRight: Radius.circular(8),
-                                      ),
-                                      border: Border(
-                                        top: BorderSide(
-                                          color: kDarkGreenColor.withOpacity(
-                                            0.3,
-                                          ),
-                                          width: 1.5,
-                                        ),
-                                        left: BorderSide(
-                                          color: kDarkGreenColor.withOpacity(
-                                            0.3,
-                                          ),
-                                          width: 1.5,
-                                        ),
-                                        right: BorderSide(
-                                          color: kDarkGreenColor.withOpacity(
-                                            0.3,
-                                          ),
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: <Widget>[
-                                        const Icon(
-                                          Icons.info_outline,
-                                          color: kDarkGreenColor,
-                                          size: 16,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          LocaleKeys.price_update_available
-                                              .tr(),
-                                          style: textTheme.bodySmall?.copyWith(
-                                            color: kDarkGreenColor,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        CustomTooltip(
-                                          message: LocaleKeys
-                                              .package_price_updated_info
-                                              .tr(),
-                                          size: 16,
-                                        ),
-                                        const Spacer(),
-                                        TextButton(
-                                          onPressed: () {
-                                            setter(() {
-                                              // Update in selectedServicesPackages
-                                              final int selectedIndex =
-                                                  selectedServicesPackages
-                                                      .indexWhere(
-                                                        (ServicesPackage p) =>
-                                                            p.id ==
-                                                            servicePackage.id,
-                                                      );
-                                              if (selectedIndex != -1) {
-                                                try {
-                                                  final ServicesPackage
-                                                  newPackage =
-                                                      availableServicesPackages
-                                                          .firstWhere(
-                                                            (
-                                                              ServicesPackage p,
-                                                            ) =>
-                                                                p.id ==
-                                                                servicePackage
-                                                                    .id,
-                                                          );
-                                                  selectedServicesPackages[selectedIndex] =
-                                                      newPackage;
-                                                  // Update in originalPackagesMap to prevent showing price update again
-                                                  originalPackagesMap[servicePackage
-                                                          .id] =
-                                                      newPackage;
-                                                } catch (_) {
-                                                  // If not found, keep the old one
-                                                }
-                                              }
-                                            });
-                                          },
-                                          style: TextButton.styleFrom(
-                                            foregroundColor: kDarkGreenColor,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 6,
-                                            ),
-                                            minimumSize: Size.zero,
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                            backgroundColor: Colors.white
-                                                .withOpacity(0.7),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            LocaleKeys.update_prices_now.tr(),
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                Container(
-                                  decoration: hasPriceUpdate
-                                      ? BoxDecoration(
-                                          border: Border(
-                                            left: BorderSide(
-                                              color: kDarkGreenColor
-                                                  .withOpacity(0.3),
-                                              width: 1.5,
-                                            ),
-                                            right: BorderSide(
-                                              color: kDarkGreenColor
-                                                  .withOpacity(0.3),
-                                              width: 1.5,
-                                            ),
-                                            bottom: BorderSide(
-                                              color: kDarkGreenColor
-                                                  .withOpacity(0.3),
-                                              width: 1.5,
-                                            ),
-                                          ),
-                                        )
-                                      : null,
-                                  child: ServiceListTile(
-                                    removeBorder: hasPriceUpdate,
-                                    currency: currency,
-                                    service: servicePackage,
-                                    isSelected: isSelected,
-                                    onTap: () {
-                                      setter(
-                                        () => isSelected
-                                            ? selectedServicesPackages
-                                                  .removeWhere(
-                                                    (ServicesPackage s) =>
-                                                        s.id ==
-                                                        servicePackage.id,
-                                                  )
-                                            : selectedServicesPackages.add(
-                                                servicePackage,
-                                              ),
-                                      );
-                                    },
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(0),
-                                      side: servicePackage.hasNegativeDiscount
-                                          ? const BorderSide(
-                                              color: Colors.orange,
-                                              width: 2,
-                                            )
-                                          : BorderSide.none,
-                                    ),
-                                  ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                LocaleKeys.packages_negative_discount_warning
+                                    .tr(),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: Colors.orange.shade700,
                                 ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 18.0),
-                child: ElevatedButton(
-                  child: Text(LocaleKeys.save_options.tr()),
-                  onPressed: () {
-                    _eventSender?.addEvent(
-                      AnalyticsEvent(
-                        _eventTags.addAppointmentServicesConfirmedClicked,
-                        properties: <String, dynamic>{
-                          'services_count':
-                              selectedService.length +
-                              selectedServicesPackages.length,
-                          'services': <String>[
-                            ...selectedService.map((Service s) => s.name),
-                            ...selectedServicesPackages.map(
-                              (ServicesPackage p) => p.name,
+                              ),
                             ),
                           ],
+                        ),
+                      ),
+
+                    Expanded(
+                      child: Material(
+                        elevation: 0,
+                        child: TabBarView(
+                          controller: DefaultTabController.of(context),
+                          children: <Widget>[
+                            ListView.builder(
+                              itemCount: foundedServices.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                final Service service = foundedServices[index];
+                                final bool isSelected = selectedService.any(
+                                  (Service s) => s.id == service.id,
+                                );
+                                final bool hasPriceUpdate =
+                                    servicesWithPriceUpdates.any(
+                                      (Service s) => s.id == service.id,
+                                    );
+
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      if (hasPriceUpdate)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 8,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: kDarkGreenColor.withOpacity(
+                                              0.15,
+                                            ),
+                                            borderRadius:
+                                                const BorderRadius.only(
+                                                  topLeft: Radius.circular(8),
+                                                  topRight: Radius.circular(8),
+                                                ),
+                                            border: Border(
+                                              top: BorderSide(
+                                                color: kDarkGreenColor
+                                                    .withOpacity(0.3),
+                                                width: 1.5,
+                                              ),
+                                              left: BorderSide(
+                                                color: kDarkGreenColor
+                                                    .withOpacity(0.3),
+                                                width: 1.5,
+                                              ),
+                                              right: BorderSide(
+                                                color: kDarkGreenColor
+                                                    .withOpacity(0.3),
+                                                width: 1.5,
+                                              ),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: <Widget>[
+                                              const Icon(
+                                                Icons.info_outline,
+                                                color: kDarkGreenColor,
+                                                size: 16,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                LocaleKeys
+                                                    .price_update_available
+                                                    .tr(),
+                                                style: textTheme.bodySmall
+                                                    ?.copyWith(
+                                                      color: kDarkGreenColor,
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              CustomTooltip(
+                                                message: LocaleKeys
+                                                    .service_price_updated_info
+                                                    .tr(),
+                                                size: 16,
+                                              ),
+                                              const Spacer(),
+                                              TextButton(
+                                                onPressed: () {
+                                                  setter(() {
+                                                    // Update in selectedService
+                                                    final int selectedIndex =
+                                                        selectedService
+                                                            .indexWhere(
+                                                              (Service s) =>
+                                                                  s.id ==
+                                                                  service.id,
+                                                            );
+                                                    if (selectedIndex != -1) {
+                                                      try {
+                                                        final Service
+                                                        newService =
+                                                            availableServices
+                                                                .firstWhere(
+                                                                  (Service s) =>
+                                                                      s.id ==
+                                                                      service
+                                                                          .id,
+                                                                );
+                                                        selectedService[selectedIndex] =
+                                                            newService;
+                                                        // Update in originalServicesMap to prevent showing price update again
+                                                        originalServicesMap[service
+                                                                .id] =
+                                                            newService;
+                                                      } catch (_) {
+                                                        // If not found, keep the old one
+                                                      }
+                                                    }
+                                                  });
+                                                },
+                                                style: TextButton.styleFrom(
+                                                  foregroundColor:
+                                                      kDarkGreenColor,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 12,
+                                                        vertical: 6,
+                                                      ),
+                                                  minimumSize: Size.zero,
+                                                  tapTargetSize:
+                                                      MaterialTapTargetSize
+                                                          .shrinkWrap,
+                                                  backgroundColor: Colors.white
+                                                      .withOpacity(0.7),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          4,
+                                                        ),
+                                                  ),
+                                                ),
+                                                child: Text(
+                                                  LocaleKeys.update_prices_now
+                                                      .tr(),
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      Container(
+                                        decoration: hasPriceUpdate
+                                            ? BoxDecoration(
+                                                border: Border(
+                                                  left: BorderSide(
+                                                    color: kDarkGreenColor
+                                                        .withOpacity(0.3),
+                                                    width: 1.5,
+                                                  ),
+                                                  right: BorderSide(
+                                                    color: kDarkGreenColor
+                                                        .withOpacity(0.3),
+                                                    width: 1.5,
+                                                  ),
+                                                  bottom: BorderSide(
+                                                    color: kDarkGreenColor
+                                                        .withOpacity(0.3),
+                                                    width: 1.5,
+                                                  ),
+                                                ),
+                                              )
+                                            : null,
+                                        child: ServiceListTile(
+                                          removeBorder: hasPriceUpdate,
+                                          currency: currency,
+                                          service: service,
+                                          isSelected: isSelected,
+                                          shape: hasPriceUpdate
+                                              ? const RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.zero,
+                                                )
+                                              : const RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.all(
+                                                        Radius.circular(8),
+                                                      ),
+                                                ),
+                                          onTap: () {
+                                            setter(
+                                              () => isSelected
+                                                  ? selectedService.removeWhere(
+                                                      (Service s) =>
+                                                          s.id == service.id,
+                                                    )
+                                                  : selectedService.add(
+                                                      service,
+                                                    ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+
+                            ListView.builder(
+                              itemCount: foundedServicesPackages.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                final ServicesPackage servicePackage =
+                                    foundedServicesPackages[index];
+                                final bool isSelected = selectedServicesPackages
+                                    .any(
+                                      (ServicesPackage s) =>
+                                          s.id == servicePackage.id,
+                                    );
+                                final bool hasPriceUpdate =
+                                    packagesWithPriceUpdates.any(
+                                      (ServicesPackage p) =>
+                                          p.id == servicePackage.id,
+                                    );
+
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      if (hasPriceUpdate)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 8,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: kDarkGreenColor.withOpacity(
+                                              0.15,
+                                            ),
+                                            borderRadius:
+                                                const BorderRadius.only(
+                                                  topLeft: Radius.circular(8),
+                                                  topRight: Radius.circular(8),
+                                                ),
+                                            border: Border(
+                                              top: BorderSide(
+                                                color: kDarkGreenColor
+                                                    .withOpacity(0.3),
+                                                width: 1.5,
+                                              ),
+                                              left: BorderSide(
+                                                color: kDarkGreenColor
+                                                    .withOpacity(0.3),
+                                                width: 1.5,
+                                              ),
+                                              right: BorderSide(
+                                                color: kDarkGreenColor
+                                                    .withOpacity(0.3),
+                                                width: 1.5,
+                                              ),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: <Widget>[
+                                              const Icon(
+                                                Icons.info_outline,
+                                                color: kDarkGreenColor,
+                                                size: 16,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                LocaleKeys
+                                                    .price_update_available
+                                                    .tr(),
+                                                style: textTheme.bodySmall
+                                                    ?.copyWith(
+                                                      color: kDarkGreenColor,
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              CustomTooltip(
+                                                message: LocaleKeys
+                                                    .package_price_updated_info
+                                                    .tr(),
+                                                size: 16,
+                                              ),
+                                              const Spacer(),
+                                              TextButton(
+                                                onPressed: () {
+                                                  setter(() {
+                                                    // Update in selectedServicesPackages
+                                                    final int selectedIndex =
+                                                        selectedServicesPackages
+                                                            .indexWhere(
+                                                              (
+                                                                ServicesPackage
+                                                                p,
+                                                              ) =>
+                                                                  p.id ==
+                                                                  servicePackage
+                                                                      .id,
+                                                            );
+                                                    if (selectedIndex != -1) {
+                                                      try {
+                                                        final ServicesPackage
+                                                        newPackage =
+                                                            availableServicesPackages
+                                                                .firstWhere(
+                                                                  (
+                                                                    ServicesPackage
+                                                                    p,
+                                                                  ) =>
+                                                                      p.id ==
+                                                                      servicePackage
+                                                                          .id,
+                                                                );
+                                                        selectedServicesPackages[selectedIndex] =
+                                                            newPackage;
+                                                        // Update in originalPackagesMap to prevent showing price update again
+                                                        originalPackagesMap[servicePackage
+                                                                .id] =
+                                                            newPackage;
+                                                      } catch (_) {
+                                                        // If not found, keep the old one
+                                                      }
+                                                    }
+                                                  });
+                                                },
+                                                style: TextButton.styleFrom(
+                                                  foregroundColor:
+                                                      kDarkGreenColor,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 12,
+                                                        vertical: 6,
+                                                      ),
+                                                  minimumSize: Size.zero,
+                                                  tapTargetSize:
+                                                      MaterialTapTargetSize
+                                                          .shrinkWrap,
+                                                  backgroundColor: Colors.white
+                                                      .withOpacity(0.7),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          4,
+                                                        ),
+                                                  ),
+                                                ),
+                                                child: Text(
+                                                  LocaleKeys.update_prices_now
+                                                      .tr(),
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      Container(
+                                        decoration: hasPriceUpdate
+                                            ? BoxDecoration(
+                                                border: Border(
+                                                  left: BorderSide(
+                                                    color: kDarkGreenColor
+                                                        .withOpacity(0.3),
+                                                    width: 1.5,
+                                                  ),
+                                                  right: BorderSide(
+                                                    color: kDarkGreenColor
+                                                        .withOpacity(0.3),
+                                                    width: 1.5,
+                                                  ),
+                                                  bottom: BorderSide(
+                                                    color: kDarkGreenColor
+                                                        .withOpacity(0.3),
+                                                    width: 1.5,
+                                                  ),
+                                                ),
+                                              )
+                                            : null,
+                                        child: ServiceListTile(
+                                          removeBorder: hasPriceUpdate,
+                                          currency: currency,
+                                          service: servicePackage,
+                                          isSelected: isSelected,
+                                          onTap: () {
+                                            setter(
+                                              () => isSelected
+                                                  ? selectedServicesPackages
+                                                        .removeWhere(
+                                                          (ServicesPackage s) =>
+                                                              s.id ==
+                                                              servicePackage.id,
+                                                        )
+                                                  : selectedServicesPackages
+                                                        .add(servicePackage),
+                                            );
+                                          },
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              0,
+                                            ),
+                                            side:
+                                                servicePackage
+                                                    .hasNegativeDiscount
+                                                ? const BorderSide(
+                                                    color: Colors.orange,
+                                                    width: 2,
+                                                  )
+                                                : BorderSide.none,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 18.0),
+                      child: ElevatedButton(
+                        child: Text(LocaleKeys.save_options.tr()),
+                        onPressed: () {
+                          _eventSender?.addEvent(
+                            AnalyticsEvent(
+                              _eventTags.addAppointmentServicesConfirmedClicked,
+                              properties: <String, dynamic>{
+                                'services_count':
+                                    selectedService.length +
+                                    selectedServicesPackages.length,
+                                'services': <String>[
+                                  ...selectedService.map((Service s) => s.name),
+                                  ...selectedServicesPackages.map(
+                                    (ServicesPackage p) => p.name,
+                                  ),
+                                ],
+                              },
+                            ),
+                          );
+
+                          Navigator.pop(context, <String, List<Object>>{
+                            'selectedServices': selectedService,
+                            'selectedServicesPackages':
+                                selectedServicesPackages,
+                          });
                         },
                       ),
-                    );
-
-                    Navigator.pop(context, <String, List<Object>>{
-                      'selectedServices': selectedService,
-                      'selectedServicesPackages': selectedServicesPackages,
-                    });
-                  },
-                ),
-              ),
-            ],
+                    ),
+                  ],
+                );
+              },
+            ),
           );
         },
       ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/foundation.dart';
@@ -12,7 +14,7 @@ import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
-class InvoiceActionsBottomSheet extends StatelessWidget {
+class InvoiceActionsBottomSheet extends StatefulWidget {
   final Uint8List pdfBytes;
   final String reservationId;
 
@@ -22,7 +24,35 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
     super.key,
   });
 
+  @override
+  State<InvoiceActionsBottomSheet> createState() =>
+      _InvoiceActionsBottomSheetState();
+}
+
+class _InvoiceActionsBottomSheetState extends State<InvoiceActionsBottomSheet> {
+  bool _isLoading = false;
+
+  // Controller to access PDF viewer document info
+  late final PdfViewerController _pdfViewerController;
+  PdfPageLayoutMode _pageLayoutMode = PdfPageLayoutMode.single;
+
+  @override
+  void initState() {
+    super.initState();
+    _pdfViewerController = PdfViewerController();
+  }
+
+  @override
+  void dispose() {
+    _pdfViewerController.dispose();
+    super.dispose();
+  }
+
   Future<void> _shareInvoice(BuildContext context) async {
+    if (_isLoading) {
+      return; // guard single flag
+    }
+    setState(() => _isLoading = true);
     if (GetIt.I.isRegistered<EventSender>()) {
       GetIt.I<EventSender>().addEvent(
         AnalyticsEvent(ShareekEventTags.instance.shareInvoiceClicked),
@@ -30,11 +60,20 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
     }
     try {
       final XFile xFile = XFile.fromData(
-        pdfBytes,
+        widget.pdfBytes,
         mimeType: 'application/pdf',
-        name: 'invoice_$reservationId.pdf',
+        name: 'invoice_${widget.reservationId}.pdf',
       );
-      await SharePlus.instance.share(ShareParams(files: <XFile>[xFile]));
+      await SharePlus.instance
+          .share(ShareParams(files: <XFile>[xFile]))
+          .timeout(const Duration(seconds: 20));
+    } on TimeoutException catch (_) {
+      if (context.mounted) {
+        CustomSnackBar.error(
+          context,
+          message: LocaleKeys.operation_timed_out.tr(),
+        );
+      }
     } catch (e) {
       if (context.mounted) {
         CustomSnackBar.error(
@@ -42,10 +81,18 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
           message: LocaleKeys.error_occurred_while_generating_invoice.tr(),
         );
       }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   Future<void> _printInvoice(BuildContext context) async {
+    if (_isLoading) {
+      return; // guard single flag
+    }
+    setState(() => _isLoading = true);
     if (GetIt.I.isRegistered<EventSender>()) {
       GetIt.I<EventSender>().addEvent(
         AnalyticsEvent(ShareekEventTags.instance.printInvoiceClicked),
@@ -53,8 +100,15 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
     }
     try {
       await Printing.layoutPdf(
-        onLayout: (PdfPageFormat format) async => pdfBytes,
-      );
+        onLayout: (PdfPageFormat format) async => widget.pdfBytes,
+      ).timeout(const Duration(seconds: 20));
+    } on TimeoutException catch (_) {
+      if (context.mounted) {
+        CustomSnackBar.error(
+          context,
+          message: LocaleKeys.operation_timed_out.tr(),
+        );
+      }
     } catch (e) {
       if (context.mounted) {
         CustomSnackBar.error(
@@ -62,13 +116,20 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
           message: LocaleKeys.error_occurred_while_generating_invoice.tr(),
         );
       }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) => SafeArea(
     child: Column(
-      mainAxisSize: MainAxisSize.min,
+      // Use max so `Expanded` inside this Column receives bounded height from
+      // the bottom sheet container and LayoutBuilder used by internal PDF
+      // viewer widgets doesn't cause 'RenderBox was not laid out' errors.
+      mainAxisSize: MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         kGap30,
@@ -82,11 +143,31 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: SfPdfViewer.memory(
-                pdfBytes,
+                widget.pdfBytes,
+                controller: _pdfViewerController,
                 canShowScrollHead: false,
                 canShowScrollStatus: false,
                 enableDoubleTapZooming: false,
-                pageLayoutMode: PdfPageLayoutMode.single,
+                pageLayoutMode: _pageLayoutMode,
+                onDocumentLoaded: (PdfDocumentLoadedDetails details) {
+                  try {
+                    final int pages = details.document.pages.count;
+                    if (mounted) {
+                      setState(() {
+                        _pageLayoutMode = pages > 1
+                            ? PdfPageLayoutMode.continuous
+                            : PdfPageLayoutMode.single;
+                      });
+                    }
+                  } catch (_) {
+                    // Fallback: keep single page layout on error
+                    if (mounted) {
+                      setState(
+                        () => _pageLayoutMode = PdfPageLayoutMode.single,
+                      );
+                    }
+                  }
+                },
               ),
             ),
           ),
@@ -100,9 +181,7 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
             // Print button
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: () {
-                  _printInvoice(context);
-                },
+                onPressed: _isLoading ? null : () => _printInvoice(context),
                 icon: const Icon(Icons.print_outlined, size: 20),
                 label: Text(LocaleKeys.print_invoice.tr()),
               ),
@@ -111,9 +190,7 @@ class InvoiceActionsBottomSheet extends StatelessWidget {
             // Share button
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: () {
-                  _shareInvoice(context);
-                },
+                onPressed: _isLoading ? null : () => _shareInvoice(context),
                 icon: const Icon(Icons.share_outlined, size: 20),
                 label: Text(LocaleKeys.share.tr()),
                 style: kElevatedOutlinedButtonTheme,

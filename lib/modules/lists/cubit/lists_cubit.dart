@@ -11,6 +11,12 @@ import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+
+// Subscriptions - used to fetch latest subscription info when deciding whether
+// to show the payment issues banner.
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -45,7 +51,7 @@ class ListsCubit extends Cubit<ListsState> {
     _checkSalonPaymentStatus();
   }
 
-  void _checkSalonPaymentStatus() {
+  Future<void> _checkSalonPaymentStatus() async {
     final bool hasPermission = PermissionHelper.hasPermission(
       PermissionKey.manageSubscription,
     );
@@ -59,22 +65,52 @@ class ListsCubit extends Cubit<ListsState> {
       return;
     }
 
+    // Try to obtain the most up-to-date subscription info from the server.
+    Subscription? latestRemoteSubscription;
+    try {
+      final SubscriptionManagementRepository repo = SubscriptionManagementRepository(
+        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+        salonId: state.salon.id,
+        userId: state.user.id,
+      );
+
+      final Either<ApiException, Subscription?> curRes = await repo.getCurrentSubscription();
+      curRes.fold((_) {}, (Subscription? s) => latestRemoteSubscription = s);
+
+      // If we didn't get a current subscription, try fetching recent history
+      if (latestRemoteSubscription == null) {
+        final Either<ApiException, SubscriptionHistory> histRes =
+            await repo.getSubscriptionHistory(page: 1, perPage: 1);
+        histRes.fold((_) {}, (SubscriptionHistory h) {
+          if (h.items.isNotEmpty) latestRemoteSubscription = h.items.first;
+        });
+      }
+    } catch (e) {
+      // Swallow errors and fall back to local salon data
+    }
+
+    // Determine which subscription record to use: prefer remote, else fall back to salon.subscription
+    DateTime? endDate;
+    bool statusExpired = false;
+
+    if (latestRemoteSubscription != null) {
+      statusExpired = latestRemoteSubscription!.status.isExpired;
+      endDate = latestRemoteSubscription!.endDate?.toLocal();
+    } else if (state.salon.subscription != null) {
+      final SubscriptionRecord local = state.salon.subscription!;
+      endDate = local.endDate.toLocal();
+    }
+
+    final DateTime now = DateTime.now();
+
     final bool isSubscriptionExpiredOrExpiringSoon = (() {
-      final SubscriptionRecord? subscription = state.salon.subscription;
+      if (statusExpired) return true;
+      if (endDate == null) return false;
 
-      if (subscription == null) return false;
+      if (endDate.isBefore(now)) return true;
 
-      final DateTime now = DateTime.now();
-      final DateTime subscriptionEnd = subscription.endDate.toLocal();
-
-      // Expired
-      if (subscriptionEnd.isBefore(now)) return true;
-
-      // Normalize to full days to avoid time-of-day boundary issues and
-      // treat "expiring soon" as within the next 3 days (inclusive).
-      final int daysUntilExpiry = subscriptionEnd.difference(now).inDays;
+      final int daysUntilExpiry = endDate.difference(now).inDays;
       final bool isExpiringSoon = daysUntilExpiry >= 0 && daysUntilExpiry <= 3;
-
       return isExpiringSoon;
     })();
 

@@ -35,6 +35,8 @@ final class AppStrings {
   * Assets paths
   * */
   static const String appLogo = 'assets/images/Shareek_Light.png';
+  static const String shareekTitledLogo =
+      'assets/images/Shareek_titled_logo.png';
 
   static const String personPlaceholder =
       'assets/images/person_placeholder.png';
@@ -148,8 +150,7 @@ final class AppStrings {
   static const String groupChatIcon = 'assets/images/icons/group-chat.svg';
   static const String checklistIcons = 'assets/images/icons/checklist.svg';
 
-  static const String shareLinkPanaImage =
-      'assets/images/share_link-pana.svg';
+  static const String shareLinkPanaImage = 'assets/images/share_link-pana.svg';
   static const String streamlineWrappedGiftIcon =
       'assets/images/streamline-emojis_wrapped-gift-2.svg';
 
@@ -166,6 +167,18 @@ final class AppStrings {
       'assets/fonts/Almarai/Almarai-Bold.ttf';
   static const String almaraiExtraBoldFontPath =
       'assets/fonts/Almarai/Almarai-ExtraBold.ttf';
+
+  // DinNext font family (used in some UI elements)
+  static const String dinNextRegularFontPath =
+      'assets/fonts/DinNext/DinNext-REGULAR.otf';
+  static const String dinNextBoldFontPath =
+      'assets/fonts/DinNext/DinNext-BOLD.otf';
+  static const String dinNextMediumFontPath =
+      'assets/fonts/DinNext/DinNext-MEDIUM.otf';
+  static const String dinNextLightFontPath =
+      'assets/fonts/DinNext/DinNext-LIGHT.otf';
+  static const String dinNextUltraLightFontPath =
+      'assets/fonts/DinNext/DinNext-ULTRALIGHT.otf';
 
   /*
   * Salon settings keys
