@@ -1,13 +1,16 @@
-import 'dart:ui';
+import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/core/services/google_places_service.dart';
 import 'package:salon_template/core/utils/google_place_url_utils.dart';
+import 'package:salon_template/core/utils/image_color_extractor.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/appearance_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -70,8 +73,27 @@ class AppearanceCubit extends Cubit<AppearanceState> {
     }
   }
 
-  void updateLogoImage(PlatformFile? image) {
+  Future<void> updateLogoImage(PlatformFile? image) async {
     emit(state.copyWith(pendingLogoImage: image));
+
+    if (image != null) {
+      final ImageProvider imageProvider;
+      if (kIsWeb && image.bytes != null) {
+        imageProvider = MemoryImage(image.bytes!);
+      } else if (image.path != null) {
+        imageProvider = FileImage(File(image.path!));
+      } else {
+        return;
+      }
+
+      final Color extractedColor =
+          await ImageColorExtractor.extractPrimaryColor(
+            imageProvider,
+            fallbackColor: const Color(0xFF6E8381),
+          );
+
+      updateThemeColor(extractedColor);
+    }
   }
 
   void clearPendingLogoImage() {
@@ -151,8 +173,7 @@ class AppearanceCubit extends Cubit<AppearanceState> {
           validPlaceId = data['id'];
           placeName = data['displayName']?['text'];
           found = true;
-        } else {
-        }
+        } else {}
       }
 
       // 2. CID (try magic searchText, then fallback)
@@ -164,8 +185,7 @@ class AppearanceCubit extends Cubit<AppearanceState> {
           validPlaceId = data['id'];
           placeName = data['displayName']?['text'];
           found = true;
-        } else {
-        }
+        } else {}
       }
 
       // 3. Fallback: Name search
@@ -181,10 +201,8 @@ class AppearanceCubit extends Cubit<AppearanceState> {
             validPlaceId = data['id'];
             placeName = data['displayName']?['text'];
             found = true;
-          } else {
-          }
-        } else {
-        }
+          } else {}
+        } else {}
       }
 
       if (!found) {
