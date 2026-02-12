@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/cubit/home_cubit.dart';
@@ -11,13 +12,22 @@ import 'package:salon_template/modules/home/widgets/home_section_header.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart'
     show QuickDateFilter;
 import 'package:salon_template/widgets/app_choice_chip.dart';
+import 'package:salon_template/widgets/empty_state.dart';
+import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
-class HomeRevenueSection extends StatelessWidget {
+class HomeRevenueSection extends StatefulWidget {
   const HomeRevenueSection({super.key});
+
+  @override
+  State<HomeRevenueSection> createState() => _HomeRevenueSectionState();
+}
+
+class _HomeRevenueSectionState extends State<HomeRevenueSection> {
+  int? _tooltipXIndex;
 
   DateTime _dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
@@ -74,6 +84,11 @@ class HomeRevenueSection extends StatelessWidget {
         final QuickDateFilter effectiveFilter = state.revenueQuickFilter;
         final int? focusedIndex = state.focusedRevenueUserIndex;
         final bool isLoading = state.isLoadingRevenueData;
+
+        // Use user's preferred date format for chart tooltips/labels
+        final String dateFormat = context.select<UserSettingsCubit, String>(
+          (UserSettingsCubit c) => c.state.userPreferences.dateFormat,
+        );
 
         // Use dummy data during loading, real data otherwise
         final List<RevenueUserData> dataToShow =
@@ -149,22 +164,23 @@ class HomeRevenueSection extends StatelessWidget {
                   height: 200,
                   child: lineCount == 0 && !isLoading
                       ? Center(
-                          child: Text(
-                            LocaleKeys.there_is_no_data.tr(),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colors.onSurface.withOpacity(0.6),
-                            ),
+                          child: EmptyState(
+                            title: LocaleKeys.there_is_no_data.tr(),
                           ),
                         )
-                      : LineChart(
-                          _lineChartData(
-                            context,
-                            users: users,
-                            lineCount: lineCount,
-                            dateRange: activeRange,
-                            focusedIndex: focusedIndex,
+                      : Skeleton.leaf(
+                          child: LineChart(
+                            _lineChartData(
+                              context,
+                              users: users,
+                              lineCount: lineCount,
+                              dateRange: activeRange,
+                              focusedIndex: focusedIndex,
+                              tooltipXIndex: _tooltipXIndex,
+                              dateFormat: dateFormat,
+                            ),
                           ),
-                        ),
+                        ).withPremiumOverlay(),
                 ),
 
                 if (lineCount > 0)
@@ -207,6 +223,8 @@ class HomeRevenueSection extends StatelessWidget {
     required int lineCount,
     DateTimeRange? dateRange,
     int? focusedIndex,
+    int? tooltipXIndex,
+    required String dateFormat,
   }) {
     final String languageCode = context.locale.languageCode;
     final ThemeData theme = Theme.of(context);
@@ -253,11 +271,148 @@ class HomeRevenueSection extends StatelessWidget {
     final double interval = _yInterval(rawNumericSeries);
     final double maxY = _maxY(rawNumericSeries, interval);
 
+    final List<LineChartBarData> lineBarsData = List<LineChartBarData>.generate(
+      lineCount,
+      (int index) {
+        final List<RevenuePoint> series = users[index].series
+            .where(
+              (RevenuePoint p) =>
+                  dateRange == null ||
+                  (_dateOnly(p.time).isAfter(
+                        dateRange.start.subtract(const Duration(days: 1)),
+                      ) &&
+                      _dateOnly(
+                        p.time,
+                      ).isBefore(dateRange.end.add(const Duration(days: 1)))),
+            )
+            .toList();
+        final List<FlSpot> spots = <FlSpot>[];
+        for (final RevenuePoint p in series) {
+          final DateTime key = _dateOnly(p.time);
+          final int? xi = xIndex[key];
+          if (xi == null) continue;
+          spots.add(FlSpot(xi.toDouble(), p.value));
+        }
+        final bool hasFocus = focusedIndex != null;
+        final bool isFocused = focusedIndex == index;
+        final Color baseColor = users[index].color;
+        final Color lineColor = hasFocus && !isFocused
+            ? baseColor.withOpacity(0.2)
+            : baseColor;
+
+        return LineChartBarData(
+          spots: spots,
+          isCurved: true,
+          preventCurveOverShooting: true,
+          color: lineColor,
+          barWidth: isFocused ? 3.5 : 2.5,
+          dotData: const FlDotData(show: false),
+        );
+      },
+    );
+
+    final List<ShowingTooltipIndicators> showingIndicators =
+        tooltipXIndex == null
+        ? <ShowingTooltipIndicators>[]
+        : List<ShowingTooltipIndicators>.generate(lineBarsData.length, (
+            int barIndex,
+          ) {
+            final LineChartBarData bar = lineBarsData[barIndex];
+            final List<LineBarSpot> spotsAtX = bar.spots
+                .where((FlSpot spot) => spot.x.toInt() == tooltipXIndex)
+                .map((FlSpot spot) => LineBarSpot(bar, barIndex, spot))
+                .toList();
+            return ShowingTooltipIndicators(spotsAtX);
+          });
+
     return LineChartData(
       minY: 0,
       maxY: maxY,
       gridData: const FlGridData(show: false),
       borderData: FlBorderData(show: false),
+      lineTouchData: LineTouchData(
+        enabled: true,
+        // enable built-in touches so the chart renders the tooltip reliably on tap
+        handleBuiltInTouches: true,
+        touchTooltipData: LineTouchTooltipData(
+          fitInsideHorizontally: true,
+          fitInsideVertically: true,
+          getTooltipColor: (_) => colors.surface,
+          getTooltipItems: (List<LineBarSpot> touchedSpots) {
+            if (touchedSpots.isEmpty) {
+              return <LineTooltipItem>[];
+            }
+
+            // determine the touched x index (date)
+            final int dateIndex = touchedSpots.first.x.toInt();
+            final String dateTitle =
+                (dateIndex >= 0 && dateIndex < xValues.length)
+                ? xValues[dateIndex]
+                      .formatDate(
+                        dateFormat: dateFormat,
+                        languageCode: languageCode,
+                      )
+                      .replaceArabicNumbersWithEnglish
+                : '';
+
+            // Build a value list for ALL users (default to 0 when no spot at that x)
+            final List<Map<String, Object>> rows = <Map<String, Object>>[];
+            for (int userIndex = 0; userIndex < users.length; userIndex++) {
+              final LineChartBarData bar = lineBarsData[userIndex];
+              final List<FlSpot> matches = bar.spots
+                  .where((FlSpot s) => s.x.toInt() == dateIndex)
+                  .toList();
+              final double value = matches.isEmpty ? 0.0 : matches.first.y;
+              rows.add(<String, Object>{'index': userIndex, 'value': value});
+            }
+
+            // sort descending by value
+            rows.sort(
+              (a, b) => (b['value'] as double).compareTo(a['value'] as double),
+            );
+
+            // map to LineTooltipItems (first item includes date header)
+            final List<LineTooltipItem> items = <LineTooltipItem>[];
+            for (int i = 0; i < rows.length; i++) {
+              final int userIndex = rows[i]['index'] as int;
+              final double value = rows[i]['value'] as double;
+              final _RevenueUser user = users[userIndex];
+              final String line = '${user.name}: ${_formatAmount(value)}';
+
+              final TextStyle primaryStyle =
+                  theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
+                  ) ??
+                  TextStyle(
+                    color: colors.onSurface,
+                    fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
+                  );
+
+              if (i == 0) {
+                items.add(LineTooltipItem('$dateTitle\n$line', primaryStyle));
+              } else {
+                items.add(LineTooltipItem(line, primaryStyle));
+              }
+            }
+
+            return items;
+          },
+        ),
+        touchCallback: (FlTouchEvent event, LineTouchResponse? response) {
+          // only react to valid responses with spots; avoid clearing tooltip on intermediate events
+          if (response == null ||
+              response.lineBarSpots == null ||
+              response.lineBarSpots!.isEmpty) {
+            if (_tooltipXIndex != null) setState(() => _tooltipXIndex = null);
+            return;
+          }
+
+          final int newIndex = response.lineBarSpots!.first.x.toInt();
+          if (_tooltipXIndex != newIndex)
+            setState(() => _tooltipXIndex = newIndex);
+        },
+      ),
       titlesData: FlTitlesData(
         leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         rightTitles: AxisTitles(
@@ -323,42 +478,8 @@ class HomeRevenueSection extends StatelessWidget {
           ),
         ),
       ),
-      lineBarsData: List<LineChartBarData>.generate(lineCount, (int index) {
-        final List<RevenuePoint> series = users[index].series
-            .where(
-              (RevenuePoint p) =>
-                  dateRange == null ||
-                  (_dateOnly(p.time).isAfter(
-                        dateRange.start.subtract(const Duration(days: 1)),
-                      ) &&
-                      _dateOnly(
-                        p.time,
-                      ).isBefore(dateRange.end.add(const Duration(days: 1)))),
-            )
-            .toList();
-        final List<FlSpot> spots = <FlSpot>[];
-        for (final RevenuePoint p in series) {
-          final DateTime key = _dateOnly(p.time);
-          final int? xi = xIndex[key];
-          if (xi == null) continue;
-          spots.add(FlSpot(xi.toDouble(), p.value));
-        }
-        final bool hasFocus = focusedIndex != null;
-        final bool isFocused = focusedIndex == index;
-        final Color baseColor = users[index].color;
-        final Color lineColor = hasFocus && !isFocused
-            ? baseColor.withOpacity(0.2)
-            : baseColor;
-
-        return LineChartBarData(
-          spots: spots,
-          isCurved: true,
-          preventCurveOverShooting: true,
-          color: lineColor,
-          barWidth: isFocused ? 3.5 : 2.5,
-          dotData: const FlDotData(show: false),
-        );
-      }),
+      showingTooltipIndicators: showingIndicators,
+      lineBarsData: lineBarsData,
     );
   }
 
