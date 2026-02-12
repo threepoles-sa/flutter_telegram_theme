@@ -218,12 +218,11 @@ class HomeCubit extends Cubit<HomeState> {
           (ApiException _) {}, // Skip failed requests
           (List<FinancialReport> reports) {
             for (final FinancialReport report in reports) {
-              // TODO: Uncomment after BE fix roles error
               // Skip if user data is missing or if user is not a specialist
-              // if (report.user == null ||
-              //     !report.user!.roles.contains(UserRole.specialist)) {
-              //   continue;
-              // }
+              if (report.user == null ||
+                  !report.user!.roles.contains(UserRole.specialist)) {
+                continue;
+              }
 
               final String userName = report.user?.name ?? 'Unknown';
               final double income = report.totalIncome ?? 0.0;
