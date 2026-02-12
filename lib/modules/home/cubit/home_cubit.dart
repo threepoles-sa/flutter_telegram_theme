@@ -19,6 +19,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/models/promo_resource.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart'
     show QuickDateFilter;
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
@@ -68,10 +69,13 @@ class HomeCubit extends Cubit<HomeState> {
     _loadFinancialSummary();
     // Load revenue data with default 7-day filter
     loadRevenueData();
+    // Load purchases data with default 7-day filter
+    loadPurchasesData();
     // Load upcoming appointments
     loadUpcomingAppointments();
     // Load promo banners from Firebase Remote Config
-    final List<PromoResource> promoBanners = await _loadPromoBanners();
+    _loadPromoBanners();
+
     // 1- Load user data from AppService
     try {
       final User? user = GetIt.I<AppServices>().user;
@@ -80,7 +84,6 @@ class HomeCubit extends Cubit<HomeState> {
         state.copyWith(
           user: user,
           profileCompletion: 0.8,
-          promoBanners: promoBanners,
           summaryItems: <HomeSummaryItem>[
             const HomeSummaryItem(
               titleKey: LocaleKeys.appointments,
@@ -146,9 +149,20 @@ class HomeCubit extends Cubit<HomeState> {
     loadRevenueData();
   }
 
+  /// Set quick filter applied to purchases chart and reload data
+  void setPurchasesQuickFilter(QuickDateFilter filter) {
+    emit(state.copyWith(purchasesQuickFilter: filter));
+    loadPurchasesData();
+  }
+
   /// Set focused revenue user index for highlighting
   void setFocusedRevenueUserIndex(int? index) {
     emit(state.copyWith(focusedRevenueUserIndex: index));
+  }
+
+  /// Set focused purchases user index for highlighting
+  void setFocusedPurchasesUserIndex(int? index) {
+    emit(state.copyWith(focusedPurchasesUserIndex: index));
   }
 
   /// Load revenue data based on current filter
@@ -258,6 +272,119 @@ class HomeCubit extends Cubit<HomeState> {
     } catch (e) {
       // On error, keep existing data and stop loading
       emit(state.copyWith(isLoadingRevenueData: false));
+    }
+  }
+
+  /// Load purchases data based on current filter
+  Future<void> loadPurchasesData() async {
+    emit(
+      state.copyWith(
+        isLoadingPurchasesData: true,
+        clearFocusedPurchasesUserIndex: true,
+      ),
+    );
+
+    try {
+      final DateTime now = DateTime.now();
+      final DateTime today = DateTime(now.year, now.month, now.day);
+
+      // Home purchases quick filters:
+      // - currentWeek => last 6 months (including current month)
+      // - currentMonth => last 1 year (including current month)
+      final int monthsCount =
+          state.purchasesQuickFilter == QuickDateFilter.currentWeek ? 6 : 12;
+
+      final DateTime startMonth = DateTime(
+        today.year,
+        today.month - (monthsCount - 1),
+        1,
+      );
+
+      // Fetch month-by-month ranges.
+      final List<DateTimeRange> ranges = <DateTimeRange>[];
+      for (int i = 0; i < monthsCount; i++) {
+        final DateTime monthStart = DateTime(
+          startMonth.year,
+          startMonth.month + i,
+          1,
+        );
+        final DateTime monthEnd = DateTime(
+          monthStart.year,
+          monthStart.month + 1,
+          0,
+        );
+        ranges.add(
+          DateTimeRange(
+            start: monthStart,
+            end: monthEnd.isAfter(today) ? today : monthEnd,
+          ),
+        );
+      }
+
+      final List<Either<ApiException, List<FinancialReport>>> results =
+          await Future.wait(
+            ranges.map(
+              (DateTimeRange r) => _reportRepository.getUsersPurchases(
+                startDate: r.start,
+                endDate: r.end,
+              ),
+            ),
+          );
+
+      final Map<String, List<RevenuePoint>> userDataMap =
+          <String, List<RevenuePoint>>{};
+      final Map<String, String> userAvatars = <String, String>{};
+
+      for (int i = 0; i < results.length; i++) {
+        final Either<ApiException, List<FinancialReport>> result = results[i];
+        final DateTime pointTime = ranges[i].start;
+
+        result.fold((ApiException _) {}, (List<FinancialReport> reports) {
+          for (final FinancialReport report in reports) {
+            final String userName = report.user?.name ?? 'Unknown';
+            final double purchases = report.totalPurchases ?? 0.0;
+
+            if (!userDataMap.containsKey(userName)) {
+              userDataMap[userName] = <RevenuePoint>[];
+              userAvatars[userName] = report.user?.imgUrl ?? '';
+            }
+
+            userDataMap[userName]!.add(
+              RevenuePoint(time: pointTime, value: purchases),
+            );
+          }
+        });
+      }
+
+      final List<RevenueUserData> purchasesUsers = userDataMap.entries
+          .map(
+            (MapEntry<String, List<RevenuePoint>> entry) => RevenueUserData(
+              name: entry.key,
+              series: entry.value,
+              avatarUrl: userAvatars[entry.key],
+            ),
+          )
+          .toList();
+
+      if (purchasesUsers.length == 1) {
+        emit(
+          state.copyWith(
+            purchasesUsers: purchasesUsers,
+            isLoadingPurchasesData: false,
+            focusedPurchasesUserIndex: 0,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            purchasesUsers: purchasesUsers,
+            isLoadingPurchasesData: false,
+            clearFocusedPurchasesUserIndex: true,
+          ),
+        );
+      }
+    } catch (e) {
+      emit(state.copyWith(isLoadingPurchasesData: false));
     }
   }
 
@@ -417,20 +544,12 @@ class HomeCubit extends Cubit<HomeState> {
   /// ]
   /// ```
   Future<List<PromoResource>> _loadPromoBanners() async {
+    List<PromoResource> promoBanners = <PromoResource>[];
     try {
       final FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.instance;
       final String jsonString = remoteConfig.getString(
         RemoteConfigKeys.promoBanners,
       );
-
-      if (jsonString.isEmpty) {
-        // Return default banners if remote config is not set
-        return <PromoResource>[
-          PromoResource.simple('assets/images/Shareek_Light.png'),
-          PromoResource.simple('assets/images/Shareek_Light1.png'),
-          PromoResource.simple('assets/images/Shareek_Dark.png'),
-        ];
-      }
 
       // Parse JSON array
       final dynamic decoded = jsonDecode(jsonString);
@@ -439,26 +558,24 @@ class HomeCubit extends Cubit<HomeState> {
         return <PromoResource>[];
       }
 
-      return decoded
+      promoBanners = decoded
           .whereType<Map<String, dynamic>>()
           .map((Map<String, dynamic> json) {
             try {
               return PromoResource.fromJson(json);
             } catch (e) {
-              logger.e('Failed to parse promo resource: $e');
+              logger.e('Failed to parse promo reso5urce: $e');
               return null;
             }
           })
           .whereType<PromoResource>()
           .toList();
+      emit(state.copyWith(promoBanners: promoBanners));
+      return promoBanners;
     } catch (e, st) {
       logger.e('Failed to load promo banners', error: e, stackTrace: st);
-      // Return default banners on error
-      return <PromoResource>[
-        PromoResource.simple('assets/images/Shareek_Light.png'),
-        PromoResource.simple('assets/images/Shareek_Light1.png'),
-        PromoResource.simple('assets/images/Shareek_Dark.png'),
-      ];
+      Sentry.captureException(e, stackTrace: st);
+      return <PromoResource>[];
     }
   }
 }

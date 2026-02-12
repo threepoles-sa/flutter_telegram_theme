@@ -34,7 +34,7 @@ class HomeRevenueSection extends StatelessWidget {
           7,
           (int dayIndex) => RevenuePoint(
             time: now.subtract(Duration(days: 6 - dayIndex)),
-            value: 5000.0,
+            value: math.Random().nextDouble() * 1000,
           ),
         ),
       ),
@@ -105,13 +105,15 @@ class HomeRevenueSection extends StatelessWidget {
                 Skeleton.keep(
                   child: HomeSectionHeader(
                     title: LocaleKeys.revenue.tr(),
+                    description: LocaleKeys.performance_today.tr(),
                     children: <Widget>[
                       AppChoiceChip(
                         icon: const Text(
                           '7',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        selected: effectiveFilter == QuickDateFilter.currentWeek,
+                        selected:
+                            effectiveFilter == QuickDateFilter.currentWeek,
                         onSelected: (bool selected) {
                           if (selected) {
                             context.read<HomeCubit>().setRevenueQuickFilter(
@@ -128,7 +130,8 @@ class HomeRevenueSection extends StatelessWidget {
                           '30',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        selected: effectiveFilter == QuickDateFilter.currentMonth,
+                        selected:
+                            effectiveFilter == QuickDateFilter.currentMonth,
                         onSelected: (bool selected) {
                           if (selected) {
                             context.read<HomeCubit>().setRevenueQuickFilter(

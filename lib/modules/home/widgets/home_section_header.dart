@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
 
 class HomeSectionHeader extends StatelessWidget {
   final String title;
+  final String? description;
   final String? actionText;
   final VoidCallback? onAction;
   final List<Widget>? children;
 
   const HomeSectionHeader({
     required this.title,
+    this.description,
     this.actionText,
     this.onAction,
     this.children,
@@ -24,13 +27,30 @@ class HomeSectionHeader extends StatelessWidget {
       spacing: 8,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
-        Text(
-          title,
-          style: textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.normal,
-            color: colors.onSurface,
-          ),
+        // Left: title and optional description stacked
+        Column(
+          spacing: 4,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              title,
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.normal,
+                color: colors.onSurface,
+              ),
+            ),
+            if (description != null)
+              Text(
+                description!,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: kDarkWhiteColor500,
+                ),
+              ),
+          ],
         ),
+
+        // Right: optional action and additional children
         if (actionText != null)
           TextButton(
             onPressed: onAction,
@@ -40,12 +60,7 @@ class HomeSectionHeader extends StatelessWidget {
             ),
           ),
         if (children != null)
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: children!,
-            ),
-          ),
+          Row(mainAxisSize: MainAxisSize.min, children: children!),
       ],
     );
   }

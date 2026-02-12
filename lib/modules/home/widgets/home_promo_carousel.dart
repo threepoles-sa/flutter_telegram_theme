@@ -25,31 +25,19 @@ class HomePromoCarousel extends StatelessWidget {
                 ? () => _handlePromoAction(context, promo)
                 : null,
             fit: BoxFit.cover,
-            placeholder: Container(
-              color: colors.surfaceContainerHighest,
-              child: Icon(
-                Icons.image_not_supported,
-                color: colors.onSurfaceVariant,
-              ),
-            ),
           ),
         )
         .toList();
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: CustomBannerWidget(
-        resources: resources,
-        height: 140,
-        autoPlay: true,
-        autoPlayDuration: const Duration(seconds: 4),
-        indicatorActiveColor: colors.onTertiary,
-        indicatorInactiveColor: colors.tertiaryContainer.withValues(
-          alpha: 0.53,
-        ),
-        indicatorPosition: IndicatorPosition.belowCenter,
-        indicatorPadding: const EdgeInsets.only(bottom: 8),
-      ),
+    return CustomBannerWidget(
+      resources: resources,
+      height: 140,
+      autoPlay: true,
+      autoPlayDuration: const Duration(seconds: 6),
+      indicatorActiveColor: colors.onTertiary,
+      indicatorInactiveColor: colors.tertiaryContainer.withValues(alpha: 0.53),
+      indicatorPosition: IndicatorPosition.belowCenter,
+      indicatorPadding: const EdgeInsets.only(bottom: 8),
     );
   }
 

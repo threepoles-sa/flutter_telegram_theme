@@ -144,7 +144,7 @@ class _AppointmentTile extends StatelessWidget {
       child: Row(
         spacing: 12,
         children: <Widget>[
-          Avatar(size: 50, imageUrl: avatarUrl ?? ''),
+          Avatar(size: 50, imageUrl: avatarUrl ?? '', name: displayName),
           Expanded(
             child: Column(
               spacing: 6,

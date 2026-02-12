@@ -164,7 +164,7 @@ class HomeView extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 50),
                 children: <Widget>[
                   const HeaderLocator(),
-                  
+
                   // Setup card - only show if user has all 3 setup permissions and setup not completed
                   if (PermissionHelper.hasAllPermissions(<PermissionKey>[
                     PermissionKey.createService,
@@ -266,6 +266,10 @@ class HomeView extends StatelessWidget {
                   //   unreadCount: state.unreadMessagesCount,
                   // ),
                   // const Gap(16),
+                  
+                  // Purchases line chart
+                  const HomePurchasesSection(),
+                  const Gap(16),
 
                   // Revenue line chart
                   const HomeRevenueSection(),

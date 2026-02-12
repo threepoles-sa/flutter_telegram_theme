@@ -13,8 +13,12 @@ class HomeState extends Equatable {
   final FinancialSummary? financialSummary;
   final bool isLoadingSummary;
   final QuickDateFilter revenueQuickFilter;
+  final QuickDateFilter purchasesQuickFilter;
   final int? focusedRevenueUserIndex;
+  final int? focusedPurchasesUserIndex;
   final bool isLoadingRevenueData;
+  final bool isLoadingPurchasesData;
+  final List<RevenueUserData> purchasesUsers;
   final bool isLoadingAppointments;
   final List<User> specialists;
   final List<Service> allServices;
@@ -33,8 +37,12 @@ class HomeState extends Equatable {
     this.financialSummary,
     this.isLoadingSummary = false,
     this.revenueQuickFilter = QuickDateFilter.currentWeek,
+    this.purchasesQuickFilter = QuickDateFilter.currentWeek,
     this.focusedRevenueUserIndex,
+    this.focusedPurchasesUserIndex,
     this.isLoadingRevenueData = false,
+    this.isLoadingPurchasesData = false,
+    this.purchasesUsers = const <RevenueUserData>[],
     this.isLoadingAppointments = false,
     this.specialists = const <User>[],
     this.allServices = const <Service>[],
@@ -54,9 +62,14 @@ class HomeState extends Equatable {
     FinancialSummary? financialSummary,
     bool? isLoadingSummary,
     QuickDateFilter? revenueQuickFilter,
+    QuickDateFilter? purchasesQuickFilter,
     bool clearFocusedRevenueUserIndex = false,
+    bool clearFocusedPurchasesUserIndex = false,
     int? focusedRevenueUserIndex,
+    int? focusedPurchasesUserIndex,
     bool? isLoadingRevenueData,
+    bool? isLoadingPurchasesData,
+    List<RevenueUserData>? purchasesUsers,
     bool? isLoadingAppointments,
     List<User>? specialists,
     List<Service>? allServices,
@@ -74,10 +87,17 @@ class HomeState extends Equatable {
     financialSummary: financialSummary ?? this.financialSummary,
     isLoadingSummary: isLoadingSummary ?? this.isLoadingSummary,
     revenueQuickFilter: revenueQuickFilter ?? this.revenueQuickFilter,
+    purchasesQuickFilter: purchasesQuickFilter ?? this.purchasesQuickFilter,
     focusedRevenueUserIndex: clearFocusedRevenueUserIndex
         ? null
         : focusedRevenueUserIndex ?? this.focusedRevenueUserIndex,
+    focusedPurchasesUserIndex: clearFocusedPurchasesUserIndex
+        ? null
+        : focusedPurchasesUserIndex ?? this.focusedPurchasesUserIndex,
     isLoadingRevenueData: isLoadingRevenueData ?? this.isLoadingRevenueData,
+    isLoadingPurchasesData:
+        isLoadingPurchasesData ?? this.isLoadingPurchasesData,
+    purchasesUsers: purchasesUsers ?? this.purchasesUsers,
     isLoadingAppointments: isLoadingAppointments ?? this.isLoadingAppointments,
     specialists: specialists ?? this.specialists,
     allServices: allServices ?? this.allServices,
@@ -98,9 +118,13 @@ class HomeState extends Equatable {
     financialSummary,
     isLoadingSummary,
     revenueQuickFilter,
+    purchasesQuickFilter,
     focusedRevenueUserIndex,
+    focusedPurchasesUserIndex,
     isLoadingAppointments,
     isLoadingRevenueData,
+    isLoadingPurchasesData,
+    purchasesUsers,
     specialists,
     allServices,
     allServicesPackages,

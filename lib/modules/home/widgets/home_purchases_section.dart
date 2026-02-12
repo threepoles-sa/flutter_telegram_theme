@@ -1,0 +1,539 @@
+import 'dart:math' as math;
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/home/cubit/home_cubit.dart';
+import 'package:salon_template/modules/home/widgets/home_section_header.dart';
+import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart'
+    show QuickDateFilter;
+import 'package:salon_template/widgets/app_choice_chip.dart';
+import 'package:sharik_app_core/widgets/avatar.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+
+class HomePurchasesSection extends StatelessWidget {
+  const HomePurchasesSection({super.key});
+
+  DateTime _dateOnly(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
+
+  /// Generate dummy revenue users for skeleton loading
+  List<RevenueUserData> _dummyRevenueUsers() {
+    final DateTime now = DateTime.now();
+    return List<RevenueUserData>.generate(
+      3,
+      (int userIndex) => RevenueUserData(
+        name: 'User ${userIndex + 1}',
+        avatarUrl: '',
+        series: List<RevenuePoint>.generate(
+          7,
+          (int dayIndex) => RevenuePoint(
+            time: now.subtract(Duration(days: 6 - dayIndex)),
+            value: math.Random().nextDouble() * 1000,
+          ),
+        ),
+      ),
+    );
+  }
+
+  DateTimeRange _quickDateRange(QuickDateFilter filter, DateTime now) {
+    final DateTime today = _dateOnly(now);
+    switch (filter) {
+      case QuickDateFilter.currentWeek:
+        // Last 6 months including current month
+        final DateTime start = DateTime(now.year, now.month - 5, 1);
+        return DateTimeRange(start: start, end: today);
+      case QuickDateFilter.currentMonth:
+        // Last 1 year including current month
+        final DateTime start = DateTime(now.year, now.month - 11, 1);
+        return DateTimeRange(start: start, end: today);
+      default:
+        // Fallback to 6 months
+        final DateTime start = DateTime(now.year, now.month - 5, 1);
+        return DateTimeRange(start: start, end: today);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+
+    return BlocBuilder<HomeCubit, HomeState>(
+      buildWhen: (HomeState previous, HomeState current) =>
+          previous.purchasesQuickFilter != current.purchasesQuickFilter ||
+          previous.focusedPurchasesUserIndex !=
+              current.focusedPurchasesUserIndex ||
+          previous.purchasesUsers != current.purchasesUsers ||
+          previous.isLoadingPurchasesData != current.isLoadingPurchasesData,
+      builder: (BuildContext context, HomeState state) {
+        final QuickDateFilter effectiveFilter = state.purchasesQuickFilter;
+        final int? focusedIndex = state.focusedPurchasesUserIndex;
+        final bool isLoading = state.isLoadingPurchasesData;
+
+        // Use dummy data during loading, real data otherwise
+        final List<RevenueUserData> dataToShow =
+            isLoading && state.purchasesUsers.isEmpty
+            ? _dummyRevenueUsers()
+            : state.purchasesUsers;
+
+        final List<_RevenueUser> users = _resolveUsers(colors, dataToShow);
+        final int lineCount = users.length;
+
+        final DateTimeRange? activeRange = _quickDateRange(
+          effectiveFilter,
+          DateTime.now(),
+        );
+
+        return Skeletonizer(
+          enabled: isLoading && state.purchasesUsers.isEmpty,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: colors.outline),
+            ),
+            child: Column(
+              spacing: 16,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Skeleton.keep(
+                  child: HomeSectionHeader(
+                    title: LocaleKeys.purchases.tr(),
+                    description: LocaleKeys.performance_monthly.tr(),
+                    children: <Widget>[
+                      AppChoiceChip(
+                        icon: const Text(
+                          '6',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        selected:
+                            effectiveFilter == QuickDateFilter.currentWeek,
+                        onSelected: (bool selected) {
+                          if (selected) {
+                            context.read<HomeCubit>().setPurchasesQuickFilter(
+                              QuickDateFilter.currentWeek,
+                            );
+                          }
+                        },
+                        label: Text(LocaleKeys.months.tr()),
+                        hideLabelWhenUnselected: true,
+                      ),
+                      const SizedBox(width: 8),
+                      AppChoiceChip(
+                        icon: const Text(
+                          '1',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        selected:
+                            effectiveFilter == QuickDateFilter.currentMonth,
+                        onSelected: (bool selected) {
+                          if (selected) {
+                            context.read<HomeCubit>().setPurchasesQuickFilter(
+                              QuickDateFilter.currentMonth,
+                            );
+                          }
+                        },
+                        label: Text(LocaleKeys.year.tr()),
+                        hideLabelWhenUnselected: true,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: 200,
+                  child: lineCount == 0 && !isLoading
+                      ? Center(
+                          child: Text(
+                            LocaleKeys.there_is_no_data.tr(),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onSurface.withOpacity(0.6),
+                            ),
+                          ),
+                        )
+                      : LineChart(
+                          _lineChartData(
+                            context,
+                            users: users,
+                            lineCount: lineCount,
+                            dateRange: activeRange,
+                            focusedIndex: focusedIndex,
+                          ),
+                        ),
+                ),
+
+                if (lineCount > 0)
+                  Center(
+                    child: SizedBox(
+                      height: 40,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: lineCount,
+                        shrinkWrap: true,
+                        separatorBuilder: (_, __) => kGap14,
+                        itemBuilder: (BuildContext context, int index) {
+                          final _RevenueUser user = users[index];
+                          final bool isFocused = focusedIndex == index;
+                          return _UserAvatarChip(
+                            user: user,
+                            isFocused: isFocused,
+                            onTap: () {
+                              final int? newIndex = isFocused ? null : index;
+                              context
+                                  .read<HomeCubit>()
+                                  .setFocusedPurchasesUserIndex(newIndex);
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  LineChartData _lineChartData(
+    BuildContext context, {
+    required List<_RevenueUser> users,
+    required int lineCount,
+    DateTimeRange? dateRange,
+    int? focusedIndex,
+  }) {
+    final String languageCode = context.locale.languageCode;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+    final List<DateTime> xValues = _collectXValues(users, dateRange);
+    final Map<DateTime, int> xIndex = <DateTime, int>{
+      for (int i = 0; i < xValues.length; i++) xValues[i]: i,
+    };
+
+    // Limit bottom axis labels to at most 4 evenly spaced titles to avoid overflow
+    const int maxBottomTitles = 6;
+    final int xCount = xValues.length;
+    final Set<int> bottomLabelIndices = <int>{};
+    if (xCount > 0) {
+      if (xCount <= maxBottomTitles) {
+        for (int i = 0; i < xCount; i++) {
+          bottomLabelIndices.add(i);
+        }
+      } else {
+        bottomLabelIndices.add(0);
+        bottomLabelIndices.add(xCount - 1);
+        final double step = (xCount - 1) / (maxBottomTitles - 1);
+        for (int i = 1; i < maxBottomTitles - 1; i++) {
+          bottomLabelIndices.add((i * step).round().clamp(0, xCount - 1));
+        }
+      }
+    }
+
+    final List<List<double>> rawNumericSeries = users
+        .map(
+          (_RevenueUser e) => e.series
+              .where(
+                (RevenuePoint p) =>
+                    dateRange == null ||
+                    (_dateOnly(p.time).isAfter(
+                          dateRange.start.subtract(const Duration(days: 1)),
+                        ) &&
+                        _dateOnly(
+                          p.time,
+                        ).isBefore(dateRange.end.add(const Duration(days: 1)))),
+              )
+              .map((RevenuePoint p) => p.value)
+              .toList(),
+        )
+        .toList();
+    final double interval = _yInterval(rawNumericSeries);
+    final double maxY = _maxY(rawNumericSeries, interval);
+
+    return LineChartData(
+      minY: 0,
+      maxY: maxY,
+      gridData: const FlGridData(show: false),
+      borderData: FlBorderData(show: false),
+      titlesData: FlTitlesData(
+        leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            interval: interval,
+            reservedSize: 44,
+            getTitlesWidget: (double value, TitleMeta meta) => Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Text(
+                _formatAmount(value),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurface.withOpacity(0.6),
+                ),
+              ),
+            ),
+          ),
+        ),
+        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            interval: 1,
+            getTitlesWidget: (double value, TitleMeta meta) {
+              final List<DateTime> xValues = _collectXValues(users, dateRange);
+              final int index = value.toInt();
+              if (index < 0 || index >= xValues.length) {
+                return const SizedBox.shrink();
+              }
+              // Show only selected bottom labels to avoid overcrowding
+              if (!bottomLabelIndices.contains(index)) {
+                return const SizedBox.shrink();
+              }
+              final DateTime dt = xValues[index];
+              // For purchases chart we show month names only on the bottom axis
+              // (e.g. Jan, Feb). This keeps the axis readable for month-by-month data.
+              final String label = dt
+                  .formatDate(
+                    dateFormat: 'MMM', // Short month name (Jan, Feb, etc.)
+                    languageCode: languageCode,
+                  )
+                  .replaceArabicNumbersWithEnglish;
+
+              return Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurface.withOpacity(0.7),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+      lineBarsData: List<LineChartBarData>.generate(lineCount, (int index) {
+        final List<RevenuePoint> series = users[index].series
+            .where(
+              (RevenuePoint p) =>
+                  dateRange == null ||
+                  (_dateOnly(p.time).isAfter(
+                        dateRange.start.subtract(const Duration(days: 1)),
+                      ) &&
+                      _dateOnly(
+                        p.time,
+                      ).isBefore(dateRange.end.add(const Duration(days: 1)))),
+            )
+            .toList();
+        final List<FlSpot> spots = <FlSpot>[];
+        for (final RevenuePoint p in series) {
+          final DateTime key = _dateOnly(p.time);
+          final int? xi = xIndex[key];
+          if (xi == null) {
+            continue;
+          }
+          spots.add(FlSpot(xi.toDouble(), p.value));
+        }
+        final bool hasFocus = focusedIndex != null;
+        final bool isFocused = focusedIndex == index;
+        final Color baseColor = users[index].color;
+        final Color lineColor = hasFocus && !isFocused
+            ? baseColor.withOpacity(0.2)
+            : baseColor;
+
+        return LineChartBarData(
+          spots: spots,
+          isCurved: true,
+          preventCurveOverShooting: true,
+          color: lineColor,
+          barWidth: isFocused ? 3.5 : 2.5,
+          dotData: const FlDotData(show: false),
+        );
+      }),
+    );
+  }
+
+  List<DateTime> _collectXValues(
+    List<_RevenueUser> users,
+    DateTimeRange? dateRange,
+  ) {
+    final Set<DateTime> set = <DateTime>{};
+    for (final _RevenueUser u in users) {
+      for (final RevenuePoint p in u.series) {
+        final DateTime key = _dateOnly(p.time);
+        if (dateRange == null ||
+            (!key.isBefore(dateRange.start) && !key.isAfter(dateRange.end))) {
+          set.add(key);
+        }
+      }
+    }
+    final List<DateTime> list = set.toList()
+      ..sort((DateTime a, DateTime b) => a.compareTo(b));
+    return list;
+  }
+
+  List<_RevenueUser> _resolveUsers(
+    ColorScheme colors,
+    List<RevenueUserData> revenueUsers,
+  ) {
+    final List<Color> palette = <Color>[
+      colors.primary,
+      colors.error,
+      colors.tertiary,
+      colors.secondary,
+      colors.primaryContainer,
+      colors.outline,
+    ];
+
+    if (revenueUsers.isNotEmpty) {
+      return List<_RevenueUser>.generate(revenueUsers.length, (int index) {
+        final RevenueUserData u = revenueUsers[index];
+        return _RevenueUser(
+          name: u.name,
+          color: palette[index % palette.length],
+          avatar: u.avatarUrl,
+          series: u.series,
+        );
+      });
+    }
+
+    return <_RevenueUser>[];
+  }
+
+  double _maxY(List<List<double>> series, double interval) {
+    double maxValue = 0;
+    for (final List<double> line in series) {
+      for (final double value in line) {
+        if (value > maxValue) {
+          maxValue = value;
+        }
+      }
+    }
+
+    if (maxValue <= 0) {
+      return interval * 4; // reasonable fallback
+    }
+
+    // Round up to the nearest interval to make chart ticks align nicely
+    final double steps = (maxValue / interval).ceilToDouble();
+    return math.max(steps * interval, interval * 4);
+  }
+
+  double _yInterval(List<List<double>> series) {
+    // Compute a "nice" interval based on the data magnitude and desired steps
+    double maxValue = 0;
+    for (final List<double> line in series) {
+      for (final double value in line) {
+        if (value > maxValue) {
+          maxValue = value;
+        }
+      }
+    }
+
+    if (maxValue <= 0) {
+      return 1;
+    }
+
+    const double targetSteps = 4;
+    final double raw = maxValue / targetSteps;
+
+    // Nice number algorithm: use 1, 2, 5, or 10 multipliers of a power of ten
+    final double exponent = math.pow(10, math.log(raw) ~/ math.ln10).toDouble();
+    final double fraction = raw / exponent;
+    double niceFraction;
+    if (fraction <= 1) {
+      niceFraction = 1;
+    } else if (fraction <= 2) {
+      niceFraction = 2;
+    } else if (fraction <= 5) {
+      niceFraction = 5;
+    } else {
+      niceFraction = 10;
+    }
+
+    return niceFraction * exponent;
+  }
+
+  String _formatAmount(double value) {
+    if (value >= 1000) {
+      final double k = value / 1000;
+      final String formatted = k % 1 == 0
+          ? k.toStringAsFixed(0)
+          : k.toStringAsFixed(1);
+      return '${formatted}K';
+    }
+    return value.toStringAsFixed(0);
+  }
+}
+
+class _RevenueUser {
+  final String name;
+  final Color color;
+  final List<RevenuePoint> series;
+  final String? avatar;
+
+  const _RevenueUser({
+    required this.name,
+    required this.color,
+    required this.series,
+    this.avatar,
+  });
+
+  String get initials {
+    final List<String> parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty) {
+      return '';
+    }
+    if (parts.length == 1)
+      return parts.first.characters.take(2).toString().toUpperCase();
+    return (parts[0].characters.first + parts[1].characters.first)
+        .toUpperCase();
+  }
+}
+
+class _UserAvatarChip extends StatelessWidget {
+  final _RevenueUser user;
+  final bool isFocused;
+  final VoidCallback onTap;
+
+  const _UserAvatarChip({
+    required this.user,
+    required this.isFocused,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+    final String? specialistAvatar = user.avatar;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      child: Opacity(
+        opacity: isFocused ? 1.0 : 0.6,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.all(2),
+              child: Avatar(
+                size: 36,
+                backgroundColor: colors.surface,
+                imageUrl: specialistAvatar,
+                border: Border.all(color: user.color, width: 1),
+                name: user.name,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
