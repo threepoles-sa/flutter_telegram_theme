@@ -478,10 +478,7 @@ class ReservationCard extends StatelessWidget {
                 // Total price
                 MoneyText(
                   currency: currency,
-                  value: reservation.status.isCompleted
-                      ? reservation.totalPrice
-                      : (services.getTotalPrice +
-                            servicesPackages.getTotalPrice),
+                  value: reservation.totalPrice ?? reservation.actualPrice,
                   valueStyle: textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),

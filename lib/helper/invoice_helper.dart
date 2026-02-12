@@ -915,11 +915,11 @@ class InvoiceHelper {
       case 'start_date_and_time':
         return '${invoiceData.reservation.startTime.formatDate()} - ${invoiceData.reservation.startTime.formatTime()}';
       case 'actual_price':
-        return invoiceData.reservation.paidPrice.toCurrency;
+        return invoiceData.reservation.actualPrice?.toCurrency ?? '';
       case 'discount':
         return invoiceData.reservation.discount.toCurrency;
       case 'total_price':
-        return invoiceData.reservation.totalPrice.toCurrency;
+        return invoiceData.reservation.totalPrice?.toCurrency ?? '';
       case 'total_price_cash':
         return invoiceData.reservation.totalPriceCash.toCurrency;
       case 'total_price_credit':

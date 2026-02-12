@@ -547,7 +547,7 @@ class ReservationRepository extends AbstractRepository {
                       'created_by_id': reservation.createdBy,
                       'user_id': reservation.specialistId,
                       'customer_id': newClient?.id,
-                      'total': reservation.paidPrice,
+                      'total': reservation.actualPrice,
                       'amount': reservation.totalPrice,
                       'payment_method': reservation.paymentMethod.name,
                       'start_time': _formatToServerTimezone(
