@@ -1,10 +1,14 @@
+import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
@@ -12,6 +16,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/home/models/promo_resource.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart'
     show QuickDateFilter;
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -65,6 +70,8 @@ class HomeCubit extends Cubit<HomeState> {
     loadRevenueData();
     // Load upcoming appointments
     loadUpcomingAppointments();
+    // Load promo banners from Firebase Remote Config
+    final List<PromoResource> promoBanners = await _loadPromoBanners();
     // 1- Load user data from AppService
     try {
       final User? user = GetIt.I<AppServices>().user;
@@ -73,11 +80,7 @@ class HomeCubit extends Cubit<HomeState> {
         state.copyWith(
           user: user,
           profileCompletion: 0.8,
-          promoBanners: <String>[
-            'assets/images/Shareek_Light.png',
-            'assets/images/Shareek_Light1.png',
-            'assets/images/Shareek_Dark.png',
-          ],
+          promoBanners: promoBanners,
           summaryItems: <HomeSummaryItem>[
             const HomeSummaryItem(
               titleKey: LocaleKeys.appointments,
@@ -387,6 +390,75 @@ class HomeCubit extends Cubit<HomeState> {
       );
     } catch (e, st) {
       logger.e('Failed to fetch services/packages', error: e, stackTrace: st);
+    }
+  }
+
+  /// Load promo banners from Firebase Remote Config
+  ///
+  /// Firebase Remote Config should contain a JSON array with the following structure:
+  /// ```json
+  /// [
+  ///   {
+  ///     "path": "assets/images/promo1.png",
+  ///     "actionType": "internal",
+  ///     "actionValue": "/services",
+  ///     "title": "View Services"
+  ///   },
+  ///   {
+  ///     "path": "https://example.com/promo2.jpg",
+  ///     "actionType": "external",
+  ///     "actionValue": "https://example.com/offers",
+  ///     "title": "Special Offers"
+  ///   },
+  ///   {
+  ///     "path": "assets/images/promo3.png",
+  ///     "actionType": "none"
+  ///   }
+  /// ]
+  /// ```
+  Future<List<PromoResource>> _loadPromoBanners() async {
+    try {
+      final FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.instance;
+      final String jsonString = remoteConfig.getString(
+        RemoteConfigKeys.promoBanners,
+      );
+
+      if (jsonString.isEmpty) {
+        // Return default banners if remote config is not set
+        return <PromoResource>[
+          PromoResource.simple('assets/images/Shareek_Light.png'),
+          PromoResource.simple('assets/images/Shareek_Light1.png'),
+          PromoResource.simple('assets/images/Shareek_Dark.png'),
+        ];
+      }
+
+      // Parse JSON array
+      final dynamic decoded = jsonDecode(jsonString);
+      if (decoded is! List) {
+        logger.w('Invalid promo banners format in Remote Config');
+        return <PromoResource>[];
+      }
+
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map((Map<String, dynamic> json) {
+            try {
+              return PromoResource.fromJson(json);
+            } catch (e) {
+              logger.e('Failed to parse promo resource: $e');
+              return null;
+            }
+          })
+          .whereType<PromoResource>()
+          .toList();
+    } catch (e, st) {
+      logger.e('Failed to load promo banners', error: e, stackTrace: st);
+      // Return default banners on error
+      return <PromoResource>[
+        PromoResource.simple('assets/images/Shareek_Light.png'),
+        PromoResource.simple('assets/images/Shareek_Light1.png'),
+        PromoResource.simple('assets/images/Shareek_Dark.png'),
+      ];
     }
   }
 }

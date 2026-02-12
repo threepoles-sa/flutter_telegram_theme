@@ -12,6 +12,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/home/cubit/home_cubit.dart';
+import 'package:salon_template/modules/home/models/promo_resource.dart';
 import 'package:salon_template/modules/home/widgets/home_widgets.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -163,7 +164,8 @@ class HomeView extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 50),
                 children: <Widget>[
                   const HeaderLocator(),
-
+                  
+                  // Setup card - only show if user has all 3 setup permissions and setup not completed
                   if (PermissionHelper.hasAllPermissions(<PermissionKey>[
                     PermissionKey.createService,
                     PermissionKey.addTeamMember,
@@ -243,22 +245,33 @@ class HomeView extends StatelessWidget {
                     ),
                   const Gap(16),
 
-                  BlocSelector<HomeCubit, HomeState, List<String>>(
+                  // Promo banners
+                  BlocSelector<HomeCubit, HomeState, List<PromoResource>>(
                     selector: (HomeState s) => s.promoBanners,
-                    builder: (BuildContext context, List<String> banners) =>
-                        HomePromoCarousel(banners: banners),
+                    builder:
+                        (BuildContext context, List<PromoResource> banners) =>
+                            banners.isEmpty
+                            ? kEmptyWidget
+                            : Padding(
+                                padding: const EdgeInsets.only(bottom: 16.0),
+                                child: HomePromoCarousel(banners: banners),
+                              ),
                   ),
-                  const Gap(16),
 
                   const HomeSummarySection(),
                   const Gap(16),
 
+                  // Unread messages
                   // HomeUnreadMessagesCard(
                   //   unreadCount: state.unreadMessagesCount,
                   // ),
                   // const Gap(16),
+
+                  // Revenue line chart
                   const HomeRevenueSection(),
                   const Gap(16),
+
+                  // Upcoming appointments & reservations actions - only show if user has view appointments permission
                   if (PermissionHelper.hasAnyPermission(<PermissionKey>[
                     PermissionKey.viewAppointments,
                   ])) ...<Widget>[

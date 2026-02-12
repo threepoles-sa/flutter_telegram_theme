@@ -4,7 +4,7 @@ class HomeState extends Equatable {
   final User? user;
   final double profileCompletion;
   final String? profileBadgeText;
-  final List<String> promoBanners;
+  final List<PromoResource> promoBanners;
   final List<HomeSummaryItem> summaryItems;
   final List<List<double>> performanceSeries;
   final List<RevenueUserData> revenueUsers;
@@ -24,7 +24,7 @@ class HomeState extends Equatable {
     this.user,
     this.profileCompletion = 0.8,
     this.profileBadgeText,
-    this.promoBanners = const <String>[],
+    this.promoBanners = const <PromoResource>[],
     this.summaryItems = const <HomeSummaryItem>[],
     this.performanceSeries = const <List<double>>[],
     this.revenueUsers = const <RevenueUserData>[],
@@ -45,7 +45,7 @@ class HomeState extends Equatable {
     User? user,
     double? profileCompletion,
     String? profileBadgeText,
-    List<String>? promoBanners,
+    List<PromoResource>? promoBanners,
     List<HomeSummaryItem>? summaryItems,
     List<List<double>>? performanceSeries,
     List<RevenueUserData>? revenueUsers,

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/widgets/home_section_header.dart';
+import 'package:salon_template/routes/app_router.dart';
 
 class HomeReservationsSection extends StatelessWidget {
   const HomeReservationsSection({super.key});
@@ -53,15 +55,17 @@ class HomeReservationsSection extends StatelessWidget {
               Expanded(
                 child: _ActionButton(
                   label: LocaleKeys.home_quick_booking.tr(),
-                  onPressed: () {},
+                  onPressed: () =>
+                      context.appRouter.navigate(NewReservationRoute()),
                 ),
               ),
 
               Expanded(
                 child: _ActionButton(
                   label: LocaleKeys.add_reservation.tr(),
-                  onPressed: () {},
                   isPrimary: false,
+                  onPressed: () =>
+                      context.appRouter.navigate(NewReservationRoute()),
                 ),
               ),
             ],
