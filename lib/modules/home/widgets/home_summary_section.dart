@@ -2,26 +2,37 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/cubit/home_cubit.dart';
 import 'package:salon_template/modules/home/widgets/home_section_header.dart';
 import 'package:salon_template/widgets/summary_stats_card.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 
 class HomeSummarySection extends StatelessWidget {
   const HomeSummarySection({super.key});
 
   String _formatInt(int? value) => value?.toString() ?? '--';
 
-  String _formatMoney(double? value) => value == null ? '--' : value.toCurrency;
+  List<SummaryStatTile> _buildTiles(
+    FinancialSummary? summary,
+    String currency,
+  ) {
+    if (summary == null) {
+      return <SummaryStatTile>[];
+    }
 
-  List<SummaryStatTile> _buildTiles(FinancialSummary? summary) =>
-      <SummaryStatTile>[
+    final List<SummaryStatTile> tiles = <SummaryStatTile>[];
+
+    final int? todayAppointments =
+        summary.todayTotalAppointments ?? summary.todayAppointments;
+    if (todayAppointments != null) {
+      tiles.add(
         SummaryStatTile(
           iconWidget: SvgPicture.asset(
             AppStrings.calendarIcon,
@@ -29,11 +40,14 @@ class HomeSummarySection extends StatelessWidget {
             height: 18,
             colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
           ),
-          value: _formatInt(
-            summary?.todayTotalAppointments ?? summary?.todayAppointments,
-          ),
-          label: LocaleKeys.scheduled_today.tr(),
+          value: _formatInt(todayAppointments),
+          label: LocaleKeys.today_appointments.tr(),
         ),
+      );
+    }
+
+    if (summary.todayTotalClients != null) {
+      tiles.add(
         SummaryStatTile(
           iconWidget: SvgPicture.asset(
             AppStrings.peopleIcon,
@@ -41,9 +55,14 @@ class HomeSummarySection extends StatelessWidget {
             height: 18,
             colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
           ),
-          value: _formatInt(summary?.todayTotalClients),
+          value: _formatInt(summary.todayTotalClients),
           label: LocaleKeys.today_clients.tr(),
         ),
+      );
+    }
+
+    if (summary.todaySale != null) {
+      tiles.add(
         SummaryStatTile(
           iconWidget: SvgPicture.asset(
             AppStrings.sarIcon,
@@ -51,9 +70,15 @@ class HomeSummarySection extends StatelessWidget {
             height: 18,
             colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
           ),
-          value: _formatMoney(summary?.todaySale),
-          label: LocaleKeys.total_revenue.tr(),
+          value: '',
+          valueWidget: MoneyText(currency: currency, value: summary.todaySale!),
+          label: LocaleKeys.today_sale.tr(),
         ),
+      );
+    }
+
+    if (summary.netIncome != null) {
+      tiles.add(
         SummaryStatTile(
           iconWidget: SvgPicture.asset(
             AppStrings.packageReceiveIcon,
@@ -61,10 +86,32 @@ class HomeSummarySection extends StatelessWidget {
             height: 18,
             colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
           ),
-          value: _formatMoney(summary?.netIncome ?? summary?.monthlyIncome),
+          value: '',
+          valueWidget: MoneyText(currency: currency, value: summary.netIncome!),
           label: LocaleKeys.monthly_net_income.tr(),
         ),
-      ];
+      );
+    } else if (summary.monthlyIncome != null) {
+      tiles.add(
+        SummaryStatTile(
+          iconWidget: SvgPicture.asset(
+            AppStrings.packageReceiveIcon,
+            width: 18,
+            height: 18,
+            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+          ),
+          value: '',
+          valueWidget: MoneyText(
+            currency: currency,
+            value: summary.monthlyIncome!,
+          ),
+          label: LocaleKeys.monthly_income.tr(),
+        ),
+      );
+    }
+
+    return tiles;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,8 +123,22 @@ class HomeSummarySection extends StatelessWidget {
           previous.financialSummary != current.financialSummary ||
           previous.isLoadingSummary != current.isLoadingSummary,
       builder: (BuildContext context, HomeState state) {
+        final String currency =
+            context
+                .read<UserSettingsCubit>()
+                .state
+                .salonSettings
+                ?.currency
+                .code ??
+            '';
+
+        final List<SummaryStatTile> tiles = _buildTiles(
+          state.financialSummary,
+          currency,
+        );
+
         // Hide section if not loading and no data
-        if (!state.isLoadingSummary && state.financialSummary == null) {
+        if (!state.isLoadingSummary && tiles.isEmpty) {
           return const SizedBox.shrink();
         }
 
@@ -89,7 +150,8 @@ class HomeSummarySection extends StatelessWidget {
               isShimmer:
                   state.isLoadingSummary && state.financialSummary == null,
               moreButton: TextButton(
-                onPressed: () => context.appRouter.navigate(const ReportsRoute()),
+                onPressed: () =>
+                    context.appRouter.navigate(const ReportsRoute()),
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
                   minimumSize: const Size(0, 0),
@@ -116,7 +178,7 @@ class HomeSummarySection extends StatelessWidget {
                         ],
                 ),
               ),
-              children: _buildTiles(state.financialSummary),
+              children: tiles,
             ),
           ],
         );
