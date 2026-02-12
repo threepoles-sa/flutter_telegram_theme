@@ -721,22 +721,13 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                             if (canViewSettings &&
                                 isCustomSiteManagementEnabled)
                               PatternGridTile(
-                                position: PatternGridTilePosition.middle,
+                                position: PatternGridTilePosition.last,
                                 icon: FontAwesomeIcons.link,
                                 title: LocaleKeys
                                     .reservation_website_management_title
                                     .tr(),
                                 onTap: () => context.router.push(
                                   const ReservationWebsiteManagementRoute(),
-                                ),
-                              ),
-                            if (canViewSettings)
-                              PatternGridTile(
-                                position: PatternGridTilePosition.last,
-                                icon: Icons.palette_outlined,
-                                title: LocaleKeys.appearance.tr(),
-                                onTap: () => context.router.push(
-                                  const AppearanceRoute(),
                                 ),
                               ),
                           ];
