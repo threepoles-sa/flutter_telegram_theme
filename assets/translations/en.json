@@ -1624,5 +1624,9 @@
   "invalid_google_maps_url": "Invalid Google Maps URL. Please provide a valid Google Maps link.",
   "could_not_fetch_place": "Could not find a place. Please check the URL and try again.",
   "place_id_empty": "Please enter a Google Maps link to validate.",
-  "team_and_contracts": "Team & Contracts"
+  "team_and_contracts": "Team & Contracts",
+  "gallery": {
+    "order": "Order",
+    "order_images": "Order Images"
+  }
 }

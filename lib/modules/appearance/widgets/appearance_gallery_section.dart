@@ -15,6 +15,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 import 'package:salon_template/modules/appearance/model/salon_attribute.dart';
+import 'package:salon_template/modules/appearance/widgets/appearance_image_order_sheet.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
@@ -123,73 +124,59 @@ class AppearanceGallerySection extends StatelessWidget {
                     const SizedBox(height: 16),
                     SizedBox(
                       height: 120,
-                      child: LayoutBuilder(
-                        builder:
-                            (BuildContext context, BoxConstraints constraints) {
-                              final int totalItems =
-                                  existingImages.length + pendingImages.length;
-                              final double estimatedWidth =
-                                  totalItems *
-                                  122.0; // 110 width + 12 separator
-                              final bool shouldCenter =
-                                  estimatedWidth < constraints.maxWidth;
-
-                              if (shouldCenter) {
-                                return Center(
-                                  child: Wrap(
-                                    spacing: 12,
-                                    alignment: WrapAlignment.center,
-                                    children: _buildGalleryItems(
-                                      context,
-                                      existingImages: existingImages,
-                                      pendingImages: pendingImages,
-                                    ),
-                                  ),
-                                );
-                              }
-
-                              return ListView.separated(
-                                scrollDirection: Axis.horizontal,
-                                physics: const BouncingScrollPhysics(),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                ),
-                                itemCount: totalItems,
-                                separatorBuilder:
-                                    (BuildContext context, int index) =>
-                                        const SizedBox(width: 12),
-                                itemBuilder: (BuildContext context, int index) {
-                                  // Show existing images first
-                                  if (index < existingImages.length) {
-                                    final SalonAttribute attr =
-                                        existingImages[index];
-                                    return _buildImageTile(
-                                      context,
-                                      imageUrl: attr.attributeValue,
-                                      onRemove: attr.id != null
-                                          ? () => context
-                                                .read<AppearanceCubit>()
-                                                .removeExistingGalleryImage(
-                                                  attr.id!,
-                                                )
-                                          : null,
-                                    );
-                                  }
-                                  // Then show pending images
-                                  final int pendingIndex =
-                                      index - existingImages.length;
+                      child: Row(
+                        children: <Widget>[
+                          if (existingImages.length + pendingImages.length >=
+                              2) ...<Widget>[
+                            _buildOrderCard(
+                              context,
+                              existingImages: existingImages,
+                              pendingImages: pendingImages,
+                            ),
+                            const SizedBox(width: 12),
+                          ],
+                          Expanded(
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              physics: const BouncingScrollPhysics(),
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              itemCount:
+                                  existingImages.length + pendingImages.length,
+                              separatorBuilder:
+                                  (BuildContext context, int index) =>
+                                      const SizedBox(width: 12),
+                              itemBuilder: (BuildContext context, int index) {
+                                // Show existing images first
+                                if (index < existingImages.length) {
+                                  final SalonAttribute attr =
+                                      existingImages[index];
                                   return _buildImageTile(
                                     context,
-                                    file: pendingImages[pendingIndex],
-                                    onRemove: () => context
-                                        .read<AppearanceCubit>()
-                                        .removePendingGalleryImage(
-                                          pendingIndex,
-                                        ),
+                                    imageUrl: attr.attributeValue,
+                                    onRemove: attr.id != null
+                                        ? () => context
+                                              .read<AppearanceCubit>()
+                                              .removeExistingGalleryImage(
+                                                attr.id!,
+                                              )
+                                        : null,
                                   );
-                                },
-                              );
-                            },
+                                }
+
+                                // Then show pending images
+                                final int pendingIndex =
+                                    index - existingImages.length;
+                                return _buildImageTile(
+                                  context,
+                                  file: pendingImages[pendingIndex],
+                                  onRemove: () => context
+                                      .read<AppearanceCubit>()
+                                      .removePendingGalleryImage(pendingIndex),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -199,43 +186,6 @@ class AppearanceGallerySection extends StatelessWidget {
         );
       },
     );
-  }
-
-  List<Widget> _buildGalleryItems(
-    BuildContext context, {
-    required List<SalonAttribute> existingImages,
-    required List<PlatformFile> pendingImages,
-  }) {
-    final List<Widget> items = <Widget>[];
-
-    // Add existing images
-    for (final SalonAttribute attr in existingImages) {
-      items.add(
-        _buildImageTile(
-          context,
-          imageUrl: attr.attributeValue,
-          onRemove: attr.id != null
-              ? () => context
-                    .read<AppearanceCubit>()
-                    .removeExistingGalleryImage(attr.id!)
-              : null,
-        ),
-      );
-    }
-
-    // Add pending images
-    for (int i = 0; i < pendingImages.length; i++) {
-      items.add(
-        _buildImageTile(
-          context,
-          file: pendingImages[i],
-          onRemove: () =>
-              context.read<AppearanceCubit>().removePendingGalleryImage(i),
-        ),
-      );
-    }
-
-    return items;
   }
 
   Widget _buildImageTile(
@@ -277,19 +227,21 @@ class AppearanceGallerySection extends StatelessWidget {
                   child: const Icon(Icons.image, color: kBlackColor800),
                 ),
 
-              // Delete overlay (always show for removable items)
+              // Delete icon at top-end
               if (onRemove != null)
-                Positioned.fill(
-                  child: Container(color: kWhiteColor.withValues(alpha: 0.5)),
-                ),
-
-              if (onRemove != null)
-                Align(
-                  alignment: Alignment.center,
-                  child: Skeleton.leaf(
-                    child: GestureDetector(
-                      onTap: onRemove,
-                      child: SvgPicture.asset(AppStrings.deleteIcon),
+                PositionedDirectional(
+                  top: 4,
+                  end: 4,
+                  child: GestureDetector(
+                    onTap: onRemove,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: kGreenColor100,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: kBlackColor),
+                      ),
+                      child: const Icon(Icons.close, size: 16),
                     ),
                   ),
                 ),
@@ -299,6 +251,41 @@ class AppearanceGallerySection extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildOrderCard(
+    BuildContext context, {
+    required List<SalonAttribute> existingImages,
+    required List<PlatformFile> pendingImages,
+  }) => GestureDetector(
+    onTap: () => AppearanceImageOrderSheet.show(
+      context,
+      existingImages: existingImages,
+      pendingImages: pendingImages,
+    ),
+    child: Container(
+      height: 120,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: kDarkGreenColor, width: 1),
+        color: kInputBackgroundColor,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          SvgPicture.asset(AppStrings.orderIcon, width: 20, height: 20),
+          const SizedBox(height: 8),
+          Text(
+            LocaleKeys.galleryOrder.tr(),
+            style: context.textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    ),
+  );
 
   Future<void> _pickImages(BuildContext context) async {
     final Either<String, FilePickerResult?> result =

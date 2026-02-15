@@ -18,7 +18,7 @@ class AppearanceViewBody extends StatelessWidget {
     children: <Widget>[
       AppearanceLogoSection(settings: settings),
       const AppearanceSectionDivider(),
-      AppearanceColorPicker(settings: settings),
+      const AppearanceColorPicker(),
       const AppearanceSectionDivider(),
       AppearanceGallerySection(settings: settings),
       const AppearanceSectionDivider(),

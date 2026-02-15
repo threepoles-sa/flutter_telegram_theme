@@ -1870,4 +1870,6 @@ abstract class LocaleKeys {
   static const invalid_google_maps_url = 'invalid_google_maps_url';
   static const could_not_fetch_place = 'could_not_fetch_place';
   static const place_id_empty = 'place_id_empty';
+  static const galleryOrder = 'gallery.order';
+  static const galleryOrderImages = 'gallery.order_images';
 }

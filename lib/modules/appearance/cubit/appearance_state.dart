@@ -2,6 +2,8 @@ part of 'appearance_cubit.dart';
 
 enum PlaceValidationStatus { initial, loading, valid, invalid, error }
 
+enum ColorSource { picker, suggested1, suggested2 }
+
 class AppearanceState extends Equatable {
   const AppearanceState({
     this.settings = AppearanceSettings.empty,
@@ -15,6 +17,10 @@ class AppearanceState extends Equatable {
     this.placeValidationStatus = PlaceValidationStatus.initial,
     this.placeError,
     this.validatedPlaceName,
+    this.suggestedColors = const <Color>[],
+    this.pickerColor = const Color(0xFF6E8381),
+    this.selectedColorSource = ColorSource.picker,
+    this.isExtractingColors = false,
   });
 
   final AppearanceSettings settings;
@@ -28,14 +34,33 @@ class AppearanceState extends Equatable {
   final PlaceValidationStatus placeValidationStatus;
   final String? placeError;
   final String? validatedPlaceName;
+  final List<Color> suggestedColors;
+  final Color pickerColor;
+  final ColorSource selectedColorSource;
+  final bool isExtractingColors;
 
   bool get hasChanges {
-    if (pendingLogoImage != null) return true;
-    if (pendingGalleryImages.isNotEmpty) return true;
-    if (removedGalleryIds.isNotEmpty) return true;
-    if (settings.welcomeText != originalSettings.welcomeText) return true;
-    if (settings.themeColor != originalSettings.themeColor) return true;
-    if (settings.googlePlaceId != originalSettings.googlePlaceId) return true;
+    if (pendingLogoImage != null) {
+      return true;
+    }
+    if (pendingGalleryImages.isNotEmpty) {
+      return true;
+    }
+    if (removedGalleryIds.isNotEmpty) {
+      return true;
+    }
+    if (settings.welcomeText != originalSettings.welcomeText) {
+      return true;
+    }
+    if (settings.themeColor != originalSettings.themeColor) {
+      return true;
+    }
+    if (settings.googlePlaceId != originalSettings.googlePlaceId) {
+      return true;
+    }
+    if (settings.galleryAttributes != originalSettings.galleryAttributes) {
+      return true;
+    }
     return false;
   }
 
@@ -58,6 +83,10 @@ class AppearanceState extends Equatable {
     PlaceValidationStatus? placeValidationStatus,
     String? placeError,
     String? validatedPlaceName,
+    List<Color>? suggestedColors,
+    Color? pickerColor,
+    ColorSource? selectedColorSource,
+    bool? isExtractingColors,
     bool clearPendingLogoImage = false,
     bool clearErrorMessage = false,
     bool clearPlaceError = false,
@@ -76,7 +105,13 @@ class AppearanceState extends Equatable {
         : (errorMessage ?? this.errorMessage),
     placeValidationStatus: placeValidationStatus ?? this.placeValidationStatus,
     placeError: clearPlaceError ? null : (placeError ?? this.placeError),
-    validatedPlaceName: clearPlaceError ? null : (validatedPlaceName ?? this.validatedPlaceName),
+    validatedPlaceName: clearPlaceError
+        ? null
+        : (validatedPlaceName ?? this.validatedPlaceName),
+    suggestedColors: suggestedColors ?? this.suggestedColors,
+    pickerColor: pickerColor ?? this.pickerColor,
+    selectedColorSource: selectedColorSource ?? this.selectedColorSource,
+    isExtractingColors: isExtractingColors ?? this.isExtractingColors,
   );
 
   @override
@@ -92,5 +127,9 @@ class AppearanceState extends Equatable {
     placeValidationStatus,
     placeError,
     validatedPlaceName,
+    suggestedColors,
+    pickerColor,
+    selectedColorSource,
+    isExtractingColors,
   ];
 }

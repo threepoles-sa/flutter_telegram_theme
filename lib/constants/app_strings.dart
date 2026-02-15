@@ -160,6 +160,10 @@ final class AppStrings {
       'assets/images/icons/upload.svg';
 
 
+  static const String orderIcon =
+      'assets/images/icons/order.svg';
+
+
 
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';

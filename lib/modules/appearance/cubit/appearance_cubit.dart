@@ -50,16 +50,32 @@ class AppearanceCubit extends Cubit<AppearanceState> {
           );
         },
         (AppearanceSettings settings) {
-          // googlePlaceId is already converted to URL format in
-          // AppearanceSettings.fromAttributes()
+          // Detect which color source matches the saved theme color
+          // We do this BEFORE extraction so the user sees their saved color immediately
+          const Color defaultPickerColor = Color(0xFF6E8381);
+          final Color themeColor = settings.themeColor ?? defaultPickerColor;
+
+          // Initially, if we have a saved color but no suggestions yet,
+          // it must be coming from the picker source (default).
+          final ColorSource initialSource = ColorSource.picker;
+
           emit(
             state.copyWith(
               settings: settings,
               originalSettings: settings,
               requestStatus: RequestStatus.success,
               clearErrorMessage: true,
+              pickerColor: themeColor,
+              selectedColorSource: initialSource,
+              suggestedColors: const <Color>[],
             ),
           );
+
+          // Extract dominant colors in the background after showing data
+          if (settings.logoUrl != null && settings.logoUrl!.isNotEmpty) {
+            _extractColorsFromProvider(NetworkImage(settings.logoUrl!),
+                checkForSourceMatch: true);
+          }
         },
       );
     } catch (e, s) {
@@ -68,6 +84,35 @@ class AppearanceCubit extends Cubit<AppearanceState> {
         state.copyWith(
           requestStatus: RequestStatus.failure,
           errorMessage: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _extractColorsFromProvider(
+    ImageProvider provider, {
+    bool checkForSourceMatch = false,
+  }) async {
+    emit(state.copyWith(isExtractingColors: true));
+
+    final List<Color> dominantColors =
+        await ImageColorExtractor.getDominantColors(provider, maxColors: 2);
+
+    if (checkForSourceMatch) {
+      // We have suggestions now, but the user wants to stay on the picker circle
+      // if it was initialized there from the backend.
+      // So we just update the suggestions without changing the selection.
+      emit(
+        state.copyWith(
+          suggestedColors: dominantColors,
+          isExtractingColors: false,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          suggestedColors: dominantColors,
+          isExtractingColors: false,
         ),
       );
     }
@@ -86,18 +131,72 @@ class AppearanceCubit extends Cubit<AppearanceState> {
         return;
       }
 
-      final Color extractedColor =
-          await ImageColorExtractor.extractPrimaryColor(
-            imageProvider,
-            fallbackColor: const Color(0xFF6E8381),
-          );
-
-      updateThemeColor(extractedColor);
+      await _extractColorsFromProvider(imageProvider,
+          checkForSourceMatch: false);
+    } else {
+      emit(
+        state.copyWith(
+          suggestedColors: const <Color>[],
+          isExtractingColors: false,
+        ),
+      );
     }
   }
 
   void clearPendingLogoImage() {
     emit(state.copyWith(clearPendingLogoImage: true));
+  }
+
+  /// Selects a color source (picker, suggested1, or suggested2)
+  /// and updates the theme color accordingly.
+  void selectColorSource(ColorSource source) {
+    final Color color;
+    switch (source) {
+      case ColorSource.picker:
+        color = state.pickerColor;
+      case ColorSource.suggested1:
+        if (state.suggestedColors.isEmpty) {
+          return;
+        }
+        color = state.suggestedColors[0];
+      case ColorSource.suggested2:
+        if (state.suggestedColors.length < 2) {
+          return;
+        }
+        color = state.suggestedColors[1];
+    }
+
+    emit(
+      state.copyWith(
+        selectedColorSource: source,
+        settings: state.settings.copyWith(themeColor: color),
+      ),
+    );
+  }
+
+  /// Updates the picker color (from the color picker dialog)
+  /// and sets the picker as the active source.
+  void updatePickerColor(Color color) {
+    emit(
+      state.copyWith(
+        pickerColor: color,
+        selectedColorSource: ColorSource.picker,
+        settings: state.settings.copyWith(themeColor: color),
+      ),
+    );
+  }
+
+  /// Resets the theme color to the default value (#6E8381)
+  /// and selects the picker as the source.
+  void resetToDefaultColor() {
+    const Color defaultColor = Color(0xFF6E8381);
+    emit(
+      state.copyWith(
+        pickerColor: defaultColor,
+        selectedColorSource: ColorSource.picker,
+        settings: state.settings.copyWith(themeColor: defaultColor),
+      ),
+    );
   }
 
   void updateThemeColor(Color? color) {
@@ -287,6 +386,27 @@ class AppearanceCubit extends Cubit<AppearanceState> {
     emit(state.copyWith(removedGalleryIds: updatedRemovedIds));
   }
 
+  void reorderGalleryImages({
+    required List<SalonAttribute> reorderedExisting,
+    required List<PlatformFile> reorderedPending,
+  }) {
+    if (reorderedExisting.length != state.settings.galleryAttributes.length) {
+      return;
+    }
+    if (reorderedPending.length != state.pendingGalleryImages.length) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        settings: state.settings.copyWith(
+          galleryAttributes: reorderedExisting,
+        ),
+        pendingGalleryImages: reorderedPending,
+        removedGalleryIds: <int>[],
+      ),
+    );
+  }
+
   Future<void> saveChanges() async {
     emit(state.copyWith(saveStatus: RequestStatus.loading));
 
@@ -358,7 +478,9 @@ class AppearanceCubit extends Cubit<AppearanceState> {
         return null;
       }, (AppearanceSettings settings) => settings);
 
-      if (putSettings == null) return;
+      if (putSettings == null) {
+        return;
+      }
 
       AppearanceSettings finalSettings = putSettings;
 

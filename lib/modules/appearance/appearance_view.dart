@@ -7,7 +7,6 @@ import 'package:salon_template/data/repositories/appearance_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
-import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 import 'package:salon_template/modules/appearance/widgets/appearance_view_body.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -72,9 +71,7 @@ class AppearanceView extends StatelessWidget {
                           vertical: 8,
                         ),
                         child: AppearanceViewBody(
-                          settings: isLoading
-                              ? AppearanceSettings.mock()
-                              : state.settings,
+                          settings: state.settings,
                         ),
                       ),
                     ),
@@ -87,7 +84,8 @@ class AppearanceView extends StatelessWidget {
                             context.read<AppearanceCubit>().saveChanges(),
                         isLoading: state.saveStatus == RequestStatus.loading,
                         text: LocaleKeys.save.tr(),
-                        isEnabled: state.hasChanges,
+                        isEnabled: state.hasChanges &&
+                            !state.isExtractingColors,
                       ),
                     ),
                   ],

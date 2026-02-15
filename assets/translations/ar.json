@@ -1623,5 +1623,9 @@
   "place_name_mismatch": "عدم تطابق الاسم: صالون '{salonName}' لا يطابق المكان '{placeName}'",
   "invalid_google_maps_url": "رابط خرائط Google غير صحيح. الرجاء إدخال رابط صحيح.",
   "could_not_fetch_place": "تعذر العثور على المكان. الرجاء التحقق من الرابط والمحاولة مرة أخرى.",
-  "place_id_empty": "الرجاء إدخال رابط خرائط Google للتحقق."
+  "place_id_empty": "الرجاء إدخال رابط خرائط Google للتحقق.",
+  "gallery": {
+    "order": "ترتيب",
+    "order_images": "ترتيب الصور"
+  }
 }
