@@ -52,7 +52,6 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
   }
 
   DateTimeRange _quickDateRange(QuickDateFilter filter, DateTime now) {
-    final DateTime today = _dateOnly(now);
     switch (filter) {
       case QuickDateFilter.currentWeek:
         // Current calendar week (Sun -> Sat), so remaining days are visible
@@ -277,45 +276,64 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
     final double interval = _yInterval(rawNumericSeries);
     final double maxY = _maxY(rawNumericSeries, interval);
 
-    final List<LineChartBarData> lineBarsData = List<LineChartBarData>.generate(
-      lineCount,
-      (int index) {
-        final List<RevenuePoint> series = users[index].series
-            .where(
-              (RevenuePoint p) =>
-                  dateRange == null ||
-                  (_dateOnly(p.time).isAfter(
-                        dateRange.start.subtract(const Duration(days: 1)),
-                      ) &&
-                      _dateOnly(
-                        p.time,
-                      ).isBefore(dateRange.end.add(const Duration(days: 1)))),
-            )
-            .toList();
-        final Map<DateTime, double> valueByDate = <DateTime, double>{
-          for (final RevenuePoint p in series) _dateOnly(p.time): p.value,
-        };
-        final List<FlSpot> spots = <FlSpot>[
-          for (int xi = 0; xi < xValues.length; xi++)
-            FlSpot(xi.toDouble(), valueByDate[xValues[xi]] ?? 0),
-        ];
-        final bool hasFocus = focusedIndex != null;
-        final bool isFocused = focusedIndex == index;
-        final Color baseColor = users[index].color;
-        final Color lineColor = hasFocus && !isFocused
-            ? baseColor.withOpacity(0.2)
-            : baseColor;
-
-        return LineChartBarData(
-          spots: spots,
-          isCurved: true,
-          preventCurveOverShooting: true,
-          color: lineColor,
-          barWidth: isFocused ? 3.5 : 2.5,
-          dotData: const FlDotData(show: false),
-        );
-      },
+    // find index of today (if it's inside the x-axis values)
+    final int todayIndex = xValues.indexWhere(
+      (DateTime d) => _dateOnly(d) == _dateOnly(DateTime.now()),
     );
+
+    final List<LineChartBarData>
+    lineBarsData = List<LineChartBarData>.generate(lineCount, (int index) {
+      final List<RevenuePoint> series = users[index].series
+          .where(
+            (RevenuePoint p) =>
+                dateRange == null ||
+                (_dateOnly(p.time).isAfter(
+                      dateRange.start.subtract(const Duration(days: 1)),
+                    ) &&
+                    _dateOnly(
+                      p.time,
+                    ).isBefore(dateRange.end.add(const Duration(days: 1)))),
+          )
+          .toList();
+      final Map<DateTime, double> valueByDate = <DateTime, double>{
+        for (final RevenuePoint p in series) _dateOnly(p.time): p.value,
+      };
+      final List<FlSpot> spots = <FlSpot>[
+        for (int xi = 0; xi < xValues.length; xi++)
+          FlSpot(xi.toDouble(), valueByDate[xValues[xi]] ?? 0),
+      ];
+      final bool hasFocus = focusedIndex != null;
+      final bool isFocused = focusedIndex == index;
+      final Color baseColor = users[index].color;
+      final Color lineColor = hasFocus && !isFocused
+          ? baseColor.withOpacity(0.2)
+          : baseColor;
+
+      return LineChartBarData(
+        spots: spots,
+        isCurved: true,
+        preventCurveOverShooting: true,
+        color: lineColor,
+        barWidth: isFocused ? 3.5 : 2.5,
+        // show a small dot only at today's x-position so the user can
+        // immediately locate today's values across series
+        dotData: FlDotData(
+          show: true,
+          getDotPainter:
+              (FlSpot spot, double _percent, LineChartBarData __, int __index) {
+                if (spot.x.toInt() == todayIndex) {
+                  return FlDotCirclePainter(
+                    radius: isFocused ? 4.0 : 3.0,
+                    color: baseColor,
+                    strokeWidth: 1,
+                    strokeColor: colors.surface,
+                  );
+                }
+                return FlDotCirclePainter(radius: 0, color: Colors.transparent);
+              },
+        ),
+      );
+    });
 
     final List<ShowingTooltipIndicators> showingIndicators =
         tooltipXIndex == null
@@ -334,12 +352,29 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
     return LineChartData(
       minY: 0,
       maxY: maxY,
+      extraLinesData: todayIndex >= 0
+          ? ExtraLinesData(
+              verticalLines: <VerticalLine>[
+                VerticalLine(
+                  x: todayIndex.toDouble(),
+                  color: colors.onSurface.withOpacity(0.08),
+                  strokeWidth: 1,
+                  dashArray: <int>[4, 4],
+                ),
+              ],
+            )
+          : const ExtraLinesData(),
       gridData: const FlGridData(show: false),
       borderData: FlBorderData(show: false),
       lineTouchData: LineTouchData(
         enabled: true,
         // enable built-in touches so the chart renders the tooltip reliably on tap
         handleBuiltInTouches: true,
+        // allow tapping anywhere vertically — resolve nearest X by horizontal distance
+        touchSpotThreshold: 1000,
+        distanceCalculator: (Offset touchPoint, Offset spotPoint) {
+          return (touchPoint.dx - spotPoint.dx).abs();
+        },
         touchTooltipData: LineTouchTooltipData(
           fitInsideHorizontally: true,
           fitInsideVertically: true,

@@ -174,6 +174,12 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
     final double interval = _yInterval(rawNumericSeries);
     final double maxY = _maxY(rawNumericSeries, interval);
 
+    // mark current month (if present in xValues)
+    final DateTime now = DateTime.now();
+    final int currentMonthIndex = xValues.indexWhere(
+      (DateTime d) => d.year == now.year && d.month == now.month,
+    );
+
     final List<LineChartBarData> lineBarsData = List<LineChartBarData>.generate(
       lineCount,
       (int index) {
@@ -204,7 +210,25 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
           preventCurveOverShooting: true,
           color: baseColor,
           barWidth: 2.5,
-          dotData: const FlDotData(show: false),
+          // show a subtle dot on the current month so it's visible at-a-glance
+          dotData: FlDotData(
+            show: true,
+            getDotPainter:
+                (FlSpot spot, double _p, LineChartBarData __, int __i) {
+                  if (spot.x.toInt() == currentMonthIndex) {
+                    return FlDotCirclePainter(
+                      radius: 3.5,
+                      color: baseColor,
+                      strokeWidth: 1,
+                      strokeColor: colors.surface,
+                    );
+                  }
+                  return FlDotCirclePainter(
+                    radius: 0,
+                    color: Colors.transparent,
+                  );
+                },
+          ),
         );
       },
     );
@@ -226,6 +250,18 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
     return LineChartData(
       minY: 0,
       maxY: maxY,
+      extraLinesData: currentMonthIndex >= 0
+          ? ExtraLinesData(
+              verticalLines: <VerticalLine>[
+                VerticalLine(
+                  x: currentMonthIndex.toDouble(),
+                  color: colors.onSurface.withOpacity(0.08),
+                  strokeWidth: 1,
+                  dashArray: <int>[4, 4],
+                ),
+              ],
+            )
+          : const ExtraLinesData(),
       gridData: const FlGridData(show: false),
       borderData: FlBorderData(show: false),
       lineTouchData: LineTouchData(
