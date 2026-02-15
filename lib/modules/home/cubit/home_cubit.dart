@@ -441,16 +441,18 @@ class HomeCubit extends Cubit<HomeState> {
       ]);
       final DateTime now = DateTime.now();
       final DateTime today = DateTime(now.year, now.month, now.day);
+      // Include early next-day bookings up to 03:00 so late-night / early-morning
+      // reservations (e.g. night shifts) are also shown on the dashboard.
       final DateTime endOfDay = DateTime(
         now.year,
         now.month,
         now.day + 1,
-        0,
+        3,
         0,
         0,
       );
 
-      // Create filter for pending (active) reservations today
+      // Create filter for pending (active) reservations (today + next-day 03:00)
       final FilterData filterData = FilterData(
         startDate: today,
         endDate: endOfDay,
@@ -798,11 +800,11 @@ class HomeCubit extends Cubit<HomeState> {
         .toList();
 
     return <RevenueUserData>[
-      RevenueUserData(name: LocaleKeys.purchases.tr(), series: purchasesSeries),
       RevenueUserData(
         name: LocaleKeys.monthly_income.tr(),
         series: monthlyIncomeSeries,
       ),
+      RevenueUserData(name: LocaleKeys.purchases.tr(), series: purchasesSeries),
     ];
   }
 }
