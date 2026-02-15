@@ -2,10 +2,12 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/cubit/home_cubit.dart';
 import 'package:salon_template/modules/home/widgets/home_section_header.dart';
@@ -33,12 +35,23 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
     super.key,
   });
 
+  DateTime _dateOnly(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
+
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
+    final ColorScheme colors = theme.colorScheme;
+
     // Use dummy data when loading
     final List<Reservation> displayItems = isLoading && items.isEmpty
         ? DummyData.reservations
         : items;
+    final List<Reservation> sortedItems = List<Reservation>.from(displayItems)
+      ..sort(
+        (Reservation a, Reservation b) => a.startTime.compareTo(b.startTime),
+      );
 
     return BlocSelector<UserSettingsCubit, UserSettingsState, UserPreferences>(
       selector: (UserSettingsState state) => state.userPreferences,
@@ -70,12 +83,56 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
                 ),
 
                 ListView.separated(
-                  itemCount: displayItems.length,
+                  itemCount: sortedItems.length,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  separatorBuilder: (_, _) => kGap20,
+                  separatorBuilder: (BuildContext _, int index) {
+                    // Compute header for the next item (index + 1)
+                    final DateTime today = _dateOnly(DateTime.now());
+                    final DateTime tomorrow = today.add(
+                      const Duration(days: 1),
+                    );
+                    final Reservation next = sortedItems[index + 1];
+                    final DateTime nextDay = _dateOnly(next.startTime);
+                    final DateTime currentDay = _dateOnly(
+                      sortedItems[index].startTime,
+                    );
+                    final bool nextIsTomorrow = nextDay == tomorrow;
+                    final bool showDayHeaderForNext =
+                        nextIsTomorrow && (currentDay != nextDay);
+
+                    return showDayHeaderForNext
+                        ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          child: Row(
+                              spacing: 8,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                SvgPicture.asset(
+                                  AppStrings.carbonHazeNightIcon,
+                                  width: 20,
+                                  height: 20,
+                                  colorFilter: ColorFilter.mode(
+                                    colors.onSurface,
+                                    BlendMode.srcIn,
+                                  ),
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    LocaleKeys.after_midnight.tr(),
+                                    style: textTheme.titleSmall?.copyWith(
+                                      color: colors.onSurface,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                        )
+                        : kGap20;
+                  },
                   itemBuilder: (BuildContext context, int index) {
-                    final Reservation reservation = displayItems[index];
+                    final Reservation reservation = sortedItems[index];
                     final List<User> specialists = context
                         .read<HomeCubit>()
                         .state
@@ -93,6 +150,7 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
                       reservation: reservation,
                       timeFormat: preferences.timeFormat,
                       specialist: specialist,
+                      dayHeader: null,
                     );
                   },
                 ),
@@ -107,11 +165,13 @@ class _AppointmentTile extends StatelessWidget {
   final String timeFormat;
   final Reservation reservation;
   final User? specialist;
+  final String? dayHeader;
 
   const _AppointmentTile({
     required this.reservation,
     required this.timeFormat,
     this.specialist,
+    this.dayHeader,
   });
 
   @override
@@ -129,67 +189,83 @@ class _AppointmentTile extends StatelessWidget {
       ...services,
       ...servicesPackages,
     ];
-    logger.i('Building appointment tile for ${allServices.length} services');
     const TextStyle servicesTextStyle = TextStyle(
       color: kDarkWhiteColor500,
       fontSize: 11,
       fontWeight: FontWeight.normal,
     );
 
-    return InkWell(
-      borderRadius: kDefaultRadius,
-      onTap: reservation.id == null
-          ? null
-          : () => context.router.navigate(
-              ReservationDetailsRoute(
-                id: reservation.id ?? '',
-                reservation: reservation,
+    return Column(
+      spacing: 8,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (dayHeader != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 2),
+            child: Text(
+              dayHeader!,
+              style: textTheme.titleSmall?.copyWith(
+                color: colors.onSurface.withOpacity(0.75),
+                fontWeight: FontWeight.w700,
               ),
             ),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          border: Border.all(color: colors.outline),
+          ),
+        InkWell(
           borderRadius: kDefaultRadius,
-        ),
-        child: Row(
-          spacing: 12,
-          children: <Widget>[
-            Avatar(size: 50, imageUrl: avatarUrl ?? '', name: displayName),
-            Expanded(
-              child: Column(
-                spacing: 6,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(displayName, style: const TextStyle(fontSize: 17)),
-                  if (allServices.isNotEmpty)
-                    SizedBox(
-                      height: 24,
-                      child: OverflowView.flexible(
-                        spacing: 8,
-                        direction: Axis.horizontal,
-                        children: allServices
-                            .map(
-                              (AbstractService service) => Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: kWhiteColor100,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    service.name,
-                                    style: servicesTextStyle,
+          onTap: reservation.id == null
+              ? null
+              : () => context.router.navigate(
+                  ReservationDetailsRoute(
+                    id: reservation.id ?? '',
+                    reservation: reservation,
+                  ),
+                ),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              border: Border.all(color: colors.outline),
+              borderRadius: kDefaultRadius,
+            ),
+            child: Row(
+              spacing: 12,
+              children: <Widget>[
+                Avatar(size: 50, imageUrl: avatarUrl ?? '', name: displayName),
+                Expanded(
+                  child: Column(
+                    spacing: 6,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(displayName, style: const TextStyle(fontSize: 17)),
+                      if (allServices.isNotEmpty)
+                        SizedBox(
+                          height: 24,
+                          child: OverflowView.flexible(
+                            spacing: 8,
+                            direction: Axis.horizontal,
+                            children: allServices
+                                .map(
+                                  (AbstractService service) => Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: kWhiteColor100,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        service.name,
+                                        style: servicesTextStyle,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                            )
-                            .toList(),
-                        builder:
-                            (BuildContext context, int remainingItemCount) =>
-                                Container(
+                                )
+                                .toList(),
+                            builder:
+                                (
+                                  BuildContext context,
+                                  int remainingItemCount,
+                                ) => Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,
                                   ),
@@ -205,49 +281,50 @@ class _AppointmentTile extends StatelessWidget {
                                     style: servicesTextStyle,
                                   ),
                                 ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-
-            // Time
-            Builder(
-              builder: (BuildContext _) {
-                final TextStyle? textStyle = textTheme.bodyMedium?.copyWith(
-                  fontSize: 17,
-                  color: colors.onSecondary,
-                );
-                final String fullTime = reservation.startTime.formatDateToTime(
-                  timeFormat: timeFormat,
-                );
-                final List<String> parts = fullTime.split(RegExp(r'\s+'));
-                final String period = parts.length > 1 ? parts.last : '';
-                final String timeOnly = parts.length > 1
-                    ? parts.sublist(0, parts.length - 1).join(' ')
-                    : fullTime;
-
-                return Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: period.isNotEmpty ? 8 : 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: kDefaultRadius,
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      Text(timeOnly, style: textStyle),
-                      if (period.isNotEmpty) Text(period, style: textStyle),
+                          ),
+                        ),
                     ],
                   ),
-                );
-              },
+                ),
+
+                // Time
+                Builder(
+                  builder: (BuildContext _) {
+                    final TextStyle? textStyle = textTheme.bodyMedium?.copyWith(
+                      fontSize: 17,
+                      color: colors.onSecondary,
+                    );
+                    final String fullTime = reservation.startTime
+                        .formatDateToTime(timeFormat: timeFormat);
+                    final List<String> parts = fullTime.split(RegExp(r'\s+'));
+                    final String period = parts.length > 1 ? parts.last : '';
+                    final String timeOnly = parts.length > 1
+                        ? parts.sublist(0, parts.length - 1).join(' ')
+                        : fullTime;
+
+                    return Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: period.isNotEmpty ? 8 : 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer,
+                        borderRadius: kDefaultRadius,
+                      ),
+                      child: Column(
+                        children: <Widget>[
+                          Text(timeOnly, style: textStyle),
+                          if (period.isNotEmpty) Text(period, style: textStyle),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

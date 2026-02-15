@@ -100,6 +100,8 @@ final class AppStrings {
   static const String switchIcon = 'assets/images/icons/switch_icon.svg';
   static const String termsConditionsIcon =
       'assets/images/icons/terms_conditions.svg';
+  static const String carbonHazeNightIcon =
+      'assets/images/icons/carbon_haze-night.svg';
 
   // New icons
   static const String reportProblemIcon =

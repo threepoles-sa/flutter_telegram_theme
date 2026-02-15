@@ -266,9 +266,9 @@ class HomeView extends StatelessWidget {
                   //   unreadCount: state.unreadMessagesCount,
                   // ),
                   // const Gap(16),
-                  
+
                   // Purchases line chart
-                  const HomePurchasesSection(),
+                  const HomeMonthlyReportsSection(),
                   const Gap(16),
 
                   // Revenue line chart

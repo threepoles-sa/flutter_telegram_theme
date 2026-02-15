@@ -1,6 +1,6 @@
 export 'home_profile_completion_card.dart';
 export 'home_promo_carousel.dart';
-export 'home_purchases_section.dart';
+export 'home_monthly_reports_section.dart';
 export 'home_reservations_section.dart';
 export 'home_revenue_section.dart';
 export 'home_section_header.dart';

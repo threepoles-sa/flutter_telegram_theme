@@ -44,7 +44,7 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
           7,
           (int dayIndex) => RevenuePoint(
             time: now.subtract(Duration(days: 6 - dayIndex)),
-            value: math.Random().nextDouble() * 1000,
+            value: 0,
           ),
         ),
       ),
@@ -55,17 +55,27 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
     final DateTime today = _dateOnly(now);
     switch (filter) {
       case QuickDateFilter.currentWeek:
-        // Last 7 days including today
-        final DateTime start = today.subtract(const Duration(days: 6));
-        return DateTimeRange(start: start, end: today);
+        // Current calendar week (Sun -> Sat), so remaining days are visible
+        // Dart's DateTime.weekday: Mon=1 .. Sun=7. Compute offset so Sunday => 0
+        final int weekDayIndex = now.weekday % 7; // Sunday -> 0
+        final DateTime start = _dateOnly(
+          now.subtract(Duration(days: weekDayIndex)),
+        );
+        final DateTime end = start.add(const Duration(days: 6));
+        return DateTimeRange(start: start, end: end);
       case QuickDateFilter.currentMonth:
-        // From the first day of the current month until today
+        // Full current month so remaining dates are visible with empty values
         final DateTime start = DateTime(now.year, now.month, 1);
-        return DateTimeRange(start: start, end: today);
+        final DateTime end = DateTime(now.year, now.month + 1, 0);
+        return DateTimeRange(start: start, end: end);
       default:
-        // Fallback to 7 days
-        final DateTime start = today.subtract(const Duration(days: 6));
-        return DateTimeRange(start: start, end: today);
+        // Fallback to current calendar week (Sun -> Sat)
+        final int weekDayIndex = now.weekday % 7;
+        final DateTime start = _dateOnly(
+          now.subtract(Duration(days: weekDayIndex)),
+        );
+        final DateTime end = start.add(const Duration(days: 6));
+        return DateTimeRange(start: start, end: end);
     }
   }
 
@@ -119,8 +129,7 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
               children: <Widget>[
                 Skeleton.keep(
                   child: HomeSectionHeader(
-                    title: LocaleKeys.revenue.tr(),
-                    description: LocaleKeys.performance_today.tr(),
+                    title: LocaleKeys.daily_revenue.tr(),
                     children: <Widget>[
                       AppChoiceChip(
                         icon: const Text(
@@ -230,9 +239,6 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
     final List<DateTime> xValues = _collectXValues(users, dateRange);
-    final Map<DateTime, int> xIndex = <DateTime, int>{
-      for (int i = 0; i < xValues.length; i++) xValues[i]: i,
-    };
 
     // Limit bottom axis labels to at most 4 evenly spaced titles to avoid overflow
     const int maxBottomTitles = 4;
@@ -286,13 +292,13 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
                       ).isBefore(dateRange.end.add(const Duration(days: 1)))),
             )
             .toList();
-        final List<FlSpot> spots = <FlSpot>[];
-        for (final RevenuePoint p in series) {
-          final DateTime key = _dateOnly(p.time);
-          final int? xi = xIndex[key];
-          if (xi == null) continue;
-          spots.add(FlSpot(xi.toDouble(), p.value));
-        }
+        final Map<DateTime, double> valueByDate = <DateTime, double>{
+          for (final RevenuePoint p in series) _dateOnly(p.time): p.value,
+        };
+        final List<FlSpot> spots = <FlSpot>[
+          for (int xi = 0; xi < xValues.length; xi++)
+            FlSpot(xi.toDouble(), valueByDate[xValues[xi]] ?? 0),
+        ];
         final bool hasFocus = focusedIndex != null;
         final bool isFocused = focusedIndex == index;
         final Color baseColor = users[index].color;
@@ -373,13 +379,7 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
 
             // Build enhanced tooltip:
             // - date header
-            // - total amount
             // - color-coded rows for each user
-            final double totalValue = rows.fold<double>(
-              0,
-              (double sum, Map<String, Object> row) =>
-                  sum + (row['value'] as double),
-            );
 
             final TextStyle headerStyle =
                 theme.textTheme.bodySmall?.copyWith(
@@ -395,11 +395,7 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
                 ) ??
                 TextStyle(color: colors.onSurface, fontWeight: FontWeight.w500);
 
-            final StringBuffer textBuffer = StringBuffer()
-              ..writeln(dateTitle)
-              ..writeln(
-                '${LocaleKeys.total.tr()}: ${_formatTooltipAmount(totalValue)}',
-              );
+            final StringBuffer textBuffer = StringBuffer()..writeln(dateTitle);
 
             final List<TextSpan> children = <TextSpan>[];
 
@@ -407,7 +403,6 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
               final int userIndex = rows[i]['index'] as int;
               final double value = rows[i]['value'] as double;
               final _RevenueUser user = users[userIndex];
-              final bool isTopRow = i == 0;
               final Color bulletColor = value <= 0
                   ? user.color.withOpacity(0.5)
                   : user.color;
@@ -421,19 +416,13 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
               children.add(
                 TextSpan(
                   text: '${user.name}: ',
-                  style: rowTextStyle.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: isTopRow ? FontWeight.w700 : FontWeight.w500,
-                  ),
+                  style: rowTextStyle.copyWith(color: colors.onSurface),
                 ),
               );
               children.add(
                 TextSpan(
                   text: valueText,
-                  style: rowTextStyle.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: isTopRow ? FontWeight.w700 : FontWeight.w500,
-                  ),
+                  style: rowTextStyle.copyWith(color: colors.onSurface),
                 ),
               );
               if (i != rows.length - 1) {
@@ -552,6 +541,16 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
     DateTimeRange? dateRange,
   ) {
     final Set<DateTime> set = <DateTime>{};
+
+    if (dateRange != null) {
+      final DateTime start = _dateOnly(dateRange.start);
+      final DateTime end = _dateOnly(dateRange.end);
+      final int totalDays = end.difference(start).inDays;
+      for (int i = 0; i <= totalDays; i++) {
+        set.add(start.add(Duration(days: i)));
+      }
+    }
+
     for (final _RevenueUser u in users) {
       for (final RevenuePoint p in u.series) {
         final DateTime key = _dateOnly(p.time);

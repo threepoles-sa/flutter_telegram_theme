@@ -457,7 +457,7 @@ class HomeCubit extends Cubit<HomeState> {
         startDate: today,
         endDate: endOfDay,
         statuses: <ElementStatus>[ElementStatus.active],
-        sortBy: SortBy.newest,
+        sortBy: SortBy.oldest,
       );
 
       // Fetch reservations (pass empty lists for services and packages)

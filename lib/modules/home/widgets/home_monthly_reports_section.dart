@@ -14,14 +14,15 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
-class HomePurchasesSection extends StatefulWidget {
-  const HomePurchasesSection({super.key});
+class HomeMonthlyReportsSection extends StatefulWidget {
+  const HomeMonthlyReportsSection({super.key});
 
   @override
-  State<HomePurchasesSection> createState() => _HomePurchasesSectionState();
+  State<HomeMonthlyReportsSection> createState() =>
+      _HomeMonthlyReportsSectionState();
 }
 
-class _HomePurchasesSectionState extends State<HomePurchasesSection> {
+class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
   int? _tooltipXIndex;
 
   DateTime _dateOnly(DateTime date) =>
@@ -39,7 +40,7 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
           7,
           (int dayIndex) => RevenuePoint(
             time: now.subtract(Duration(days: 6 - dayIndex)),
-            value: math.Random().nextDouble() * 1000,
+            value: 0,
           ),
         ),
       ),
@@ -75,7 +76,7 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
         final DateTime now = DateTime.now();
         final DateTimeRange activeRange = DateTimeRange(
           start: DateTime(now.year, 1, 1),
-          end: _dateOnly(now),
+          end: DateTime(now.year, 12, 31),
         );
 
         return Skeletonizer(
@@ -133,9 +134,6 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
     final List<DateTime> xValues = _collectXValues(users, dateRange);
-    final Map<DateTime, int> xIndex = <DateTime, int>{
-      for (int i = 0; i < xValues.length; i++) xValues[i]: i,
-    };
 
     // Limit bottom axis labels to at most 4 evenly spaced titles to avoid overflow
     const int maxBottomTitles = 6;
@@ -191,15 +189,13 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
                       ).isBefore(dateRange.end.add(const Duration(days: 1)))),
             )
             .toList();
-        final List<FlSpot> spots = <FlSpot>[];
-        for (final RevenuePoint p in series) {
-          final DateTime key = _dateOnly(p.time);
-          final int? xi = xIndex[key];
-          if (xi == null) {
-            continue;
-          }
-          spots.add(FlSpot(xi.toDouble(), p.value));
-        }
+        final Map<DateTime, double> valueByDate = <DateTime, double>{
+          for (final RevenuePoint p in series) _dateOnly(p.time): p.value,
+        };
+        final List<FlSpot> spots = <FlSpot>[
+          for (int xi = 0; xi < xValues.length; xi++)
+            FlSpot(xi.toDouble(), valueByDate[xValues[xi]] ?? 0),
+        ];
         final Color baseColor = users[index].color;
 
         return LineChartBarData(
@@ -275,18 +271,13 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
 
             // sort descending by value
             rows.sort(
-              (a, b) => (b['value'] as double).compareTo(a['value'] as double),
+              (Map<String, Object> a, Map<String, Object> b) =>
+                  (b['value'] as double).compareTo(a['value'] as double),
             );
 
             // Build enhanced tooltip:
             // - date header
-            // - total amount
             // - color-coded rows for each user
-            final double totalValue = rows.fold<double>(
-              0,
-              (double sum, Map<String, Object> row) =>
-                  sum + (row['value'] as double),
-            );
 
             final TextStyle headerStyle =
                 theme.textTheme.bodySmall?.copyWith(
@@ -302,11 +293,7 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
                 ) ??
                 TextStyle(color: colors.onSurface, fontWeight: FontWeight.w500);
 
-            final StringBuffer textBuffer = StringBuffer()
-              ..writeln(dateTitle)
-              ..writeln(
-                '${LocaleKeys.total.tr()}: ${_formatTooltipAmount(totalValue)}',
-              );
+            final StringBuffer textBuffer = StringBuffer()..writeln(dateTitle);
 
             final List<TextSpan> children = <TextSpan>[];
 
@@ -314,7 +301,6 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
               final int userIndex = rows[i]['index'] as int;
               final double value = rows[i]['value'] as double;
               final _RevenueUser user = users[userIndex];
-              final bool isTopRow = i == 0;
               final Color bulletColor = value <= 0
                   ? user.color.withOpacity(0.5)
                   : user.color;
@@ -328,19 +314,13 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
               children.add(
                 TextSpan(
                   text: '${user.name}: ',
-                  style: rowTextStyle.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: isTopRow ? FontWeight.w700 : FontWeight.w500,
-                  ),
+                  style: rowTextStyle.copyWith(color: colors.onSurface),
                 ),
               );
               children.add(
                 TextSpan(
                   text: valueText,
-                  style: rowTextStyle.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: isTopRow ? FontWeight.w700 : FontWeight.w500,
-                  ),
+                  style: rowTextStyle.copyWith(color: colors.onSurface),
                 ),
               );
               if (i != rows.length - 1) {
@@ -451,6 +431,24 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
     DateTimeRange? dateRange,
   ) {
     final Set<DateTime> set = <DateTime>{};
+
+    if (dateRange != null) {
+      DateTime cursor = DateTime(
+        dateRange.start.year,
+        dateRange.start.month,
+        1,
+      );
+      final DateTime endMonth = DateTime(
+        dateRange.end.year,
+        dateRange.end.month,
+        1,
+      );
+      while (!cursor.isAfter(endMonth)) {
+        set.add(cursor);
+        cursor = DateTime(cursor.year, cursor.month + 1, 1);
+      }
+    }
+
     for (final _RevenueUser u in users) {
       for (final RevenuePoint p in u.series) {
         final DateTime key = _dateOnly(p.time);
