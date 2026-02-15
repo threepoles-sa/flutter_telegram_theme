@@ -216,7 +216,27 @@ class ListsView extends StatelessWidget {
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
-            BlocProvider<ListsCubit>.value(value: GetIt.I<ListsCubit>()),
+            // Use registered ListsCubit when available, otherwise create a
+            // local instance so `ListsView` can be opened independently.
+            GetIt.I.isRegistered<ListsCubit>()
+                ? BlocProvider<ListsCubit>.value(value: GetIt.I<ListsCubit>())
+                : BlocProvider<ListsCubit>(
+                    create: (BuildContext _) {
+                      final cubit = ListsCubit(
+                        user: user,
+                        salon: salon,
+                        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                      );
+
+                      if (GetIt.I.isRegistered<ListsCubit>()) {
+                        GetIt.I.unregister<ListsCubit>();
+                      }
+                      GetIt.I.registerSingleton<ListsCubit>(cubit);
+
+                      return cubit;
+                    },
+                  ),
+
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
             ),
