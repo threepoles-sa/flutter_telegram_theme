@@ -271,14 +271,15 @@ class HomeView extends StatelessWidget {
                   const HomeMonthlyReportsSection(),
                   const Gap(16),
 
-                  // Revenue line chart
-                  const HomeRevenueSection(),
-                  const Gap(16),
 
                   // Upcoming appointments & reservations actions - only show if user has view appointments permission
                   if (PermissionHelper.hasAnyPermission(<PermissionKey>[
                     PermissionKey.viewAppointments,
                   ])) ...<Widget>[
+                  // Revenue line chart
+                  const HomeRevenueSection(),
+                  const Gap(16),
+                  
                     const HomeReservationsSection(),
                     const Gap(16),
 

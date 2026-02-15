@@ -281,8 +281,18 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
       (DateTime d) => _dateOnly(d) == _dateOnly(DateTime.now()),
     );
 
-    final List<LineChartBarData>
-    lineBarsData = List<LineChartBarData>.generate(lineCount, (int index) {
+    // Build line bars as contiguous segments per user so the line is NOT
+    // drawn across dates where a user has no data (gap), while the x-axis
+    // still shows all dates from `xValues`.
+    final List<LineChartBarData> lineBarsData = <LineChartBarData>[];
+    // Map each user index to the list of bar indices in `lineBarsData`
+    // that belong to that user (segments). Used later for tooltip lookup.
+    final List<List<int>> userBarIndices = List<List<int>>.generate(
+      lineCount,
+      (_) => <int>[],
+    );
+
+    for (int index = 0; index < lineCount; index++) {
       final List<RevenuePoint> series = users[index].series
           .where(
             (RevenuePoint p) =>
@@ -295,13 +305,11 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
                     ).isBefore(dateRange.end.add(const Duration(days: 1)))),
           )
           .toList();
+
       final Map<DateTime, double> valueByDate = <DateTime, double>{
         for (final RevenuePoint p in series) _dateOnly(p.time): p.value,
       };
-      final List<FlSpot> spots = <FlSpot>[
-        for (int xi = 0; xi < xValues.length; xi++)
-          FlSpot(xi.toDouble(), valueByDate[xValues[xi]] ?? 0),
-      ];
+
       final bool hasFocus = focusedIndex != null;
       final bool isFocused = focusedIndex == index;
       final Color baseColor = users[index].color;
@@ -309,31 +317,89 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
           ? baseColor.withOpacity(0.2)
           : baseColor;
 
-      return LineChartBarData(
-        spots: spots,
-        isCurved: true,
-        preventCurveOverShooting: true,
-        color: lineColor,
-        barWidth: isFocused ? 3.5 : 2.5,
-        // show a small dot only at today's x-position so the user can
-        // immediately locate today's values across series
-        dotData: FlDotData(
-          show: true,
-          getDotPainter:
-              (FlSpot spot, double _percent, LineChartBarData __, int __index) {
-                if (spot.x.toInt() == todayIndex) {
-                  return FlDotCirclePainter(
-                    radius: isFocused ? 4.0 : 3.0,
-                    color: baseColor,
-                    strokeWidth: 1,
-                    strokeColor: colors.surface,
-                  );
-                }
-                return FlDotCirclePainter(radius: 0, color: Colors.transparent);
-              },
-        ),
-      );
-    });
+      // Build contiguous segments of FlSpots where data exists; missing
+      // dates create gaps because no spot is emitted for that x index.
+      List<FlSpot> currentSegment = <FlSpot>[];
+      for (int xi = 0; xi < xValues.length; xi++) {
+        final DateTime dt = xValues[xi];
+        if (valueByDate.containsKey(dt)) {
+          currentSegment.add(FlSpot(xi.toDouble(), valueByDate[dt]!));
+        } else {
+          if (currentSegment.isNotEmpty) {
+            userBarIndices[index].add(lineBarsData.length);
+            lineBarsData.add(
+              LineChartBarData(
+                spots: List<FlSpot>.from(currentSegment),
+                isCurved: true,
+                preventCurveOverShooting: true,
+                color: lineColor,
+                barWidth: isFocused ? 3.5 : 2.5,
+                dotData: FlDotData(
+                  show: true,
+                  getDotPainter:
+                      (
+                        FlSpot spot,
+                        double _percent,
+                        LineChartBarData __,
+                        int __index,
+                      ) {
+                        if (spot.x.toInt() == todayIndex) {
+                          return FlDotCirclePainter(
+                            radius: isFocused ? 4.0 : 3.0,
+                            // color: baseColor,
+                            strokeWidth: 1,
+                            strokeColor: colors.surface,
+                          );
+                        }
+                        return FlDotCirclePainter(
+                          radius: 0,
+                          color: Colors.transparent,
+                        );
+                      },
+                ),
+              ),
+            );
+            currentSegment = <FlSpot>[];
+          }
+        }
+      }
+
+      if (currentSegment.isNotEmpty) {
+        userBarIndices[index].add(lineBarsData.length);
+        lineBarsData.add(
+          LineChartBarData(
+            spots: List<FlSpot>.from(currentSegment),
+            isCurved: true,
+            preventCurveOverShooting: true,
+            color: lineColor,
+            barWidth: isFocused ? 3.5 : 2.5,
+            dotData: FlDotData(
+              show: true,
+              getDotPainter:
+                  (
+                    FlSpot spot,
+                    double _percent,
+                    LineChartBarData __,
+                    int __index,
+                  ) {
+                    if (spot.x.toInt() == todayIndex) {
+                      return FlDotCirclePainter(
+                        radius: isFocused ? 4.0 : 3.0,
+                        // color: baseColor,
+                        strokeWidth: 1,
+                        strokeColor: colors.surface,
+                      );
+                    }
+                    return FlDotCirclePainter(
+                      radius: 0,
+                      color: Colors.transparent,
+                    );
+                  },
+            ),
+          ),
+        );
+      }
+    }
 
     final List<ShowingTooltipIndicators> showingIndicators =
         tooltipXIndex == null
@@ -350,6 +416,11 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
           });
 
     return LineChartData(
+      // ensure the chart's X-axis covers the full computed domain so
+      // bottom titles render even when there are gaps/no spots at some
+      // x indices (we keep xValues as the authoritative domain)
+      minX: 0,
+      maxX: xValues.isEmpty ? 0 : (xValues.length - 1).toDouble(),
       minY: 0,
       maxY: maxY,
       extraLinesData: todayIndex >= 0
@@ -396,14 +467,26 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
                       .replaceArabicNumbersWithEnglish
                 : '';
 
-            // Build a value list for ALL users (default to 0 when no spot at that x)
+            // Build a value list for ALL users (default to 0 when no spot at that x).
+            // Because each user may be split into multiple bar segments, scan
+            // the segments assigned to that user to find a matching spot.
             final List<Map<String, Object>> rows = <Map<String, Object>>[];
             for (int userIndex = 0; userIndex < users.length; userIndex++) {
-              final LineChartBarData bar = lineBarsData[userIndex];
-              final List<FlSpot> matches = bar.spots
-                  .where((FlSpot s) => s.x.toInt() == dateIndex)
-                  .toList();
-              final double value = matches.isEmpty ? 0.0 : matches.first.y;
+              double value = 0.0;
+              if (userIndex < userBarIndices.length) {
+                for (final int barIdx in userBarIndices[userIndex]) {
+                  if (barIdx >= 0 && barIdx < lineBarsData.length) {
+                    final LineChartBarData bar = lineBarsData[barIdx];
+                    final List<FlSpot> matches = bar.spots
+                        .where((FlSpot s) => s.x.toInt() == dateIndex)
+                        .toList();
+                    if (matches.isNotEmpty) {
+                      value = matches.first.y;
+                      break;
+                    }
+                  }
+                }
+              }
               rows.add(<String, Object>{'index': userIndex, 'value': value});
             }
 

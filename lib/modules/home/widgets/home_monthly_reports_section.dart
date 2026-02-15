@@ -180,58 +180,105 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
       (DateTime d) => d.year == now.year && d.month == now.month,
     );
 
-    final List<LineChartBarData> lineBarsData = List<LineChartBarData>.generate(
+    // Build line bars as contiguous segments per user so missing months
+    // produce gaps in the drawn line while preserving the full x-axis.
+    final List<LineChartBarData> lineBarsData = <LineChartBarData>[];
+    final List<List<int>> userBarIndices = List<List<int>>.generate(
       lineCount,
-      (int index) {
-        final List<RevenuePoint> series = users[index].series
-            .where(
-              (RevenuePoint p) =>
-                  dateRange == null ||
-                  (_dateOnly(p.time).isAfter(
-                        dateRange.start.subtract(const Duration(days: 1)),
-                      ) &&
-                      _dateOnly(
-                        p.time,
-                      ).isBefore(dateRange.end.add(const Duration(days: 1)))),
-            )
-            .toList();
-        final Map<DateTime, double> valueByDate = <DateTime, double>{
-          for (final RevenuePoint p in series) _dateOnly(p.time): p.value,
-        };
-        final List<FlSpot> spots = <FlSpot>[
-          for (int xi = 0; xi < xValues.length; xi++)
-            FlSpot(xi.toDouble(), valueByDate[xValues[xi]] ?? 0),
-        ];
-        final Color baseColor = users[index].color;
+      (_) => <int>[],
+    );
 
-        return LineChartBarData(
-          spots: spots,
-          isCurved: true,
-          preventCurveOverShooting: true,
-          color: baseColor,
-          barWidth: 2.5,
-          // show a subtle dot on the current month so it's visible at-a-glance
-          dotData: FlDotData(
-            show: true,
-            getDotPainter:
-                (FlSpot spot, double _p, LineChartBarData __, int __i) {
-                  if (spot.x.toInt() == currentMonthIndex) {
+    for (int index = 0; index < lineCount; index++) {
+      final List<RevenuePoint> series = users[index].series
+          .where(
+            (RevenuePoint p) =>
+                dateRange == null ||
+                (_dateOnly(p.time).isAfter(
+                      dateRange.start.subtract(const Duration(days: 1)),
+                    ) &&
+                    _dateOnly(
+                      p.time,
+                    ).isBefore(dateRange.end.add(const Duration(days: 1)))),
+          )
+          .toList();
+
+      final Map<DateTime, double> valueByDate = <DateTime, double>{
+        for (final RevenuePoint p in series) _dateOnly(p.time): p.value,
+      };
+
+      final Color baseColor = users[index].color;
+
+      List<FlSpot> currentSegment = <FlSpot>[];
+      for (int xi = 0; xi < xValues.length; xi++) {
+        final DateTime dt = xValues[xi];
+        if (valueByDate.containsKey(dt)) {
+          currentSegment.add(FlSpot(xi.toDouble(), valueByDate[dt]!));
+        } else {
+          if (currentSegment.isNotEmpty) {
+            userBarIndices[index].add(lineBarsData.length);
+            lineBarsData.add(
+              LineChartBarData(
+                spots: List<FlSpot>.from(currentSegment),
+                isCurved: true,
+                preventCurveOverShooting: true,
+                color: baseColor,
+                barWidth: 2.5,
+                dotData: FlDotData(
+                  show: true,
+                  getDotPainter:
+                      (FlSpot spot, double _p, LineChartBarData __, int __i) {
+                        if (spot.x.toInt() == currentMonthIndex) {
+                          return FlDotCirclePainter(
+                            radius: 3.5,
+                            color: baseColor,
+                            strokeWidth: 1,
+                            strokeColor: colors.surface,
+                          );
+                        }
+                        return FlDotCirclePainter(
+                          radius: 0,
+                          color: Colors.transparent,
+                        );
+                      },
+                ),
+              ),
+            );
+            currentSegment = <FlSpot>[];
+          }
+        }
+      }
+
+      if (currentSegment.isNotEmpty) {
+        userBarIndices[index].add(lineBarsData.length);
+        lineBarsData.add(
+          LineChartBarData(
+            spots: List<FlSpot>.from(currentSegment),
+            isCurved: true,
+            preventCurveOverShooting: true,
+            color: baseColor,
+            barWidth: 2.5,
+            dotData: FlDotData(
+              show: true,
+              getDotPainter:
+                  (FlSpot spot, double _p, LineChartBarData __, int __i) {
+                    if (spot.x.toInt() == currentMonthIndex) {
+                      return FlDotCirclePainter(
+                        radius: 3.5,
+                        color: baseColor,
+                        strokeWidth: 1,
+                        strokeColor: colors.surface,
+                      );
+                    }
                     return FlDotCirclePainter(
-                      radius: 3.5,
-                      color: baseColor,
-                      strokeWidth: 1,
-                      strokeColor: colors.surface,
+                      radius: 0,
+                      color: Colors.transparent,
                     );
-                  }
-                  return FlDotCirclePainter(
-                    radius: 0,
-                    color: Colors.transparent,
-                  );
-                },
+                  },
+            ),
           ),
         );
-      },
-    );
+      }
+    }
 
     final List<ShowingTooltipIndicators> showingIndicators =
         tooltipXIndex == null
@@ -248,6 +295,10 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
           });
 
     return LineChartData(
+      // Fix: force X domain to full xValues range so bottom axis labels
+      // are rendered even when some x positions have no spots.
+      minX: 0,
+      maxX: xValues.isEmpty ? 0 : (xValues.length - 1).toDouble(),
       minY: 0,
       maxY: maxY,
       extraLinesData: currentMonthIndex >= 0
@@ -294,14 +345,26 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
                       .replaceArabicNumbersWithEnglish
                 : '';
 
-            // Build a value list for ALL users (default to 0 when no spot at that x)
+            // Build a value list for ALL users (default to 0 when no spot at that x).
+            // Because each user may be split into multiple bar segments, scan
+            // the segments assigned to that user to find a matching spot.
             final List<Map<String, Object>> rows = <Map<String, Object>>[];
             for (int userIndex = 0; userIndex < users.length; userIndex++) {
-              final LineChartBarData bar = lineBarsData[userIndex];
-              final List<FlSpot> matches = bar.spots
-                  .where((FlSpot s) => s.x.toInt() == dateIndex)
-                  .toList();
-              final double value = matches.isEmpty ? 0.0 : matches.first.y;
+              double value = 0.0;
+              if (userIndex < userBarIndices.length) {
+                for (final int barIdx in userBarIndices[userIndex]) {
+                  if (barIdx >= 0 && barIdx < lineBarsData.length) {
+                    final LineChartBarData bar = lineBarsData[barIdx];
+                    final List<FlSpot> matches = bar.spots
+                        .where((FlSpot s) => s.x.toInt() == dateIndex)
+                        .toList();
+                    if (matches.isNotEmpty) {
+                      value = matches.first.y;
+                      break;
+                    }
+                  }
+                }
+              }
               rows.add(<String, Object>{'index': userIndex, 'value': value});
             }
 
