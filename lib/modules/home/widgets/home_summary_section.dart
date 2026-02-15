@@ -123,6 +123,8 @@ class HomeSummarySection extends StatelessWidget {
           previous.financialSummary != current.financialSummary ||
           previous.isLoadingSummary != current.isLoadingSummary,
       builder: (BuildContext context, HomeState state) {
+        final bool isShimmering =
+            state.isLoadingSummary && state.financialSummary == null;
         final String currency =
             context
                 .read<UserSettingsCubit>()
@@ -147,8 +149,7 @@ class HomeSummarySection extends StatelessWidget {
           children: <Widget>[
             HomeSectionHeader(title: LocaleKeys.summary_for_salon.tr()),
             SummaryStatsCard(
-              isShimmer:
-                  state.isLoadingSummary && state.financialSummary == null,
+              isShimmer: isShimmering,
               moreButton: TextButton(
                 onPressed: () =>
                     context.appRouter.navigate(const ReportsRoute()),
@@ -178,7 +179,17 @@ class HomeSummarySection extends StatelessWidget {
                         ],
                 ),
               ),
-              children: tiles,
+              children: isShimmering
+                  ? List<SummaryStatTile>.generate(
+                      4,
+                      (int index) => SummaryStatTile(
+                        iconWidget: const Icon(Icons.circle, size: 18),
+                        valueWidget: MoneyText(currency: currency, value: 5000),
+                        label: '',
+                        value: '500',
+                      ),
+                    )
+                  : tiles,
             ),
           ],
         );

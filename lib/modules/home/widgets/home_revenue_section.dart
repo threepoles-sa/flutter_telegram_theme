@@ -371,29 +371,93 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
               (a, b) => (b['value'] as double).compareTo(a['value'] as double),
             );
 
-            // map to LineTooltipItems (first item includes date header)
-            final List<LineTooltipItem> items = <LineTooltipItem>[];
+            // Build enhanced tooltip:
+            // - date header
+            // - total amount
+            // - color-coded rows for each user
+            final double totalValue = rows.fold<double>(
+              0,
+              (double sum, Map<String, Object> row) =>
+                  sum + (row['value'] as double),
+            );
+
+            final TextStyle headerStyle =
+                theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ) ??
+                TextStyle(color: colors.onSurface, fontWeight: FontWeight.w700);
+
+            final TextStyle rowTextStyle =
+                theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w500,
+                ) ??
+                TextStyle(color: colors.onSurface, fontWeight: FontWeight.w500);
+
+            final StringBuffer textBuffer = StringBuffer()
+              ..writeln(dateTitle)
+              ..writeln(
+                '${LocaleKeys.total.tr()}: ${_formatTooltipAmount(totalValue)}',
+              );
+
+            final List<TextSpan> children = <TextSpan>[];
+
             for (int i = 0; i < rows.length; i++) {
               final int userIndex = rows[i]['index'] as int;
               final double value = rows[i]['value'] as double;
               final _RevenueUser user = users[userIndex];
-              final String line = '${user.name}: ${_formatAmount(value)}';
-
-              final TextStyle primaryStyle =
-                  theme.textTheme.bodySmall?.copyWith(
+              final bool isTopRow = i == 0;
+              final Color bulletColor = value <= 0
+                  ? user.color.withOpacity(0.5)
+                  : user.color;
+              final String valueText = _formatTooltipAmount(value);
+              children.add(
+                TextSpan(
+                  text: '● ',
+                  style: rowTextStyle.copyWith(color: bulletColor),
+                ),
+              );
+              children.add(
+                TextSpan(
+                  text: '${user.name}: ',
+                  style: rowTextStyle.copyWith(
                     color: colors.onSurface,
-                    fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
-                  ) ??
-                  TextStyle(
+                    fontWeight: isTopRow ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              );
+              children.add(
+                TextSpan(
+                  text: valueText,
+                  style: rowTextStyle.copyWith(
                     color: colors.onSurface,
-                    fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
-                  );
-
-              if (i == 0) {
-                items.add(LineTooltipItem('$dateTitle\n$line', primaryStyle));
-              } else {
-                items.add(LineTooltipItem(line, primaryStyle));
+                    fontWeight: isTopRow ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              );
+              if (i != rows.length - 1) {
+                children.add(const TextSpan(text: '\n'));
               }
+            }
+
+            final List<LineTooltipItem> items = <LineTooltipItem>[
+              LineTooltipItem(
+                textBuffer.toString(),
+                headerStyle,
+                children: children,
+              ),
+            ];
+
+            // Keep list length compatible with touched spots to avoid
+            // renderer edge-cases in some fl_chart versions.
+            for (int i = 1; i < touchedSpots.length; i++) {
+              items.add(
+                LineTooltipItem(
+                  '',
+                  headerStyle.copyWith(color: Colors.transparent),
+                ),
+              );
             }
 
             return items;
@@ -593,6 +657,22 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
       return '${formatted}K';
     }
     return value.toStringAsFixed(0);
+  }
+
+  String _formatTooltipAmount(double value) {
+    final bool hasFraction = value != value.truncateToDouble();
+    final String raw = hasFraction
+        ? value.toStringAsFixed(2)
+        : value.toStringAsFixed(0);
+    final List<String> parts = raw.split('.');
+    final String whole = parts.first.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (Match _) => ',',
+    );
+    if (parts.length == 1 || parts[1] == '00') {
+      return whole;
+    }
+    return '$whole.${parts[1]}';
   }
 }
 

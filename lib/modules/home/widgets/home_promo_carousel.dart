@@ -33,6 +33,8 @@ class HomePromoCarousel extends StatelessWidget {
       resources: resources,
       height: 140,
       autoPlay: true,
+      enlargeCenterPage: true,
+      centerPageScale: 0.7,
       autoPlayDuration: const Duration(seconds: 6),
       indicatorActiveColor: colors.onTertiary,
       indicatorInactiveColor: colors.tertiaryContainer.withValues(alpha: 0.53),
@@ -48,7 +50,7 @@ class HomePromoCarousel extends StatelessWidget {
       case PromoActionType.internal:
         // Navigate to internal route using AutoRoute
         if (promo.actionValue != null) {
-          context.router.pushPath(promo.actionValue!);
+          context.router.navigatePath(promo.actionValue!);
         }
         break;
 

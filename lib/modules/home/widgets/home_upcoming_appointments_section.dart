@@ -73,7 +73,7 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
                   itemCount: displayItems.length,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  separatorBuilder: (_, _) => const Divider(height: 20),
+                  separatorBuilder: (_, _) => kGap20,
                   itemBuilder: (BuildContext context, int index) {
                     final Reservation reservation = displayItems[index];
                     final List<User> specialists = context

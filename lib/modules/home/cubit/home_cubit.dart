@@ -274,7 +274,7 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
-  /// Load purchases data based on current filter
+  /// Load purchases data for current year (month-by-month from January).
   Future<void> loadPurchasesData() async {
     emit(
       state.copyWith(
@@ -287,17 +287,8 @@ class HomeCubit extends Cubit<HomeState> {
       final DateTime now = DateTime.now();
       final DateTime today = DateTime(now.year, now.month, now.day);
 
-      // Home purchases quick filters:
-      // - currentWeek => last 6 months (including current month)
-      // - currentMonth => last 1 year (including current month)
-      final int monthsCount =
-          state.purchasesQuickFilter == QuickDateFilter.currentWeek ? 6 : 12;
-
-      final DateTime startMonth = DateTime(
-        today.year,
-        today.month - (monthsCount - 1),
-        1,
-      );
+      final DateTime startMonth = DateTime(today.year, 1, 1);
+      final int monthsCount = today.month;
 
       // Fetch month-by-month ranges.
       final List<DateTimeRange> ranges = <DateTimeRange>[];
@@ -392,7 +383,7 @@ class HomeCubit extends Cubit<HomeState> {
     emit(state.copyWith(isLoadingAppointments: true));
 
     try {
-      Future.wait([
+      await Future.wait(<Future<void>>[
         // Load available specialists
         fetchSpecialists(),
         // Load services and service packages

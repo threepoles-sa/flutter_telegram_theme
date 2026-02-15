@@ -5,16 +5,11 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/cubit/home_cubit.dart';
 import 'package:salon_template/modules/home/widgets/home_section_header.dart';
-import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart'
-    show QuickDateFilter;
-import 'package:salon_template/widgets/app_choice_chip.dart';
 import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
-import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -51,24 +46,6 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
     );
   }
 
-  DateTimeRange _quickDateRange(QuickDateFilter filter, DateTime now) {
-    final DateTime today = _dateOnly(now);
-    switch (filter) {
-      case QuickDateFilter.currentWeek:
-        // Last 6 months including current month
-        final DateTime start = DateTime(now.year, now.month - 5, 1);
-        return DateTimeRange(start: start, end: today);
-      case QuickDateFilter.currentMonth:
-        // Last 1 year including current month
-        final DateTime start = DateTime(now.year, now.month - 11, 1);
-        return DateTimeRange(start: start, end: today);
-      default:
-        // Fallback to 6 months
-        final DateTime start = DateTime(now.year, now.month - 5, 1);
-        return DateTimeRange(start: start, end: today);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -76,14 +53,9 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
 
     return BlocBuilder<HomeCubit, HomeState>(
       buildWhen: (HomeState previous, HomeState current) =>
-          previous.purchasesQuickFilter != current.purchasesQuickFilter ||
-          previous.focusedPurchasesUserIndex !=
-              current.focusedPurchasesUserIndex ||
           previous.purchasesUsers != current.purchasesUsers ||
           previous.isLoadingPurchasesData != current.isLoadingPurchasesData,
       builder: (BuildContext context, HomeState state) {
-        final QuickDateFilter effectiveFilter = state.purchasesQuickFilter;
-        final int? focusedIndex = state.focusedPurchasesUserIndex;
         final bool isLoading = state.isLoadingPurchasesData;
 
         // Use user's preferred date format for chart tooltips/labels
@@ -100,9 +72,10 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
         final List<_RevenueUser> users = _resolveUsers(colors, dataToShow);
         final int lineCount = users.length;
 
-        final DateTimeRange? activeRange = _quickDateRange(
-          effectiveFilter,
-          DateTime.now(),
+        final DateTime now = DateTime.now();
+        final DateTimeRange activeRange = DateTimeRange(
+          start: DateTime(now.year, 1, 1),
+          end: _dateOnly(now),
         );
 
         return Skeletonizer(
@@ -122,43 +95,6 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
                   child: HomeSectionHeader(
                     title: LocaleKeys.purchases.tr(),
                     description: LocaleKeys.performance_monthly.tr(),
-                    children: <Widget>[
-                      AppChoiceChip(
-                        icon: const Text(
-                          '6',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        selected:
-                            effectiveFilter == QuickDateFilter.currentWeek,
-                        onSelected: (bool selected) {
-                          if (selected) {
-                            context.read<HomeCubit>().setPurchasesQuickFilter(
-                              QuickDateFilter.currentWeek,
-                            );
-                          }
-                        },
-                        label: Text(LocaleKeys.months.tr()),
-                        hideLabelWhenUnselected: true,
-                      ),
-                      const SizedBox(width: 8),
-                      AppChoiceChip(
-                        icon: const Text(
-                          '1',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        selected:
-                            effectiveFilter == QuickDateFilter.currentMonth,
-                        onSelected: (bool selected) {
-                          if (selected) {
-                            context.read<HomeCubit>().setPurchasesQuickFilter(
-                              QuickDateFilter.currentMonth,
-                            );
-                          }
-                        },
-                        label: Text(LocaleKeys.year.tr()),
-                        hideLabelWhenUnselected: true,
-                      ),
-                    ],
                   ),
                 ),
                 SizedBox(
@@ -172,40 +108,12 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
                               users: users,
                               lineCount: lineCount,
                               dateRange: activeRange,
-                              focusedIndex: focusedIndex,
                               tooltipXIndex: _tooltipXIndex,
                               dateFormat: dateFormat,
                             ),
                           ),
                         ).withPremiumOverlay(),
                 ),
-
-                if (lineCount > 0)
-                  Center(
-                    child: SizedBox(
-                      height: 40,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: lineCount,
-                        shrinkWrap: true,
-                        separatorBuilder: (_, __) => kGap14,
-                        itemBuilder: (BuildContext context, int index) {
-                          final _RevenueUser user = users[index];
-                          final bool isFocused = focusedIndex == index;
-                          return _UserAvatarChip(
-                            user: user,
-                            isFocused: isFocused,
-                            onTap: () {
-                              final int? newIndex = isFocused ? null : index;
-                              context
-                                  .read<HomeCubit>()
-                                  .setFocusedPurchasesUserIndex(newIndex);
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -220,7 +128,6 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
     required int lineCount,
     required String dateFormat,
     DateTimeRange? dateRange,
-    int? focusedIndex,
     int? tooltipXIndex,
   }) {
     final String languageCode = context.locale.languageCode;
@@ -294,19 +201,14 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
           }
           spots.add(FlSpot(xi.toDouble(), p.value));
         }
-        final bool hasFocus = focusedIndex != null;
-        final bool isFocused = focusedIndex == index;
         final Color baseColor = users[index].color;
-        final Color lineColor = hasFocus && !isFocused
-            ? baseColor.withOpacity(0.2)
-            : baseColor;
 
         return LineChartBarData(
           spots: spots,
           isCurved: true,
           preventCurveOverShooting: true,
-          color: lineColor,
-          barWidth: isFocused ? 3.5 : 2.5,
+          color: baseColor,
+          barWidth: 2.5,
           dotData: const FlDotData(show: false),
         );
       },
@@ -334,6 +236,12 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
       lineTouchData: LineTouchData(
         enabled: true,
         handleBuiltInTouches: true,
+        touchSpotThreshold: 1000,
+        distanceCalculator: (Offset touchPoint, Offset spotPoint) {
+          // Prioritize nearest X so tapping anywhere vertically on the chart
+          // still resolves to the closest month/point.
+          return (touchPoint.dx - spotPoint.dx).abs();
+        },
         touchTooltipData: LineTouchTooltipData(
           fitInsideHorizontally: true,
           fitInsideVertically: true,
@@ -371,29 +279,93 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
               (a, b) => (b['value'] as double).compareTo(a['value'] as double),
             );
 
-            // map to LineTooltipItems (first item includes date header)
-            final List<LineTooltipItem> items = <LineTooltipItem>[];
+            // Build enhanced tooltip:
+            // - date header
+            // - total amount
+            // - color-coded rows for each user
+            final double totalValue = rows.fold<double>(
+              0,
+              (double sum, Map<String, Object> row) =>
+                  sum + (row['value'] as double),
+            );
+
+            final TextStyle headerStyle =
+                theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ) ??
+                TextStyle(color: colors.onSurface, fontWeight: FontWeight.w700);
+
+            final TextStyle rowTextStyle =
+                theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w500,
+                ) ??
+                TextStyle(color: colors.onSurface, fontWeight: FontWeight.w500);
+
+            final StringBuffer textBuffer = StringBuffer()
+              ..writeln(dateTitle)
+              ..writeln(
+                '${LocaleKeys.total.tr()}: ${_formatTooltipAmount(totalValue)}',
+              );
+
+            final List<TextSpan> children = <TextSpan>[];
+
             for (int i = 0; i < rows.length; i++) {
               final int userIndex = rows[i]['index'] as int;
               final double value = rows[i]['value'] as double;
               final _RevenueUser user = users[userIndex];
-              final String line = '${user.name}: ${_formatAmount(value)}';
-
-              final TextStyle primaryStyle =
-                  theme.textTheme.bodySmall?.copyWith(
+              final bool isTopRow = i == 0;
+              final Color bulletColor = value <= 0
+                  ? user.color.withOpacity(0.5)
+                  : user.color;
+              final String valueText = _formatTooltipAmount(value);
+              children.add(
+                TextSpan(
+                  text: '● ',
+                  style: rowTextStyle.copyWith(color: bulletColor),
+                ),
+              );
+              children.add(
+                TextSpan(
+                  text: '${user.name}: ',
+                  style: rowTextStyle.copyWith(
                     color: colors.onSurface,
-                    fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
-                  ) ??
-                  TextStyle(
+                    fontWeight: isTopRow ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              );
+              children.add(
+                TextSpan(
+                  text: valueText,
+                  style: rowTextStyle.copyWith(
                     color: colors.onSurface,
-                    fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
-                  );
-
-              if (i == 0) {
-                items.add(LineTooltipItem('$dateTitle\n$line', primaryStyle));
-              } else {
-                items.add(LineTooltipItem(line, primaryStyle));
+                    fontWeight: isTopRow ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              );
+              if (i != rows.length - 1) {
+                children.add(const TextSpan(text: '\n'));
               }
+            }
+
+            final List<LineTooltipItem> items = <LineTooltipItem>[
+              LineTooltipItem(
+                textBuffer.toString(),
+                headerStyle,
+                children: children,
+              ),
+            ];
+
+            // Keep list length compatible with touched spots to avoid
+            // renderer edge-cases in some fl_chart versions.
+            for (int i = 1; i < touchedSpots.length; i++) {
+              items.add(
+                LineTooltipItem(
+                  '',
+                  headerStyle.copyWith(color: Colors.transparent),
+                ),
+              );
             }
 
             return items;
@@ -409,8 +381,9 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
           }
 
           final int newIndex = response.lineBarSpots!.first.x.toInt();
-          if (_tooltipXIndex != newIndex)
+          if (_tooltipXIndex != newIndex) {
             setState(() => _tooltipXIndex = newIndex);
+          }
         },
       ),
       titlesData: FlTitlesData(
@@ -585,6 +558,22 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
     }
     return value.toStringAsFixed(0);
   }
+
+  String _formatTooltipAmount(double value) {
+    final bool hasFraction = value != value.truncateToDouble();
+    final String raw = hasFraction
+        ? value.toStringAsFixed(2)
+        : value.toStringAsFixed(0);
+    final List<String> parts = raw.split('.');
+    final String whole = parts.first.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (Match _) => ',',
+    );
+    if (parts.length == 1 || parts[1] == '00') {
+      return whole;
+    }
+    return '$whole.${parts[1]}';
+  }
 }
 
 class _RevenueUser {
@@ -605,51 +594,10 @@ class _RevenueUser {
     if (parts.isEmpty) {
       return '';
     }
-    if (parts.length == 1)
+    if (parts.length == 1) {
       return parts.first.characters.take(2).toString().toUpperCase();
+    }
     return (parts[0].characters.first + parts[1].characters.first)
         .toUpperCase();
-  }
-}
-
-class _UserAvatarChip extends StatelessWidget {
-  final _RevenueUser user;
-  final bool isFocused;
-  final VoidCallback onTap;
-
-  const _UserAvatarChip({
-    required this.user,
-    required this.isFocused,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
-    final String? specialistAvatar = user.avatar;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: Opacity(
-        opacity: isFocused ? 1.0 : 0.6,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.all(2),
-              child: Avatar(
-                size: 36,
-                backgroundColor: colors.surface,
-                imageUrl: specialistAvatar,
-                border: Border.all(color: user.color, width: 1),
-                name: user.name,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
