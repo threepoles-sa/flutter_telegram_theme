@@ -71,6 +71,7 @@ class HomeCubit extends Cubit<HomeState> {
     salonId: appServices.salon?.id ?? '',
     userId: appServices.user?.id ?? '',
   );
+  Future<Box<dynamic>>? _homeReportsCacheBoxFuture;
 
   HomeCubit() : super(const HomeState());
 
@@ -249,18 +250,23 @@ class HomeCubit extends Cubit<HomeState> {
         }),
       );
 
+      final Map<String, Map<String, dynamic>> reportsToCache =
+          <String, Map<String, dynamic>>{};
+
       for (final dynamic item in fetched) {
         final DateTime day = item['day'] as DateTime;
         final Either<ApiException, List<FinancialReport>> result =
             item['result'] as Either<ApiException, List<FinancialReport>>;
-        result.fold((ApiException _) {}, (List<FinancialReport> reports) async {
+        result.fold((ApiException _) {}, (List<FinancialReport> reports) {
           reportsByDay[day] = reports;
-          await _cacheReportsForKey(
-            cacheBox,
-            _revenueDayCacheKey(day),
+          reportsToCache[_revenueDayCacheKey(day)] = _reportsCachePayload(
             reports,
           );
         });
+      }
+
+      if (reportsToCache.isNotEmpty) {
+        await cacheBox.putAll(reportsToCache);
       }
 
       final List<RevenueUserData> revenueUsers =
@@ -367,11 +373,14 @@ class HomeCubit extends Cubit<HomeState> {
         }),
       );
 
+      final Map<String, Map<String, dynamic>> purchasesToCache =
+          <String, Map<String, dynamic>>{};
+
       for (final dynamic item in monthResults) {
         final DateTime month = item['month'] as DateTime;
         final Either<ApiException, FinancialReport> result =
             item['result'] as Either<ApiException, FinancialReport>;
-        result.fold((ApiException _) {}, (FinancialReport report) async {
+        result.fold((ApiException _) {}, (FinancialReport report) {
           final double amount =
               report.barChartData?.values.fold<double>(
                 0,
@@ -379,12 +388,13 @@ class HomeCubit extends Cubit<HomeState> {
               ) ??
               0;
           purchasesByMonth[month] = amount;
-          await _cacheAmountForKey(
-            cacheBox,
-            _purchasesMonthCacheKey(month),
-            amount,
-          );
+          purchasesToCache[_purchasesMonthCacheKey(month)] =
+              _amountCachePayload(amount);
         });
+      }
+
+      if (purchasesToCache.isNotEmpty) {
+        await cacheBox.putAll(purchasesToCache);
       }
 
       final Either<ApiException, FinancialSummary> summaryResult =
@@ -609,8 +619,14 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
-  Future<Box<dynamic>> _openHomeReportsCacheBox() async =>
-      Hive.openBox<dynamic>(_homeReportsCacheBoxName);
+  Future<Box<dynamic>> _openHomeReportsCacheBox() {
+    _homeReportsCacheBoxFuture ??= Hive.isBoxOpen(_homeReportsCacheBoxName)
+        ? Future<Box<dynamic>>.value(
+            Hive.box<dynamic>(_homeReportsCacheBoxName),
+          )
+        : Hive.openBox<dynamic>(_homeReportsCacheBoxName);
+    return _homeReportsCacheBoxFuture!;
+  }
 
   String _dateKey(DateTime date) {
     final String y = date.year.toString().padLeft(4, '0');
@@ -700,17 +716,6 @@ class HomeCubit extends Cubit<HomeState> {
     return reports;
   }
 
-  Future<void> _cacheReportsForKey(
-    Box<dynamic> box,
-    String key,
-    List<FinancialReport> reports,
-  ) async {
-    await box.put(key, <String, dynamic>{
-      'updatedAt': DateTime.now().toIso8601String(),
-      'reports': _serializeReports(reports),
-    });
-  }
-
   double? _readCachedAmountForKey(Box<dynamic> box, String key) {
     final dynamic raw = box.get(key);
     if (raw is! Map) {
@@ -723,16 +728,16 @@ class HomeCubit extends Cubit<HomeState> {
     return double.tryParse(amountRaw?.toString() ?? '');
   }
 
-  Future<void> _cacheAmountForKey(
-    Box<dynamic> box,
-    String key,
-    double amount,
-  ) async {
-    await box.put(key, <String, dynamic>{
-      'updatedAt': DateTime.now().toIso8601String(),
-      'amount': amount,
-    });
-  }
+  Map<String, dynamic> _reportsCachePayload(List<FinancialReport> reports) =>
+      <String, dynamic>{
+        'updatedAt': DateTime.now().toIso8601String(),
+        'reports': _serializeReports(reports),
+      };
+
+  Map<String, dynamic> _amountCachePayload(double amount) => <String, dynamic>{
+    'updatedAt': DateTime.now().toIso8601String(),
+    'amount': amount,
+  };
 
   List<RevenueUserData> _buildRevenueUsersFromDayReports(
     Map<DateTime, List<FinancialReport>> reportsByDay,
