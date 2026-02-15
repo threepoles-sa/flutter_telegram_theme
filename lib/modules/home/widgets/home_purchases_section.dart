@@ -93,8 +93,7 @@ class _HomePurchasesSectionState extends State<HomePurchasesSection> {
               children: <Widget>[
                 Skeleton.keep(
                   child: HomeSectionHeader(
-                    title: LocaleKeys.purchases.tr(),
-                    description: LocaleKeys.performance_monthly.tr(),
+                    title: LocaleKeys.performance_monthly.tr(),
                   ),
                 ),
                 SizedBox(
