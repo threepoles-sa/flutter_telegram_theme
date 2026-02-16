@@ -288,7 +288,7 @@ class AppRouter extends RootStackRouter {
           restorationId: (RouteMatch route) =>
               '${route.name}-${route.params.get('id')}',
           page: FinancialHistoryRoute.page,
-          path: '${DeepLinks.financialHistory}/:id',
+          path: '${DeepLinks.teamContracts}/:id',
         ),
         AutoRoute(page: FinancialHistoryContractsStandaloneRoute.page),
         AutoRoute(page: FinancialHistoryIncentivesStandaloneRoute.page),
