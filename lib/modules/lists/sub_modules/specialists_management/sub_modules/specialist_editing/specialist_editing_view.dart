@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -144,11 +144,19 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
           onPressed: () => openAppSettings(),
         ),
         onGranted: () async {
-          final Contact? contact = await FlutterContacts.openExternalPick();
+          final String? contactId = await FlutterContacts.native.showPicker();
 
-          if (contact != null) {
-            if (contact.displayName.isNotEmpty) {
-              nameController.text = contact.displayName;
+          if (contactId != null) {
+            final Contact? contact = await FlutterContacts.get(
+              contactId,
+              properties: ContactProperties.all,
+            );
+
+            if (contact == null) {
+              return;
+            }
+            if (contact.displayName.isNotBlank) {
+              nameController.text = contact.displayName ?? '';
               if (context.mounted) {
                 context.read<SpecialistEditingCubit>().setName(
                   contact.displayName,
@@ -156,20 +164,25 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               }
             }
 
-            if (contact.photoFetched) {
-              pickedImage = contact.photo != null
-                  ? PlatformFile(
-                      name: 'contact_photo',
-                      size: contact.photo!.length,
-                      bytes: contact.photo,
-                    )
-                  : null;
-
-              if (pickedImage != null && context.mounted) {
-                context.read<SpecialistEditingCubit>().imageChanged(
-                  pickedImage!,
+            try {
+              final Uint8List? photoBytes = contact.photo?.fullSize;
+              if (photoBytes != null && photoBytes.isNotEmpty) {
+                pickedImage = PlatformFile(
+                  name: 'contact_photo',
+                  size: photoBytes.length,
+                  bytes: photoBytes,
                 );
+
+                if (context.mounted) {
+                  context.read<SpecialistEditingCubit>().imageChanged(
+                    pickedImage!,
+                  );
+                }
+              } else {
+                pickedImage = null;
               }
+            } catch (e, s) {
+              logger.e('Failed to load contact photo', error: e, stackTrace: s);
             }
 
             if (contact.phones.isNotEmpty) {

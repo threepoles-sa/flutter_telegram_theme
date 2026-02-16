@@ -12,6 +12,10 @@ import GoogleMaps
     GMSServices.provideAPIKey("AIzaSyBgcWjlybgs1Ci_hYZ19dor8ehuGm3v6pg")
 
     GeneratedPluginRegistrant.register(with: self)
+
+    if #available(iOS 10.0, *) {
+       UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }

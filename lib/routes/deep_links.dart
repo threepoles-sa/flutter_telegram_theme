@@ -35,13 +35,13 @@ final class DeepLinks {
   static const String specialistDetails = 'specialist-details';
   static const String specialistEditing = 'specialist-editing';
   static const String roleEditing = 'role-editing';
-  static const String financialHistory = 'financial-history';
+  static const String teamContracts = 'team-contracts';
   static const String newContract = 'new-contract';
   static const String newIncentive = 'new-incentive';
   static const String servicesManagement = 'services';
   static const String serviceEditing = 'service-editing';
   static const String servicesPackageEditing = 'services-package-editing';
-  static const String openingHours = 'opening-hours';
+  static const String openingHours = 'working-hours';
   static const String termsAndConditions = 'terms-and-conditions';
   static const String helpCenter = 'help-center';
   static const String switchAccount = 'switch-account';
