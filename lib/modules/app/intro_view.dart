@@ -283,7 +283,7 @@ class _IntroViewState extends State<IntroView>
       ],
       flavor: flavor.name,
       userId: '',
-      currentPathGetter: () => 'intro_screen',
+      currentPathGetter: () => DeepLinks.introScreen,
       userProperties: <String, Object>{'environment': flavor.name},
     );
     GetIt.I.registerSingleton<EventSender>(eventSender);
@@ -719,7 +719,7 @@ class _IntroViewState extends State<IntroView>
       final bool isIntroRoute =
           widget.routeTo == null ||
           widget.routeTo == DeepLinks.introScreen ||
-          widget.routeTo!.contains('intro_screen');
+          widget.routeTo!.contains(DeepLinks.introScreen);
 
       final AuthSettings? authSettings = appServices?.authSettings;
 
