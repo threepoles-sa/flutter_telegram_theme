@@ -86,12 +86,13 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
     return BlocBuilder<HomeCubit, HomeState>(
       buildWhen: (HomeState previous, HomeState current) =>
           previous.revenueQuickFilter != current.revenueQuickFilter ||
-          previous.focusedRevenueUserIndex != current.focusedRevenueUserIndex ||
+          previous.focusedRevenueUserIndices !=
+              current.focusedRevenueUserIndices ||
           previous.revenueUsers != current.revenueUsers ||
           previous.isLoadingRevenueData != current.isLoadingRevenueData,
       builder: (BuildContext context, HomeState state) {
         final QuickDateFilter effectiveFilter = state.revenueQuickFilter;
-        final int? focusedIndex = state.focusedRevenueUserIndex;
+        final List<int> focusedIndices = state.focusedRevenueUserIndices;
         final bool isLoading = state.isLoadingRevenueData;
 
         // Use user's preferred date format for chart tooltips/labels
@@ -183,7 +184,7 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
                               users: users,
                               lineCount: lineCount,
                               dateRange: activeRange,
-                              focusedIndex: focusedIndex,
+                              focusedIndices: focusedIndices,
                               tooltipXIndex: _tooltipXIndex,
                               dateFormat: dateFormat,
                             ),
@@ -199,19 +200,22 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
                         scrollDirection: Axis.horizontal,
                         itemCount: lineCount,
                         shrinkWrap: true,
-                        separatorBuilder: (_, __) => kGap14,
+                        separatorBuilder: (_, __) => kGap10,
                         itemBuilder: (BuildContext context, int index) {
                           final _RevenueUser user = users[index];
-                          final bool isFocused = focusedIndex == index;
+                          final bool singleUser = lineCount == 1;
+                          final bool isFocused =
+                              singleUser || focusedIndices.contains(index);
+                          final VoidCallback? onTap = singleUser
+                              ? null
+                              : () => context
+                                    .read<HomeCubit>()
+                                    .setFocusedRevenueUserIndex(index);
+
                           return _UserAvatarChip(
                             user: user,
                             isFocused: isFocused,
-                            onTap: () {
-                              final int? newIndex = isFocused ? null : index;
-                              context
-                                  .read<HomeCubit>()
-                                  .setFocusedRevenueUserIndex(newIndex);
-                            },
+                            onTap: onTap,
                           );
                         },
                       ),
@@ -230,7 +234,7 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
     required List<_RevenueUser> users,
     required int lineCount,
     DateTimeRange? dateRange,
-    int? focusedIndex,
+    required List<int> focusedIndices,
     int? tooltipXIndex,
     required String dateFormat,
   }) {
@@ -256,7 +260,20 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
       }
     }
 
-    final List<List<double>> rawNumericSeries = users
+    // Determine which users should contribute to chart calculations.
+    final List<_RevenueUser> visibleUsers = focusedIndices.isEmpty
+        ? users
+        : users
+              .asMap()
+              .entries
+              .where(
+                (MapEntry<int, _RevenueUser> e) =>
+                    focusedIndices.contains(e.key),
+              )
+              .map((MapEntry<int, _RevenueUser> e) => e.value)
+              .toList();
+
+    final List<List<double>> rawNumericSeries = visibleUsers
         .map(
           (_RevenueUser e) => e.series
               .where(
@@ -310,12 +327,17 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
         for (final RevenuePoint p in series) _dateOnly(p.time): p.value,
       };
 
-      final bool hasFocus = focusedIndex != null;
-      final bool isFocused = focusedIndex == index;
+      final bool hasActiveSelection = focusedIndices.isNotEmpty;
+      final bool isFocused = focusedIndices.contains(index);
+
+      // When at least one user is selected, hide all non-selected users from the chart
+      if (hasActiveSelection && !isFocused) {
+        // leave userBarIndices[index] empty so tooltip will show 0 for hidden users
+        continue;
+      }
+
       final Color baseColor = users[index].color;
-      final Color lineColor = hasFocus && !isFocused
-          ? baseColor.withOpacity(0.2)
-          : baseColor;
+      final Color lineColor = baseColor;
 
       // Build contiguous segments of FlSpots where data exists; missing
       // dates create gaps because no spot is emitted for that x index.
@@ -346,7 +368,7 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
                         if (spot.x.toInt() == todayIndex) {
                           return FlDotCirclePainter(
                             radius: isFocused ? 4.0 : 3.0,
-                            // color: baseColor,
+                            color: baseColor,
                             strokeWidth: 1,
                             strokeColor: colors.surface,
                           );
@@ -443,9 +465,8 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
         handleBuiltInTouches: true,
         // allow tapping anywhere vertically — resolve nearest X by horizontal distance
         touchSpotThreshold: 1000,
-        distanceCalculator: (Offset touchPoint, Offset spotPoint) {
-          return (touchPoint.dx - spotPoint.dx).abs();
-        },
+        distanceCalculator: (Offset touchPoint, Offset spotPoint) =>
+            (touchPoint.dx - spotPoint.dx).abs(),
         touchTooltipData: LineTouchTooltipData(
           fitInsideHorizontally: true,
           fitInsideVertically: true,
@@ -697,8 +718,24 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
     ];
 
     if (revenueUsers.isNotEmpty) {
-      return List<_RevenueUser>.generate(revenueUsers.length, (int index) {
-        final RevenueUserData u = revenueUsers[index];
+      // Keep original list unchanged — operate on a local mutable copy.
+      final List<RevenueUserData> ordered = List<RevenueUserData>.from(
+        revenueUsers,
+      );
+
+      // Move explicit salon entry (if present) to the front so it appears
+      // first in UI and receives the first palette color.
+      final int salonIndex = ordered.indexWhere(
+        (RevenueUserData r) => r.isSalon,
+      );
+
+      if (salonIndex > 0) {
+        final RevenueUserData salonItem = ordered.removeAt(salonIndex);
+        ordered.insert(0, salonItem);
+      }
+
+      return List<_RevenueUser>.generate(ordered.length, (int index) {
+        final RevenueUserData u = ordered[index];
         return _RevenueUser(
           name: u.name,
           color: palette[index % palette.length],
@@ -819,12 +856,12 @@ class _RevenueUser {
 class _UserAvatarChip extends StatelessWidget {
   final _RevenueUser user;
   final bool isFocused;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _UserAvatarChip({
     required this.user,
     required this.isFocused,
-    required this.onTap,
+    this.onTap,
   });
 
   @override
@@ -838,20 +875,12 @@ class _UserAvatarChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(999),
       child: Opacity(
         opacity: isFocused ? 1.0 : 0.6,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.all(2),
-              child: Avatar(
-                size: 36,
-                backgroundColor: colors.surface,
-                imageUrl: specialistAvatar,
-                border: Border.all(color: user.color, width: 1),
-                name: user.name,
-              ),
-            ),
-          ],
+        child: Avatar(
+          size: 36,
+          backgroundColor: colors.surface,
+          imageUrl: specialistAvatar,
+          border: Border.all(color: user.color, width: 3),
+          name: user.name,
         ),
       ),
     );

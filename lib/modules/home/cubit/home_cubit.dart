@@ -40,6 +40,7 @@ part 'home_state.dart';
 class HomeCubit extends Cubit<HomeState> {
   static const String _homeReportsCacheBoxName = 'home_reports_cache_v1';
   static const String _revenueDayPrefix = 'revenue_day_';
+  static const String _revenueSalonDayPrefix = 'revenue_salon_day_';
   static const String _purchasesMonthPrefix = 'purchases_month_';
   static const String _incomeMonthPrefix = 'income_month_';
 
@@ -214,7 +215,19 @@ class HomeCubit extends Cubit<HomeState> {
 
   /// Set focused revenue user index for highlighting
   void setFocusedRevenueUserIndex(int? index) {
-    emit(state.copyWith(focusedRevenueUserIndex: index));
+    // Toggle behavior for multi-focus: null clears all, otherwise add/remove the index
+    if (index == null) {
+      emit(state.copyWith(focusedRevenueUserIndices: <int>[]));
+      return;
+    }
+
+    final List<int> current = List<int>.from(state.focusedRevenueUserIndices);
+    if (current.contains(index)) {
+      current.remove(index);
+    } else {
+      current.add(index);
+    }
+    emit(state.copyWith(focusedRevenueUserIndices: current));
   }
 
   /// Set focused purchases user index for highlighting
@@ -254,6 +267,7 @@ class HomeCubit extends Cubit<HomeState> {
       final Box<dynamic> cacheBox = await _openHomeReportsCacheBox();
       final Map<DateTime, List<FinancialReport>> reportsByDay =
           <DateTime, List<FinancialReport>>{};
+      final Map<DateTime, double> salonIncomeByDay = <DateTime, double>{};
       final List<DateTime> missingDays = <DateTime>[];
 
       for (final DateTimeRange range in ranges) {
@@ -270,9 +284,22 @@ class HomeCubit extends Cubit<HomeState> {
           reportsByDay[day] = cached;
         }
 
+        final double? cachedSalonIncome = _readCachedAmountForKey(
+          cacheBox,
+          _revenueSalonDayCacheKey(day),
+        );
+        if (cachedSalonIncome != null) {
+          salonIncomeByDay[day] = cachedSalonIncome;
+        }
+
         final bool isCurrentDay = day == today;
         if (cached == null || isCurrentDay) {
           missingDays.add(day);
+        }
+        if (cachedSalonIncome == null || isCurrentDay) {
+          if (!missingDays.contains(day)) {
+            missingDays.add(day);
+          }
         }
       }
 
@@ -280,7 +307,10 @@ class HomeCubit extends Cubit<HomeState> {
       if (reportsByDay.isNotEmpty) {
         emit(
           state.copyWith(
-            revenueUsers: _buildRevenueUsersFromDayReports(reportsByDay),
+            revenueUsers: _buildRevenueUsersFromDayReports(
+              reportsByDay,
+              salonIncomeByDay,
+            ),
             isLoadingRevenueData: true,
           ),
         );
@@ -288,27 +318,69 @@ class HomeCubit extends Cubit<HomeState> {
 
       final List<dynamic> fetched = await Future.wait(
         missingDays.map((DateTime day) async {
-          final Either<ApiException, List<FinancialReport>> result =
-              await _reportRepository.getUsersGeneralReports(
-                startDate: day,
-                endDate: day,
-              );
-          return <String, dynamic>{'day': day, 'result': result};
+          final List<dynamic> dayResults = await Future.wait(<Future<dynamic>>[
+            _reportRepository.getUsersGeneralReports(
+              startDate: day,
+              endDate: day,
+            ),
+            _reportRepository.getGeneralReport(startDate: day, endDate: day),
+          ]);
+
+          return <String, dynamic>{
+            'day': day,
+            'usersResult':
+                dayResults[0] as Either<ApiException, List<FinancialReport>>,
+            'salonResult':
+                dayResults[1] as Either<ApiException, FinancialReport>,
+          };
         }),
       );
 
       final Map<String, Map<String, dynamic>> reportsToCache =
           <String, Map<String, dynamic>>{};
+      final Map<String, Map<String, dynamic>> salonIncomeToCache =
+          <String, Map<String, dynamic>>{};
+
+      bool fallbackUsed = false;
 
       for (final dynamic item in fetched) {
         final DateTime day = item['day'] as DateTime;
-        final Either<ApiException, List<FinancialReport>> result =
-            item['result'] as Either<ApiException, List<FinancialReport>>;
-        result.fold((ApiException _) {}, (List<FinancialReport> reports) {
-          reportsByDay[day] = reports;
-          reportsToCache[_revenueDayCacheKey(day)] = _reportsCachePayload(
-            reports,
-          );
+        final Either<ApiException, List<FinancialReport>> usersResult =
+            item['usersResult'] as Either<ApiException, List<FinancialReport>>;
+        final Either<ApiException, FinancialReport> salonResult =
+            item['salonResult'] as Either<ApiException, FinancialReport>;
+
+        final FinancialReport? fallbackUserReport = salonResult.fold(
+          (ApiException _) => null,
+          (FinancialReport report) => _buildCurrentUserDailyReport(report),
+        );
+
+        usersResult.fold(
+          (ApiException _) {
+            if (fallbackUserReport != null) {
+              fallbackUsed = true;
+              final List<FinancialReport> reports = <FinancialReport>[
+                fallbackUserReport,
+              ];
+              reportsByDay[day] = reports;
+              reportsToCache[_revenueDayCacheKey(day)] = _reportsCachePayload(
+                reports,
+              );
+            }
+          },
+          (List<FinancialReport> reports) {
+            reportsByDay[day] = reports;
+            reportsToCache[_revenueDayCacheKey(day)] = _reportsCachePayload(
+              reports,
+            );
+          },
+        );
+
+        salonResult.fold((ApiException _) {}, (FinancialReport report) {
+          final double salonIncome = report.totalIncome ?? 0;
+          salonIncomeByDay[day] = salonIncome;
+          salonIncomeToCache[_revenueSalonDayCacheKey(day)] =
+              _amountCachePayload(salonIncome);
         });
       }
 
@@ -316,15 +388,56 @@ class HomeCubit extends Cubit<HomeState> {
         await cacheBox.putAll(reportsToCache);
       }
 
-      final List<RevenueUserData> revenueUsers =
-          _buildRevenueUsersFromDayReports(reportsByDay);
+      if (salonIncomeToCache.isNotEmpty) {
+        await cacheBox.putAll(salonIncomeToCache);
+      }
+
+      List<RevenueUserData> revenueUsers = _buildRevenueUsersFromDayReports(
+        reportsByDay,
+        salonIncomeByDay,
+      );
+
+      if (fallbackUsed) {
+        final String currentName = appServices.user?.name ?? '';
+        final List<RevenueUserData> filtered = revenueUsers
+            .where((RevenueUserData u) => u.name == currentName)
+            .toList();
+        if (filtered.isNotEmpty) {
+          revenueUsers = filtered;
+        } else {
+          final List<DateTime> sortedDays = reportsByDay.keys.toList()
+            ..sort((DateTime a, DateTime b) => a.compareTo(b));
+          final List<RevenuePoint> series = <RevenuePoint>[];
+          for (final DateTime d in sortedDays) {
+            final List<FinancialReport> dayReports =
+                reportsByDay[d] ?? const <FinancialReport>[];
+            FinancialReport? found;
+            for (final FinancialReport r in dayReports) {
+              if (r.user?.id == appServices.user?.id) {
+                found = r;
+                break;
+              }
+            }
+            if (found != null) {
+              series.add(RevenuePoint(time: d, value: found.totalIncome ?? 0));
+            }
+          }
+          revenueUsers = <RevenueUserData>[
+            RevenueUserData(
+              name: currentName,
+              series: series,
+              avatarUrl: appServices.user?.imgUrl,
+            ),
+          ];
+        }
+      }
 
       if (revenueUsers.length == 1) {
         emit(
           state.copyWith(
             revenueUsers: revenueUsers,
             isLoadingRevenueData: false,
-            focusedRevenueUserIndex: 0,
+            focusedRevenueUserIndices: <int>[0],
           ),
         );
       } else {
@@ -727,6 +840,9 @@ class HomeCubit extends Cubit<HomeState> {
   String _revenueDayCacheKey(DateTime day) =>
       '${_currentUserId}_${_revenueDayPrefix}${_dateKey(day)}';
 
+  String _revenueSalonDayCacheKey(DateTime day) =>
+      '${_currentUserId}_${_revenueSalonDayPrefix}${_dateKey(day)}';
+
   String _purchasesMonthCacheKey(DateTime month) =>
       '${_currentUserId}_${_purchasesMonthPrefix}${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
 
@@ -845,8 +961,19 @@ class HomeCubit extends Cubit<HomeState> {
     'amount': amount,
   };
 
+  FinancialReport _buildCurrentUserDailyReport(FinancialReport report) {
+    final User? currentUser = appServices.user;
+
+    return FinancialReport(
+      user: currentUser,
+      totalIncome: report.totalIncome,
+      totalPurchases: report.totalPurchases,
+    );
+  }
+
   List<RevenueUserData> _buildRevenueUsersFromDayReports(
     Map<DateTime, List<FinancialReport>> reportsByDay,
+    Map<DateTime, double> salonIncomeByDay,
   ) {
     final Map<String, List<RevenuePoint>> userDataMap =
         <String, List<RevenuePoint>>{};
@@ -859,24 +986,31 @@ class HomeCubit extends Cubit<HomeState> {
       final List<FinancialReport> reports =
           reportsByDay[day] ?? const <FinancialReport>[];
       for (final FinancialReport report in reports) {
-        if (report.user == null ||
-            !report.user!.roles.contains(UserRole.specialist)) {
+        final User? rUser = report.user;
+
+        final bool isCurrentUser = rUser?.id == appServices.user?.id;
+
+        // Include specialists normally — additionally allow the current
+        // logged-in user to appear even if they don't have `specialist` role
+        // (covers the `getGeneralReport` fallback/permission case).
+        if (rUser == null ||
+            (!rUser.roles.contains(UserRole.specialist) && !isCurrentUser)) {
           continue;
         }
 
-        final String userName = report.user?.name ?? 'Unknown';
+        final String userName = rUser.name;
         final double income = report.totalIncome ?? 0.0;
 
         if (!userDataMap.containsKey(userName)) {
           userDataMap[userName] = <RevenuePoint>[];
-          userAvatars[userName] = report.user?.imgUrl ?? '';
+          userAvatars[userName] = rUser.imgUrl ?? '';
         }
 
         userDataMap[userName]!.add(RevenuePoint(time: day, value: income));
       }
     }
 
-    return userDataMap.entries
+    final List<RevenueUserData> users = userDataMap.entries
         .map(
           (MapEntry<String, List<RevenuePoint>> entry) => RevenueUserData(
             name: entry.key,
@@ -885,6 +1019,34 @@ class HomeCubit extends Cubit<HomeState> {
           ),
         )
         .toList();
+
+    if (salonIncomeByDay.isNotEmpty) {
+      // Only expose salon-level daily series to admin users (super-admin).
+      final bool isAdmin =
+          appServices.user?.roles.any((r) => r.isAdmin) ?? false;
+      if (isAdmin) {
+        final List<DateTime> sortedSalonDays = salonIncomeByDay.keys.toList()
+          ..sort((DateTime a, DateTime b) => a.compareTo(b));
+
+        final List<RevenuePoint> salonSeries = sortedSalonDays
+            .map(
+              (DateTime day) =>
+                  RevenuePoint(time: day, value: salonIncomeByDay[day] ?? 0),
+            )
+            .toList();
+
+        users.add(
+          RevenueUserData(
+            name: appServices.salon?.name ?? LocaleKeys.salon.tr(),
+            series: salonSeries,
+            avatarUrl: appServices.salon?.imagePath,
+            isSalon: true,
+          ),
+        );
+      }
+    }
+
+    return users;
   }
 
   List<RevenueUserData> _buildPurchasesUsers({

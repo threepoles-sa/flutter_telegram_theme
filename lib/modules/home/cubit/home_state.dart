@@ -14,7 +14,7 @@ class HomeState extends Equatable {
   final bool isLoadingSummary;
   final QuickDateFilter revenueQuickFilter;
   final QuickDateFilter purchasesQuickFilter;
-  final int? focusedRevenueUserIndex;
+  final List<int> focusedRevenueUserIndices;
   final int? focusedPurchasesUserIndex;
   final bool isLoadingRevenueData;
   final bool isLoadingPurchasesData;
@@ -38,7 +38,7 @@ class HomeState extends Equatable {
     this.isLoadingSummary = false,
     this.revenueQuickFilter = QuickDateFilter.currentWeek,
     this.purchasesQuickFilter = QuickDateFilter.currentWeek,
-    this.focusedRevenueUserIndex,
+    this.focusedRevenueUserIndices = const <int>[],
     this.focusedPurchasesUserIndex,
     this.isLoadingRevenueData = false,
     this.isLoadingPurchasesData = false,
@@ -65,7 +65,7 @@ class HomeState extends Equatable {
     QuickDateFilter? purchasesQuickFilter,
     bool clearFocusedRevenueUserIndex = false,
     bool clearFocusedPurchasesUserIndex = false,
-    int? focusedRevenueUserIndex,
+    List<int>? focusedRevenueUserIndices,
     int? focusedPurchasesUserIndex,
     bool? isLoadingRevenueData,
     bool? isLoadingPurchasesData,
@@ -88,9 +88,9 @@ class HomeState extends Equatable {
     isLoadingSummary: isLoadingSummary ?? this.isLoadingSummary,
     revenueQuickFilter: revenueQuickFilter ?? this.revenueQuickFilter,
     purchasesQuickFilter: purchasesQuickFilter ?? this.purchasesQuickFilter,
-    focusedRevenueUserIndex: clearFocusedRevenueUserIndex
-        ? null
-        : focusedRevenueUserIndex ?? this.focusedRevenueUserIndex,
+    focusedRevenueUserIndices: clearFocusedRevenueUserIndex
+        ? <int>[]
+        : focusedRevenueUserIndices ?? this.focusedRevenueUserIndices,
     focusedPurchasesUserIndex: clearFocusedPurchasesUserIndex
         ? null
         : focusedPurchasesUserIndex ?? this.focusedPurchasesUserIndex,
@@ -119,7 +119,7 @@ class HomeState extends Equatable {
     isLoadingSummary,
     revenueQuickFilter,
     purchasesQuickFilter,
-    focusedRevenueUserIndex,
+    focusedRevenueUserIndices,
     focusedPurchasesUserIndex,
     isLoadingAppointments,
     isLoadingRevenueData,
@@ -162,13 +162,15 @@ class RevenueUserData extends Equatable {
   final String name;
   final List<RevenuePoint> series;
   final String? avatarUrl;
+  final bool isSalon;
 
   const RevenueUserData({
     required this.name,
     required this.series,
     this.avatarUrl,
+    this.isSalon = false,
   });
 
   @override
-  List<Object?> get props => <Object?>[name, series, avatarUrl];
+  List<Object?> get props => <Object?>[name, series, avatarUrl, isSalon];
 }
