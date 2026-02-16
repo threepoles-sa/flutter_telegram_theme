@@ -33,6 +33,9 @@ import 'package:salon_template/modules/reservation_management/cubit/reservation_
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/compact_setup_card.dart';
+import 'package:salon_template/widgets/entity_card.dart';
+import 'package:salon_template/widgets/entity_grid.dart';
+import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/language_selector_widget.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
@@ -52,6 +55,7 @@ import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -181,6 +185,97 @@ class ListsView extends StatelessWidget {
       ),
     );
     updateFn();
+  }
+
+  Future<void> _showBranchesPickerSheet(BuildContext context) async {
+    final ListsCubit listsCubit = context.read<ListsCubit>();
+    final StackRouter appRouter = context.appRouter;
+
+    listsCubit.loadCurrentOrganizationBranches();
+
+    await CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.change_salon.tr(),
+      height: 560,
+      widget: (BuildContext sheetContext) => BlocProvider.value(
+        value: listsCubit,
+        child: BlocBuilder<ListsCubit, ListsState>(
+          buildWhen: (ListsState previous, ListsState current) =>
+              previous.currentOrganizationBranches !=
+                  current.currentOrganizationBranches ||
+              previous.branchesRequestStatus != current.branchesRequestStatus ||
+              previous.branchesErrorMessage != current.branchesErrorMessage ||
+              previous.salon != current.salon,
+          builder: (BuildContext context, ListsState state) {
+            final bool isLoading =
+                state.branchesRequestStatus == RequestStatus.loading;
+            final List<Salon>? branches = state.currentOrganizationBranches;
+
+            return SafeArea(
+              top: false,
+              child: Column(
+                children: <Widget>[
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: isLoading && branches == null
+                          ? EntityGrid<Salon>(
+                              isLoading: true,
+                              itemBuilder: (BuildContext _, Salon __) =>
+                                  const SizedBox.shrink(),
+                            )
+                          : (branches == null || branches.isEmpty)
+                          ? EmptyState(title: LocaleKeys.there_is_no_data.tr())
+                          : EntityGrid<Salon>(
+                              items: branches,
+                              itemBuilder: (BuildContext _, Salon branch) =>
+                                  EntityCard(
+                                    title: branch.name,
+                                    address: branch.placeGeometry?.address
+                                        ?.trim(),
+                                    imageUrl: branch.imagePath,
+                                    selected: branch.id == state.salon.id,
+                                    onTap: () async {
+                                      await listsCubit.selectBranchFromSheet(
+                                        branch,
+                                      );
+                                      if (sheetContext.mounted) {
+                                        Navigator.of(sheetContext).maybePop();
+                                      }
+                                    },
+                                  ),
+                            ),
+                    ),
+                  ),
+
+                  if (state.branchesErrorMessage.isNotBlank)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        state.branchesErrorMessage ?? '',
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(color: kRedColor),
+                      ),
+                    ),
+
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 16),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(sheetContext).maybePop();
+                        appRouter.push(const BranchesBaseRoute());
+                      },
+                      child: Text(LocaleKeys.show_more.tr()),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -335,7 +430,7 @@ class ListsView extends StatelessWidget {
                                   ? appRouter.push(const SwitchAccountRoute())
                                   : null,
                             ),
-                            
+
                             // Switch Branch
                             PatternGridTile(
                               position: PatternGridTilePosition.middle,
@@ -348,7 +443,7 @@ class ListsView extends StatelessWidget {
                               ),
                               borderSides: borderSides,
                               title: LocaleKeys.change_salon.tr(),
-                              onTap: () => context.router.push(const BranchesBaseRoute()),
+                              onTap: () => _showBranchesPickerSheet(context),
                             ),
                             PatternGridTile(
                               position: PatternGridTilePosition.middle,
@@ -1305,49 +1400,54 @@ class ListsView extends StatelessWidget {
                             ),
                       ),
 
-                      
-                    if (flavor.isNotProduction)
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text('User Data: ', style: textTheme.titleLarge),
-                              kVerticalSpace,
-                              SelectableText(
-                                user
-                                    .toJson()
-                                    .entries
-                                    .map(
-                                      (MapEntry<String, dynamic> e) =>
-                                          '${e.key}: ${e.value}',
-                                    )
-                                    .join('\n'),
-                                textDirection: TextDirection.ltr,
-                                style: textTheme.titleMedium,
-                              ),
-                              kVerticalSpace,
-                              kVerticalSpace,
-                              Text('Salon Data: ', style: textTheme.titleLarge),
-                              kVerticalSpace,
-                              SelectableText(
-                                salon
-                                    .toJson()
-                                    .entries
-                                    .map(
-                                      (MapEntry<String, dynamic> e) =>
-                                          '${e.key}: ${e.value}',
-                                    )
-                                    .join('\n'),
-                                textDirection: TextDirection.ltr,
-                                style: textTheme.titleMedium,
-                              ),
-                            ],
+                      if (flavor.isNotProduction)
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'User Data: ',
+                                  style: textTheme.titleLarge,
+                                ),
+                                kVerticalSpace,
+                                SelectableText(
+                                  user
+                                      .toJson()
+                                      .entries
+                                      .map(
+                                        (MapEntry<String, dynamic> e) =>
+                                            '${e.key}: ${e.value}',
+                                      )
+                                      .join('\n'),
+                                  textDirection: TextDirection.ltr,
+                                  style: textTheme.titleMedium,
+                                ),
+                                kVerticalSpace,
+                                kVerticalSpace,
+                                Text(
+                                  'Salon Data: ',
+                                  style: textTheme.titleLarge,
+                                ),
+                                kVerticalSpace,
+                                SelectableText(
+                                  salon
+                                      .toJson()
+                                      .entries
+                                      .map(
+                                        (MapEntry<String, dynamic> e) =>
+                                            '${e.key}: ${e.value}',
+                                      )
+                                      .join('\n'),
+                                  textDirection: TextDirection.ltr,
+                                  style: textTheme.titleMedium,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   );
                 },
