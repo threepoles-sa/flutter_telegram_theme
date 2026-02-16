@@ -58,6 +58,7 @@ final class DeepLinks {
   static const String shareekWhatsChat = 'chat';
   static const String shareekWhatsConfig = 'bot-config';
   static const String reservationWebsiteManagement = 'appointment-website';
+  static const String appearance = 'appearance';
 
   // **************************
   // * App links              *
