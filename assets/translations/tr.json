@@ -1459,6 +1459,19 @@
   "summary_for_salon": "Salon özeti",
   "home_quick_booking": "Hızlı rezervasyon",
   "home_add_reservation_now": "Şimdi rezervasyon ekleyin",
+  "home": {
+    "trial": {
+      "confirm_title": "Ücretsiz denemeyi başlat",
+      "confirm_message": "Ücretsiz denemenizi şimdi başlatmak ister misiniz?",
+      "confirm_action": "Ücretsiz denemeyi başlat",
+      "start": "Ücretsiz denemeyi başlat",
+      "requesting": "İstek gönderiliyor...",
+      "requested": "İstendi",
+      "unavailable": "Deneme kullanılamıyor",
+      "success_message": "Deneme başarıyla istendi",
+      "failure_message": "Deneme isteği başarısız oldu"
+    }
+  },
   "reservation_website_management": {
     "title": "Randevu Sitesi",
     "current_link": "Geçerli bağlantı",

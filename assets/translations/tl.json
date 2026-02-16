@@ -1459,6 +1459,19 @@
   "summary_for_salon": "Buod para sa salon",
   "home_quick_booking": "Mabilis na booking",
   "home_add_reservation_now": "Magdagdag ng mga reserbasyon ngayon",
+  "home": {
+    "trial": {
+      "confirm_title": "Simulan ang libreng pagsubok",
+      "confirm_message": "Nais mo bang simulan ang iyong libreng pagsubok ngayon?",
+      "confirm_action": "Simulan ang libreng pagsubok",
+      "start": "Simulan ang libreng pagsubok",
+      "requesting": "Nire-request...",
+      "requested": "Na-request",
+      "unavailable": "Hindi available ang pagsubok",
+      "success_message": "Matagumpay na na-request ang pagsubok",
+      "failure_message": "Nabigo ang pag-request ng pagsubok"
+    }
+  },
   "reservation_website_management": {
     "title": "Website ng mga appointment",
     "current_link": "Kasalukuyang link",

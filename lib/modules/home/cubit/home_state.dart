@@ -24,6 +24,11 @@ class HomeState extends Equatable {
   final List<Service> allServices;
   final List<ServicesPackage> allServicesPackages;
 
+  // Premium / trial information
+  final bool isTrialAvailable;
+  final RequestStatus trialRequestStatus;
+  final String? trialRequestError;
+
   const HomeState({
     this.user,
     this.profileCompletion = 0.8,
@@ -47,6 +52,9 @@ class HomeState extends Equatable {
     this.specialists = const <User>[],
     this.allServices = const <Service>[],
     this.allServicesPackages = const <ServicesPackage>[],
+    this.isTrialAvailable = false,
+    this.trialRequestStatus = RequestStatus.initial,
+    this.trialRequestError,
   });
 
   HomeState copyWith({
@@ -74,6 +82,10 @@ class HomeState extends Equatable {
     List<User>? specialists,
     List<Service>? allServices,
     List<ServicesPackage>? allServicesPackages,
+    bool? isTrialAvailable,
+    RequestStatus? trialRequestStatus,
+    String? trialRequestError,
+    bool clearTrialRequestError = false,
   }) => HomeState(
     user: user ?? this.user,
     profileCompletion: profileCompletion ?? this.profileCompletion,
@@ -102,6 +114,11 @@ class HomeState extends Equatable {
     specialists: specialists ?? this.specialists,
     allServices: allServices ?? this.allServices,
     allServicesPackages: allServicesPackages ?? this.allServicesPackages,
+    isTrialAvailable: isTrialAvailable ?? this.isTrialAvailable,
+    trialRequestStatus: trialRequestStatus ?? this.trialRequestStatus,
+    trialRequestError: clearTrialRequestError
+        ? null
+        : trialRequestError ?? this.trialRequestError,
   );
 
   @override
@@ -128,6 +145,9 @@ class HomeState extends Equatable {
     specialists,
     allServices,
     allServicesPackages,
+    isTrialAvailable,
+    trialRequestStatus,
+    trialRequestError,
   ];
 }
 

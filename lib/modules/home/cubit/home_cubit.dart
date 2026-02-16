@@ -34,6 +34,8 @@ import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
 
 part 'home_state.dart';
 
@@ -125,6 +127,9 @@ class HomeCubit extends Cubit<HomeState> {
     // Load promo banners from Firebase Remote Config
     final Future<void> promoFuture = _loadPromoBanners().then((_) {});
 
+    // Check trial availability for premium promo
+    final Future<void> trialFuture = checkTrialAvailability();
+
     // 1- Load user data from AppService
     try {
       final User? user = GetIt.I<AppServices>().user;
@@ -173,6 +178,7 @@ class HomeCubit extends Cubit<HomeState> {
       monthlyFuture,
       upcomingFuture,
       promoFuture,
+      trialFuture,
     ]);
   }
 
@@ -211,6 +217,70 @@ class HomeCubit extends Cubit<HomeState> {
   void setPurchasesQuickFilter(QuickDateFilter filter) {
     emit(state.copyWith(purchasesQuickFilter: filter));
     loadMonthlyReportsData();
+  }
+
+  /// Check whether free trial is available for the current user
+  Future<void> checkTrialAvailability() async {
+    _ensureActiveAccountContext();
+    try {
+      final SubscriptionManagementRepository repo =
+          SubscriptionManagementRepository(
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            salonId: appServices.salon?.id ?? '',
+            userId: appServices.user?.id ?? '',
+          );
+
+      final Either<ApiException, bool> result = await repo.isTrialAvailable();
+      result.fold(
+        (ApiException _) => emit(state.copyWith(isTrialAvailable: false)),
+        (bool available) => emit(state.copyWith(isTrialAvailable: available)),
+      );
+    } catch (e) {
+      emit(state.copyWith(isTrialAvailable: false));
+    }
+  }
+
+  /// Request a free trial for the current user
+  Future<void> requestTrial() async {
+    _ensureActiveAccountContext();
+    emit(
+      state.copyWith(
+        trialRequestStatus: RequestStatus.loading,
+        clearTrialRequestError: true,
+      ),
+    );
+    try {
+      final SubscriptionManagementRepository repo =
+          SubscriptionManagementRepository(
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            salonId: appServices.salon?.id ?? '',
+            userId: appServices.user?.id ?? '',
+          );
+
+      final Either<ApiException, void> result = await repo.requestTrial();
+      result.fold(
+        (ApiException error) => emit(
+          state.copyWith(
+            trialRequestStatus: RequestStatus.failure,
+            trialRequestError: error.message,
+          ),
+        ),
+        (_) => emit(
+          state.copyWith(
+            trialRequestStatus: RequestStatus.success,
+            isTrialAvailable: false,
+            clearTrialRequestError: true,
+          ),
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          trialRequestStatus: RequestStatus.failure,
+          trialRequestError: e.toString(),
+        ),
+      );
+    }
   }
 
   /// Set focused revenue user index for highlighting

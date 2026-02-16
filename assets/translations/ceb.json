@@ -1457,6 +1457,19 @@
   "summary_for_salon": "Sumaryo para sa salon",
   "home_quick_booking": "Paspas nga booking",
   "home_add_reservation_now": "Idugang ang mga reserbasyon karon",
+  "home": {
+    "trial": {
+      "confirm_title": "Sugdi ang libre nga pagsulay",
+      "confirm_message": "Gusto ba nimo sugdan ang imong libre nga pagsulay karon?",
+      "confirm_action": "Sugdi ang libre nga pagsulay",
+      "start": "Sugdi ang libre nga pagsulay",
+      "requesting": "Nag-request...",
+      "requested": "Gire-request",
+      "unavailable": "Walay magamit nga pagsulay",
+      "success_message": "Malampuson nga na-request ang pagsulay",
+      "failure_message": "Napakyas ang pag-request sa pagsulay"
+    }
+  },
   "reservation_website_management": {
     "title": "Site sa mga appointment",
     "current_link": "Karon nga link",

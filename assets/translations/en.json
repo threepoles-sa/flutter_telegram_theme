@@ -1612,5 +1612,18 @@
   "payment_result_cancelled_message": "Your payment was cancelled. Please try again if you wish to subscribe.",
   "payment_result_not_found_title": "Transaction Not Found",
   "payment_result_not_found_message": "Transaction not found. This payment link may be invalid or expired. Please contact support if you were charged.",
+  "home": {
+    "trial": {
+      "confirm_title": "Start free trial",
+      "confirm_message": "Do you want to start your free trial now?",
+      "confirm_action": "Start free trial",
+      "start": "Start free trial",
+      "requesting": "Requesting...",
+      "requested": "Requested",
+      "unavailable": "Trial is not available",
+      "success_message": "Trial requested successfully",
+      "failure_message": "Failed to request trial"
+    }
+  },
   "team_and_contracts": "Team & Contracts"
 }

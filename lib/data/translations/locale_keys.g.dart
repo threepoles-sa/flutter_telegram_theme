@@ -1582,5 +1582,16 @@ abstract class  LocaleKeys {
   static const payment_result_cancelled_message = 'payment_result_cancelled_message';
   static const payment_result_not_found_title = 'payment_result_not_found_title';
   static const payment_result_not_found_message = 'payment_result_not_found_message';
+  static const home_trial_confirm_title = 'home.trial.confirm_title';
+  static const home_trial_confirm_message = 'home.trial.confirm_message';
+  static const home_trial_confirm_action = 'home.trial.confirm_action';
+  static const home_trial_start = 'home.trial.start';
+  static const home_trial_requesting = 'home.trial.requesting';
+  static const home_trial_requested = 'home.trial.requested';
+  static const home_trial_unavailable = 'home.trial.unavailable';
+  static const home_trial_success_message = 'home.trial.success_message';
+  static const home_trial_failure_message = 'home.trial.failure_message';
+  static const home_trial = 'home.trial';
+  static const home = 'home';
 
 }

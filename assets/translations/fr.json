@@ -1021,7 +1021,7 @@
   "retry": "Réessayer",
   "no_internet_connection": "Pas d'Internet",
   "contract_deactivated_at": "Contrat désactivé le",
-  "no_active_contract": "Il n\'y a pas de contrat actif",
+  "no_active_contract": "Il n'y a pas de contrat actif",
   "no_active_contract_description": "Créez des contrats pour votre équipe afin de gérer et de suivre facilement les rapports financiers du salon.",
   "share_app": "Partager l'application",
   "share_code": "Partager le code",
@@ -1459,6 +1459,19 @@
   "summary_for_salon": "Résumé du salon",
   "home_quick_booking": "Réservation rapide",
   "home_add_reservation_now": "Ajoutez des réservations maintenant",
+  "home": {
+    "trial": {
+      "confirm_title": "Démarrer l'essai gratuit",
+      "confirm_message": "Voulez-vous démarrer votre essai gratuit maintenant ?",
+      "confirm_action": "Démarrer l'essai gratuit",
+      "start": "Démarrer l'essai gratuit",
+      "requesting": "Demande en cours...",
+      "requested": "Demandé",
+      "unavailable": "L'essai n'est pas disponible",
+      "success_message": "Essai demandé avec succès",
+      "failure_message": "Échec de la demande d'essai"
+    }
+  },
   "reservation_website_management": {
     "title": "Site de rendez-vous",
     "current_link": "Lien actuel",

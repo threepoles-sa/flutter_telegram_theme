@@ -1459,6 +1459,19 @@
   "summary_for_salon": "سیلون کا خلاصہ",
   "home_quick_booking": "فوری بکنگ",
   "home_add_reservation_now": "ابھی ریزرویشن شامل کریں",
+  "home": {
+    "trial": {
+      "confirm_title": "مفت آزمائش شروع کریں",
+      "confirm_message": "کیا آپ اپنی مفت آزمائش ابھی شروع کرنا چاہیں گے؟",
+      "confirm_action": "مفت آزمائش شروع کریں",
+      "start": "مفت آزمائش شروع کریں",
+      "requesting": "درخواست کی جا رہی ہے...",
+      "requested": "درخواست بھیجی گئی",
+      "unavailable": "آزمائش دستیاب نہیں ہے",
+      "success_message": "آزمائش کامیابی سے درخواست کی گئی",
+      "failure_message": "آزمائش کی درخواست ناکام رہی"
+    }
+  },
   "reservation_website_management": {
     "title": "ملاقاتوں کی سائٹ",
     "current_link": "موجودہ لنک",
