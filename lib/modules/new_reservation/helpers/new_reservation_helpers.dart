@@ -1081,7 +1081,7 @@ final class NewReservationHelpers {
 
         final bool isServiceRequiredButNotSelected =
             isDone &&
-            !(salonSettings.enableBookWithoutService) &&
+            // !(salonSettings.enableBookWithoutService) &&
             state.selectedServices.isEmpty &&
             state.selectedServicesPackages.isEmpty;
 
