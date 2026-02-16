@@ -165,7 +165,7 @@ dependencies:
 
   playx_version_update: ^1.0.1
   flutter_colorpicker: ^1.1.0
-  material_color_utilities: ^0.11.1
+  material_color_utilities: ^0.13.0
   reorderables: ^0.6.0
 
 dev_dependencies:
