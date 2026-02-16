@@ -1129,14 +1129,14 @@ class ListsView extends StatelessWidget {
                                     context.pushRoute(HelpCenterRoute()),
                               ),
 
-                            if (flavor.isNotProduction)
-                              PatternGridTile(
-                                icon: FontAwesomeIcons.whatsapp,
-                                title: LocaleKeys.shareek_whats.tr(),
-                                onTap: () => context.pushRoute(
-                                  const ShareekWhatsRoute(),
-                                ),
-                              ),
+                            // if (flavor.isNotProduction)
+                            //   PatternGridTile(
+                            //     icon: FontAwesomeIcons.whatsapp,
+                            //     title: LocaleKeys.shareek_whats.tr(),
+                            //     onTap: () => context.pushRoute(
+                            //       const ShareekWhatsRoute(),
+                            //     ),
+                            //   ),
                            ],
                         ),
                       ),
