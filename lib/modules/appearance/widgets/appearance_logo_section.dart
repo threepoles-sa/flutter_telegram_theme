@@ -8,7 +8,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/injections/injection.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -123,12 +125,31 @@ class AppearanceLogoSection extends StatelessWidget {
         await DeviceHelper.pickImage();
 
     result.fold(
-      (String error) => CustomSnackBar.error(context, message: error),
-      (FilePickerResult? pickerResult) {
+      (String error) {
+        if (context.mounted) {
+          CustomSnackBar.error(context, message: error);
+        }
+      },
+      (FilePickerResult? pickerResult) async {
+        if (!context.mounted) {
+          return;
+        }
         if (pickerResult != null && pickerResult.files.isNotEmpty) {
-          context.read<AppearanceCubit>().updateLogoImage(
-            pickerResult.files.first,
-          );
+          PlatformFile pickedFile = pickerResult.files.first;
+
+          final PlatformFile? compressed =
+              await getIt<ImageCompressionService>().compressImage(
+                platformFile: pickedFile,
+                quality: 60,
+              );
+
+          if (compressed != null) {
+            pickedFile = compressed;
+          }
+
+          if (context.mounted) {
+            context.read<AppearanceCubit>().updateLogoImage(pickedFile);
+          }
         }
       },
     );

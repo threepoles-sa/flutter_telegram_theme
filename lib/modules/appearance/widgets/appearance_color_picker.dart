@@ -160,26 +160,38 @@ class _ColorCircle extends StatelessWidget {
   final bool showEditIcon;
 
   @override
-  Widget build(BuildContext context) => Skeleton.leaf(
-    child: GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        child: isSelected
-            ? const Icon(Icons.check, color: Colors.white, size: 20)
-            : showEditIcon
-            ? Icon(
-                Icons.edit,
-                color: Colors.white.withValues(alpha: 0.8),
-                size: 16,
-              )
-            : null,
+  Widget build(BuildContext context) {
+    final Color iconColor =
+        color.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+
+    return Skeleton.leaf(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: Colors.black.withValues(alpha: 0.1),
+              width: 1.2,
+            ),
+          ),
+          child: isSelected
+              ? Icon(Icons.check, color: iconColor, size: 20)
+              : showEditIcon
+              ? Icon(
+                  Icons.edit,
+                  color: iconColor.withValues(alpha: 0.8),
+                  size: 16,
+                )
+              : null,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _ShimmerCircle extends StatelessWidget {

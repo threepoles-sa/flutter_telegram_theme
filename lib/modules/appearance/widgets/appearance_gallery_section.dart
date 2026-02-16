@@ -11,7 +11,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/injections/injection.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 import 'package:salon_template/modules/appearance/model/salon_attribute.dart';
@@ -293,9 +295,22 @@ class AppearanceGallerySection extends StatelessWidget {
 
     result.fold(
       (String error) => CustomSnackBar.error(context, message: error),
-      (FilePickerResult? pickerResult) {
+      (FilePickerResult? pickerResult) async {
         if (pickerResult != null && pickerResult.files.isNotEmpty) {
-          context.read<AppearanceCubit>().addGalleryImages(pickerResult.files);
+          final List<PlatformFile> compressedFiles = await Future.wait(
+            pickerResult.files.map((PlatformFile file) async {
+              final PlatformFile? compressed =
+                  await getIt<ImageCompressionService>().compressImage(
+                    platformFile: file,
+                    quality: 70,
+                  );
+              return compressed ?? file;
+            }),
+          );
+
+          if (context.mounted) {
+            context.read<AppearanceCubit>().addGalleryImages(compressedFiles);
+          }
         }
       },
     );
