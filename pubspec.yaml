@@ -54,7 +54,7 @@ dependencies:
   share_plus: ^11.0.0
   event_tracker:
     path: ../tp_flutter_packages/packages/event_tracker
-  flutter_contacts: ^1.1.9+2
+  flutter_contacts: ^2.0.0-beta.2
   dynamic_page:
     path: ../tp_flutter_packages/packages/dynamic_page
   # in_app_whatsapp:
