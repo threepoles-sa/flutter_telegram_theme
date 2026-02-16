@@ -19,7 +19,7 @@ class IndicatorButton extends StatelessWidget {
   final double buttonRadius;
 
   final double maxWidth;
-  final Color bgColor;
+  final Color? bgColor;
   final Color? textColor;
   final bool outlined;
   final Color? borderColor;
@@ -35,25 +35,120 @@ class IndicatorButton extends StatelessWidget {
     this.buttonRadius = kBorderRadius,
     this.onLoadingText = '',
     this.maxWidth = double.maxFinite,
-    this.bgColor = kBlackColor,
+    this.bgColor,
     this.outlined = false,
     this.borderColor,
     this.icon,
-    this.textColor = kWhiteColor,
+    this.textColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final Color effectiveTextColor =
-        textColor ??
+    final ThemeData theme = Theme.of(context);
+
+    // Determine colors from theme when not explicitly provided
+    final Color resolvedBg =
+        bgColor ??
         (outlined
-            ? (borderColor ?? kWhiteColor)
-            : ((bgColor.computeLuminance() > 0.5) ? kBlackColor : kWhiteColor));
+            ? (theme.outlinedButtonTheme.style?.backgroundColor?.resolve(
+                    <WidgetState>{},
+                  ) ??
+                  theme.colorScheme.primary)
+            : kBlackColor);
+    final Color resolvedBorder =
+        borderColor ??
+        theme.outlinedButtonTheme.style?.side
+            ?.resolve(<WidgetState>{})
+            ?.color ??
+        theme.colorScheme.primary;
+    final Color resolvedOnBg =
+        textColor ??
+        (resolvedBg.computeLuminance() > 0.5 ? Colors.black : Colors.white);
+    final Color resolvedOutlinedText = textColor ?? resolvedBorder;
 
     final TextStyle textStyle = context.textTheme.titleMedium!.copyWith(
-      color: effectiveTextColor,
+      color: outlined ? resolvedOutlinedText : resolvedOnBg,
       fontWeight: FontWeight.w500,
     );
+
+    // When outlined, render a native OutlinedButton for consistent fallback styling
+    if (outlined) {
+      return Skeleton.leaf(
+        child: Align(
+          alignment: alignment,
+          child: SizedBox(
+            height: kButtonHeight,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: resolvedBorder, width: 2),
+                backgroundColor: Colors.transparent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(buttonRadius),
+                ),
+                padding: EdgeInsets.zero,
+                foregroundColor: resolvedOutlinedText,
+              ),
+              onPressed: isEnabled && !isLoading ? onPressed : null,
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  switchInCurve: Curves.easeOutCubic,
+                  layoutBuilder:
+                      (Widget? currentChild, List<Widget> previousChildren) =>
+                          currentChild ?? const SizedBox.shrink(),
+                  transitionBuilder:
+                      (Widget child, Animation<double> animation) =>
+                          FadeTransition(
+                            opacity: animation,
+                            child: ScaleTransition(
+                              scale: Tween<double>(
+                                begin: 0.98,
+                                end: 1.0,
+                              ).animate(animation),
+                              child: child,
+                            ),
+                          ),
+                  child: isLoading
+                      ? DotsLoader(
+                          key: const ValueKey<String>('loader'),
+                          count: 5,
+                          dotSize: 6,
+                          gap: 5,
+                          color: resolvedOutlinedText,
+                          textColor: resolvedOutlinedText,
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            if (icon != null) ...<Widget>[
+                              icon!,
+                              const SizedBox(width: 8),
+                            ],
+                            Flexible(
+                              child: AutoSizeText(
+                                key: const ValueKey<String>('label'),
+                                text,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                                style: textStyle.copyWith(
+                                  color: textColor ?? resolvedOutlinedText,
+                                ),
+                                maxLines: 2,
+                                softWrap: true,
+                                minFontSize: 10,
+                                wrapWords: false,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Skeleton.leaf(
       child: Align(
@@ -63,18 +158,9 @@ class IndicatorButton extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeInOut,
           decoration: BoxDecoration(
-            color: outlined
-                ? Colors.transparent
-                : (isEnabled ? bgColor : bgColor.withValues(alpha: 0.5)),
+            color: (isEnabled ? resolvedBg : resolvedBg.withValues(alpha: 0.5)),
             borderRadius: BorderRadius.circular(buttonRadius),
-            border: outlined
-                ? Border.all(
-                    color: (isEnabled
-                        ? (borderColor ?? effectiveTextColor)
-                        : (borderColor ?? effectiveTextColor).withValues(alpha: 0.6)),
-                    width: 2,
-                  )
-                : null,
+            border: Border.all(color: resolvedBg, width: 2),
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -106,8 +192,8 @@ class IndicatorButton extends StatelessWidget {
                           count: 5,
                           dotSize: 6,
                           gap: 5,
-                          color: effectiveTextColor,
-                          textColor: effectiveTextColor,
+                          color: resolvedOnBg,
+                          textColor: resolvedOnBg,
                         )
                       : Row(
                           mainAxisSize: MainAxisSize.min,

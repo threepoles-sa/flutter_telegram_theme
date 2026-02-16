@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -7,23 +6,29 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
+import 'package:lottie/lottie.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/invitations/invitation_request.dart';
+import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/branches/cubit/branches_cubit.dart';
 import 'package:salon_template/modules/branches/widgets/organization_card.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -31,10 +36,12 @@ import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 
 @RoutePage()
 class BranchesView extends StatefulWidget {
-  final String? invitationCode;
+  /// The public invitation code for joining a salon.
+  final String? salonInvitationCode;
+
   const BranchesView({
     super.key,
-    @QueryParam('invite_code') this.invitationCode,
+    @QueryParam('salon_code') this.salonInvitationCode,
   });
 
   @override
@@ -175,7 +182,7 @@ class _BranchesViewState extends State<BranchesView> {
               salonId: salonId,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
-            inviteCode: widget.invitationCode,
+            salonInvitationCode: widget.salonInvitationCode,
           )..loadBranches(),
           child: MultiBlocListener(
             listeners: <BlocListener<dynamic, dynamic>>[
@@ -185,11 +192,7 @@ class _BranchesViewState extends State<BranchesView> {
                     previous.joinStatus != current.joinStatus ||
                     previous.errorMessage != current.errorMessage,
                 listener: (BuildContext context, BranchesState state) {
-                  if (state.joinStatus.isFailure &&
-                      widget.invitationCode != null &&
-                      state.errorMessage != null) {
-                    context.showErrorSnackBar(message: state.errorMessage!);
-                  } else if (state.joinStatus.isSuccess) {
+                  if (state.joinStatus.isSuccess) {
                     context.showSuccessSnackBar(
                       message: LocaleKeys.join_request_sent.tr(),
                     );
@@ -197,24 +200,231 @@ class _BranchesViewState extends State<BranchesView> {
                   }
                 },
               ),
+
+              // When a pending invitation is set (e.g., deep link resolved), show a bottom sheet with actions.
+              BlocListener<BranchesCubit, BranchesState>(
+                listenWhen: (BranchesState previous, BranchesState current) =>
+                    current.hasNewInvitations && !previous.hasNewInvitations ||
+                    previous.pendingInvitationResponse !=
+                            current.pendingInvitationResponse &&
+                        current.pendingInvitationResponse != null,
+                listener: (BuildContext context, BranchesState state) async {
+                  if (state.pendingInvitationResponse != null) {
+                    // If there's a pending invitation response (e.g., from deep link), show the sheet immediately
+                    final BranchesCubit branchesCubit = context
+                        .read<BranchesCubit>();
+                    await CustomBottomSheet.show(
+                      context,
+                      isDismissible: false,
+                      enableDrag: false,
+                      height: 600,
+                      title: LocaleKeys.invitation_request_title.tr(),
+                      cancelText: LocaleKeys.hide.tr(),
+                      onCancel: (BuildContext ctx) =>
+                          branchesCubit.clearPendingInvitationResponse(),
+                      widget: (BuildContext sheetCtx) => BlocProvider.value(
+                        value: branchesCubit,
+                        child: BlocBuilder<BranchesCubit, BranchesState>(
+                          builder: (BuildContext sheetCtx, BranchesState sheetState) {
+                            final InvitationRequest? pending =
+                                sheetState.pendingInvitationResponse;
+                            final Salon? salon = pending?.salon;
+                            final String salonName = salon?.name ?? '';
+                            final String title = salonName.isNotEmpty
+                                ? salonName
+                                : LocaleKeys.salon_invitation_request.tr();
+
+                            return Column(
+                              spacing: 16,
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Lottie.asset(
+                                  AppStrings.shareLottie,
+                                  width: 250,
+                                  height: 250,
+                                  fit: BoxFit.contain,
+                                ),
+
+                                // Main title
+                                Text(
+                                  LocaleKeys.invitation_request_message.tr(),
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+
+                                // Salon card
+                                PlatformMessageCard(
+                                  margin: EdgeInsets.zero,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                    horizontal: 12,
+                                  ),
+                                  leading: Avatar(
+                                    name: title,
+                                    imageUrl: salon?.imagePath,
+                                    size: 40,
+                                  ),
+                                  title: Text(title),
+                                  description:
+                                      salon
+                                              ?.placeGeometry
+                                              ?.address
+                                              .isNotBlank ==
+                                          true
+                                      ? FutureBuilder<String?>(
+                                          future:
+                                              salon?.placeGeometry
+                                                  ?.getReadableAddress(
+                                                    context.locale.languageCode,
+                                                  ) ??
+                                              Future.value(null),
+                                          builder:
+                                              (
+                                                BuildContext context,
+                                                AsyncSnapshot<String?>
+                                                asyncSnapshot,
+                                              ) {
+                                                final String?
+                                                effectiveSubtitle =
+                                                    asyncSnapshot.data;
+                                                return effectiveSubtitle != null
+                                                    ? Text(
+                                                        effectiveSubtitle,
+                                                        style: const TextStyle(
+                                                          fontSize: 13,
+                                                        ),
+                                                      )
+                                                    : kEmptyWidget;
+                                              },
+                                        )
+                                      : null,
+                                ),
+                                const Spacer(),
+
+                                // Accept / Reject buttons at the bottom
+                                Row(
+                                  spacing: 16,
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: IndicatorButton(
+                                        onPressed:
+                                            sheetState.isRejectingInvitation ||
+                                                sheetState.isAcceptingInvitation
+                                            ? () {}
+                                            : () async {
+                                                final bool
+                                                success = await branchesCubit
+                                                    .managePendingInvitation(
+                                                      action:
+                                                          InvitationRequestResponse
+                                                              .reject,
+                                                    );
+                                                if (success) {
+                                                  // close only the sheet
+                                                  Navigator.of(
+                                                    sheetCtx,
+                                                  ).maybePop();
+                                                  // show success snackbar
+                                                  context.showSuccessSnackBar(
+                                                    message: LocaleKeys
+                                                        .invitation_rejected_successfully
+                                                        .tr(),
+                                                  );
+                                                }
+                                              },
+                                        isLoading:
+                                            sheetState.isRejectingInvitation,
+                                        text: LocaleKeys.reject.tr(),
+                                        onLoadingText: LocaleKeys.confirming
+                                            .tr(),
+                                        outlined: true,
+                                      ),
+                                    ),
+
+                                    Expanded(
+                                      child: IndicatorButton(
+                                        onPressed:
+                                            sheetState.isAcceptingInvitation ||
+                                                sheetState.isRejectingInvitation
+                                            ? () {}
+                                            : () async {
+                                                final bool
+                                                success = await branchesCubit
+                                                    .managePendingInvitation(
+                                                      action:
+                                                          InvitationRequestResponse
+                                                              .accept,
+                                                    );
+                                                if (success) {
+                                                  Navigator.of(
+                                                    sheetCtx,
+                                                  ).maybePop();
+                                                  context.showSuccessSnackBar(
+                                                    message: LocaleKeys
+                                                        .invitation_accepted_successfully
+                                                        .tr(),
+                                                  );
+                                                }
+                                              },
+                                        isLoading:
+                                            sheetState.isAcceptingInvitation,
+                                        text: LocaleKeys.accept.tr(),
+                                        onLoadingText: LocaleKeys.confirming
+                                            .tr(),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    );
+                  }
+                },
+              ),
+
               // Handle invitation notifications
               BlocListener<BranchesCubit, BranchesState>(
                 listenWhen: (BranchesState previous, BranchesState current) =>
-                    current.hasNewInvitations && !previous.hasNewInvitations,
-                listener: (BuildContext context, BranchesState state) {
-                  // Show notifications for salon invitations (join requests from users)
-                  if (state.salonInvitations.isNotEmpty ||
+                    current.hasNewInvitations && !previous.hasNewInvitations ||
+                    previous.pendingInvitationResponse !=
+                            current.pendingInvitationResponse &&
+                        current.pendingInvitationResponse != null,
+                listener: (BuildContext context, BranchesState state) async {
+                  if (state.pendingInvitationResponse == null &&
+                          state.salonInvitations.isNotEmpty ||
                       state.userInvitations.isNotEmpty) {
+                    // Show notifications for salon invitations (join requests from users)
                     _showInvitationToast(
                       context: context,
-                      title: LocaleKeys.join_requests.tr(),
+                      title: LocaleKeys.invitation_request_message.tr(),
                       onTap: () =>
                           context.router.push(const UserInvitationsRoute()),
                     );
+                    // Mark invitations as shown after displaying toasts
+                    context.read<BranchesCubit>().markInvitationsShown();
                   }
+                },
+              ),
 
-                  // Mark invitations as shown after displaying toasts
-                  context.read<BranchesCubit>().markInvitationsShown();
+              // Keep the sheet open when managing invitation fails and show error
+              BlocListener<BranchesCubit, BranchesState>(
+                listenWhen: (BranchesState previous, BranchesState current) =>
+                    // previous.joinStatus != current.joinStatus &&
+                    // current.joinStatus.isFailure &&
+                    // current.pendingInvitationResponse != null &&
+                    current.errorMessage != previous.errorMessage &&
+                    current.errorMessage != null,
+                listener: (BuildContext context, BranchesState state) {
+                  context.showErrorSnackBar(
+                    message: state.errorMessage ?? LocaleKeys.error.tr(),
+                  );
                 },
               ),
             ],
@@ -328,7 +538,7 @@ class _BranchesViewState extends State<BranchesView> {
                                           icon: Icons.group_add,
                                           title: LocaleKeys.join_requests.tr(),
                                           onTap: () => context.router.push(
-                                            const OrganizationInvitesRoute(),
+                                            OrganizationInvitesRoute(),
                                           ),
                                         ),
                                         PatternGridTile(
@@ -448,7 +658,9 @@ class _BranchesViewState extends State<BranchesView> {
                                           switchingBranchId:
                                               state.switchingBranchId,
                                           onAddBranch: () {
-                                            logger.i('Navigating to onboarding flow for new branch creation under organization ${org.name} (ID: ${org.id})');
+                                            logger.i(
+                                              'Navigating to onboarding flow for new branch creation under organization ${org.name} (ID: ${org.id})',
+                                            );
                                             context.router.push(
                                               OnboardingRoute(
                                                 flowType: OnboardingFlowType

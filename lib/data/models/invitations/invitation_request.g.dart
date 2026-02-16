@@ -9,6 +9,7 @@ part of 'invitation_request.dart';
 _InvitationRequest _$InvitationRequestFromJson(Map<String, dynamic> json) =>
     _InvitationRequest(
       id: json['id'] as String?,
+      code: json['code'] as String?,
       type:
           $enumDecodeNullable(_$InvitationTypeEnumMap, json['type']) ??
           InvitationType.salonToUser,
@@ -26,6 +27,7 @@ _InvitationRequest _$InvitationRequestFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$InvitationRequestToJson(_InvitationRequest instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'code': instance.code,
       'type': _$InvitationTypeEnumMap[instance.type]!,
       'salon': instance.salon,
       'user': instance.user,

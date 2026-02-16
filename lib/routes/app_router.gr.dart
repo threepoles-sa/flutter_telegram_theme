@@ -93,16 +93,35 @@ class BaseRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [BranchesBaseView]
+class BranchesBaseRoute extends PageRouteInfo<void> {
+  const BranchesBaseRoute({List<PageRouteInfo>? children})
+    : super(BranchesBaseRoute.name, initialChildren: children);
+
+  static const String name = 'BranchesBaseRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const BranchesBaseView();
+    },
+  );
+}
+
+/// generated route for
 /// [BranchesView]
 class BranchesRoute extends PageRouteInfo<BranchesRouteArgs> {
   BranchesRoute({
     Key? key,
-    String? invitationCode,
+    String? salonInvitationCode,
     List<PageRouteInfo>? children,
   }) : super(
          BranchesRoute.name,
-         args: BranchesRouteArgs(key: key, invitationCode: invitationCode),
-         rawQueryParams: {'invite_code': invitationCode},
+         args: BranchesRouteArgs(
+           key: key,
+           salonInvitationCode: salonInvitationCode,
+         ),
+         rawQueryParams: {'salon_code': salonInvitationCode},
          initialChildren: children,
        );
 
@@ -114,35 +133,38 @@ class BranchesRoute extends PageRouteInfo<BranchesRouteArgs> {
       final queryParams = data.queryParams;
       final args = data.argsAs<BranchesRouteArgs>(
         orElse: () => BranchesRouteArgs(
-          invitationCode: queryParams.optString('invite_code'),
+          salonInvitationCode: queryParams.optString('salon_code'),
         ),
       );
-      return BranchesView(key: args.key, invitationCode: args.invitationCode);
+      return BranchesView(
+        key: args.key,
+        salonInvitationCode: args.salonInvitationCode,
+      );
     },
   );
 }
 
 class BranchesRouteArgs {
-  const BranchesRouteArgs({this.key, this.invitationCode});
+  const BranchesRouteArgs({this.key, this.salonInvitationCode});
 
   final Key? key;
 
-  final String? invitationCode;
+  final String? salonInvitationCode;
 
   @override
   String toString() {
-    return 'BranchesRouteArgs{key: $key, invitationCode: $invitationCode}';
+    return 'BranchesRouteArgs{key: $key, salonInvitationCode: $salonInvitationCode}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! BranchesRouteArgs) return false;
-    return key == other.key && invitationCode == other.invitationCode;
+    return key == other.key && salonInvitationCode == other.salonInvitationCode;
   }
 
   @override
-  int get hashCode => key.hashCode ^ invitationCode.hashCode;
+  int get hashCode => key.hashCode ^ salonInvitationCode.hashCode;
 }
 
 /// generated route for
@@ -1252,18 +1274,62 @@ class OpeningHoursRouteArgs {
 
 /// generated route for
 /// [OrganizationInvitesView]
-class OrganizationInvitesRoute extends PageRouteInfo<void> {
-  const OrganizationInvitesRoute({List<PageRouteInfo>? children})
-    : super(OrganizationInvitesRoute.name, initialChildren: children);
+class OrganizationInvitesRoute
+    extends PageRouteInfo<OrganizationInvitesRouteArgs> {
+  OrganizationInvitesRoute({
+    Key? key,
+    String? userInvitationCode,
+    List<PageRouteInfo>? children,
+  }) : super(
+         OrganizationInvitesRoute.name,
+         args: OrganizationInvitesRouteArgs(
+           key: key,
+           userInvitationCode: userInvitationCode,
+         ),
+         rawQueryParams: {'user_code': userInvitationCode},
+         initialChildren: children,
+       );
 
   static const String name = 'OrganizationInvitesRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const OrganizationInvitesView();
+      final queryParams = data.queryParams;
+      final args = data.argsAs<OrganizationInvitesRouteArgs>(
+        orElse: () => OrganizationInvitesRouteArgs(
+          userInvitationCode: queryParams.optString('user_code'),
+        ),
+      );
+      return OrganizationInvitesView(
+        key: args.key,
+        userInvitationCode: args.userInvitationCode,
+      );
     },
   );
+}
+
+class OrganizationInvitesRouteArgs {
+  const OrganizationInvitesRouteArgs({this.key, this.userInvitationCode});
+
+  final Key? key;
+
+  final String? userInvitationCode;
+
+  @override
+  String toString() {
+    return 'OrganizationInvitesRouteArgs{key: $key, userInvitationCode: $userInvitationCode}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! OrganizationInvitesRouteArgs) return false;
+    return key == other.key && userInvitationCode == other.userInvitationCode;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ userInvitationCode.hashCode;
 }
 
 /// generated route for

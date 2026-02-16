@@ -1,15 +1,19 @@
 import 'package:bloc/bloc.dart';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/invitations/invitation_request.dart';
+import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -25,15 +29,15 @@ class BranchesCubit extends Cubit<BranchesState> {
       ? GetIt.I<NavigationCubit>()
       : null;
 
-  BranchesCubit(this.salonRepository, {String? inviteCode})
+  BranchesCubit(this.salonRepository, {String? salonInvitationCode})
     : super(const BranchesState()) {
-    // If an invite code is provided at construction time, trigger join.
-    if (inviteCode != null && inviteCode.isNotEmpty) {
-      // Fire-and-forget: join process updates cubit state when done.
-      joinByInviteCode(inviteCode);
+    // If invite codes were provided (e.g. from deep link), attempt to fetch the corresponding invitation request immediately so we can show a loading state while fetching instead of waiting for the user to click "Join"
+    if (salonInvitationCode.isNotBlank) {
+      fetchInvitationRequest(salonInvitationCode: salonInvitationCode);
+    } else {
+      // Fetch invitations on initialization
+      _fetchInvitations();
     }
-    // Fetch invitations on initialization
-    _fetchInvitations();
   }
 
   Future<void> loadBranches() async {
@@ -101,7 +105,10 @@ class BranchesCubit extends Cubit<BranchesState> {
     emit(state.copyWith(expandedOrganizationId: organizationId));
   }
 
-  Future<Either<ApiException, void>> joinByInviteCode(String code) async {
+  Future<Either<ApiException, void>> joinByInviteCode({
+    required InvitationRequestResponse action,
+    String? salonInvitationCode,
+  }) async {
     emit(
       state.copyWith(
         joinStatus: RequestStatus.loading,
@@ -109,8 +116,15 @@ class BranchesCubit extends Cubit<BranchesState> {
       ),
     );
 
-    final Either<ApiException, void> result = await salonRepository
-        .joinSalonByUrl(url: code);
+    final Either<ApiException, void> result =
+        salonInvitationCode != null && salonInvitationCode.isNotEmpty
+        ? await salonRepository.manageSalonInvitation(
+            invitationId: salonInvitationCode,
+            action: action,
+          )
+        : Left<BadRequestException, void>(
+            BadRequestException(message: LocaleKeys.error_happened.tr()),
+          );
 
     result.fold(
       (ApiException error) {
@@ -133,8 +147,136 @@ class BranchesCubit extends Cubit<BranchesState> {
     return result;
   }
 
+  Future<Either<ApiException, void>> fetchInvitationRequest({
+    String? salonInvitationCode,
+  }) async {
+    emit(state.copyWith(joinStatus: RequestStatus.loading));
+
+    final Either<ApiException, InvitationRequest> result = await salonRepository
+        .getInvitationByCode(code: salonInvitationCode ?? '');
+
+    return result.fold(
+      (ApiException error) {
+        emit(
+          state.copyWith(
+            joinStatus: RequestStatus.failure,
+            errorMessage: error.message,
+          ),
+        );
+        return Left(error);
+      },
+      (InvitationRequest invitation) {
+        emit(
+          state.copyWith(
+            joinStatus: RequestStatus.success,
+            pendingInvitationResponse: invitation,
+          ),
+        );
+        // Reset transient status shortly after emitting so listeners can react once.
+        // Note: keep `pendingInvitationResponse` until the user acts on it (accept/reject/dismiss).
+        Future.microtask(
+          () => emit(state.copyWith(joinStatus: RequestStatus.initial)),
+        );
+        return Right(null);
+      },
+    );
+  }
+
+  /// Manage the currently pending invitation (accept/reject).
+  /// Returns `true` when the operation succeeds, otherwise `false`.
+  Future<bool> managePendingInvitation({
+    required InvitationRequestResponse action,
+  }) async {
+    final InvitationRequest? invitation = state.pendingInvitationResponse;
+    if (invitation == null || (invitation.id ?? '').isEmpty) {
+      emit(state.copyWith(errorMessage: LocaleKeys.error_happened.tr()));
+      return false;
+    }
+
+    // Set the appropriate button-loading flag
+    if (action == InvitationRequestResponse.accept) {
+      emit(
+        state.copyWith(
+          isAcceptingInvitation: true,
+          joinStatus: RequestStatus.loading,
+          clearErrorMessage: true,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          isRejectingInvitation: true,
+          joinStatus: RequestStatus.loading,
+          clearErrorMessage: true,
+        ),
+      );
+    }
+
+    final Either<ApiException, void> result =
+        invitation.type == InvitationType.userToSalon
+        ? await salonRepository.manageSalonInvitation(
+            invitationId: invitation.id ?? '',
+            action: action,
+          )
+        : await salonRepository.manageUserInvitation(
+            invitationId: invitation.id ?? '',
+            action: action,
+          );
+
+    bool success = false;
+
+    result.fold(
+      (ApiException error) {
+        // Clear per-button loading and surface error
+        emit(
+          state.copyWith(
+            isAcceptingInvitation: false,
+            isRejectingInvitation: false,
+            joinStatus: RequestStatus.failure,
+            errorMessage: error.message,
+          ),
+        );
+        success = false;
+      },
+      (_) async {
+        // Clear per-button loading and set success, then refresh and clear pending
+        emit(
+          state.copyWith(
+            isAcceptingInvitation: false,
+            isRejectingInvitation: false,
+            joinStatus: RequestStatus.success,
+            pendingInvitationResponse: null,
+          ),
+        );
+        success = true;
+
+        // Refresh invitations list
+        Future.wait(<Future<void>>[loadBranches(), _fetchInvitations()]);
+      },
+    );
+
+    // Reset joinStatus to initial after handling so UI transitions properly
+    if (success) {
+      Future.microtask(
+        () => emit(state.copyWith(joinStatus: RequestStatus.initial)),
+      );
+    }
+
+    return success;
+  }
+
+  /// Clear any pending invitation response (e.g., when the sheet is dismissed)
+  void clearPendingInvitationResponse() {
+    if (state.pendingInvitationResponse == null) {
+      return;
+    }
+    emit(state.copyWith(pendingInvitationResponse: null));
+  }
+
   List<Organization>? _applyFilter(List<Organization> source, String query) {
-    if (query.isEmpty) return null;
+    if (query.isEmpty) {
+      return null;
+    }
 
     final String lowered = query.toLowerCase();
     final List<Organization> result = <Organization>[];
@@ -157,10 +299,12 @@ class BranchesCubit extends Cubit<BranchesState> {
     try {
       // Run both requests in parallel
       final List<Either<ApiException, List<InvitationRequest>>> results =
-          await Future.wait(<Future<Either<ApiException, List<InvitationRequest>>>>[
-            salonRepository.getSalonInvitations(),
-            salonRepository.getUserInvitations(),
-          ]);
+          await Future.wait(
+            <Future<Either<ApiException, List<InvitationRequest>>>>[
+              salonRepository.getSalonInvitations(),
+              salonRepository.getUserInvitations(),
+            ],
+          );
 
       final Either<ApiException, List<InvitationRequest>>
       salonInvitationsResult = results[0];
@@ -180,8 +324,10 @@ class BranchesCubit extends Cubit<BranchesState> {
           );
 
       // Only emit if there are invitations
-      logger.i('Fetched ${salonInvitations.length} salon invitations and '
-          '${userInvitations.length} user invitations');
+      logger.i(
+        'Fetched ${salonInvitations.length} salon invitations and '
+        '${userInvitations.length} user invitations',
+      );
       if (salonInvitations.isNotEmpty || userInvitations.isNotEmpty) {
         emit(
           state.copyWith(

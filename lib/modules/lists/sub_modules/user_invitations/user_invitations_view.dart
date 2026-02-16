@@ -7,8 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
+import 'package:lottie/lottie.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/invitations/invitation_request.dart';
@@ -53,7 +55,7 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
     final dynamic result = await CustomBottomSheet.show(
       context,
       title: title,
-      height: 260,
+      height: 320,
       widget: (BuildContext sheetContext) {
         final TextTheme textTheme = sheetContext.textTheme;
 
@@ -65,6 +67,13 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                Lottie.asset(
+                  AppStrings.warningLottie,
+                  width: 120,
+                  height: 120,
+                  fit: BoxFit.contain,
+                  repeat: false,
+                ),
                 Text(
                   message,
                   style: textTheme.bodyLarge,
@@ -313,22 +322,36 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
     required InvitationRequestResponse action,
     required String salonId,
     required String currentUserId,
+    String? confirmTitle,
+    String? confirmMessage,
   }) async {
     final String invitationId = invitation.id ?? '';
     if (invitationId.isEmpty) {
       return;
     }
 
-    final bool isAccept = action == InvitationRequestResponse.accept;
+    final bool isAccept = action.isAccept;
+    final bool isCancel = action.isCancel;
+    final String title =
+        confirmTitle ??
+        (isAccept
+            ? LocaleKeys.accept_invitation_title.tr()
+            : isCancel
+            ? LocaleKeys.cancel_invitation_title.tr()
+            : LocaleKeys.reject_invitation_title.tr());
+    final String message =
+        confirmMessage ??
+        (isAccept
+            ? LocaleKeys.accept_invitation_message.tr()
+            : isCancel
+            ? LocaleKeys.cancel_invitation_message.tr()
+            : LocaleKeys.reject_invitation_message.tr());
+
     final bool confirmed = await _showInvitationConfirmSheet(
       context: context,
       cubit: context.read<UserInvitationsCubit>(),
-      title: isAccept
-          ? LocaleKeys.accept_invitation_title.tr()
-          : LocaleKeys.reject_invitation_title.tr(),
-      message: isAccept
-          ? LocaleKeys.accept_invitation_message.tr()
-          : LocaleKeys.reject_invitation_message.tr(),
+      title: title,
+      message: message,
       confirmText: isAccept ? LocaleKeys.accept.tr() : LocaleKeys.reject.tr(),
       isDanger: !isAccept,
       onConfirmAction: () => context.read<UserInvitationsCubit>().manage(
@@ -471,7 +494,7 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
                           padding: const EdgeInsets.all(12),
                           children: <Widget>[
                             const HeaderLocator(),
-                      const Gap(150),
+                            const Gap(150),
 
                             Center(
                               child: Text(
@@ -490,7 +513,7 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
                           padding: const EdgeInsets.all(12),
                           children: <Widget>[
                             const HeaderLocator(),
-                      const Gap(150),
+                            const Gap(150),
 
                             Center(
                               child: EmptyState(
@@ -515,6 +538,7 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
                           }
 
                           final InvitationRequest inv = invites[index - 1];
+
                           final User? user = inv.user;
 
                           // User display values
@@ -549,13 +573,18 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
                               salonId: salonId,
                               currentUserId: userId,
                             ),
-                            primaryActionText: LocaleKeys.accept.tr(),
+                            primaryActionText: LocaleKeys.cancel.tr(),
                             onPrimaryAction: () => _handleInvitationAction(
                               context: context,
                               invitation: inv,
-                              action: InvitationRequestResponse.accept,
+                              action: InvitationRequestResponse.reject,
                               salonId: salonId,
                               currentUserId: userId,
+                              confirmTitle: LocaleKeys.cancel_invitation_title
+                                  .tr(),
+                              confirmMessage: LocaleKeys
+                                  .cancel_invitation_message
+                                  .tr(),
                             ),
                           );
                         },
@@ -564,150 +593,6 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
                   );
                 },
               ),
-            ),
-
-            // Public invitation link copy section
-            BlocBuilder<UserInvitationsCubit, UserInvitationsState>(
-              buildWhen:
-                  (
-                    UserInvitationsState previous,
-                    UserInvitationsState current,
-                  ) =>
-                      previous.showCodeCopied != current.showCodeCopied ||
-                      previous.publicLink != current.publicLink,
-              builder: (BuildContext context, UserInvitationsState state) {
-                final String? publicLink = state.publicLink;
-                if (publicLink == null) {
-                  return const SizedBox.shrink();
-                }
-                return SafeArea(
-                  top: false,
-                  minimum: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Builder(
-                    builder: (BuildContext ctx) {
-                      final UserInvitationsState s = context
-                          .watch<UserInvitationsCubit>()
-                          .state;
-                      final bool busy = s.isPublicLinkBusy;
-
-                      return Row(
-                        spacing: 14,
-                        children: <Widget>[
-                          // Share public link button
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              style: kElevatedOutlinedButtonTheme,
-                              onPressed: busy
-                                  ? null
-                                  : () async {
-                                      // Use cubit to track a single busy flag
-                                      final UserInvitationsCubit cubit = context
-                                          .read<UserInvitationsCubit>();
-                                      cubit.setPublicLinkBusy(true);
-                                      try {
-                                        await SharePlus.instance.share(
-                                          ShareParams(text: publicLink),
-                                        );
-                                      } catch (_) {
-                                        // ignore share errors
-                                      } finally {
-                                        cubit.setPublicLinkBusy(false);
-                                      }
-                                    },
-                              icon: busy
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(Icons.share),
-                              label: Text(LocaleKeys.share_app.tr()),
-                            ),
-                          ),
-
-                          // Copy public link button
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: (busy || s.showCodeCopied)
-                                  ? null
-                                  : () async {
-                                      final UserInvitationsCubit cubit = context
-                                          .read<UserInvitationsCubit>();
-                                      cubit.setPublicLinkBusy(true);
-                                      HapticFeedback.mediumImpact();
-                                      try {
-                                        await Clipboard.setData(
-                                          ClipboardData(text: publicLink),
-                                        );
-                                        cubit.markCodeCopied();
-                                      } catch (_) {
-                                        // ignore
-                                      } finally {
-                                        cubit.setPublicLinkBusy(false);
-                                      }
-                                    },
-                              child: busy
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : SuperAnimatedListSwitcher(
-                                      currentIndex: s.showCodeCopied ? 1 : 0,
-                                      animations: <SuperAnimationStep>[
-                                        const SuperAnimationStep.fade(),
-                                        const SuperAnimationStep.scale(
-                                          curve: Curves.easeInOut,
-                                        ),
-                                      ],
-                                      items: <Widget>[
-                                        Row(
-                                          spacing: 8,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: <Widget>[
-                                            const Icon(Icons.copy),
-                                            Flexible(
-                                              child: Text(
-                                                LocaleKeys.copy_invite_link
-                                                    .tr(),
-                                                softWrap: true,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-
-                                        // Copied state
-                                        Row(
-                                          spacing: 8,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: <Widget>[
-                                            const Icon(Icons.check),
-                                            Flexible(
-                                              child: Text(
-                                                LocaleKeys.code_copied.tr(),
-                                                softWrap: true,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                );
-              },
             ),
           ],
         ),

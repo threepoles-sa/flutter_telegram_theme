@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$InvitationRequest {
 
- String? get id;/// Is the invitation sent by salon or user
+ String? get id; String? get code;/// Is the invitation sent by salon or user
  InvitationType get type; Salon? get salon; User? get user; InvitationStatus get status;
 /// Create a copy of InvitationRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -29,16 +29,16 @@ $InvitationRequestCopyWith<InvitationRequest> get copyWith => _$InvitationReques
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvitationRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.salon, salon) || other.salon == salon)&&(identical(other.user, user) || other.user == user)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvitationRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.code, code) || other.code == code)&&(identical(other.type, type) || other.type == type)&&(identical(other.salon, salon) || other.salon == salon)&&(identical(other.user, user) || other.user == user)&&(identical(other.status, status) || other.status == status));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,type,salon,user,status);
+int get hashCode => Object.hash(runtimeType,id,code,type,salon,user,status);
 
 @override
 String toString() {
-  return 'InvitationRequest(id: $id, type: $type, salon: $salon, user: $user, status: $status)';
+  return 'InvitationRequest(id: $id, code: $code, type: $type, salon: $salon, user: $user, status: $status)';
 }
 
 
@@ -49,7 +49,7 @@ abstract mixin class $InvitationRequestCopyWith<$Res>  {
   factory $InvitationRequestCopyWith(InvitationRequest value, $Res Function(InvitationRequest) _then) = _$InvitationRequestCopyWithImpl;
 @useResult
 $Res call({
- String? id, InvitationType type, Salon? salon, User? user, InvitationStatus status
+ String? id, String? code, InvitationType type, Salon? salon, User? user, InvitationStatus status
 });
 
 
@@ -66,9 +66,10 @@ class _$InvitationRequestCopyWithImpl<$Res>
 
 /// Create a copy of InvitationRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? type = null,Object? salon = freezed,Object? user = freezed,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? code = freezed,Object? type = null,Object? salon = freezed,Object? user = freezed,Object? status = null,}) {
   return _then(_self.copyWith(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String?,code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String?,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as InvitationType,salon: freezed == salon ? _self.salon : salon // ignore: cast_nullable_to_non_nullable
 as Salon?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
@@ -182,10 +183,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  InvitationType type,  Salon? salon,  User? user,  InvitationStatus status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  String? code,  InvitationType type,  Salon? salon,  User? user,  InvitationStatus status)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InvitationRequest() when $default != null:
-return $default(_that.id,_that.type,_that.salon,_that.user,_that.status);case _:
+return $default(_that.id,_that.code,_that.type,_that.salon,_that.user,_that.status);case _:
   return orElse();
 
 }
@@ -203,10 +204,10 @@ return $default(_that.id,_that.type,_that.salon,_that.user,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  InvitationType type,  Salon? salon,  User? user,  InvitationStatus status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  String? code,  InvitationType type,  Salon? salon,  User? user,  InvitationStatus status)  $default,) {final _that = this;
 switch (_that) {
 case _InvitationRequest():
-return $default(_that.id,_that.type,_that.salon,_that.user,_that.status);case _:
+return $default(_that.id,_that.code,_that.type,_that.salon,_that.user,_that.status);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -223,10 +224,10 @@ return $default(_that.id,_that.type,_that.salon,_that.user,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  InvitationType type,  Salon? salon,  User? user,  InvitationStatus status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  String? code,  InvitationType type,  Salon? salon,  User? user,  InvitationStatus status)?  $default,) {final _that = this;
 switch (_that) {
 case _InvitationRequest() when $default != null:
-return $default(_that.id,_that.type,_that.salon,_that.user,_that.status);case _:
+return $default(_that.id,_that.code,_that.type,_that.salon,_that.user,_that.status);case _:
   return null;
 
 }
@@ -238,10 +239,11 @@ return $default(_that.id,_that.type,_that.salon,_that.user,_that.status);case _:
 @JsonSerializable()
 
 class _InvitationRequest extends InvitationRequest {
-  const _InvitationRequest({this.id, this.type = InvitationType.salonToUser, this.salon, this.user, this.status = InvitationStatus.pending}): super._();
+  const _InvitationRequest({this.id, this.code, this.type = InvitationType.salonToUser, this.salon, this.user, this.status = InvitationStatus.pending}): super._();
   factory _InvitationRequest.fromJson(Map<String, dynamic> json) => _$InvitationRequestFromJson(json);
 
 @override final  String? id;
+@override final  String? code;
 /// Is the invitation sent by salon or user
 @override@JsonKey() final  InvitationType type;
 @override final  Salon? salon;
@@ -261,16 +263,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InvitationRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.salon, salon) || other.salon == salon)&&(identical(other.user, user) || other.user == user)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InvitationRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.code, code) || other.code == code)&&(identical(other.type, type) || other.type == type)&&(identical(other.salon, salon) || other.salon == salon)&&(identical(other.user, user) || other.user == user)&&(identical(other.status, status) || other.status == status));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,type,salon,user,status);
+int get hashCode => Object.hash(runtimeType,id,code,type,salon,user,status);
 
 @override
 String toString() {
-  return 'InvitationRequest(id: $id, type: $type, salon: $salon, user: $user, status: $status)';
+  return 'InvitationRequest(id: $id, code: $code, type: $type, salon: $salon, user: $user, status: $status)';
 }
 
 
@@ -281,7 +283,7 @@ abstract mixin class _$InvitationRequestCopyWith<$Res> implements $InvitationReq
   factory _$InvitationRequestCopyWith(_InvitationRequest value, $Res Function(_InvitationRequest) _then) = __$InvitationRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String? id, InvitationType type, Salon? salon, User? user, InvitationStatus status
+ String? id, String? code, InvitationType type, Salon? salon, User? user, InvitationStatus status
 });
 
 
@@ -298,9 +300,10 @@ class __$InvitationRequestCopyWithImpl<$Res>
 
 /// Create a copy of InvitationRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? type = null,Object? salon = freezed,Object? user = freezed,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? code = freezed,Object? type = null,Object? salon = freezed,Object? user = freezed,Object? status = null,}) {
   return _then(_InvitationRequest(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String?,code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String?,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as InvitationType,salon: freezed == salon ? _self.salon : salon // ignore: cast_nullable_to_non_nullable
 as Salon?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable

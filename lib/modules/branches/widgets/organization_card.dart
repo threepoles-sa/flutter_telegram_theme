@@ -202,8 +202,8 @@ class _OrganizationRow extends StatelessWidget {
         ),
 
         Column(
-          spacing: 12,
-          crossAxisAlignment: CrossAxisAlignment.center,
+          // spacing: 12,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             // Salon name
             Skeleton.shade(

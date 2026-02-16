@@ -10,6 +10,7 @@ import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/update_phone_number_view.dart';
 import 'package:salon_template/modules/base_view/base_view.dart';
+import 'package:salon_template/modules/branches/branches_base_view.dart';
 import 'package:salon_template/modules/branches/branches_view.dart';
 import 'package:salon_template/modules/create_post/create_post_view.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
@@ -156,9 +157,20 @@ class AppRouter extends RootStackRouter {
       children: <AutoRoute>[
         AutoRoute(page: HomeRoute.page),
         AutoRoute(
-          page: BranchesRoute.page,
+          page: BranchesBaseRoute.page,
           path: DeepLinks.branches,
           guards: <AutoRouteGuard>[CheckDataGuard()],
+          children: <AutoRoute>[
+            AutoRoute(page: BranchesRoute.page, initial: true),
+            AutoRoute(
+              page: OrganizationInvitesRoute.page,
+              path: DeepLinks.organizationInvites,
+            ),
+            AutoRoute(
+              page: UserInvitationsRoute.page,
+              path: DeepLinks.userInvitations,
+            ),
+          ],
         ),
 
         AutoRoute(
@@ -334,14 +346,6 @@ class AppRouter extends RootStackRouter {
         ),
         AutoRoute(page: PaymentResultRoute.page, path: DeepLinks.paymentResult),
         AutoRoute(page: InvitationRoute.page, path: DeepLinks.invitation),
-        AutoRoute(
-          page: OrganizationInvitesRoute.page,
-          path: DeepLinks.organizationInvites,
-        ),
-        AutoRoute(
-          page: UserInvitationsRoute.page,
-          path: DeepLinks.userInvitations,
-        ),
         AutoRoute(page: HelpCenterRoute.page, path: DeepLinks.helpCenter),
         AutoRoute(page: SwitchAccountRoute.page, path: _switchAccountPath),
         AutoRoute(page: PosManagementRoute.page, path: DeepLinks.posManagement),

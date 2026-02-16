@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
@@ -14,20 +15,27 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/organization_invites/cubit/organization_invites_cubit.dart';
+import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
-import 'package:salon_template/widgets/empty_state.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
+import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 @RoutePage()
 class OrganizationInvitesView extends StatefulWidget {
-  const OrganizationInvitesView({super.key});
+  final String? userInvitationCode;
+
+  const OrganizationInvitesView({
+    super.key,
+    @QueryParam('user_code') this.userInvitationCode,
+  });
 
   @override
   State<OrganizationInvitesView> createState() =>
@@ -65,7 +73,7 @@ class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
                   style: textTheme.bodyLarge,
                   textAlign: TextAlign.start,
                 ),
-                Spacer(),
+                const Spacer(),
                 Row(
                   spacing: 12,
                   children: <Widget>[
@@ -124,7 +132,7 @@ class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
     required InvitationRequest invitation,
     required InvitationRequestResponse action,
   }) async {
-    final String invitationId = invitation.id ?? '';
+    final String invitationId = invitation.code ?? '';
     if (invitationId.isEmpty) {
       return;
     }
@@ -155,6 +163,7 @@ class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
     final AppServices appServices = GetIt.I.get<AppServices>();
     final String userId = appServices.user?.id ?? '';
     final String salonId = appServices.salon?.id ?? '';
+    final String? userInvitationCodeFromQuery = widget.userInvitationCode;
 
     return BlocProvider<OrganizationInvitesCubit>(
       create: (BuildContext context) => OrganizationInvitesCubit(
@@ -163,205 +172,408 @@ class _OrganizationInvitesViewState extends State<OrganizationInvitesView> {
           salonId: salonId,
           userId: userId,
         ),
+        userInvitationCode: userInvitationCodeFromQuery,
       )..load(),
       child: Scaffold(
         appBar: AppBar(title: Text(LocaleKeys.join_requests.tr())),
-        body: BlocConsumer<OrganizationInvitesCubit, OrganizationInvitesState>(
-          listener: (BuildContext context, OrganizationInvitesState state) {
-            if (state.manageStatus == RequestStatus.success) {
-              context.showSuccessSnackBar(message: LocaleKeys.success.tr());
-            } else if (state.manageStatus == RequestStatus.failure) {
-              context.showErrorSnackBar(
-                message: state.manageError ?? LocaleKeys.error_happened.tr(),
-              );
-            }
-          },
-          builder: (BuildContext context, OrganizationInvitesState state) {
-            final List<InvitationRequest> invites =
-                state.invites ?? <InvitationRequest>[];
-            if (state.status == RequestStatus.loading &&
-                state.invites == null) {
-              return ListView.separated(
-                padding: const EdgeInsets.all(12),
-                itemCount: 3,
-                separatorBuilder: (_, __) => kGap10,
-                itemBuilder: (BuildContext context, int index) {
-                  final User user = DummyData.users.first;
-                  final String name = user.name;
-                  final String phone = user.phoneNumber ?? '';
+        body: Column(
+          children: <Widget>[
+            Expanded(
+              child: BlocConsumer<OrganizationInvitesCubit, OrganizationInvitesState>(
+                listenWhen:
+                    (
+                      OrganizationInvitesState previous,
+                      OrganizationInvitesState current,
+                    ) => previous.manageStatus != current.manageStatus,
+                listener:
+                    (BuildContext context, OrganizationInvitesState state) {
+                      if (state.manageStatus == RequestStatus.success) {
+                        String message = LocaleKeys.success.tr();
 
-                  return PlatformMessageCard(
-                    isLoading: true,
-                    margin: EdgeInsets.zero,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 10,
-                      horizontal: 12,
-                    ),
-                    leading: Avatar(name: user.name, size: 40),
-                    title: Text(name),
-                    description: Text(
-                      phone,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  );
-                },
-              );
-            }
+                        // Show specific message based on the action performed
+                        if (state.lastAction?.isAccept ?? false) {
+                          message = LocaleKeys.invitation_accepted_successfully
+                              .tr();
+                        } else if (state.lastAction?.isReject ?? false) {
+                          message = LocaleKeys.invitation_rejected_successfully
+                              .tr();
+                        } else if (state.lastAction?.isCancel ?? false) {
+                          message = LocaleKeys.invitation_cancelled_successfully
+                              .tr();
+                        }
 
-            return EasyRefresh.builder(
-              refreshOnStart: false,
-              resetAfterRefresh: true,
-              callRefreshOverOffset: 80,
-              scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                  const ScrollBehavior(),
-              header: ClassicHeader(
-                position: IndicatorPosition.locator,
-                showMessage: false,
-                safeArea: true,
-                clamping: false,
-                spacing: 0,
-                triggerOffset: 40,
-                textBuilder:
-                    (BuildContext context, IndicatorState state, String text) =>
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            text,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: textTheme.bodySmall?.color,
+                        context.showSuccessSnackBar(message: message);
+                      } else if (state.manageStatus == RequestStatus.failure) {
+                        context.showErrorSnackBar(
+                          message:
+                              state.manageError ??
+                              LocaleKeys.error_happened.tr(),
+                        );
+                      }
+                    },
+                builder:
+                    (BuildContext context, OrganizationInvitesState state) {
+                      final List<InvitationRequest> invites =
+                          state.invites ?? <InvitationRequest>[];
+                      if (state.status == RequestStatus.loading &&
+                          state.invites == null) {
+                        return ListView.separated(
+                          padding: const EdgeInsets.all(12),
+                          itemCount: 3,
+                          separatorBuilder: (_, __) => kGap10,
+                          itemBuilder: (BuildContext context, int index) {
+                            final User user = DummyData.users.first;
+                            final String name = user.name;
+                            final String phone = user.phoneNumber ?? '';
+
+                            return PlatformMessageCard(
+                              isLoading: true,
+                              margin: EdgeInsets.zero,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 10,
+                                horizontal: 12,
+                              ),
+                              leading: Avatar(name: user.name, size: 40),
+                              title: Text(name),
+                              description: Text(
+                                phone,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            );
+                          },
+                        );
+                      }
+
+                      return EasyRefresh.builder(
+                        refreshOnStart: false,
+                        resetAfterRefresh: true,
+                        callRefreshOverOffset: 80,
+                        scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                            const ScrollBehavior(),
+                        header: ClassicHeader(
+                          position: IndicatorPosition.locator,
+                          showMessage: false,
+                          safeArea: true,
+                          clamping: false,
+                          spacing: 0,
+                          triggerOffset: 40,
+                          textBuilder:
+                              (
+                                BuildContext context,
+                                IndicatorState state,
+                                String text,
+                              ) => Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                child: Text(
+                                  text,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: textTheme.bodySmall?.color,
+                                  ),
+                                ),
+                              ),
+                          dragText: LocaleKeys.pull_to_refresh.tr(),
+                          armedText: LocaleKeys.drop_to_refresh.tr(),
+                          readyText: LocaleKeys.refreshing.tr(),
+                          processingText: LocaleKeys.refreshing.tr(),
+                          processedText: LocaleKeys.refreshed_successfully.tr(),
+                          failedText: LocaleKeys.failed_refreshed.tr(),
+                          noMoreText: LocaleKeys.no_more_data.tr(),
+                          messageText: LocaleKeys.loading.tr(),
+                        ),
+                        onRefresh: () async {
+                          try {
+                            await context
+                                .read<OrganizationInvitesCubit>()
+                                .load();
+                            return IndicatorResult.success;
+                          } catch (_) {
+                            return IndicatorResult.fail;
+                          }
+                        },
+                        childBuilder:
+                            (BuildContext context, ScrollPhysics physics) {
+                              // Failure state inside the refreshable area
+                              if (state.status == RequestStatus.failure) {
+                                return ListView(
+                                  physics: physics,
+                                  padding: const EdgeInsets.all(12),
+                                  children: <Widget>[
+                                    const HeaderLocator(),
+                                    const Gap(150),
+
+                                    Center(
+                                      child: Text(
+                                        state.errorMessage ??
+                                            LocaleKeys.error_happened.tr(),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }
+
+                              // Empty state inside the refreshable area
+                              if ((state.invites ?? <InvitationRequest>[])
+                                  .isEmpty) {
+                                return ListView(
+                                  physics: physics,
+                                  padding: const EdgeInsets.all(12),
+                                  children: <Widget>[
+                                    const HeaderLocator(),
+                                    const Gap(150),
+
+                                    Center(
+                                      child: EmptyState(
+                                        title: LocaleKeys.no_join_requests.tr(),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }
+
+                              // Normal list with invites
+                              return ListView.separated(
+                                physics: physics,
+                                padding: const EdgeInsets.all(12),
+                                itemCount: invites.length + 1,
+                                separatorBuilder:
+                                    (BuildContext context, int index) => kGap10,
+                                itemBuilder: (BuildContext context, int index) {
+                                  if (index == 0) {
+                                    return const HeaderLocator();
+                                  }
+
+                                  final InvitationRequest inv =
+                                      invites[index - 1];
+
+                                  // Display salon name and user info
+                                  final Salon? salon = inv.salon;
+                                  final String salonName = salon?.name ?? '';
+                                  final String title = salonName.isNotEmpty
+                                      ? salonName
+                                      : LocaleKeys.salon_invitation_request
+                                            .tr();
+
+                                  return PlatformMessageCard(
+                                    margin: EdgeInsets.zero,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                      horizontal: 12,
+                                    ),
+                                    leading: Avatar(
+                                      name: title,
+                                      imageUrl: salon?.imagePath,
+                                      size: 40,
+                                    ),
+                                    title: Text(title),
+                                    description:
+                                        salon
+                                                ?.placeGeometry
+                                                ?.address
+                                                .isNotBlank ==
+                                            true
+                                        ? FutureBuilder<String?>(
+                                            future:
+                                                salon?.placeGeometry
+                                                    ?.getReadableAddress(
+                                                      context
+                                                          .locale
+                                                          .languageCode,
+                                                    ) ??
+                                                Future.value(null),
+                                            builder:
+                                                (
+                                                  BuildContext context,
+                                                  AsyncSnapshot<String?>
+                                                  asyncSnapshot,
+                                                ) {
+                                                  final String?
+                                                  effectiveSubtitle =
+                                                      asyncSnapshot.data;
+                                                  return effectiveSubtitle !=
+                                                          null
+                                                      ? Text(
+                                                          effectiveSubtitle,
+                                                          style:
+                                                              const TextStyle(
+                                                                fontSize: 13,
+                                                              ),
+                                                        )
+                                                      : kEmptyWidget;
+                                                },
+                                          )
+                                        : null,
+                                    secondaryActionText: LocaleKeys.reject.tr(),
+                                    onSecondaryAction: () =>
+                                        _handleInvitationAction(
+                                          context: context,
+                                          invitation: inv,
+                                          action:
+                                              InvitationRequestResponse.reject,
+                                        ),
+                                    primaryActionText: LocaleKeys.accept.tr(),
+                                    onPrimaryAction: () =>
+                                        _handleInvitationAction(
+                                          context: context,
+                                          invitation: inv,
+                                          action:
+                                              InvitationRequestResponse.accept,
+                                        ),
+                                  );
+                                },
+                              );
+                            },
+                      );
+                    },
+              ),
+            ),
+            // Public invitation link copy section (moved from User Invites)
+            BlocBuilder<OrganizationInvitesCubit, OrganizationInvitesState>(
+              buildWhen:
+                  (
+                    OrganizationInvitesState previous,
+                    OrganizationInvitesState current,
+                  ) =>
+                      previous.showCodeCopied != current.showCodeCopied ||
+                      previous.publicLink != current.publicLink,
+              builder: (BuildContext context, OrganizationInvitesState state) {
+                final String? publicLink = state.publicLink;
+                if (publicLink == null) {
+                  return const SizedBox.shrink();
+                }
+
+                return SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Builder(
+                    builder: (BuildContext ctx) {
+                      final OrganizationInvitesState s = context
+                          .watch<OrganizationInvitesCubit>()
+                          .state;
+                      final bool busy = s.isPublicLinkBusy;
+
+                      return Row(
+                        spacing: 14,
+                        children: <Widget>[
+                          // Share public link button
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              style: kElevatedOutlinedButtonTheme,
+                              onPressed: busy
+                                  ? null
+                                  : () async {
+                                      final OrganizationInvitesCubit cubit =
+                                          context
+                                              .read<OrganizationInvitesCubit>();
+                                      cubit.setPublicLinkBusy(true);
+                                      try {
+                                        await SharePlus.instance.share(
+                                          ShareParams(text: publicLink),
+                                        );
+                                      } catch (_) {
+                                        // ignore share errors
+                                      } finally {
+                                        cubit.setPublicLinkBusy(false);
+                                      }
+                                    },
+                              icon: busy
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.share),
+                              label: Text(LocaleKeys.share_app.tr()),
                             ),
                           ),
-                        ),
-                dragText: LocaleKeys.pull_to_refresh.tr(),
-                armedText: LocaleKeys.drop_to_refresh.tr(),
-                readyText: LocaleKeys.refreshing.tr(),
-                processingText: LocaleKeys.refreshing.tr(),
-                processedText: LocaleKeys.refreshed_successfully.tr(),
-                failedText: LocaleKeys.failed_refreshed.tr(),
-                noMoreText: LocaleKeys.no_more_data.tr(),
-                messageText: LocaleKeys.loading.tr(),
-              ),
-              onRefresh: () async {
-                try {
-                  await context.read<OrganizationInvitesCubit>().load();
-                  return IndicatorResult.success;
-                } catch (_) {
-                  return IndicatorResult.fail;
-                }
-              },
-              childBuilder: (BuildContext context, ScrollPhysics physics) {
-                // Failure state inside the refreshable area
-                if (state.status == RequestStatus.failure) {
-                  return ListView(
-                    physics: physics,
-                    padding: const EdgeInsets.all(12),
-                    children: <Widget>[
-                      const HeaderLocator(),
-                      const Gap(150),
 
-                      Center(
-                        child: Text(
-                          state.errorMessage ?? LocaleKeys.error_happened.tr(),
-                        ),
-                      ),
-                    ],
-                  );
-                }
-
-                // Empty state inside the refreshable area
-                if ((state.invites ?? <InvitationRequest>[]).isEmpty) {
-                  return ListView(
-                    physics: physics,
-                    padding: const EdgeInsets.all(12),
-                    children: <Widget>[
-                      const HeaderLocator(),
-                      const Gap(150),
-
-                      Center(
-                        child: EmptyState(
-                          title: LocaleKeys.no_join_requests.tr(),
-                        ),
-                      ),
-                    ],
-                  );
-                }
-
-                // Normal list with invites
-                return ListView.separated(
-                  physics: physics,
-                  padding: const EdgeInsets.all(12),
-                  itemCount: invites.length + 1,
-                  separatorBuilder: (BuildContext context, int index) => kGap10,
-                  itemBuilder: (BuildContext context, int index) {
-                    if (index == 0) {
-                      return const HeaderLocator();
-                    }
-
-                    final InvitationRequest inv = invites[index - 1];
-
-                    // Display salon name and user info
-                    final Salon? salon = inv.salon;
-                    final String salonName = salon?.name ?? '';
-                    final String title = salonName.isNotEmpty
-                        ? salonName
-                        : LocaleKeys.salon_invitation_request.tr();
-
-                    return PlatformMessageCard(
-                      margin: EdgeInsets.zero,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 10,
-                        horizontal: 12,
-                      ),
-                      leading: Avatar(
-                        name: title,
-                        imageUrl: salon?.imagePath,
-                        size: 40,
-                      ),
-                      title: Text(title),
-                      description:
-                          salon?.placeGeometry?.address.isNotBlank == true
-                          ? FutureBuilder<String?>(
-                              future:
-                                  salon?.placeGeometry?.getReadableAddress(
-                                    context.locale.languageCode,
-                                  ) ??
-                                  Future.value(null),
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    AsyncSnapshot<String?> asyncSnapshot,
-                                  ) {
-                                    final String? effectiveSubtitle =
-                                        asyncSnapshot.data;
-                                    return effectiveSubtitle != null
-                                        ? Text(
-                                            effectiveSubtitle,
-                                            style: const TextStyle(
-                                              fontSize: 13,
+                          // Copy public link button
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: (busy || s.showCodeCopied)
+                                  ? null
+                                  : () async {
+                                      final OrganizationInvitesCubit cubit =
+                                          context
+                                              .read<OrganizationInvitesCubit>();
+                                      cubit.setPublicLinkBusy(true);
+                                      HapticFeedback.mediumImpact();
+                                      try {
+                                        await Clipboard.setData(
+                                          ClipboardData(text: publicLink),
+                                        );
+                                        cubit.markCodeCopied();
+                                      } catch (_) {
+                                        // ignore
+                                      } finally {
+                                        cubit.setPublicLinkBusy(false);
+                                      }
+                                    },
+                              child: busy
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : SuperAnimatedListSwitcher(
+                                      currentIndex: s.showCodeCopied ? 1 : 0,
+                                      animations: <SuperAnimationStep>[
+                                        const SuperAnimationStep.fade(),
+                                        const SuperAnimationStep.scale(
+                                          curve: Curves.easeInOut,
+                                        ),
+                                      ],
+                                      items: <Widget>[
+                                        Row(
+                                          spacing: 8,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: <Widget>[
+                                            const Icon(Icons.copy),
+                                            Flexible(
+                                              child: Text(
+                                                LocaleKeys.copy_invite_link
+                                                    .tr(),
+                                                softWrap: true,
+                                              ),
                                             ),
-                                          )
-                                        : kEmptyWidget;
-                                  },
-                            )
-                          : null,
-                      secondaryActionText: LocaleKeys.reject.tr(),
-                      onSecondaryAction: () => _handleInvitationAction(
-                        context: context,
-                        invitation: inv,
-                        action: InvitationRequestResponse.reject,
-                      ),
-                      primaryActionText: LocaleKeys.accept.tr(),
-                      onPrimaryAction: () => _handleInvitationAction(
-                        context: context,
-                        invitation: inv,
-                        action: InvitationRequestResponse.accept,
-                      ),
-                    );
-                  },
+                                          ],
+                                        ),
+
+                                        // Copied state
+                                        Row(
+                                          spacing: 8,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: <Widget>[
+                                            const Icon(Icons.check),
+                                            Flexible(
+                                              child: Text(
+                                                LocaleKeys.code_copied.tr(),
+                                                softWrap: true,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 );
               },
-            );
-          },
+            ),
+          ],
         ),
       ),
     );

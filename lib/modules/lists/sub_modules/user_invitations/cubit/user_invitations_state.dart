@@ -6,9 +6,6 @@ class UserInvitationsState extends Equatable {
   final String? errorMessage;
   final RequestStatus manageStatus;
   final String? manageError;
-  final String? publicLink;
-  final bool showCodeCopied;
-  final bool isPublicLinkBusy;
 
   const UserInvitationsState({
     this.status = RequestStatus.initial,
@@ -16,9 +13,6 @@ class UserInvitationsState extends Equatable {
     this.errorMessage,
     this.manageStatus = RequestStatus.initial,
     this.manageError,
-    this.publicLink,
-    this.showCodeCopied = false,
-    this.isPublicLinkBusy = false,
   });
 
   UserInvitationsState copyWith({
@@ -27,18 +21,12 @@ class UserInvitationsState extends Equatable {
     String? errorMessage,
     RequestStatus? manageStatus,
     String? manageError,
-    String? publicLink,
-    bool? showCodeCopied,
-    bool? isPublicLinkBusy,
   }) => UserInvitationsState(
     status: status ?? this.status,
     invites: invites ?? this.invites,
     errorMessage: errorMessage ?? this.errorMessage,
     manageStatus: manageStatus ?? this.manageStatus,
     manageError: manageError ?? this.manageError,
-    publicLink: publicLink ?? this.publicLink,
-    showCodeCopied: showCodeCopied ?? this.showCodeCopied,
-    isPublicLinkBusy: isPublicLinkBusy ?? this.isPublicLinkBusy,
   );
 
   @override
@@ -48,8 +36,5 @@ class UserInvitationsState extends Equatable {
     errorMessage,
     manageStatus,
     manageError,
-    publicLink,
-    showCodeCopied,
-    isPublicLinkBusy,
   ];
 }

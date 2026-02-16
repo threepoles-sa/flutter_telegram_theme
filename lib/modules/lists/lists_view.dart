@@ -348,7 +348,7 @@ class ListsView extends StatelessWidget {
                               ),
                               borderSides: borderSides,
                               title: LocaleKeys.change_salon.tr(),
-                              onTap: () => context.router.push(BranchesRoute()),
+                              onTap: () => context.router.push(const BranchesBaseRoute()),
                             ),
                             PatternGridTile(
                               position: PatternGridTilePosition.middle,

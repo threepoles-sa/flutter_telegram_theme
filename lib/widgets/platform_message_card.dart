@@ -66,20 +66,20 @@ class PlatformMessageCard extends StatelessWidget {
           ),
         );
 
-    final Widget descriptionWidget =
+    final Widget? descriptionWidget =
         description ??
-        Text(
-          descriptionKey != null
-              ? descriptionKey!.tr()
-              : LocaleKeys.complete_your_data_to_improve_your_experience.tr(),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w400,
-            fontSize: 12,
-            color: colors.onSurface.withOpacity(0.7),
-          ),
-        );
+        (descriptionKey != null
+            ? Text(
+                descriptionKey != null ? descriptionKey!.tr() : '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 12,
+                  color: colors.onSurface.withOpacity(0.7),
+                ),
+              )
+            : null);
 
     return InkWell(
       borderRadius: BorderRadius.circular(8),
@@ -127,21 +127,22 @@ class PlatformMessageCard extends StatelessWidget {
                       ),
                     ),
 
-                    DefaultTextStyle(
-                      softWrap: true,
-                      textAlign: TextAlign.start,
-                      style:
-                          textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 12,
-                            color: colors.onSurface.withOpacity(0.7),
-                          ) ??
-                          const TextStyle(),
-                      child: Skeletonizer(
-                        enabled: isLoading,
-                        child: descriptionWidget,
+                    if (descriptionWidget != null)
+                      DefaultTextStyle(
+                        softWrap: true,
+                        textAlign: TextAlign.start,
+                        style:
+                            textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w400,
+                              fontSize: 12,
+                              color: colors.onSurface.withOpacity(0.7),
+                            ) ??
+                            const TextStyle(),
+                        child: Skeletonizer(
+                          enabled: isLoading,
+                          child: descriptionWidget,
+                        ),
                       ),
-                    ),
 
                     kGap0,
 

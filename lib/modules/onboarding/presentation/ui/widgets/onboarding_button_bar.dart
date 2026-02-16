@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
@@ -155,6 +156,9 @@ class OnboardingButtonBar extends StatelessWidget {
                     text: previousButtonText,
                     isLoading: false,
                     outlined: true,
+                    bgColor: kWhiteColor,
+                    borderColor: kWhiteColor,
+                    textColor: kWhiteColor,
                     isEnabled:
                         (!state.isLastScreen || !state.isLoading) &&
                         (!isRegisterScreen || !registerLoading) &&

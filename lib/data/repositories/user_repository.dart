@@ -570,6 +570,9 @@ class UserRepository extends AbstractRepository {
               'avgTime': user.aveTime.isEmpty ? '0' : user.aveTime,
               'status': ElementStatus.active.name,
               if (image != null) 'img': image,
+
+              for (int i = 0; i < user.roles.length; i++)
+                'role[$i]': user.roles[i].value,
             }),
           )
           .then((Response<dynamic> response) async {

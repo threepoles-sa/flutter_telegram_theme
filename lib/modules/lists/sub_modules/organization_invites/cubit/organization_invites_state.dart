@@ -6,6 +6,12 @@ class OrganizationInvitesState extends Equatable {
   final String? errorMessage;
   final RequestStatus manageStatus;
   final String? manageError;
+  final InvitationRequestResponse? lastAction;
+
+  // Public invitation link (same UX as UserInvitations)
+  final String? publicLink;
+  final bool showCodeCopied;
+  final bool isPublicLinkBusy;
 
   const OrganizationInvitesState({
     this.status = RequestStatus.initial,
@@ -13,6 +19,10 @@ class OrganizationInvitesState extends Equatable {
     this.errorMessage,
     this.manageStatus = RequestStatus.initial,
     this.manageError,
+    this.lastAction,
+    this.publicLink,
+    this.showCodeCopied = false,
+    this.isPublicLinkBusy = false,
   });
 
   OrganizationInvitesState copyWith({
@@ -21,12 +31,20 @@ class OrganizationInvitesState extends Equatable {
     String? errorMessage,
     RequestStatus? manageStatus,
     String? manageError,
+    InvitationRequestResponse? lastAction,
+    String? publicLink,
+    bool? showCodeCopied,
+    bool? isPublicLinkBusy,
   }) => OrganizationInvitesState(
     status: status ?? this.status,
     invites: invites ?? this.invites,
     errorMessage: errorMessage ?? this.errorMessage,
     manageStatus: manageStatus ?? this.manageStatus,
     manageError: manageError ?? this.manageError,
+    lastAction: lastAction ?? this.lastAction,
+    publicLink: publicLink ?? this.publicLink,
+    showCodeCopied: showCodeCopied ?? this.showCodeCopied,
+    isPublicLinkBusy: isPublicLinkBusy ?? this.isPublicLinkBusy,
   );
 
   @override
@@ -34,7 +52,11 @@ class OrganizationInvitesState extends Equatable {
     status,
     invites,
     errorMessage,
+    lastAction,
     manageStatus,
     manageError,
+    publicLink,
+    showCodeCopied,
+    isPublicLinkBusy,
   ];
 }

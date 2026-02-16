@@ -13,6 +13,15 @@ class BranchesState extends Equatable {
   final List<InvitationRequest> userInvitations;
   final bool hasNewInvitations;
 
+  /// Whether the accept action is currently in progress for the pending invitation.
+  final bool isAcceptingInvitation;
+
+  /// Whether the reject action is currently in progress for the pending invitation.
+  final bool isRejectingInvitation;
+
+  /// The fetched invitation response that is currently being processed (e.g. user just accepted/declined an invite and we're waiting for API response). This is used to show a loading state on the specific invitation card in the UI.
+  final InvitationRequest? pendingInvitationResponse;
+
   const BranchesState({
     this.status = RequestStatus.initial,
     this.organizations,
@@ -25,6 +34,9 @@ class BranchesState extends Equatable {
     this.salonInvitations = const <InvitationRequest>[],
     this.userInvitations = const <InvitationRequest>[],
     this.hasNewInvitations = false,
+    this.isAcceptingInvitation = false,
+    this.isRejectingInvitation = false,
+    this.pendingInvitationResponse,
   });
 
   BranchesState copyWith({
@@ -41,6 +53,9 @@ class BranchesState extends Equatable {
     List<InvitationRequest>? salonInvitations,
     List<InvitationRequest>? userInvitations,
     bool? hasNewInvitations,
+    bool? isAcceptingInvitation,
+    bool? isRejectingInvitation,
+    InvitationRequest? pendingInvitationResponse,
   }) => BranchesState(
     status: status ?? this.status,
     organizations: organizations ?? this.organizations,
@@ -56,6 +71,10 @@ class BranchesState extends Equatable {
     salonInvitations: salonInvitations ?? this.salonInvitations,
     userInvitations: userInvitations ?? this.userInvitations,
     hasNewInvitations: hasNewInvitations ?? this.hasNewInvitations,
+    isAcceptingInvitation: isAcceptingInvitation ?? this.isAcceptingInvitation,
+    isRejectingInvitation: isRejectingInvitation ?? this.isRejectingInvitation,
+    pendingInvitationResponse:
+        pendingInvitationResponse ?? this.pendingInvitationResponse,
   );
 
   @override
@@ -71,5 +90,8 @@ class BranchesState extends Equatable {
     salonInvitations,
     userInvitations,
     hasNewInvitations,
+    isAcceptingInvitation,
+    isRejectingInvitation,
+    pendingInvitationResponse,
   ];
 }
