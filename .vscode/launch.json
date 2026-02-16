@@ -8,6 +8,8 @@
             "flutterMode": "debug",
             "program": "lib/main_dev.dart",
             "args": [
+                "--flavor",
+                "dev",
                 "--web-port",
                 "5000"
             ]
@@ -20,7 +22,9 @@
             "program": "lib/main_dev.dart",
             "args": [
                 "--flavor",
-                "production"
+                "production",
+                "--web-port",
+                "5000"
             ]
         },
         {
