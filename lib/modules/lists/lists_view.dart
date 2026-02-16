@@ -1061,7 +1061,7 @@ class ListsView extends StatelessWidget {
                         ),
                       ),
 
-                      // Terms & Conditions + Contact Us + Help Center
+                      // Feedback + Terms & Conditions + Contact Us + Help Center
                       Padding(
                         padding: const EdgeInsetsDirectional.all(16),
                         child: Text(
@@ -1074,6 +1074,20 @@ class ListsView extends StatelessWidget {
                         child: PatternGrid(
                           startWithTwo: false,
                           children: <Widget>[
+                            // Feedback tile
+                            PatternGridTile(
+                              position: PatternGridTilePosition.last,
+                              iconWidget: Center(
+                                child: SvgPicture.asset(
+                                  AppStrings.suggestionsIcon,
+                                  width: 18,
+                                  height: 18,
+                                ),
+                              ),
+                              title: LocaleKeys.suggestions_and_complaints.tr(),
+                              onTap: () =>
+                                  appRouter.push(const FeedbackRoute()),
+                            ),
                             PatternGridTile(
                               iconWidget: Center(
                                 child: SvgPicture.asset(
