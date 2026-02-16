@@ -47,6 +47,42 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
     );
   }
 
+  // Return the user's dateFormat with any day-of-month tokens removed.
+  // Preserves separators and order so the resulting format matches the
+  // user's locale preference but without the day component (e.g. "MMM yyyy").
+  String _stripDayFromFormat(String inputFormat) {
+    try {
+      // Split into letter-token or non-letter-token groups (preserve separators)
+      final RegExp tokenRe = RegExp(r'([A-Za-z]+|[^A-Za-z]+)');
+      final List<String> parts = tokenRe
+          .allMatches(inputFormat)
+          .map((Match m) => m.group(0)!)
+          .toList();
+
+      final List<String> kept = <String>[];
+      for (final String p in parts) {
+        // drop tokens that represent day-of-month (e.g. d, dd)
+        if (RegExp(r'^[dD]+$').hasMatch(p)) {
+          continue;
+        }
+        kept.add(p);
+      }
+
+      // Trim leading/trailing separators left after removing day token
+      while (kept.isNotEmpty && RegExp(r'^[^A-Za-z]+$').hasMatch(kept.first)) {
+        kept.removeAt(0);
+      }
+      while (kept.isNotEmpty && RegExp(r'^[^A-Za-z]+$').hasMatch(kept.last)) {
+        kept.removeLast();
+      }
+
+      final String result = kept.join();
+      return result.isEmpty ? 'MMM yyyy' : result;
+    } catch (_) {
+      return 'MMM yyyy';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -335,11 +371,13 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
 
             // determine the touched x index (date)
             final int dateIndex = touchedSpots.first.x.toInt();
+            // Use the same `dateFormat` provided by user settings for
+            // consistency with other date labels/tooltips in the app.
             final String dateTitle =
                 (dateIndex >= 0 && dateIndex < xValues.length)
                 ? xValues[dateIndex]
                       .formatDate(
-                        dateFormat: dateFormat,
+                        dateFormat: _stripDayFromFormat(dateFormat),
                         languageCode: languageCode,
                       )
                       .replaceArabicNumbersWithEnglish

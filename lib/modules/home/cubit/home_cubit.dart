@@ -41,6 +41,7 @@ class HomeCubit extends Cubit<HomeState> {
   static const String _homeReportsCacheBoxName = 'home_reports_cache_v1';
   static const String _revenueDayPrefix = 'revenue_day_';
   static const String _purchasesMonthPrefix = 'purchases_month_';
+  static const String _incomeMonthPrefix = 'income_month_';
 
   // Returns the current user id (or 'anonymous' when not available) to
   // namespace cache keys so the Hive box can safely contain multiple users' data.
@@ -48,44 +49,80 @@ class HomeCubit extends Cubit<HomeState> {
 
   // Initialize repository
   final AppServices appServices = GetIt.I<AppServices>();
-  late final ReportRepository _reportRepository = ReportRepository(
-    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-    salonId: appServices.salon?.id ?? '',
-    userId: appServices.user?.id ?? '',
-  );
-  late final ReservationRepository _reservationRepository =
-      ReservationRepository(
-        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-        salonId: appServices.salon?.id ?? '',
-        userId: appServices.user?.id ?? '',
-      );
+  late ReportRepository _reportRepository;
+  late ReservationRepository _reservationRepository;
+  late UserRepository _userRepository;
+  late ServicesRepository _servicesRepository;
 
-  late final UserRepository _userRepository = UserRepository(
-    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-    salonId: appServices.salon?.id ?? '',
-    userId: appServices.user?.id ?? '',
-  );
-
-  late final ServicesRepository _servicesRepository = ServicesRepository(
-    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-    salonId: appServices.salon?.id ?? '',
-    userId: appServices.user?.id ?? '',
-  );
+  String? _activeAccountContextKey;
   Future<Box<dynamic>>? _homeReportsCacheBoxFuture;
 
-  HomeCubit() : super(const HomeState());
+  HomeCubit() : super(const HomeState()) {
+    _activeAccountContextKey = _buildAccountContextKey();
+    _rebuildRepositories();
+  }
+
+  String _buildAccountContextKey() {
+    final String userId = appServices.user?.id ?? 'anonymous';
+    final String salonId = appServices.salon?.id ?? 'no_salon';
+    return '$salonId::$userId';
+  }
+
+  void _rebuildRepositories() {
+    final String salonId = appServices.salon?.id ?? '';
+    final String userId = appServices.user?.id ?? '';
+
+    _reportRepository = ReportRepository(
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      salonId: salonId,
+      userId: userId,
+    );
+    _reservationRepository = ReservationRepository(
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      salonId: salonId,
+      userId: userId,
+    );
+    _userRepository = UserRepository(
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      salonId: salonId,
+      userId: userId,
+    );
+    _servicesRepository = ServicesRepository(
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      salonId: salonId,
+      userId: userId,
+    );
+  }
+
+  void _reloadModuleForAccountContext() {
+    _homeReportsCacheBoxFuture = null;
+    emit(const HomeState());
+  }
+
+  void _ensureActiveAccountContext() {
+    final String nextKey = _buildAccountContextKey();
+    if (_activeAccountContextKey == nextKey) {
+      return;
+    }
+
+    _activeAccountContextKey = nextKey;
+    _rebuildRepositories();
+    _reloadModuleForAccountContext();
+  }
 
   Future<void> loadHome() async {
+    _ensureActiveAccountContext();
+
     // Load financial summary
-    _loadFinancialSummary();
+    final Future<void> summaryFuture = _loadFinancialSummary();
     // Load revenue data with default 7-day filter
-    loadRevenueData();
+    final Future<void> revenueFuture = loadRevenueData();
     // Load purchases data with default 7-day filter
-    loadPurchasesData();
+    final Future<void> monthlyFuture = loadMonthlyReportsData();
     // Load upcoming appointments
-    loadUpcomingAppointments();
+    final Future<void> upcomingFuture = loadUpcomingAppointments();
     // Load promo banners from Firebase Remote Config
-    _loadPromoBanners();
+    final Future<void> promoFuture = _loadPromoBanners().then((_) {});
 
     // 1- Load user data from AppService
     try {
@@ -128,6 +165,14 @@ class HomeCubit extends Cubit<HomeState> {
     } catch (e) {
       logger.e('Failed to load user data for home screen', error: e);
     }
+
+    await Future.wait(<Future<void>>[
+      summaryFuture,
+      revenueFuture,
+      monthlyFuture,
+      upcomingFuture,
+      promoFuture,
+    ]);
   }
 
   /// Load financial summary for the dashboard
@@ -136,6 +181,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> _loadFinancialSummary() async {
+    _ensureActiveAccountContext();
     emit(state.copyWith(isLoadingSummary: true));
 
     final Either<ApiException, FinancialSummary> result =
@@ -163,7 +209,7 @@ class HomeCubit extends Cubit<HomeState> {
   /// Set quick filter applied to purchases chart and reload data
   void setPurchasesQuickFilter(QuickDateFilter filter) {
     emit(state.copyWith(purchasesQuickFilter: filter));
-    loadPurchasesData();
+    loadMonthlyReportsData();
   }
 
   /// Set focused revenue user index for highlighting
@@ -178,6 +224,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   /// Load revenue data based on current filter
   Future<void> loadRevenueData() async {
+    _ensureActiveAccountContext();
     emit(
       state.copyWith(
         isLoadingRevenueData: true,
@@ -296,7 +343,8 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   /// Load purchases data for current year (month-by-month from January).
-  Future<void> loadPurchasesData() async {
+  Future<void> loadMonthlyReportsData() async {
+    _ensureActiveAccountContext();
     emit(
       state.copyWith(
         isLoadingPurchasesData: true,
@@ -321,7 +369,11 @@ class HomeCubit extends Cubit<HomeState> {
       final Map<DateTime, double> purchasesByMonth = <DateTime, double>{
         for (final DateTime month in monthPoints) month: 0,
       };
+      final Map<DateTime, double> incomeByMonth = <DateTime, double>{
+        for (final DateTime month in monthPoints) month: 0,
+      };
       final List<DateTime> missingMonths = <DateTime>[];
+      final List<DateTime> missingIncomeMonths = <DateTime>[];
 
       for (final DateTime month in monthPoints) {
         final double? cachedValue = _readCachedAmountForKey(
@@ -337,59 +389,62 @@ class HomeCubit extends Cubit<HomeState> {
         if (cachedValue == null || isCurrentMonth) {
           missingMonths.add(month);
         }
+
+        final double? cachedIncome = _readCachedAmountForKey(
+          cacheBox,
+          _incomeMonthCacheKey(month),
+        );
+        if (cachedIncome != null) {
+          incomeByMonth[month] = cachedIncome;
+        }
+
+        if (cachedIncome == null || isCurrentMonth) {
+          missingIncomeMonths.add(month);
+        }
       }
 
       // Show cached data immediately while loading missing/current month.
-      if (purchasesByMonth.values.any((double v) => v > 0)) {
-        final double preloadedIncome =
-            state.financialSummary?.monthlyIncome ?? 0;
+      if (purchasesByMonth.values.any((double v) => v > 0) ||
+          incomeByMonth.values.any((double v) => v > 0)) {
         emit(
           state.copyWith(
             purchasesUsers: _buildPurchasesUsers(
               monthPoints: monthPoints,
               purchasesByMonth: purchasesByMonth,
-              monthlyIncome: preloadedIncome,
+              incomeByMonth: incomeByMonth,
             ),
             isLoadingPurchasesData: true,
           ),
         );
       }
 
-      final List<dynamic> monthResults = await Future.wait(
-        missingMonths.map((DateTime month) async {
-          final DateTime monthStart = DateTime(month.year, month.month, 1);
-          final DateTime monthEnd =
-              (month.year == today.year && month.month == today.month)
-              ? today
-              : DateTime(month.year, month.month + 1, 0);
-
-          final Either<ApiException, FinancialReport> result =
-              await _reportRepository.getPurchasesBarChartData(
-                startDate: monthStart,
-                endDate: monthEnd,
-                groupBy: GroupBy.month,
-              );
-          return <String, dynamic>{'month': month, 'result': result};
-        }),
-      );
-
       final Map<String, Map<String, dynamic>> purchasesToCache =
           <String, Map<String, dynamic>>{};
 
-      for (final dynamic item in monthResults) {
-        final DateTime month = item['month'] as DateTime;
-        final Either<ApiException, FinancialReport> result =
-            item['result'] as Either<ApiException, FinancialReport>;
-        result.fold((ApiException _) {}, (FinancialReport report) {
-          final double amount =
-              report.barChartData?.values.fold<double>(
-                0,
-                (double sum, double value) => sum + value,
-              ) ??
-              0;
-          purchasesByMonth[month] = amount;
-          purchasesToCache[_purchasesMonthCacheKey(month)] =
-              _amountCachePayload(amount);
+      // Performance: fetch purchases chart data once for the whole year and
+      // project it into month buckets, instead of issuing one request per month.
+      if (missingMonths.isNotEmpty) {
+        final Either<ApiException, FinancialReport> yearlyPurchasesResult =
+            await _reportRepository.getPurchasesBarChartData(
+              startDate: startMonth,
+              endDate: today,
+              groupBy: GroupBy.month,
+            );
+
+        yearlyPurchasesResult.fold((ApiException _) {}, (
+          FinancialReport report,
+        ) {
+          final Map<DateTime, double> barData =
+              report.barChartData ?? const <DateTime, double>{};
+          for (final DateTime month in monthPoints) {
+            final double amount = _sumMonthAmount(
+              month: month,
+              groupedAmounts: barData,
+            );
+            purchasesByMonth[month] = amount;
+            purchasesToCache[_purchasesMonthCacheKey(month)] =
+                _amountCachePayload(amount);
+          }
         });
       }
 
@@ -397,21 +452,52 @@ class HomeCubit extends Cubit<HomeState> {
         await cacheBox.putAll(purchasesToCache);
       }
 
-      final Either<ApiException, FinancialSummary> summaryResult =
-          await _reportRepository.getFinancialSummary();
-
       FinancialSummary? latestSummary = state.financialSummary;
-      double monthlyIncome = state.financialSummary?.monthlyIncome ?? 0;
+      final Map<String, Map<String, dynamic>> incomeToCache =
+          <String, Map<String, dynamic>>{};
 
-      summaryResult.fold((ApiException _) {}, (FinancialSummary summary) {
-        latestSummary = summary;
-        monthlyIncome = summary.monthlyIncome ?? 0;
-      });
+      // Fetch income month-by-month using getGeneralReport and reuse the same
+      // amount cache mechanism used for purchases.
+      if (missingIncomeMonths.isNotEmpty) {
+        final List<dynamic> incomeResults = await Future.wait(
+          missingIncomeMonths.map((DateTime month) async {
+            final DateTime monthStart = DateTime(month.year, month.month, 1);
+            final DateTime monthEnd =
+                (month.year == today.year && month.month == today.month)
+                ? today
+                : DateTime(month.year, month.month + 1, 0);
+
+            final Either<ApiException, FinancialReport> result =
+                await _reportRepository.getGeneralReport(
+                  startDate: monthStart,
+                  endDate: monthEnd,
+                );
+            return <String, dynamic>{'month': month, 'result': result};
+          }),
+        );
+
+        for (final dynamic item in incomeResults) {
+          final DateTime month = item['month'] as DateTime;
+          final Either<ApiException, FinancialReport> result =
+              item['result'] as Either<ApiException, FinancialReport>;
+          result.fold((ApiException _) {}, (FinancialReport report) {
+            final double income = report.totalIncome ?? 0;
+            incomeByMonth[month] = income;
+            incomeToCache[_incomeMonthCacheKey(month)] = _amountCachePayload(
+              income,
+            );
+          });
+        }
+      }
+
+      if (incomeToCache.isNotEmpty) {
+        await cacheBox.putAll(incomeToCache);
+      }
 
       final List<RevenueUserData> purchasesUsers = _buildPurchasesUsers(
         monthPoints: monthPoints,
         purchasesByMonth: purchasesByMonth,
-        monthlyIncome: monthlyIncome,
+        incomeByMonth: incomeByMonth,
       );
 
       emit(
@@ -430,6 +516,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   /// Load upcoming appointments from ReservationRepository
   Future<void> loadUpcomingAppointments() async {
+    _ensureActiveAccountContext();
     emit(state.copyWith(isLoadingAppointments: true));
 
     try {
@@ -643,6 +730,9 @@ class HomeCubit extends Cubit<HomeState> {
   String _purchasesMonthCacheKey(DateTime month) =>
       '${_currentUserId}_${_purchasesMonthPrefix}${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
 
+  String _incomeMonthCacheKey(DateTime month) =>
+      '${_currentUserId}_${_incomeMonthPrefix}${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
+
   List<Map<String, dynamic>> _serializeReports(List<FinancialReport> reports) =>
       reports.map((FinancialReport report) {
         final User? user = report.user;
@@ -730,6 +820,20 @@ class HomeCubit extends Cubit<HomeState> {
     return double.tryParse(amountRaw?.toString() ?? '');
   }
 
+  double _sumMonthAmount({
+    required DateTime month,
+    required Map<DateTime, double> groupedAmounts,
+  }) {
+    double sum = 0;
+    for (final MapEntry<DateTime, double> entry in groupedAmounts.entries) {
+      final DateTime key = entry.key;
+      if (key.year == month.year && key.month == month.month) {
+        sum += entry.value;
+      }
+    }
+    return sum;
+  }
+
   Map<String, dynamic> _reportsCachePayload(List<FinancialReport> reports) =>
       <String, dynamic>{
         'updatedAt': DateTime.now().toIso8601String(),
@@ -786,7 +890,7 @@ class HomeCubit extends Cubit<HomeState> {
   List<RevenueUserData> _buildPurchasesUsers({
     required List<DateTime> monthPoints,
     required Map<DateTime, double> purchasesByMonth,
-    required double monthlyIncome,
+    required Map<DateTime, double> incomeByMonth,
   }) {
     final List<RevenuePoint> purchasesSeries = monthPoints
         .map(
@@ -796,7 +900,9 @@ class HomeCubit extends Cubit<HomeState> {
         .toList();
 
     final List<RevenuePoint> monthlyIncomeSeries = monthPoints
-        .map((DateTime m) => RevenuePoint(time: m, value: monthlyIncome))
+        .map(
+          (DateTime m) => RevenuePoint(time: m, value: incomeByMonth[m] ?? 0),
+        )
         .toList();
 
     return <RevenueUserData>[
