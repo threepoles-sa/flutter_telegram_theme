@@ -11,6 +11,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/home/cubit/home_cubit.dart';
 import 'package:salon_template/modules/home/models/promo_resource.dart';
 import 'package:salon_template/modules/home/widgets/home_widgets.dart';
@@ -268,18 +269,21 @@ class HomeView extends StatelessWidget {
                   // const Gap(16),
 
                   // Purchases line chart
-                  const HomeMonthlyReportsSection(),
-                  const Gap(16),
-
+                  if (true) ...<Widget>[
+                    const HomeMonthlyReportsSection(),
+                    const Gap(16),
+                  ],
 
                   // Upcoming appointments & reservations actions - only show if user has view appointments permission
                   if (PermissionHelper.hasAnyPermission(<PermissionKey>[
                     PermissionKey.viewAppointments,
                   ])) ...<Widget>[
-                  // Revenue line chart
-                  const HomeRevenueSection(),
-                  const Gap(16),
-                  
+                    // Revenue line chart
+                    if (PremiumHelper.isPremiumUser) ...<Widget>[
+                      const HomeRevenueSection(),
+                      const Gap(16),
+                    ],
+
                     const HomeReservationsSection(),
                     const Gap(16),
 
