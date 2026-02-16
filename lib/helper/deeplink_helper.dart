@@ -3,24 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/routes/deep_links.dart';
 import 'package:three_poles_core_app/data.dart';
 
 class DeeplinkHandler {
   /// Prefix used for shareek.app domain (e.g., shareek.app/my/...)
   /// my.shareek.app uses no prefix
   static const String _appPrefix = '/my';
-  static const String _navigationBarSegment = 'navigation_bar';
+  static final String _navigationBarSegment = DeepLinks.navigationBar;
 
   /// Maps short external deep link paths to full internal route paths.
   /// This allows users to share shorter URLs while keeping internal routing clean.
   /// Note: Only nested routes work here. Direct tab routes (reports, purchases, lists)
   /// require tab index switching which isn't supported via path mapping.
-  static const Map<String, String> _shortPathMappings = <String, String>{
-    // Reservation nested routes
-    '/reservation_details':
-        '/navigation_bar/reservation_management/reservation_details',
-    '/purchase_details':
-        '/navigation_bar/purchases_management/purchase_details',
+  static final Map<String, String> _shortPathMappings = <String, String>{
+    // Appointment nested routes
+    '/${DeepLinks.reservationDetails}':
+        '/${DeepLinks.navigationBar}/${DeepLinks.reservationManagement}/${DeepLinks.reservationDetails}',
+    '/${DeepLinks.purchaseDetails}':
+        '/${DeepLinks.navigationBar}/${DeepLinks.purchasesManagement}/${DeepLinks.purchaseDetails}',
   };
 
   /// Expands a short path to its full internal path if a mapping exists.

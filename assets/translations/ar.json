@@ -1558,6 +1558,7 @@
   "basic_plan": "الأساسية",
   "plus_plan": "بلس",
   "basic_features": "الميزات الأساسية متوفرة",
+
   "limited_reservations": "حجوزات محدودة",
   "unlimited_reservations": "حجوزات غير محدودة",
   "advanced_reports": "تقارير وتحليلات متقدمة",
@@ -1605,5 +1606,26 @@
   "payment_result_cancelled_title": "تم إلغاء الدفع",
   "payment_result_cancelled_message": "تم إلغاء دفعتك. يرجى المحاولة مرة أخرى إذا كنت ترغب في الاشتراك.",
   "payment_result_not_found_title": "لم يتم العثور على المعاملة",
-  "payment_result_not_found_message": "لم يتم العثور على المعاملة. قد يكون رابط الدفع غير صالح أو منتهي الصلاحية. يرجى الاتصال بالدعم إذا تم خصم المبلغ."
+  "payment_result_not_found_message": "لم يتم العثور على المعاملة. قد يكون رابط الدفع غير صالح أو منتهي الصلاحية. يرجى الاتصال بالدعم إذا تم خصم المبلغ.",
+  "appearance": "المظهر",
+  "logo": "اللوقو",
+  "change": "تغيير",
+  "select_color": "تحديد اللون",
+  "welcome_text": "النص الترحيبي",
+  "welcome_text_placeholder": "نص ترحيبي يظهر بالصفحة الترحيبية",
+  "uploadSiteImages": "رفع صور الموقع",
+  "chooseOrDragImage": "اختر الصورة او اسحبها لوضعها",
+  "maxUploadSize": "الحجم الاقصى المسموح برفعه 1 GB",
+  "add_images": "إضافة صور",
+  "something_went_wrong": "حدث خطأ ما",
+  "google_maps_link": "رابط خرائط Google",
+  "place_valid": "تم التحقق من المكان: {placeName} (المعرف: {placeId})",
+  "place_name_mismatch": "عدم تطابق الاسم: صالون '{salonName}' لا يطابق المكان '{placeName}'",
+  "invalid_google_maps_url": "رابط خرائط Google غير صحيح. الرجاء إدخال رابط صحيح.",
+  "could_not_fetch_place": "تعذر العثور على المكان. الرجاء التحقق من الرابط والمحاولة مرة أخرى.",
+  "place_id_empty": "الرجاء إدخال رابط خرائط Google للتحقق.",
+  "gallery": {
+    "order": "ترتيب",
+    "order_images": "ترتيب الصور"
+  }
 }

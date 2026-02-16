@@ -25,6 +25,7 @@ class BorderlessTextField extends StatelessWidget {
   final FocusNode? focusNode;
   final bool isTextObscure;
   final int maxLines;
+  final int minLines;
 
   /// If true, the suffix will be hidden when the text field is empty.
   final bool autoHideSuffix;
@@ -57,6 +58,7 @@ class BorderlessTextField extends StatelessWidget {
 
   /// Use onboarding theme colors (dark background compatible)
   final bool useOnboardingTheme;
+  final String? hintText;
 
   const BorderlessTextField({
     super.key,
@@ -74,6 +76,7 @@ class BorderlessTextField extends StatelessWidget {
     this.onFocus,
     this.textInputAction,
     this.maxLines = 1,
+    this.minLines = 1,
     this.focusNode,
     this.isTextObscure = false,
     this.autoHideSuffix = false,
@@ -91,6 +94,7 @@ class BorderlessTextField extends StatelessWidget {
     this.textDirection,
     this.textAlign = TextAlign.start,
     this.useOnboardingTheme = false,
+    this.hintText,
   });
 
   @override
@@ -130,7 +134,7 @@ class BorderlessTextField extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Container(
                     height: height,
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     decoration: BoxDecoration(
                       color: useOnboardingTheme
                           ? const Color(
@@ -177,7 +181,7 @@ class BorderlessTextField extends StatelessWidget {
                               },
                               enabled: enabled,
                               readOnly: readOnly,
-                              minLines: 1,
+                              minLines: minLines,
                               maxLines: maxLines,
                               initialValue: initialValue,
                               onTap: onTap,
@@ -195,11 +199,7 @@ class BorderlessTextField extends StatelessWidget {
                               onEditingComplete: onEditingComplete,
                               onTapOutside: (PointerDownEvent details) =>
                                   FocusScope.of(context).unfocus(),
-                              style:
-                                  style ??
-                                  (useOnboardingTheme
-                                      ? const TextStyle(color: Colors.white)
-                                      : null),
+                              style: style,
                               decoration:
                                   inputDecoration ??
                                   InputDecoration(
@@ -228,6 +228,24 @@ class BorderlessTextField extends StatelessWidget {
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                             child: labelWidget!,
+                                          )
+                                        : null,
+                                    hint: hintText != null
+                                        ? DefaultTextStyle(
+                                            style:
+                                                context.textTheme.labelLarge
+                                                    ?.copyWith(
+                                                      color: kBlackColor,
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.w200,
+                                                    ) ??
+                                                const TextStyle(
+                                                  fontSize: 14,
+                                                  color: kBlackColor,
+                                                  fontWeight: FontWeight.w200,
+                                                ),
+                                            child: Text(hintText!),
                                           )
                                         : null,
                                     counterText: '',
