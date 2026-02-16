@@ -17,7 +17,6 @@ class CompactSetupCard extends StatelessWidget {
   final bool? isWorkingHoursCompleted;
   final int? completedSegments;
   final int segmentsCount;
-  final bool showSegmentsRow;
   final bool showLabelsBelow;
   final String? titleKey;
   final String? badgeText;
@@ -31,8 +30,7 @@ class CompactSetupCard extends StatelessWidget {
     this.isWorkingHoursCompleted,
     this.completedSegments,
     this.segmentsCount = 3,
-    this.showSegmentsRow = false,
-    this.showLabelsBelow = false,
+    this.showLabelsBelow = true,
     this.titleKey,
     this.badgeText,
     this.margin = const EdgeInsets.all(16),
@@ -117,67 +115,22 @@ class CompactSetupCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            Row(
-              spacing: 10,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Text(
-                  badgeText ?? percentLabel,
-                  textAlign: TextAlign.end,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w400,
-                    fontSize: 17,
-                    color: colors.onSurface,
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: kPrimaryColor200
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FractionallySizedBox(
-                          widthFactor: clampedProgress,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              color: colors.primaryContainer,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            // Progress bar
+            SetupSegmentsRow(
+              segmentStates: List<bool>.generate(segmentsCount, (int i) {
+                if (isSpecialistsCompleted != null && i == 0) {
+                  return isSpecialistsCompleted!;
+                }
+                if (isServicesCompleted != null && i == 1) {
+                  return isServicesCompleted!;
+                }
+                if (isWorkingHoursCompleted != null && i == 2) {
+                  return isWorkingHoursCompleted!;
+                }
+                return i < (completedSegments ?? 0);
+              }),
+              showLabelsBelow: showLabelsBelow,
             ),
-
-            if (showSegmentsRow) ...<Widget>[
-              const SizedBox(height: 10),
-              SetupSegmentsRow(
-                segmentStates: List<bool>.generate(segmentsCount, (int i) {
-                  if (isSpecialistsCompleted != null && i == 0) {
-                    return isSpecialistsCompleted!;
-                  }
-                  if (isServicesCompleted != null && i == 1) {
-                    return isServicesCompleted!;
-                  }
-                  if (isWorkingHoursCompleted != null && i == 2) {
-                    return isWorkingHoursCompleted!;
-                  }
-                  return i < (completedSegments ?? 0);
-                }),
-                showLabelsBelow: showLabelsBelow,
-              ),
-            ],
           ],
         ),
       ),
@@ -224,7 +177,7 @@ class SetupSegmentsRow extends StatelessWidget {
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
             final double totalWidth = constraints.maxWidth;
-            const double gap = 2;
+            const double gap = 6;
             final double adjustedWidth =
                 (totalWidth - gap * (metas.length - 1)) / metas.length;
             return Container(
@@ -247,9 +200,14 @@ class SetupSegmentsRow extends StatelessWidget {
                         curve: Curves.easeInOut,
                         decoration: BoxDecoration(
                           color: metas[i].done
-                              ? colors.secondary
-                              : colors.error.withOpacity(0.2),
+                              ? colors.primary
+                              : colors.outline.withValues(alpha: 0.3),
                           borderRadius: baseRadius,
+                          border: Border.all(
+                            color: metas[i].done
+                                ? colors.primary
+                                : colors.outline,
+                          ),
                         ),
                       ),
                     ),

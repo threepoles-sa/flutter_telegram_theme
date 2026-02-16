@@ -29,6 +29,5 @@ class HomeProfileCompletionCard extends StatelessWidget {
     isSpecialistsCompleted: isSpecialistsCompleted,
     isServicesCompleted: isServicesCompleted,
     isWorkingHoursCompleted: isWorkingHoursCompleted,
-    showSegmentsRow: true,
   );
 }
