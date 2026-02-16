@@ -1,13 +1,13 @@
-part of 'user_invitations_cubit.dart';
+part of 'users_to_organization_join_requests_cubit.dart';
 
-class UserInvitationsState extends Equatable {
+class UsersToOrganizationJoinRequestsState extends Equatable {
   final RequestStatus status;
   final List<InvitationRequest>? invites;
   final String? errorMessage;
   final RequestStatus manageStatus;
   final String? manageError;
 
-  const UserInvitationsState({
+  const UsersToOrganizationJoinRequestsState({
     this.status = RequestStatus.initial,
     this.invites,
     this.errorMessage,
@@ -15,13 +15,13 @@ class UserInvitationsState extends Equatable {
     this.manageError,
   });
 
-  UserInvitationsState copyWith({
+  UsersToOrganizationJoinRequestsState copyWith({
     RequestStatus? status,
     List<InvitationRequest>? invites,
     String? errorMessage,
     RequestStatus? manageStatus,
     String? manageError,
-  }) => UserInvitationsState(
+  }) => UsersToOrganizationJoinRequestsState(
     status: status ?? this.status,
     invites: invites ?? this.invites,
     errorMessage: errorMessage ?? this.errorMessage,

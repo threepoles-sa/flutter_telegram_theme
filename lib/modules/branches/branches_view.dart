@@ -404,8 +404,9 @@ class _BranchesViewState extends State<BranchesView> {
                     _showInvitationToast(
                       context: context,
                       title: LocaleKeys.invitation_request_message.tr(),
-                      onTap: () =>
-                          context.router.push(const UserInvitationsRoute()),
+                      onTap: () => context.router.push(
+                        const UsersToOrganizationJoinRequestsRoute(),
+                      ),
                     );
                     // Mark invitations as shown after displaying toasts
                     context.read<BranchesCubit>().markInvitationsShown();
@@ -538,7 +539,7 @@ class _BranchesViewState extends State<BranchesView> {
                                           icon: Icons.group_add,
                                           title: LocaleKeys.join_requests.tr(),
                                           onTap: () => context.router.push(
-                                            OrganizationInvitesRoute(),
+                                            OrganizationsToUserJoinRequestsRoute(),
                                           ),
                                         ),
                                         PatternGridTile(
@@ -549,7 +550,7 @@ class _BranchesViewState extends State<BranchesView> {
                                               .salon_invitation_request
                                               .tr(),
                                           onTap: () => context.router.push(
-                                            const UserInvitationsRoute(),
+                                            const UsersToOrganizationJoinRequestsRoute(),
                                           ),
                                         ),
                                       ],

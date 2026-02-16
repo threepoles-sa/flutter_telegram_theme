@@ -1273,16 +1273,16 @@ class OpeningHoursRouteArgs {
 }
 
 /// generated route for
-/// [OrganizationInvitesView]
-class OrganizationInvitesRoute
-    extends PageRouteInfo<OrganizationInvitesRouteArgs> {
-  OrganizationInvitesRoute({
+/// [OrganizationsToUserJoinRequestsView]
+class OrganizationsToUserJoinRequestsRoute
+    extends PageRouteInfo<OrganizationsToUserJoinRequestsRouteArgs> {
+  OrganizationsToUserJoinRequestsRoute({
     Key? key,
     String? userInvitationCode,
     List<PageRouteInfo>? children,
   }) : super(
-         OrganizationInvitesRoute.name,
-         args: OrganizationInvitesRouteArgs(
+         OrganizationsToUserJoinRequestsRoute.name,
+         args: OrganizationsToUserJoinRequestsRouteArgs(
            key: key,
            userInvitationCode: userInvitationCode,
          ),
@@ -1290,18 +1290,18 @@ class OrganizationInvitesRoute
          initialChildren: children,
        );
 
-  static const String name = 'OrganizationInvitesRoute';
+  static const String name = 'OrganizationsToUserJoinRequestsRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
       final queryParams = data.queryParams;
-      final args = data.argsAs<OrganizationInvitesRouteArgs>(
-        orElse: () => OrganizationInvitesRouteArgs(
+      final args = data.argsAs<OrganizationsToUserJoinRequestsRouteArgs>(
+        orElse: () => OrganizationsToUserJoinRequestsRouteArgs(
           userInvitationCode: queryParams.optString('user_code'),
         ),
       );
-      return OrganizationInvitesView(
+      return OrganizationsToUserJoinRequestsView(
         key: args.key,
         userInvitationCode: args.userInvitationCode,
       );
@@ -1309,8 +1309,11 @@ class OrganizationInvitesRoute
   );
 }
 
-class OrganizationInvitesRouteArgs {
-  const OrganizationInvitesRouteArgs({this.key, this.userInvitationCode});
+class OrganizationsToUserJoinRequestsRouteArgs {
+  const OrganizationsToUserJoinRequestsRouteArgs({
+    this.key,
+    this.userInvitationCode,
+  });
 
   final Key? key;
 
@@ -1318,13 +1321,13 @@ class OrganizationInvitesRouteArgs {
 
   @override
   String toString() {
-    return 'OrganizationInvitesRouteArgs{key: $key, userInvitationCode: $userInvitationCode}';
+    return 'OrganizationsToUserJoinRequestsRouteArgs{key: $key, userInvitationCode: $userInvitationCode}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    if (other is! OrganizationInvitesRouteArgs) return false;
+    if (other is! OrganizationsToUserJoinRequestsRouteArgs) return false;
     return key == other.key && userInvitationCode == other.userInvitationCode;
   }
 
@@ -3153,17 +3156,20 @@ class UpdatePhoneNumberRouteArgs {
 }
 
 /// generated route for
-/// [UserInvitationsView]
-class UserInvitationsRoute extends PageRouteInfo<void> {
-  const UserInvitationsRoute({List<PageRouteInfo>? children})
-    : super(UserInvitationsRoute.name, initialChildren: children);
+/// [UsersToOrganizationJoinRequestsView]
+class UsersToOrganizationJoinRequestsRoute extends PageRouteInfo<void> {
+  const UsersToOrganizationJoinRequestsRoute({List<PageRouteInfo>? children})
+    : super(
+        UsersToOrganizationJoinRequestsRoute.name,
+        initialChildren: children,
+      );
 
-  static const String name = 'UserInvitationsRoute';
+  static const String name = 'UsersToOrganizationJoinRequestsRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const UserInvitationsView();
+      return const UsersToOrganizationJoinRequestsView();
     },
   );
 }

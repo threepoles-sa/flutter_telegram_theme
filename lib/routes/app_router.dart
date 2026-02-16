@@ -22,8 +22,8 @@ import 'package:salon_template/modules/lists/lists_view_base.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/account_information_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/app_settings_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/views/invitation_view.dart';
-import 'package:salon_template/modules/lists/sub_modules/organization_invites/views/organization_invites_view.dart';
-import 'package:salon_template/modules/lists/sub_modules/user_invitations/user_invitations_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/organizations_to_user_join_requests/views/organizations_to_user_join_requests_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/users_to_organization_join_requests/users_to_organization_join_requests_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/opening_hours_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/pos_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_management_base_view.dart';
@@ -163,12 +163,12 @@ class AppRouter extends RootStackRouter {
           children: <AutoRoute>[
             AutoRoute(page: BranchesRoute.page, initial: true),
             AutoRoute(
-              page: OrganizationInvitesRoute.page,
-              path: DeepLinks.organizationInvites,
+              page: OrganizationsToUserJoinRequestsRoute.page,
+              path: DeepLinks.organizationsToUserJoinRequests,
             ),
             AutoRoute(
-              page: UserInvitationsRoute.page,
-              path: DeepLinks.userInvitations,
+              page: UsersToOrganizationJoinRequestsRoute.page,
+              path: DeepLinks.usersToOrganizationJoinRequests,
             ),
           ],
         ),

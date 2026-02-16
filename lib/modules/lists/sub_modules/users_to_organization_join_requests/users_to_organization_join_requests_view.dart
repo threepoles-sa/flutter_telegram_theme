@@ -3,7 +3,6 @@ import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
@@ -18,32 +17,32 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/modules/lists/sub_modules/user_invitations/cubit/user_invitations_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/users_to_organization_join_requests/cubit/users_to_organization_join_requests_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
 import 'package:salon_template/widgets/empty_state.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
-import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 @RoutePage()
-class UserInvitationsView extends StatefulWidget {
-  const UserInvitationsView({super.key});
+class UsersToOrganizationJoinRequestsView extends StatefulWidget {
+  const UsersToOrganizationJoinRequestsView({super.key});
 
   @override
-  State<UserInvitationsView> createState() => _UserInvitationsViewState();
+  State<UsersToOrganizationJoinRequestsView> createState() =>
+      _UsersToOrganizationJoinRequestsViewState();
 }
 
-class _UserInvitationsViewState extends State<UserInvitationsView> {
+class _UsersToOrganizationJoinRequestsViewState
+    extends State<UsersToOrganizationJoinRequestsView> {
   Future<bool> _showInvitationConfirmSheet({
-    required UserInvitationsCubit cubit,
+    required UsersToOrganizationJoinRequestsCubit cubit,
     required BuildContext context,
     required String title,
     required String message,
@@ -59,7 +58,7 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
       widget: (BuildContext sheetContext) {
         final TextTheme textTheme = sheetContext.textTheme;
 
-        return BlocProvider<UserInvitationsCubit>.value(
+        return BlocProvider<UsersToOrganizationJoinRequestsCubit>.value(
           value: cubit,
           child: StatefulBuilder(
             builder: (BuildContext ctx, StateSetter setState) => Column(
@@ -111,8 +110,9 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
                             await onConfirmAction.call();
 
                             // Check cubit state for outcome (manage runs via cubit)
-                            final UserInvitationsState curState = sheetContext
-                                .read<UserInvitationsCubit>()
+                            final UsersToOrganizationJoinRequestsState
+                            curState = sheetContext
+                                .read<UsersToOrganizationJoinRequestsCubit>()
                                 .state;
 
                             if (curState.manageStatus ==
@@ -349,15 +349,14 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
 
     final bool confirmed = await _showInvitationConfirmSheet(
       context: context,
-      cubit: context.read<UserInvitationsCubit>(),
+      cubit: context.read<UsersToOrganizationJoinRequestsCubit>(),
       title: title,
       message: message,
       confirmText: isAccept ? LocaleKeys.accept.tr() : LocaleKeys.reject.tr(),
       isDanger: !isAccept,
-      onConfirmAction: () => context.read<UserInvitationsCubit>().manage(
-        invitationId: invitationId,
-        action: action,
-      ),
+      onConfirmAction: () => context
+          .read<UsersToOrganizationJoinRequestsCubit>()
+          .manage(invitationId: invitationId, action: action),
     );
 
     if (!confirmed) {
@@ -387,14 +386,15 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
 
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
-        BlocProvider<UserInvitationsCubit>(
-          create: (BuildContext context) => UserInvitationsCubit(
-            SalonRepository(
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              salonId: salonId,
-              userId: userId,
-            ),
-          )..load(),
+        BlocProvider<UsersToOrganizationJoinRequestsCubit>(
+          create: (BuildContext context) =>
+              UsersToOrganizationJoinRequestsCubit(
+                SalonRepository(
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                  salonId: salonId,
+                  userId: userId,
+                ),
+              )..load(),
         ),
         if (GetIt.I.isRegistered<AvailableRolesCubit>())
           BlocProvider<AvailableRolesCubit>.value(
@@ -402,197 +402,243 @@ class _UserInvitationsViewState extends State<UserInvitationsView> {
           ),
       ],
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.join_requests.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.join_salon_request.tr()),
+        ),
+        // (module renamed — display label updated)
         body: Column(
           children: <Widget>[
             Expanded(
-              child: BlocConsumer<UserInvitationsCubit, UserInvitationsState>(
-                listener: (BuildContext context, UserInvitationsState state) {},
-                builder: (BuildContext context, UserInvitationsState state) {
-                  final List<InvitationRequest> invites =
-                      state.invites ?? <InvitationRequest>[];
-                  if (state.status == RequestStatus.loading &&
-                      state.invites == null) {
-                    // Show skeleton placeholders matching PlatformMessageCard layout
-                    return ListView.separated(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: 3,
-                      separatorBuilder: (_, _) => kGap10,
-                      itemBuilder: (BuildContext context, int index) {
-                        // Use shared DummyData users for placeholders so previews match app data
-                        final User user = DummyData.users.first;
-                        final String name = user.name;
-                        final String phone = user.phoneNumber ?? '';
+              child:
+                  BlocConsumer<
+                    UsersToOrganizationJoinRequestsCubit,
+                    UsersToOrganizationJoinRequestsState
+                  >(
+                    listener:
+                        (
+                          BuildContext context,
+                          UsersToOrganizationJoinRequestsState state,
+                        ) {},
+                    builder:
+                        (
+                          BuildContext context,
+                          UsersToOrganizationJoinRequestsState state,
+                        ) {
+                          final List<InvitationRequest> invites =
+                              state.invites ?? <InvitationRequest>[];
+                          if (state.status == RequestStatus.loading &&
+                              state.invites == null) {
+                            // Show skeleton placeholders matching PlatformMessageCard layout
+                            return ListView.separated(
+                              padding: const EdgeInsets.all(12),
+                              itemCount: 3,
+                              separatorBuilder: (_, _) => kGap10,
+                              itemBuilder: (BuildContext context, int index) {
+                                // Use shared DummyData users for placeholders so previews match app data
+                                final User user = DummyData.users.first;
+                                final String name = user.name;
+                                final String phone = user.phoneNumber ?? '';
 
-                        return PlatformMessageCard(
-                          isLoading: true,
-                          margin: EdgeInsets.zero,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 12,
-                            horizontal: 12,
-                          ),
-                          leading: Avatar(name: user.name, size: 40),
-                          title: Text(name),
-                          description: Text(
-                            phone.isNotEmpty ? phone.formatPhoneNumber : '',
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        );
-                      },
-                    );
-                  }
-
-                  return EasyRefresh.builder(
-                    refreshOnStart: false,
-                    resetAfterRefresh: true,
-                    callRefreshOverOffset: 80,
-                    scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                        const ScrollBehavior(),
-                    header: ClassicHeader(
-                      position: IndicatorPosition.locator,
-                      showMessage: false,
-                      safeArea: true,
-                      clamping: false,
-                      spacing: 0,
-                      triggerOffset: 40,
-                      textBuilder:
-                          (
-                            BuildContext context,
-                            IndicatorState state,
-                            String text,
-                          ) => Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              text,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor500,
-                              ),
-                            ),
-                          ),
-                      dragText: LocaleKeys.pull_to_refresh.tr(),
-                      armedText: LocaleKeys.drop_to_refresh.tr(),
-                      readyText: LocaleKeys.refreshing.tr(),
-                      processingText: LocaleKeys.refreshing.tr(),
-                      processedText: LocaleKeys.refreshed_successfully.tr(),
-                      failedText: LocaleKeys.failed_refreshed.tr(),
-                      noMoreText: LocaleKeys.no_more_data.tr(),
-                      messageText: LocaleKeys.loading.tr(),
-                    ),
-                    onRefresh: () async {
-                      try {
-                        await context.read<UserInvitationsCubit>().load();
-                        return IndicatorResult.success;
-                      } catch (_) {
-                        return IndicatorResult.fail;
-                      }
-                    },
-                    childBuilder: (BuildContext context, ScrollPhysics physics) {
-                      // If the request failed, show an error state inside the refreshable area
-                      if (state.status == RequestStatus.failure) {
-                        return ListView(
-                          physics: physics,
-                          padding: const EdgeInsets.all(12),
-                          children: <Widget>[
-                            const HeaderLocator(),
-                            const Gap(150),
-
-                            Center(
-                              child: Text(
-                                state.errorMessage ??
-                                    LocaleKeys.error_happened.tr(),
-                              ),
-                            ),
-                          ],
-                        );
-                      }
-
-                      // If there are no invites, show the empty state inside the refreshable area
-                      if (invites.isEmpty) {
-                        return ListView(
-                          physics: physics,
-                          padding: const EdgeInsets.all(12),
-                          children: <Widget>[
-                            const HeaderLocator(),
-                            const Gap(150),
-
-                            Center(
-                              child: EmptyState(
-                                title: LocaleKeys.no_join_requests.tr(),
-                              ),
-                            ),
-                          ],
-                        );
-                      }
-
-                      // Normal list with invites
-                      return ListView.separated(
-                        physics: physics,
-                        padding: const EdgeInsets.all(12),
-                        itemCount: invites.length + 1,
-                        separatorBuilder: (BuildContext context, int index) =>
-                            kGap10,
-                        itemBuilder: (BuildContext context, int index) {
-                          // HeaderLocator at position 0
-                          if (index == 0) {
-                            return const HeaderLocator();
+                                return PlatformMessageCard(
+                                  isLoading: true,
+                                  margin: EdgeInsets.zero,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                    horizontal: 12,
+                                  ),
+                                  leading: Avatar(name: user.name, size: 40),
+                                  title: Text(name),
+                                  description: Text(
+                                    phone.isNotEmpty
+                                        ? phone.formatPhoneNumber
+                                        : '',
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                );
+                              },
+                            );
                           }
 
-                          final InvitationRequest inv = invites[index - 1];
-
-                          final User? user = inv.user;
-
-                          // User display values
-                          final String name =
-                              user?.name ??
-                              user?.email ??
-                              LocaleKeys.salon_invitation_request.tr();
-                          final String? phone = user?.fullPhoneNumber;
-
-                          return PlatformMessageCard(
-                            margin: EdgeInsets.zero,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 12,
-                              horizontal: 12,
-                            ),
-                            leading: Avatar(
-                              imageUrl: user?.imgUrl,
-                              name: user?.name,
-                              size: 40,
-                            ),
-                            title: Text(name),
-                            description: Text(
-                              phone?.formatPhoneNumber ?? user?.email ?? '',
-                              style: const TextStyle(fontSize: 13),
-                              textDirection: TextDirection.ltr,
-                            ),
-                            secondaryActionText: LocaleKeys.reject.tr(),
-                            onSecondaryAction: () => _handleInvitationAction(
-                              context: context,
-                              invitation: inv,
-                              action: InvitationRequestResponse.reject,
-                              salonId: salonId,
-                              currentUserId: userId,
-                            ),
-                            primaryActionText: LocaleKeys.cancel.tr(),
-                            onPrimaryAction: () => _handleInvitationAction(
-                              context: context,
-                              invitation: inv,
-                              action: InvitationRequestResponse.reject,
-                              salonId: salonId,
-                              currentUserId: userId,
-                              confirmTitle: LocaleKeys.cancel_invitation_title
+                          return EasyRefresh.builder(
+                            refreshOnStart: false,
+                            resetAfterRefresh: true,
+                            callRefreshOverOffset: 80,
+                            scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                                const ScrollBehavior(),
+                            header: ClassicHeader(
+                              position: IndicatorPosition.locator,
+                              showMessage: false,
+                              safeArea: true,
+                              clamping: false,
+                              spacing: 0,
+                              triggerOffset: 40,
+                              textBuilder:
+                                  (
+                                    BuildContext context,
+                                    IndicatorState state,
+                                    String text,
+                                  ) => Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Text(
+                                      text,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kDarkWhiteColor500,
+                                      ),
+                                    ),
+                                  ),
+                              dragText: LocaleKeys.pull_to_refresh.tr(),
+                              armedText: LocaleKeys.drop_to_refresh.tr(),
+                              readyText: LocaleKeys.refreshing.tr(),
+                              processingText: LocaleKeys.refreshing.tr(),
+                              processedText: LocaleKeys.refreshed_successfully
                                   .tr(),
-                              confirmMessage: LocaleKeys
-                                  .cancel_invitation_message
-                                  .tr(),
+                              failedText: LocaleKeys.failed_refreshed.tr(),
+                              noMoreText: LocaleKeys.no_more_data.tr(),
+                              messageText: LocaleKeys.loading.tr(),
                             ),
+                            onRefresh: () async {
+                              try {
+                                await context
+                                    .read<
+                                      UsersToOrganizationJoinRequestsCubit
+                                    >()
+                                    .load();
+                                return IndicatorResult.success;
+                              } catch (_) {
+                                return IndicatorResult.fail;
+                              }
+                            },
+                            childBuilder:
+                                (BuildContext context, ScrollPhysics physics) {
+                                  // If the request failed, show an error state inside the refreshable area
+                                  if (state.status == RequestStatus.failure) {
+                                    return ListView(
+                                      physics: physics,
+                                      padding: const EdgeInsets.all(12),
+                                      children: <Widget>[
+                                        const HeaderLocator(),
+                                        const Gap(150),
+
+                                        Center(
+                                          child: Text(
+                                            state.errorMessage ??
+                                                LocaleKeys.error_happened.tr(),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  }
+
+                                  // If there are no invites, show the empty state inside the refreshable area
+                                  if (invites.isEmpty) {
+                                    return ListView(
+                                      physics: physics,
+                                      padding: const EdgeInsets.all(12),
+                                      children: <Widget>[
+                                        const HeaderLocator(),
+                                        const Gap(150),
+
+                                        Center(
+                                          child: EmptyState(
+                                            title: LocaleKeys.no_join_requests
+                                                .tr(),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  }
+
+                                  // Normal list with invites
+                                  return ListView.separated(
+                                    physics: physics,
+                                    padding: const EdgeInsets.all(12),
+                                    itemCount: invites.length + 1,
+                                    separatorBuilder:
+                                        (BuildContext context, int index) =>
+                                            kGap10,
+                                    itemBuilder:
+                                        (BuildContext context, int index) {
+                                          // HeaderLocator at position 0
+                                          if (index == 0) {
+                                            return const HeaderLocator();
+                                          }
+
+                                          final InvitationRequest inv =
+                                              invites[index - 1];
+
+                                          final User? user = inv.user;
+
+                                          // User display values
+                                          final String name =
+                                              user?.name ??
+                                              user?.email ??
+                                              LocaleKeys
+                                                  .salon_invitation_request
+                                                  .tr();
+                                          final String? phone =
+                                              user?.fullPhoneNumber;
+
+                                          return PlatformMessageCard(
+                                            margin: EdgeInsets.zero,
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 12,
+                                              horizontal: 12,
+                                            ),
+                                            leading: Avatar(
+                                              imageUrl: user?.imgUrl,
+                                              name: user?.name,
+                                              size: 40,
+                                            ),
+                                            title: Text(name),
+                                            description: Text(
+                                              phone?.formatPhoneNumber ??
+                                                  user?.email ??
+                                                  '',
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                              ),
+                                              textDirection: TextDirection.ltr,
+                                            ),
+                                            secondaryActionText: LocaleKeys
+                                                .reject
+                                                .tr(),
+                                            onSecondaryAction: () =>
+                                                _handleInvitationAction(
+                                                  context: context,
+                                                  invitation: inv,
+                                                  action:
+                                                      InvitationRequestResponse
+                                                          .reject,
+                                                  salonId: salonId,
+                                                  currentUserId: userId,
+                                                ),
+                                            primaryActionText: LocaleKeys.cancel
+                                                .tr(),
+                                            onPrimaryAction: () =>
+                                                _handleInvitationAction(
+                                                  context: context,
+                                                  invitation: inv,
+                                                  action:
+                                                      InvitationRequestResponse
+                                                          .reject,
+                                                  salonId: salonId,
+                                                  currentUserId: userId,
+                                                  confirmTitle: LocaleKeys
+                                                      .cancel_invitation_title
+                                                      .tr(),
+                                                  confirmMessage: LocaleKeys
+                                                      .cancel_invitation_message
+                                                      .tr(),
+                                                ),
+                                          );
+                                        },
+                                  );
+                                },
                           );
                         },
-                      );
-                    },
-                  );
-                },
-              ),
+                  ),
             ),
           ],
         ),

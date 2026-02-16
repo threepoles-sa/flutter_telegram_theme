@@ -1,6 +1,6 @@
-part of 'organization_invites_cubit.dart';
+part of 'organizations_to_user_join_requests_cubit.dart';
 
-class OrganizationInvitesState extends Equatable {
+class OrganizationsToUserJoinRequestsState extends Equatable {
   final RequestStatus status;
   final List<InvitationRequest>? invites;
   final String? errorMessage;
@@ -8,12 +8,12 @@ class OrganizationInvitesState extends Equatable {
   final String? manageError;
   final InvitationRequestResponse? lastAction;
 
-  // Public invitation link (same UX as UserInvitations)
+  // Public invitation link (same UX as UsersToOrganizationJoinRequests)
   final String? publicLink;
   final bool showCodeCopied;
   final bool isPublicLinkBusy;
 
-  const OrganizationInvitesState({
+  const OrganizationsToUserJoinRequestsState({
     this.status = RequestStatus.initial,
     this.invites,
     this.errorMessage,
@@ -25,7 +25,7 @@ class OrganizationInvitesState extends Equatable {
     this.isPublicLinkBusy = false,
   });
 
-  OrganizationInvitesState copyWith({
+  OrganizationsToUserJoinRequestsState copyWith({
     RequestStatus? status,
     List<InvitationRequest>? invites,
     String? errorMessage,
@@ -35,7 +35,7 @@ class OrganizationInvitesState extends Equatable {
     String? publicLink,
     bool? showCodeCopied,
     bool? isPublicLinkBusy,
-  }) => OrganizationInvitesState(
+  }) => OrganizationsToUserJoinRequestsState(
     status: status ?? this.status,
     invites: invites ?? this.invites,
     errorMessage: errorMessage ?? this.errorMessage,

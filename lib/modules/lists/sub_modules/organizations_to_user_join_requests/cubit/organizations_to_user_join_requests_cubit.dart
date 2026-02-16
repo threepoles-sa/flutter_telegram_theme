@@ -8,15 +8,15 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 
-part 'organization_invites_state.dart';
+part 'organizations_to_user_join_requests_state.dart';
 
-class OrganizationInvitesCubit extends Cubit<OrganizationInvitesState> {
+class OrganizationsToUserJoinRequestsCubit extends Cubit<OrganizationsToUserJoinRequestsState> {
   final SalonRepository _salonRepository;
   final String? _userInvitationCode;
 
-  OrganizationInvitesCubit(this._salonRepository, {String? userInvitationCode})
+  OrganizationsToUserJoinRequestsCubit(this._salonRepository, {String? userInvitationCode})
     : _userInvitationCode = userInvitationCode,
-      super(const OrganizationInvitesState());
+      super(const OrganizationsToUserJoinRequestsState());
 
   Future<void> load() async {
     emit(state.copyWith(status: RequestStatus.loading));

@@ -7,12 +7,12 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
-part 'user_invitations_state.dart';
+part 'users_to_organization_join_requests_state.dart';
 
-class UserInvitationsCubit extends Cubit<UserInvitationsState> {
+class UsersToOrganizationJoinRequestsCubit extends Cubit<UsersToOrganizationJoinRequestsState> {
   final SalonRepository _salonRepository;
-  UserInvitationsCubit(this._salonRepository)
-    : super(const UserInvitationsState());
+  UsersToOrganizationJoinRequestsCubit(this._salonRepository)
+    : super(const UsersToOrganizationJoinRequestsState());
 
   Future<void> load() async {
     emit(state.copyWith(status: RequestStatus.loading));
