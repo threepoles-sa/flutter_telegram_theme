@@ -376,20 +376,12 @@ class _IntroViewState extends State<IntroView>
     final AuthCache authCache = const AuthCache();
     final AuthSettings? authSettings = await authCache.getAuthSettings;
 
-    final UserToken? activeToken =
-        authSettings?.loggedUserData.entries
-            .firstWhereOrNull(
-              (MapEntry<String, UserToken> element) =>
-                  element.value.salonId == authSettings.activeSalonId &&
-                  element.key == authSettings.activeUserId,
-            )
-            ?.value ??
-        authSettings?.loggedUserData.entries
-            .firstWhereOrNull(
-              (MapEntry<String, UserToken> element) =>
-                  element.value.salonId == authSettings.activeSalonId,
-            )
-            ?.value;
+    final UserToken? activeToken = authSettings?.loggedUserData.entries
+        .firstWhereOrNull(
+          (MapEntry<String, UserToken> element) =>
+              element.key == authSettings.activeUserId,
+        )
+        ?.value;
 
     final CacheBase cacheBase = await CacheBase.getInstance();
     final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
@@ -460,7 +452,7 @@ class _IntroViewState extends State<IntroView>
         await Future.wait(<Future<bool>>[
           // Get user data & salon data
           userRepository.getCurrentUser().then(
-            (Either<ApiException, Tuple2<Salon, User>> value) => value.fold(
+            (Either<ApiException, Tuple2<Salon?, User>> value) => value.fold(
               (ApiException l) async => userRepository.refreshToken().then(
                 (Either<ApiException, String> value) => value.fold(
                   (ApiException l) async {
@@ -495,7 +487,7 @@ class _IntroViewState extends State<IntroView>
                     // Retry the request
                     return userRepository.getCurrentUser().then(
                       (
-                        Either<ApiException, Tuple2<Salon, User>> value,
+                        Either<ApiException, Tuple2<Salon?, User>> value,
                       ) => value.fold(
                         (ApiException l) {
                           logger.e(
@@ -510,7 +502,7 @@ class _IntroViewState extends State<IntroView>
                           );
                           return false;
                         },
-                        (Tuple2<Salon, User> r) {
+                        (Tuple2<Salon?, User> r) {
                           salon = r.value1;
                           user = r.value2;
                           return true;
@@ -520,7 +512,7 @@ class _IntroViewState extends State<IntroView>
                   },
                 ),
               ),
-              (Tuple2<Salon, User> r) {
+              (Tuple2<Salon?, User> r) {
                 salon = r.value1;
                 user = r.value2;
                 return true;

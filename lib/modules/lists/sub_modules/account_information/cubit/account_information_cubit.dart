@@ -59,7 +59,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
     try {
       await _userRepository.getCurrentUser().then((
-        Either<ApiException, Tuple2<Salon, User>> result,
+        Either<ApiException, Tuple2<Salon?, User>> result,
       ) {
         result.fold(
           (ApiException error) {
@@ -70,9 +70,9 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               ),
             );
           },
-          (Tuple2<Salon, User> data) {
+          (Tuple2<Salon?, User> data) {
             final User freshUser = data.value2;
-            final Salon freshSalon = data.value1;
+            final Salon freshSalon = data.value1 ?? kNullSalon;
 
             currentUser = freshUser;
             currentSalon = freshSalon;
@@ -248,14 +248,16 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
       ]).then(
         (List<void> value) async => _userRepository.getCurrentUser().then(
           (
-            Either<ApiException, Tuple2<Salon, User>> value,
-          ) => value.fold((ApiException l) {}, (Tuple2<Salon, User> r) {
+            Either<ApiException, Tuple2<Salon?, User>> value,
+          ) => value.fold((ApiException l) {}, (Tuple2<Salon?, User> r) {
             updatedUser = currentUser = r.value2;
-            updatedSalon = currentSalon = r.value1;
+            updatedSalon = currentSalon = r.value1 ?? updatedSalon;
 
             // Update controller data
             appServices?.setUser(currentUser!);
-            appServices?.updateSalon(currentSalon!);
+            if (currentSalon != null) {
+              appServices?.updateSalon(currentSalon!);
+            }
 
             // If image updated successfully, then update the image in NavigationCubit
             if (state.image != null && navigationCubit != null) {

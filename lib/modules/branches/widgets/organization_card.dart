@@ -299,7 +299,7 @@ class _OrganizationRow extends StatelessWidget {
                                   ),
                                   LoadingAnimationWidget.staggeredDotsWave(
                                     key: const ValueKey<int>(1),
-                                    size: 40,
+                                    size: 26,
                                     color: colorScheme.onSecondary,
                                   ),
                                 ],

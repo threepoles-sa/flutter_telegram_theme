@@ -18,6 +18,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/branches/cubit/branches_cubit.dart';
 import 'package:salon_template/modules/branches/widgets/organization_card.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
@@ -65,6 +66,29 @@ class _BranchesViewState extends State<BranchesView> {
       await (branchesCubit ?? context.read<BranchesCubit>()).loadBranches();
     } catch (e, stackTrace) {
       logger.e('Error reloading branches', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  Future<void> _reloadAppShell() async {
+    final BaseViewCubit? baseViewCubit = GetIt.I.isRegistered<BaseViewCubit>()
+        ? GetIt.I<BaseViewCubit>()
+        : null;
+
+    baseViewCubit?.setSuppressExitConfirmation(true);
+    try {
+      if (!mounted) {
+        return;
+      }
+
+      await context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+        BaseRoute(
+          children: <PageRouteInfo<Object?>>[
+            NavigationBarRoute(key: UniqueKey()),
+          ],
+        ),
+      ]);
+    } finally {
+      baseViewCubit?.setSuppressExitConfirmation(false);
     }
   }
 
@@ -710,9 +734,12 @@ class _BranchesViewState extends State<BranchesView> {
                                       },
 
                                       onBranchSelect: (Salon s) async {
-                                        await context
+                                        final bool switched = await context
                                             .read<BranchesCubit>()
                                             .selectBranch(s);
+                                        if (switched) {
+                                          await _reloadAppShell();
+                                        }
                                       },
                                       switchingBranchId:
                                           state.switchingBranchId,
@@ -756,7 +783,7 @@ class _BranchesViewState extends State<BranchesView> {
                                 flowType: OnboardingFlowType.newOrganization,
                               ),
                             );
-                            
+
                             await _reloadBranches(branchesCubit);
                           },
                           child: Text(LocaleKeys.add_salon.tr()),

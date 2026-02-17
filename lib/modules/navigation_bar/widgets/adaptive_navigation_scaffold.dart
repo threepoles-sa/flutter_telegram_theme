@@ -28,7 +28,7 @@ class AdaptiveNavigationScaffold extends StatefulWidget {
   final int currentIndex;
   final TabsRouter pageController;
   final User user;
-  final Salon salon;
+  final Salon? salon;
   final ValueChanged<int> onIndexChanged;
   final bool canViewAppointments;
   final bool canViewPurchases;

@@ -9,16 +9,8 @@ import 'package:sharik_app_core/data/models/user.dart';
 part 'navigation_state.dart';
 
 class NavigationCubit extends Cubit<NavigationState> {
-  NavigationCubit({
-    required User user,
-    required Salon salon,
-  }) : super(
-          NavigationState(
-            salon: salon,
-            user: user,
-            currentPage: 0,
-          ),
-        );
+  NavigationCubit({required User user, Salon? salon})
+    : super(NavigationState(salon: salon, user: user, currentPage: 0));
 
   void changePage(int page) {
     emit(state.copyWith(currentPage: page));
@@ -40,10 +32,7 @@ class NavigationCubit extends Cubit<NavigationState> {
 
   void setSalon(Salon? salon) => emit(state.copyWith(salon: salon));
 
-  bool onPop({
-    required BuildContext context,
-    required int page,
-  }) {
+  bool onPop({required BuildContext context, required int page}) {
     final StackRouter appRouter = context.appRouter;
 
     if (appRouter.canPop()) {

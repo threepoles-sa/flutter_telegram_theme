@@ -36,7 +36,7 @@ class CustomNavigationRail extends StatefulWidget {
   final int currentIndex;
   final TabsRouter pageController;
   final User user;
-  final Salon salon;
+  final Salon? salon;
   final ValueChanged<int> onIndexChanged;
   final bool canViewAppointments;
   final bool canViewPurchases;
@@ -49,7 +49,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   final AppServices appServices = GetIt.I<AppServices>();
 
   late User user;
-  late Salon salon;
+  Salon? salon;
   late int _currentIndex;
 
   int _pageCount() {
@@ -286,7 +286,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
 
   Widget _buildProfileIcon({required bool isSelected}) {
     final String? imageUrl = user.roles.any((r) => r.isAdmin)
-        ? salon.imagePath
+        ? salon?.imagePath
         : user.imgUrl;
 
     final bool hasImage = imageUrl?.isNotEmpty ?? false;

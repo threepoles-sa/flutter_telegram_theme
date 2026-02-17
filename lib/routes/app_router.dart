@@ -142,6 +142,28 @@ class AppRouter extends RootStackRouter {
       path: _switchAccountPathRoot,
       guards: <AutoRouteGuard>[CheckDataGuard(), SwitchAccountGuard()],
     ),
+
+    AutoRoute(
+      page: BranchesBaseRoute.page,
+      path: '/${DeepLinks.branches}',
+      guards: <AutoRouteGuard>[
+        CheckDataGuard(),
+        AuthRouteGuard(),
+        CompleteAccountGuard(),
+      ],
+      children: <AutoRoute>[
+        AutoRoute(page: BranchesRoute.page, initial: true),
+        AutoRoute(
+          page: OrganizationsToUserJoinRequestsRoute.page,
+          path: DeepLinks.organizationsToUserJoinRequests,
+        ),
+        AutoRoute(
+          page: UsersToOrganizationJoinRequestsRoute.page,
+          path: DeepLinks.usersToOrganizationJoinRequests,
+        ),
+      ],
+    ),
+
     // New Reservation
     // **************************
     // * App Routes             *

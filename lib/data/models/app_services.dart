@@ -155,6 +155,9 @@ abstract class AppServices {
   /// Sets the user and updates the cache and related settings.
   Future<void> setUser(User user);
 
+  /// Re-fetches current user and active salon from backend and refreshes app state.
+  Future<Either<ApiException, Tuple2<Salon?, User>>> requestCurrentUser();
+
   @override
   String toString() =>
       'AppServices{user: $user, currentSalon: $_salon,  appSettingsCache: $appSettingsCache}';
@@ -343,8 +346,8 @@ class AppServicesImplementation extends AppServices {
     await Future.wait(<Future<bool>>[
       // Get user data & salon data
       userRepository.getCurrentUser().then(
-        (Either<ApiException, Tuple2<Salon, User>> value) =>
-            value.fold((ApiException l) => false, (Tuple2<Salon, User> r) {
+        (Either<ApiException, Tuple2<Salon?, User>> value) =>
+            value.fold((ApiException l) => false, (Tuple2<Salon?, User> r) {
               logger.i('User: ${r.value1}\nSalon: ${r.value2}');
               this.user = r.value2;
               _salon = r.value1;
@@ -801,6 +804,42 @@ class AppServicesImplementation extends AppServices {
 
     // Update OneSignal user data
     OneSignalService.setUserData(phoneNumber: user.phoneNumber);
+  }
+
+  @override
+  Future<Either<ApiException, Tuple2<Salon?, User>>>
+  requestCurrentUser() async {
+    final UserRepository userRepository = UserRepository(
+      userId: user?.id ?? '',
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      salonId: _salon?.id ?? '',
+    );
+
+    final Either<ApiException, Tuple2<Salon?, User>> result =
+        await userRepository.getCurrentUser();
+
+    return result.fold((ApiException error) => Left(error), (
+      Tuple2<Salon?, User> data,
+    ) async {
+      logger.i('requestCurrentUser Refreshed User: ${data.value2}\nRefreshed Salon: ${data.value1}');
+      await setUser(data.value2);
+
+      if (data.value1 != null) {
+        await updateSalon(data.value1!, updateSettings: true);
+      } else {
+        _salon = null;
+        if (authSettings != null) {
+          await updateAuthSettings(
+            authSettings!.copyWith(
+              activeUserId: data.value2.id,
+              activeSalonId: null,
+            ),
+          );
+        }
+      }
+
+      return Right(Tuple2<Salon?, User>(data.value1, data.value2));
+    });
   }
 
   /// Clear all Hive boxes data during logout

@@ -14,6 +14,7 @@ import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dar
 import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
@@ -32,6 +33,7 @@ class BranchesCubit extends Cubit<BranchesState> {
   final AppServices? _appServices = GetIt.I.isRegistered<AppServices>()
       ? GetIt.I<AppServices>()
       : null;
+  late final Salon? currentSalon = _appServices?.salon;
   final NavigationCubit? _navigationCubit =
       GetIt.I.isRegistered<NavigationCubit>()
       ? GetIt.I<NavigationCubit>()
@@ -106,7 +108,9 @@ class BranchesCubit extends Cubit<BranchesState> {
             state.copyWith(
               status: RequestStatus.success,
               organizations: organizations,
-              expandedOrganizationId: organizations.activeOrganization?.id,
+              expandedOrganizationId: organizations
+                  .activeOrganization(currentSalon?.id ?? '')
+                  ?.id,
               filteredOrganizations: null,
             ),
           );
@@ -115,7 +119,9 @@ class BranchesCubit extends Cubit<BranchesState> {
             state.copyWith(
               searchRequestStatus: RequestStatus.success,
               organizations: organizations,
-              expandedOrganizationId: organizations.activeOrganization?.id,
+              expandedOrganizationId: organizations
+                  .activeOrganization(currentSalon?.id ?? '')
+                  ?.id,
               filteredOrganizations: null,
             ),
           );
@@ -146,18 +152,57 @@ class BranchesCubit extends Cubit<BranchesState> {
     });
   }
 
-  Future<void> selectBranch(Salon salon) async {
+  Future<bool> selectBranch(Salon salon) async {
     emit(state.copyWith(switchingBranchId: salon.id, clearErrorMessage: true));
 
     try {
-      await _appServices?.updateSalon(salon);
-      _navigationCubit?.setSalon(salon);
+      final String salonId = salon.id ?? '';
+      if (salonId.isEmpty) {
+        emit(
+          state.copyWith(
+            switchingBranchId: null,
+            errorMessage: LocaleKeys.error_happened.tr(),
+          ),
+        );
+        return false;
+      }
+
+      final Either<ApiException, void> switchResult = await salonRepository
+          .selectActiveSalon(salonId: salonId);
+
+      if (switchResult.isLeft()) {
+        final ApiException error = switchResult.swap().getOrElse(
+          () => UnknownException(message: LocaleKeys.error_happened.tr()),
+        );
+        emit(
+          state.copyWith(switchingBranchId: null, errorMessage: error.message),
+        );
+        return false;
+      }
+
+      final Either<ApiException, Tuple2<Salon?, User>>? refreshedResult =
+          await _appServices?.requestCurrentUser();
+
+      final Tuple2<Salon?, User>? refreshedData = refreshedResult?.fold(
+        (_) => null,
+        (Tuple2<Salon?, User> value) => value,
+      );
+
+      if (refreshedData != null) {
+        _navigationCubit?.setUser(refreshedData.value2);
+        _navigationCubit?.setSalon(refreshedData.value1);
+      } else {
+        await _appServices?.updateSalon(salon);
+        _navigationCubit?.setSalon(salon);
+      }
 
       emit(state.copyWith(switchingBranchId: null));
+      return true;
     } catch (error) {
       emit(
         state.copyWith(switchingBranchId: null, errorMessage: error.toString()),
       );
+      return false;
     } finally {
       emit(state.copyWith(clearSwitchingBranchId: true));
     }

@@ -61,7 +61,7 @@ final class AppStrings {
   static const String emptyBoxImage = 'assets/images/empty_box.png';
   static const String doubleArrowImage = 'assets/images/double_arrow.png';
   static const String successfulAddingImage =
-      'assets/images/successful_adding.png';
+      'assets/images/successful-submission.svg';
   static const String fingerprintImage = 'assets/images/fingerprint.svg';
   static const String faceIdImage = 'assets/images/face_id.svg';
   static const String googleMapBGImage = 'assets/images/google_maps.png';

@@ -29,7 +29,7 @@ class CustomSalonNavBarWidget extends StatefulWidget {
   final int currentIndex;
   final Function(int newIndex)? onChanged;
   final User user;
-  final Salon salon;
+  final Salon? salon;
   final bool canViewAppointments;
   final bool canViewPurchases;
 
@@ -52,7 +52,7 @@ class CustomSalonNavBarWidget extends StatefulWidget {
 class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   final AppServices appServices = GetIt.I<AppServices>();
   late User user;
-  late Salon salon;
+  Salon? salon;
   late int _currentIndex;
 
   final Color inactiveColor = kDarkWhiteColor;

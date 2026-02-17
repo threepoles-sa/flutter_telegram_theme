@@ -86,6 +86,7 @@ final class Endpoints {
   static const String register = '$authentication/register';
   static const String registerDevice = '$register/device';
   static const String me = '$authentication/me';
+  static const String meUser = '$authentication/me/user';
   static const String refreshToken = '$authentication/refresh';
   static const String checkPassword = '$authentication/checkPassword';
   static const String subscription = '$authentication/subscription';

@@ -189,6 +189,25 @@ class ListsView extends StatelessWidget {
     updateFn();
   }
 
+  Future<void> _reloadAppShell(BuildContext context) async {
+    final BaseViewCubit? baseViewCubit = GetIt.I.isRegistered<BaseViewCubit>()
+        ? GetIt.I<BaseViewCubit>()
+        : null;
+
+    baseViewCubit?.setSuppressExitConfirmation(true);
+    try {
+      await context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
+        BaseRoute(
+          children: <PageRouteInfo<Object?>>[
+            NavigationBarRoute(key: UniqueKey()),
+          ],
+        ),
+      ]);
+    } finally {
+      baseViewCubit?.setSuppressExitConfirmation(false);
+    }
+  }
+
   Future<void> _showBranchesPickerSheet(BuildContext context) async {
     final ListsCubit listsCubit = context.read<ListsCubit>();
     final StackRouter appRouter = context.appRouter;
@@ -230,8 +249,9 @@ class ListsView extends StatelessWidget {
                       )
                       .toList() ??
                   <Organization>[];
-              final Organization? currentOrganization =
-                  organizations?.activeOrganization;
+              final Organization? currentOrganization = organizations
+                  ?.activeOrganization(state.salon.id ?? '');
+              logger.i('Current organization: ${state.salon.id}');
               final List<Salon>? branches = currentOrganization?.salons
                   .where((Salon s) => s.id != state.salon.id)
                   .toList();
@@ -295,14 +315,25 @@ class ListsView extends StatelessWidget {
                                                   return;
                                                 }
 
-                                                await listsCubit
-                                                    .selectBranchFromSheet(
-                                                      firstBranch,
-                                                    );
+                                                final bool switched =
+                                                    await listsCubit
+                                                        .selectBranchFromSheet(
+                                                          firstBranch,
+                                                        );
+                                                if (!switched) {
+                                                  return;
+                                                }
+
                                                 if (sheetContext.mounted) {
                                                   Navigator.of(
                                                     sheetContext,
                                                   ).maybePop();
+                                                }
+
+                                                if (context.mounted) {
+                                                  await _reloadAppShell(
+                                                    context,
+                                                  );
                                                 }
                                               },
                                             ),
@@ -321,11 +352,18 @@ class ListsView extends StatelessWidget {
                                       imageUrl: branch.imagePath,
                                       selected: branch.id == state.salon.id,
                                       onTap: () async {
-                                        await listsCubit.selectBranchFromSheet(
-                                          branch,
-                                        );
+                                        final bool switched = await listsCubit
+                                            .selectBranchFromSheet(branch);
+                                        if (!switched) {
+                                          return;
+                                        }
+
                                         if (sheetContext.mounted) {
                                           Navigator.of(sheetContext).maybePop();
+                                        }
+
+                                        if (context.mounted) {
+                                          await _reloadAppShell(context);
                                         }
                                       },
                                     ),

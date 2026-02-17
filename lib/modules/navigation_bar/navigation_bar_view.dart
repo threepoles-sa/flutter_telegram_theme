@@ -60,7 +60,7 @@ class _NavigationBarViewState extends State<NavigationBarView> {
           create: (BuildContext context) {
             final NavigationCubit cubit = NavigationCubit(
               user: appServices.user ?? kNullUser,
-              salon: appServices.salon ?? kNullSalon,
+              salon: appServices.salon,
             );
 
             if (GetIt.I.isRegistered<NavigationCubit>()) {

@@ -90,7 +90,7 @@ class ListsCubit extends Cubit<ListsState> {
     );
   }
 
-  Future<void> selectBranchFromSheet(Salon branch) async {
+  Future<bool> selectBranchFromSheet(Salon branch) async {
     emit(
       state.copyWith(
         branchesRequestStatus: RequestStatus.loading,
@@ -99,13 +99,56 @@ class ListsCubit extends Cubit<ListsState> {
     );
 
     try {
-      await _appServices.updateSalon(branch);
+      final String branchId = branch.id ?? '';
+      if (branchId.isEmpty) {
+        emit(
+          state.copyWith(
+            branchesRequestStatus: RequestStatus.failure,
+            branchesErrorMessage: 'Invalid branch id',
+          ),
+        );
+        return false;
+      }
+
+      final Either<ApiException, void> switchResult = await _salonRepository
+          .selectActiveSalon(salonId: branchId);
+
+      if (switchResult.isLeft()) {
+        final ApiException error = switchResult.swap().getOrElse(
+          () => UnknownException(message: 'Failed to switch branch'),
+        );
+        emit(
+          state.copyWith(
+            branchesRequestStatus: RequestStatus.failure,
+            branchesErrorMessage: error.message,
+          ),
+        );
+        return false;
+      }
+
+      final Either<ApiException, Tuple2<Salon?, User>> refreshedResult =
+          await _appServices.requestCurrentUser();
+
+      final Tuple2<Salon?, User>? refreshedData = refreshedResult.fold(
+        (_) => null,
+        (Tuple2<Salon?, User> value) => value,
+      );
+
+      final Salon effectiveSalon = refreshedData?.value1 ?? branch;
+      final User effectiveUser = refreshedData?.value2 ?? state.user;
+
+      if (refreshedData == null) {
+        await _appServices.updateSalon(branch);
+      }
+
       emit(
         state.copyWith(
-          salon: branch,
+          user: effectiveUser,
+          salon: effectiveSalon,
           branchesRequestStatus: RequestStatus.success,
         ),
       );
+      return true;
     } catch (error) {
       emit(
         state.copyWith(
@@ -113,6 +156,7 @@ class ListsCubit extends Cubit<ListsState> {
           branchesErrorMessage: error.toString(),
         ),
       );
+      return false;
     }
   }
 
@@ -218,9 +262,9 @@ class ListsCubit extends Cubit<ListsState> {
   );
 
   Future<void> refreshUserData() async => _userRepository.getCurrentUser().then(
-    (Either<ApiException, Tuple2<Salon, User>> value) =>
-        value.fold((ApiException l) async {}, (Tuple2<Salon, User> r) {
-          final Salon salon = r.value1;
+    (Either<ApiException, Tuple2<Salon?, User>> value) =>
+        value.fold((ApiException l) async {}, (Tuple2<Salon?, User> r) {
+          final Salon salon = r.value1 ?? state.salon;
           final User user = r.value2;
 
           emit(state.copyWith(user: user, salon: salon));
