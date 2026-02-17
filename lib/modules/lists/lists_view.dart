@@ -193,6 +193,16 @@ class ListsView extends StatelessWidget {
     final ListsCubit listsCubit = context.read<ListsCubit>();
     final StackRouter appRouter = context.appRouter;
 
+    final List<Salon>? branches = listsCubit.state.organizations
+        ?.expand((Organization element) => element.salons)
+        .toList();
+
+    // Route directly to BranchesBaseRoute if user has less than 2 branches to avoid showing the sheet with a single branch option
+    if (branches != null && branches.length < 2) {
+      appRouter.push(const BranchesBaseRoute());
+      return;
+    }
+
     listsCubit.loadCurrentOrganizationBranches();
 
     await CustomBottomSheet.show(
@@ -272,27 +282,30 @@ class ListsView extends StatelessWidget {
                                       child: EntityGrid<Organization>(
                                         items: othersOrganizations,
                                         itemBuilder:
-                                            (BuildContext _, Organization org) => EntityCard(
-                                                title: org.name,
-                                                imageUrl: org.imageUrl,
-                                                onTap: () async {
-                                                  final Salon? firstBranch =
-                                                      org.defaultSalon;
-                                                  if (firstBranch == null) {
-                                                    return;
-                                                  }
-                                      
-                                                  await listsCubit
-                                                      .selectBranchFromSheet(
-                                                        firstBranch,
-                                                      );
-                                                  if (sheetContext.mounted) {
-                                                    Navigator.of(
-                                                      sheetContext,
-                                                    ).maybePop();
-                                                  }
-                                                },
-                                              ),
+                                            (
+                                              BuildContext _,
+                                              Organization org,
+                                            ) => EntityCard(
+                                              title: org.name,
+                                              imageUrl: org.imageUrl,
+                                              onTap: () async {
+                                                final Salon? firstBranch =
+                                                    org.defaultSalon;
+                                                if (firstBranch == null) {
+                                                  return;
+                                                }
+
+                                                await listsCubit
+                                                    .selectBranchFromSheet(
+                                                      firstBranch,
+                                                    );
+                                                if (sheetContext.mounted) {
+                                                  Navigator.of(
+                                                    sheetContext,
+                                                  ).maybePop();
+                                                }
+                                              },
+                                            ),
                                       ),
                                     ),
                                   ],

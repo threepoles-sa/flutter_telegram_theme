@@ -344,18 +344,27 @@ class SalonRepository extends AbstractRepository {
   );
 
   /// Get organizations list including their salons/branches.
+  /// 
+  /// - [name] is an optional query parameter to filter organizations by name.
   ///
   /// This calls the `/users/salons` endpoint, which returns a top-level
   /// `organizations` array of objects shaped like
   /// `{ "organization": {...}, "salons": [ ... ] }`.
   /// The method parses the response into a `List<Organization>` and returns an
   /// empty list when none are present.
-  Future<Either<ApiException, List<Organization>>> getOrganizations() async {
+  Future<Either<ApiException, List<Organization>>> getOrganizations({
+    String? name,
+  }) async {
     final String orgEndpoint = '${Endpoints.users}/salons';
 
     try {
       final Map<String, dynamic> orgResponse = await apiBaseHelper
-          .get(endpoint: orgEndpoint)
+          .get(
+            endpoint: orgEndpoint,
+            queryParameters: name.isNotBlank
+                ? <String, dynamic>{'salon_name': name}
+                : null,
+          )
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (orgResponse['organizations'] is List) {

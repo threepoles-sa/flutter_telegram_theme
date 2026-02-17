@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:lottie/lottie.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -29,8 +30,10 @@ import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
+import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 
@@ -516,165 +519,202 @@ class _BranchesViewState extends State<BranchesView> {
                               return IndicatorResult.fail;
                             }
                           },
-                          childBuilder:
-                              (
-                                BuildContext context,
-                                ScrollPhysics physics,
-                              ) => ListView(
-                                physics: physics,
-                                padding: kScaffoldPadding,
-                                children: <Widget>[
-                                  const HeaderLocator(),
-                                  const Gap(26),
+                          childBuilder: (BuildContext context, ScrollPhysics physics) => ListView(
+                            physics: physics,
+                            padding: kScaffoldPadding,
+                            children: <Widget>[
+                              const HeaderLocator(),
+                              const Gap(26),
 
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 16.0,
-                                    ),
-                                    child: PatternGrid(
-                                      children: <Widget>[
-                                        PatternGridTile(
-                                          position:
-                                              PatternGridTilePosition.first,
-                                          icon: Icons.group_add,
-                                          title: LocaleKeys.join_requests.tr(),
-                                          onTap: () => context.router.push(
-                                            OrganizationsToUserJoinRequestsRoute(),
-                                          ),
-                                        ),
-                                        PatternGridTile(
-                                          position:
-                                              PatternGridTilePosition.last,
-                                          icon: Icons.person_add_alt_1_outlined,
-                                          title: LocaleKeys
-                                              .salon_invitation_request
-                                              .tr(),
-                                          onTap: () => context.router.push(
-                                            const UsersToOrganizationJoinRequestsRoute(),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-
-                                  BorderlessTextField(
-                                    controller: _searchController,
-                                    labelWidget: Text(LocaleKeys.search.tr()),
-                                    prefixWidget: const Padding(
-                                      padding: EdgeInsetsDirectional.only(
-                                        end: 8.0,
-                                      ),
-
-                                      child: Icon(Icons.search, size: 20),
-                                    ),
-                                    suffixWidget:
-                                        ValueListenableBuilder<
-                                          TextEditingValue
-                                        >(
-                                          valueListenable: _searchController,
-                                          builder:
-                                              (
-                                                BuildContext context,
-                                                TextEditingValue value,
-                                                Widget? child,
-                                              ) => value.text.isEmpty
-                                              ? const SizedBox.shrink()
-                                              : IconButton(
-                                                  icon: const Icon(
-                                                    Icons.clear,
-                                                    size: 20,
-                                                  ),
-                                                  onPressed: () {
-                                                    _searchController.clear();
-                                                    context
-                                                        .read<BranchesCubit>()
-                                                        .setSearchQuery('');
-                                                  },
-                                                ),
-                                        ),
-                                    onChanged: (String value) => context
-                                        .read<BranchesCubit>()
-                                        .setSearchQuery(value),
-                                  ),
-
-                                  const Gap(20),
-                                  if (state.status.isLoading &&
-                                      state.organizations == null)
-                                    ...List<Widget>.generate(
-                                      3,
-                                      (int index) => Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 12.0,
-                                        ),
-                                        child: OrganizationCard(
-                                          organization:
-                                              DummyData.organizations.first,
-                                          isLoading: true,
-                                          isExpanded: true,
-                                          onSelect: () {},
-                                        ),
-                                      ),
-                                    )
-                                  else if (salons.isEmpty)
-                                    Center(
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 40.0,
-                                        ),
-                                        child: Text(
-                                          LocaleKeys.there_is_no_data.tr(),
-                                          style: textTheme.titleMedium
-                                              ?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                              ),
-                                        ),
-                                      ),
-                                    )
-                                  else
-                                    ...organizations.map(
-                                      (Organization org) => Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 12.0,
-                                        ),
-                                        child: OrganizationCard(
-                                          organization: org,
-                                          isExpanded:
-                                              state.expandedOrganizationId ==
-                                              org.id,
-                                          onSelect: () async {
-                                            if (org.id.isNotBlank) {
-                                              await context
-                                                  .read<BranchesCubit>()
-                                                  .selectOrganization(
-                                                    org.id ?? '',
-                                                  );
-                                            }
-                                          },
-
-                                          onBranchSelect: (Salon s) async {
-                                            await context
-                                                .read<BranchesCubit>()
-                                                .selectBranch(s);
-                                          },
-                                          switchingBranchId:
-                                              state.switchingBranchId,
-                                          onAddBranch: () {
-                                            logger.i(
-                                              'Navigating to onboarding flow for new branch creation under organization ${org.name} (ID: ${org.id})',
-                                            );
-                                            context.router.push(
-                                              OnboardingRoute(
-                                                flowType: OnboardingFlowType
-                                                    .newBranch,
-                                                organizationId: org.id,
-                                              ),
-                                            );
-                                          },
-                                        ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16.0,
+                                ),
+                                child: PatternGrid(
+                                  children: <Widget>[
+                                    PatternGridTile(
+                                      position: PatternGridTilePosition.first,
+                                      icon: Icons.group_add,
+                                      title: LocaleKeys.join_requests.tr(),
+                                      onTap: () => context.router.push(
+                                        OrganizationsToUserJoinRequestsRoute(),
                                       ),
                                     ),
-                                ],
+                                    PatternGridTile(
+                                      position: PatternGridTilePosition.last,
+                                      icon: Icons.person_add_alt_1_outlined,
+                                      title: LocaleKeys.salon_invitation_request
+                                          .tr(),
+                                      onTap: () => context.router.push(
+                                        const UsersToOrganizationJoinRequestsRoute(),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
+
+                              BlocSelector<
+                                BranchesCubit,
+                                BranchesState,
+                                RequestStatus
+                              >(
+                                selector: (BranchesState state) =>
+                                    state.searchRequestStatus,
+
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      RequestStatus state,
+                                    ) {
+                                      final bool hasQuery =
+                                          _searchController.text.isNotEmpty;
+                                      return BorderlessTextField(
+                                        controller: _searchController,
+                                        labelWidget: Text(
+                                          LocaleKeys.search.tr(),
+                                        ),
+                                        prefixWidget: const Padding(
+                                          padding: EdgeInsetsDirectional.only(
+                                            end: 8.0,
+                                          ),
+
+                                          child: Icon(Icons.search, size: 20),
+                                        ),
+                                        suffixWidget: SuperAnimatedListSwitcher(
+                                          currentIndex: state.isLoading
+                                              ? 0
+                                              : hasQuery
+                                              ? 1
+                                              : 2,
+                                          animations: <SuperAnimationStep>[
+                                            const SuperAnimationStep.slide(
+                                              begin: Offset(-0.2, 0),
+                                              end: Offset(0, 0),
+                                              curve: Curves.easeOut,
+                                            ),
+                                            const SuperAnimationStep.fade(
+                                              begin: 0,
+                                              end: 1,
+                                              curve: Curves.easeOut,
+                                            ),
+                                          ],
+                                          items: <Widget>[
+                                            Padding(
+                                              key: const ValueKey<int>(0),
+                                              padding: const EdgeInsets.all(
+                                                4.0,
+                                              ),
+                                              child:
+                                                  LoadingAnimationWidget.fourRotatingDots(
+                                                    key: const ValueKey<int>(0),
+                                                    size: 24,
+                                                    color: context
+                                                        .appTheme
+                                                        .primaryColor,
+                                                  ),
+                                            ),
+                                            IconButton(
+                                              key: const ValueKey<int>(1),
+                                              icon: const Icon(
+                                                Icons.clear,
+                                                size: 20,
+                                              ),
+                                              onPressed: () {
+                                                _searchController.clear();
+                                                context
+                                                    .read<BranchesCubit>()
+                                                    .setSearchQuery('');
+                                              },
+                                            ),
+
+                                            const Icon(
+                                              key: ValueKey<int>(2),
+                                              Icons.search,
+                                            ),
+                                          ],
+                                        ),
+                                        onChanged: (String value) => context
+                                            .read<BranchesCubit>()
+                                            .setSearchQuery(value),
+                                      );
+                                    },
+                              ),
+
+                              const Gap(20),
+                              if (state.status.isLoading &&
+                                  state.organizations == null)
+                                ...List<Widget>.generate(
+                                  3,
+                                  (int index) => Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: 12.0,
+                                    ),
+                                    child: OrganizationCard(
+                                      organization:
+                                          DummyData.organizations.first,
+                                      isLoading: true,
+                                      isExpanded: true,
+                                      onSelect: () {},
+                                    ),
+                                  ),
+                                )
+                              else if (salons.isEmpty)
+                                Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 40.0,
+                                    ),
+                                    child: Text(
+                                      LocaleKeys.there_is_no_data.tr(),
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kDarkWhiteColor500,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else
+                                ...organizations.map(
+                                  (Organization org) => Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: 12.0,
+                                    ),
+                                    child: OrganizationCard(
+                                      organization: org,
+                                      isExpanded:
+                                          state.expandedOrganizationId ==
+                                          org.id,
+                                      onSelect: () async {
+                                        if (org.id.isNotBlank) {
+                                          await context
+                                              .read<BranchesCubit>()
+                                              .selectOrganization(org.id ?? '');
+                                        }
+                                      },
+
+                                      onBranchSelect: (Salon s) async {
+                                        await context
+                                            .read<BranchesCubit>()
+                                            .selectBranch(s);
+                                      },
+                                      switchingBranchId:
+                                          state.switchingBranchId,
+                                      onAddBranch: () {
+                                        logger.i(
+                                          'Navigating to onboarding flow for new branch creation under organization ${org.name} (ID: ${org.id})',
+                                        );
+                                        context.router.push(
+                                          OnboardingRoute(
+                                            flowType:
+                                                OnboardingFlowType.newBranch,
+                                            organizationId: org.id,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       );
                     },

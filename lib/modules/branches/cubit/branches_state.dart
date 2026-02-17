@@ -2,6 +2,7 @@ part of 'branches_cubit.dart';
 
 class BranchesState extends Equatable {
   final RequestStatus status;
+  final RequestStatus searchRequestStatus;
   final List<Organization>? organizations;
   final List<Organization>? filteredOrganizations;
   final String searchQuery;
@@ -24,6 +25,7 @@ class BranchesState extends Equatable {
 
   const BranchesState({
     this.status = RequestStatus.initial,
+    this.searchRequestStatus = RequestStatus.initial,
     this.organizations,
     this.filteredOrganizations,
     this.searchQuery = '',
@@ -41,6 +43,7 @@ class BranchesState extends Equatable {
 
   BranchesState copyWith({
     RequestStatus? status,
+    RequestStatus? searchRequestStatus,
     List<Organization>? organizations,
     List<Organization>? filteredOrganizations,
     String? searchQuery,
@@ -58,6 +61,7 @@ class BranchesState extends Equatable {
     InvitationRequest? pendingInvitationResponse,
   }) => BranchesState(
     status: status ?? this.status,
+    searchRequestStatus: searchRequestStatus ?? this.searchRequestStatus,
     organizations: organizations ?? this.organizations,
     filteredOrganizations: filteredOrganizations ?? this.filteredOrganizations,
     searchQuery: searchQuery ?? this.searchQuery,
@@ -80,6 +84,7 @@ class BranchesState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     status,
+    searchRequestStatus,
     organizations,
     filteredOrganizations,
     searchQuery,

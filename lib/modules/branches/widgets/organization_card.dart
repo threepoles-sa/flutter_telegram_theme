@@ -39,6 +39,8 @@ class OrganizationCard extends StatelessWidget {
     final bool hasImage = imageUrl?.isNotEmpty ?? false;
     final String address = salon?.placeGeometry?.address?.trim() ?? '';
     final List<Salon> branches = organization.salons.toList();
+    final bool hasManyBranches = branches.length > 1;
+
     return Skeletonizer(
       enabled: isLoading,
       child: Container(
@@ -52,12 +54,12 @@ class OrganizationCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(12),
               child: _OrganizationRow(
-                isBranchCard: false,
+                isBranchCard: !hasManyBranches,
                 salon: salon,
                 imageUrl: imageUrl,
                 hasImage: hasImage,
                 address: address,
-                isActiveBranch: false,
+                isActiveBranch: !hasManyBranches,
                 switchingBranchId: switchingBranchId,
                 onSelect: onSelect,
                 isExpanded: isExpanded,
@@ -83,8 +85,9 @@ class OrganizationCard extends StatelessWidget {
               ],
               child: Column(
                 children: <Widget>[
-                  // Title for branches
-                  if (branches.isNotEmpty)
+                  // Branches list
+                  if (hasManyBranches) ...<Widget>[
+                    // Title for branches
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -101,36 +104,36 @@ class OrganizationCard extends StatelessWidget {
                         ),
                       ),
                     ),
-
-                  // Branches list
-                  ...branches.map(
-                    (Salon branchSalon) => Column(
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: _OrganizationRow(
-                            isBranchCard: true,
-                            salon: branchSalon,
-                            imageUrl: branchSalon.imagePath,
-                            hasImage:
-                                (branchSalon.imagePath?.isNotEmpty ?? false),
-                            address:
-                                branchSalon.placeGeometry?.addressAr?.trim() ??
-                                '',
-                            isActiveBranch:
-                                branchSalon.membership?.status.isActive ??
-                                false,
-                            switchingBranchId: switchingBranchId,
-                            onSelect: () {
-                              onSelect();
-                            },
-                            isExpanded: isExpanded,
+                    ...branches.map(
+                      (Salon branchSalon) => Column(
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: _OrganizationRow(
+                              isBranchCard: true,
+                              salon: branchSalon,
+                              imageUrl: branchSalon.imagePath,
+                              hasImage:
+                                  (branchSalon.imagePath?.isNotEmpty ?? false),
+                              address:
+                                  branchSalon.placeGeometry?.addressAr
+                                      ?.trim() ??
+                                  '',
+                              isActiveBranch:
+                                  branchSalon.membership?.status.isActive ??
+                                  false,
+                              switchingBranchId: switchingBranchId,
+                              onSelect: () {
+                                onSelect();
+                              },
+                              isExpanded: isExpanded,
+                            ),
                           ),
-                        ),
-                        const Divider(height: 1, color: kLighterGrayColor),
-                      ],
+                          const Divider(height: 1, color: kLighterGrayColor),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
 
                   // Add branch button
                   if (onAddBranch != null)
@@ -272,7 +275,7 @@ class _OrganizationRow extends StatelessWidget {
                                 currentIndex: switchingBranchId == salon?.id
                                     ? 1
                                     : 0,
-                                items: [
+                                items: <Widget>[
                                   Text(
                                     LocaleKeys.enter.tr(),
                                     key: const ValueKey<int>(0),

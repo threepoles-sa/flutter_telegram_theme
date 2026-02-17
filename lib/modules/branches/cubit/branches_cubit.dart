@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -21,6 +23,12 @@ part 'branches_state.dart';
 
 class BranchesCubit extends Cubit<BranchesState> {
   final SalonRepository salonRepository;
+  Timer? _searchDebounce;
+  int _organizationRequestSeq = 0;
+  int _latestOrganizationRequest = 0;
+
+  static const Duration _searchDebounceDuration = Duration(milliseconds: 350);
+
   final AppServices? _appServices = GetIt.I.isRegistered<AppServices>()
       ? GetIt.I<AppServices>()
       : null;
@@ -40,48 +48,102 @@ class BranchesCubit extends Cubit<BranchesState> {
     }
   }
 
-  Future<void> loadBranches() async {
-    emit(
-      state.copyWith(status: RequestStatus.loading, clearErrorMessage: true),
-    );
+  Future<void> loadBranches({String? query}) async {
+    final String normalizedQuery = (query ?? state.searchQuery).trim();
+    final int requestId = ++_organizationRequestSeq;
+    _latestOrganizationRequest = requestId;
+
+    // Mark appropriate request status depending on whether this is a search or a full load.
+    if (normalizedQuery.isEmpty) {
+      emit(
+        state.copyWith(
+          status: RequestStatus.loading,
+          searchRequestStatus: RequestStatus.initial,
+          searchQuery: normalizedQuery,
+          clearErrorMessage: true,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          searchRequestStatus: RequestStatus.loading,
+          searchQuery: normalizedQuery,
+          clearErrorMessage: true,
+        ),
+      );
+    }
 
     final Either<ApiException, List<Organization>> result =
-        await salonRepository.getOrganizations();
+        await salonRepository.getOrganizations(
+          name: normalizedQuery.isEmpty ? null : normalizedQuery,
+        );
+
+    if (requestId != _latestOrganizationRequest) {
+      return;
+    }
 
     result.fold(
-      (ApiException error) => emit(
-        state.copyWith(
-          status: RequestStatus.failure,
-          errorMessage: error.message,
-        ),
-      ),
-      (List<Organization> organizations) {
-        emit(
-          state.copyWith(
-            status: RequestStatus.success,
-            organizations: organizations,
-            expandedOrganizationId: organizations.activeOrganization?.id,
-            filteredOrganizations: _applyFilter(
-              organizations,
-              state.searchQuery,
+      (ApiException error) {
+        if (normalizedQuery.isEmpty) {
+          emit(
+            state.copyWith(
+              status: RequestStatus.failure,
+              errorMessage: error.message,
             ),
-          ),
-        );
+          );
+        } else {
+          emit(
+            state.copyWith(
+              searchRequestStatus: RequestStatus.failure,
+              errorMessage: error.message,
+            ),
+          );
+        }
+      },
+      (List<Organization> organizations) {
+        if (normalizedQuery.isEmpty) {
+          emit(
+            state.copyWith(
+              status: RequestStatus.success,
+              organizations: organizations,
+              expandedOrganizationId: organizations.activeOrganization?.id,
+              filteredOrganizations: null,
+            ),
+          );
+        } else {
+          emit(
+            state.copyWith(
+              searchRequestStatus: RequestStatus.success,
+              organizations: organizations,
+              expandedOrganizationId: organizations.activeOrganization?.id,
+              filteredOrganizations: null,
+            ),
+          );
+        }
       },
     );
   }
 
   void setSearchQuery(String query) {
     final String normalized = query.trim();
+
     emit(
       state.copyWith(
         searchQuery: normalized,
-        filteredOrganizations: _applyFilter(
-          state.organizations ?? <Organization>[],
-          normalized,
-        ),
+        clearErrorMessage: true,
+        searchRequestStatus: normalized.isEmpty
+            ? RequestStatus.initial
+            : RequestStatus.loading,
       ),
     );
+
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(_searchDebounceDuration, () {
+      if (isClosed) {
+        return;
+      }
+      loadBranches(query: normalized);
+    });
   }
 
   Future<void> selectBranch(Salon salon) async {
@@ -273,27 +335,6 @@ class BranchesCubit extends Cubit<BranchesState> {
     emit(state.copyWith(pendingInvitationResponse: null));
   }
 
-  List<Organization>? _applyFilter(List<Organization> source, String query) {
-    if (query.isEmpty) {
-      return null;
-    }
-
-    final String lowered = query.toLowerCase();
-    final List<Organization> result = <Organization>[];
-
-    for (final Organization org in source) {
-      final List<Salon> filtered = org.salons
-          .where((Salon salon) => salon.name.toLowerCase().contains(lowered))
-          .toList();
-
-      if (filtered.isNotEmpty) {
-        result.add(org.copyWith(salons: filtered));
-      }
-    }
-
-    return result;
-  }
-
   /// Fetch both salon and user invitations on initialization
   Future<void> _fetchInvitations() async {
     try {
@@ -345,5 +386,11 @@ class BranchesCubit extends Cubit<BranchesState> {
   /// Mark invitations as shown (called after toasts are displayed)
   void markInvitationsShown() {
     emit(state.copyWith(hasNewInvitations: false));
+  }
+
+  @override
+  Future<void> close() {
+    _searchDebounce?.cancel();
+    return super.close();
   }
 }
