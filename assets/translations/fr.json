@@ -1470,8 +1470,16 @@
       "unavailable": "L'essai n'est pas disponible",
       "success_message": "Essai demandé avec succès",
       "failure_message": "Échec de la demande d'essai"
+    },
+    "premium_gift": {
+      "explore": "Découvrez votre cadeau maintenant",
+      "explore_with_plus": "Découvrez votre cadeau maintenant avec les avantages avancés de Shareek Plus",
+      "headline": "Un cadeau spécial pour vous",
+      "includes": "Ce que vous obtiendrez avec votre cadeau :",
+      "activate_cta": "Activez votre cadeau pour accéder à tous les outils et fonctionnalités avancés pendant 14 jours gratuitement"
     }
   },
+  "plus_features": "Avantages Shareek Plus",
   "reservation_website_management": {
     "title": "Site de rendez-vous",
     "current_link": "Lien actuel",

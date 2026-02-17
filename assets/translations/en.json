@@ -1623,7 +1623,15 @@
       "unavailable": "Trial is not available",
       "success_message": "Trial requested successfully",
       "failure_message": "Failed to request trial"
+    },
+    "premium_gift": {
+      "explore": "Explore your gift now",
+      "explore_with_plus": "Explore your gift now with advanced Shareek Plus benefits",
+      "headline": "A special gift for you",
+      "includes": "What you'll get with your gift:",
+      "activate_cta": "Activate your gift to access all advanced tools and features for 14 days free"
     }
   },
+  "plus_features": "Shareek Plus benefits",
   "team_and_contracts": "Team & Contracts"
 }

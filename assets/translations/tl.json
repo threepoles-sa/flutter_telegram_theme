@@ -1470,8 +1470,16 @@
       "unavailable": "Hindi available ang pagsubok",
       "success_message": "Matagumpay na na-request ang pagsubok",
       "failure_message": "Nabigo ang pag-request ng pagsubok"
+    },
+    "premium_gift": {
+      "explore": "Tuklasin ang iyong regalo ngayon",
+      "explore_with_plus": "Tuklasin ang iyong regalo ngayon na may mga advanced na benepisyo ng Shareek Plus",
+      "headline": "Isang espesyal na regalo para sa iyo",
+      "includes": "Makukuha mo kasama ang iyong regalo:",
+      "activate_cta": "I-activate ang iyong regalo para ma-access ang lahat ng advanced na tools at features nang libre sa loob ng 14 na araw"
     }
   },
+  "plus_features": "Mga benepisyo ng Shareek Plus",
   "reservation_website_management": {
     "title": "Website ng mga appointment",
     "current_link": "Kasalukuyang link",

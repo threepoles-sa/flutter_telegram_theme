@@ -1,14 +1,16 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/modules/home/cubit/home_cubit.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/premium_helper.dart';
+import 'package:salon_template/modules/home/cubit/home_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/benefits_card.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 
 class HomePremiumSection extends StatefulWidget {
@@ -18,13 +20,8 @@ class HomePremiumSection extends StatefulWidget {
   State<HomePremiumSection> createState() => _HomePremiumSectionState();
 }
 
-class _HomePremiumSectionState extends State<HomePremiumSection>
-    with AutomaticKeepAliveClientMixin {
-  late final Widget _lottie;
+class _HomePremiumSectionState extends State<HomePremiumSection> {
   bool _isConfirmSheetOpen = false;
-
-  @override
-  bool get wantKeepAlive => true; // Keep this widget alive to preserve Lottie state
 
   Future<void> _showConfirmTrialSheet(HomeCubit homeCubit) async {
     if (_isConfirmSheetOpen) {
@@ -34,8 +31,8 @@ class _HomePremiumSectionState extends State<HomePremiumSection>
     _isConfirmSheetOpen = true;
     await CustomBottomSheet.show(
       context,
-      height: 400,
-      title: LocaleKeys.home_trial_confirm_title.tr(),
+      height: 800,
+      title: '',
       cancelText: LocaleKeys.cancel.tr(),
       widget: (BuildContext bottomSheetContext) {
         final ThemeData theme = Theme.of(bottomSheetContext);
@@ -44,33 +41,61 @@ class _HomePremiumSectionState extends State<HomePremiumSection>
           child: Padding(
             padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
             child: Column(
-              spacing: 20,
+              spacing: 14,
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                // Premium icon badge
-                Center(
-                  child: Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: kDarkGreenColor.withOpacity(0.08),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.workspace_premium,
-                      size: 60,
-                      color: kDarkGreenColor,
-                    ),
+                Expanded(
+                  child: ListView(
+                    shrinkWrap: true,
+                    physics: const BouncingScrollPhysics(),
+                    children: <Widget>[
+                      // Premium icon badge
+                      SvgPicture.asset(
+                        AppStrings.giftIcon,
+                        width: 70,
+                        height: 70,
+                      ),
+                      kGap15,
+
+                      // "What you'll get" heading (green)
+                      Text(
+                        LocaleKeys.home_premium_gift_includes.tr(),
+                        style: TextStyle(
+                          fontSize: 17,
+                          color: theme.colorScheme.tertiary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      kGap15,
+
+                      // Short explanatory line (regular body text)
+                      Text(
+                        LocaleKeys.home_premium_gift_activate_cta.tr(),
+                        style: const TextStyle(fontSize: 17),
+                        textAlign: TextAlign.center,
+                      ),
+                      kGap15,
+
+                      Text(
+                        LocaleKeys.plus_features.tr(),
+                        style: TextStyle(
+                          fontSize: 25,
+                          color: theme.colorScheme.tertiary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+
+                      // Benefits list (localized, from remote/fallback)
+                      BenefitsCard(
+                        header: kEmptyWidget,
+                        categories: PremiumHelper.getBenefitCategories(
+                          languageCode: context.locale.languageCode,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-
-                Text(
-                  LocaleKeys.home_trial_confirm_message.tr(),
-                  style: theme.textTheme.titleMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const Spacer(),
 
                 // Confirm button with loading state
                 BlocBuilder<HomeCubit, HomeState>(
@@ -102,29 +127,11 @@ class _HomePremiumSectionState extends State<HomePremiumSection>
   @override
   void initState() {
     super.initState();
-    // Create the Lottie widget once and reuse the instance to avoid
-    // reloading/recreating the animation on parent rebuilds.
-    _lottie = Lottie.asset(
-      AppStrings.premiumLottie,
-      height: 150,
-      width: 150,
-      repeat: false,
-      frameRate: FrameRate.max,
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
     final ThemeData theme = Theme.of(context);
-    final TextStyle? bodyStyle = theme.textTheme.bodyMedium?.copyWith(
-      fontSize: 16,
-    );
-    final TextStyle? sectionStyle = theme.textTheme.titleMedium?.copyWith(
-      fontSize: 18,
-      fontWeight: FontWeight.w600,
-      color: kDarkGreenColor,
-    );
 
     return BlocConsumer<HomeCubit, HomeState>(
       listenWhen: (HomeState p, HomeState c) =>
@@ -163,7 +170,7 @@ class _HomePremiumSectionState extends State<HomePremiumSection>
                   ? LocaleKeys.home_trial_requesting.tr()
                   : success
                   ? LocaleKeys.home_trial_requested.tr()
-                  : LocaleKeys.home_trial_start.tr())
+                  : LocaleKeys.home_premium_gift_explore.tr())
             : LocaleKeys.home_trial_unavailable.tr();
 
         return available
@@ -171,23 +178,36 @@ class _HomePremiumSectionState extends State<HomePremiumSection>
                 spacing: 8,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
-                  // Premium icon (cached instance)
-                  _lottie,
+                  // Gift icon
+                  SvgPicture.asset(AppStrings.giftIcon, width: 76, height: 76),
 
-                  // Section title
+                  // Headline + subtitle (use new premium_gift texts)
                   Text(
-                    LocaleKeys.plan_access_reason_desc.tr(),
-                    style: bodyStyle,
+                    LocaleKeys.home_premium_gift_headline.tr(),
+                    style: const TextStyle(fontSize: 20),
+                    textAlign: TextAlign.center,
+                  ),
+                  //
+                  Text(
+                    LocaleKeys.home_premium_gift_explore_with_plus.tr(),
+                    style: const TextStyle(fontSize: 16),
                     textAlign: TextAlign.center,
                   ),
 
-                  // Redeem / Trial button
+                  // Redeem / Trial button (uses premium_gift activate text when idle)
                   TextButton(
                     onPressed: (!available || loading || success)
                         ? null
                         : () =>
                               _showConfirmTrialSheet(context.read<HomeCubit>()),
-                    child: Text(buttonLabel, style: sectionStyle),
+                    child: Text(
+                      buttonLabel,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: available
+                            ? theme.colorScheme.tertiary
+                            : theme.disabledColor,
+                      ),
+                    ),
                   ),
                 ],
               )

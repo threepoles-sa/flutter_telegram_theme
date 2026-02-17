@@ -1468,8 +1468,16 @@
       "unavailable": "Walay magamit nga pagsulay",
       "success_message": "Malampuson nga na-request ang pagsulay",
       "failure_message": "Napakyas ang pag-request sa pagsulay"
+    },
+    "premium_gift": {
+      "explore": "Susiha ang imong regalo karon",
+      "explore_with_plus": "Susiha ang imong regalo karon uban ang mga abanteng benepisyo sa Shareek Plus",
+      "headline": "Espesyal nga regalo para nimo",
+      "includes": "Unsa ang imong makuha uban sa imong regalo:",
+      "activate_cta": "I-activate ang imong regalo aron ma-access ang tanan nga abanteng himan ug mga feature sulod sa 14 ka adlaw nga libre"
     }
   },
+  "plus_features": "Mga benepisyo sa Shareek Plus",
   "reservation_website_management": {
     "title": "Site sa mga appointment",
     "current_link": "Karon nga link",

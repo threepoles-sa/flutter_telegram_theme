@@ -1470,8 +1470,16 @@
       "unavailable": "Deneme kullanılamıyor",
       "success_message": "Deneme başarıyla istendi",
       "failure_message": "Deneme isteği başarısız oldu"
+    },
+    "premium_gift": {
+      "explore": "Hediyeni şimdi keşfet",
+      "explore_with_plus": "Gelişmiş Shareek Plus avantajlarıyla hediyeni şimdi keşfet",
+      "headline": "Sana özel hediye",
+      "includes": "Hediyenle neler elde edeceksin:",
+      "activate_cta": "Hediyeni etkinleştirerek tüm gelişmiş araçlara ve özelliklere 14 gün ücretsiz eriş"
     }
   },
+  "plus_features": "Shareek Plus avantajları",
   "reservation_website_management": {
     "title": "Randevu Sitesi",
     "current_link": "Geçerli bağlantı",
