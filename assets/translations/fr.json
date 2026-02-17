@@ -112,6 +112,7 @@
   "appointments_history": "Historique des rendez-vous",
   "all": "Tous",
   "there_are_no_appointments": "Il n'y a pas de rendez-vous",
+  "no_appointments_today": "Vous n'avez aucun rendez-vous aujourd'hui",
   "summary": "Résumé",
   "statistics": "Statistiques",
   "recovery": "Récupération",
@@ -782,6 +783,7 @@
   "select_exchange_date": "Sélectionner la date d'échange",
   "record_changes": "Enregistrer les changements",
   "show_more": "Afficher plus",
+  "show_all": "Afficher tout",
   "the_change": "Le changement",
   "record_type": "Type d'enregistrement",
   "reset": "Réinitialiser",
@@ -1476,7 +1478,8 @@
       "explore_with_plus": "Découvrez votre cadeau maintenant avec les avantages avancés de Shareek Plus",
       "headline": "Un cadeau spécial pour vous",
       "includes": "Ce que vous obtiendrez avec votre cadeau :",
-      "activate_cta": "Activez votre cadeau pour accéder à tous les outils et fonctionnalités avancés pendant 14 jours gratuitement"
+      "activate_cta": "Activez votre cadeau pour accéder à tous les outils et fonctionnalités avancés pendant 14 jours gratuitement",
+      "activate": "Activer le cadeau"
     }
   },
   "plus_features": "Avantages Shareek Plus",

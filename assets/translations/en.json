@@ -107,6 +107,7 @@
   "appointments_history": "appointments history",
   "all": "All",
   "there_are_no_appointments": "There are no appointments",
+  "no_appointments_today": "You have no appointments today",
   "summary": "Summary",
   "statistics": "Statistics",
   "recovery": "Recovery",
@@ -780,6 +781,7 @@
   "select_exchange_date": "Select exchange date",
   "record_changes": "Record changes",
   "show_more": "Show more",
+  "show_all": "Show all",
   "the_change": "The change",
   "record_type": "Record type",
   "reset": "Reset",
@@ -1629,7 +1631,8 @@
       "explore_with_plus": "Explore your gift now with advanced Shareek Plus benefits",
       "headline": "A special gift for you",
       "includes": "What you'll get with your gift:",
-      "activate_cta": "Activate your gift to access all advanced tools and features for 14 days free"
+      "activate_cta": "Activate your gift to access all advanced tools and features for 14 days free",
+      "activate": "Activate gift"
     }
   },
   "plus_features": "Shareek Plus benefits",

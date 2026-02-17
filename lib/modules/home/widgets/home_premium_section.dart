@@ -110,7 +110,7 @@ class _HomePremiumSectionState extends State<HomePremiumSection> {
                         context.read<HomeCubit>().requestTrial();
                       },
                       isLoading: isLoading,
-                      text: LocaleKeys.home_trial_confirm_action.tr(),
+                      text: LocaleKeys.home_premium_gift_activate.tr(),
                       onLoadingText: LocaleKeys.home_trial_requesting.tr(),
                     );
                   },

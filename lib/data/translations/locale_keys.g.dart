@@ -114,6 +114,7 @@ abstract class LocaleKeys {
   static const appointments_history = 'appointments_history';
   static const all = 'all';
   static const there_are_no_appointments = 'there_are_no_appointments';
+  static const no_appointments_today = 'no_appointments_today';
   static const summary = 'summary';
   static const statistics = 'statistics';
   static const recovery = 'recovery';
@@ -864,6 +865,7 @@ abstract class LocaleKeys {
   static const select_exchange_date = 'select_exchange_date';
   static const record_changes = 'record_changes';
   static const show_more = 'show_more';
+  static const show_all = 'show_all';
   static const the_change = 'the_change';
   static const record_type = 'record_type';
   static const reset = 'reset';
@@ -1880,7 +1882,8 @@ abstract class LocaleKeys {
   static const home_premium_gift_includes = 'home.premium_gift.includes';
   static const home_premium_gift_activate_cta =
       'home.premium_gift.activate_cta';
+  static const home_premium_gift_activate = 'home.premium_gift.activate';
   static const home_premium_gift = 'home.premium_gift';
-  static const plus_features = 'plus_features';
   static const home = 'home';
+  static const plus_features = 'plus_features';
 }

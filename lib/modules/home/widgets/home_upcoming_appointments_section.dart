@@ -12,6 +12,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/cubit/home_cubit.dart';
 import 'package:salon_template/modules/home/widgets/home_section_header.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/empty_state.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -38,14 +39,27 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
   DateTime _dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
 
+  void _navigateToAppointmentsList() {
+    // Navigate to Lists tab and scroll to setup section
+    try {
+      final TabsRouter? tabsRouter = GetIt.I.getSafe<TabsRouter>();
+      if (tabsRouter != null) {
+        tabsRouter.setActiveIndex(1);
+      }
+    } catch (e) {
+      logger.e('Error navigating to appointments list', error: e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
     final ColorScheme colors = theme.colorScheme;
+    final bool hasAppointments = items.isNotEmpty;
 
     // Use dummy data when loading
-    final List<Reservation> displayItems = isLoading && items.isEmpty
+    final List<Reservation> displayItems = isLoading && hasAppointments
         ? DummyData.reservations
         : items;
     final List<Reservation> sortedItems = List<Reservation>.from(displayItems)
@@ -57,103 +71,112 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
       selector: (UserSettingsState state) => state.userPreferences,
       builder: (BuildContext context, UserPreferences preferences) =>
           Skeletonizer(
-            enabled: isLoading && items.isEmpty,
+            enabled: isLoading && !hasAppointments,
             child: Column(
               spacing: 12,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 HomeSectionHeader(
                   title: LocaleKeys.home_upcoming_appointments.tr(),
-                  actionText: LocaleKeys.show_more.tr(),
-                  onAction: () {
-                    // Navigate to Lists tab and scroll to setup section
-                    try {
-                      final TabsRouter? tabsRouter = GetIt.I
-                          .getSafe<TabsRouter>();
-                      if (tabsRouter != null) {
-                        tabsRouter.setActiveIndex(1);
-                      }
-                    } catch (e) {
-                      logger.e(
-                        'Error navigating to appointments list',
-                        error: e,
-                      );
-                    }
-                  },
+                  actionText: hasAppointments
+                      ? LocaleKeys.show_more.tr()
+                      : null,
+                  onAction: _navigateToAppointmentsList,
                 ),
 
-                ListView.separated(
-                  itemCount: sortedItems.length,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  separatorBuilder: (BuildContext _, int index) {
-                    // Compute header for the next item (index + 1)
-                    final DateTime today = _dateOnly(DateTime.now());
-                    final DateTime tomorrow = today.add(
-                      const Duration(days: 1),
-                    );
-                    final Reservation next = sortedItems[index + 1];
-                    final DateTime nextDay = _dateOnly(next.startTime);
-                    final DateTime currentDay = _dateOnly(
-                      sortedItems[index].startTime,
-                    );
-                    final bool nextIsTomorrow = nextDay == tomorrow;
-                    final bool showDayHeaderForNext =
-                        nextIsTomorrow && (currentDay != nextDay);
+                hasAppointments
+                    ? ListView.separated(
+                        itemCount: sortedItems.length,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        separatorBuilder: (BuildContext _, int index) {
+                          // Compute header for the next item (index + 1)
+                          final DateTime today = _dateOnly(DateTime.now());
+                          final DateTime tomorrow = today.add(
+                            const Duration(days: 1),
+                          );
+                          final Reservation next = sortedItems[index + 1];
+                          final DateTime nextDay = _dateOnly(next.startTime);
+                          final DateTime currentDay = _dateOnly(
+                            sortedItems[index].startTime,
+                          );
+                          final bool nextIsTomorrow = nextDay == tomorrow;
+                          final bool showDayHeaderForNext =
+                              nextIsTomorrow && (currentDay != nextDay);
 
-                    return showDayHeaderForNext
-                        ? Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          child: Row(
-                              spacing: 8,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: <Widget>[
-                                SvgPicture.asset(
-                                  AppStrings.carbonHazeNightIcon,
-                                  width: 20,
-                                  height: 20,
-                                  colorFilter: ColorFilter.mode(
-                                    colors.onSurface,
-                                    BlendMode.srcIn,
+                          return showDayHeaderForNext
+                              ? Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 20,
                                   ),
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    LocaleKeys.after_midnight.tr(),
-                                    style: textTheme.titleSmall?.copyWith(
-                                      color: colors.onSurface,
-                                    ),
+                                  child: Row(
+                                    spacing: 8,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      SvgPicture.asset(
+                                        AppStrings.carbonHazeNightIcon,
+                                        width: 20,
+                                        height: 20,
+                                        colorFilter: ColorFilter.mode(
+                                          colors.onSurface,
+                                          BlendMode.srcIn,
+                                        ),
+                                      ),
+                                      Flexible(
+                                        child: Text(
+                                          LocaleKeys.after_midnight.tr(),
+                                          style: textTheme.titleSmall?.copyWith(
+                                            color: colors.onSurface,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ],
+                                )
+                              : kGap20;
+                        },
+                        itemBuilder: (BuildContext context, int index) {
+                          final Reservation reservation = sortedItems[index];
+                          final List<User> specialists = context
+                              .read<HomeCubit>()
+                              .state
+                              .specialists;
+                          User? specialist;
+                          try {
+                            specialist = specialists.firstWhere(
+                              (User u) => u.id == reservation.specialistId,
+                            );
+                          } catch (_) {
+                            specialist = null;
+                          }
+
+                          return _AppointmentTile(
+                            reservation: reservation,
+                            timeFormat: preferences.timeFormat,
+                            specialist: specialist,
+                            dayHeader: null,
+                          );
+                        },
+                      )
+                    : Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            EmptyState(
+                              title: LocaleKeys.no_appointments_today.tr(),
                             ),
-                        )
-                        : kGap20;
-                  },
-                  itemBuilder: (BuildContext context, int index) {
-                    final Reservation reservation = sortedItems[index];
-                    final List<User> specialists = context
-                        .read<HomeCubit>()
-                        .state
-                        .specialists;
-                    User? specialist;
-                    try {
-                      specialist = specialists.firstWhere(
-                        (User u) => u.id == reservation.specialistId,
-                      );
-                    } catch (_) {
-                      specialist = null;
-                    }
 
-                    return _AppointmentTile(
-                      reservation: reservation,
-                      timeFormat: preferences.timeFormat,
-                      specialist: specialist,
-                      dayHeader: null,
-                    );
-                  },
-                ),
+                            // Show all
+                            TextButton(
+                              onPressed: _navigateToAppointmentsList,
+                              child: Text(LocaleKeys.show_all.tr()),
+                            ),
+                          ],
+                        ),
+                      ),
               ],
             ),
           ),
@@ -218,6 +241,10 @@ class _AppointmentTile extends StatelessWidget {
                   ReservationDetailsRoute(
                     id: reservation.id ?? '',
                     reservation: reservation,
+                    onReservationUpdated: (Reservation updated) {
+                      // Refresh dashboard upcoming appointments so changes are reflected
+                      context.read<HomeCubit>().loadUpcomingAppointments();
+                    },
                   ),
                 ),
           child: Container(

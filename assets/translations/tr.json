@@ -115,6 +115,7 @@
   "appointments_history": "randevu geçmişi",
   "all": "Tümü",
   "there_are_no_appointments": "Hiç randevu yok",
+  "no_appointments_today": "Bugün randevunuz yok",
   "summary": "Özet",
   "statistics": "İstatistikler",
   "recovery": "Kurtarma",
@@ -782,6 +783,7 @@
   "select_exchange_date": "Değişim tarihini seçin",
   "record_changes": "Değişiklikleri kaydet",
   "show_more": "Daha fazla göster",
+  "show_all": "Hepsini göster",
   "the_change": "Değişiklik",
   "record_type": "Kayıt türü",
   "reset": "Sıfırla",
@@ -1476,7 +1478,8 @@
       "explore_with_plus": "Gelişmiş Shareek Plus avantajlarıyla hediyeni şimdi keşfet",
       "headline": "Sana özel hediye",
       "includes": "Hediyenle neler elde edeceksin:",
-      "activate_cta": "Hediyeni etkinleştirerek tüm gelişmiş araçlara ve özelliklere 14 gün ücretsiz eriş"
+      "activate_cta": "Hediyeni etkinleştirerek tüm gelişmiş araçlara ve özelliklere 14 gün ücretsiz eriş",
+      "activate": "Hediyeyi etkinleştir"
     }
   },
   "plus_features": "Shareek Plus avantajları",

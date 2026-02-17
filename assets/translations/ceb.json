@@ -115,6 +115,7 @@
   "appointments_history": "kasaysayan sa mga appointment",
   "all": "Tanan",
   "there_are_no_appointments": "Walay mga appointment",
+  "no_appointments_today": "Wala kay mga appointment karong adlawa",
   "no_client_data": "Walay datos sa kliyente",
   "no_services_selected": "Walay napiling mga serbisyo",
   "no_supplier_data": "Walay datos sa supplier",
@@ -782,6 +783,7 @@
   "select_exchange_date": "Pilia ang petsa sa pagbayloay",
   "record_changes": "I-rekord ang mga pagbag-o",
   "show_more": "Ipakita ang dugang",
+  "show_all": "Ipakita tanan",
   "the_change": "Ang pagbag-o",
   "record_type": "Matang sa rekord",
   "reset": "I-reset",
@@ -1474,7 +1476,8 @@
       "explore_with_plus": "Susiha ang imong regalo karon uban ang mga abanteng benepisyo sa Shareek Plus",
       "headline": "Espesyal nga regalo para nimo",
       "includes": "Unsa ang imong makuha uban sa imong regalo:",
-      "activate_cta": "I-activate ang imong regalo aron ma-access ang tanan nga abanteng himan ug mga feature sulod sa 14 ka adlaw nga libre"
+      "activate_cta": "I-activate ang imong regalo aron ma-access ang tanan nga abanteng himan ug mga feature sulod sa 14 ka adlaw nga libre",
+      "activate": "I-activate ang regalo"
     }
   },
   "plus_features": "Mga benepisyo sa Shareek Plus",
