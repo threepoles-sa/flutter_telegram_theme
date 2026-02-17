@@ -52,7 +52,21 @@ class BranchesView extends StatefulWidget {
 }
 
 class _BranchesViewState extends State<BranchesView> {
+  final AppServices _appServices = GetIt.I.get<AppServices>();
+  late final String? _activeSalonId = _appServices.salon?.id;
   final TextEditingController _searchController = TextEditingController();
+
+  Future<void> _reloadBranches([BranchesCubit? branchesCubit]) async {
+    try {
+      if (!mounted) {
+        return;
+      }
+
+      await (branchesCubit ?? context.read<BranchesCubit>()).loadBranches();
+    } catch (e, stackTrace) {
+      logger.e('Error reloading branches', error: e, stackTrace: stackTrace);
+    }
+  }
 
   @override
   void dispose() {
@@ -166,9 +180,8 @@ class _BranchesViewState extends State<BranchesView> {
   Widget build(BuildContext context) {
     final ThemeData theme = context.appTheme;
     final TextTheme textTheme = theme.textTheme;
-    final AppServices appServices = GetIt.I.get<AppServices>();
-    final Salon currentSalon = appServices.salon ?? kNullSalon;
-    final String userId = appServices.user?.id ?? '';
+    final Salon currentSalon = _appServices.salon ?? kNullSalon;
+    final String userId = _appServices.user?.id ?? '';
     final String salonId = currentSalon.id ?? '';
 
     return Container(
@@ -401,8 +414,7 @@ class _BranchesViewState extends State<BranchesView> {
                         current.pendingInvitationResponse != null,
                 listener: (BuildContext context, BranchesState state) async {
                   if (state.pendingInvitationResponse == null &&
-                          state.salonInvitations.isNotEmpty ||
-                      state.userInvitations.isNotEmpty) {
+                      state.salonInvitations.isNotEmpty) {
                     // Show notifications for salon invitations (join requests from users)
                     _showInvitationToast(
                       context: context,
@@ -511,9 +523,7 @@ class _BranchesViewState extends State<BranchesView> {
                           ),
                           onRefresh: () async {
                             try {
-                              await context
-                                  .read<BranchesCubit>()
-                                  .loadBranches();
+                              await _reloadBranches();
                               return IndicatorResult.success;
                             } catch (_) {
                               return IndicatorResult.fail;
@@ -532,22 +542,29 @@ class _BranchesViewState extends State<BranchesView> {
                                 ),
                                 child: PatternGrid(
                                   children: <Widget>[
+                                    // PatternGridTile(
+                                    //   position: PatternGridTilePosition.first,
+                                    //   icon: Icons.group_add,
+                                    //   title: LocaleKeys.join_requests.tr(),
+                                    //   onTap: () => context.router.push(
+                                    //     const UsersToOrganizationJoinRequestsRoute(),
+                                    //   ),
+                                    // ),
                                     PatternGridTile(
-                                      position: PatternGridTilePosition.first,
-                                      icon: Icons.group_add,
-                                      title: LocaleKeys.join_requests.tr(),
-                                      onTap: () => context.router.push(
-                                        OrganizationsToUserJoinRequestsRoute(),
+                                      iconWidget: Center(
+                                        child: SvgPicture.asset(
+                                          AppStrings.mingCutInviteIcon,
+                                          width: 20,
+                                          height: 20,
+                                        ),
                                       ),
-                                    ),
-                                    PatternGridTile(
-                                      position: PatternGridTilePosition.last,
-                                      icon: Icons.person_add_alt_1_outlined,
-                                      title: LocaleKeys.salon_invitation_request
+                                      title: LocaleKeys.join_requests_received
                                           .tr(),
-                                      onTap: () => context.router.push(
-                                        const UsersToOrganizationJoinRequestsRoute(),
-                                      ),
+                                      onTap: () {
+                                        context.router.push(
+                                          OrganizationsToUserJoinRequestsRoute(),
+                                        );
+                                      },
                                     ),
                                   ],
                                 ),
@@ -679,6 +696,7 @@ class _BranchesViewState extends State<BranchesView> {
                                       bottom: 12.0,
                                     ),
                                     child: OrganizationCard(
+                                      activeBranchId: _activeSalonId,
                                       organization: org,
                                       isExpanded:
                                           state.expandedOrganizationId ==
@@ -698,17 +716,16 @@ class _BranchesViewState extends State<BranchesView> {
                                       },
                                       switchingBranchId:
                                           state.switchingBranchId,
-                                      onAddBranch: () {
-                                        logger.i(
-                                          'Navigating to onboarding flow for new branch creation under organization ${org.name} (ID: ${org.id})',
-                                        );
-                                        context.router.push(
+                                      onAddBranch: () async {
+                                        await context.router.push(
                                           OnboardingRoute(
                                             flowType:
                                                 OnboardingFlowType.newBranch,
                                             organizationId: org.id,
                                           ),
                                         );
+
+                                        await _reloadBranches();
                                       },
                                     ),
                                   ),
@@ -725,13 +742,25 @@ class _BranchesViewState extends State<BranchesView> {
                 SafeArea(
                   top: false,
                   minimum: kScaffoldPadding,
-                  child: ElevatedButton(
-                    onPressed: () => context.appRouter.push(
-                      OnboardingRoute(
-                        flowType: OnboardingFlowType.newOrganization,
-                      ),
-                    ),
-                    child: Text(LocaleKeys.add_salon.tr()),
+                  child: BlocBuilder<BranchesCubit, BranchesState>(
+                    buildWhen:
+                        (BranchesState previous, BranchesState current) =>
+                            previous.status != current.status,
+                    builder: (BuildContext context, BranchesState state) =>
+                        ElevatedButton(
+                          onPressed: () async {
+                            final BranchesCubit branchesCubit = context
+                                .read<BranchesCubit>();
+                            await context.router.push(
+                              OnboardingRoute(
+                                flowType: OnboardingFlowType.newOrganization,
+                              ),
+                            );
+                            
+                            await _reloadBranches(branchesCubit);
+                          },
+                          child: Text(LocaleKeys.add_salon.tr()),
+                        ),
                   ),
                 ),
               ],

@@ -10,6 +10,8 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:super_animations/super_animations.dart';
 
+enum OrganizationRowAction { none, expand, selectBranch }
+
 class OrganizationCard extends StatelessWidget {
   final Organization organization;
   final VoidCallback onSelect;
@@ -18,6 +20,7 @@ class OrganizationCard extends StatelessWidget {
   final VoidCallback? onAddBranch;
   final bool isExpanded;
   final bool isLoading;
+  final String? activeBranchId;
 
   const OrganizationCard({
     required this.organization,
@@ -26,8 +29,9 @@ class OrganizationCard extends StatelessWidget {
     this.switchingBranchId,
     this.isExpanded = true,
     this.onAddBranch,
-    super.key,
     this.isLoading = false,
+    this.activeBranchId,
+    super.key,
   });
 
   @override
@@ -54,15 +58,24 @@ class OrganizationCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(12),
               child: _OrganizationRow(
-                isBranchCard: !hasManyBranches,
+                actionType: !isExpanded
+                    ? OrganizationRowAction.expand
+                    : hasManyBranches
+                    ? OrganizationRowAction.none
+                    : OrganizationRowAction.selectBranch,
                 salon: salon,
                 imageUrl: imageUrl,
                 hasImage: hasImage,
                 address: address,
-                isActiveBranch: !hasManyBranches,
+                isActiveBranch: activeBranchId == salon?.id,
                 switchingBranchId: switchingBranchId,
-                onSelect: onSelect,
-                isExpanded: isExpanded,
+                onSelect: !isExpanded
+                    ? onSelect
+                    : () {
+                        if (salon != null) {
+                          onBranchSelect?.call(salon);
+                        }
+                      },
               ),
             ),
 
@@ -110,7 +123,7 @@ class OrganizationCard extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.all(12),
                             child: _OrganizationRow(
-                              isBranchCard: true,
+                              actionType: OrganizationRowAction.selectBranch,
                               salon: branchSalon,
                               imageUrl: branchSalon.imagePath,
                               hasImage:
@@ -119,14 +132,11 @@ class OrganizationCard extends StatelessWidget {
                                   branchSalon.placeGeometry?.addressAr
                                       ?.trim() ??
                                   '',
-                              isActiveBranch:
-                                  branchSalon.membership?.status.isActive ??
-                                  false,
+                              isActiveBranch: branchSalon.id == activeBranchId,
                               switchingBranchId: switchingBranchId,
                               onSelect: () {
-                                onSelect();
+                                onBranchSelect?.call(branchSalon);
                               },
-                              isExpanded: isExpanded,
                             ),
                           ),
                           const Divider(height: 1, color: kLighterGrayColor),
@@ -164,11 +174,8 @@ class _OrganizationRow extends StatelessWidget {
   final String address;
   final bool isActiveBranch;
   final String? switchingBranchId;
-  final bool isExpanded;
   final VoidCallback onSelect;
-
-  /// Indicates whether this row represents a branch card.
-  final bool isBranchCard;
+  final OrganizationRowAction actionType;
 
   const _OrganizationRow({
     required this.salon,
@@ -178,8 +185,7 @@ class _OrganizationRow extends StatelessWidget {
     required this.isActiveBranch,
     required this.switchingBranchId,
     required this.onSelect,
-    required this.isExpanded,
-    required this.isBranchCard,
+    required this.actionType,
   });
 
   @override
@@ -240,10 +246,21 @@ class _OrganizationRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               mainAxisSize: MainAxisSize.max,
               children: <Widget>[
-                if (isBranchCard)
+                if (actionType != OrganizationRowAction.none)
                   Align(
                     alignment: AlignmentDirectional.bottomEnd,
-                    child: isActiveBranch
+                    child: actionType == OrganizationRowAction.expand
+                        ? Skeleton.ignore(
+                            child: ElevatedButton(
+                              onPressed: onSelect,
+                              style: ElevatedButton.styleFrom(
+                                fixedSize: const Size(100, 36),
+                                minimumSize: const Size(100, 36),
+                              ),
+                              child: Text(LocaleKeys.enter.tr()),
+                            ),
+                          )
+                        : isActiveBranch
                         ? Container(
                             width: 100,
                             height: 36,

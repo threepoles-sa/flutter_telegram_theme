@@ -34,7 +34,7 @@ part 'register_state.dart';
 
 class RegisterCubit extends Cubit<RegisterState> {
   /// Optional organization ID for new branch creation
-  final String? organizationId; 
+  final String? organizationId;
   final SalonRepository _salonRepository;
   final EventSender? eventSender;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
@@ -404,8 +404,45 @@ class RegisterCubit extends Cubit<RegisterState> {
         orgImage = await state.salonLogo!.createMultipartFile();
       }
 
+      final AppServices appServices = GetIt.I.get<AppServices>();
+
+      // Prefer salon country where available, otherwise use the selected phone country.
+      // Default to 'SA' when no country is available.
+      String effectiveCountryCode =
+          appServices.salon?.countryCode?.isNotBlank == true
+          ? appServices.salon!.countryCode!
+          : (state.selectedCountry.countryCode.isNotBlank
+                ? state.selectedCountry.countryCode
+                : 'SA');
+
+      // Resolve currency code from effective country (fallback to selected country's currency or SAR).
+      // Default to 'SAR' when resolution fails.
+      String resolvedCurrencyCode = 'SAR';
+      try {
+        final WorldCountry fiatCountry = WorldCountry.fromCodeShort(
+          effectiveCountryCode,
+        );
+        resolvedCurrencyCode =
+            fiatCountry.currencies?.firstOrNull?.code ?? 'SAR';
+      } catch (_) {
+        try {
+          final WorldCountry fallback = WorldCountry.fromCodeShort(
+            state.selectedCountry.countryCode,
+          );
+          resolvedCurrencyCode =
+              fallback.currencies?.firstOrNull?.code ?? 'SAR';
+        } catch (_) {
+          resolvedCurrencyCode = 'SAR';
+        }
+      }
+
       final Either<ApiException, dynamic> result = await _salonRepository
-          .createOrganization(name: state.salonName ?? '', image: orgImage);
+          .createOrganization(
+            name: state.salonName ?? '',
+            image: orgImage,
+            countryCode: effectiveCountryCode,
+            currencyCode: resolvedCurrencyCode,
+          );
 
       result.fold(
         (ApiException error) {

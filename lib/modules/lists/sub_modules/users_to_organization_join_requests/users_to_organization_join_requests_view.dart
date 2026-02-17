@@ -403,7 +403,7 @@ class _UsersToOrganizationJoinRequestsViewState
       ],
       child: Scaffold(
         appBar: AppBar(
-          title: Text(LocaleKeys.join_salon_request.tr()),
+          title: Text(LocaleKeys.join_requests_received.tr()),
         ),
         // (module renamed — display label updated)
         body: Column(

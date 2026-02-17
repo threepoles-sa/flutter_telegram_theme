@@ -84,7 +84,6 @@ final class AppStrings {
   static const String successV2Lottie = 'assets/lottie/success.json';
   static const String updateLottie = 'assets/lottie/update.json';
   static const String shareLottie = 'assets/lottie/share.json';
-  
 
   // Icons
   static const String notificationsIcon =
@@ -122,6 +121,8 @@ final class AppStrings {
   static const String sarIcon = 'assets/images/icons/sar.svg';
   static const String chatNotificationsIcon =
       'assets/images/icons/chat-notifications.svg';
+  static const String mingCutInviteIcon =
+      'assets/images/icons/mingcute_invite-line.svg';
 
   // Additional icons present in assets/images/icons but not previously exposed
   static const String clarityDateSolidIcon =
@@ -150,8 +151,7 @@ final class AppStrings {
   static const String groupChatIcon = 'assets/images/icons/group-chat.svg';
   static const String checklistIcons = 'assets/images/icons/checklist.svg';
 
-  static const String shareLinkPanaImage =
-      'assets/images/share_link-pana.svg';
+  static const String shareLinkPanaImage = 'assets/images/share_link-pana.svg';
   static const String streamlineWrappedGiftIcon =
       'assets/images/streamline-emojis_wrapped-gift-2.svg';
 

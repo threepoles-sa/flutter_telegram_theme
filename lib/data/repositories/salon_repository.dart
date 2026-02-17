@@ -436,6 +436,8 @@ class SalonRepository extends AbstractRepository {
 
   Future<Either<ApiException, Organization>> createOrganization({
     required String name,
+    required String countryCode,
+    required String currencyCode,
     MultipartFile? image,
   }) async {
     const String endpoint = Endpoints.organizations;
@@ -443,6 +445,8 @@ class SalonRepository extends AbstractRepository {
       final Map<String, dynamic> body = _cloneMultipartFiles(<String, dynamic>{
         'name': name,
         if (image != null) 'image': image,
+        'country_code': countryCode,
+        'currency': currencyCode,
       });
 
       final Map<String, dynamic> response = await apiBaseHelper
