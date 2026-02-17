@@ -3,24 +3,19 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/permission_helper.dart';
-import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-
-// Subscriptions - used to fetch latest subscription info when deciding whether
-// to show the payment issues banner.
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -85,16 +80,10 @@ class ListsCubit extends Cubit<ListsState> {
         );
       },
       (List<Organization> organizations) {
-        Organization? currentOrganization = organizations.activeOrganization;
-
-        final List<Salon>? branches = currentOrganization?.salons.toList(
-          growable: false,
-        );
-
         emit(
           state.copyWith(
             branchesRequestStatus: RequestStatus.success,
-            currentOrganizationBranches: branches,
+            organizations: organizations,
           ),
         );
       },

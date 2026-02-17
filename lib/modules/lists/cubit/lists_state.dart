@@ -9,7 +9,7 @@ class ListsState extends Equatable {
   final bool isWorkingHoursCompleted;
   final String? appVersion;
   final bool showPaymentIssuesBanner;
-  final List<Salon>? currentOrganizationBranches;
+  final List<Organization>? organizations;
   final RequestStatus branchesRequestStatus;
   final String? branchesErrorMessage;
 
@@ -20,7 +20,7 @@ class ListsState extends Equatable {
     this.isServicesCompleted = false,
     this.isWorkingHoursCompleted = false,
     this.showPaymentIssuesBanner = false,
-    this.currentOrganizationBranches,
+    this.organizations,
     this.branchesRequestStatus = RequestStatus.initial,
     this.branchesErrorMessage,
     this.appVersion,
@@ -37,7 +37,7 @@ class ListsState extends Equatable {
     bool? isWorkingHoursCompleted,
     String? appVersion,
     bool? showPaymentIssuesBanner,
-    List<Salon>? currentOrganizationBranches,
+    List<Organization>? organizations,
     RequestStatus? branchesRequestStatus,
     String? branchesErrorMessage,
     bool clearBranchesErrorMessage = false,
@@ -52,8 +52,8 @@ class ListsState extends Equatable {
     appVersion: appVersion ?? this.appVersion,
     showPaymentIssuesBanner:
         showPaymentIssuesBanner ?? this.showPaymentIssuesBanner,
-    currentOrganizationBranches:
-        currentOrganizationBranches ?? this.currentOrganizationBranches,
+    organizations:
+        organizations ?? this.organizations,
     branchesRequestStatus: branchesRequestStatus ?? this.branchesRequestStatus,
     branchesErrorMessage: clearBranchesErrorMessage
         ? null
@@ -70,7 +70,7 @@ class ListsState extends Equatable {
     isWorkingHoursCompleted,
     appVersion,
     showPaymentIssuesBanner,
-    currentOrganizationBranches,
+    organizations,
     branchesRequestStatus,
     branchesErrorMessage,
   ];

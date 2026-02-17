@@ -45,7 +45,7 @@ class EntityGrid<T> extends StatelessWidget {
     if (isLoading) {
       return GridView.count(
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: const BouncingScrollPhysics(),
         crossAxisCount: 2,
         mainAxisSpacing: 14,
         crossAxisSpacing: 14,

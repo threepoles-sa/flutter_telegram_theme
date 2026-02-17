@@ -33,9 +33,9 @@ import 'package:salon_template/modules/reservation_management/cubit/reservation_
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/compact_setup_card.dart';
+import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/entity_card.dart';
 import 'package:salon_template/widgets/entity_grid.dart';
-import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
 import 'package:salon_template/widgets/language_selector_widget.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
@@ -43,9 +43,11 @@ import 'package:salon_template/widgets/platform_message_card.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
+import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
+import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -196,85 +198,156 @@ class ListsView extends StatelessWidget {
     await CustomBottomSheet.show(
       context,
       title: LocaleKeys.change_salon.tr(),
-      height: 560,
-      widget: (BuildContext sheetContext) => BlocProvider.value(
-        value: listsCubit,
-        child: BlocBuilder<ListsCubit, ListsState>(
-          buildWhen: (ListsState previous, ListsState current) =>
-              previous.currentOrganizationBranches !=
-                  current.currentOrganizationBranches ||
-              previous.branchesRequestStatus != current.branchesRequestStatus ||
-              previous.branchesErrorMessage != current.branchesErrorMessage ||
-              previous.salon != current.salon,
-          builder: (BuildContext context, ListsState state) {
-            final bool isLoading =
-                state.branchesRequestStatus == RequestStatus.loading;
-            final List<Salon>? branches = state.currentOrganizationBranches;
+      useRootNavigator: true,
+      height: 800,
+      widget: (BuildContext sheetContext) {
+        final TextTheme textTheme = Theme.of(context).textTheme;
+        return BlocProvider.value(
+          value: listsCubit,
+          child: BlocBuilder<ListsCubit, ListsState>(
+            buildWhen: (ListsState previous, ListsState current) =>
+                previous.organizations != current.organizations ||
+                previous.branchesRequestStatus !=
+                    current.branchesRequestStatus ||
+                previous.branchesErrorMessage != current.branchesErrorMessage ||
+                previous.salon != current.salon,
+            builder: (BuildContext context, ListsState state) {
+              final List<Organization>? organizations = state.organizations;
+              final List<Organization> othersOrganizations =
+                  organizations
+                      ?.where(
+                        (Organization o) => o.id != state.salon.organizationId,
+                      )
+                      .toList() ??
+                  <Organization>[];
+              final Organization? currentOrganization =
+                  organizations?.activeOrganization;
+              final List<Salon>? branches = currentOrganization?.salons
+                  .where((Salon s) => s.id != state.salon.id)
+                  .toList();
+              final bool hasBranches = branches != null && branches.isNotEmpty;
 
-            return SafeArea(
-              top: false,
-              child: Column(
-                children: <Widget>[
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: isLoading && branches == null
-                          ? EntityGrid<Salon>(
-                              isLoading: true,
-                              itemBuilder: (BuildContext _, Salon __) =>
-                                  const SizedBox.shrink(),
-                            )
-                          : (branches == null || branches.isEmpty)
-                          ? EmptyState(title: LocaleKeys.there_is_no_data.tr())
-                          : EntityGrid<Salon>(
-                              items: branches,
-                              itemBuilder: (BuildContext _, Salon branch) =>
-                                  EntityCard(
-                                    title: branch.name,
-                                    address: branch.placeGeometry?.address
-                                        ?.trim(),
-                                    imageUrl: branch.imagePath,
-                                    selected: branch.id == state.salon.id,
-                                    onTap: () async {
-                                      await listsCubit.selectBranchFromSheet(
-                                        branch,
-                                      );
-                                      if (sheetContext.mounted) {
-                                        Navigator.of(sheetContext).maybePop();
-                                      }
-                                    },
+              final bool isLoading =
+                  state.branchesRequestStatus == RequestStatus.loading;
+
+              return SafeArea(
+                top: false,
+                child: Column(
+                  children: <Widget>[
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: isLoading && branches == null
+                            ? EntityGrid<Salon>(
+                                isLoading: true,
+                                itemBuilder: (BuildContext _, Salon __) =>
+                                    const SizedBox.shrink(),
+                              )
+                            : (branches == null || branches.isEmpty)
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 50,
+                                      ),
+                                      child: EmptyState(
+                                        title: LocaleKeys.no_other_branches
+                                            .tr(),
+                                      ),
+                                    ),
                                   ),
-                            ),
-                    ),
-                  ),
 
-                  if (state.branchesErrorMessage.isNotBlank)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        state.branchesErrorMessage ?? '',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(color: kRedColor),
+                                  // Your other salons
+                                  if (hasBranches) ...<Widget>[
+                                    Text(
+                                      LocaleKeys.your_other_salons.tr(),
+                                      style: textTheme.headlineMedium,
+                                    ),
+
+                                    // Organization list
+                                    Expanded(
+                                      child: EntityGrid<Organization>(
+                                        items: othersOrganizations,
+                                        itemBuilder:
+                                            (BuildContext _, Organization org) => EntityCard(
+                                                title: org.name,
+                                                imageUrl: org.imageUrl,
+                                                onTap: () async {
+                                                  final Salon? firstBranch =
+                                                      org.defaultSalon;
+                                                  if (firstBranch == null) {
+                                                    return;
+                                                  }
+                                      
+                                                  await listsCubit
+                                                      .selectBranchFromSheet(
+                                                        firstBranch,
+                                                      );
+                                                  if (sheetContext.mounted) {
+                                                    Navigator.of(
+                                                      sheetContext,
+                                                    ).maybePop();
+                                                  }
+                                                },
+                                              ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              )
+                            : EntityGrid<Salon>(
+                                items: branches,
+                                itemBuilder: (BuildContext _, Salon branch) =>
+                                    EntityCard(
+                                      title: branch.name,
+                                      address: branch.placeGeometry?.address
+                                          ?.trim(),
+                                      imageUrl: branch.imagePath,
+                                      selected: branch.id == state.salon.id,
+                                      onTap: () async {
+                                        await listsCubit.selectBranchFromSheet(
+                                          branch,
+                                        );
+                                        if (sheetContext.mounted) {
+                                          Navigator.of(sheetContext).maybePop();
+                                        }
+                                      },
+                                    ),
+                              ),
                       ),
                     ),
 
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 16),
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(sheetContext).maybePop();
-                        appRouter.push(const BranchesBaseRoute());
-                      },
-                      child: Text(LocaleKeys.show_more.tr()),
+                    if (state.branchesErrorMessage.isNotBlank)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          state.branchesErrorMessage ?? '',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(color: kRedColor),
+                        ),
+                      ),
+
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 16),
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(sheetContext).maybePop();
+                          appRouter.push(const BranchesBaseRoute());
+                        },
+                        child: Text(LocaleKeys.show_more.tr()),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 
