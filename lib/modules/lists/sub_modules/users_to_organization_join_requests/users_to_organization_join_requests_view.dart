@@ -19,6 +19,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/users_to_organization_join_requests/cubit/users_to_organization_join_requests_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
@@ -58,7 +59,7 @@ class _UsersToOrganizationJoinRequestsViewState
     final dynamic result = await CustomBottomSheet.show(
       context,
       title: title,
-      height: 320,
+      height: 380,
       widget: (BuildContext sheetContext) {
         final TextTheme textTheme = sheetContext.textTheme;
 
@@ -378,12 +379,15 @@ class _UsersToOrganizationJoinRequestsViewState
     if (isAccept) {
       final User? user = invitation.user;
       if (user != null) {
-        await _showRoleAssignmentSheet(
-          context: context,
-          user: user,
-          salonId: salonId,
-          currentUserId: currentUserId,
-        );
+        // Only show role-assignment to premium salons
+        if (PremiumHelper.isPremiumUser) {
+          await _showRoleAssignmentSheet(
+            context: context,
+            user: user,
+            salonId: salonId,
+            currentUserId: currentUserId,
+          );
+        }
       }
     }
   }
@@ -620,7 +624,7 @@ class _UsersToOrganizationJoinRequestsViewState
                                                   invitation: inv,
                                                   action:
                                                       InvitationRequestResponse
-                                                          .reject,
+                                                          .cancel,
                                                   salonId: salonId,
                                                   currentUserId: userId,
                                                 ),

@@ -260,7 +260,7 @@ class BranchesCubit extends Cubit<BranchesState> {
     emit(state.copyWith(joinStatus: RequestStatus.loading));
 
     final Either<ApiException, InvitationRequest> result = await salonRepository
-        .getInvitationByCode(code: salonInvitationCode ?? '');
+        .getInvitationByPublicCode(code: salonInvitationCode ?? '');
 
     return result.fold(
       (ApiException error) {

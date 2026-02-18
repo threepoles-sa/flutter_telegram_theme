@@ -1384,6 +1384,20 @@ class _IntroViewState extends State<IntroView>
           return;
         }
 
+        // Special-case: external /branches?salon_code=... deep-link while the
+        // user is NOT logged-in. IntroView runs on cold-start and guards may
+        // not reliably push PublicRegistration, so replace the stack with
+        // Onboarding then push PublicRegistration explicitly.
+        if (!isUserLoggedIn && routeTo.startsWith('/${DeepLinks.branches}') &&
+            routeTo.contains('salon_code=')) {
+          final String? salonCode = Uri.parse(routeTo).queryParameters['salon_code'];
+          context.appRouter.replace(OnboardingRoute(isLoginMode: true));
+          if (salonCode != null && salonCode.isNotEmpty) {
+            context.appRouter.push(PublicRegistrationRoute(salonCode: salonCode));
+          }
+          return;
+        }
+
         // Check if the route contains navigation_bar
         if (routeTo.contains(DeepLinks.navigationBar)) {
           logger.i(

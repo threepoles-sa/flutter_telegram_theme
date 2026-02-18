@@ -720,6 +720,55 @@ class InvitationRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [JoinSalonView]
+class JoinSalonRoute extends PageRouteInfo<JoinSalonRouteArgs> {
+  JoinSalonRoute({Key? key, String? salonCode, List<PageRouteInfo>? children})
+    : super(
+        JoinSalonRoute.name,
+        args: JoinSalonRouteArgs(key: key, salonCode: salonCode),
+        rawQueryParams: {'salon_code': salonCode},
+        initialChildren: children,
+      );
+
+  static const String name = 'JoinSalonRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<JoinSalonRouteArgs>(
+        orElse: () =>
+            JoinSalonRouteArgs(salonCode: queryParams.optString('salon_code')),
+      );
+      return JoinSalonView(key: args.key, salonCode: args.salonCode);
+    },
+  );
+}
+
+class JoinSalonRouteArgs {
+  const JoinSalonRouteArgs({this.key, this.salonCode});
+
+  final Key? key;
+
+  final String? salonCode;
+
+  @override
+  String toString() {
+    return 'JoinSalonRouteArgs{key: $key, salonCode: $salonCode}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! JoinSalonRouteArgs) return false;
+    return key == other.key && salonCode == other.salonCode;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ salonCode.hashCode;
+}
+
+/// generated route for
 /// [ListsView]
 class ListsRoute extends PageRouteInfo<ListsRouteArgs> {
   ListsRoute({Key? key, List<PageRouteInfo>? children})
@@ -1763,6 +1812,60 @@ class PostDetailsRouteArgs {
       feedbackRepository.hashCode ^
       feedbackCubit.hashCode ^
       key.hashCode;
+}
+
+/// generated route for
+/// [PublicRegistrationView]
+class PublicRegistrationRoute
+    extends PageRouteInfo<PublicRegistrationRouteArgs> {
+  PublicRegistrationRoute({
+    Key? key,
+    String? salonCode,
+    List<PageRouteInfo>? children,
+  }) : super(
+         PublicRegistrationRoute.name,
+         args: PublicRegistrationRouteArgs(key: key, salonCode: salonCode),
+         rawQueryParams: {'salon_code': salonCode},
+         initialChildren: children,
+       );
+
+  static const String name = 'PublicRegistrationRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<PublicRegistrationRouteArgs>(
+        orElse: () => PublicRegistrationRouteArgs(
+          salonCode: queryParams.optString('salon_code'),
+        ),
+      );
+      return PublicRegistrationView(key: args.key, salonCode: args.salonCode);
+    },
+  );
+}
+
+class PublicRegistrationRouteArgs {
+  const PublicRegistrationRouteArgs({this.key, this.salonCode});
+
+  final Key? key;
+
+  final String? salonCode;
+
+  @override
+  String toString() {
+    return 'PublicRegistrationRouteArgs{key: $key, salonCode: $salonCode}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PublicRegistrationRouteArgs) return false;
+    return key == other.key && salonCode == other.salonCode;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ salonCode.hashCode;
 }
 
 /// generated route for

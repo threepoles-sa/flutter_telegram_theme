@@ -315,6 +315,8 @@ abstract class LocaleKeys {
   static const add_salon = 'add_salon';
   static const join_salon_request = 'join_salon_request';
   static const join_salon = 'join_salon';
+  static const join_salon_prompt = 'join_salon_prompt';
+  static const join_request = 'join_request';
   static const join_requests = 'join_requests';
   static const join_request_sent = 'join_request_sent';
   static const join_request_sent_success = 'join_request_sent_success';
@@ -361,6 +363,7 @@ abstract class LocaleKeys {
   static const late = 'late';
   static const edit_specialist_info = 'edit_specialist_info';
   static const add_new_specialist = 'add_new_specialist';
+  static const register_as_new_specialist = 'register_as_new_specialist';
   static const add_new_team_member = 'add_new_team_member';
   static const there_are_crossed_time_slots = 'there_are_crossed_time_slots';
   static const there_is_work_shift_has_finish_time =

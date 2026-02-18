@@ -203,6 +203,27 @@ class ListsView extends StatelessWidget {
           ],
         ),
       ]);
+
+      // Sync global setup progress so the BaseView banner reflects the
+      // currently selected salon after a branch/account switch.
+      try {
+        // Read current ListsCubit state to determine setup progress for the
+        // newly-selected salon.
+        final ListsCubit listsCubit = context.read<ListsCubit>();
+        final ListsState st = listsCubit.state;
+
+        appServices.updateSetupProgress(
+          isSpecialistsCompleted: st.isSpecialistsCompleted,
+          isServicesCompleted: st.isServicesCompleted,
+          isWorkingHoursCompleted: st.isWorkingHoursCompleted,
+        );
+      } catch (e, s) {
+        logger.w(
+          'Failed to sync setup progress with BaseViewCubit',
+          error: e,
+          stackTrace: s,
+        );
+      }
     } finally {
       baseViewCubit?.setSuppressExitConfirmation(false);
     }
@@ -291,7 +312,7 @@ class ListsView extends StatelessWidget {
                                   ),
 
                                   // Your other salons
-                                  if (hasBranches) ...<Widget>[
+                                  if (!hasBranches) ...<Widget>[
                                     Text(
                                       LocaleKeys.your_other_salons.tr(),
                                       style: textTheme.headlineMedium,

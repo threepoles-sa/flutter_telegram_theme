@@ -1846,8 +1846,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 child: (() {
                                   bool isSheetProcessing = false;
                                   return StatefulBuilder(
-                                    builder: (BuildContext sbCtx, StateSetter sbSetState) {
-                                      return Row(
+                                    builder: (BuildContext sbCtx, StateSetter sbSetState) => Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: <Widget>[
@@ -1972,8 +1971,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                 ),
                                           ),
                                         ],
-                                      );
-                                    },
+                                      ),
                                   );
                                 })(),
                               ),
@@ -2045,8 +2043,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               child: (() {
                 bool isInviteProcessing = false;
                 return StatefulBuilder(
-                  builder: (BuildContext sbCtx, StateSetter sbSetState) {
-                    return Row(
+                  builder: (BuildContext sbCtx, StateSetter sbSetState) => Row(
                       spacing: 16,
                       children: <Widget>[
                         Expanded(
@@ -2096,8 +2093,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           ),
                         ),
                       ],
-                    );
-                  },
+                    ),
                 );
               })(),
             ),

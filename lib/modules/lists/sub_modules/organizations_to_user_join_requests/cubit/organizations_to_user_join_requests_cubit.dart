@@ -56,7 +56,7 @@ class OrganizationsToUserJoinRequestsCubit
 
         if (_userInvitationCode.isNotBlank) {
           final Either<ApiException, InvitationRequest> invitationByCodeResult =
-              await _salonRepository.getInvitationByCode(
+              await _salonRepository.getInvitationByPrivateCode(
                 code: _userInvitationCode ?? '',
               );
 

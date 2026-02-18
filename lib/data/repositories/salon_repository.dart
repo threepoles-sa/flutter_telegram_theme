@@ -2138,12 +2138,12 @@ class SalonRepository extends AbstractRepository {
     }
   }
 
-  /// Get a salon invitation by its public code or URL.
+  /// Get a salon invitation by its private code or URL.
   ///
-  /// The [code] is typically the public identifier or URL fragment
+  /// The [code] is typically the private identifier or URL fragment
   /// shared by the salon. This method returns the corresponding
   /// [InvitationRequest] when available.
-  Future<Either<ApiException, InvitationRequest>> getInvitationByCode({
+  Future<Either<ApiException, InvitationRequest>> getInvitationByPrivateCode({
     required String code,
   }) async {
     final String endpoint = '$salonsEndpoint/invitations/invitation';
@@ -2176,6 +2176,70 @@ class SalonRepository extends AbstractRepository {
       );
     }
   }
+
+  /// Get a salon invitation by its public code or URL.
+  ///
+  /// The [code] is typically the public identifier or URL fragment
+  /// shared by the salon. This method returns the corresponding
+  /// [InvitationRequest] when available.
+  Future<Either<ApiException, InvitationRequest>> getInvitationByPublicCode({
+    required String code,
+  }) async {
+    final String endpoint = '$salonsEndpoint/url/public';
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+        queryParameters: <String, dynamic>{'url': code},
+      );
+
+      final Map<String, dynamic>? data =
+          response.data?['data'] as Map<String, dynamic>?;
+      if (data == null) {
+        return Left<ApiException, InvitationRequest>(
+          UnknownException(
+            message: LocaleKeys.error_happened.tr(),
+            url: endpoint,
+          ),
+        );
+      }
+
+      final InvitationRequest invitation = InvitationRequest.fromResponse(data);
+      return Right<ApiException, InvitationRequest>(invitation);
+    } on ApiException catch (error) {
+      return Left<ApiException, InvitationRequest>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, InvitationRequest>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Send a join request to a salon
+  /// 
+  Future<Either<ApiException, void>> sendJoinSalonRequest({
+    required String url,
+  }) async {
+    final String endpoint = '${Endpoints.users}/invitations/join';
+
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{'url': url}),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  } 
+
 
   /// Manage a user invitation (accept/reject).
   ///

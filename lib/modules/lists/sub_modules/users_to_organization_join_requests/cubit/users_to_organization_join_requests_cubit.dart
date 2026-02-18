@@ -84,7 +84,7 @@ class UsersToOrganizationJoinRequestsCubit
   }) async {
     emit(state.copyWith(manageStatus: RequestStatus.loading));
     final Either<ApiException, void> result = await _salonRepository
-        .manageUserInvitation(invitationId: invitationId, action: action);
+        .manageSalonInvitation(invitationId: invitationId, action: action);
 
     emit(
       result.fold(

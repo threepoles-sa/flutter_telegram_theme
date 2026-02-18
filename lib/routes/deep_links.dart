@@ -64,6 +64,8 @@ final class DeepLinks {
   static const String reservationWebsiteManagement =
       'reservation_website_management';
   static const String branches = 'branches';
+  static const String joinSalon = 'join_salon';
+  static const String publicRegistration = '/join';
 
   // **************************
   // * App links              *
