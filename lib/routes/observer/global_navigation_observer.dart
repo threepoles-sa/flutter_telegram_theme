@@ -1,59 +1,76 @@
+import 'dart:developer' as developer;
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/routes/observer/global_navigation_registry.dart';
 import 'package:three_poles_core_app/global.dart';
 
-class GlobalNavigationObserver extends AutoRouterObserver {
+/// A navigation observer that delegates subscriptions to a global registry.
+///
+/// This allows multiple [NavigatorObserver] instances to be used across 
+/// nested routers while maintaining a single source of truth for listeners.
+class GlobalNavigationObserver extends AutoRouteObserver {
+  GlobalNavigationRegistry get _registry => GetIt.I<GlobalNavigationRegistry>();
+
   @override
-  Future<void> didPush(
-    Route<dynamic> route,
-    Route<dynamic>? previousRoute,
-  ) async {
-    logger.d('didPush\nRoute: $route\nPrevious Route: $previousRoute');
+  void subscribe(AutoRouteAware routeAware, RouteData route) {
+    _registry.subscribe(route.name, routeAware);
   }
 
   @override
-  void didStopUserGesture() => logger.d('didStopUserGesture');
-
-  @override
-  void didStartUserGesture(
-    Route<dynamic> route,
-    Route<dynamic>? previousRoute,
-  ) =>
-      logger.d(
-        'didStartUserGesture\nRoute: $route\nPrevious Route: $previousRoute',
-      );
-
-  @override
-  Future<void> didReplace({
-    Route<dynamic>? newRoute,
-    Route<dynamic>? oldRoute,
-  }) async {
-    logger.d('didReplace\nNew Route: $newRoute\nOld Route: $oldRoute');
+  void unsubscribe(AutoRouteAware routeAware) {
+    _registry.unsubscribe(routeAware);
   }
 
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      logger.d('didRemove\nRoute: $route\nPrevious Route: $previousRoute');
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPush(route, previousRoute);
+    final String? name = route.data?.name;
+    final String? prevName = previousRoute?.data?.name;
+    
+    logger.d('GlobalNavigationObserver: didPush $name (previous: $prevName)');
 
-  @override
-  Future<void> didPop(
-    Route<dynamic> route,
-    Route<dynamic>? previousRoute,
-  ) async {
-    logger.d('didPop\nRoute: $route\nPrevious Route: $previousRoute');
+    if (name != null) {
+      _registry.notify(name, (AutoRouteAware listener) => listener.didPush());
+    }
+    
+    if (prevName != null) {
+      _registry.notify(prevName, (AutoRouteAware listener) => listener.didPushNext());
+    }
   }
 
   @override
-  Future<void> didChangeTabRoute(
-    TabPageRoute route,
-    TabPageRoute previousRoute,
-  ) async {
-    logger
-        .d('didChangeTabRoute\nRoute: $route\nPrevious Route: $previousRoute');
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPop(route, previousRoute);
+    final String? name = route.data?.name;
+    final String? prevName = previousRoute?.data?.name;
+
+    developer.log('--==--==-- Observer didPop: $name → prev: $prevName');
+
+    if (name != null) {
+      _registry.notify(name, (AutoRouteAware listener) => listener.didPop());
+    }
+    
+    if (prevName != null) {
+      // Essential for auto-refresh: notify the route becoming visible again.
+      _registry.notify(prevName, (AutoRouteAware listener) => listener.didPopNext());
+    }
+  }
+
+  @override
+  void didChangeTabRoute(TabPageRoute route, TabPageRoute previousRoute) {
+    super.didChangeTabRoute(route, previousRoute);
+    logger.d('GlobalNavigationObserver: didChangeTabRoute ${route.name} (previous: ${previousRoute.name})');
+    
+    _registry.notify(route.name, (AutoRouteAware listener) => listener.didChangeTabRoute(previousRoute));
   }
 
   @override
   void didInitTabRoute(TabPageRoute route, TabPageRoute? previousRoute) {
-    logger.d('didInitTabRoute\nRoute: $route\nPrevious Route: $previousRoute');
+    super.didInitTabRoute(route, previousRoute);
+    logger.d('GlobalNavigationObserver: didInitTabRoute ${route.name} (previous: ${previousRoute?.name})');
+    
+    _registry.notify(route.name, (AutoRouteAware listener) => listener.didInitTabRoute(previousRoute));
   }
 }

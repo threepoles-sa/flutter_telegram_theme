@@ -10,6 +10,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
+import 'package:salon_template/core/refresh/refresh_key.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -101,6 +103,13 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     currentUser = appServices.user ?? kNullUser;
   }
 
+  void _markReservationDirty() {
+    GetIt.I<RefreshManager>().markMultipleDirty({
+      RefreshKey.home,
+      RefreshKey.reservationManagement,
+    });
+  }
+
   Future<void> onCancel(BuildContext context) async {
     // Track cancel appointment button click
     _eventSender?.addEvent(AnalyticsEvent(_eventTags.cancelAppointmentClicked));
@@ -166,6 +175,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     message: message,
                                   ),
                                   (Reservation reservation) {
+                                    _markReservationDirty();
                                     widget.onReservationUpdated?.call(
                                       reservation,
                                     );
@@ -245,6 +255,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           action: ReservationAction.confirm,
           onReservationCreated: (Reservation reservation) {
             cubit.init(id: reservation.id ?? '', reservation: reservation);
+            _markReservationDirty();
             widget.onReservationUpdated?.call(reservation);
           },
         ),
@@ -435,6 +446,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         id: completedReservation.id ?? '',
                       );
 
+                      _markReservationDirty();
                       if (context.mounted &&
                           !context.read<ReservationDetailsCubit>().isClosed) {
                         widget.onReservationUpdated?.call(
@@ -502,6 +514,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                           id: completedReservation.id ?? '',
                         );
 
+                        _markReservationDirty();
                         if (context.mounted &&
                             !context.read<ReservationDetailsCubit>().isClosed) {
                           widget.onReservationUpdated?.call(
@@ -527,6 +540,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                 context.showSuccessSnackBar(
                   message: LocaleKeys.reservation_confirmed.tr(),
                 );
+                _markReservationDirty();
                 widget.onReservationUpdated?.call(reservation);
               }
 

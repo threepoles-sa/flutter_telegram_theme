@@ -11,16 +11,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
 import 'package:salon_template/firebase_options.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
-import 'package:salon_template/helper/package_json_asset_loader.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/routes/observer/global_navigation_observer.dart';
+import 'package:salon_template/routes/observer/global_navigation_registry.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -91,6 +94,18 @@ void main() async {
   Bloc.observer = SimpleBlocObserver();
 
   final AppRouter appRouter = globalAppRouter = AppRouter();
+
+  if (!GetIt.I.isRegistered<GlobalNavigationRegistry>()) {
+    GetIt.I.registerSingleton<GlobalNavigationRegistry>(GlobalNavigationRegistry());
+  }
+  GetIt.I<GlobalNavigationRegistry>().clear();
+
+  if (!GetIt.I.isRegistered<GlobalNavigationObserver>()) {
+    GetIt.I.registerFactory<GlobalNavigationObserver>(() => GlobalNavigationObserver());
+  }
+  if (!GetIt.I.isRegistered<RefreshManager>()) {
+    GetIt.I.registerSingleton<RefreshManager>(RefreshManager());
+  }
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(

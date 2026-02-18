@@ -35,6 +35,8 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:salon_template/core/refresh/auto_refresh_mixin.dart';
+import 'package:salon_template/core/refresh/refresh_key.dart';
 
 @RoutePage()
 class PurchasesManagementView extends StatefulWidget {
@@ -48,7 +50,15 @@ class PurchasesManagementView extends StatefulWidget {
       _PurchasesManagementViewState();
 }
 
-class _PurchasesManagementViewState extends State<PurchasesManagementView> {
+class _PurchasesManagementViewState extends State<PurchasesManagementView>
+    with AutoRefreshMixin {
+  @override
+  RefreshKey get refreshKey => RefreshKey.purchasesManagement;
+
+  @override
+  void onRefresh() {
+    easyRefreshController.callRefresh();
+  }
   final AppServices appServices = GetIt.I<AppServices>();
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
@@ -675,34 +685,32 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                   child: ElevatedButton(
                                     onPressed: () async {
                                       sendAddPurchaseButtonClickEvent();
-                                      if (isFunctionActionAccessible(
-                                        action: FunctionAction.addPurchase,
-                                      )) {
-                                        await appRouter.push(
-                                          NewPurchaseRoute(
-                                            onPurchaseAdded:
-                                                (Purchase purchase) => context
-                                                    .read<
-                                                      PurchasesManagementCubit
-                                                    >()
-                                                    .updatePurchases(),
-                                          ),
-                                        );
-                                      }
-                                    },
-                                    child: Text(
-                                      LocaleKeys.add_purchase.tr(),
-                                      style: textTheme.titleLarge?.copyWith(
-                                        color: kWhiteColor,
-                                        fontWeight: FontWeight.w500,
+                                        if (isFunctionActionAccessible(
+                                          action: FunctionAction.addPurchase,
+                                        )) {
+                                          await appRouter.push(
+                                            NewPurchaseRoute(
+                                              onPurchaseAdded:
+                                                  (Purchase purchase) {
+                                                context.read<PurchasesManagementCubit>().updatePurchases();
+                                              },
+                                            ),
+                                          );
+                                        }
+                                      },
+                                      child: Text(
+                                        LocaleKeys.add_purchase.tr(),
+                                        style: textTheme.titleLarge?.copyWith(
+                                          color: kWhiteColor,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                          ),
-                    ),
-                ],
-              );
+                            ),
+                      ),
+                  ],
+                );
             },
           ),
         ),

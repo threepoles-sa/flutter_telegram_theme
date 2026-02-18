@@ -52,6 +52,8 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:salon_template/core/refresh/auto_refresh_mixin.dart';
+import 'package:salon_template/core/refresh/refresh_key.dart';
 
 @RoutePage()
 class ReservationManagementView extends StatefulWidget {
@@ -67,7 +69,22 @@ class ReservationManagementView extends StatefulWidget {
 }
 
 class _ReservationManagementViewState extends State<ReservationManagementView>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AutoRefreshMixin {
+  @override
+  RefreshKey get refreshKey => RefreshKey.reservationManagement;
+
+  @override
+  void onRefresh() {
+    final ReservationManagementCubit cubit =
+        context.read<ReservationManagementCubit>();
+    if (cubit.state.viewMode == ReservationViewMode.list) {
+      easyRefreshController.callRefresh();
+    } else {
+      cubit.updateReservationGroup(
+        reloadAllData: true,
+      );
+    }
+  }
   final AppServices appServices = GetIt.I<AppServices>();
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   late final Salon salon = appServices.salon ?? kNullSalon;
