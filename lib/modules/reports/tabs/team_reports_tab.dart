@@ -217,7 +217,6 @@ class _FinancialFilterHeader extends StatelessWidget {
 
         return ListTile(
           shape: InputBorder.none,
-          tileColor: kPrimaryColor100,
           title: Text(
             LocaleKeys.income_overview.tr(),
             style: textTheme.titleMedium,

@@ -233,9 +233,6 @@ class AppRouter extends RootStackRouter {
               ],
             ),
 
-            // Reports
-            AutoRoute(page: ReportsRoute.page, path: DeepLinks.reports),
-
             // Lists
             AutoRoute(
               page: ListsViewBaseRoute.page,
@@ -262,6 +259,8 @@ class AppRouter extends RootStackRouter {
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
 
+        // Reports
+        AutoRoute(page: ReportsRoute.page, path: DeepLinks.reports),
         AutoRoute(page: SetupSalonRoute.page, path: DeepLinks.setupSalon),
         AutoRoute(page: AppSettingsRoute.page, path: DeepLinks.appSettings),
         AutoRoute(page: SalonSettingsRoute.page, path: DeepLinks.salonSettings),

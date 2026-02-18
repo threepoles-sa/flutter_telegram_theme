@@ -103,44 +103,41 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
   /// Track bottom navigation tab click events
   void _trackBottomNavEvent(int selectedIndex) {
-    // Map selected index to event based on tab configuration
-    // Tab order (when both appointments and purchases visible):
-    // 0 = Appointments, 1 = Purchases, 2 = Action (skip), 3 = Reports, 4 = More
     String? eventName;
 
     if (_shouldShowActionButton) {
-      // 5-item layout with action button in middle
+      // 5-item layout (Home, Appointments, Action, Purchases, Settings)
       switch (selectedIndex) {
         case 0:
-          eventName = _eventTags.appointmentsScreen;
+          eventName = _eventTags.homeScreen;
           break;
         case 1:
-          eventName = _eventTags.purchasesScreen;
+          eventName = _eventTags.appointmentsScreen;
           break;
         // case 2 is the action button, handled separately
         case 3:
-          eventName = _eventTags.reportsScreen;
+          eventName = _eventTags.purchasesScreen;
           break;
         case 4:
-          eventName = _eventTags.moreScreen;
+          eventName = _eventTags.settingsScreen;
           break;
       }
     } else {
-      // Layout without action button or reduced tabs
       final int pageIndex = _pageIndexFromSelected(selectedIndex);
+      // pageIndex mapping (0=Home,1=Appointments or Purchases depending on permissions...)
       switch (pageIndex) {
         case 0:
+          eventName = _eventTags.homeScreen;
+          break;
+        case 1:
           if (widget.canViewAppointments) {
             eventName = _eventTags.appointmentsScreen;
           } else if (widget.canViewPurchases) {
             eventName = _eventTags.purchasesScreen;
           }
           break;
-        case 1:
-          eventName = _eventTags.reportsScreen;
-          break;
         case 2:
-          eventName = _eventTags.moreScreen;
+          eventName = _eventTags.settingsScreen;
           break;
       }
     }
@@ -213,7 +210,8 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                       )) {
                         return null;
                       }
-                      _updateIndex(0);
+                      // Navigate to Reservations page after creating new reservation
+                      _updateIndex(1);
                       return appRouter.push(
                         NewReservationRoute(
                           onReservationCreated: (Reservation value) {
@@ -247,6 +245,31 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
               },
               items: (() {
                 final List<BottomNavyBarItem> navItems = <BottomNavyBarItem>[];
+
+                // Home - always visible
+                navItems.add(
+                  BottomNavyBarItem(
+                    icon: Builder(
+                      builder: (BuildContext ctx) {
+                        final bool selected = _currentIndex == 0;
+                        final String asset = selected
+                            ? AppStrings.homeFilledIcon
+                            : AppStrings.homeOutlineIcon;
+                        return SvgPicture.asset(
+                          asset,
+                          width: 22,
+                          height: 22,
+                          color: IconTheme.of(ctx).color,
+                        );
+                      },
+                    ),
+                    title: LocaleKeys.nav_buttons_home.tr(),
+                    activeColor: activeColor,
+                    inactiveColor: inactiveColor,
+                    textAlign: TextAlign.center,
+                  ),
+                );
+
                 // Bookings tab - shown if user has permission
                 if (PermissionHelper.hasPermission(
                   PermissionKey.viewAppointments,
@@ -268,6 +291,39 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                         },
                       ),
                       title: LocaleKeys.bookings.tr(),
+                      activeColor: activeColor,
+                      inactiveColor: inactiveColor,
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                }
+
+                // Add new reservation button - only shown for 5-item layout
+                if (_shouldShowActionButton) {
+                  navItems.add(
+                    BottomNavyBarItem(
+                      icon: Container(
+                        alignment: Alignment.center,
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: kPrimaryColor,
+                          shape: BoxShape.circle,
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: kPrimaryColor.withOpacity(0.3),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.add_rounded,
+                          color: kBlackColor,
+                          size: 28,
+                        ),
+                      ),
+                      actionButton: true,
                       activeColor: activeColor,
                       inactiveColor: inactiveColor,
                       textAlign: TextAlign.center,
@@ -305,54 +361,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                   );
                 }
 
-                // Add new reservation button - only shown for 4-tab layout
-                if (_shouldShowActionButton) {
-                  final int idx = navItems.length;
-                  navItems.add(
-                    BottomNavyBarItem(
-                      icon: Container(
-                        alignment: Alignment.center,
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: kPrimaryColor,
-                          shape: BoxShape.circle,
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: kPrimaryColor.withOpacity(0.3),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.add_rounded,
-                          color: kBlackColor,
-                          size: 28,
-                        ),
-                      ),
-                      actionButton: true,
-                      activeColor: activeColor,
-                      inactiveColor: inactiveColor,
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
-
-                // Reports tab
-                {
-                  navItems.add(
-                    BottomNavyBarItem(
-                      icon: const Icon(Icons.bar_chart_rounded),
-                      title: LocaleKeys.the_reports.tr(),
-                      activeColor: activeColor,
-                      inactiveColor: inactiveColor,
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
-
-                // Lists tab
+                // Settings tab
                 {
                   navItems.add(
                     BottomNavyBarItem(

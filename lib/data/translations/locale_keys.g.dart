@@ -64,6 +64,7 @@ abstract class LocaleKeys {
   static const current_week = 'current_week';
   static const yesterday = 'yesterday';
   static const tomorrow = 'tomorrow';
+  static const after_midnight = 'after_midnight';
   static const days_before = 'days_before';
   static const days_after = 'days_after';
   static const opening_hours = 'opening_hours';
@@ -88,7 +89,8 @@ abstract class LocaleKeys {
   static const specialists = 'specialists';
   static const suppliers = 'suppliers';
   static const select_role_for_team_member = 'select_role_for_team_member';
-  static const please_select_a_role_for_member = 'please_select_a_role_for_member';
+  static const please_select_a_role_for_member =
+      'please_select_a_role_for_member';
   static const manage_roles = 'manage_roles';
   static const role_updated_successfully = 'role_updated_successfully';
   static const at_least_one_role_required = 'at_least_one_role_required';
@@ -112,10 +114,12 @@ abstract class LocaleKeys {
   static const appointments_history = 'appointments_history';
   static const all = 'all';
   static const there_are_no_appointments = 'there_are_no_appointments';
+  static const no_appointments_today = 'no_appointments_today';
   static const summary = 'summary';
   static const statistics = 'statistics';
   static const recovery = 'recovery';
   static const total_revenue = 'total_revenue';
+  static const daily_revenue = 'daily_revenue';
   static const details = 'details';
   static const more_reports = 'more_reports';
   static const specialists_income_details = 'specialists_income_details';
@@ -705,6 +709,7 @@ abstract class LocaleKeys {
       'there_is_no_internet_connection';
   static const the_store = 'the_store';
   static const the_reports = 'the_reports';
+  static const financial_reports = 'financial_reports';
   static const the_list = 'the_list';
   static const no_reservations_added_yet = 'no_reservations_added_yet';
   static const adding_reservation = 'adding_reservation';
@@ -814,8 +819,10 @@ abstract class LocaleKeys {
   static const please_fill_out_the_form = 'please_fill_out_the_form';
   static const reservation_added = 'reservation_added';
   static const reservation_confirmed = 'reservation_confirmed';
-  static const reservation_confirmed_successfully = 'reservation_confirmed_successfully';
-  static const reservation_created_from_booking_site = 'reservation_created_from_booking_site';
+  static const reservation_confirmed_successfully =
+      'reservation_confirmed_successfully';
+  static const reservation_created_from_booking_site =
+      'reservation_created_from_booking_site';
   static const future_appointment_warning = 'future_appointment_warning';
   static const past_appointment_warning = 'past_appointment_warning';
   static const refreshing = 'refreshing';
@@ -858,6 +865,7 @@ abstract class LocaleKeys {
   static const select_exchange_date = 'select_exchange_date';
   static const record_changes = 'record_changes';
   static const show_more = 'show_more';
+  static const show_all = 'show_all';
   static const the_change = 'the_change';
   static const record_type = 'record_type';
   static const reset = 'reset';
@@ -1141,7 +1149,8 @@ abstract class LocaleKeys {
   static const no_internet_connection = 'no_internet_connection';
   static const contract_deactivated_at = 'contract_deactivated_at';
   static const no_active_contract = 'no_active_contract';
-  static const no_active_contract_description = 'no_active_contract_description';
+  static const no_active_contract_description =
+      'no_active_contract_description';
   static const share_app = 'share_app';
   static const share_code = 'share_code';
   static const share_app_earn_reward = 'share_app_earn_reward';
@@ -1726,6 +1735,9 @@ abstract class LocaleKeys {
   static const home_view_messages = 'home_view_messages';
   static const home_hide_messages = 'home_hide_messages';
   static const home_salon_performance = 'home_salon_performance';
+  static const performance_today = 'performance_today';
+  static const performance_monthly = 'performance_monthly';
+  static const site = 'site';
   static const home_upcoming_appointments = 'home_upcoming_appointments';
   static const summary_for_salon = 'summary_for_salon';
   static const home_quick_booking = 'home_quick_booking';
@@ -1872,4 +1884,25 @@ abstract class LocaleKeys {
   static const place_id_empty = 'place_id_empty';
   static const galleryOrder = 'gallery.order';
   static const galleryOrderImages = 'gallery.order_images';
+  static const home_trial_confirm_title = 'home.trial.confirm_title';
+  static const home_trial_confirm_message = 'home.trial.confirm_message';
+  static const home_trial_confirm_action = 'home.trial.confirm_action';
+  static const home_trial_start = 'home.trial.start';
+  static const home_trial_requesting = 'home.trial.requesting';
+  static const home_trial_requested = 'home.trial.requested';
+  static const home_trial_unavailable = 'home.trial.unavailable';
+  static const home_trial_success_message = 'home.trial.success_message';
+  static const home_trial_failure_message = 'home.trial.failure_message';
+  static const home_trial = 'home.trial';
+  static const home_premium_gift_explore = 'home.premium_gift.explore';
+  static const home_premium_gift_explore_with_plus =
+      'home.premium_gift.explore_with_plus';
+  static const home_premium_gift_headline = 'home.premium_gift.headline';
+  static const home_premium_gift_includes = 'home.premium_gift.includes';
+  static const home_premium_gift_activate_cta =
+      'home.premium_gift.activate_cta';
+  static const home_premium_gift_activate = 'home.premium_gift.activate';
+  static const home_premium_gift = 'home.premium_gift';
+  static const home = 'home';
+  static const plus_features = 'plus_features';
 }

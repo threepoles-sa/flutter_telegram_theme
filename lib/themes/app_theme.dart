@@ -154,6 +154,9 @@ final class AppTheme {
         splashFactory: NoSplash.splashFactory,
       ),
     ),
+    dividerTheme: const DividerThemeData(
+      color: kWhiteColor200,
+    ),
 
     switchTheme: SwitchThemeData(
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

@@ -5,11 +5,17 @@ class HomeProfileCompletionCard extends StatelessWidget {
   final double progress;
   final String? badgeText;
   final VoidCallback? onEdit;
+  final bool isSpecialistsCompleted;
+  final bool isServicesCompleted;
+  final bool isWorkingHoursCompleted;
 
   const HomeProfileCompletionCard({
     this.progress = 0.8,
     this.badgeText,
     this.onEdit,
+    this.isSpecialistsCompleted = false,
+    this.isServicesCompleted = false,
+    this.isWorkingHoursCompleted = false,
     super.key,
   });
 
@@ -20,5 +26,8 @@ class HomeProfileCompletionCard extends StatelessWidget {
     onTap: onEdit,
     showLabelsBelow: false,
     margin: EdgeInsets.zero,
+    isSpecialistsCompleted: isSpecialistsCompleted,
+    isServicesCompleted: isServicesCompleted,
+    isWorkingHoursCompleted: isWorkingHoursCompleted,
   );
 }

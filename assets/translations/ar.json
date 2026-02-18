@@ -60,6 +60,7 @@
   "current_week": "الأسبوع الحالي",
   "yesterday": "أمس",
   "tomorrow": "غداً",
+  "after_midnight": "بعد منتصف الليل",
   "days_before": "قبل {count} أيام",
   "days_after": "بعد {count} أيام",
   "opening_hours": "ساعات العمل",
@@ -107,10 +108,12 @@
   "appointments_history": "سجل الحجوزات",
   "all": "الكل",
   "there_are_no_appointments": "لا توجد مواعيد",
+  "no_appointments_today": "لا يوجد لديك مواعيد اليوم",
   "summary": "ملخص",
   "statistics": "الإحصائيات",
   "recovery": "استعادة",
   "total_revenue": "إجمالي الإيرادات",
+  "daily_revenue": "الإيرادات اليومية",
   "details": "التفاصيل",
   "more_reports": "المزيد من التقارير",
   "specialists_income_details": "تفاصيل الدخل",
@@ -641,6 +644,7 @@
   "there_is_no_internet_connection": "لا يوجد اتصال بالإنترنت",
   "the_store": "المتجر",
   "the_reports": "التقارير",
+  "financial_reports": "التقارير المالية",
   "the_list": "القائمة",
   "no_reservations_added_yet": "لم يتم إضافة اي حجز حتى الان، ابدء في ادارة وتنظيم اعمالك واضف الحجز الأول",
   "adding_reservation": "أضف حجز",
@@ -779,6 +783,7 @@
   "select_exchange_date": "حدد تاريخ الصرف",
   "record_changes": "سجل التغييرات",
   "show_more": "إظهار المزيد",
+  "show_all": "إظهار الجميع",
   "the_change": "التغيير",
   "record_type": "نوع السجل",
   "reset": "إعادة الضبط",
@@ -1496,6 +1501,9 @@
   "home_view_messages": "عرض",
   "home_hide_messages": "إخفاء",
   "home_salon_performance": "أداء الصالون",
+  "performance_today": "الأداء اليومي",
+  "performance_monthly": "الأداء الشهري",
+  "site": "الموقع",
   "home_upcoming_appointments": "المواعيد القادمة",
   "summary_for_salon": "ملخص للصالون",
   "home_quick_booking": "حجز سريع",
@@ -1627,5 +1635,27 @@
   "gallery": {
     "order": "ترتيب",
     "order_images": "ترتيب الصور"
-  }
+  },
+  "home": {
+    "trial": {
+      "confirm_title": "بدء الفترة التجريبية المجانية",
+      "confirm_message": "هل تريد بدء الفترة التجريبية المجانية الآن؟",
+      "confirm_action": "ابدأ الفترة التجريبية",
+      "start": "ابدأ الفترة التجريبية",
+      "requesting": "جارٍ إرسال الطلب...",
+      "requested": "تم إرسال الطلب",
+      "unavailable": "الفترة التجريبية غير متاحة",
+      "success_message": "تم طلب الفترة التجريبية بنجاح",
+      "failure_message": "تعذر طلب الفترة التجريبية"
+    },
+    "premium_gift": {
+      "explore": "استكشف هديتك الآن",
+      "explore_with_plus": "استكشف هديتك الآن بمزايا شريك بلس المتقدمة",
+      "headline": "هدية خاصة لك",
+      "includes": "ماستحصل عليه مع هديتك :",
+      "activate_cta": "فعل هديتك للوصول الى جميع الأدوات والميزات المتقدمة لمدة 14 يوم مجانا",
+      "activate": "فعل الهدية"
+    }
+  },
+  "plus_features": "مزايا شريك بلس"
 }

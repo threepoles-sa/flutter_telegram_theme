@@ -121,4 +121,6 @@ final class Endpoints {
   static const String helpCenterPage = 'help_center_page';
 
   static const String referralCodes = '/referralCodes';
+  static const String trail = '/trial';
+  
 }

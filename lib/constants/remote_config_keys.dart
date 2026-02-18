@@ -23,4 +23,5 @@ final class RemoteConfigKeys {
   static const String featureFlags = 'feature_flags';
   static const String fiderConfig = 'fider_config';
   static const String clientSiteUrl = 'client_site_url';
+  static const String promoBanners = 'promo_banners';
 }

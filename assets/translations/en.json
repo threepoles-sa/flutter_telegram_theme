@@ -60,6 +60,7 @@
   "current_week": "Current Week",
   "yesterday": "Yesterday",
   "tomorrow": "Tomorrow",
+  "after_midnight": "After midnight",
   "days_before": "{count} days before",
   "days_after": "{count} days after",
   "opening_hours": "Working Hours",
@@ -106,10 +107,12 @@
   "appointments_history": "appointments history",
   "all": "All",
   "there_are_no_appointments": "There are no appointments",
+  "no_appointments_today": "You have no appointments today",
   "summary": "Summary",
   "statistics": "Statistics",
   "recovery": "Recovery",
   "total_revenue": "Total revenue",
+  "daily_revenue": "Daily revenue",
   "details": "Details",
   "more_reports": "More reports",
   "specialists_income_details": "Income details ",
@@ -639,6 +642,7 @@
   "there_is_no_internet_connection": "There is no internet connection",
   "the_store": "Store",
   "the_reports": "Reports",
+  "financial_reports": "Financial reports",
   "the_list": "List",
   "no_reservations_added_yet": "No appointment has been added yet. Start managing and organizing your business and add the first appointment",
   "adding_reservation": "Add appointment",
@@ -777,6 +781,7 @@
   "select_exchange_date": "Select exchange date",
   "record_changes": "Record changes",
   "show_more": "Show more",
+  "show_all": "Show all",
   "the_change": "The change",
   "record_type": "Record type",
   "reset": "Reset",
@@ -1494,6 +1499,9 @@
   "home_view_messages": "View",
   "home_hide_messages": "Hide",
   "home_salon_performance": "Salon performance",
+  "performance_today": "Daily Performance",
+  "performance_monthly": "Monthly Performance",
+  "site": "Site",
   "home_upcoming_appointments": "Upcoming appointments",
   "summary_for_salon": "Summary for salon",
   "home_quick_booking": "Quick booking",
@@ -1629,4 +1637,27 @@
     "order": "Order",
     "order_images": "Order Images"
   }
+  "home": {
+    "trial": {
+      "confirm_title": "Start free trial",
+      "confirm_message": "Do you want to start your free trial now?",
+      "confirm_action": "Start free trial",
+      "start": "Start free trial",
+      "requesting": "Requesting...",
+      "requested": "Requested",
+      "unavailable": "Trial is not available",
+      "success_message": "Trial requested successfully",
+      "failure_message": "Failed to request trial"
+    },
+    "premium_gift": {
+      "explore": "Explore your gift now",
+      "explore_with_plus": "Explore your gift now with advanced Shareek Plus benefits",
+      "headline": "A special gift for you",
+      "includes": "What you'll get with your gift:",
+      "activate_cta": "Activate your gift to access all advanced tools and features for 14 days free",
+      "activate": "Activate gift"
+    }
+  },
+  "plus_features": "Shareek Plus benefits",
+  "team_and_contracts": "Team & Contracts"
 }
