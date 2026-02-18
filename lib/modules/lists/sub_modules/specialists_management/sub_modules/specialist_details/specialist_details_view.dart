@@ -1047,33 +1047,36 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 .map(
                                                   (
                                                     Incentive activeIncentive,
-                                                  ) => IncentiveCard(
-                                                    user:
-                                                        detailsState.specialist,
-                                                    incentive: activeIncentive,
-                                                    currency: currency,
-                                                    dateFormat: dateFormat,
-                                                    timeFormat: timeFormat,
-                                                    padding: EdgeInsets.zero,
-                                                    onCancel:
-                                                        !activeIncentive
-                                                                .isCancelled &&
-                                                            PermissionHelper.hasPermission(
-                                                              PermissionKey
-                                                                  .manageTeamIncentivesDeductions,
-                                                            )
-                                                        ? () {
-                                                            _showDeleteIncentiveConfirmation(
-                                                              context: context,
-                                                              incentive:
-                                                                  activeIncentive,
-                                                              textTheme:
-                                                                  textTheme,
-                                                              elevatedButtonStyle:
-                                                                  elevatedButtonStyle,
-                                                            );
-                                                          }
-                                                        : null,
+                                                  ) => Padding(
+                                                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                    child: IncentiveCard(
+                                                      user:
+                                                          detailsState.specialist,
+                                                      incentive: activeIncentive,
+                                                      currency: currency,
+                                                      dateFormat: dateFormat,
+                                                      timeFormat: timeFormat,
+                                                      padding: EdgeInsets.zero,
+                                                      onCancel:
+                                                          !activeIncentive
+                                                                  .isCancelled &&
+                                                              PermissionHelper.hasPermission(
+                                                                PermissionKey
+                                                                    .manageTeamIncentivesDeductions,
+                                                              )
+                                                          ? () {
+                                                              _showDeleteIncentiveConfirmation(
+                                                                context: context,
+                                                                incentive:
+                                                                    activeIncentive,
+                                                                textTheme:
+                                                                    textTheme,
+                                                                elevatedButtonStyle:
+                                                                    elevatedButtonStyle,
+                                                              );
+                                                            }
+                                                          : null,
+                                                    ),
                                                   ),
                                                 )
                                                 .toList(),

@@ -1636,7 +1636,7 @@
   "gallery": {
     "order": "Order",
     "order_images": "Order Images"
-  }
+  },
   "home": {
     "trial": {
       "confirm_title": "Start free trial",
@@ -1658,6 +1658,5 @@
       "activate": "Activate gift"
     }
   },
-  "plus_features": "Shareek Plus benefits",
-  "team_and_contracts": "Team & Contracts"
+  "plus_features": "Shareek Plus benefits"
 }

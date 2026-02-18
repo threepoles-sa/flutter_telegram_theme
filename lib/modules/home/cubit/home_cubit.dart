@@ -1064,6 +1064,7 @@ class HomeCubit extends Cubit<HomeState> {
         // logged-in user to appear even if they don't have `specialist` role
         // (covers the `getGeneralReport` fallback/permission case).
         if (rUser == null ||
+            !rUser.roles.contains(UserRole.specialist) ||
             (!rUser.roles.contains(UserRole.specialist) && !isCurrentUser)) {
           continue;
         }
