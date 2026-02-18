@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
@@ -18,13 +17,11 @@ import 'package:salon_template/modules/lists/sub_modules/organizations_to_user_j
 import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
-import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
@@ -175,9 +172,7 @@ class _OrganizationsToUserJoinRequestsViewState
         userInvitationCode: userInvitationCodeFromQuery,
       )..load(),
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(LocaleKeys.join_requests.tr()),
-        ),
+        appBar: AppBar(title: Text(LocaleKeys.join_requests.tr())),
         // (module renamed — display label updated)
         body: Column(
           children: <Widget>[
@@ -453,158 +448,6 @@ class _OrganizationsToUserJoinRequestsViewState
                           );
                         },
                   ),
-            ),
-            // Public invitation link copy section (moved from User Invites)
-            BlocBuilder<
-              OrganizationsToUserJoinRequestsCubit,
-              OrganizationsToUserJoinRequestsState
-            >(
-              buildWhen:
-                  (
-                    OrganizationsToUserJoinRequestsState previous,
-                    OrganizationsToUserJoinRequestsState current,
-                  ) =>
-                      previous.showCodeCopied != current.showCodeCopied ||
-                      previous.publicLink != current.publicLink,
-              builder: (BuildContext context, OrganizationsToUserJoinRequestsState state) {
-                final String? publicLink = state.publicLink;
-                if (publicLink == null) {
-                  return const SizedBox.shrink();
-                }
-
-                return SafeArea(
-                  top: false,
-                  minimum: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Builder(
-                    builder: (BuildContext ctx) {
-                      final OrganizationsToUserJoinRequestsState s = context
-                          .watch<OrganizationsToUserJoinRequestsCubit>()
-                          .state;
-                      final bool busy = s.isPublicLinkBusy;
-
-                      return Row(
-                        spacing: 14,
-                        children: <Widget>[
-                          // Share public link button
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              style: kElevatedOutlinedButtonTheme,
-                              onPressed: busy
-                                  ? null
-                                  : () async {
-                                      final OrganizationsToUserJoinRequestsCubit
-                                      cubit = context
-                                          .read<
-                                            OrganizationsToUserJoinRequestsCubit
-                                          >();
-                                      cubit.setPublicLinkBusy(true);
-                                      try {
-                                        await SharePlus.instance.share(
-                                          ShareParams(text: publicLink),
-                                        );
-                                      } catch (_) {
-                                        // ignore share errors
-                                      } finally {
-                                        cubit.setPublicLinkBusy(false);
-                                      }
-                                    },
-                              icon: busy
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(Icons.share),
-                              label: Text(LocaleKeys.share_app.tr()),
-                            ),
-                          ),
-
-                          // Copy public link button
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: (busy || s.showCodeCopied)
-                                  ? null
-                                  : () async {
-                                      final OrganizationsToUserJoinRequestsCubit
-                                      cubit = context
-                                          .read<
-                                            OrganizationsToUserJoinRequestsCubit
-                                          >();
-                                      cubit.setPublicLinkBusy(true);
-                                      HapticFeedback.mediumImpact();
-                                      try {
-                                        await Clipboard.setData(
-                                          ClipboardData(text: publicLink),
-                                        );
-                                        cubit.markCodeCopied();
-                                      } catch (_) {
-                                        // ignore
-                                      } finally {
-                                        cubit.setPublicLinkBusy(false);
-                                      }
-                                    },
-                              child: busy
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : SuperAnimatedListSwitcher(
-                                      currentIndex: s.showCodeCopied ? 1 : 0,
-                                      animations: <SuperAnimationStep>[
-                                        const SuperAnimationStep.fade(),
-                                        const SuperAnimationStep.scale(
-                                          curve: Curves.easeInOut,
-                                        ),
-                                      ],
-                                      items: <Widget>[
-                                        Row(
-                                          spacing: 8,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: <Widget>[
-                                            const Icon(Icons.copy),
-                                            Flexible(
-                                              child: Text(
-                                                LocaleKeys.copy_invite_link
-                                                    .tr(),
-                                                softWrap: true,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-
-                                        // Copied state
-                                        Row(
-                                          spacing: 8,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: <Widget>[
-                                            const Icon(Icons.check),
-                                            Flexible(
-                                              child: Text(
-                                                LocaleKeys.code_copied.tr(),
-                                                softWrap: true,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                );
-              },
             ),
           ],
         ),

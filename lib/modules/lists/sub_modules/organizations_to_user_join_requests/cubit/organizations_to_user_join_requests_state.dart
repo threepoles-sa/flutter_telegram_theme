@@ -8,11 +8,6 @@ class OrganizationsToUserJoinRequestsState extends Equatable {
   final String? manageError;
   final InvitationRequestResponse? lastAction;
 
-  // Public invitation link (same UX as UsersToOrganizationJoinRequests)
-  final String? publicLink;
-  final bool showCodeCopied;
-  final bool isPublicLinkBusy;
-
   const OrganizationsToUserJoinRequestsState({
     this.status = RequestStatus.initial,
     this.invites,
@@ -20,9 +15,6 @@ class OrganizationsToUserJoinRequestsState extends Equatable {
     this.manageStatus = RequestStatus.initial,
     this.manageError,
     this.lastAction,
-    this.publicLink,
-    this.showCodeCopied = false,
-    this.isPublicLinkBusy = false,
   });
 
   OrganizationsToUserJoinRequestsState copyWith({
@@ -32,9 +24,6 @@ class OrganizationsToUserJoinRequestsState extends Equatable {
     RequestStatus? manageStatus,
     String? manageError,
     InvitationRequestResponse? lastAction,
-    String? publicLink,
-    bool? showCodeCopied,
-    bool? isPublicLinkBusy,
   }) => OrganizationsToUserJoinRequestsState(
     status: status ?? this.status,
     invites: invites ?? this.invites,
@@ -42,9 +31,6 @@ class OrganizationsToUserJoinRequestsState extends Equatable {
     manageStatus: manageStatus ?? this.manageStatus,
     manageError: manageError ?? this.manageError,
     lastAction: lastAction ?? this.lastAction,
-    publicLink: publicLink ?? this.publicLink,
-    showCodeCopied: showCodeCopied ?? this.showCodeCopied,
-    isPublicLinkBusy: isPublicLinkBusy ?? this.isPublicLinkBusy,
   );
 
   @override
@@ -55,8 +41,5 @@ class OrganizationsToUserJoinRequestsState extends Equatable {
     lastAction,
     manageStatus,
     manageError,
-    publicLink,
-    showCodeCopied,
-    isPublicLinkBusy,
   ];
 }

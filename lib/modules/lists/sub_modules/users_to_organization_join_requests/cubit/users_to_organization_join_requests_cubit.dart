@@ -9,7 +9,8 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'users_to_organization_join_requests_state.dart';
 
-class UsersToOrganizationJoinRequestsCubit extends Cubit<UsersToOrganizationJoinRequestsState> {
+class UsersToOrganizationJoinRequestsCubit
+    extends Cubit<UsersToOrganizationJoinRequestsState> {
   final SalonRepository _salonRepository;
   UsersToOrganizationJoinRequestsCubit(this._salonRepository)
     : super(const UsersToOrganizationJoinRequestsState());
@@ -18,18 +19,37 @@ class UsersToOrganizationJoinRequestsCubit extends Cubit<UsersToOrganizationJoin
     emit(state.copyWith(status: RequestStatus.loading));
 
     try {
+      final Future<Either<ApiException, List<InvitationRequest>>>
+      futureInvites = _salonRepository.getUserInvitations();
+      final Future<Either<ApiException, String>> futurePublicLink =
+          _salonRepository.getSalonPublicInvitationUrl();
+
+      final List<Object?> results = await Future.wait<Object?>(
+        <Future<Object?>>[futureInvites, futurePublicLink],
+      );
+
       final Either<ApiException, List<InvitationRequest>> result =
-          await _salonRepository.getUserInvitations();
+          results[0] as Either<ApiException, List<InvitationRequest>>;
+      final Either<ApiException, String> publicLinkResult =
+          results[1] as Either<ApiException, String>;
 
       emit(
         result.fold(
           (ApiException l) => state.copyWith(
             status: RequestStatus.failure,
             errorMessage: l.message,
+            publicLink: publicLinkResult.fold(
+              (_) => null,
+              (String link) => link,
+            ),
           ),
           (List<InvitationRequest> invitations) => state.copyWith(
             status: RequestStatus.success,
             invites: invitations,
+            publicLink: publicLinkResult.fold(
+              (_) => null,
+              (String link) => link,
+            ),
           ),
         ),
       );
@@ -43,13 +63,28 @@ class UsersToOrganizationJoinRequestsCubit extends Cubit<UsersToOrganizationJoin
     }
   }
 
+  Future<void> markCodeCopied({
+    Duration duration = const Duration(seconds: 2),
+  }) async {
+    emit(state.copyWith(showCodeCopied: true));
+    try {
+      await Future<void>.delayed(duration);
+    } catch (_) {}
+    if (state.showCodeCopied) emit(state.copyWith(showCodeCopied: false));
+  }
+
+  void setPublicLinkBusy(bool busy) {
+    if (state.isPublicLinkBusy == busy) return;
+    emit(state.copyWith(isPublicLinkBusy: busy));
+  }
+
   Future<void> manage({
     required String invitationId,
     required InvitationRequestResponse action,
   }) async {
     emit(state.copyWith(manageStatus: RequestStatus.loading));
     final Either<ApiException, void> result = await _salonRepository
-        .manageSalonInvitation(invitationId: invitationId, action: action);
+        .manageUserInvitation(invitationId: invitationId, action: action);
 
     emit(
       result.fold(

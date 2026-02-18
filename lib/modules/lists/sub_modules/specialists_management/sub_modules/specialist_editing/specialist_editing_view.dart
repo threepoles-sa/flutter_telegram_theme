@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:lottie/lottie.dart';
@@ -24,6 +25,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -46,6 +48,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
@@ -263,7 +266,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
         CountryPreferencesService.instance.moveToTop(value.countryCode);
         // Move focus to service time if visible (specialist role selected), otherwise focus email
         try {
-          final state = context.read<SpecialistEditingCubit>().state;
+          final SpecialistEditingState state = context
+              .read<SpecialistEditingCubit>()
+              .state;
           if (state.selectedRoles.any((UserRole role) => role.isSpecialist)) {
             serviceTimeFocusNode.requestFocus();
           } else {
@@ -301,6 +306,11 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               BlocProvider<SpecialistEditingCubit>(
                 create: (BuildContext context) => SpecialistEditingCubit(
                   UserRepository(
+                    userId: appServices.user?.id ?? '',
+                    salonId: appServices.salon?.id ?? '',
+                    apiBaseHelper: apiHelper,
+                  ),
+                  SalonRepository(
                     userId: appServices.user?.id ?? '',
                     salonId: appServices.salon?.id ?? '',
                     apiBaseHelper: apiHelper,
@@ -1329,200 +1339,395 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               ),
             )
             .then((Either<ApiException, User> value) {
-              value.fold((ApiException l) => context.showErrorSnackBar(message: l.message), (
-                User user,
-              ) async {
-                if (isSetupFlow) {
-                  // Show success message
-                  context.showSuccessSnackBar(
-                    message: LocaleKeys.specialist_added_successfully.tr(),
-                  );
-
-                  // Reset form and state for setup flow
-                  formKey.currentState?.reset();
-                  nameController.clear();
-                  phoneController.clear();
-                  nationalityController.clear();
-                  serviceTimeController.clear();
-                  emailController.clear();
-                  pickedImage = null;
-                  context.read<SpecialistEditingCubit>().resetState();
-                  widget.onSpecialistAdded?.call(user);
-                } else {
-                  widget.onSpecialistAdded?.call(user);
-
-                  await appRouter.maybePop();
+              value.fold(
+                (ApiException l) async {
+                  if (_isConflictError(l)) {
+                    await _handleCreateSpecialistConflict(context);
+                    return;
+                  }
 
                   if (!context.mounted) {
                     return;
                   }
 
-                  // Show success message
-                  final SpecialistEditingCubit cubit = context
-                      .read<SpecialistEditingCubit>();
+                  context.showErrorSnackBar(message: l.message);
+                },
+                (User user) async {
+                  if (isSetupFlow) {
+                    // Show success message
+                    context.showSuccessSnackBar(
+                      message: LocaleKeys.specialist_added_successfully.tr(),
+                    );
 
-                  // Show success message
-                  await CustomBottomSheet.show(
-                    context,
-                    title: '',
-                    height: 460,
-                    widget: (BuildContext sheetContext) {
-                      final TextTheme textTheme = sheetContext.textTheme;
-                      return BlocProvider<SpecialistEditingCubit>.value(
-                        value: cubit,
-                        child: Column(
-                          children: <Widget>[
-                            Expanded(
-                              child: ListView(
-                                physics: const BouncingScrollPhysics(),
-                                shrinkWrap: true,
-                                children: <Widget>[
-                                  // New item asset image
-                                  Lottie.asset(
-                                    AppStrings.newSpecialistLottie,
-                                    repeat: false,
-                                    frameRate: FrameRate.max,
+                    // Reset form and state for setup flow
+                    formKey.currentState?.reset();
+                    nameController.clear();
+                    phoneController.clear();
+                    nationalityController.clear();
+                    serviceTimeController.clear();
+                    emailController.clear();
+                    pickedImage = null;
+                    context.read<SpecialistEditingCubit>().resetState();
+                    widget.onSpecialistAdded?.call(user);
+                  } else {
+                    widget.onSpecialistAdded?.call(user);
 
-                                    height: 200,
-                                    filterQuality: FilterQuality.high,
-                                  ),
-                                  kVerticalSpace,
+                    await appRouter.maybePop();
 
-                                  // Title
-                                  Text(
-                                    LocaleKeys
-                                        .named_specialist_added_successfully
-                                        .tr(
+                    if (!context.mounted) {
+                      return;
+                    }
+
+                    // Show success message
+                    final SpecialistEditingCubit cubit = context
+                        .read<SpecialistEditingCubit>();
+
+                    // Show success message
+                    await CustomBottomSheet.show(
+                      context,
+                      title: '',
+                      height: 460,
+                      widget: (BuildContext sheetContext) {
+                        final TextTheme textTheme = sheetContext.textTheme;
+                        return BlocProvider<SpecialistEditingCubit>.value(
+                          value: cubit,
+                          child: Column(
+                            children: <Widget>[
+                              Expanded(
+                                child: ListView(
+                                  physics: const BouncingScrollPhysics(),
+                                  shrinkWrap: true,
+                                  children: <Widget>[
+                                    // New item asset image
+                                    Lottie.asset(
+                                      AppStrings.newSpecialistLottie,
+                                      repeat: false,
+                                      frameRate: FrameRate.max,
+
+                                      height: 200,
+                                      filterQuality: FilterQuality.high,
+                                    ),
+                                    kVerticalSpace,
+
+                                    // Title
+                                    Text(
+                                      LocaleKeys
+                                          .named_specialist_added_successfully
+                                          .tr(
+                                            namedArgs: <String, String>{
+                                              'specialist_name':
+                                                  nameController.text,
+                                            },
+                                          ),
+                                      textAlign: TextAlign.center,
+                                      softWrap: true,
+                                      style: textTheme.headlineMedium?.copyWith(
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+
+                                    // Description
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 8.0),
+                                      child: Text(
+                                        LocaleKeys.specialist_can_now_login.tr(
                                           namedArgs: <String, String>{
                                             'specialist_name':
                                                 nameController.text,
                                           },
                                         ),
-                                    textAlign: TextAlign.center,
-                                    softWrap: true,
-                                    style: textTheme.headlineMedium?.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-
-                                  // Description
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 8.0),
-                                    child: Text(
-                                      LocaleKeys.specialist_can_now_login.tr(
-                                        namedArgs: <String, String>{
-                                          'specialist_name':
-                                              nameController.text,
-                                        },
-                                      ),
-                                      softWrap: true,
-                                      textAlign: TextAlign.center,
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kGrayColor500,
-                                        fontWeight: FontWeight.w400,
+                                        softWrap: true,
+                                        textAlign: TextAlign.center,
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kGrayColor500,
+                                          fontWeight: FontWeight.w400,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
 
-                            // Buttons
-                            Padding(
-                              padding: const EdgeInsets.only(top: 12.0),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: <Widget>[
-                                  // Move to new contract view
-                                  Expanded(
-                                    child: ElevatedButton(
-                                      onPressed: () =>
-                                          PremiumHelper.wrapMethodWithPremium(
-                                            () {
-                                              appRouter.replace(
-                                                NewContractRoute(
-                                                  specialistId: user.id ?? '',
-                                                  user: user,
-                                                ),
-                                              );
-                                            },
-                                            context: sheetContext,
-                                          ),
-                                      child: Text(LocaleKeys.add_contract.tr()),
-                                    ),
-                                  ),
-                                  kHorizontalSpace,
-
-                                  // Share app button
-                                  Expanded(
-                                    child:
-                                        BlocBuilder<
-                                          SpecialistEditingCubit,
-                                          SpecialistEditingState
-                                        >(
-                                          builder:
-                                              (
-                                                BuildContext context,
-                                                SpecialistEditingState state,
-                                              ) => ElevatedButton(
-                                                onPressed: () async {
-                                                  // Build phone and message
-                                                  final String fullPhoneNumber =
-                                                      '${state.selectedCountry.phoneCode}${phoneController.text}';
-
-                                                  final String
-                                                  message = LocaleKeys.specialist_invitation_message.tr(
-                                                    namedArgs: <String, String>{
-                                                      'specialist_name':
-                                                          nameController.text,
-                                                      'specialist_phone_number':
-                                                          fullPhoneNumber,
-                                                      'app_url':
-                                                          FirebaseRemoteConfig
-                                                              .instance
-                                                              .getString(
-                                                                RemoteConfigKeys
-                                                                    .appUrl,
-                                                              )
-                                                              .isNotEmpty
-                                                          ? FirebaseRemoteConfig
-                                                                .instance
-                                                                .getString(
-                                                                  RemoteConfigKeys
-                                                                      .appUrl,
-                                                                )
-                                                          : AppStrings
-                                                                .invitationUrl,
+                              // Buttons
+                              Padding(
+                                padding: const EdgeInsets.only(top: 12.0),
+                                child: StatefulBuilder(
+                                  builder: (BuildContext sbCtx, StateSetter sbSetState) {
+                                    bool _isSheetProcessing = false;
+                                    return Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: <Widget>[
+                                        // Move to new contract view
+                                        Expanded(
+                                          child: ElevatedButton(
+                                            onPressed: _isSheetProcessing
+                                                ? null
+                                                : () => PremiumHelper.wrapMethodWithPremium(
+                                                    () {
+                                                      if (_isSheetProcessing)
+                                                        return;
+                                                      sbSetState(
+                                                        () =>
+                                                            _isSheetProcessing =
+                                                                true,
+                                                      );
+                                                      try {
+                                                        appRouter.replace(
+                                                          NewContractRoute(
+                                                            specialistId:
+                                                                user.id ?? '',
+                                                            user: user,
+                                                          ),
+                                                        );
+                                                      } finally {
+                                                        if (sbCtx is Element &&
+                                                            sbCtx.mounted) {
+                                                          sbSetState(
+                                                            () =>
+                                                                _isSheetProcessing =
+                                                                    false,
+                                                          );
+                                                        }
+                                                      }
                                                     },
-                                                  );
+                                                    context: sheetContext,
+                                                  ),
+                                            child: Text(
+                                              LocaleKeys.add_contract.tr(),
+                                            ),
+                                          ),
+                                        ),
+                                        kHorizontalSpace,
 
-                                                  await _shareViaWhatsAppOrFallback(
-                                                    message,
-                                                    fullPhoneNumber,
-                                                  );
-                                                },
-                                                style:
-                                                    kElevatedOutlinedButtonTheme,
-                                                child: Text(
-                                                  LocaleKeys.share_app.tr(),
-                                                ),
+                                        // Share app button
+                                        Expanded(
+                                          child:
+                                              BlocBuilder<
+                                                SpecialistEditingCubit,
+                                                SpecialistEditingState
+                                              >(
+                                                builder:
+                                                    (
+                                                      BuildContext context,
+                                                      SpecialistEditingState
+                                                      state,
+                                                    ) => ElevatedButton(
+                                                      onPressed:
+                                                          _isSheetProcessing
+                                                          ? null
+                                                          : () async {
+                                                              sbSetState(
+                                                                () =>
+                                                                    _isSheetProcessing =
+                                                                        true,
+                                                              );
+                                                              try {
+                                                                // Build phone and message
+                                                                final String
+                                                                fullPhoneNumber =
+                                                                    '${state.selectedCountry.phoneCode}${phoneController.text}';
+
+                                                                final String
+                                                                message = LocaleKeys.specialist_invitation_message.tr(
+                                                                  namedArgs:
+                                                                      <
+                                                                        String,
+                                                                        String
+                                                                      >{
+                                                                        'specialist_name':
+                                                                            nameController.text,
+                                                                        'specialist_phone_number':
+                                                                            fullPhoneNumber,
+                                                                        'app_url':
+                                                                            FirebaseRemoteConfig.instance
+                                                                                .getString(
+                                                                                  RemoteConfigKeys.appUrl,
+                                                                                )
+                                                                                .isNotEmpty
+                                                                            ? FirebaseRemoteConfig.instance.getString(
+                                                                                RemoteConfigKeys.appUrl,
+                                                                              )
+                                                                            : AppStrings.invitationUrl,
+                                                                      },
+                                                                );
+
+                                                                await _shareViaWhatsAppOrFallback(
+                                                                  message,
+                                                                  fullPhoneNumber,
+                                                                );
+                                                              } finally {
+                                                                if (sbCtx
+                                                                        is Element &&
+                                                                    sbCtx
+                                                                        .mounted) {
+                                                                  sbSetState(
+                                                                    () => _isSheetProcessing =
+                                                                        false,
+                                                                  );
+                                                                }
+                                                              }
+                                                            },
+                                                      style:
+                                                          kElevatedOutlinedButtonTheme,
+                                                      child: Text(
+                                                        LocaleKeys.share_app
+                                                            .tr(),
+                                                      ),
+                                                    ),
                                               ),
                                         ),
-                                  ),
-                                ],
+                                      ],
+                                    );
+                                  },
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                }
-              });
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  }
+                },
+              );
             });
       }
     }
+  }
+
+  bool _isConflictError(ApiException error) {
+    if (error.statusNumber == 409) {
+      return true;
+    }
+
+    final dynamic statusCode = error.statusCode;
+    return statusCode == 409 || statusCode?.toString() == '409';
+  }
+
+  Future<void> _showJoinRequestSentSheet(
+    BuildContext context, {
+    required String invitationKey,
+  }) async {
+    await CustomBottomSheet.show(
+      context,
+      title: '',
+      height: 400,
+      useRootNavigator: true,
+      widget: (BuildContext sheetContext) {
+        final TextTheme textTheme = sheetContext.textTheme;
+
+        return Column(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                spacing: 16,
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  SvgPicture.asset(
+                    AppStrings.successfulAddingImage,
+                    height: 120,
+                    width: 120,
+                  ),
+                  Text(
+                    LocaleKeys.join_request_sent_congrats.tr(),
+                    textAlign: TextAlign.center,
+                    style: textTheme.headlineMedium,
+                  ),
+                  Text(
+                    LocaleKeys.join_request_sent_success.tr(),
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyLarge?.copyWith(color: kGrayColor500),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12.0,
+                vertical: 8.0,
+              ),
+              child: StatefulBuilder(
+                builder: (BuildContext sbCtx, StateSetter sbSetState) {
+                  bool _isInviteProcessing = false;
+                  return Row(
+                    spacing: 16,
+                    children: <Widget>[
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed:
+                              invitationKey.isBlank || _isInviteProcessing
+                              ? null
+                              : () async {
+                                  sbSetState(() => _isInviteProcessing = true);
+                                  try {
+                                    await Clipboard.setData(
+                                      ClipboardData(text: invitationKey),
+                                    );
+                                    HapticFeedback.lightImpact();
+                                  } finally {
+                                    if (sbCtx is Element && sbCtx.mounted) {
+                                      sbSetState(
+                                        () => _isInviteProcessing = false,
+                                      );
+                                    }
+                                  }
+                                },
+                          child: Text(LocaleKeys.copy_invite_link.tr()),
+                        ),
+                      ),
+
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed:
+                              invitationKey.isBlank || _isInviteProcessing
+                              ? null
+                              : () async {
+                                  sbSetState(() => _isInviteProcessing = true);
+                                  try {
+                                    await SharePlus.instance.share(
+                                      ShareParams(text: invitationKey),
+                                    );
+                                  } finally {
+                                    if (sbCtx is Element && sbCtx.mounted) {
+                                      sbSetState(
+                                        () => _isInviteProcessing = false,
+                                      );
+                                    }
+                                  }
+                                },
+                          child: Text(LocaleKeys.share_app.tr()),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _handleCreateSpecialistConflict(BuildContext context) async {
+    final SpecialistEditingCubit cubit = context.read<SpecialistEditingCubit>();
+    final String publicInvitationKey = cubit.state.publicInvitationKey ?? '';
+
+    // Ensure invitation key is loaded first (fire-and-wait so sheet can show it immediately)
+    cubit.loadPublicInvitationKey();
+
+    // Replace current route first as requested, then show the confirmation sheet
+    context.router.replace(const UsersToOrganizationJoinRequestsRoute());
+
+    // Use the app-level navigator context (new route's context) to show the sheet
+    final BuildContext? navCtx =
+        globalAppRouter.navigatorKey.currentContext ?? context;
+    if (navCtx == null) {
+      return;
+    }
+
+    await _showJoinRequestSentSheet(navCtx, invitationKey: publicInvitationKey);
   }
 
   // Helper to open WhatsApp or fallback to system share

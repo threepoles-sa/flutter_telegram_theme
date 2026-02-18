@@ -586,7 +586,7 @@ class _BranchesViewState extends State<BranchesView> {
                                           .tr(),
                                       onTap: () {
                                         context.router.push(
-                                          OrganizationsToUserJoinRequestsRoute(),
+                                          const UsersToOrganizationJoinRequestsRoute(),
                                         );
                                       },
                                     ),

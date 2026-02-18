@@ -6,6 +6,9 @@ class UsersToOrganizationJoinRequestsState extends Equatable {
   final String? errorMessage;
   final RequestStatus manageStatus;
   final String? manageError;
+  final String? publicLink;
+  final bool showCodeCopied;
+  final bool isPublicLinkBusy;
 
   const UsersToOrganizationJoinRequestsState({
     this.status = RequestStatus.initial,
@@ -13,6 +16,9 @@ class UsersToOrganizationJoinRequestsState extends Equatable {
     this.errorMessage,
     this.manageStatus = RequestStatus.initial,
     this.manageError,
+    this.publicLink,
+    this.showCodeCopied = false,
+    this.isPublicLinkBusy = false,
   });
 
   UsersToOrganizationJoinRequestsState copyWith({
@@ -21,12 +27,18 @@ class UsersToOrganizationJoinRequestsState extends Equatable {
     String? errorMessage,
     RequestStatus? manageStatus,
     String? manageError,
+    String? publicLink,
+    bool? showCodeCopied,
+    bool? isPublicLinkBusy,
   }) => UsersToOrganizationJoinRequestsState(
     status: status ?? this.status,
     invites: invites ?? this.invites,
     errorMessage: errorMessage ?? this.errorMessage,
     manageStatus: manageStatus ?? this.manageStatus,
     manageError: manageError ?? this.manageError,
+    publicLink: publicLink ?? this.publicLink,
+    showCodeCopied: showCodeCopied ?? this.showCodeCopied,
+    isPublicLinkBusy: isPublicLinkBusy ?? this.isPublicLinkBusy,
   );
 
   @override
@@ -36,5 +48,8 @@ class UsersToOrganizationJoinRequestsState extends Equatable {
     errorMessage,
     manageStatus,
     manageError,
+    publicLink,
+    showCodeCopied,
+    isPublicLinkBusy,
   ];
 }

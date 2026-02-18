@@ -3,7 +3,9 @@ import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:lottie/lottie.dart';
@@ -21,12 +23,14 @@ import 'package:salon_template/modules/lists/sub_modules/users_to_organization_j
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
 import 'package:salon_template/widgets/empty_state.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
+import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
@@ -47,7 +51,7 @@ class _UsersToOrganizationJoinRequestsViewState
     required String title,
     required String message,
     required String confirmText,
-    bool isDanger = false,
+    InvitationRequestResponse action = InvitationRequestResponse.accept,
     Future<void> Function()? onConfirmAction,
   }) async {
     bool isLoading = false;
@@ -64,19 +68,25 @@ class _UsersToOrganizationJoinRequestsViewState
             builder: (BuildContext ctx, StateSetter setState) => Column(
               spacing: 20,
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                Lottie.asset(
-                  AppStrings.warningLottie,
-                  width: 120,
-                  height: 120,
-                  fit: BoxFit.contain,
-                  repeat: false,
-                ),
+                action.isAccept
+                    ? SvgPicture.asset(
+                        AppStrings.successfulAddingImage,
+                        height: 120,
+                        width: 120,
+                      )
+                    : Lottie.asset(
+                        AppStrings.warningLottie,
+                        width: 120,
+                        height: 120,
+                        fit: BoxFit.contain,
+                        repeat: false,
+                      ),
                 Text(
                   message,
-                  style: textTheme.bodyLarge,
-                  textAlign: TextAlign.start,
+                  style: textTheme.headlineMedium,
+                  textAlign: TextAlign.center,
                 ),
 
                 const Spacer(),
@@ -96,7 +106,9 @@ class _UsersToOrganizationJoinRequestsViewState
                       child: IndicatorButton(
                         isLoading: isLoading,
                         onPressed: () async {
-                          if (isLoading) return;
+                          if (isLoading) {
+                            return;
+                          }
 
                           // If no action provided, simply confirm and close.
                           if (onConfirmAction == null) {
@@ -133,7 +145,7 @@ class _UsersToOrganizationJoinRequestsViewState
                             setState(() => isLoading = false);
                           }
                         },
-                        text: isDanger ? confirmText : confirmText,
+                        text: confirmText,
                       ),
                     ),
                   ],
@@ -353,7 +365,7 @@ class _UsersToOrganizationJoinRequestsViewState
       title: title,
       message: message,
       confirmText: isAccept ? LocaleKeys.accept.tr() : LocaleKeys.reject.tr(),
-      isDanger: !isAccept,
+      action: action,
       onConfirmAction: () => context
           .read<UsersToOrganizationJoinRequestsCubit>()
           .manage(invitationId: invitationId, action: action),
@@ -402,9 +414,7 @@ class _UsersToOrganizationJoinRequestsViewState
           ),
       ],
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(LocaleKeys.join_requests_received.tr()),
-        ),
+        appBar: AppBar(title: Text(LocaleKeys.join_requests_received.tr())),
         // (module renamed — display label updated)
         body: Column(
           children: <Widget>[
@@ -614,7 +624,7 @@ class _UsersToOrganizationJoinRequestsViewState
                                                   salonId: salonId,
                                                   currentUserId: userId,
                                                 ),
-                                            primaryActionText: LocaleKeys.cancel
+                                            primaryActionText: LocaleKeys.accept
                                                 .tr(),
                                             onPrimaryAction: () =>
                                                 _handleInvitationAction(
@@ -622,14 +632,14 @@ class _UsersToOrganizationJoinRequestsViewState
                                                   invitation: inv,
                                                   action:
                                                       InvitationRequestResponse
-                                                          .reject,
+                                                          .accept,
                                                   salonId: salonId,
                                                   currentUserId: userId,
                                                   confirmTitle: LocaleKeys
-                                                      .cancel_invitation_title
+                                                      .accept_invitation_title
                                                       .tr(),
                                                   confirmMessage: LocaleKeys
-                                                      .cancel_invitation_message
+                                                      .accept_invitation_message
                                                       .tr(),
                                                 ),
                                           );
@@ -639,6 +649,155 @@ class _UsersToOrganizationJoinRequestsViewState
                           );
                         },
                   ),
+            ),
+
+            BlocBuilder<
+              UsersToOrganizationJoinRequestsCubit,
+              UsersToOrganizationJoinRequestsState
+            >(
+              buildWhen:
+                  (
+                    UsersToOrganizationJoinRequestsState previous,
+                    UsersToOrganizationJoinRequestsState current,
+                  ) =>
+                      previous.showCodeCopied != current.showCodeCopied ||
+                      previous.publicLink != current.publicLink ||
+                      previous.isPublicLinkBusy != current.isPublicLinkBusy,
+              builder: (BuildContext context, UsersToOrganizationJoinRequestsState state) {
+                final String? publicLink = state.publicLink;
+                if (publicLink == null) {
+                  return const SizedBox.shrink();
+                }
+
+                return SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Builder(
+                    builder: (BuildContext ctx) {
+                      final UsersToOrganizationJoinRequestsState s = context
+                          .watch<UsersToOrganizationJoinRequestsCubit>()
+                          .state;
+                      final bool busy = s.isPublicLinkBusy;
+
+                      return Row(
+                        spacing: 14,
+                        children: <Widget>[
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              style: kElevatedOutlinedButtonTheme,
+                              onPressed: busy
+                                  ? null
+                                  : () async {
+                                      final UsersToOrganizationJoinRequestsCubit
+                                      cubit = context
+                                          .read<
+                                            UsersToOrganizationJoinRequestsCubit
+                                          >();
+                                      cubit.setPublicLinkBusy(true);
+                                      try {
+                                        await SharePlus.instance.share(
+                                          ShareParams(text: publicLink),
+                                        );
+                                      } catch (_) {
+                                        // ignore share errors
+                                      } finally {
+                                        cubit.setPublicLinkBusy(false);
+                                      }
+                                    },
+                              icon: busy
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.share),
+                              label: Text(LocaleKeys.share_app.tr()),
+                            ),
+                          ),
+
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: (busy || s.showCodeCopied)
+                                  ? null
+                                  : () async {
+                                      final UsersToOrganizationJoinRequestsCubit
+                                      cubit = context
+                                          .read<
+                                            UsersToOrganizationJoinRequestsCubit
+                                          >();
+                                      cubit.setPublicLinkBusy(true);
+                                      HapticFeedback.mediumImpact();
+                                      try {
+                                        await Clipboard.setData(
+                                          ClipboardData(text: publicLink),
+                                        );
+                                        cubit.markCodeCopied();
+                                      } catch (_) {
+                                        // ignore
+                                      } finally {
+                                        cubit.setPublicLinkBusy(false);
+                                      }
+                                    },
+                              child: busy
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : SuperAnimatedListSwitcher(
+                                      currentIndex: s.showCodeCopied ? 1 : 0,
+                                      animations: <SuperAnimationStep>[
+                                        const SuperAnimationStep.fade(),
+                                        const SuperAnimationStep.scale(
+                                          curve: Curves.easeInOut,
+                                        ),
+                                      ],
+                                      items: <Widget>[
+                                        Row(
+                                          spacing: 8,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: <Widget>[
+                                            const Icon(Icons.copy),
+                                            Flexible(
+                                              child: Text(
+                                                LocaleKeys.copy_invite_link
+                                                    .tr(),
+                                                softWrap: true,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Row(
+                                          spacing: 8,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: <Widget>[
+                                            const Icon(Icons.check),
+                                            Flexible(
+                                              child: Text(
+                                                LocaleKeys.code_copied.tr(),
+                                                softWrap: true,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                );
+              },
             ),
           ],
         ),

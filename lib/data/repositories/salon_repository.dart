@@ -344,7 +344,7 @@ class SalonRepository extends AbstractRepository {
   );
 
   /// Get organizations list including their salons/branches.
-  /// 
+  ///
   /// - [name] is an optional query parameter to filter organizations by name.
   ///
   /// This calls the `/users/salons` endpoint, which returns a top-level
@@ -2030,7 +2030,7 @@ class SalonRepository extends AbstractRepository {
         endpoint: endpoint,
       );
 
-      final String? url = response.data?['data']?['url'] as String?;
+      final String? url = response.data?['full_url'];
       if (url == null) {
         return Left<ApiException, String>(
           UnknownException(
