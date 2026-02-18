@@ -69,7 +69,7 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
 
     // Fetch specialists from API
     return _userRepository
-        .getFilteredUsers(excludeOwnerUser: true)
+        .getFilteredUsers()
         .then(
           (Either<ApiException, List<User>> value) => value.fold(
             (ApiException failure) => isClosed

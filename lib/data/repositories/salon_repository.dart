@@ -520,6 +520,7 @@ class SalonRepository extends AbstractRepository {
     MultipartFile? salonLogo,
     MultipartFile? commercialRegister,
   }) async {
+    logger.i('Updating salon with id: ${salonLogo == null}');
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(

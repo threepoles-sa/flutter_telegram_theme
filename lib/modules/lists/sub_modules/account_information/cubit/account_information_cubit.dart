@@ -174,7 +174,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
   Future<Either<String, Tuple2<Salon, User>>> updateSalonInformation({
     String? salonName,
     PlaceGeometry? placeGeometry,
-    String? email,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     Salon? updatedSalon = state.salon;
@@ -205,12 +204,17 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           : null;
 
       await Future.wait(<Future<void>>[
-        // Updating salon information
-        if (commercialRegister != null || placeGeometry != null)
+        // Updating salon information (name, image, location, commercial register)
+        if (commercialRegister != null ||
+            placeGeometry != null ||
+            salonName != null ||
+            salonLogo != null)
           _salonRepository
               .updateSalon(
                 salonId: _salonId,
+                name: salonName,
                 placeGeometry: placeGeometry,
+                salonLogo: salonLogo,
                 commercialRegister: commercialRegister,
               )
               .then(
@@ -221,27 +225,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
                     // Updating local data
                     appServices?.updateSalon(r);
-                  },
-                ),
-              ),
-
-        // Updating user information
-        if (salonName != null || email != null || salonLogo != null)
-          _userRepository
-              .updateUser(
-                userId: _userId,
-                name: salonName,
-                email: email,
-                userImage: salonLogo,
-              )
-              .then(
-                (Either<ApiException, User> value) => value.fold(
-                  (ApiException l) => errorMessage = l.message,
-                  (User r) {
-                    updatedUser = r;
-
-                    // Updating local data
-                    appServices?.setUser(r);
                   },
                 ),
               ),

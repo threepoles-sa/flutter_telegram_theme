@@ -609,7 +609,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
               if (!state.requestStatus.isLoading &&
                   state.user != kNullUser &&
                   !_controllersInitialized) {
-                nameController.text = state.user.name;
+                nameController.text = state.user.roles.any((r) => r.isAdmin)
+                    ? (state.salon?.name ?? '')
+                    : state.user.name;
                 phoneController.text =
                     state.user.fullPhoneNumber.formatPhoneNumber;
                 emailController.text = state.user.email ?? '';
@@ -628,9 +630,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                         previous.user != current.user ||
                         previous.requestStatus != current.requestStatus,
                 builder: (BuildContext context, AccountInformationState state) {
-                  final bool isUserSpecialist = !state.user.roles.any(
-                    (r) => r.isAdmin,
-                  );
+                  final bool isAdmin = state.user.roles.any((r) => r.isAdmin);
+                  final bool isUserSpecialist = !isAdmin;
 
                   // Show loading indicator while data is being fetched
                   if (state.requestStatus.isLoading &&
@@ -907,23 +908,119 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                               ),
 
                               // 4- Phone number
-                              Padding(
-                                padding: itemPadding,
-                                child: Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: BorderlessTextField(
-                                    controller: phoneController,
-                                    readOnly: true,
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      color: kBlackColor900,
-                                    ),
-                                    labelWidget: Text(
-                                      LocaleKeys.phone_number.tr(),
+                              if (isUserSpecialist)
+                                Padding(
+                                  padding: itemPadding,
+                                  child: Directionality(
+                                    textDirection: TextDirection.ltr,
+                                    child: BorderlessTextField(
+                                      controller: phoneController,
+                                      readOnly: true,
                                       style: textTheme.bodyLarge?.copyWith(
                                         color: kBlackColor900,
                                       ),
+                                      labelWidget: Text(
+                                        LocaleKeys.phone_number.tr(),
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kBlackColor900,
+                                        ),
+                                      ),
+                                      suffixWidget:
+                                          BlocBuilder<
+                                            AccountInformationCubit,
+                                            AccountInformationState
+                                          >(
+                                            buildWhen:
+                                                (
+                                                  AccountInformationState
+                                                  previous,
+                                                  AccountInformationState
+                                                  current,
+                                                ) =>
+                                                    previous.requestStatus !=
+                                                    current.requestStatus,
+                                            builder:
+                                                (
+                                                  BuildContext context,
+                                                  AccountInformationState state,
+                                                ) => InkWell(
+                                                  onTap: () =>
+                                                      state
+                                                          .requestStatus
+                                                          .isLoading
+                                                      ? null
+                                                      : isFunctionNotAccessible(
+                                                          context,
+                                                        )
+                                                      ? null
+                                                      : appRouter.push(
+                                                          UpdatePhoneNumberRoute(
+                                                            onPhoneNumberUpdated:
+                                                                (
+                                                                  User
+                                                                  updatedClient,
+                                                                ) {
+                                                                  phoneController
+                                                                      .text = updatedClient
+                                                                      .fullPhoneNumber
+                                                                      .formatPhoneNumber;
+
+                                                                  widget
+                                                                      .onUpdated
+                                                                      ?.call(
+                                                                        updatedClient,
+                                                                        null,
+                                                                      );
+                                                                },
+                                                          ),
+                                                        ),
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          vertical: 12.0,
+                                                        ),
+                                                    child: Row(
+                                                      spacing: 8,
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .center,
+                                                      children: <Widget>[
+                                                        Text(
+                                                          LocaleKeys.update
+                                                              .tr(),
+                                                          textAlign:
+                                                              TextAlign.center,
+                                                          style: textTheme
+                                                              .bodyLarge
+                                                              ?.copyWith(
+                                                                color:
+                                                                    kDarkGreenColor,
+                                                              ),
+                                                        ),
+                                                        const Icon(
+                                                          Icons.edit,
+                                                          color:
+                                                              kDarkGreenColor,
+                                                          size: 24,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                          ),
                                     ),
-                                    suffixWidget:
+                                  ),
+                                ),
+
+                              // 5- Email
+                              if (isUserSpecialist)
+                                Padding(
+                                  padding: itemPadding,
+                                  child: Directionality(
+                                    textDirection: TextDirection.ltr,
+                                    child:
                                         BlocBuilder<
                                           AccountInformationCubit,
                                           AccountInformationState
@@ -934,156 +1031,67 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                 previous,
                                                 AccountInformationState current,
                                               ) =>
+                                                  previous.email !=
+                                                      current.email ||
                                                   previous.requestStatus !=
-                                                  current.requestStatus,
+                                                      current.requestStatus,
                                           builder:
                                               (
                                                 BuildContext context,
                                                 AccountInformationState state,
-                                              ) => InkWell(
-                                                onTap: () =>
-                                                    state
-                                                        .requestStatus
-                                                        .isLoading
-                                                    ? null
-                                                    : isFunctionNotAccessible(
-                                                        context,
-                                                      )
-                                                    ? null
-                                                    : appRouter.push(
-                                                        UpdatePhoneNumberRoute(
-                                                          onPhoneNumberUpdated:
-                                                              (
-                                                                User
-                                                                updatedClient,
-                                                              ) {
-                                                                phoneController
-                                                                    .text = updatedClient
-                                                                    .fullPhoneNumber
-                                                                    .formatPhoneNumber;
-
-                                                                widget.onUpdated
-                                                                    ?.call(
-                                                                      updatedClient,
-                                                                      null,
-                                                                    );
-                                                              },
-                                                        ),
-                                                      ),
-                                                child: Padding(
+                                              ) => BorderlessTextField(
+                                                focusNode: emailFocusNode,
+                                                controller: emailController,
+                                                keyboardType:
+                                                    TextInputType.emailAddress,
+                                                isFocused:
+                                                    state.currentFocusNode ==
+                                                    'email',
+                                                errorText: LocaleKeys
+                                                    .you_must_enter_the_email_address_correctly
+                                                    .tr(),
+                                                errorTextDirection: isRtl
+                                                    ? TextDirection.rtl
+                                                    : null,
+                                                prefixWidget: const Padding(
                                                   padding:
-                                                      const EdgeInsets.symmetric(
-                                                        vertical: 12.0,
+                                                      EdgeInsetsDirectional.only(
+                                                        end: 12.0,
                                                       ),
-                                                  child: Row(
-                                                    spacing: 8,
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .center,
-                                                    children: <Widget>[
-                                                      Text(
-                                                        LocaleKeys.update.tr(),
-                                                        textAlign:
-                                                            TextAlign.center,
-                                                        style: textTheme
-                                                            .bodyLarge
-                                                            ?.copyWith(
-                                                              color:
-                                                                  kDarkGreenColor,
-                                                            ),
-                                                      ),
-                                                      const Icon(
-                                                        Icons.edit,
-                                                        color: kDarkGreenColor,
-                                                        size: 24,
-                                                      ),
-                                                    ],
+                                                  child: Icon(
+                                                    Icons.email_outlined,
+                                                    color: kBlackColor,
                                                   ),
                                                 ),
+                                                labelWidget: Text(
+                                                  LocaleKeys.email.tr(),
+                                                  style: textTheme.bodyMedium
+                                                      ?.copyWith(
+                                                        color: kBlackColor900,
+                                                      ),
+                                                ),
+                                                enabled: !state
+                                                    .requestStatus
+                                                    .isLoading,
+                                                onChanged: (String value) =>
+                                                    context
+                                                        .read<
+                                                          AccountInformationCubit
+                                                        >()
+                                                        .setEmail(value),
+                                                validator: (String? value) =>
+                                                    value.isBlank
+                                                    ? null
+                                                    : FormValidator.email(
+                                                        value,
+                                                        LocaleKeys
+                                                            .you_must_enter_the_email_address_correctly
+                                                            .tr(),
+                                                      ),
                                               ),
                                         ),
                                   ),
                                 ),
-                              ),
-
-                              // 5- Email
-                              Padding(
-                                padding: itemPadding,
-                                child: Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child:
-                                      BlocBuilder<
-                                        AccountInformationCubit,
-                                        AccountInformationState
-                                      >(
-                                        buildWhen:
-                                            (
-                                              AccountInformationState previous,
-                                              AccountInformationState current,
-                                            ) =>
-                                                previous.email !=
-                                                    current.email ||
-                                                previous.requestStatus !=
-                                                    current.requestStatus,
-                                        builder:
-                                            (
-                                              BuildContext context,
-                                              AccountInformationState state,
-                                            ) => BorderlessTextField(
-                                              focusNode: emailFocusNode,
-                                              controller: emailController,
-                                              keyboardType:
-                                                  TextInputType.emailAddress,
-                                              isFocused:
-                                                  state.currentFocusNode ==
-                                                  'email',
-                                              errorText: LocaleKeys
-                                                  .you_must_enter_the_email_address_correctly
-                                                  .tr(),
-                                              errorTextDirection: isRtl
-                                                  ? TextDirection.rtl
-                                                  : null,
-                                              prefixWidget: const Padding(
-                                                padding:
-                                                    EdgeInsetsDirectional.only(
-                                                      end: 12.0,
-                                                    ),
-                                                child: Icon(
-                                                  Icons.email_outlined,
-                                                  color: kBlackColor,
-                                                ),
-                                              ),
-                                              labelWidget: Text(
-                                                LocaleKeys.email.tr(),
-                                                style: textTheme.bodyMedium
-                                                    ?.copyWith(
-                                                      color: kBlackColor900,
-                                                    ),
-                                              ),
-                                              enabled: !state
-                                                  .requestStatus
-                                                  .isLoading,
-                                              onChanged: (String value) =>
-                                                  context
-                                                      .read<
-                                                        AccountInformationCubit
-                                                      >()
-                                                      .setEmail(value),
-                                              validator: (String? value) =>
-                                                  value.isBlank
-                                                  ? null
-                                                  : FormValidator.email(
-                                                      value,
-                                                      LocaleKeys
-                                                          .you_must_enter_the_email_address_correctly
-                                                          .tr(),
-                                                    ),
-                                            ),
-                                      ),
-                                ),
-                              ),
 
                               // 5- Location picker (if user is owner)
                               if (!isUserSpecialist && !kIsWeb)
@@ -1723,55 +1731,57 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 ),
 
                               // 7- Change password button
-                              Padding(
-                                padding: itemPadding,
-                                child:
-                                    BlocBuilder<
-                                      AccountInformationCubit,
-                                      AccountInformationState
-                                    >(
-                                      buildWhen:
-                                          (
-                                            AccountInformationState previous,
-                                            AccountInformationState current,
-                                          ) =>
-                                              previous.requestStatus !=
-                                              current.requestStatus,
-                                      builder:
-                                          (
-                                            BuildContext context,
-                                            AccountInformationState state,
-                                          ) => GestureDetector(
-                                            onTap: () =>
-                                                state.requestStatus.isLoading
-                                                ? null
-                                                : _updatePassword(context),
-                                            child: Container(
-                                              width: double.maxFinite,
-                                              height: 60,
-                                              decoration: kContainerDecoration
-                                                  .copyWith(
-                                                    color: kWhiteColor,
-                                                    border: Border.all(
-                                                      color: kWhiteColor300,
-                                                      width: 1,
+                              if (isUserSpecialist)
+                                Padding(
+                                  padding: itemPadding,
+                                  child:
+                                      BlocBuilder<
+                                        AccountInformationCubit,
+                                        AccountInformationState
+                                      >(
+                                        buildWhen:
+                                            (
+                                              AccountInformationState previous,
+                                              AccountInformationState current,
+                                            ) =>
+                                                previous.requestStatus !=
+                                                current.requestStatus,
+                                        builder:
+                                            (
+                                              BuildContext context,
+                                              AccountInformationState state,
+                                            ) => GestureDetector(
+                                              onTap: () =>
+                                                  state.requestStatus.isLoading
+                                                  ? null
+                                                  : _updatePassword(context),
+                                              child: Container(
+                                                width: double.maxFinite,
+                                                height: 60,
+                                                decoration: kContainerDecoration
+                                                    .copyWith(
+                                                      color: kWhiteColor,
+                                                      border: Border.all(
+                                                        color: kWhiteColor300,
+                                                        width: 1,
+                                                      ),
                                                     ),
-                                                  ),
-                                              alignment: Alignment.center,
-                                              child: Text(
-                                                LocaleKeys.change_password.tr(),
-                                                style: textTheme.titleMedium
-                                                    ?.copyWith(
-                                                      color: kDarkWhiteColor500,
-                                                    ),
+                                                alignment: Alignment.center,
+                                                child: Text(
+                                                  LocaleKeys.change_password
+                                                      .tr(),
+                                                  style: textTheme.titleMedium
+                                                      ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor500,
+                                                      ),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                    ),
-                              ),
+                                      ),
+                                ),
 
-                              if (!isUserSpecialist)
-                                // - Delete account button
+                              if (isUserSpecialist)
                                 Padding(
                                   padding: itemPadding,
                                   child: Padding(
@@ -1841,10 +1851,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       if (formKey.currentState!.validate()) {
                                         final String trimmedName =
                                             nameController.text.trim();
-                                        final String trimmedEmail =
-                                            emailController.text.trim();
 
                                         if (isUserSpecialist) {
+                                          final String trimmedEmail =
+                                              emailController.text.trim();
                                           await context
                                               .read<AccountInformationCubit>()
                                               .updateUser(
@@ -1889,11 +1899,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                     state.salon?.name !=
                                                         trimmedName
                                                     ? trimmedName
-                                                    : null,
-                                                email:
-                                                    (state.user.email ?? '') !=
-                                                        trimmedEmail
-                                                    ? trimmedEmail
                                                     : null,
                                               )
                                               .then(
