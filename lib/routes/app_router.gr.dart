@@ -77,6 +77,22 @@ class AppSettingsRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [AppearanceView]
+class AppearanceRoute extends PageRouteInfo<void> {
+  const AppearanceRoute({List<PageRouteInfo>? children})
+    : super(AppearanceRoute.name, initialChildren: children);
+
+  static const String name = 'AppearanceRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AppearanceView();
+    },
+  );
+}
+
+/// generated route for
 /// [BaseView]
 class BaseRoute extends PageRouteInfo<void> {
   const BaseRoute({List<PageRouteInfo>? children})

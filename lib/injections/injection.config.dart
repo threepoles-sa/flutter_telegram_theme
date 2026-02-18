@@ -14,6 +14,8 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:three_poles_core_app/data/base/api_base.dart' as _i190;
 
 import '../bloc/available_roles/available_roles_cubit.dart' as _i643;
+import '../core/services/image_compression_service.dart' as _i347;
+import '../core/services/image_compression_service_impl.dart' as _i666;
 import '../data/repositories/salon_repository.dart' as _i286;
 import '../data/repositories/user_repository.dart' as _i977;
 import '../services/callback_manager.dart' as _i434;
@@ -36,6 +38,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i643.AvailableRolesCubit>(
       () => _i643.AvailableRolesCubit(gh<_i977.UserRepository>()),
+    );
+    gh.lazySingleton<_i347.ImageCompressionService>(
+      () => _i666.ImageCompressionServiceImpl(),
     );
     gh.lazySingleton<_i802.ITimezoneService>(
       () => _i802.TimezoneService(gh<_i802.TimezoneConfig>()),

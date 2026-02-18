@@ -22,7 +22,9 @@
             "program": "lib/main_dev.dart",
             "args": [
                 "--flavor",
-                "production"
+                "production",
+                "--web-port",
+                "5000"
             ]
         },
         {

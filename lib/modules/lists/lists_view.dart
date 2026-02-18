@@ -1097,7 +1097,7 @@ class ListsView extends StatelessWidget {
                         ),
                       ),
 
-                      // Terms & Conditions + Contact Us + Help Center
+                      // Feedback + Terms & Conditions + Contact Us + Help Center
                       Padding(
                         padding: const EdgeInsetsDirectional.all(16),
                         child: Text(
@@ -1110,6 +1110,20 @@ class ListsView extends StatelessWidget {
                         child: PatternGrid(
                           startWithTwo: false,
                           children: <Widget>[
+                            // Feedback tile
+                            PatternGridTile(
+                              position: PatternGridTilePosition.last,
+                              iconWidget: Center(
+                                child: SvgPicture.asset(
+                                  AppStrings.suggestionsIcon,
+                                  width: 18,
+                                  height: 18,
+                                ),
+                              ),
+                              title: LocaleKeys.suggestions_and_complaints.tr(),
+                              onTap: () =>
+                                  appRouter.push(const FeedbackRoute()),
+                            ),
                             PatternGridTile(
                               iconWidget: Center(
                                 child: SvgPicture.asset(
@@ -1151,15 +1165,15 @@ class ListsView extends StatelessWidget {
                                     context.pushRoute(HelpCenterRoute()),
                               ),
 
-                            if (flavor.isNotProduction)
-                              PatternGridTile(
-                                icon: FontAwesomeIcons.whatsapp,
-                                title: LocaleKeys.shareek_whats.tr(),
-                                onTap: () => context.pushRoute(
-                                  const ShareekWhatsRoute(),
-                                ),
-                              ),
-                          ],
+                            // if (flavor.isNotProduction)
+                            //   PatternGridTile(
+                            //     icon: FontAwesomeIcons.whatsapp,
+                            //     title: LocaleKeys.shareek_whats.tr(),
+                            //     onTap: () => context.pushRoute(
+                            //       const ShareekWhatsRoute(),
+                            //     ),
+                            //   ),
+                           ],
                         ),
                       ),
 

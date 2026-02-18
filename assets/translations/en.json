@@ -1564,6 +1564,7 @@
   "basic_plan": "Basic",
   "plus_plan": "Plus",
   "basic_features": "Basic features included",
+
   "limited_reservations": "Limited appointments",
   "unlimited_reservations": "Unlimited appointments",
   "advanced_reports": "Advanced reports & analytics",
@@ -1614,6 +1615,28 @@
   "payment_result_cancelled_message": "Your payment was cancelled. Please try again if you wish to subscribe.",
   "payment_result_not_found_title": "Transaction Not Found",
   "payment_result_not_found_message": "Transaction not found. This payment link may be invalid or expired. Please contact support if you were charged.",
+  "appearance": "Appearance",
+  "logo": "Logo",
+  "change": "Change",
+  "select_color": "Select color",
+  "welcome_text": "Welcome Text",
+  "welcome_text_placeholder": "Welcome text that appears on the welcome page",
+  "uploadSiteImages": "Upload Site Images",
+  "chooseOrDragImage": "Choose the image or drag it to place it",
+  "maxUploadSize": "Maximum upload size allowed is 1 GB",
+  "add_images": "Add Images",
+  "something_went_wrong": "Something went wrong",
+  "google_maps_link": "Google Maps Link",
+  "place_valid": "Place verified: {placeName} (ID: {placeId})",
+  "place_name_mismatch": "Name mismatch: Salon '{salonName}' doesn't match place '{placeName}'",
+  "invalid_google_maps_url": "Invalid Google Maps URL. Please provide a valid Google Maps link.",
+  "could_not_fetch_place": "Could not find a place. Please check the URL and try again.",
+  "place_id_empty": "Please enter a Google Maps link to validate.",
+  "team_and_contracts": "Team & Contracts",
+  "gallery": {
+    "order": "Order",
+    "order_images": "Order Images"
+  }
   "home": {
     "trial": {
       "confirm_title": "Start free trial",

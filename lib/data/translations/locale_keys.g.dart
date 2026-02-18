@@ -1865,6 +1865,25 @@ abstract class LocaleKeys {
       'payment_result_not_found_title';
   static const payment_result_not_found_message =
       'payment_result_not_found_message';
+  static const appearance = 'appearance';
+  static const logo = 'logo';
+  static const change = 'change';
+  static const select_color = 'select_color';
+  static const welcome_text = 'welcome_text';
+  static const welcome_text_placeholder = 'welcome_text_placeholder';
+  static const uploadSiteImages = 'uploadSiteImages';
+  static const chooseOrDragImage = 'chooseOrDragImage';
+  static const maxUploadSize = 'maxUploadSize';
+  static const add_images = 'add_images';
+  static const something_went_wrong = 'something_went_wrong';
+  static const google_maps_link = 'google_maps_link';
+  static const place_valid = 'place_valid';
+  static const place_name_mismatch = 'place_name_mismatch';
+  static const invalid_google_maps_url = 'invalid_google_maps_url';
+  static const could_not_fetch_place = 'could_not_fetch_place';
+  static const place_id_empty = 'place_id_empty';
+  static const galleryOrder = 'gallery.order';
+  static const galleryOrderImages = 'gallery.order_images';
   static const home_trial_confirm_title = 'home.trial.confirm_title';
   static const home_trial_confirm_message = 'home.trial.confirm_message';
   static const home_trial_confirm_action = 'home.trial.confirm_action';

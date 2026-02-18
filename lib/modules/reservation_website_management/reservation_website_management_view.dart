@@ -23,6 +23,7 @@ import 'package:salon_template/modules/reservation_website_management/widgets/pa
 import 'package:salon_template/modules/reservation_website_management/widgets/previous_path_item.dart';
 import 'package:salon_template/modules/reservation_website_management/widgets/reservation_site_settings.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/services/remote_config_service.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
@@ -378,6 +379,9 @@ class _ReservationWebsiteManagementBodyState
                             height: 18,
                           ),
                         ),
+                        onTap: () {
+                          context.router.push(const AppearanceRoute());
+                        },
                       ),
                       kGap20,
 
