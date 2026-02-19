@@ -280,6 +280,7 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
         CustomBottomSheet.show(
           rootContext,
           height: 350,
+          title: '',
           onConfirm: (BuildContext ctx) => Navigator.of(ctx).maybePop(),
           confirmText: LocaleKeys.done.tr(),
           widget: (BuildContext _) => const _SuccessView(),
