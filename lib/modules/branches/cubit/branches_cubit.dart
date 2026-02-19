@@ -43,7 +43,7 @@ class BranchesCubit extends Cubit<BranchesState> {
     : super(const BranchesState()) {
     // If invite codes were provided (e.g. from deep link), attempt to fetch the corresponding invitation request immediately so we can show a loading state while fetching instead of waiting for the user to click "Join"
     if (salonInvitationCode.isNotBlank) {
-      fetchInvitationRequest(salonInvitationCode: salonInvitationCode);
+      // fetchInvitationRequest(salonInvitationCode: salonInvitationCode);
     } else {
       // Fetch invitations on initialization
       _fetchInvitations();
@@ -187,13 +187,26 @@ class BranchesCubit extends Cubit<BranchesState> {
         (_) => null,
         (Tuple2<Salon?, User> value) => value,
       );
-
+      // TODO: Fix closed state
       if (refreshedData != null) {
-        _navigationCubit?.setUser(refreshedData.value2);
-        _navigationCubit?.setSalon(refreshedData.value1);
+        // If NavigationCubit is not available or already closed, fall back to
+        // updating AppServices (which persists the salon/user state).
+        if (_navigationCubit != null && !_navigationCubit.isClosed) {
+          try {
+            _navigationCubit.setUser(refreshedData.value2);
+          } catch (err, st) {
+            logger.w(
+              'NavigationCubit.setUser failed (possibly closed)',
+              error: err,
+              stackTrace: st,
+            );
+            await _appServices?.updateSalon(salon);
+          }
+        } else {
+          await _appServices?.updateSalon(salon);
+        }
       } else {
         await _appServices?.updateSalon(salon);
-        _navigationCubit?.setSalon(salon);
       }
 
       emit(state.copyWith(switchingBranchId: null));
@@ -254,40 +267,40 @@ class BranchesCubit extends Cubit<BranchesState> {
     return result;
   }
 
-  Future<Either<ApiException, void>> fetchInvitationRequest({
-    String? salonInvitationCode,
-  }) async {
-    emit(state.copyWith(joinStatus: RequestStatus.loading));
+  // Future<Either<ApiException, void>> fetchInvitationRequest({
+  //   String? salonInvitationCode,
+  // }) async {
+  //   emit(state.copyWith(joinStatus: RequestStatus.loading));
 
-    final Either<ApiException, InvitationRequest> result = await salonRepository
-        .getInvitationByPublicCode(code: salonInvitationCode ?? '');
+  //   final Either<ApiException, Salon> result = await salonRepository
+  //       .getSalonByPublicCode(code: salonInvitationCode ?? '');
 
-    return result.fold(
-      (ApiException error) {
-        emit(
-          state.copyWith(
-            joinStatus: RequestStatus.failure,
-            errorMessage: error.message,
-          ),
-        );
-        return Left(error);
-      },
-      (InvitationRequest invitation) {
-        emit(
-          state.copyWith(
-            joinStatus: RequestStatus.success,
-            pendingInvitationResponse: invitation,
-          ),
-        );
-        // Reset transient status shortly after emitting so listeners can react once.
-        // Note: keep `pendingInvitationResponse` until the user acts on it (accept/reject/dismiss).
-        Future.microtask(
-          () => emit(state.copyWith(joinStatus: RequestStatus.initial)),
-        );
-        return Right(null);
-      },
-    );
-  }
+  //   return result.fold(
+  //     (ApiException error) {
+  //       emit(
+  //         state.copyWith(
+  //           joinStatus: RequestStatus.failure,
+  //           errorMessage: error.message,
+  //         ),
+  //       );
+  //       return Left(error);
+  //     },
+  //     (Salon salon) {
+  //       emit(
+  //         state.copyWith(
+  //           joinStatus: RequestStatus.success,
+  //           pendingInvitationResponse: salon,
+  //         ),
+  //       );
+  //       // Reset transient status shortly after emitting so listeners can react once.
+  //       // Note: keep `pendingInvitationResponse` until the user acts on it (accept/reject/dismiss).
+  //       Future.microtask(
+  //         () => emit(state.copyWith(joinStatus: RequestStatus.initial)),
+  //       );
+  //       return Right(null);
+  //     },
+  //   );
+  // }
 
   /// Manage the currently pending invitation (accept/reject).
   /// Returns `true` when the operation succeeds, otherwise `false`.

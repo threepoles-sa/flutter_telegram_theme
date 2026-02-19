@@ -2,7 +2,7 @@ part of 'join_salon_cubit.dart';
 
 class JoinSalonState extends Equatable {
   final RequestStatus status;
-  final InvitationRequest? invitation;
+  final Salon? salon;
   final String? errorMessage;
 
   final RequestStatus sendStatus;
@@ -10,7 +10,7 @@ class JoinSalonState extends Equatable {
 
   const JoinSalonState({
     this.status = RequestStatus.initial,
-    this.invitation,
+    this.salon,
     this.errorMessage,
     this.sendStatus = RequestStatus.initial,
     this.sendErrorMessage,
@@ -18,7 +18,7 @@ class JoinSalonState extends Equatable {
 
   JoinSalonState copyWith({
     RequestStatus? status,
-    InvitationRequest? invitation,
+    Salon? salon,
     String? errorMessage,
     bool clearErrorMessage = false,
     RequestStatus? sendStatus,
@@ -26,7 +26,7 @@ class JoinSalonState extends Equatable {
     bool clearSendErrorMessage = false,
   }) => JoinSalonState(
     status: status ?? this.status,
-    invitation: invitation ?? this.invitation,
+    salon: salon ?? this.salon,
     errorMessage: clearErrorMessage
         ? null
         : (errorMessage ?? this.errorMessage),
@@ -39,7 +39,7 @@ class JoinSalonState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     status,
-    invitation,
+    salon,
     errorMessage,
     sendStatus,
     sendErrorMessage,

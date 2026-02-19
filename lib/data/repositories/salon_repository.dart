@@ -13,11 +13,12 @@ import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/subscription_record.dart';
+import 'package:sharik_app_core/data/models/membership_record.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/stage_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -2177,12 +2178,110 @@ class SalonRepository extends AbstractRepository {
     }
   }
 
-  /// Get a salon invitation by its public code or URL.
+  /// Normalize and build a `Salon` from a loose/legacy map shape.
+  /// Handles: int id, alternate image keys, string `location` → `PlaceGeometry`,
+  /// literal `"null"` address_description, and provides safe defaults.
+  Salon _salonFromLooseMap(Map<String, dynamic> src) {
+    final Map<String, dynamic> m = Map<String, dynamic>.from(src);
+
+    final String? id = m['id']?.toString();
+    final String name = (m['name'] ?? m['title'])?.toString() ?? '';
+
+    final String? imageRaw =
+        (m['image'] ?? m['image_path'] ?? m['img'] ?? m['img_url'])?.toString();
+    final String? imagePath = (imageRaw?.trim().isNotEmpty ?? false)
+        ? imageRaw
+        : null;
+
+    // Treat literal "null" (string) address_description as absent when present
+    if (m['address_description'] is String &&
+        (m['address_description'] as String).trim().toLowerCase() == 'null') {
+      m.remove('address_description');
+    }
+
+    PlaceGeometry? placeGeometry;
+    final dynamic locRaw = m['location'] ?? m['place_geometry'];
+    if (locRaw != null) {
+      if (locRaw is String && locRaw.isNotEmpty) {
+        try {
+          placeGeometry = PlaceGeometry.fromString(locRaw);
+        } catch (_) {
+          // fall back to null
+        }
+      } else if (locRaw is Map) {
+        placeGeometry = PlaceGeometry.fromJson(
+          Map<String, dynamic>.from(locRaw),
+        );
+      }
+    }
+
+    final List<WeekDay> weekDays = (m['week_days'] is List)
+        ? List<WeekDay>.from(
+            (m['week_days'] as List).map((x) => WeekDay.fromMap(x)),
+          )
+        : <WeekDay>[];
+
+    final List<String> specialists = (m['specialists'] is List)
+        ? List<String>.from((m['specialists'] as List).map((e) => e.toString()))
+        : <String>[];
+
+    final List<String> services = (m['services'] is List)
+        ? List<String>.from((m['services'] as List).map((e) => e.toString()))
+        : <String>[];
+
+    final List<String> servicesPackages = (m['services_packages'] is List)
+        ? List<String>.from(
+            (m['services_packages'] as List).map((e) => e.toString()),
+          )
+        : <String>[];
+
+    final List<User>? users = (m['users'] is List)
+        ? List<User>.from(
+            (m['users'] as List).map(
+              (x) => User.fromJson(x as Map<String, dynamic>),
+            ),
+          )
+        : null;
+
+    final SubscriptionRecord? subscription = m['subscription'] is Map
+        ? SubscriptionRecord.fromJson(m['subscription'])
+        : null;
+
+    final MembershipRecord? membership =
+        (m['membership'] is Map && (m['membership'] as Map).isNotEmpty)
+        ? MembershipRecord.fromJson(m['membership'])
+        : null;
+
+    return Salon(
+      id: id,
+      name: name,
+      status: SalonStatus.fromString(m['status']?.toString() ?? 'active'),
+      organizationId: m['organization_id']?.toString(),
+      organizationStatus: SalonStatus.fromString(
+        m['organization_status']?.toString() ?? 'active',
+      ),
+      imagePath: imagePath,
+      commercialRegisterUrl:
+          m['commercial_register_url']?.toString() ??
+          m['commercial_register']?.toString(),
+      countryCode: m['country_code']?.toString() ?? m['country']?.toString(),
+      specialists: specialists,
+      users: users,
+      services: services,
+      servicesPackages: servicesPackages,
+      weekDays: weekDays,
+      placeGeometry: placeGeometry,
+      subscription: subscription,
+      membership: membership,
+    );
+  }
+
+  /// Get a salon by its public code or URL.
   ///
   /// The [code] is typically the public identifier or URL fragment
   /// shared by the salon. This method returns the corresponding
-  /// [InvitationRequest] when available.
-  Future<Either<ApiException, InvitationRequest>> getInvitationByPublicCode({
+  /// [Salon] when available.
+  Future<Either<ApiException, Salon>> getSalonByPublicCode({
     required String code,
   }) async {
     final String endpoint = '$salonsEndpoint/url/public';
@@ -2193,31 +2292,64 @@ class SalonRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{'url': code},
       );
 
-      final Map<String, dynamic>? data =
-          response.data?['data'] as Map<String, dynamic>?;
-      if (data == null) {
-        return Left<ApiException, InvitationRequest>(
-          UnknownException(
-            message: LocaleKeys.error_happened.tr(),
-            url: endpoint,
-          ),
+      final dynamic resp = response.data ?? <String, dynamic>{};
+      logger.d('getSalonByPublicCode response: $resp');
+
+      // Try to parse with the flexible response mapper first (handles JSON:API or other shapes)
+      try {
+        final Salon salon = Salon.fromResponse(resp);
+        logger.i('getSalonByPublicCode: parsed via Salon.fromResponse');
+        return Right<ApiException, Salon>(salon);
+      } catch (e, st) {
+        logger.w(
+          'Salon.fromResponse failed, attempting fallback parsing',
+          error: e,
+          stackTrace: st,
         );
       }
 
-      final InvitationRequest invitation = InvitationRequest.fromResponse(data);
-      return Right<ApiException, InvitationRequest>(invitation);
+      // If the API returned a `data` map with direct fields (legacy/simple shape), try Salon.fromMap
+      final Map<String, dynamic>? dataMap = (resp is Map && resp['data'] is Map)
+          ? Map<String, dynamic>.from(resp['data'] as Map)
+          : (resp is Map<String, dynamic> ? resp : null);
+
+      if (dataMap != null) {
+        try {
+          final Salon salon = _salonFromLooseMap(dataMap);
+          logger.i('getSalonByPublicCode: parsed via _salonFromLooseMap');
+          return Right<ApiException, Salon>(salon);
+        } catch (e, st) {
+          logger.w('Failed to parse loose salon map', error: e, stackTrace: st);
+          return Left<ApiException, Salon>(
+            UnknownException(
+              message: LocaleKeys.error_happened.tr(),
+              url: endpoint,
+            ),
+          );
+        }
+      }
+
+      logger.w(
+        'getSalonByPublicCode: unexpected response shape, unable to parse',
+      );
+      return Left<ApiException, Salon>(
+        UnknownException(
+          message: LocaleKeys.error_happened.tr(),
+          url: endpoint,
+        ),
+      );
     } on ApiException catch (error) {
-      return Left<ApiException, InvitationRequest>(error);
+      return Left<ApiException, Salon>(error);
     } catch (error, stackTrace) {
       Sentry.captureException(error, stackTrace: stackTrace);
-      return Left<ApiException, InvitationRequest>(
+      return Left<ApiException, Salon>(
         UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }
 
   /// Send a join request to a salon
-  /// 
+  ///
   Future<Either<ApiException, void>> sendJoinSalonRequest({
     required String url,
   }) async {
@@ -2238,8 +2370,7 @@ class SalonRepository extends AbstractRepository {
         UnknownException(message: error.toString(), url: endpoint),
       );
     }
-  } 
-
+  }
 
   /// Manage a user invitation (accept/reject).
   ///
