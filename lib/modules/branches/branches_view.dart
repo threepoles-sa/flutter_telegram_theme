@@ -54,7 +54,6 @@ class BranchesView extends StatefulWidget {
 
 class _BranchesViewState extends State<BranchesView> {
   final AppServices _appServices = GetIt.I.get<AppServices>();
-  late final String? _activeSalonId = _appServices.salon?.id;
   final TextEditingController _searchController = TextEditingController();
 
   Future<void> _reloadBranches([BranchesCubit? branchesCubit]) async {
@@ -63,7 +62,10 @@ class _BranchesViewState extends State<BranchesView> {
         return;
       }
 
-      await (branchesCubit ?? context.read<BranchesCubit>()).loadBranches();
+      _searchController.clear();
+      await (branchesCubit ?? context.read<BranchesCubit>()).reloadAllData(
+        resetSearch: true,
+      );
     } catch (e, stackTrace) {
       logger.e('Error reloading branches', error: e, stackTrace: stackTrace);
     }
@@ -547,7 +549,15 @@ class _BranchesViewState extends State<BranchesView> {
                           ),
                           onRefresh: () async {
                             try {
-                              await _reloadBranches();
+                              final BranchesCubit cubit = context
+                                  .read<BranchesCubit>();
+                              _searchController.clear();
+                              await cubit.reloadAllData(resetSearch: true);
+
+                              if (cubit.state.status.isFailure) {
+                                return IndicatorResult.fail;
+                              }
+
                               return IndicatorResult.success;
                             } catch (_) {
                               return IndicatorResult.fail;
@@ -720,7 +730,7 @@ class _BranchesViewState extends State<BranchesView> {
                                       bottom: 12.0,
                                     ),
                                     child: OrganizationCard(
-                                      activeBranchId: _activeSalonId,
+                                      activeBranchId: _appServices.salon?.id,
                                       organization: org,
                                       isExpanded:
                                           state.expandedOrganizationId ==
@@ -752,7 +762,11 @@ class _BranchesViewState extends State<BranchesView> {
                                           ),
                                         );
 
-                                        await _reloadBranches();
+                                        // use the descendant BuildContext's cubit (avoid State.context which is
+                                        // above the BlocProvider and causes ProviderNotFoundError)
+                                        final BranchesCubit branchesCubit =
+                                            context.read<BranchesCubit>();
+                                        await _reloadBranches(branchesCubit);
                                       },
                                     ),
                                   ),

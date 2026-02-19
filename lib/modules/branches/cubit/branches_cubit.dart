@@ -130,6 +130,26 @@ class BranchesCubit extends Cubit<BranchesState> {
     );
   }
 
+  /// Reload all data used by Branches module.
+  /// This includes organizations list and invitations, and can optionally
+  /// reset active search query to ensure full data is fetched.
+  Future<void> reloadAllData({bool resetSearch = true}) async {
+    if (resetSearch) {
+      emit(
+        state.copyWith(
+          searchQuery: '',
+          searchRequestStatus: RequestStatus.initial,
+          clearErrorMessage: true,
+        ),
+      );
+    }
+
+    await Future.wait(<Future<void>>[
+      loadBranches(query: resetSearch ? '' : state.searchQuery),
+      _fetchInvitations(),
+    ]);
+  }
+
   void setSearchQuery(String query) {
     final String normalized = query.trim();
 

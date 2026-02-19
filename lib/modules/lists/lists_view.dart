@@ -581,17 +581,6 @@ class ListsView extends StatelessWidget {
                         ),
                         bottomWidget: PatternGrid(
                           children: <Widget>[
-                            PatternGridTile(
-                              showTopBorder: true,
-                              position: PatternGridTilePosition.middle,
-                              borderSides: borderSides,
-                              icon: FontAwesomeIcons.userGroup,
-                              title: LocaleKeys.switch_account.tr(),
-                              onTap: () => isFunctionAccessible(context)
-                                  ? appRouter.push(const SwitchAccountRoute())
-                                  : null,
-                            ),
-
                             // Switch Branch
                             PatternGridTile(
                               position: PatternGridTilePosition.middle,
@@ -1365,7 +1354,6 @@ class ListsView extends StatelessWidget {
                           children: <Widget>[
                             // Feedback tile
                             PatternGridTile(
-                              position: PatternGridTilePosition.last,
                               iconWidget: Center(
                                 child: SvgPicture.asset(
                                   AppStrings.suggestionsIcon,
