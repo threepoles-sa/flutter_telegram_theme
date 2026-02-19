@@ -893,7 +893,7 @@ class _SuccessView extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     return Column(
       spacing: 16,
-      mainAxisAlignment: MainAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
         SvgPicture.asset(
