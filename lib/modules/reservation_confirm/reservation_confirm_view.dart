@@ -271,7 +271,7 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                       // Price
                                       MoneyText(
                                         currency: currency,
-                                        value: widget.reservation.paidPrice,
+                                        value: widget.reservation.actualPrice,
                                         valueStyle: textTheme.bodyLarge
                                             ?.copyWith(
                                               color: kGrayColor500,

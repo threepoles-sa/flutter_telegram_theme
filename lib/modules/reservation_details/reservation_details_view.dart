@@ -5,7 +5,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/event_tracking.dart';
-import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
@@ -13,7 +12,6 @@ import 'package:get_it/get_it.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
@@ -54,6 +52,7 @@ import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -88,9 +87,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   final AppServices appServices = GetIt.I<AppServices>();
   late final User currentUser;
-  final bool isInvoiceGenerationEnabled = FirebaseRemoteConfig.instance.getBool(
-    RemoteConfigKeys.isInvoiceGenerationEnabled,
-  );
 
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
@@ -1334,7 +1330,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                   .tr(),
                                               valueWidget: MoneyText(
                                                 currency: currency,
-                                                value: reservation.paidPrice,
+                                                value: reservation.actualPrice,
                                               ),
                                               isDark: getIsDark(),
                                             ),
@@ -1431,16 +1427,29 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   ),
 
                                 // Confirm button or Print invoice button
-                                if ((reservation.status.isCompleted &&
-                                        isInvoiceGenerationEnabled) ||
+                                if (reservation.status.isCompleted ||
                                     reservation.status.isActive)
                                   Expanded(
                                     flex: 3,
-                                    child:
-                                        reservation.status.isCompleted &&
-                                            isInvoiceGenerationEnabled
+                                    child: reservation.status.isCompleted
                                         ? InvoiceDownloadButton(
                                             reservationId: reservation.id ?? '',
+                                            invoiceData: InvoiceData(
+                                              salonName:
+                                                  appServices.salon?.name ?? '',
+                                              salonLogo:
+                                                  appServices
+                                                      .salon
+                                                      ?.imagePath ??
+                                                  '',
+                                              creatorName:
+                                                  state.specialist?.name ??
+                                                  widget.createdBy?.name ??
+                                                  '',
+                                              currency: currency,
+                                              reservation: reservation,
+                                              user: currentUser,
+                                            ),
                                             onPressed: () {
                                               // Track generate invoice click
                                               _eventSender?.addEvent(

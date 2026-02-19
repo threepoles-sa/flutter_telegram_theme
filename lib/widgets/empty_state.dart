@@ -56,8 +56,6 @@ class EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ),
-
-        kVerticalSpace,
       ],
     );
   }

@@ -38,6 +38,8 @@ final class AppStrings {
   * Assets paths
   * */
   static const String appLogo = 'assets/images/Shareek_Light.png';
+  static const String shareekTitledLogo =
+      'assets/images/Shareek_titled_logo.png';
 
   static const String personPlaceholder =
       'assets/images/person_placeholder.png';
@@ -102,6 +104,8 @@ final class AppStrings {
   static const String switchIcon = 'assets/images/icons/switch_icon.svg';
   static const String termsConditionsIcon =
       'assets/images/icons/terms_conditions.svg';
+  static const String carbonHazeNightIcon =
+      'assets/images/icons/carbon_haze-night.svg';
 
   // New icons
   static const String reportProblemIcon =
@@ -124,6 +128,8 @@ final class AppStrings {
   static const String sarIcon = 'assets/images/icons/sar.svg';
   static const String chatNotificationsIcon =
       'assets/images/icons/chat-notifications.svg';
+  static const String giftIcon =
+      'assets/images/icons/noto-v1_wrapped-gift.svg';
   static const String mingCutInviteIcon =
       'assets/images/icons/mingcute_invite-line.svg';
 
@@ -158,12 +164,35 @@ final class AppStrings {
   static const String streamlineWrappedGiftIcon =
       'assets/images/streamline-emojis_wrapped-gift-2.svg';
 
+  static const String deleteIcon =
+      'assets/images/icons/delete.svg';
+  static const String uploadIcon =
+      'assets/images/icons/upload.svg';
+
+
+  static const String orderIcon =
+      'assets/images/icons/order.svg';
+
+
+
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =
       'assets/fonts/Almarai/Almarai-Bold.ttf';
   static const String almaraiExtraBoldFontPath =
       'assets/fonts/Almarai/Almarai-ExtraBold.ttf';
+
+  // DinNext font family (used in some UI elements)
+  static const String dinNextRegularFontPath =
+      'assets/fonts/DinNext/DinNext-REGULAR.otf';
+  static const String dinNextBoldFontPath =
+      'assets/fonts/DinNext/DinNext-BOLD.otf';
+  static const String dinNextMediumFontPath =
+      'assets/fonts/DinNext/DinNext-MEDIUM.otf';
+  static const String dinNextLightFontPath =
+      'assets/fonts/DinNext/DinNext-LIGHT.otf';
+  static const String dinNextUltraLightFontPath =
+      'assets/fonts/DinNext/DinNext-ULTRALIGHT.otf';
 
   /*
   * Salon settings keys

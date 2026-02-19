@@ -26,6 +26,8 @@ final class Endpoints {
   static const String deactivateSalon = '$salons/deactivate';
   static const String salonPath = '$salons/urls';
   static const String salonPathCheck = '$salons/path/check';
+  static const String salonAttributes = '$salons/attributes';
+  static const String salonAttributesImages = '$salons/attributes/images';
 
   static const String customers = '/salons/customers';
   static const String contract = '/salon_contracts';
@@ -125,4 +127,6 @@ final class Endpoints {
   static const String helpCenterPage = 'help_center_page';
 
   static const String referralCodes = '/referralCodes';
+  static const String trail = '/trial';
+  
 }

@@ -609,6 +609,11 @@ class UserRepository extends AbstractRepository {
     MultipartFile? image,
   }) async {
     try {
+      final List<String> roles = user.roles.isNotEmpty
+          ? user.roles
+              .map((UserRole role) => role.value)
+              .toList()
+          : <String>[UserRole.specialist.value];
       return await apiBaseHelper
           .post(
             endpoint: _usersEndpoint,

@@ -1081,7 +1081,7 @@ final class NewReservationHelpers {
 
         final bool isServiceRequiredButNotSelected =
             isDone &&
-            !(salonSettings.enableBookWithoutService) &&
+            // !(salonSettings.enableBookWithoutService) &&
             state.selectedServices.isEmpty &&
             state.selectedServicesPackages.isEmpty;
 
@@ -1426,7 +1426,7 @@ final class NewReservationHelpers {
                 totalPriceCredit: 0,
                 totalPriceCash: 0,
                 totalPrice: 0,
-                paidPrice: totalPrice,
+                actualPrice: totalPrice,
                 discount: 0,
                 totalTax: totalPrice * 0.15,
                 tax: 0.15,
@@ -1528,7 +1528,7 @@ final class NewReservationHelpers {
                               totalPriceCredit: 0,
                               totalPriceCash: 0,
                               totalPrice: 0,
-                              paidPrice: totalPrice,
+                              actualPrice: totalPrice,
                               discount: 0,
                               totalTax: totalPrice * 0.15,
                               tax: 0.15,

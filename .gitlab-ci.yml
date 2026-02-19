@@ -33,9 +33,9 @@ variables:
   NearpayPosGitlabReadToken: "${NearpayPosGitlabReadToken}"
 
   # Cache keys with version fingerprinting
-  CACHE_KEY_DEPS: "${CI_COMMIT_REF_SLUG}-deps-v3"
-  CACHE_KEY_GRADLE: "${CI_COMMIT_REF_SLUG}-gradle-v3"
-  CACHE_KEY_BUILD_RUNNER: "${CI_COMMIT_REF_SLUG}-codegen-v3"
+  CACHE_KEY_DEPS: "shareek-deps-v3"
+  CACHE_KEY_GRADLE: "shareek-gradle-v3"
+  CACHE_KEY_BUILD_RUNNER: "shareek-codegen-v3"
 
 # Default settings for all jobs
 default:
@@ -171,6 +171,7 @@ generate_changelog:
       set -eu
       apt-get update && apt-get install -y git
       git fetch --no-recurse-submodules origin "+refs/heads/*:refs/remotes/origin/*" --tags || true
+      
       BASE_SHA="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}"
       if [ -z "$BASE_SHA" ] && [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-}" ]; then
         BASE_SHA="$(git merge-base "$CI_COMMIT_SHA" "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true)"
@@ -179,18 +180,30 @@ generate_changelog:
         echo "Could not determine MR base SHA; generating from last commit only as fallback"
         BASE_SHA="$(git rev-parse "$CI_COMMIT_SHA^" 2>/dev/null || echo "")"
       fi
+      
       echo "MR changelog range: ${BASE_SHA}..${CI_COMMIT_SHA}"
       git-cliff -o release-notes.md -- "${BASE_SHA}..${CI_COMMIT_SHA}"
+      
       BRANCH_NAME="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_REF_NAME:-unknown}}"
+      MR_DESCRIPTION="${CI_MERGE_REQUEST_DESCRIPTION:-}"
+      
+      # Build header with branch name and MR description
       echo "Source branch: ${BRANCH_NAME}" > release-notes-with-branch.md
+      if [ -n "$MR_DESCRIPTION" ]; then
+        echo "Description: ${MR_DESCRIPTION}" >> release-notes-with-branch.md
+      fi
       echo "" >> release-notes-with-branch.md
       cat release-notes.md >> release-notes-with-branch.md
       mv release-notes-with-branch.md release-notes.md
+      
       cp release-notes.md CHANGELOG.md
+      
       sed -e 's/^##* //' -e 's/\*\*\(.*\)\*\*/\1/g' -e 's/\*\([^*]*\)\*/\1/g' -e 's/^- /• /' -e '/^$/d' release-notes.md > release-notes.txt
+      
       if [ -n "${VERSION-}" ]; then
         sed -i "s/\[unreleased\]/[$VERSION]/I" release-notes.txt CHANGELOG.md || true
       fi
+      
       echo "Plain-text release notes preview:"
       cat release-notes.txt || true
   artifacts:
@@ -201,6 +214,7 @@ generate_changelog:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production")'
       when: always
+
 
 # Unified prepare job with automatic compression detection
 .prepare_template:

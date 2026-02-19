@@ -108,11 +108,19 @@ class _InvoiceDataState extends State<InvoiceData>
           onPressed: () => openAppSettings(),
         ),
         onGranted: () async {
-          final Contact? contact = await FlutterContacts.openExternalPick();
+          final String? contactId = await FlutterContacts.native.showPicker();
 
-          if (contact != null) {
-            if (contact.displayName.isNotEmpty) {
-              supplierNameController.text = contact.displayName;
+          if (contactId != null) {
+            final Contact? contact = await FlutterContacts.get(
+              contactId,
+              properties: ContactProperties.all,
+            );
+
+            if (contact == null) {
+              return;
+            }
+            if (contact.displayName.isNotBlank) {
+              supplierNameController.text = contact.displayName ?? '';
               if (context.mounted) {
                 context.read<NewPurchaseCubit>().setSupplierName(
                   contact.displayName,

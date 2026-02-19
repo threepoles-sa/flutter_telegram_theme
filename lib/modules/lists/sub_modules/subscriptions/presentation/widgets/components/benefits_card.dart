@@ -6,13 +6,14 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/mode
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/categorized_benefits_section.dart';
 
 class BenefitsCard extends StatelessWidget {
+  final Widget? header;
   final List<BenefitCategory> categories;
-  const BenefitsCard({required this.categories, super.key});
+  const BenefitsCard({required this.categories, this.header, super.key});
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final ColorScheme colorScheme = theme.colorScheme;
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -23,23 +24,19 @@ class BenefitsCard extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          const Gap(16),
-          Center(
-            child: Text(
-              LocaleKeys.premium_benefits_header.tr(),
-              style: TextStyle(
-                color: colorScheme.tertiary,
-                fontSize: 17
+          if (header != null) ...<Widget>[header!] else ...<Widget>[
+            const Gap(16),
+            Center(
+              child: Text(
+                LocaleKeys.premium_benefits_header.tr(),
+                style: TextStyle(color: colorScheme.tertiary, fontSize: 17),
               ),
             ),
-          ),
-          const Gap( 12),
+          ],
+          const Gap(12),
           CategorizedBenefitsSection(
             categories: categories,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           ),
         ],
       ),

@@ -124,7 +124,8 @@ extension ReservationListX on List<Reservation> {
           // Add income based on the type of payment either is via credit card, cash or both of them.
           // Add total income.
           specialistDetails[specialist]?['total'] =
-              specialistDetails[specialist]!['total']! + reservation.totalPrice;
+              specialistDetails[specialist]!['total']! +
+              (reservation.totalPrice ?? 0);
 
           // Add total income from credit
           specialistDetails[specialist]!['credit'] =
@@ -221,13 +222,13 @@ extension ReservationListX on List<Reservation> {
       case SortBy.highest:
         sort(
           (Reservation a, Reservation b) =>
-              b.totalPrice.compareTo(a.totalPrice),
+              b.totalPrice?.compareTo(a.totalPrice ?? 0) ?? 0,
         );
         break;
       case SortBy.lowest:
         sort(
           (Reservation a, Reservation b) =>
-              a.totalPrice.compareTo(b.totalPrice),
+              a.totalPrice?.compareTo(b.totalPrice ?? 0) ?? 0,
         );
         break;
     }

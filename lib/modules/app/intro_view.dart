@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:alice/alice.dart';
+import 'package:alice/model/alice_configuration.dart';
+import 'package:alice_dio/alice_dio_adapter.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:dynamic_page/dynamic_page.dart' as dp;
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -61,6 +64,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
@@ -279,7 +283,7 @@ class _IntroViewState extends State<IntroView>
       ],
       flavor: flavor.name,
       userId: '',
-      currentPathGetter: () => 'intro_screen',
+      currentPathGetter: () => DeepLinks.introScreen,
       userProperties: <String, Object>{'environment': flavor.name},
     );
     GetIt.I.registerSingleton<EventSender>(eventSender);
@@ -403,6 +407,43 @@ class _IntroViewState extends State<IntroView>
     }
 
     final CacheBase cacheBase = await CacheBase.getInstance();
+    final Alice? alice = flavor == Flavor.staging
+        ? Alice(
+            configuration: AliceConfiguration(
+              navigatorKey: globalAppRouter.navigatorKey,
+              showNotification: true,
+              showInspectorOnShake: true,
+              directionality: TextDirection.ltr,
+            ),
+          )
+        : null;
+    final Dio dio = Dio(
+      BaseOptions(
+        baseUrl: Env.apiUrl,
+        headers: <String, String?>{
+          'Accept': 'application/x.salon.v1+json',
+          'Connection': 'keep-alive',
+          'Authorization': activeToken?.isBlank ?? true
+              ? null
+              : AppStrings.tokenKey(activeToken?.token ?? ''),
+          'Content-Type': 'application/json',
+            AppStrings.xSalonIdHeader: authSettings?.activeSalonId,
+        },
+      ),
+    );
+
+    if (alice != null) {
+      /// Create Alice Dio Adapter
+      AliceDioAdapter aliceDioAdapter = AliceDioAdapter();
+
+      /// Add adapter to Alice
+      alice.addAdapter(aliceDioAdapter);
+      dio.interceptors.add(aliceDioAdapter);
+      if (!GetIt.I.isRegistered<Alice>()) {
+        GetIt.I.registerSingleton<Alice>(alice);
+      }
+    }
+
     final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
       cacheOptions: CacheOptions(
         maxStale: const Duration(minutes: 10),
@@ -415,20 +456,7 @@ class _IntroViewState extends State<IntroView>
         ),
         policy: CachePolicy.request,
       ),
-      dio: Dio(
-        BaseOptions(
-          baseUrl: Env.apiUrl,
-          headers: <String, String?>{
-            'Accept': 'application/x.salon.v1+json',
-            'Connection': 'keep-alive',
-            'Authorization': activeToken?.isBlank ?? true
-                ? null
-                : AppStrings.tokenKey(activeToken?.token ?? ''),
-            'Content-Type': 'application/json',
-            AppStrings.xSalonIdHeader: authSettings?.activeSalonId,
-          },
-        ),
-      ),
+      dio: dio,
     );
 
     logger.i('AuthSettings: $authSettings');
@@ -705,7 +733,7 @@ class _IntroViewState extends State<IntroView>
       final bool isIntroRoute =
           widget.routeTo == null ||
           widget.routeTo == DeepLinks.introScreen ||
-          widget.routeTo!.contains('intro_screen');
+          widget.routeTo!.contains(DeepLinks.introScreen);
 
       final AuthSettings? authSettings = appServices?.authSettings;
 

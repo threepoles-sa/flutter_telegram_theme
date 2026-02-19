@@ -827,13 +827,6 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                     user:
                                                         detailsState.specialist,
                                                     onContractAdded: (Contract contract) {
-                                                      context
-                                                          .read<
-                                                            SpecialistDetailsCubit
-                                                          >()
-                                                          .addContract(
-                                                            contract,
-                                                          );
                                                       context.showSuccessSnackBar(
                                                         message: LocaleKeys
                                                             .updated_successfully
@@ -1003,20 +996,6 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                         .specialist
                                                         .id ??
                                                     '',
-                                                onIncentiveAdded:
-                                                    (Incentive? incentive) {
-                                                      if (incentive == null)
-                                                        return;
-                                                      context
-                                                          .read<
-                                                            SpecialistDetailsCubit
-                                                          >()
-                                                          .addIncentive(
-                                                            incentive,
-                                                          );
-                                                      widget.onIncentiveAdded
-                                                          ?.call(incentive);
-                                                    },
                                               ),
                                             );
                                           },
@@ -1034,29 +1013,6 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           appRouter.push(
                                             FinancialHistoryIncentivesStandaloneRoute(
                                               user: detailsState.specialist,
-                                              onIncentiveUpdated:
-                                                  (Incentive incentive) {
-                                                    final SpecialistDetailsCubit
-                                                    cubit = context
-                                                        .read<
-                                                          SpecialistDetailsCubit
-                                                        >();
-
-                                                    if (incentive.deletedAt !=
-                                                        null) {
-                                                      cubit.removeIncentive(
-                                                        incentive,
-                                                      );
-                                                    } else {
-                                                      cubit.updateIncentive(
-                                                        incentive,
-                                                      );
-                                                    }
-
-                                                    // Bubble up the change if parent cares
-                                                    widget.onIncentiveAdded
-                                                        ?.call(incentive);
-                                                  },
                                             ),
                                           );
                                         },
@@ -1091,33 +1047,36 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 .map(
                                                   (
                                                     Incentive activeIncentive,
-                                                  ) => IncentiveCard(
-                                                    user:
-                                                        detailsState.specialist,
-                                                    incentive: activeIncentive,
-                                                    currency: currency,
-                                                    dateFormat: dateFormat,
-                                                    timeFormat: timeFormat,
-                                                    padding: EdgeInsets.zero,
-                                                    onCancel:
-                                                        !activeIncentive
-                                                                .isCancelled &&
-                                                            PermissionHelper.hasPermission(
-                                                              PermissionKey
-                                                                  .manageTeamIncentivesDeductions,
-                                                            )
-                                                        ? () {
-                                                            _showDeleteIncentiveConfirmation(
-                                                              context: context,
-                                                              incentive:
-                                                                  activeIncentive,
-                                                              textTheme:
-                                                                  textTheme,
-                                                              elevatedButtonStyle:
-                                                                  elevatedButtonStyle,
-                                                            );
-                                                          }
-                                                        : null,
+                                                  ) => Padding(
+                                                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                    child: IncentiveCard(
+                                                      user:
+                                                          detailsState.specialist,
+                                                      incentive: activeIncentive,
+                                                      currency: currency,
+                                                      dateFormat: dateFormat,
+                                                      timeFormat: timeFormat,
+                                                      padding: EdgeInsets.zero,
+                                                      onCancel:
+                                                          !activeIncentive
+                                                                  .isCancelled &&
+                                                              PermissionHelper.hasPermission(
+                                                                PermissionKey
+                                                                    .manageTeamIncentivesDeductions,
+                                                              )
+                                                          ? () {
+                                                              _showDeleteIncentiveConfirmation(
+                                                                context: context,
+                                                                incentive:
+                                                                    activeIncentive,
+                                                                textTheme:
+                                                                    textTheme,
+                                                                elevatedButtonStyle:
+                                                                    elevatedButtonStyle,
+                                                              );
+                                                            }
+                                                          : null,
+                                                    ),
                                                   ),
                                                 )
                                                 .toList(),

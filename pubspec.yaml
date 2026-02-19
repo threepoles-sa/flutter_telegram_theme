@@ -54,7 +54,7 @@ dependencies:
   share_plus: ^11.0.0
   event_tracker:
     path: ../tp_flutter_packages/packages/event_tracker
-  flutter_contacts: ^1.1.9+2
+  flutter_contacts: ^2.0.0-beta.2
   dynamic_page:
     path: ../tp_flutter_packages/packages/dynamic_page
   # in_app_whatsapp:
@@ -66,6 +66,7 @@ dependencies:
   injectable: ^2.4.4
   transparent_pointer: ^1.0.1
   timezone: ^0.10.1
+  flutter_isolate: ^2.1.0
 
   # UI Libraries
   intl_phone_field: ^3.2.0
@@ -129,6 +130,8 @@ dependencies:
   dio: ^5.7.0
   dio_cache_interceptor: ^3.5.1
   http_cache_hive_store: ^5.0.1
+  alice: ^1.0.0
+  alice_dio: ^1.0.0
 
   # Services
   sentry_flutter: ^9.9.1
@@ -161,6 +164,9 @@ dependencies:
     path: ../tp_flutter_packages/packages/cores/sharik_app_core
 
   playx_version_update: ^1.0.1
+  flutter_colorpicker: ^1.1.0
+  material_color_utilities: ^0.13.0
+  reorderables: ^0.6.0
 
 dev_dependencies:
   flutter_test:

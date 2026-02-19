@@ -465,43 +465,43 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                   //   ),
                                   // ),
 
-                                  // 1.6 Enable book without service
-                                  getSettingItem(
-                                    titleWidget: RichText(
-                                      maxLines: 2,
-                                      text: TextSpan(
-                                        text: LocaleKeys
-                                            .enable_book_without_service
-                                            .tr(),
-                                        style: textTheme.bodyLarge,
-                                        children: <InlineSpan>[
-                                          WidgetSpan(
-                                            child: Padding(
-                                              padding: tooltipPadding,
-                                              child: CustomTooltip(
-                                                message: LocaleKeys
-                                                    .ability_to_create_new_reservation_without_selecting_service
-                                                    .tr(),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    trailing: Switch(
-                                      value: state
-                                          .salonSettings
-                                          .enableBookWithoutService,
-                                      onChanged: (bool value) =>
-                                          isEditingEnabled
-                                          ? context
-                                                .read<SalonSettingsCubit>()
-                                                .changeEnableBookWithoutService(
-                                                  value,
-                                                )
-                                          : null,
-                                    ),
-                                  ),
+                                //   // 1.6 Enable book without service
+                                //   getSettingItem(
+                                //     titleWidget: RichText(
+                                //       maxLines: 2,
+                                //       text: TextSpan(
+                                //         text: LocaleKeys
+                                //             .enable_book_without_service
+                                //             .tr(),
+                                //         style: textTheme.bodyLarge,
+                                //         children: <InlineSpan>[
+                                //           WidgetSpan(
+                                //             child: Padding(
+                                //               padding: tooltipPadding,
+                                //               child: CustomTooltip(
+                                //                 message: LocaleKeys
+                                //                     .ability_to_create_new_reservation_without_selecting_service
+                                //                     .tr(),
+                                //               ),
+                                //             ),
+                                //           ),
+                                //         ],
+                                //       ),
+                                //     ),
+                                //     trailing: Switch(
+                                //       value: state
+                                //           .salonSettings
+                                //           .enableBookWithoutService,
+                                //       onChanged: (bool value) =>
+                                //           isEditingEnabled
+                                //           ? context
+                                //                 .read<SalonSettingsCubit>()
+                                //                 .changeEnableBookWithoutService(
+                                //                   value,
+                                //                 )
+                                //           : null,
+                                //     ),
+                                //   ),
                                 ],
 
                                 // 1.7 The way to order services
