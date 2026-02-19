@@ -226,28 +226,28 @@ generate_changelog:
       if [ -n "${CI_MERGE_REQUEST_DESCRIPTION:-}" ]; then
         echo "Checking MR description for dependency overrides..."
 
-        # Extract 'Packages Branch'
-        # grep finds the line, sed captures the word after the colon/spaces
-        PKG_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Packages Branch:" | head -n 1 | sed -E 's/.*Packages Branch:[[:space:]]*([^[:space:]]*).*/\1/')
+        # Extract 'Packages Branch' - add '|| true' to prevent failure if not found
+        PKG_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Packages Branch:" | head -n 1 | sed -E 's/.*Packages Branch:[[:space:]]*([^[:space:]]*).*/\1/' || true)
         if [ -n "$PKG_OVERRIDE" ]; then
           echo "🔹 Overriding Packages Branch to: $PKG_OVERRIDE"
           PACKAGES_BRANCH="$PKG_OVERRIDE"
         fi
 
-        # Extract 'Modules Branch'
-        MOD_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Modules Branch:" | head -n 1 | sed -E 's/.*Modules Branch:[[:space:]]*([^[:space:]]*).*/\1/')
+        # Extract 'Modules Branch' - add '|| true' here too
+        MOD_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Modules Branch:" | head -n 1 | sed -E 's/.*Modules Branch:[[:space:]]*([^[:space:]]*).*/\1/' || true)
         if [ -n "$MOD_OVERRIDE" ]; then
           echo "🔹 Overriding Modules Branch to: $MOD_OVERRIDE"
           MODULES_BRANCH="$MOD_OVERRIDE"
         fi
 
-        # Extract 'Terminal Branch'
-        TERM_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Terminal Branch:" | head -n 1 | sed -E 's/.*Terminal Branch:[[:space:]]*([^[:space:]]*).*/\1/')
+        # Extract 'Terminal Branch' - add '|| true' here too
+        TERM_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Terminal Branch:" | head -n 1 | sed -E 's/.*Terminal Branch:[[:space:]]*([^[:space:]]*).*/\1/' || true)
         if [ -n "$TERM_OVERRIDE" ]; then
           echo "🔹 Overriding Terminal Branch to: $TERM_OVERRIDE"
           TERMINAL_BRANCH="$TERM_OVERRIDE"
         fi
       fi
+
 
       echo "✅ Final Branches -> Packages: $PACKAGES_BRANCH | Modules: $MODULES_BRANCH | Terminal: $TERMINAL_BRANCH"
 
