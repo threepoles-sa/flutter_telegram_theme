@@ -357,4 +357,41 @@ class SubscriptionManagementRepository extends AbstractRepository {
       );
     }
   }
+
+  /// Is trial available for the user?
+  Future<Either<ApiException, bool>> isTrialAvailable() async {
+    const String endpoint = Endpoints.trail;
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+      );
+
+      final bool isAvailable =
+          response.data?['can_get_trial'] as bool? ?? false;
+
+      return Right<ApiException, bool>(isAvailable);
+    } on ApiException catch (error) {
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      return Left<ApiException, bool>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Requests a trial subscription for the user.
+  Future<Either<ApiException, void>> requestTrial() async {
+    const String endpoint = Endpoints.trail;
+    try {
+      await apiBaseHelper.post(endpoint: endpoint);
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
 }

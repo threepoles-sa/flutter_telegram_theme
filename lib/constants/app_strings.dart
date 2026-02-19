@@ -100,6 +100,8 @@ final class AppStrings {
   static const String switchIcon = 'assets/images/icons/switch_icon.svg';
   static const String termsConditionsIcon =
       'assets/images/icons/terms_conditions.svg';
+  static const String carbonHazeNightIcon =
+      'assets/images/icons/carbon_haze-night.svg';
 
   // New icons
   static const String reportProblemIcon =
@@ -122,6 +124,8 @@ final class AppStrings {
   static const String sarIcon = 'assets/images/icons/sar.svg';
   static const String chatNotificationsIcon =
       'assets/images/icons/chat-notifications.svg';
+  static const String giftIcon =
+      'assets/images/icons/noto-v1_wrapped-gift.svg';
 
   // Additional icons present in assets/images/icons but not previously exposed
   static const String clarityDateSolidIcon =
