@@ -497,11 +497,14 @@ class AppServicesImplementation extends AppServices {
         if (nearpayHelper != null) nearpayHelper.logout(),
     ]);
 
-    // Remove token and salon id header from ApiBaseHelper
+    // Remove token from ApiBaseHelper on permanent logout
     if (isLogoutPermanently) {
       GetIt.I<ApiBaseHelper>().removeToken();
-      await setActiveSalonId(null);
     }
+
+    // Always clear X-Salon-Id header and persist removal in AuthSettings when signing out.
+    // This prevents a stale salon id from remaining after sign-out.
+    await setActiveSalonId(null);
 
     // Clear EventSender user ID
     if (GetIt.I.isRegistered<EventSender>()) {
@@ -884,6 +887,9 @@ class AppServicesImplementation extends AppServices {
   @override
   Future<Either<ApiException, Tuple2<Salon?, User>>>
   requestCurrentUser() async {
+    final String? previousActiveUserId = authSettings?.activeUserId;
+    final String? previousActiveSalonId = authSettings?.activeSalonId;
+
     final UserRepository userRepository = UserRepository(
       userId: user?.id ?? '',
       apiBaseHelper: GetIt.I<ApiBaseHelper>(),
@@ -893,32 +899,106 @@ class AppServicesImplementation extends AppServices {
     final Either<ApiException, Tuple2<Salon?, User>> result =
         await userRepository.getCurrentUser();
 
-    return result.fold((ApiException error) => Left(error), (
-      Tuple2<Salon?, User> data,
-    ) async {
-      logger.i(
-        'requestCurrentUser Refreshed User: ${data.value2}\nRefreshed Salon: ${data.value1}',
-      );
-      await setUser(data.value2);
+    // Extract either the error or the refreshed data so we can act on 401.
+    ApiException? apiError;
+    Tuple2<Salon?, User>? refreshedData;
+    result.fold(
+      (ApiException l) => apiError = l,
+      (Tuple2<Salon?, User> r) => refreshedData = r,
+    );
 
-      if (data.value1 != null) {
-        await updateSalon(data.value1!, updateSettings: true);
-      } else {
-        _salon = null;
-        if (authSettings != null) {
-          // Do NOT clear activeSalonId here.
-          // It may have been explicitly set by a concurrent branch-selection call
-          // (setActiveSalonId), and clearing it here would persistently wipe the
-          // header/auth state on every API hiccup.
-          // activeSalonId is only cleared on explicit logout via setActiveSalonId(null).
-          await updateAuthSettings(
-            authSettings!.copyWith(activeUserId: data.value2.id),
-          );
-        }
+    if (apiError != null) {
+      // If /auth/me indicates unauthenticated, clear active salon id from
+      // header + persisted AuthSettings so we don't keep a stale salon id.
+      if (apiError!.statusNumber == 401) {
+        await setActiveSalonId(null);
+        try {
+          GetIt.I<ApiBaseHelper>().removeToken();
+        } catch (_) {}
       }
 
-      return Right(Tuple2<Salon?, User>(data.value1, data.value2));
-    });
+      return Left(apiError!);
+    }
+
+    final Tuple2<Salon?, User> data = refreshedData!;
+    logger.i(
+      'requestCurrentUser Refreshed User: ${data.value2}\nRefreshed Salon: ${data.value1}',
+    );
+
+    await setUser(data.value2);
+
+    final String currentUserId = data.value2.id ?? '';
+    final String? fetchedSalonId = data.value1?.id;
+
+    // Keep AuthSettings + UserToken compatible with the fetched current user.
+    // This is critical for upgraded apps where active user/salon may have
+    // stale persisted values from an older app version.
+    if (currentUserId.isNotEmpty) {
+      final Map<String, UserToken> authUserData = Map<String, UserToken>.from(
+        authSettings?.loggedUserData ?? <String, UserToken>{},
+      );
+
+      final UserToken? existingUserToken = authUserData[currentUserId];
+      authUserData[currentUserId] =
+          (existingUserToken ??
+                  UserToken(
+                    salonId: '',
+                    token: data.value2.token ?? '',
+                    isAbleToRefresh: true,
+                    lastUpdated: DateTime.now(),
+                  ))
+              .copyWith(
+                token: data.value2.token ?? existingUserToken?.token ?? '',
+                // Keep salonId in the token aligned with authoritative active salon.
+                // If backend returned a salon for this user, prefer it.
+                salonId: (fetchedSalonId?.isNotEmpty ?? false)
+                    ? fetchedSalonId!
+                    : (existingUserToken?.salonId ??
+                          previousActiveSalonId ??
+                          ''),
+                isAbleToRefresh: true,
+                lastUpdated: DateTime.now(),
+              );
+
+      final AuthSettings baseAuthSettings =
+          authSettings ?? AuthSettings(loggedUserData: <String, UserToken>{});
+
+      await updateAuthSettings(
+        baseAuthSettings.copyWith(
+          activeUserId: currentUserId,
+          // Keep activeSalonId unchanged unless we have a fresh salon id.
+          activeSalonId: (fetchedSalonId?.isNotEmpty ?? false)
+              ? fetchedSalonId
+              : previousActiveSalonId,
+          loggedUserData: authUserData,
+        ),
+      );
+    }
+
+    if (data.value1 != null) {
+      await updateSalon(data.value1!, updateSettings: true);
+
+      // If current user changed, enforce the fetched salon as active for this
+      // user to avoid using a stale salon id from another account.
+      final bool didActiveUserChange =
+          previousActiveUserId != null &&
+          previousActiveUserId.isNotEmpty &&
+          previousActiveUserId != currentUserId;
+      if ((data.value1?.id ?? '').isNotEmpty && didActiveUserChange) {
+        await setActiveSalonId(data.value1!.id);
+      }
+    } else {
+      _salon = null;
+      // Do NOT clear activeSalonId here for ordinary API hiccups — clearing
+      // is performed above only when the user is proven unauthenticated.
+      if (authSettings != null) {
+        await updateAuthSettings(
+          authSettings!.copyWith(activeUserId: data.value2.id),
+        );
+      }
+    }
+
+    return Right(Tuple2<Salon?, User>(data.value1, data.value2));
   }
 
   /// Clear all Hive boxes data during logout
