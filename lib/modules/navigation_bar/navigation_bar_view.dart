@@ -60,7 +60,6 @@ class _NavigationBarViewState extends State<NavigationBarView> {
           create: (BuildContext context) {
             final NavigationCubit cubit = NavigationCubit(
               user: appServices.user ?? kNullUser,
-              salon: appServices.salon,
             );
 
             if (GetIt.I.isRegistered<NavigationCubit>()) {
@@ -127,7 +126,6 @@ class _NavigationBarViewState extends State<NavigationBarView> {
           AdaptiveNavigationScaffold scaffoldBuilder(bool visible) =>
               AdaptiveNavigationScaffold(
                 body: bodyContent,
-                salon: state.salon,
                 user: state.user,
                 canViewAppointments: canViewAppointments,
                 canViewPurchases: canViewPurchases,

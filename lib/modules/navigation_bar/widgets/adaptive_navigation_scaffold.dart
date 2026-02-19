@@ -5,7 +5,6 @@ import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
 import 'package:salon_template/modules/navigation_bar/widgets/custom_navigation_rail.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 
 /// An adaptive scaffold that uses [NavigationRail] for desktop/tablet
@@ -16,7 +15,6 @@ class AdaptiveNavigationScaffold extends StatefulWidget {
     required this.currentIndex,
     required this.pageController,
     required this.user,
-    required this.salon,
     required this.onIndexChanged,
     required this.canViewAppointments,
     required this.canViewPurchases,
@@ -28,7 +26,6 @@ class AdaptiveNavigationScaffold extends StatefulWidget {
   final int currentIndex;
   final TabsRouter pageController;
   final User user;
-  final Salon? salon;
   final ValueChanged<int> onIndexChanged;
   final bool canViewAppointments;
   final bool canViewPurchases;
@@ -102,7 +99,6 @@ class _AdaptiveNavigationScaffoldState extends State<AdaptiveNavigationScaffold>
           currentIndex: widget.currentIndex,
           pageController: widget.pageController,
           user: widget.user,
-          salon: widget.salon,
           onIndexChanged: widget.onIndexChanged,
           canViewAppointments: widget.canViewAppointments,
           canViewPurchases: widget.canViewPurchases,
@@ -124,7 +120,6 @@ class _AdaptiveNavigationScaffoldState extends State<AdaptiveNavigationScaffold>
           child: BlocBuilder<NavigationCubit, NavigationState>(
             builder: (BuildContext context, NavigationState state) =>
                 CustomSalonNavBarWidget(
-                  salon: state.salon,
                   user: state.user,
                   currentIndex: widget.currentIndex,
                   pageController: widget.pageController,

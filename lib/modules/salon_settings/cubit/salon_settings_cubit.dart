@@ -1,5 +1,4 @@
 import 'package:bloc/bloc.dart';
-import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
@@ -131,12 +130,10 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
           ),
         );
 
-  /// Submit the changes.
-  /// There are three things to do:
-  /// 1. Update the [UserPreferences] in the [AppServices].
-  /// 2. Update the [UserPreferences] in the [AppServices].
-  /// 3. Update Salon setting in the [AppServices] & [SalonRepository].
-  Future<void> submit({required BuildContext context}) async {
+  /// Submit the changes. Returns a list of error messages (empty list = all succeeded).
+  /// Shows an error [CustomSnackBar] for every individual operation that fails.
+  /// The caller is responsible for showing the success feedback.
+  Future<List<String>> submit({required BuildContext context}) async {
     final AppServices appServices = GetIt.I.get<AppServices>();
     final UserSettingsCubit userSettingsCubit = GetIt.I
         .get<UserSettingsCubit>();
@@ -180,7 +177,7 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
       if (userSettingsState.userPreferences.extraFontSize !=
           state.userPreferences.extraFontSize) {}
 
-      await Future.wait<String?>(<Future<String?>>[
+      return await Future.wait<String?>(<Future<String?>>[
         // Update the [AppSettings], if there is any change.
         if (userSettingsState.appSettings != state.appSettings)
           GetIt.I<AppServices>()
@@ -267,7 +264,9 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
                 ),
               ),
       ]).then((List<String?> value) {
-        if (value.any((String? element) => element != null)) {
+        final List<String> errors = value.whereType<String>().toList();
+
+        if (errors.isNotEmpty) {
           emit(state.copyWith(requestStatus: RequestStatus.failure));
           // --- Analytics: log settings update failure ---
           _eventSender?.addEvent(
@@ -287,16 +286,16 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
                   'salonSettings': state.salonSettings.toString(),
                   'userPreferences': state.userPreferences.toString(),
                 },
-                'error': jsonEncode(value),
+                'error': jsonEncode(errors),
               },
             ),
           );
-          CustomSnackBar.error(
-            context,
-            message:
-                value.firstWhereOrNull((String? element) => element != null) ??
-                LocaleKeys.error_happened.tr(),
-          );
+          // Show an error snackbar for every failed operation.
+          for (final String error in errors) {
+            if (context.mounted) {
+              CustomSnackBar.error(context, message: error);
+            }
+          }
         } else {
           emit(state.copyWith(requestStatus: RequestStatus.success));
           // --- Analytics: log settings update success ---
@@ -320,11 +319,9 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
               },
             ),
           );
-          CustomSnackBar.successful(
-            context,
-            message: LocaleKeys.saved_successfully.tr(),
-          );
+          // Note: success snackbar is shown by the caller.
         }
+        return errors;
       });
     } catch (e, s) {
       logger.e('Error while submitting the changes.', error: e, stackTrace: s);
@@ -352,6 +349,7 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
       );
 
       CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
+      return <String>[LocaleKeys.error_happened.tr()];
     }
   }
 

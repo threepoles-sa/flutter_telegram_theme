@@ -244,7 +244,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
             // If image updated successfully, then update the image in NavigationCubit
             if (state.image != null && navigationCubit != null) {
-              navigationCubit.setSalon(r.value1);
               navigationCubit.setUser(r.value2);
             }
           }),
