@@ -827,6 +827,7 @@
   "share_app_with_specialist_message": "Ipaambit ang app kang {specialist_name} aron sila maka-log in ug makadumala sa ilang kaugalingong mga transaksyon direkta gikan sa ilang rehistradong numero.",
   "specialist_invitation_message": "Hello {specialist_name},\nGiimbitar ka sa pag-apil sa Shareek app aron dali nga madumala ang imong mga transaksyon. Mahimo kang mag-log in gamit ang imong rehistradong numero sa telepono ({specialist_phone_number}) ug magsugod sa paggamit sa app dayon.\n\n{app_url}",
   "updated_successfully": "Malampuson nga na-update",
+  "account_updated_successfully": "Malampusong na-update ang imong account",
   "select_exchange_date": "Pilia ang petsa sa pagbayloay",
   "record_changes": "I-rekord ang mga pagbag-o",
   "show_more": "Ipakita ang dugang",

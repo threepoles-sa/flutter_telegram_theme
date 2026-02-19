@@ -827,6 +827,7 @@
   "specialist_invitation_message": "مرحبًا {specialist_name}،\nتمت دعوتك للانضمام إلى تطبيق شريك لإدارة معاملاتك بكل سهولة. يمكنك تسجيل الدخول باستخدام رقم هاتفك المسجل ({specialist_phone_number}) وبدء استخدام التطبيق مباشرة.\n\n{app_url}",
   "not_now": "ليس الآن",
   "updated_successfully": "تم التحديث بنجاح",
+  "account_updated_successfully": "تم تحديث حسابك بنجاح",
   "select_exchange_date": "حدد تاريخ الصرف",
   "record_changes": "سجل التغييرات",
   "show_more": "إظهار المزيد",

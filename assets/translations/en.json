@@ -825,6 +825,7 @@
   "share_app_with_specialist_message": "Share the app with {specialist_name} so they can log in and manage their own transactions directly from their registered number.",
   "specialist_invitation_message": "Hello {specialist_name},\nYou've been invited to join the Shareek app to easily manage your transactions. You can log in using your registered phone number ({specialist_phone_number}) and start using the app right away.\n\n{app_url}",
   "updated_successfully": "Updated successfully",
+  "account_updated_successfully": "Your account updated successfully",
   "select_exchange_date": "Select exchange date",
   "record_changes": "Record changes",
   "show_more": "Show more",

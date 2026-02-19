@@ -827,6 +827,7 @@
   "share_app_with_specialist_message": "Ibahagi ang app kay {specialist_name} para makapag-log in sila at pamahalaan ang kanilang sariling mga transaksyon direkta mula sa kanilang nakarehistrong numero.",
   "specialist_invitation_message": "Hello {specialist_name},\nInaanyayahan kang sumali sa Shareek app para madaling pamahalaan ang iyong mga transaksyon. Maaari kang mag-log in gamit ang iyong nakarehistrong numero ng telepono ({specialist_phone_number}) at simulang gamitin ang app agad.\n\n{app_url}",
   "updated_successfully": "Matagumpay na na-update",
+  "account_updated_successfully": "Matagumpay na na-update ang iyong account",
   "select_exchange_date": "Piliin ang petsa ng pagpapalitan",
   "record_changes": "Itala ang mga pagbabago",
   "show_more": "Ipakita pa",

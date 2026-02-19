@@ -827,6 +827,7 @@
   "share_app_with_specialist_message": "Uygulamayı {specialist_name} ile paylaşın, böylece kayıtlı numarasından doğrudan giriş yapabilir ve kendi işlemlerini yönetebilir.",
   "specialist_invitation_message": "Merhaba {specialist_name},\nİşlemlerinizi kolayca yönetmek için Shareek uygulamasına davet edildiniz. Kayıtlı telefon numaranızla ({specialist_phone_number}) giriş yapabilir ve uygulamayı hemen kullanmaya başlayabilirsiniz.\n\n{app_url}",
   "updated_successfully": "Başarıyla güncellendi",
+  "account_updated_successfully": "Hesabınız başarıyla güncellendi",
   "select_exchange_date": "Değişim tarihini seçin",
   "record_changes": "Değişiklikleri kaydet",
   "show_more": "Daha fazla göster",

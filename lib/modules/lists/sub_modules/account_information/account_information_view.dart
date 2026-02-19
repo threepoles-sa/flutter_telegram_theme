@@ -1204,78 +1204,84 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                         AccountInformationCubit,
                         AccountInformationState
                       >(
-                        builder:
-                            (
-                              BuildContext context,
-                              AccountInformationState state,
-                            ) {
-                              final RequestStatus requestStatus =
-                                  state.requestStatus;
-                              return Padding(
-                                padding: itemPadding,
-                                child: Center(
-                                  child: IndicatorButton(
-                                    text: LocaleKeys.save_changes.tr(),
-                                    isLoading: requestStatus.isLoading,
-                                    onLoadingText: LocaleKeys.saving_changes
-                                        .tr(),
-                                    onPressed: () async {
-                                      if (requestStatus.isLoading) {
-                                        return;
-                                      }
+                        builder: (BuildContext context, AccountInformationState state) {
+                          final RequestStatus requestStatus =
+                              state.requestStatus;
+                          return Padding(
+                            padding: itemPadding,
+                            child: Center(
+                              child: IndicatorButton(
+                                text: LocaleKeys.save_changes.tr(),
+                                isLoading: requestStatus.isLoading,
+                                onLoadingText: LocaleKeys.saving_changes.tr(),
+                                onPressed: () async {
+                                  if (requestStatus.isLoading) {
+                                    return;
+                                  }
 
-                                      if (isFunctionNotAccessible(context)) {
-                                        return;
-                                      }
+                                  if (isFunctionNotAccessible(context)) {
+                                    return;
+                                  }
 
-                                      if (!state.isThereAnyChanges) {
-                                        CustomSnackBar.warning(
-                                          context,
-                                          message: LocaleKeys
-                                              .there_are_no_changes_to_save
-                                              .tr(),
+                                  if (!state.isThereAnyChanges) {
+                                    CustomSnackBar.warning(
+                                      context,
+                                      message: LocaleKeys
+                                          .there_are_no_changes_to_save
+                                          .tr(),
+                                    );
+                                    return;
+                                  }
+
+                                  if (formKey.currentState!.validate()) {
+                                    final String trimmedName = nameController
+                                        .text
+                                        .trim();
+
+                                    final String trimmedEmail = emailController
+                                        .text
+                                        .trim();
+                                    await context
+                                        .read<AccountInformationCubit>()
+                                        .updateUser(
+                                          name: state.user.name != trimmedName
+                                              ? trimmedName
+                                              : null,
+                                          email:
+                                              state.user.email != trimmedEmail
+                                              ? trimmedEmail
+                                              : null,
+                                          password: null,
+                                        )
+                                        .then(
+                                          (
+                                            Either<String, User> value,
+                                          ) => value.fold(
+                                            (String l) => CustomSnackBar.error(
+                                              context,
+                                              message: l,
+                                            ),
+                                            (User r) {
+                                              // Show success snackbar and notify caller
+                                              if (context.mounted) {
+                                                CustomSnackBar.successful(
+                                                  context,
+                                                  message: LocaleKeys
+                                                      .account_updated_successfully
+                                                      .tr(),
+                                                );
+                                              }
+
+                                              widget.onUpdated?.call(r, null);
+                                            },
+                                          ),
                                         );
-                                        return;
-                                      }
-
-                                      if (formKey.currentState!.validate()) {
-                                        final String trimmedName =
-                                            nameController.text.trim();
-
-                                        final String trimmedEmail =
-                                            emailController.text.trim();
-                                        await context
-                                            .read<AccountInformationCubit>()
-                                            .updateUser(
-                                              name:
-                                                  state.user.name != trimmedName
-                                                  ? trimmedName
-                                                  : null,
-                                              email:
-                                                  state.user.email !=
-                                                      trimmedEmail
-                                                  ? trimmedEmail
-                                                  : null,
-                                              password: null,
-                                            )
-                                            .then(
-                                              (Either<String, User> value) =>
-                                                  value.fold(
-                                                    (String l) =>
-                                                        CustomSnackBar.error(
-                                                          context,
-                                                          message: l,
-                                                        ),
-                                                    (User r) => widget.onUpdated
-                                                        ?.call(r, null),
-                                                  ),
-                                            );
-                                      }
-                                    },
-                                  ),
-                                ),
-                              );
-                            },
+                                  }
+                                },
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   );

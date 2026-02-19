@@ -827,6 +827,7 @@
   "share_app_with_specialist_message": "ایپ کو {specialist_name} کے ساتھ شیئر کریں تاکہ وہ اپنے رجسٹرڈ نمبر سے براہ راست لاگ ان ہو کر اپنے لین دین کا انتظام کر سکیں۔",
   "specialist_invitation_message": "ہیلو {specialist_name}،\nآپ کو شریک ایپ میں شامل ہونے کی دعوت دی گئی ہے تاکہ آپ آسانی سے اپنے لین دین کا انتظام کر سکیں۔ آپ اپنے رجسٹرڈ فون نمبر ({specialist_phone_number}) کا استعمال کرکے لاگ ان ہو سکتے ہیں اور فوراً ایپ کا استعمال شروع کر سکتے ہیں۔\n\n{app_url}",
   "updated_successfully": "کامیابی سے اپ ڈیٹ ہو گیا",
+  "account_updated_successfully": "آپ کا اکاؤنٹ کامیابی کے ساتھ اپ ڈیٹ ہو گیا",
   "select_exchange_date": "تبادلے کی تاریخ منتخب کریں",
   "record_changes": "تبدیلیوں کا ریکارڈ",
   "show_more": "مزید دکھائیں",

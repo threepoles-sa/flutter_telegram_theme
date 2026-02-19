@@ -526,7 +526,7 @@ class SalonRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
             endpoint: '$salonsEndpoint/$salonId',
-            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            queryParameters: <String, dynamic>{'_method': 'PATCH'},
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
 
