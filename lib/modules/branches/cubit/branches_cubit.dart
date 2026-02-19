@@ -180,6 +180,14 @@ class BranchesCubit extends Cubit<BranchesState> {
         return false;
       }
 
+      // Immediately update ApiBaseHelper header so concurrent requests during
+      // the refresh use the newly-selected salon.
+      try {
+        await GetIt.I<AppServices>().setActiveSalonId(salonId);
+      } catch (_) {
+        // ignore - proceed to refresh
+      }
+
       final Either<ApiException, Tuple2<Salon?, User>>? refreshedResult =
           await _appServices?.requestCurrentUser();
 
@@ -187,26 +195,34 @@ class BranchesCubit extends Cubit<BranchesState> {
         (_) => null,
         (Tuple2<Salon?, User> value) => value,
       );
-      // TODO: Fix closed state
+      // If the server returned null salon (race condition / API hiccup after
+      // selectActiveSalon), fall back to the salon the user just selected so
+      // in-memory state is consistent with the persisted activeSalonId.
+      final Salon effectiveSalon = refreshedData?.value1 ?? salon;
+
       if (refreshedData != null) {
         // If NavigationCubit is not available or already closed, fall back to
         // updating AppServices (which persists the salon/user state).
         if (_navigationCubit != null && !_navigationCubit.isClosed) {
           try {
             _navigationCubit.setUser(refreshedData.value2);
+            // Restore salon in memory if API didn't return one
+            if (refreshedData.value1 == null) {
+              await _appServices?.updateSalon(effectiveSalon);
+            }
           } catch (err, st) {
             logger.w(
               'NavigationCubit.setUser failed (possibly closed)',
               error: err,
               stackTrace: st,
             );
-            await _appServices?.updateSalon(salon);
+            await _appServices?.updateSalon(effectiveSalon);
           }
         } else {
-          await _appServices?.updateSalon(salon);
+          await _appServices?.updateSalon(effectiveSalon);
         }
       } else {
-        await _appServices?.updateSalon(salon);
+        await _appServices?.updateSalon(effectiveSalon);
       }
 
       emit(state.copyWith(switchingBranchId: null));

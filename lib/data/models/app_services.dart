@@ -149,6 +149,10 @@ abstract class AppServices {
   /// If [updateSettings] is true, it will also fetch and update salon settings.
   Future<void> updateSalon(Salon salon, {bool updateSettings = true});
 
+  /// Set the active salon id for API header and persist it in `authSettings`.
+  /// Passing `null` will remove the header and clear the active salon id.
+  Future<void> setActiveSalonId(String? salonId);
+
   /// Refresh token.
   Future<void> refreshToken({String? token});
 
@@ -375,6 +379,9 @@ class AppServicesImplementation extends AppServices {
     // Ensure TimezoneConfig reflects the signed-in user's salon
     _ensureTimezoneConfigForCountry(_salon?.countryCode);
 
+    // Update X-Salon-Id header + authSettings via centralized API
+    await setActiveSalonId(_salon?.id);
+
     // Update user token
     this.user = this.user?.copyWith(token: user.token);
 
@@ -490,9 +497,10 @@ class AppServicesImplementation extends AppServices {
         if (nearpayHelper != null) nearpayHelper.logout(),
     ]);
 
-    // Remove token from ApiBaseHelper
+    // Remove token and salon id header from ApiBaseHelper
     if (isLogoutPermanently) {
       GetIt.I<ApiBaseHelper>().removeToken();
+      await setActiveSalonId(null);
     }
 
     // Clear EventSender user ID
@@ -522,6 +530,62 @@ class AppServicesImplementation extends AppServices {
   Future<void> updateAuthSettings(AuthSettings newAuthSettings) async {
     authSettings = newAuthSettings;
     await _authCache.putAuthSettings(newAuthSettings);
+  }
+
+  @override
+  Future<void> setActiveSalonId(String? salonId) async {
+    // Update ApiBaseHelper header (defensive)
+    try {
+      GetIt.I<ApiBaseHelper>().setHeader(AppStrings.xSalonIdHeader, salonId);
+    } catch (_) {
+      // ignore if ApiBaseHelper isn't registered
+    }
+
+    // Update in-memory authSettings and persist
+    if (authSettings == null) {
+      final AuthSettings newAuth = AuthSettings(activeSalonId: salonId);
+      await updateAuthSettings(newAuth);
+      return;
+    }
+
+    final Map<String, UserToken> authUserData = Map<String, UserToken>.from(
+      authSettings!.loggedUserData,
+    );
+
+    // Update the UserToken entry for the user identified as the "active user"
+    // in authSettings (preferred). Also update the in-memory current user id
+    // token entry if present and different. This ensures the token's salonId
+    // remains in sync with activeSalonId everywhere.
+    final String? authActiveUserId = authSettings!.activeUserId;
+    final String? currentUserId = user?.id;
+
+    if (authActiveUserId != null &&
+        authActiveUserId.isNotEmpty &&
+        authUserData.containsKey(authActiveUserId)) {
+      authUserData[authActiveUserId] = authUserData[authActiveUserId]!.copyWith(
+        salonId: salonId ?? '',
+      );
+    }
+
+    if (currentUserId != null &&
+        currentUserId.isNotEmpty &&
+        currentUserId != authActiveUserId &&
+        authUserData.containsKey(currentUserId)) {
+      authUserData[currentUserId] = authUserData[currentUserId]!.copyWith(
+        salonId: salonId ?? '',
+      );
+    }
+
+    logger.i(
+      'Updating active salon id to: $salonId in auth settings (authActiveUserId: $authActiveUserId, currentUserId: $currentUserId)',
+    );
+
+    final AuthSettings updated = authSettings!.copyWith(
+      activeSalonId: salonId,
+      loggedUserData: authUserData,
+    );
+
+    await updateAuthSettings(updated);
   }
 
   @override
@@ -727,31 +791,42 @@ class AppServicesImplementation extends AppServices {
     // Update salon property
     _salon = salon;
 
+    // Only update activeSalonId / header when:
+    //   1. activeSalonId is not yet set (first login / onboarding), OR
+    //   2. The incoming salon matches the one already marked active (safe refresh).
+    // Never overwrite an explicitly-selected branch ID with a different value
+    // from a routine salon-data refresh or a stale/wrong API response.
+    final String? currentActiveSalonId = authSettings?.activeSalonId;
+    final bool salonIdIsValid = (salon.id ?? '').isNotEmpty;
+    if (salonIdIsValid &&
+        (currentActiveSalonId == null ||
+            currentActiveSalonId.isEmpty ||
+            currentActiveSalonId == salon.id)) {
+      await setActiveSalonId(salon.id);
+    }
+    // If the salon id differs from activeSalonId we still ensure the header
+    // reflects the authoritative activeSalonId (not the refreshed salon).
+    else if (currentActiveSalonId != null && currentActiveSalonId.isNotEmpty) {
+      try {
+        GetIt.I<ApiBaseHelper>().setHeader(
+          AppStrings.xSalonIdHeader,
+          currentActiveSalonId,
+        );
+      } catch (_) {}
+    }
+
     // Ensure TimezoneConfig reflects the updated salon
     _ensureTimezoneConfigForCountry(salon.countryCode);
 
-    // Update salon ID in auth settings if it exists
-    if (authSettings != null) {
-      final String? userId = user?.id;
-      if (userId != null) {
-        final Map<String, UserToken> authUserData = Map<String, UserToken>.from(
-          authSettings!.loggedUserData,
-        );
-
-        if (authUserData.containsKey(userId)) {
-          // Update salon ID for the current user
-          final UserToken userToken = authUserData[userId]!;
-          authUserData[userId] = userToken.copyWith(salonId: salon.id ?? '');
-
-          // Update auth settings
-          await updateAuthSettings(
-            authSettings!.copyWith(
-              activeSalonId: salon.id,
-              loggedUserData: authUserData,
-            ),
-          );
-        }
-      }
+    // Update BaseView and Lists setup status so UI reflects the salon state
+    try {
+      updateSetupProgress(
+        isSpecialistsCompleted: salon.hasSpecialists ?? false,
+        isServicesCompleted: salon.hasServices ?? false,
+        isWorkingHoursCompleted: salon.hasWeekDays ?? false,
+      );
+    } catch (_) {
+      // defensive: ignore if cubits aren't registered yet
     }
 
     // Update salon settings if required
@@ -821,7 +896,9 @@ class AppServicesImplementation extends AppServices {
     return result.fold((ApiException error) => Left(error), (
       Tuple2<Salon?, User> data,
     ) async {
-      logger.i('requestCurrentUser Refreshed User: ${data.value2}\nRefreshed Salon: ${data.value1}');
+      logger.i(
+        'requestCurrentUser Refreshed User: ${data.value2}\nRefreshed Salon: ${data.value1}',
+      );
       await setUser(data.value2);
 
       if (data.value1 != null) {
@@ -829,11 +906,13 @@ class AppServicesImplementation extends AppServices {
       } else {
         _salon = null;
         if (authSettings != null) {
+          // Do NOT clear activeSalonId here.
+          // It may have been explicitly set by a concurrent branch-selection call
+          // (setActiveSalonId), and clearing it here would persistently wipe the
+          // header/auth state on every API hiccup.
+          // activeSalonId is only cleared on explicit logout via setActiveSalonId(null).
           await updateAuthSettings(
-            authSettings!.copyWith(
-              activeUserId: data.value2.id,
-              activeSalonId: null,
-            ),
+            authSettings!.copyWith(activeUserId: data.value2.id),
           );
         }
       }

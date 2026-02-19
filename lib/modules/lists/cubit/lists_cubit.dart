@@ -126,6 +126,13 @@ class ListsCubit extends Cubit<ListsState> {
         return false;
       }
 
+      // Update header immediately so in-flight requests use the selected branch
+      try {
+        await GetIt.I<AppServices>().setActiveSalonId(branchId);
+      } catch (_) {
+        // defensive: ignore if AppServices not available
+      }
+
       final Either<ApiException, Tuple2<Salon?, User>> refreshedResult =
           await _appServices.requestCurrentUser();
 
@@ -137,7 +144,9 @@ class ListsCubit extends Cubit<ListsState> {
       final Salon effectiveSalon = refreshedData?.value1 ?? branch;
       final User effectiveUser = refreshedData?.value2 ?? state.user;
 
-      if (refreshedData == null) {
+      // If the server returned null salon (race condition / API hiccup after
+      // selectActiveSalon), restore in-memory salon to avoid auth-guard redirect.
+      if (refreshedData == null || refreshedData.value1 == null) {
         await _appServices.updateSalon(branch);
       }
 

@@ -367,6 +367,8 @@ class UserRepository extends AbstractRepository {
           endpoint: Endpoints.me,
         );
 
+        logger.i('Get current user response: ${result.data}');
+
         final Map<String, dynamic> response =
             result.data ?? <String, dynamic>{};
 
@@ -393,20 +395,35 @@ class UserRepository extends AbstractRepository {
             if (userData.isNotEmpty) {
               user = User.fromResponse(userData);
             }
-          } catch (_) {
+          } catch (error, stackTrace) {
+            logger.e(
+              'Error parsing user data',
+              error: error,
+              stackTrace: stackTrace,
+            );
             user = null;
           }
 
           try {
             final Salon parsedSalon = Salon.fromResponse(response);
             salon = (parsedSalon.id ?? '').isNotEmpty ? parsedSalon : null;
-          } catch (_) {
+          } catch (error, stackTrace) {
+            logger.e(
+              'Error parsing salon data',
+              error: error,
+              stackTrace: stackTrace,
+            );
             salon = null;
           }
         }
 
         // Fallback endpoint for cases where /auth/me returns empty/invalid user payload.
+        // NOTE: keep the salon parsed from the primary response if present —
+        // only use the fallback to obtain the missing User object.
         if (user == null) {
+          logger.w(
+            'User not found in /auth/me included resources, calling fallback /auth/meUser',
+          );
           final Response<Map<String, dynamic>> fallbackResult =
               await apiBaseHelper.get(endpoint: Endpoints.meUser);
           final Map<String, dynamic> fallbackResponse =
@@ -415,7 +432,10 @@ class UserRepository extends AbstractRepository {
 
           if (fallbackData is Map<String, dynamic>) {
             user = User.fromResponse(fallbackData);
-            salon = null;
+            // Keep previously-parsed `salon` (if any) from the original response.
+            logger.i(
+              'Fallback /auth/meUser returned a user; retaining salon from initial /auth/me response: ${salon?.id}',
+            );
           }
         }
 

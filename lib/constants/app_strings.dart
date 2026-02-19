@@ -25,6 +25,9 @@ final class AppStrings {
   static const String thursday = 'Thursday';
   static const String saturday = 'Saturday';
   static const String deviceIdKey = 'device_id';
+
+  /// Header name for active salon id used in API requests.
+  static const String xSalonIdHeader = 'X-Salon-Id';
   static const String percentage = 'percentage';
   static const String salary = 'salary';
   static const String nullValue = 'null';
