@@ -23,6 +23,7 @@ import 'package:sharik_app_core/data/models/auth_settings.dart'
     show AuthSettings;
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/raw_contract.dart';
 import 'package:sharik_app_core/data/models/salon.dart';

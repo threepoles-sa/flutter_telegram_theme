@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -94,6 +95,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
   final FocusNode serviceTimeFocusNode = FocusNode();
   final FocusNode emailFocusNode = FocusNode();
   PlatformFile? pickedImage;
+  Timer? _codeTimer;
+  bool _showCodeCopied = false;
   final EdgeInsets itemPadding = const EdgeInsets.symmetric(vertical: 8);
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -132,6 +135,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
     phoneFocusNode.dispose();
     serviceTimeFocusNode.dispose();
     emailFocusNode.dispose();
+    _codeTimer?.cancel();
     super.dispose();
   }
 
@@ -1847,131 +1851,130 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   bool isSheetProcessing = false;
                                   return StatefulBuilder(
                                     builder: (BuildContext sbCtx, StateSetter sbSetState) => Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: <Widget>[
-                                          // Move to new contract view
-                                          Expanded(
-                                            child: ElevatedButton(
-                                              onPressed: isSheetProcessing
-                                                  ? null
-                                                  : () => PremiumHelper.wrapMethodWithPremium(
-                                                      () {
-                                                        if (isSheetProcessing)
-                                                          return;
-                                                        sbSetState(
-                                                          () =>
-                                                              isSheetProcessing =
-                                                                  true,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: <Widget>[
+                                        // Move to new contract view
+                                        Expanded(
+                                          child: ElevatedButton(
+                                            onPressed: isSheetProcessing
+                                                ? null
+                                                : () => PremiumHelper.wrapMethodWithPremium(
+                                                    () {
+                                                      if (isSheetProcessing)
+                                                        return;
+                                                      sbSetState(
+                                                        () =>
+                                                            isSheetProcessing =
+                                                                true,
+                                                      );
+                                                      try {
+                                                        appRouter.replace(
+                                                          NewContractRoute(
+                                                            specialistId:
+                                                                user.id ?? '',
+                                                            user: user,
+                                                          ),
                                                         );
-                                                        try {
-                                                          appRouter.replace(
-                                                            NewContractRoute(
-                                                              specialistId:
-                                                                  user.id ?? '',
-                                                              user: user,
-                                                            ),
+                                                      } finally {
+                                                        if (sbCtx is Element &&
+                                                            sbCtx.mounted) {
+                                                          sbSetState(
+                                                            () =>
+                                                                isSheetProcessing =
+                                                                    false,
                                                           );
-                                                        } finally {
-                                                          if (sbCtx
-                                                                  is Element &&
-                                                              sbCtx.mounted) {
-                                                            sbSetState(
-                                                              () =>
-                                                                  isSheetProcessing =
-                                                                      false,
-                                                            );
-                                                          }
                                                         }
-                                                      },
-                                                      context: sheetContext,
-                                                    ),
-                                              child: Text(
-                                                LocaleKeys.add_contract.tr(),
-                                              ),
+                                                      }
+                                                    },
+                                                    context: sheetContext,
+                                                  ),
+                                            child: Text(
+                                              LocaleKeys.add_contract.tr(),
                                             ),
                                           ),
-                                          kHorizontalSpace,
+                                        ),
+                                        kHorizontalSpace,
 
-                                          // Share app button
-                                          Expanded(
-                                            child:
-                                                BlocBuilder<
-                                                  SpecialistEditingCubit,
-                                                  SpecialistEditingState
-                                                >(
-                                                  builder:
-                                                      (
-                                                        BuildContext context,
-                                                        SpecialistEditingState
-                                                        state,
-                                                      ) => ElevatedButton(
-                                                        onPressed:
-                                                            isSheetProcessing
-                                                            ? null
-                                                            : () async {
-                                                                sbSetState(
-                                                                  () =>
-                                                                      isSheetProcessing =
-                                                                          true,
-                                                                );
-                                                                try {
-                                                                  // Build phone and message
-                                                                  final String
-                                                                  fullPhoneNumber =
-                                                                      '${state.selectedCountry.phoneCode}${phoneController.text}';
+                                        // Share app button
+                                        Expanded(
+                                          child:
+                                              BlocBuilder<
+                                                SpecialistEditingCubit,
+                                                SpecialistEditingState
+                                              >(
+                                                builder:
+                                                    (
+                                                      BuildContext context,
+                                                      SpecialistEditingState
+                                                      state,
+                                                    ) => ElevatedButton(
+                                                      onPressed:
+                                                          isSheetProcessing
+                                                          ? null
+                                                          : () async {
+                                                              sbSetState(
+                                                                () =>
+                                                                    isSheetProcessing =
+                                                                        true,
+                                                              );
+                                                              try {
+                                                                // Build phone and message
+                                                                final String
+                                                                fullPhoneNumber =
+                                                                    '${state.selectedCountry.phoneCode}${phoneController.text}';
 
-                                                                  final String
-                                                                  message = LocaleKeys.specialist_invitation_message.tr(
-                                                                    namedArgs:
-                                                                        <
-                                                                          String,
-                                                                          String
-                                                                        >{
-                                                                          'specialist_name':
-                                                                              nameController.text,
-                                                                          'specialist_phone_number':
-                                                                              fullPhoneNumber,
-                                                                          'app_url':
-                                                                              FirebaseRemoteConfig.instance
-                                                                                  .getString(
-                                                                                    RemoteConfigKeys.appUrl,
-                                                                                  )
-                                                                                  .isNotEmpty
-                                                                              ? FirebaseRemoteConfig.instance.getString(
+                                                                final String
+                                                                message = LocaleKeys.specialist_invitation_message.tr(
+                                                                  namedArgs:
+                                                                      <
+                                                                        String,
+                                                                        String
+                                                                      >{
+                                                                        'specialist_name':
+                                                                            nameController.text,
+                                                                        'specialist_phone_number':
+                                                                            fullPhoneNumber,
+                                                                        'app_url':
+                                                                            FirebaseRemoteConfig.instance
+                                                                                .getString(
                                                                                   RemoteConfigKeys.appUrl,
                                                                                 )
-                                                                              : AppStrings.invitationUrl,
-                                                                        },
-                                                                  );
+                                                                                .isNotEmpty
+                                                                            ? FirebaseRemoteConfig.instance.getString(
+                                                                                RemoteConfigKeys.appUrl,
+                                                                              )
+                                                                            : AppStrings.invitationUrl,
+                                                                      },
+                                                                );
 
-                                                                  await _shareViaWhatsAppOrFallback(
-                                                                    message,
-                                                                    fullPhoneNumber,
+                                                                await _shareViaWhatsAppOrFallback(
+                                                                  message,
+                                                                  fullPhoneNumber,
+                                                                );
+                                                              } finally {
+                                                                if (sbCtx
+                                                                        is Element &&
+                                                                    sbCtx
+                                                                        .mounted) {
+                                                                  sbSetState(
+                                                                    () => isSheetProcessing =
+                                                                        false,
                                                                   );
-                                                                } finally {
-                                                                  if (sbCtx
-                                                                          is Element &&
-                                                                      sbCtx
-                                                                          .mounted) {
-                                                                    sbSetState(
-                                                                      () => isSheetProcessing =
-                                                                          false,
-                                                                    );
-                                                                  }
                                                                 }
-                                                              },
-                                                        style:
-                                                            kElevatedOutlinedButtonTheme,
-                                                        child: Text(
-                                                          LocaleKeys.share_app
-                                                              .tr(),
-                                                        ),
+                                                              }
+                                                            },
+                                                      style:
+                                                          kElevatedOutlinedButtonTheme,
+                                                      child: Text(
+                                                        LocaleKeys.share_app
+                                                            .tr(),
                                                       ),
-                                                ),
-                                          ),
-                                        ],
-                                      ),
+                                                    ),
+                                              ),
+                                        ),
+                                      ],
+                                    ),
                                   );
                                 })(),
                               ),
@@ -2017,20 +2020,17 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
-                  SvgPicture.asset(
-                    AppStrings.successfulAddingImage,
-                    height: 120,
-                    width: 120,
+                  Lottie.asset(
+                    AppStrings.warningLottie,
+                    repeat: false,
+                    frameRate: FrameRate.max,
+                    height: 200,
+                    filterQuality: FilterQuality.high,
                   ),
                   Text(
-                    LocaleKeys.join_request_sent_congrats.tr(),
+                    LocaleKeys.cannot_invite_user_other_salon.tr(),
                     textAlign: TextAlign.center,
                     style: textTheme.headlineMedium,
-                  ),
-                  Text(
-                    LocaleKeys.join_request_sent_success.tr(),
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodyLarge?.copyWith(color: kGrayColor500),
                   ),
                 ],
               ),
@@ -2044,56 +2044,102 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                 bool isInviteProcessing = false;
                 return StatefulBuilder(
                   builder: (BuildContext sbCtx, StateSetter sbSetState) => Row(
-                      spacing: 16,
-                      children: <Widget>[
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed:
-                                invitationKey.isBlank || isInviteProcessing
-                                ? null
-                                : () async {
-                                    sbSetState(() => isInviteProcessing = true);
-                                    try {
-                                      await Clipboard.setData(
-                                        ClipboardData(text: invitationKey),
-                                      );
-                                      HapticFeedback.lightImpact();
-                                    } finally {
-                                      if (sbCtx is Element && sbCtx.mounted) {
-                                        sbSetState(
-                                          () => isInviteProcessing = false,
-                                        );
-                                      }
-                                    }
-                                  },
-                            child: Text(LocaleKeys.copy_invite_link.tr()),
-                          ),
-                        ),
+                    spacing: 16,
+                    children: <Widget>[
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: invitationKey.isBlank || isInviteProcessing
+                              ? null
+                              : () async {
+                                  sbSetState(() => isInviteProcessing = true);
+                                  try {
+                                    await Clipboard.setData(
+                                      ClipboardData(text: invitationKey),
+                                    );
+                                    HapticFeedback.lightImpact();
 
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed:
-                                invitationKey.isBlank || isInviteProcessing
-                                ? null
-                                : () async {
-                                    sbSetState(() => isInviteProcessing = true);
-                                    try {
-                                      await SharePlus.instance.share(
-                                        ShareParams(text: invitationKey),
+                                    setState(() {
+                                      _showCodeCopied = true;
+                                    });
+
+                                    _codeTimer?.cancel();
+                                    _codeTimer = Timer(
+                                      const Duration(seconds: 3),
+                                      () {
+                                        if (!mounted) {
+                                          return;
+                                        }
+                                        setState(() {
+                                          _showCodeCopied = false;
+                                        });
+                                      },
+                                    );
+                                  } finally {
+                                    if (sbCtx is Element && sbCtx.mounted) {
+                                      sbSetState(
+                                        () => isInviteProcessing = false,
                                       );
-                                    } finally {
-                                      if (sbCtx is Element && sbCtx.mounted) {
-                                        sbSetState(
-                                          () => isInviteProcessing = false,
-                                        );
-                                      }
                                     }
-                                  },
-                            child: Text(LocaleKeys.share_app.tr()),
+                                  }
+                                },
+                          child: SuperAnimatedListSwitcher(
+                            currentIndex: _showCodeCopied ? 1 : 0,
+                            animations: <SuperAnimationStep>[
+                              const SuperAnimationStep.fade(),
+                              const SuperAnimationStep.scale(
+                                curve: Curves.easeInOut,
+                              ),
+                            ],
+                            items: <Widget>[
+                              // Copy code state
+                              Row(
+                                spacing: 8,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: <Widget>[
+                                  const Icon(Icons.copy),
+                                  Text(LocaleKeys.copy_code.tr()),
+                                ],
+                              ),
+
+                              // Copied state
+                              Row(
+                                spacing: 8,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: <Widget>[
+                                  const Icon(Icons.check),
+                                  Text(LocaleKeys.code_copied.tr()),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: invitationKey.isBlank || isInviteProcessing
+                              ? null
+                              : () async {
+                                  sbSetState(() => isInviteProcessing = true);
+                                  try {
+                                    await SharePlus.instance.share(
+                                      ShareParams(text: invitationKey),
+                                    );
+                                  } finally {
+                                    if (sbCtx is Element && sbCtx.mounted) {
+                                      sbSetState(
+                                        () => isInviteProcessing = false,
+                                      );
+                                    }
+                                  }
+                                },
+                          child: Text(LocaleKeys.share_app.tr()),
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               })(),
             ),
@@ -2110,8 +2156,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
     // Ensure invitation key is loaded first (fire-and-wait so sheet can show it immediately)
     cubit.loadPublicInvitationKey();
 
-    // Replace current route first as requested, then show the confirmation sheet
-    context.router.replace(const UsersToOrganizationJoinRequestsRoute());
+    // // Replace current route first as requested, then show the confirmation sheet
+    // context.router.replace(const UsersToOrganizationJoinRequestsRoute());
 
     // Use the app-level navigator context (new route's context) to show the sheet
     final BuildContext? navCtx =

@@ -78,26 +78,35 @@ class UsersToOrganizationJoinRequestsCubit
     emit(state.copyWith(isPublicLinkBusy: busy));
   }
 
-  Future<void> manage({
+  Future<Either<String, void>> manage({
     required String invitationId,
     required InvitationRequestResponse action,
   }) async {
     emit(state.copyWith(manageStatus: RequestStatus.loading));
+
     final Either<ApiException, void> result = await _salonRepository
         .manageSalonInvitation(invitationId: invitationId, action: action);
 
-    emit(
-      result.fold(
-        (ApiException l) => state.copyWith(
-          manageStatus: RequestStatus.failure,
-          manageError: l.message,
-        ),
-        (_) => state.copyWith(manageStatus: RequestStatus.success),
-      ),
+    final Either<String, void> returnResult = result.fold(
+      (ApiException l) {
+        emit(
+          state.copyWith(
+            manageStatus: RequestStatus.failure,
+            manageError: l.message,
+          ),
+        );
+        return left(l.message);
+      },
+      (_) {
+        emit(state.copyWith(manageStatus: RequestStatus.success));
+        return right(null);
+      },
     );
 
     if (state.manageStatus == RequestStatus.success) {
       await load();
     }
+
+    return returnResult;
   }
 }

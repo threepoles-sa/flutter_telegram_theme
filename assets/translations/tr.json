@@ -298,6 +298,7 @@
   "join_request_sent": "Salona katılma talebi gönderildi",
   "join_request_sent_success": "Katılma isteği başarıyla gönderildi",
   "join_request_sent_congrats": "Tebrikler! Katılma talebi gönderildi",
+  "cannot_invite_user_other_salon": "Bu kullanıcıya davet gönderemezsiniz çünkü zaten başka bir salonun üyesidir. Katılma talebi göndermesi için davet bağlantısını paylaşabilirsiniz.",
   "join_requests_received": "Alınan katılma istekleri",
   "example_text": "Örnek metin",
   "reject": "Reddet",

@@ -298,6 +298,7 @@
   "join_request_sent": "Isang kahilingan para sumali sa salon ang naipadala",
   "join_request_sent_success": "Matagumpay na naipadala ang kahilingan na sumali",
   "join_request_sent_congrats": "Congratulations! Naipadala na ang kahilingan na sumali",
+  "cannot_invite_user_other_salon": "Hindi mo maaaring magpadala ng paanyaya sa user na ito dahil miyembro na siya ng ibang salon. Maaari mong ibahagi ang link ng paanyaya para makahiling siyang sumali.",
   "join_requests_received": "Mga natanggap na kahilingan na sumali",
   "example_text": "Halimbawa ng teksto",
   "reject": "Tanggihan",

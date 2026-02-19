@@ -298,6 +298,7 @@
   "join_request_sent": "Une demande pour rejoindre le salon a été envoyée",
   "join_request_sent_success": "Demande d'adhésion envoyée avec succès",
   "join_request_sent_congrats": "Félicitations ! La demande d'adhésion a été envoyée",
+  "cannot_invite_user_other_salon": "Vous ne pouvez pas envoyer une invitation à cet utilisateur car il est déjà membre d'un autre salon. Vous pouvez partager le lien d'invitation afin qu'il puisse demander à rejoindre.",
   "join_requests_received": "Demandes d'adhésion reçues",
   "example_text": "Exemple de texte",
   "reject": "Refuser",

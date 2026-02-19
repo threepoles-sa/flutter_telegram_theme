@@ -3,13 +3,16 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:lottie/lottie.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/branches/widgets/organization_card.dart';
 import 'package:salon_template/modules/join_salon/cubit/join_salon_cubit.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -105,29 +108,27 @@ class _JoinSalonScaffold extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context, TextTheme textTheme) {
-    // Loading the invitation details
-    if (state.status == RequestStatus.loading) {
-      return _LoadingBody();
-    }
 
     // Error loading invitation
     if (state.status == RequestStatus.failure) {
       return Center(
         child: Column(
+          spacing: 20,
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Theme.of(context).colorScheme.error,
+            Lottie.asset(
+              AppStrings.errorLottie,
+              width: 150,
+              height: 150,
             ),
-            kGap20,
+            
             Text(
               state.errorMessage ?? LocaleKeys.error_happened.tr(),
               style: textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
-            kGap20,
+            
+            // Retry button (only if salon code is available, otherwise user has no way to fix the error)
             OutlinedButton(
               onPressed: salonCode != null
                   ? () => cubit.loadInvitation(salonCode: salonCode!)
@@ -154,14 +155,18 @@ class _JoinSalonScaffold extends StatelessWidget {
         kGap20,
 
         // Organisation preview card
-        if (organization != null)
-          OrganizationCard(
-            organization: organization,
-            isExpanded: true,
-            onSelect: () {},
-          )
-        else
-          _LoadingBody(),
+        organization == null || state.status == RequestStatus.loading
+            ? OrganizationCard(
+                organization: DummyData.organizations.first,
+                isLoading: true,
+                isExpanded: false,
+                onSelect: () {},
+              )
+            : OrganizationCard(
+                organization: organization,
+                isExpanded: true,
+                onSelect: () {},
+              ),
 
         const Spacer(),
 
@@ -190,10 +195,4 @@ class _JoinSalonScaffold extends StatelessWidget {
 
     return Organization(id: salon.id, name: salon.name, salons: <Salon>[salon]);
   }
-}
-
-class _LoadingBody extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator());
 }

@@ -14,16 +14,16 @@ import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
-import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/public_registration/cubit/public_registration_cubit.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -70,9 +70,6 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
   PlatformFile? _pickedImage;
   final EdgeInsets _itemPadding = const EdgeInsets.symmetric(vertical: 8);
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-
-  /// Whether registration succeeded – shows a success UI instead of the form.
-  bool _registrationSuccess = false;
 
   @override
   void initState() {
@@ -154,7 +151,9 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
         ),
         onGranted: () async {
           final Contact? contact = await FlutterContacts.openExternalPick();
-          if (contact == null) return;
+          if (contact == null) {
+            return;
+          }
 
           if (contact.displayName.isNotEmpty) {
             _nameController.text = contact.displayName;
@@ -235,9 +234,13 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
     BuildContext context,
     PublicRegistrationState state,
   ) async {
-    if (state.requestStatus.isLoading) return;
+    if (state.requestStatus.isLoading) {
+      return;
+    }
 
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
 
     final String salonCode = widget.salonCode ?? '';
     if (salonCode.isBlank) {
@@ -261,12 +264,26 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
           image: _pickedImage,
         );
 
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      return;
+    }
 
     result.fold(
       (ApiException l) => context.showErrorSnackBar(message: l.message),
-      (User _) {
-        setState(() => _registrationSuccess = true);
+      (User _) async {
+        final BuildContext? rootContext =
+            globalAppRouter.navigatorKey.currentContext;
+        await context.router.maybePop();
+        if (rootContext == null || !rootContext.mounted) {
+          return;
+        }
+        CustomBottomSheet.show(
+          rootContext,
+          height: 350,
+          onConfirm: (BuildContext ctx) => Navigator.of(ctx).maybePop(),
+          confirmText: LocaleKeys.done.tr(),
+          widget: (BuildContext _) => const _SuccessView(),
+        );
       },
     );
   }
@@ -300,15 +317,7 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
               ),
             ],
             child: Builder(
-              builder: (BuildContext ctx) {
-                if (_registrationSuccess) {
-                  return _SuccessView(
-                    onDone: () => ctx.appRouter.replaceAll(
-                      <PageRouteInfo<Object?>>[OnboardingRoute()],
-                    ),
-                  );
-                }
-                return _FormBody(
+              builder: (BuildContext ctx) => _FormBody(
                   formKey: _formKey,
                   itemPadding: _itemPadding,
                   nameController: _nameController,
@@ -326,8 +335,7 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
                   onImagePicked: (PlatformFile file) {
                     _pickedImage = file;
                   },
-                );
-              },
+                ),
             ),
           ),
         ).webMax(),
@@ -403,7 +411,9 @@ class _FormBody extends StatelessWidget {
                               final PlatformFile? imageFile = state.image;
                               return GestureDetector(
                                 onTap: () async {
-                                  if (state.requestStatus.isLoading) return;
+                                  if (state.requestStatus.isLoading) {
+                                    return;
+                                  }
                                   final Either<String, FilePickerResult?>
                                   value = await DeviceHelper.pickImage();
                                   value.fold(
@@ -876,9 +886,7 @@ class _FormBody extends StatelessWidget {
 // ─── success view ─────────────────────────────────────────────────────────────
 
 class _SuccessView extends StatelessWidget {
-  final VoidCallback onDone;
-
-  const _SuccessView({required this.onDone});
+  const _SuccessView();
 
   @override
   Widget build(BuildContext context) {

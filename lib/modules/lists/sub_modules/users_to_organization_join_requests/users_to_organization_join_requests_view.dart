@@ -53,7 +53,7 @@ class _UsersToOrganizationJoinRequestsViewState
     required String message,
     required String confirmText,
     InvitationRequestResponse action = InvitationRequestResponse.accept,
-    Future<void> Function()? onConfirmAction,
+    Future<Either<String, void>> Function()? onConfirmAction,
   }) async {
     bool isLoading = false;
     final dynamic result = await CustomBottomSheet.show(
@@ -120,25 +120,18 @@ class _UsersToOrganizationJoinRequestsViewState
                           setState(() => isLoading = true);
 
                           try {
-                            await onConfirmAction.call();
+                            final Either<String, void> actionResult =
+                                await onConfirmAction.call();
 
-                            // Check cubit state for outcome (manage runs via cubit)
-                            final UsersToOrganizationJoinRequestsState
-                            curState = sheetContext
-                                .read<UsersToOrganizationJoinRequestsCubit>()
-                                .state;
-
-                            if (curState.manageStatus ==
-                                RequestStatus.success) {
-                              Navigator.of(sheetContext).maybePop(true);
-                            } else {
-                              sheetContext.showErrorSnackBar(
-                                message:
-                                    curState.manageError ??
-                                    LocaleKeys.error_happened.tr(),
-                              );
-                              setState(() => isLoading = false);
-                            }
+                            actionResult.fold(
+                              (String error) {
+                                sheetContext.showErrorSnackBar(message: error);
+                                setState(() => isLoading = false);
+                              },
+                              (_) {
+                                Navigator.of(sheetContext).maybePop(true);
+                              },
+                            );
                           } catch (_) {
                             sheetContext.showErrorSnackBar(
                               message: LocaleKeys.error_happened.tr(),
@@ -624,7 +617,7 @@ class _UsersToOrganizationJoinRequestsViewState
                                                   invitation: inv,
                                                   action:
                                                       InvitationRequestResponse
-                                                          .cancel,
+                                                          .reject,
                                                   salonId: salonId,
                                                   currentUserId: userId,
                                                 ),

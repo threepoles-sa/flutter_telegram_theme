@@ -298,6 +298,7 @@
   "join_request_sent": "Ang hangyo nga moapil sa salon gipadala na",
   "join_request_sent_success": "Malampuson nga napadala ang hangyo sa pag-apil",
   "join_request_sent_congrats": "Congratulations! Ang hangyo sa pag-apil napadala na",
+  "cannot_invite_user_other_salon": "Dili nimo maipadala ang imbitasyon sa kini nga user kay miyembro na siya sa lain nga salon. Mahimo nimo i-share ang invitation link aron siya makapangayo og pag-apil.",
   "join_requests_received": "Mga nadawat nga hangyo sa pag-apil",
   "example_text": "Pananglitan nga teksto",
   "reject": "Balibara",
