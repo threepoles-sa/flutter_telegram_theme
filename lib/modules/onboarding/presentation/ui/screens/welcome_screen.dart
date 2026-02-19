@@ -365,10 +365,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             .create_new_salon_account
                                             .tr(),
                                         isLoading: false,
-                                        bgColor: Colors.white,
-                                        textColor: kOnBoardingPrimaryColor,
-                                        outlined: true,
-                                        borderColor: kOnBoardingPrimaryColor,
+                                        bgColor: kOnBoardingPrimaryColor,
+                                        textColor: Colors.white,
                                         isEnabled: !loginState.isLoading,
                                         onPressed: () {
                                           // Track register_click event
@@ -406,8 +404,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   child: IndicatorButton(
                                     text: LocaleKeys.login.tr(),
                                     isLoading: loginState.isLoading,
-                                    bgColor: kOnBoardingPrimaryColor,
-                                    textColor: Colors.white,
+                                    bgColor: Colors.white,
+                                    textColor: kOnBoardingPrimaryColor,
+                                    outlined: true,
+                                    borderColor: kOnBoardingPrimaryColor,
                                     isEnabled: !loginState.isLoading,
                                     onPressed: () async {
                                       // If not in login mode, animate into it by first
