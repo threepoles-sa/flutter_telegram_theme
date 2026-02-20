@@ -210,105 +210,109 @@ class _OrganizationRow extends StatelessWidget {
           ),
         ),
 
-        Column(
-          // spacing: 12,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // Salon name
-            Skeleton.shade(
-              child: Text(
-                salon?.name ?? '',
-                textAlign: TextAlign.start,
-                style: const TextStyle(fontSize: 17),
-              ),
-            ),
-
-            // Salon address
-            if (address.isNotEmpty)
+        Expanded(
+          child: Column(
+            // spacing: 12,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Salon name
               Skeleton.shade(
                 child: Text(
-                  address,
+                  salon?.name ?? '',
                   textAlign: TextAlign.start,
-                  style: const TextStyle(fontSize: 10),
+                  style: const TextStyle(fontSize: 17),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
 
-            // Salon rating
-          ],
+              // Salon address
+              if (address.isNotEmpty)
+                Skeleton.shade(
+                  child: Text(
+                    address,
+                    textAlign: TextAlign.start,
+                    style: const TextStyle(fontSize: 10),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+
+              // Salon rating
+            ],
+          ),
         ),
         kGap0,
 
-        Expanded(
-          child: IntrinsicHeight(
-            child: Column(
-              spacing: 5,
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.max,
-              children: <Widget>[
-                if (actionType != OrganizationRowAction.none)
-                  Align(
-                    alignment: AlignmentDirectional.bottomEnd,
-                    child: actionType == OrganizationRowAction.expand
-                        ? Skeleton.ignore(
-                            child: ElevatedButton(
-                              onPressed: onSelect,
-                              style: ElevatedButton.styleFrom(
-                                fixedSize: const Size(100, 36),
-                                minimumSize: const Size(100, 36),
-                              ),
-                              child: Text(LocaleKeys.enter.tr()),
+        IntrinsicHeight(
+          child: Column(
+            spacing: 5,
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.max,
+            children: <Widget>[
+              if (actionType != OrganizationRowAction.none)
+                Align(
+                  alignment: AlignmentDirectional.bottomEnd,
+                  child: actionType == OrganizationRowAction.expand
+                      ? Skeleton.ignore(
+                          child: ElevatedButton(
+                            onPressed: onSelect,
+                            style: ElevatedButton.styleFrom(
+                              fixedSize: const Size(100, 36),
+                              minimumSize: const Size(100, 36),
                             ),
-                          )
-                        : isActiveBranch
-                        ? Container(
-                            width: 100,
-                            height: 36,
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: colorScheme.primaryContainer,
-                              borderRadius: kDefaultRadius,
+                            child: Text(LocaleKeys.enter.tr()),
+                          ),
+                        )
+                      : isActiveBranch
+                      ? Container(
+                          width: 100,
+                          height: 36,
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primaryContainer,
+                            borderRadius: kDefaultRadius,
+                          ),
+                          child: Text(
+                            LocaleKeys.active.tr(),
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w500,
                             ),
-                            child: Text(
-                              LocaleKeys.active.tr(),
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              textAlign: TextAlign.center,
+                            textAlign: TextAlign.center,
+                          ),
+                        )
+                      : Skeleton.ignore(
+                          child: ElevatedButton(
+                            onPressed: switchingBranchId != null
+                                ? null
+                                : onSelect,
+                            style: ElevatedButton.styleFrom(
+                              fixedSize: const Size(100, 36),
+                              minimumSize: const Size(100, 36),
                             ),
-                          )
-                        : Skeleton.ignore(
-                            child: ElevatedButton(
-                              onPressed: switchingBranchId != null
-                                  ? null
-                                  : onSelect,
-                              style: ElevatedButton.styleFrom(
-                                fixedSize: const Size(100, 36),
-                                minimumSize: const Size(100, 36),
-                              ),
-                              child: SuperAnimatedListSwitcher(
-                                currentIndex: switchingBranchId == salon?.id
-                                    ? 1
-                                    : 0,
-                                items: <Widget>[
-                                  Text(
-                                    LocaleKeys.enter.tr(),
-                                    key: const ValueKey<int>(0),
-                                  ),
-                                  LoadingAnimationWidget.staggeredDotsWave(
-                                    key: const ValueKey<int>(1),
-                                    size: 26,
-                                    color: colorScheme.onSecondary,
-                                  ),
-                                ],
-                              ),
+                            child: SuperAnimatedListSwitcher(
+                              currentIndex: switchingBranchId == salon?.id
+                                  ? 1
+                                  : 0,
+                              items: <Widget>[
+                                Text(
+                                  LocaleKeys.enter.tr(),
+                                  key: const ValueKey<int>(0),
+                                ),
+                                LoadingAnimationWidget.staggeredDotsWave(
+                                  key: const ValueKey<int>(1),
+                                  size: 26,
+                                  color: colorScheme.onSecondary,
+                                ),
+                              ],
                             ),
                           ),
-                  ),
-              ],
-            ),
+                        ),
+                ),
+            ],
           ),
         ),
       ],
