@@ -65,21 +65,43 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
         ? subscriptionUrl
         : AppStrings.subscriptionManagementUrl;
 
+    // grab services and identifiers once; they'll be used throughout the method
+    final AppServices appServices = GetIt.I<AppServices>();
+    final String phoneNumber = appServices.user?.phoneNumber ?? '';
+    final String dialCode = appServices.user?.dialCode ?? '';
+
     if (!isWebAuthEnabled) {
       eventSender?.addEvent(
         AnalyticsEvent(eventTags.redirectToWebFromSubscription),
       );
-      await launchUrl(
-        Uri.parse(finalUrl),
-        mode: LaunchMode.externalApplication,
-      );
-      if (!isClosed) {
-        emit(state.copyWith(webAuthStatus: RequestStatus.success));
+
+      try {
+        final Uri baseUri = Uri.parse(finalUrl);
+        final Uri uri = baseUri.replace(
+          queryParameters: <String, dynamic>{
+            ...baseUri.queryParameters,
+            'phone': phoneNumber,
+            'dialCode': dialCode,
+          },
+        );
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (!isClosed) {
+          emit(state.copyWith(webAuthStatus: RequestStatus.success));
+        }
+      } catch (e) {
+        if (context.mounted) {
+          CustomSnackBar.error(
+            context,
+            message: LocaleKeys.error_happened.tr(),
+          );
+        }
+        if (!isClosed) {
+          emit(state.copyWith(webAuthStatus: RequestStatus.failure));
+        }
       }
       return;
     }
 
-    final AppServices appServices = GetIt.I<AppServices>();
     final UserRepository userRepository = UserRepository(
       apiBaseHelper: GetIt.I<ApiBaseHelper>(),
       userId: appServices.user?.id ?? '0',
@@ -91,9 +113,6 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
           userId: appServices.user?.id ?? '0',
           salonId: appServices.salon?.id ?? '0',
         );
-
-    final String phoneNumber = appServices.user?.phoneNumber ?? '';
-    final String dialCode = appServices.user?.dialCode ?? '966';
 
     try {
       bool hasPassword = false;
