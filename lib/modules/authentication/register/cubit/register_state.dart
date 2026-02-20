@@ -13,6 +13,9 @@ class RegisterState extends Equatable {
 
   final Country selectedCountry;
 
+  /// The current onboarding flow type (standard, newBranch, newOrganization).
+  final OnboardingFlowType flowType;
+
   /// OTP-related fields for onboarding integration
   final String? otpDialCode;
   final String? otpPhoneNumber;
@@ -35,6 +38,7 @@ class RegisterState extends Equatable {
 
   const RegisterState({
     required this.selectedCountry,
+    this.flowType = OnboardingFlowType.standard,
     this.requestStatus = RequestStatus.initial,
     this.salonName,
     this.phoneNumber,
@@ -79,7 +83,10 @@ class RegisterState extends Equatable {
     bool clearOtpData = false,
     Uint8List? commercialRegisterByte,
     Country? selectedCountry,
+    OnboardingFlowType? flowType,
   }) => RegisterState(
+    selectedCountry: selectedCountry ?? this.selectedCountry,
+    flowType: flowType ?? this.flowType,
     requestStatus: requestStatus ?? this.requestStatus,
     salonName: salonName ?? this.salonName,
     phoneNumber: phoneNumber ?? this.phoneNumber,
@@ -97,7 +104,6 @@ class RegisterState extends Equatable {
     currentFocusNode: currentFocusNode == null && clearCurrentFocusNode
         ? null
         : currentFocusNode ?? this.currentFocusNode,
-    selectedCountry: selectedCountry ?? this.selectedCountry,
     otpDialCode: clearOtpData ? null : (otpDialCode ?? this.otpDialCode),
     otpPhoneNumber: clearOtpData
         ? null
@@ -130,6 +136,7 @@ class RegisterState extends Equatable {
     isPhoneNumberValid,
     isReferralCodeValid,
     selectedCountry,
+    flowType,
     currentFocusNode,
     otpDialCode,
     otpPhoneNumber,

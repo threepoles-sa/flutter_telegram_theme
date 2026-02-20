@@ -12,6 +12,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/staggered_animation_item.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -97,9 +98,17 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                 StaggeredAnimationItem(
                   delay: const Duration(milliseconds: 700),
                   child: Center(
-                    child: Text(
-                      LocaleKeys.create_new_salon_account.tr(),
-                      style: OnboardingStyles.headlineStyle(context),
+                    child: BlocBuilder<RegisterCubit, RegisterState>(
+                      builder: (BuildContext context, RegisterState state) {
+                        final String title =
+                            state.flowType == OnboardingFlowType.newBranch
+                            ? LocaleKeys.create_salon_branch.tr()
+                            : LocaleKeys.create_new_salon_account.tr();
+                        return Text(
+                          title,
+                          style: OnboardingStyles.headlineStyle(context),
+                        );
+                      },
                     ),
                   ),
                 ),

@@ -61,6 +61,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                ? CountryParser.parsePhoneCode(initialCountryCode ?? '966')
                : CountryHelper.getInitialPhoneCountry(),
            phoneNumber: initialPhoneNumber,
+           flowType: flowType,
          ),
        ) {
     if (initialPhoneNumber.isNotBlank) {

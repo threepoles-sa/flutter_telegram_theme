@@ -203,6 +203,7 @@
   "sat": "Cmt",
   "you_should_select_day": "Bir gün seçmelisiniz",
   "success": "başarı",
+  "create_salon_branch": "Salon şubesi oluştur",
   "branch_created_successfully": "Şube başarıyla oluşturuldu",
   "organization_created_successfully": "Kuruluş başarıyla oluşturuldu",
   "opening_hours_updated": "Çalışma saatleri güncellendi",
@@ -1651,5 +1652,9 @@
   "place_name_mismatch": "İsim uyuşmuyor: Salon '{salonName}' ile yer '{placeName}' eşleşmiyor",
   "invalid_google_maps_url": "Geçersiz Google Haritalar URL'si. Lütfen geçerli bir URL girin.",
   "could_not_fetch_place": "Yer getirilemedi. Lütfen tekrar deneyin.",
-  "place_id_empty": "Doğrulamak için lütfen bir Google Haritalar URL'si girin."
+  "place_id_empty": "Doğrulamak için lütfen bir Google Haritalar URL'si girin.",
+  "gallery": {
+    "order": "Sırala",
+    "order_images": "Resimleri Sırala"
+  }
 }

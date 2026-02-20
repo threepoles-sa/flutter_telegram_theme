@@ -203,6 +203,7 @@
   "sat": "sam",
   "you_should_select_day": "Vous devez sélectionner un jour",
   "success": "Succès",
+  "create_salon_branch": "Créer une succursale de salon",
   "branch_created_successfully": "Succursale créée avec succès",
   "organization_created_successfully": "Organisation créée avec succès",
   "opening_hours_updated": "Heures de travail mises à jour",
@@ -1651,5 +1652,9 @@
   "place_name_mismatch": "Correspondance du nom incorrecte : Le salon '{salonName}' ne correspond pas au lieu '{placeName}'",
   "invalid_google_maps_url": "URL Google Maps invalide. Veuillez entrer une URL valide.",
   "could_not_fetch_place": "Lieu introuvable. Veuillez vérifier l'URL et réessayer.",
-  "place_id_empty": "Veuillez entrer une URL Google Maps pour vérifier."
+  "place_id_empty": "Veuillez entrer une URL Google Maps pour vérifier.",
+  "gallery": {
+    "order": "Trier",
+    "order_images": "Trier les images"
+  }
 }

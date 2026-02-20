@@ -203,6 +203,7 @@
   "sat": "ہفتہ",
   "you_should_select_day": "آپ کو ایک دن منتخب کرنا چاہیے۔",
   "success": "کامیابی",
+  "create_salon_branch": "سلون برانچ بنائیں",
   "branch_created_successfully": "شاخ کامیابی کے ساتھ بن گئی",
   "organization_created_successfully": "ادارہ کامیابی کے ساتھ بن گیا",
   "opening_hours_updated": "کام کے اوقات اپ ڈیٹ ہو گئے",
@@ -1650,5 +1651,9 @@
   "place_name_mismatch": "نام مماثل نہیں: سیلون '{salonName}' جگہ '{placeName}' سے مماثل نہیں ہے",
   "invalid_google_maps_url": "غلط گوگل میپس URL۔ براہ کرم درست URL درج کریں۔",
   "could_not_fetch_place": "جگہ حاصل نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔",
-  "place_id_empty": "تصدیق کے لیے براہ کرم گوگل میپس URL درج کریں۔"
+  "place_id_empty": "تصدیق کے لیے براہ کرم گوگل میپس URL درج کریں۔",
+  "gallery": {
+    "order": "ترتیب",
+    "order_images": "تصاویر ترتیب دیں"
+  }
 }

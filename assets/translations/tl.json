@@ -203,6 +203,7 @@
   "sat": "Sab",
   "you_should_select_day": "Dapat kang pumili ng araw",
   "success": "tagumpay",
+  "create_salon_branch": "Lumikha ng sangay ng salon",
   "branch_created_successfully": "Matagumpay na nalikha ang sangay",
   "organization_created_successfully": "Matagumpay na nalikha ang organisasyon",
   "opening_hours_updated": "Na-update ang oras ng trabaho",
@@ -1651,5 +1652,9 @@
   "place_name_mismatch": "Hindi tumutugma ang pangalan: Ang salon '{salonName}' ay hindi tumutugma sa lugar '{placeName}'",
   "invalid_google_maps_url": "Hindi wastong Google Maps URL. Mangyaring maglagay ng wastong URL.",
   "could_not_fetch_place": "Hindi makuha ang lugar. Pakisubukan ulit.",
-  "place_id_empty": "Mangyaring maglagay ng Google Maps URL para ma-verify."
+  "place_id_empty": "Mangyaring maglagay ng Google Maps URL para ma-verify.",
+  "gallery": {
+    "order": "Ayusin",
+    "order_images": "Ayusin ang mga Larawan"
+  }
 }

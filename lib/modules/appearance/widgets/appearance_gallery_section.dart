@@ -278,7 +278,7 @@ class AppearanceGallerySection extends StatelessWidget {
           SvgPicture.asset(AppStrings.orderIcon, width: 20, height: 20),
           const SizedBox(height: 8),
           Text(
-            LocaleKeys.galleryOrder.tr(),
+            LocaleKeys.gallery_order.tr(),
             style: context.textTheme.bodyLarge?.copyWith(
               fontWeight: FontWeight.w600,
             ),
