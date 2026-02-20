@@ -156,6 +156,15 @@ class _NavigationBarViewState extends State<NavigationBarView> {
                     context.read<NavigationCubit>().changePage(newIndex),
               );
 
+          // Keep a consistent widget subtree so `AdaptiveNavigationScaffold`
+          // remains mounted and its AnimationController can animate when
+          // `isNavBarVisible` changes. If `ReservationManagementCubit` is
+          // registered we always use a BlocBuilder that returns the same
+          // `AdaptiveNavigationScaffold` instance but with a different
+          // `isNavBarVisible` value depending on whether we're currently on
+          // the Reservations tab.
+          final bool isOnReservationsTab = canViewAppointments && index == 1;
+
           if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
             final ReservationManagementCubit resCubit =
                 GetIt.I<ReservationManagementCubit>();
@@ -171,13 +180,19 @@ class _NavigationBarViewState extends State<NavigationBarView> {
                   ) => previous.viewMode != current.viewMode,
               builder:
                   (BuildContext ctx, ReservationManagementState resState) =>
+                      // If we're on the Reservations tab, derive visibility
+                      // from the reservation view mode; otherwise always show.
                       scaffoldBuilder(
-                        resState.viewMode == ReservationViewMode.list ||
-                            resState.viewMode == ReservationViewMode.currentDay,
+                        isOnReservationsTab
+                            ? (resState.viewMode == ReservationViewMode.list ||
+                                  resState.viewMode ==
+                                      ReservationViewMode.currentDay)
+                            : true,
                       ),
             );
           }
 
+          // ReservationManagementCubit not registered -> always show nav bar.
           return scaffoldBuilder(true);
         },
       ),
