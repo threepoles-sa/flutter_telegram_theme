@@ -526,28 +526,23 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                             return Column(
                               children: <Widget>[
                                 // Tabs
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                  ),
-                                  child: UnderlineTabs(
-                                    tabs: <String>[
-                                      LocaleKeys.team,
-                                      LocaleKeys.contracts,
-                                      LocaleKeys.incentives,
-                                    ],
-                                    controller: tabController,
-                                    backgroundColor: Colors.transparent,
-                                    fillWidth: true,
-                                    slim: true,
-                                    onTap: (int index) {
-                                      tabController.animateTo(
-                                        index,
-                                        duration: kThemeAnimationDuration,
-                                        curve: Curves.easeInOut,
-                                      );
-                                    },
-                                  ),
+                                UnderlineTabs(
+                                  tabs: <String>[
+                                    LocaleKeys.team,
+                                    LocaleKeys.contracts,
+                                    LocaleKeys.incentives,
+                                  ],
+                                  controller: tabController,
+                                  backgroundColor: Colors.transparent,
+                                  fillWidth: true,
+                                  slim: true,
+                                  onTap: (int index) {
+                                    tabController.animateTo(
+                                      index,
+                                      duration: kThemeAnimationDuration,
+                                      curve: Curves.easeInOut,
+                                    );
+                                  },
                                 ),
 
                                 // Records
