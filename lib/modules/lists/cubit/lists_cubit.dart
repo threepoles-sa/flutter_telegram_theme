@@ -55,6 +55,7 @@ class ListsCubit extends Cubit<ListsState> {
            isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
          ),
        ) {
+    loadCurrentOrganizationBranches();
     fetchAppVersion();
     _checkSalonPaymentStatus();
   }

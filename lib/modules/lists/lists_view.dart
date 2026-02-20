@@ -239,12 +239,10 @@ class ListsView extends StatelessWidget {
         .toList();
 
     // Route directly to BranchesBaseRoute if user has less than 2 branches to avoid showing the sheet with a single branch option
-    if (branches != null && branches.length < 2) {
+    if (branches != null && branches.length < 2 || listsCubit.state.branchesRequestStatus.isLoading) {
       appRouter.push(const BranchesBaseRoute());
       return;
     }
-
-    listsCubit.loadCurrentOrganizationBranches();
 
     await CustomBottomSheet.show(
       context,
