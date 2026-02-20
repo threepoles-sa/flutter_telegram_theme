@@ -215,16 +215,22 @@ class OnboardingNavigationHandler {
             return;
           }
 
-          // Update salon status to active in memory so guard doesn't redirect back
+          // Update salon status *and* organizationStatus to active in memory
+          // so route guards (which check organizationStatus) won't redirect back
           final Salon? currentSalon = appServices.salon;
           if (currentSalon != null) {
             await appServices.updateSalon(
-              currentSalon.copyWith(status: SalonStatus.active),
+              currentSalon.copyWith(
+                status: SalonStatus.active,
+                organizationStatus: SalonStatus.active,
+              ),
             );
           }
 
           GetIt.I.get<CacheBase>().removeKey('onboarding_status');
-          context.router.replace(NavigationBarRoute());
+          context.router.root.replaceAll(<PageRouteInfo<Object?>>[
+            BaseRoute(children: <PageRouteInfo<Object?>>[NavigationBarRoute()]),
+          ]);
           return;
         }
 
