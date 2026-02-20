@@ -43,9 +43,12 @@ abstract class LocaleKeys {
   static const invitation_request_title = 'invitation_request_title';
   static const invitation_request_message = 'invitation_request_message';
   static const salon_invitation_request_desc = 'salon_invitation_request_desc';
-  static const invitation_accepted_successfully = 'invitation_accepted_successfully';
-  static const invitation_rejected_successfully = 'invitation_rejected_successfully';
-  static const invitation_cancelled_successfully = 'invitation_cancelled_successfully';
+  static const invitation_accepted_successfully =
+      'invitation_accepted_successfully';
+  static const invitation_rejected_successfully =
+      'invitation_rejected_successfully';
+  static const invitation_cancelled_successfully =
+      'invitation_cancelled_successfully';
   static const cancel_invitation_title = 'cancel_invitation_title';
   static const cancel_invitation_message = 'cancel_invitation_message';
   static const accept_invitation_title = 'accept_invitation_title';
@@ -210,7 +213,8 @@ abstract class LocaleKeys {
   static const you_should_select_day = 'you_should_select_day';
   static const success = 'success';
   static const branch_created_successfully = 'branch_created_successfully';
-  static const organization_created_successfully = 'organization_created_successfully';
+  static const organization_created_successfully =
+      'organization_created_successfully';
   static const opening_hours_updated = 'opening_hours_updated';
   static const edit_opening_hours = 'edit_opening_hours';
   static const specialist_shift_exceeds_salon_boundary =
@@ -278,6 +282,8 @@ abstract class LocaleKeys {
   static const the_specialists = 'the_specialists';
   static const not_exist = 'not_exist';
   static const setup = 'setup';
+  static const setup_now = 'setup_now';
+  static const customize_now = 'customize_now';
   static const complete_the_appointment = 'complete_the_appointment';
   static const schedule_appointment = 'schedule_appointment';
   static const complete_and_pay = 'complete_and_pay';
@@ -296,6 +302,7 @@ abstract class LocaleKeys {
   static const client_name = 'client_name';
   static const new_client = 'new_client';
   static const app_settings = 'app_settings';
+  static const app = 'app';
   static const to_change_language_you_should_restart_app =
       'to_change_language_you_should_restart_app';
   static const restart_now = 'restart_now';
@@ -304,6 +311,7 @@ abstract class LocaleKeys {
   static const change_app_language = 'change_app_language';
   static const change_branch = 'change_branch';
   static const change_salon = 'change_salon';
+  static const switch_salon = 'switch_salon';
   static const your_salons = 'your_salons';
   static const current = 'current';
   static const salon_branches = 'salon_branches';
@@ -320,7 +328,8 @@ abstract class LocaleKeys {
   static const join_request_sent = 'join_request_sent';
   static const join_request_sent_success = 'join_request_sent_success';
   static const join_request_sent_congrats = 'join_request_sent_congrats';
-  static const cannot_invite_user_other_salon = 'cannot_invite_user_other_salon';
+  static const cannot_invite_user_other_salon =
+      'cannot_invite_user_other_salon';
   static const join_requests_received = 'join_requests_received';
   static const example_text = 'example_text';
   static const reject = 'reject';

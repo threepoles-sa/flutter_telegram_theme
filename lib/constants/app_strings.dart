@@ -81,6 +81,7 @@ final class AppStrings {
       'assets/images/Shareek_Pay-ar-dark.png';
   static const String shareekPayEnDarkImage =
       'assets/images/Shareek_Pay-en-dark.png';
+  static const String websiteFeatureImage = 'assets/images/website_feature.png';
 
   static const String premiumLottie = 'assets/lottie/premium.json';
   static const String sunLottie = 'assets/lottie/sun.json';
@@ -128,8 +129,7 @@ final class AppStrings {
   static const String sarIcon = 'assets/images/icons/sar.svg';
   static const String chatNotificationsIcon =
       'assets/images/icons/chat-notifications.svg';
-  static const String giftIcon =
-      'assets/images/icons/noto-v1_wrapped-gift.svg';
+  static const String giftIcon = 'assets/images/icons/noto-v1_wrapped-gift.svg';
   static const String mingCutInviteIcon =
       'assets/images/icons/mingcute_invite-line.svg';
 
@@ -164,16 +164,10 @@ final class AppStrings {
   static const String streamlineWrappedGiftIcon =
       'assets/images/streamline-emojis_wrapped-gift-2.svg';
 
-  static const String deleteIcon =
-      'assets/images/icons/delete.svg';
-  static const String uploadIcon =
-      'assets/images/icons/upload.svg';
+  static const String deleteIcon = 'assets/images/icons/delete.svg';
+  static const String uploadIcon = 'assets/images/icons/upload.svg';
 
-
-  static const String orderIcon =
-      'assets/images/icons/order.svg';
-
-
+  static const String orderIcon = 'assets/images/icons/order.svg';
 
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';

@@ -29,6 +29,7 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
+import 'package:salon_template/modules/lists/widgets/feature_card.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
@@ -426,6 +427,7 @@ class ListsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final TextTheme textTheme = theme.textTheme;
     final TextStyle? versionTitleStyle = textTheme.bodyLarge?.copyWith(
       color: kDarkWhiteColor500,
@@ -465,6 +467,35 @@ class ListsView extends StatelessWidget {
         appBar: AppBar(
           title: Text(LocaleKeys.settings.tr()),
           backgroundColor: Colors.transparent,
+          actions: <Widget>[
+            // Switch Salon/Branch
+            InkWell(
+              onTap: () => _showBranchesPickerSheet(context),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainer,
+                  borderRadius: BorderRadius.circular(1000),
+                  border: Border.all(color: colorScheme.outline),
+                ),
+                child: Row(
+                  spacing: 8,
+                  children: <Widget>[
+                    Text(
+                      LocaleKeys.switch_salon.tr(),
+                      style: textTheme.titleMedium?.copyWith(height: 1),
+                    ),
+
+                    const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  ],
+                ),
+              ),
+            ),
+            kGap15,
+          ],
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
@@ -539,14 +570,70 @@ class ListsView extends StatelessWidget {
                             ? kPersonPlaceholder.image
                             : CachedNetworkImageProvider(user.imgUrl ?? ''),
                         title: Expanded(
-                          child: Text(
-                            user.name,
-                            softWrap: true,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
+                          child: Row(
+                            spacing: 12,
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  user.name,
+                                  softWrap: true,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+
+                              // Edit profile
+                              InkWell(
+                                onTap: () async {
+                                  final bool isAccessible =
+                                      isFunctionAccessible(context);
+                                  if (!isAccessible) {
+                                    return;
+                                  }
+                                  appRouter.push(
+                                    AccountInformationRoute(
+                                      onUpdated:
+                                          (
+                                            User? updatedUser,
+                                            Salon? updatedSalon,
+                                          ) {
+                                            if (updatedUser != null) {
+                                              // ignore: use_build_context_synchronously
+                                              context
+                                                  .read<ListsCubit>()
+                                                  .updateUser(updatedUser);
+                                            }
+                                            if (updatedSalon != null) {
+                                              // ignore: use_build_context_synchronously
+                                              context
+                                                  .read<ListsCubit>()
+                                                  .updateSalon(updatedSalon);
+                                            }
+                                          },
+                                    ),
+                                  );
+                                },
+                                child: Row(
+                                  spacing: 8,
+                                  children: <Widget>[
+                                    Text(
+                                      LocaleKeys.edit.tr(),
+                                      style: textTheme.bodyLarge?.copyWith(
+                                        color: colorScheme.tertiary,
+                                      ),
+                                    ),
+                                    Icon(
+                                      FontAwesomeIcons.penToSquare,
+                                      size: 16,
+                                      color: colorScheme.tertiary,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         subTitle1: Padding(
@@ -581,44 +668,6 @@ class ListsView extends StatelessWidget {
                         ),
                         bottomWidget: PatternGrid(
                           children: <Widget>[
-                            // Switch Branch
-                            PatternGridTile(
-                              position: PatternGridTilePosition.middle,
-                              iconWidget: Center(
-                                child: SvgPicture.asset(
-                                  AppStrings.switchIcon,
-                                  width: 13,
-                                  height: 13,
-                                ),
-                              ),
-                              borderSides: borderSides,
-                              title: LocaleKeys.change_salon.tr(),
-                              onTap: () => _showBranchesPickerSheet(context),
-                            ),
-                            PatternGridTile(
-                              position: PatternGridTilePosition.middle,
-                              icon: Icons.person_2_outlined,
-                              borderSides: borderSides,
-                              title: LocaleKeys.account_data.tr(),
-                              onTap: () async => appRouter.push(
-                                AccountInformationRoute(
-                                  onUpdated: (User? updatedUser, Salon? updatedSalon) {
-                                    if (updatedUser != null) {
-                                      // ignore: use_build_context_synchronously
-                                      context.read<ListsCubit>().updateUser(
-                                        updatedUser,
-                                      );
-                                    }
-                                    if (updatedSalon != null) {
-                                      // ignore: use_build_context_synchronously
-                                      context.read<ListsCubit>().updateSalon(
-                                        updatedSalon,
-                                      );
-                                    }
-                                  },
-                                ),
-                              ),
-                            ),
                             if (PermissionHelper.hasPermission(
                               PermissionKey.manageSubscription,
                             ))
@@ -979,7 +1028,7 @@ class ListsView extends StatelessWidget {
                             start: 16,
                           ),
                           child: Text(
-                            LocaleKeys.salon_settings.tr(),
+                            LocaleKeys.salon.tr(),
                             style: sectionTitleStyle,
                           ),
                         ),
@@ -988,6 +1037,15 @@ class ListsView extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 16.0),
                           child: PatternGrid(
                             children: <Widget>[
+                              if (canViewSalonSettings)
+                                PatternGridTile(
+                                  icon: Icons.settings_rounded,
+                                  title: LocaleKeys.salon_settings.tr(),
+                                  onTap: () => appRouter.push(
+                                    const SalonSettingsRoute(),
+                                  ),
+                                ),
+
                               if (canViewServices)
                                 PatternGridTile(
                                   key: context.read<ListsCubit>().servicesKey,
@@ -1014,14 +1072,7 @@ class ListsView extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                              if (canViewSalonSettings)
-                                PatternGridTile(
-                                  icon: Icons.settings_rounded,
-                                  title: LocaleKeys.salon_settings.tr(),
-                                  onTap: () => appRouter.push(
-                                    const SalonSettingsRoute(),
-                                  ),
-                                ),
+
                               // Specialists management moved from Salon Settings
                               if (canViewTeamMembers)
                                 PatternGridTile(
@@ -1051,6 +1102,7 @@ class ListsView extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+
                               if (canViewWorkingHours)
                                 PatternGridTile(
                                   key: context
@@ -1073,6 +1125,21 @@ class ListsView extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+
+                              // Financial reports access
+                              PatternGridTile(
+                                icon: Icons.bar_chart_rounded,
+                                title: LocaleKeys.financial_reports.tr(),
+                                onTap: () {
+                                  // Track event and navigate to reports
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.financialReportsClicked,
+                                    ),
+                                  );
+                                  appRouter.push(const ReportsRoute());
+                                },
+                              ),
                             ],
                           ),
                         ),
@@ -1082,8 +1149,49 @@ class ListsView extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsetsDirectional.all(16),
                         child: Text(
-                          LocaleKeys.advanced_settings.tr(),
+                          LocaleKeys.advanced_features.tr(),
                           style: sectionTitleStyle,
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 16),
+                        child: Column(
+                          spacing: 16,
+                          children: [
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewPosDevices,
+                            ))
+                              FeatureCard(
+                                title: LocaleKeys.pos_management.tr(),
+                                badgeLabel: LocaleKeys.setup_now.tr(),
+                                image: Image.asset(
+                                  context.isRtl
+                                      ? AppStrings.shareekPayArDarkImage
+                                      : AppStrings.shareekPayEnDarkImage,
+                                  width: 46,
+                                ).image,
+                                onTap: () =>
+                                    context.router.push(PosManagementRoute()),
+                              ),
+
+                            if (canViewSettings &&
+                                isCustomSiteManagementEnabled)
+                              FeatureCard(
+                                image: Image.asset(
+                                  AppStrings.websiteFeatureImage,
+                                  width: 78,
+                                  height: 78,
+                                ).image,
+                                title: LocaleKeys
+                                    .reservation_website_management_title
+                                    .tr(),
+                                badgeLabel: LocaleKeys.customize_now.tr(),
+                                onTap: () => context.router.push(
+                                  const ReservationWebsiteManagementRoute(),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
 
@@ -1092,52 +1200,33 @@ class ListsView extends StatelessWidget {
                         child: PatternGrid(
                           startWithTwo: false,
                           children: <Widget>[
-                            // Financial reports access
-                            PatternGridTile(
-                              icon: Icons.bar_chart_rounded,
-                              title: LocaleKeys.financial_reports.tr(),
-                              onTap: () {
-                                // Track event and navigate to reports
-                                _eventSender?.addEvent(
-                                  AnalyticsEvent(
-                                    _eventTags.financialReportsClicked,
-                                  ),
-                                );
-                                appRouter.push(const ReportsRoute());
-                              },
-                            ),
+                            //   PatternGridTile(
+                            //     iconWidget: Center(
+                            //       child: Image.asset(
+                            //         context.isRtl
+                            //             ? AppStrings.shareekPayArDarkImage
+                            //             : AppStrings.shareekPayEnDarkImage,
+                            //         width: 28,
+                            //         height: 28,
+                            //       ),
+                            //     ),
+                            //     title: LocaleKeys.pos_management.tr(),
+                            //     onTap: () =>
+                            //         context.router.push(PosManagementRoute()),
+                            //   ),
 
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewPosDevices,
-                            ))
-                              PatternGridTile(
-                                iconWidget: Center(
-                                  child: Image.asset(
-                                    context.isRtl
-                                        ? AppStrings.shareekPayArDarkImage
-                                        : AppStrings.shareekPayEnDarkImage,
-                                    width: 28,
-                                    height: 28,
-                                  ),
-                                ),
-                                title: LocaleKeys.pos_management.tr(),
-                                onTap: () =>
-                                    context.router.push(PosManagementRoute()),
-                              ),
-
-                            if (canViewSettings &&
-                                isCustomSiteManagementEnabled)
-                              PatternGridTile(
-                                position: PatternGridTilePosition.last,
-                                icon: FontAwesomeIcons.link,
-                                title: LocaleKeys
-                                    .reservation_website_management_title
-                                    .tr(),
-                                onTap: () => context.router.push(
-                                  const ReservationWebsiteManagementRoute(),
-                                ),
-                              ),
-
+                            // if (canViewSettings &&
+                            //     isCustomSiteManagementEnabled)
+                            //   PatternGridTile(
+                            //     position: PatternGridTilePosition.last,
+                            //     icon: FontAwesomeIcons.link,
+                            //     title: LocaleKeys
+                            //         .reservation_website_management_title
+                            //         .tr(),
+                            //     onTap: () => context.router.push(
+                            //       const ReservationWebsiteManagementRoute(),
+                            //     ),
+                            //   ),
                             PatternGridTile(
                               icon: Icons.share_outlined,
                               iconColor: kWhiteColor100,
@@ -1163,7 +1252,7 @@ class ListsView extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsetsDirectional.all(16),
                         child: Text(
-                          LocaleKeys.app_settings.tr(),
+                          LocaleKeys.app.tr(),
                           style: sectionTitleStyle,
                         ),
                       ),
@@ -1414,15 +1503,20 @@ class ListsView extends StatelessWidget {
                             //       const ShareekWhatsRoute(),
                             //     ),
                             //   ),
-                           ],
+                          ],
                         ),
                       ),
 
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16.0,
-                          vertical: 24,
+                        padding: const EdgeInsetsDirectional.all(16),
+                        child: Text(
+                          LocaleKeys.the_account.tr(),
+                          style: sectionTitleStyle,
                         ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
                         child: PatternGrid(
                           children: <Widget>[
                             // Switch account
