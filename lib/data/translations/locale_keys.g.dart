@@ -203,6 +203,7 @@ abstract class  LocaleKeys {
   static const sat = 'sat';
   static const you_should_select_day = 'you_should_select_day';
   static const success = 'success';
+  static const your_name = 'your_name';
   static const create_salon_branch = 'create_salon_branch';
   static const branch_created_successfully = 'branch_created_successfully';
   static const organization_created_successfully = 'organization_created_successfully';

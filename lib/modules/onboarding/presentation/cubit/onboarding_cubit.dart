@@ -31,7 +31,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   final bool isLoginMode;
   final bool isCompleteAccount;
   final EventSender? eventSender;
-  final SalonRepository? salonRepository;
 
   final ShareekEventTags eventTags = ShareekEventTags.instance;
 
@@ -41,7 +40,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     required this.isLoginMode,
     this.isCompleteAccount = false,
     this.eventSender,
-    this.salonRepository,
     OnboardingFlowType flowType = OnboardingFlowType.standard,
   }) : super(
          (() {

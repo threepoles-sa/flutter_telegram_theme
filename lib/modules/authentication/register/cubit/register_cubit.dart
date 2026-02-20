@@ -103,6 +103,10 @@ class RegisterCubit extends Cubit<RegisterState> {
     ),
   );
 
+  /// Update user name
+  void userNameChanged(String? value) =>
+      emit(state.copyWith(userName: value?.trim()));
+
   /// Validate salon name
   void validateSalonName(String? salonName) {
     final String? input = salonName?.trim();
@@ -213,8 +217,8 @@ class RegisterCubit extends Cubit<RegisterState> {
         'mobile_number': state.phoneNumber,
         'mobile_country_code': state.selectedCountry.phoneCode,
         'country_code': state.selectedCountry.countryCode,
-        'name': state.salonName,
-        'salon': state.salonName,
+        'name': state.userName,
+        'salon_name': state.salonName,
         'currency': currency?.code ?? 'USD',
 
         // Salon location parameters

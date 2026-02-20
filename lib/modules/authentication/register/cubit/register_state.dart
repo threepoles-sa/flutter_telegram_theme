@@ -3,6 +3,7 @@ part of 'register_cubit.dart';
 class RegisterState extends Equatable {
   final RequestStatus requestStatus;
   final String? salonName;
+  final String? userName;
   final String? phoneNumber;
   final String? referralCode;
   final Placemark? address;
@@ -41,6 +42,7 @@ class RegisterState extends Equatable {
     this.flowType = OnboardingFlowType.standard,
     this.requestStatus = RequestStatus.initial,
     this.salonName,
+    this.userName,
     this.phoneNumber,
     this.referralCode,
     this.address,
@@ -62,6 +64,7 @@ class RegisterState extends Equatable {
   RegisterState copyWith({
     RequestStatus? requestStatus,
     String? salonName,
+    String? userName,
     String? phoneNumber,
     String? referralCode,
     Placemark? address,
@@ -89,6 +92,7 @@ class RegisterState extends Equatable {
     flowType: flowType ?? this.flowType,
     requestStatus: requestStatus ?? this.requestStatus,
     salonName: salonName ?? this.salonName,
+    userName: userName ?? this.userName,
     phoneNumber: phoneNumber ?? this.phoneNumber,
     referralCode: referralCode ?? this.referralCode,
     address: address ?? this.address,
@@ -125,6 +129,7 @@ class RegisterState extends Equatable {
   List<Object?> get props => <Object?>[
     requestStatus,
     salonName,
+    userName,
     phoneNumber,
     referralCode,
     address,
