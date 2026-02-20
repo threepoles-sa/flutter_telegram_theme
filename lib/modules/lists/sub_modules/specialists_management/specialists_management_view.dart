@@ -228,6 +228,9 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                 physics: physics,
                                                 controller: scrollController,
                                                 slivers: <Widget>[
+                                                  if(PermissionHelper.hasPermission(
+                                                    PermissionKey.manageBranches,
+                                                  ))
                                                   SliverToBoxAdapter(
                                                     child: Padding(
                                                       padding:
