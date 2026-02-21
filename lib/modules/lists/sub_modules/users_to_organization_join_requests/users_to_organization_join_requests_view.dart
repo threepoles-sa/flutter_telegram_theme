@@ -19,6 +19,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/users_to_organization_join_requests/cubit/users_to_organization_join_requests_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -411,7 +412,10 @@ class _UsersToOrganizationJoinRequestsViewState
           ),
       ],
       child: Scaffold(
-        appBar: AppBar(title: Text(LocaleKeys.join_requests_received.tr())),
+        appBar: AppBar(
+          title: Text(LocaleKeys.join_requests_received.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
         // (module renamed — display label updated)
         body: Column(
           children: <Widget>[

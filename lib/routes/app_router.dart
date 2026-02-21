@@ -206,6 +206,10 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: HomeRoute.page),
         AutoRoute(page: JoinSalonRoute.page, path: DeepLinks.joinSalon),
         AutoRoute(
+          page: UsersToOrganizationJoinRequestsRoute.page,
+          path: DeepLinks.usersToOrganizationJoinRequests,
+        ),
+        AutoRoute(
           page: BranchesBaseRoute.page,
           path: DeepLinks.branches,
           guards: <AutoRouteGuard>[CheckDataGuard(), SalonCodeJoinGuard()],
