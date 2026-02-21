@@ -22,7 +22,6 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/global.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
@@ -47,10 +46,15 @@ class CustomSalonNavBarWidget extends StatefulWidget {
       _CustomSalonNavBarWidgetState();
 }
 
-class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
+class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget>
+    with WidgetsBindingObserver {
   final AppServices appServices = GetIt.I<AppServices>();
   late User user;
   late int _currentIndex;
+
+  // track keyboard visibility using metrics observer rather than querying
+  // MediaQuery in every build
+  bool _isKeyboardOpen = false;
 
   final Color inactiveColor = kDarkWhiteColor;
   final Color activeColor = kPrimaryColor;
@@ -67,10 +71,15 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     user = widget.user;
     // widget.currentIndex is a page index (TabsRouter index). Convert it to the
     // selected index used by the bottom bar (which may include an action item).
     _currentIndex = _selectedIndexFromPage(widget.currentIndex);
+
+    // initialize keyboard state from current window metrics
+    _isKeyboardOpen = WidgetsBinding.instance.window.viewInsets.bottom > 200.0;
   }
 
   bool get _shouldShowActionButton =>
@@ -157,10 +166,26 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final bool isKeyboardOpen =  View.of(context).viewInsets.bottom > 200.0;
+  void didChangeMetrics() {
+    // Called when window metrics (including viewInsets) change e.g. keyboard
+    final bool newState =
+        WidgetsBinding.instance.window.viewInsets.bottom > 0.0;
+    if (newState != _isKeyboardOpen) {
+      setState(() {
+        _isKeyboardOpen = newState;
+      });
+    }
+  }
 
-    if (isKeyboardOpen) {
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isKeyboardOpen) {
       return const SizedBox.shrink();
     }
 
