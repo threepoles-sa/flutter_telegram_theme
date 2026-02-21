@@ -12,6 +12,7 @@ import 'package:salon_template/modules/reservation_management/cubit/reservation_
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class NavigationBarView extends StatefulWidget {
@@ -27,7 +28,16 @@ class _NavigationBarViewState extends State<NavigationBarView> {
   final AppServices appServices = GetIt.I<AppServices>();
   late final bool isNewSalon =
       (appServices.salon?.isComplete ?? false) == false;
-  bool _isInit = false;
+
+  void _registerTabsRouter(TabsRouter tabsRouter) {
+    if (!GetIt.I.isRegistered<TabsRouter>() ||
+        !identical(GetIt.I<TabsRouter>(), tabsRouter)) {
+      if (GetIt.I.isRegistered<TabsRouter>()) {
+        GetIt.I.unregister<TabsRouter>();
+      }
+      GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -116,17 +126,8 @@ class _NavigationBarViewState extends State<NavigationBarView> {
     bool canViewPurchases,
   ) {
     final TabsRouter tabsRouter = AutoTabsRouter.of(context);
+    _registerTabsRouter(tabsRouter);
     final int index = tabsRouter.activeIndex;
-
-    if (!_isInit) {
-      _isInit = true;
-
-      if (GetIt.I.isRegistered<TabsRouter>()) {
-        GetIt.I.unregister<TabsRouter>();
-      }
-
-      GetIt.I.registerSingleton<TabsRouter>(tabsRouter);
-    }
 
     // Determine the body content.
     // Avoid AnimatedSwitcher here to prevent duplicate GlobalKey issues
@@ -209,6 +210,7 @@ class _NavigationBarViewState extends State<NavigationBarView> {
 
   @override
   void dispose() {
+    logger.d('Disposing NavigationBarView and unregistering TabsRouter');
     if (GetIt.I.isRegistered<TabsRouter>()) {
       GetIt.I.unregister<TabsRouter>();
     }

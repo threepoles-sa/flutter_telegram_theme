@@ -24,6 +24,7 @@ import 'package:salon_template/data/repositories/app_features_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/app_shell_route_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
@@ -191,42 +192,27 @@ class ListsView extends StatelessWidget {
   }
 
   Future<void> _reloadAppShell(BuildContext context) async {
-    final BaseViewCubit? baseViewCubit = GetIt.I.isRegistered<BaseViewCubit>()
-        ? GetIt.I<BaseViewCubit>()
-        : null;
+    await AppShellRouteHelper.replaceWithNavigationShell(context);
 
-    baseViewCubit?.setSuppressExitConfirmation(true);
+    // Sync global setup progress so the BaseView banner reflects the
+    // currently selected salon after a branch/account switch.
     try {
-      await context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
-        BaseRoute(
-          children: <PageRouteInfo<Object?>>[
-            NavigationBarRoute(key: UniqueKey()),
-          ],
-        ),
-      ]);
+      // Read current ListsCubit state to determine setup progress for the
+      // newly-selected salon.
+      final ListsCubit listsCubit = context.read<ListsCubit>();
+      final ListsState st = listsCubit.state;
 
-      // Sync global setup progress so the BaseView banner reflects the
-      // currently selected salon after a branch/account switch.
-      try {
-        // Read current ListsCubit state to determine setup progress for the
-        // newly-selected salon.
-        final ListsCubit listsCubit = context.read<ListsCubit>();
-        final ListsState st = listsCubit.state;
-
-        appServices.updateSetupProgress(
-          isSpecialistsCompleted: st.isSpecialistsCompleted,
-          isServicesCompleted: st.isServicesCompleted,
-          isWorkingHoursCompleted: st.isWorkingHoursCompleted,
-        );
-      } catch (e, s) {
-        logger.w(
-          'Failed to sync setup progress with BaseViewCubit',
-          error: e,
-          stackTrace: s,
-        );
-      }
-    } finally {
-      baseViewCubit?.setSuppressExitConfirmation(false);
+      appServices.updateSetupProgress(
+        isSpecialistsCompleted: st.isSpecialistsCompleted,
+        isServicesCompleted: st.isServicesCompleted,
+        isWorkingHoursCompleted: st.isWorkingHoursCompleted,
+      );
+    } catch (e, s) {
+      logger.w(
+        'Failed to sync setup progress with BaseViewCubit',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -239,7 +225,8 @@ class ListsView extends StatelessWidget {
         .toList();
 
     // Route directly to BranchesBaseRoute if user has less than 2 branches to avoid showing the sheet with a single branch option
-    if (branches != null && branches.length < 2 || listsCubit.state.branchesRequestStatus.isLoading) {
+    if (branches != null && branches.length < 2 ||
+        listsCubit.state.branchesRequestStatus.isLoading) {
       appRouter.push(const BranchesBaseRoute());
       return;
     }
