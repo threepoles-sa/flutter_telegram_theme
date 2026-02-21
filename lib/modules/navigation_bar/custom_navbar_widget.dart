@@ -158,9 +158,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isKeyboardOpen =  View.of(context).viewInsets.bottom > 0.0;
-
-    logger.i('Building CustomSalonNavBarWidget with isKeyboardOpen: $isKeyboardOpen');
+    final bool isKeyboardOpen =  View.of(context).viewInsets.bottom > 200.0;
 
     if (isKeyboardOpen) {
       return const SizedBox.shrink();
