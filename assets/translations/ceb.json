@@ -204,7 +204,7 @@
   "you_should_select_day": "Kinahanglan kang mopili og adlaw",
   "success": "kalamposan",
   "your_name": "Imong Ngalan",
-  "create_salon_branch": "Paghimo og sanga sa salon",
+  "create_salon_branch": "Paghimo og sanga sa salon para sa {organization}",
   "branch_created_successfully": "Malampusong nahimo ang branch",
   "organization_created_successfully": "Malampusong nahimo ang organisasyon",
   "opening_hours_updated": "Na-update ang oras sa trabaho",

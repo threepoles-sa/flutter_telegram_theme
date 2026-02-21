@@ -107,11 +107,16 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                       builder: (BuildContext context, RegisterState state) {
                         final String title =
                             state.flowType == OnboardingFlowType.newBranch
-                            ? LocaleKeys.create_salon_branch.tr()
+                            ? LocaleKeys.create_salon_branch.tr(
+                                namedArgs: <String, String>{
+                                  'organization': state.organizationName ?? '',
+                                },
+                              )
                             : LocaleKeys.create_new_salon_account.tr();
                         return Text(
                           title,
                           style: OnboardingStyles.headlineStyle(context),
+                          textAlign: TextAlign.center,
                         );
                       },
                     ),

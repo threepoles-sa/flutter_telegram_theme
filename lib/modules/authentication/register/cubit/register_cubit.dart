@@ -23,6 +23,7 @@ import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
@@ -53,6 +54,7 @@ class RegisterCubit extends Cubit<RegisterState> {
     this.onRegistrationComplete,
     this.flowType = OnboardingFlowType.standard,
     this.organizationId,
+    String? initialOrganizationName,
     String? initialCountryCode,
     String? initialPhoneNumber,
   }) : super(
@@ -62,11 +64,33 @@ class RegisterCubit extends Cubit<RegisterState> {
                : CountryHelper.getInitialPhoneCountry(),
            phoneNumber: initialPhoneNumber,
            flowType: flowType,
+           organizationName: initialOrganizationName,
          ),
        ) {
+    // if we are creating a branch within existing organization, fetch its name
+    // only when no name was supplied by the caller.
+    if (organizationId != null && initialOrganizationName == null) {
+      _loadOrganizationName();
+    }
     if (initialPhoneNumber.isNotBlank) {
       validatePhoneNumber(initialPhoneNumber);
     }
+  }
+
+  /// Internal helper to fetch organization name based on [organizationId].
+  Future<void> _loadOrganizationName() async {
+    try {
+      final Either<ApiException, List<Organization>> maybeOrgs =
+          await _salonRepository.getOrganizations();
+      maybeOrgs.fold((_) {}, (List<Organization> orgs) {
+        final Organization? org = orgs.firstWhereOrNull(
+          (Organization o) => o.id == organizationId,
+        );
+        if (org != null) {
+          emit(state.copyWith(organizationName: org.name));
+        }
+      });
+    } catch (_) {}
   }
 
   /// Load salon logo

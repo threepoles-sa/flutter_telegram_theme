@@ -4,6 +4,7 @@ class RegisterState extends Equatable {
   final RequestStatus requestStatus;
   final String? salonName;
   final String? userName;
+  final String? organizationName;
   final String? phoneNumber;
   final String? referralCode;
   final Placemark? address;
@@ -43,6 +44,7 @@ class RegisterState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.salonName,
     this.userName,
+    this.organizationName,
     this.phoneNumber,
     this.referralCode,
     this.address,
@@ -65,6 +67,7 @@ class RegisterState extends Equatable {
     RequestStatus? requestStatus,
     String? salonName,
     String? userName,
+    String? organizationName,
     String? phoneNumber,
     String? referralCode,
     Placemark? address,
@@ -90,6 +93,7 @@ class RegisterState extends Equatable {
   }) => RegisterState(
     selectedCountry: selectedCountry ?? this.selectedCountry,
     flowType: flowType ?? this.flowType,
+    organizationName: organizationName ?? this.organizationName,
     requestStatus: requestStatus ?? this.requestStatus,
     salonName: salonName ?? this.salonName,
     userName: userName ?? this.userName,
@@ -148,5 +152,6 @@ class RegisterState extends Equatable {
     otpCode,
     otpObjectId,
     registrationRequestBody,
+    organizationName,
   ];
 }

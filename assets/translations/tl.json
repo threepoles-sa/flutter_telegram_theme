@@ -204,7 +204,7 @@
   "you_should_select_day": "Dapat kang pumili ng araw",
   "success": "tagumpay",
   "your_name": "Iyong Pangalan",
-  "create_salon_branch": "Lumikha ng sangay ng salon",
+  "create_salon_branch": "Lumikha ng sangay ng salon para sa {organization}",
   "branch_created_successfully": "Matagumpay na nalikha ang sangay",
   "organization_created_successfully": "Matagumpay na nalikha ang organisasyon",
   "opening_hours_updated": "Na-update ang oras ng trabaho",

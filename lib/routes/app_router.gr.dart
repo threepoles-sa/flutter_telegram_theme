@@ -1206,6 +1206,7 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
     bool isCompleteAccount = false,
     OnboardingFlowType flowType = OnboardingFlowType.standard,
     String? organizationId,
+    String? organizationName,
     List<PageRouteInfo>? children,
   }) : super(
          OnboardingRoute.name,
@@ -1215,6 +1216,7 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
            isCompleteAccount: isCompleteAccount,
            flowType: flowType,
            organizationId: organizationId,
+           organizationName: organizationName,
          ),
          initialChildren: children,
        );
@@ -1233,6 +1235,7 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
         isCompleteAccount: args.isCompleteAccount,
         flowType: args.flowType,
         organizationId: args.organizationId,
+        organizationName: args.organizationName,
       );
     },
   );
@@ -1245,6 +1248,7 @@ class OnboardingRouteArgs {
     this.isCompleteAccount = false,
     this.flowType = OnboardingFlowType.standard,
     this.organizationId,
+    this.organizationName,
   });
 
   final Key? key;
@@ -1257,9 +1261,11 @@ class OnboardingRouteArgs {
 
   final String? organizationId;
 
+  final String? organizationName;
+
   @override
   String toString() {
-    return 'OnboardingRouteArgs{key: $key, isLoginMode: $isLoginMode, isCompleteAccount: $isCompleteAccount, flowType: $flowType, organizationId: $organizationId}';
+    return 'OnboardingRouteArgs{key: $key, isLoginMode: $isLoginMode, isCompleteAccount: $isCompleteAccount, flowType: $flowType, organizationId: $organizationId, organizationName: $organizationName}';
   }
 
   @override
@@ -1270,7 +1276,8 @@ class OnboardingRouteArgs {
         isLoginMode == other.isLoginMode &&
         isCompleteAccount == other.isCompleteAccount &&
         flowType == other.flowType &&
-        organizationId == other.organizationId;
+        organizationId == other.organizationId &&
+        organizationName == other.organizationName;
   }
 
   @override
@@ -1279,7 +1286,8 @@ class OnboardingRouteArgs {
       isLoginMode.hashCode ^
       isCompleteAccount.hashCode ^
       flowType.hashCode ^
-      organizationId.hashCode;
+      organizationId.hashCode ^
+      organizationName.hashCode;
 }
 
 /// generated route for

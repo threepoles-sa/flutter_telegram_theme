@@ -38,6 +38,7 @@ class OnboardingView extends StatefulWidget {
     this.isCompleteAccount = false,
     this.flowType = OnboardingFlowType.standard,
     this.organizationId,
+    this.organizationName,
   }) : assert(
          flowType != OnboardingFlowType.newBranch || organizationId != null,
          'organizationId must be provided for newBranch flow and must be null for other flows',
@@ -49,6 +50,11 @@ class OnboardingView extends StatefulWidget {
 
   /// Optional organization ID to use for new branch creation. Should be provided when flowType is newBranch.
   final String? organizationId;
+
+  /// Human readable name for the organization. When launching onboarding for a
+  /// new branch we typically already know this and can pass it directly so that
+  /// the registration screens don't need to look it up themselves.
+  final String? organizationName;
 
   @override
   State<OnboardingView> createState() => _OnboardingViewState();
@@ -120,6 +126,10 @@ class _OnboardingViewState extends State<OnboardingView> {
               salonId: '0',
             ),
             organizationId: widget.organizationId,
+            // allow callers to opportunistically provide the org name so that
+            // the register cubit does not have to perform an extra network
+            // request just to fetch it.
+            initialOrganizationName: widget.organizationName,
             eventSender: GetIt.I.isRegistered<EventSender>()
                 ? GetIt.I<EventSender>()
                 : null,

@@ -744,6 +744,7 @@ class _BranchesViewState extends State<BranchesView> {
                                             flowType:
                                                 OnboardingFlowType.newBranch,
                                             organizationId: org.id,
+                                            organizationName: org.name,
                                           ),
                                         );
 
