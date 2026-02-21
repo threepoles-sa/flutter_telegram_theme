@@ -22,6 +22,7 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
@@ -157,6 +158,14 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isKeyboardOpen =  View.of(context).viewInsets.bottom > 0.0;
+
+    logger.i('Building CustomSalonNavBarWidget with isKeyboardOpen: $isKeyboardOpen');
+
+    if (isKeyboardOpen) {
+      return const SizedBox.shrink();
+    }
+
     final ThemeData theme = Theme.of(context);
     final StackRouter appRouter = context.appRouter;
     final bool isRtl = context.isRtl;
