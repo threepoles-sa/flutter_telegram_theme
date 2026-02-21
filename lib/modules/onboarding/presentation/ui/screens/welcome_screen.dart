@@ -459,6 +459,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                 ? const Duration(milliseconds: 100)
                                 : const Duration(milliseconds: 260);
 
+                            // determine which button is shown first in the current layout
+                            final bool registerFirst = !_isLoginMode;
+                            final bool registerFilled = registerFirst;
+                            final bool loginFilled = !registerFirst;
+
                             final Widget
                             registerButton = StaggeredAnimationItem(
                               key: ValueKey<String>(
@@ -480,10 +485,16 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             .create_new_salon_account
                                             .tr(),
                                         isLoading: false,
-                                        bgColor: Colors.white,
-                                        textColor: kOnBoardingPrimaryColor,
-                                        outlined: true,
-                                        borderColor: kOnBoardingPrimaryColor,
+                                        bgColor: registerFilled
+                                            ? kOnBoardingPrimaryColor
+                                            : Colors.white,
+                                        textColor: registerFilled
+                                            ? Colors.white
+                                            : kOnBoardingPrimaryColor,
+                                        outlined: !registerFilled,
+                                        borderColor: registerFilled
+                                            ? null
+                                            : kOnBoardingPrimaryColor,
                                         isEnabled: !loginState.isLoading,
                                         onPressed: () {
                                           // Track register_click event
@@ -522,8 +533,16 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                     text: LocaleKeys.login.tr(),
                                     isLoading: loginState.isLoading,
                                     isEnabled: !loginState.isLoading,
-                                    bgColor: kOnBoardingPrimaryColor,
-                                    textColor: Colors.white,
+                                    bgColor: loginFilled
+                                        ? kOnBoardingPrimaryColor
+                                        : Colors.white,
+                                    textColor: loginFilled
+                                        ? Colors.white
+                                        : kOnBoardingPrimaryColor,
+                                    outlined: !loginFilled,
+                                    borderColor: loginFilled
+                                        ? null
+                                        : kOnBoardingPrimaryColor,
                                     onPressed: () async {
                                       // If not in login mode, animate into it by first
                                       // hiding the current buttons (slide down + fade),
