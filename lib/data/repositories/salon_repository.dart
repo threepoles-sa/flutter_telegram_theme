@@ -2441,7 +2441,6 @@ class SalonRepository extends AbstractRepository {
   Future<Either<ApiException, void>> selectActiveSalon({
     required String salonId,
   }) async {
-    return Right(null);
     const String endpoint = '${Endpoints.users}/salons/active';
 
     try {
