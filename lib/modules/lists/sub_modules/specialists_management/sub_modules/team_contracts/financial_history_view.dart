@@ -41,6 +41,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:world_countries/world_countries.dart';
 
 part './pages/financial_history_contracts_page.dart';
@@ -445,10 +446,12 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
         child: BlocBuilder<FinancialHistoryCubit, FinancialHistoryState>(
           buildWhen:
               (FinancialHistoryState previous, FinancialHistoryState current) =>
-                  previous.canPop != current.canPop,
+                  previous.canPop != current.canPop ||
+                  previous.currentTabIndex != current.currentTabIndex,
           builder: (BuildContext context, FinancialHistoryState fhState) {
-            // canPop is controlled by FinancialHistoryCubit state and tab index
-            final bool canPop = tabController.index == 0 && fhState.canPop;
+            // Derive canPop from the actual current tab + active filters.
+            // This avoids stale cubit `canPop` values from blocking back nav.
+            final bool canPop = fhState.currentTabIndex == 0;
 
             return PopScope(
               // Allow pop only when we're on the first tab and no filters/selected user are active.
