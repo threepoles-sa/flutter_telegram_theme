@@ -41,10 +41,6 @@ class LoadingSection extends StatelessWidget {
         SuperAnimatedListSwitcher(
           currentIndex: state.index,
           animations: <SuperAnimationStep>[
-            // fade + slight scale when changing icon
-            const SuperAnimationStep.fade(
-              duration: animationDuration,
-            ),
             const SuperAnimationStep.scale(
               begin: 0.8,
               end: 1.0,
@@ -82,9 +78,6 @@ class LoadingSection extends StatelessWidget {
             child: SuperAnimatedValue<LoadingState>(
               value: state,
               animations: <SuperAnimationStep>[
-                const SuperAnimationStep.fade(
-                  duration: animationDuration,
-                ),
                 const SuperAnimationStep.scale(
                   begin: 0.9,
                   end: 1.0,
