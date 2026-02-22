@@ -228,50 +228,54 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                 physics: physics,
                                                 controller: scrollController,
                                                 slivers: <Widget>[
-                                                  if(PermissionHelper.hasPermission(
-                                                    PermissionKey.manageBranches,
+                                                  if (PermissionHelper.hasPermission(
+                                                    PermissionKey
+                                                        .manageBranches,
                                                   ))
-                                                  SliverToBoxAdapter(
-                                                    child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                            16,
-                                                          ),
-                                                      child: PatternGrid(
-                                                        children: <Widget>[
-                                                          PatternGridTile(
-                                                            iconWidget: Center(
-                                                              child: SvgPicture.asset(
-                                                                AppStrings
-                                                                    .mingCutInviteIcon,
-                                                                width: 20,
-                                                                height: 20,
-                                                              ),
+                                                    SliverToBoxAdapter(
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets.all(
+                                                              16,
                                                             ),
-                                                            title: LocaleKeys
-                                                                .join_requests_received
-                                                                .tr(),
-                                                            onTap: () => context
-                                                                .router
-                                                                .push(
-                                                                  const UsersToOrganizationJoinRequestsRoute(),
-                                                                )
-                                                                .then((
-                                                                  Object? value,
-                                                                ) {
-                                                                  try {
-                                                                    context
-                                                                        .read<
-                                                                          SpecialistsManagementCubit
-                                                                        >()
-                                                                        .getAllSpecialists();
-                                                                  } catch (_) {}
-                                                                }),
-                                                          ),
-                                                        ],
+                                                        child: PatternGrid(
+                                                          children: <Widget>[
+                                                            PatternGridTile(
+                                                              iconWidget: Center(
+                                                                child: SvgPicture.asset(
+                                                                  AppStrings
+                                                                      .mingCutInviteIcon,
+                                                                  width: 20,
+                                                                  height: 20,
+                                                                ),
+                                                              ),
+                                                              title: LocaleKeys
+                                                                  .join_requests_received
+                                                                  .tr(),
+                                                              onTap: () => context
+                                                                  .router
+                                                                  .push(
+                                                                    const UsersToOrganizationJoinRequestsRoute(),
+                                                                  )
+                                                                  .then((
+                                                                    Object?
+                                                                    value,
+                                                                  ) {
+                                                                    try {
+                                                                      context
+                                                                          .read<
+                                                                            SpecialistsManagementCubit
+                                                                          >()
+                                                                          .getAllSpecialists();
+                                                                    } catch (
+                                                                      _
+                                                                    ) {}
+                                                                  }),
+                                                            ),
+                                                          ],
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
 
                                                   // Specialists section title
                                                   SliverToBoxAdapter(
@@ -427,6 +431,14 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                                 .specialists
                                                                 .length,
                                                             (int index) {
+                                                              final bool
+                                                              isOwner = state
+                                                                  .specialists[index]
+                                                                  .roles
+                                                                  .contains(
+                                                                    UserRole
+                                                                        .admin,
+                                                                  );
                                                               final User
                                                               specialist = state
                                                                   .specialists[index];
@@ -489,8 +501,9 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                                                 state,
                                                                               ) =>
                                                                                   PermissionHelper.hasPermission(
-                                                                                    PermissionKey.activateDeactivateTeam,
-                                                                                  )
+                                                                                        PermissionKey.activateDeactivateTeam,
+                                                                                      ) &&
+                                                                                      !isOwner
                                                                                   ? SizedBox(
                                                                                       height: 32,
                                                                                       width: 80,
