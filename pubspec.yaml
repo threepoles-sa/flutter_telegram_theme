@@ -164,6 +164,7 @@ dependencies:
     path: ../tp_flutter_packages/packages/cores/sharik_app_core
 
   playx_version_update: ^1.0.1
+  visibility_detector: ^0.4.0+2
 
 dev_dependencies:
   flutter_test:

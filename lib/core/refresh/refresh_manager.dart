@@ -1,36 +1,59 @@
-import 'package:salon_template/core/refresh/refresh_key.dart';
+import 'dart:developer' as developer;
 
-/// A singleton dirty-flag registry for screen state invalidation.
-///
-/// Screens that modify data call [markDirty] with the relevant [RefreshKey]s.
-/// Screens that display data check [consumeIfDirty] on resume to decide
-/// whether to reload.
+import 'package:flutter/foundation.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
+
+/// A simple singleton manager to track if any screen's data
+/// needs to be re-fetched (e.g. because of an action on another screen).
 class RefreshManager {
-  final Set<RefreshKey> _dirty = <RefreshKey>{};
+  final Set<StaleKey> _stale = <StaleKey>{};
+  final Map<StaleKey, VoidCallback> _callbacks = <StaleKey, VoidCallback>{};
 
-  /// Marks a single screen as needing refresh.
-  void markDirty(RefreshKey key) {
-    _dirty.add(key);
+  void registerCallback(StaleKey key, VoidCallback callback) {
+    _callbacks[key] = callback;
   }
 
-  /// Marks multiple screens as needing refresh.
-  void markMultipleDirty(Set<RefreshKey> keys) {
-    _dirty.addAll(keys);
+  void unregisterCallback(StaleKey key) {
+    _callbacks.remove(key);
   }
 
-  /// Returns `true` and removes the flag if [key] was dirty.
-  /// Returns `false` if [key] was not dirty.
-  bool consumeIfDirty(RefreshKey key) {
-    return _dirty.remove(key);
+  void triggerIfStale(StaleKey key) {
+    if (consumeIfStale(key)) {
+      _callbacks[key]?.call();
+    }
   }
 
-  /// Peeks at whether [key] is dirty without consuming it.
-  bool isDirty(RefreshKey key) {
-    return _dirty.contains(key);
+  /// Marks a specific area as needing a refresh.
+  void markStale(StaleKey key) {
+    if (_stale.add(key)) {
+      developer.log('--==--==-- RefreshManager: marked ${key.name} as STALE');
+    }
   }
 
-  /// Clears all dirty flags. Call on logout to prevent stale flags.
+  /// Convenience method to mark multiple areas at once.
+  void markMultipleStale(List<StaleKey> keys) {
+    for (final StaleKey key in keys) {
+      markStale(key);
+    }
+  }
+
+  /// Checks if [key] is stale, and if so, REMOVES it returning true.
+  /// If it was not stale, returns false.
+  bool consumeIfStale(StaleKey key) {
+    final bool wasStale = _stale.remove(key);
+    if (wasStale) {
+      developer.log(
+        '--==--==-- RefreshManager: ${key.name} was STALE, consuming it to refresh',
+      );
+    }
+    return wasStale;
+  }
+
+  /// Checks if [key] is stale without removing the flag.
+  bool isStale(StaleKey key) => _stale.contains(key);
+
+  /// Clears all stale flags (e.g. on logout or hot restart).
   void clearAll() {
-    _dirty.clear();
+    _stale.clear();
   }
 }

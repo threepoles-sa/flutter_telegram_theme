@@ -19,8 +19,8 @@ import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
-import 'package:salon_template/core/refresh/auto_refresh_mixin.dart';
-import 'package:salon_template/core/refresh/refresh_key.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 
 @RoutePage()
 class HomeView extends StatefulWidget {
@@ -30,9 +30,11 @@ class HomeView extends StatefulWidget {
   State<HomeView> createState() => _HomeViewState();
 }
 
-class _HomeViewState extends State<HomeView> with AutoRefreshMixin {
-  @override
-  RefreshKey get refreshKey => RefreshKey.home;
+class _HomeViewState extends State<HomeView>
+    with SingleTickerProviderStateMixin {
+  void _triggerRefresh() {
+    _refreshController.callRefresh();
+  }
 
   late final HomeCubit _homeCubit;
   late final EasyRefreshController _refreshController;
@@ -351,6 +353,6 @@ class _HomeViewState extends State<HomeView> with AutoRefreshMixin {
           ),
         ),
       ),
-    );
+    ).refreshOn(key: StaleKey.home, onRefresh: _triggerRefresh);
   }
 }

@@ -12,6 +12,8 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
@@ -226,7 +228,12 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                             }
                           },
                         ),
-                      );
+                      ).then((_) {
+                        if (GetIt.I.isRegistered<RefreshManager>()) {
+                          final RefreshManager manager = GetIt.I<RefreshManager>();
+                          manager.triggerIfStale(StaleKey.reservationManagement);
+                        }
+                      });
                     }
                   : null,
 

@@ -23,7 +23,7 @@ import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/observer/global_navigation_observer.dart';
-import 'package:salon_template/routes/observer/global_navigation_registry.dart';
+
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -95,13 +95,10 @@ void main() async {
 
   final AppRouter appRouter = globalAppRouter = AppRouter();
 
-  if (!GetIt.I.isRegistered<GlobalNavigationRegistry>()) {
-    GetIt.I.registerSingleton<GlobalNavigationRegistry>(GlobalNavigationRegistry());
-  }
-  GetIt.I<GlobalNavigationRegistry>().clear();
-
   if (!GetIt.I.isRegistered<GlobalNavigationObserver>()) {
-    GetIt.I.registerFactory<GlobalNavigationObserver>(() => GlobalNavigationObserver());
+    GetIt.I.registerFactory<GlobalNavigationObserver>(
+      () => GlobalNavigationObserver(),
+    );
   }
   if (!GetIt.I.isRegistered<RefreshManager>()) {
     GetIt.I.registerSingleton<RefreshManager>(RefreshManager());

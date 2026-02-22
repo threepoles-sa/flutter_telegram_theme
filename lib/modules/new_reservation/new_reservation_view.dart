@@ -24,7 +24,7 @@ import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/core/refresh/refresh_key.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/core/refresh/refresh_manager.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';

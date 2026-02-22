@@ -1,5 +1,3 @@
-import 'dart:developer' as developer;
-
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,8 +11,7 @@ import 'package:salon_template/modules/navigation_bar/widgets/adaptive_navigatio
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/routes/observer/global_navigation_observer.dart';
-import 'package:salon_template/routes/observer/global_navigation_registry.dart';
+
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
@@ -27,7 +24,7 @@ class NavigationBarView extends StatefulWidget {
   State<NavigationBarView> createState() => _NavigationBarViewState();
 }
 
-class _NavigationBarViewState extends State<NavigationBarView> with AutoRouteAware {
+class _NavigationBarViewState extends State<NavigationBarView> {
   final AppServices appServices = GetIt.I<AppServices>();
   late final bool isNewSalon =
       (appServices.salon?.isComplete ?? false) == false;
@@ -199,36 +196,10 @@ class _NavigationBarViewState extends State<NavigationBarView> with AutoRouteAwa
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    GetIt.I<GlobalNavigationObserver>().subscribe(this, context.routeData);
-  }
-
-  @override
-  void didPopNext() {
-    developer.log('--==--==-- NavigationBarView.didPopNext ENTERED');
-    try {
-      if (!GetIt.I.isRegistered<TabsRouter>()) return;
-      final TabsRouter tabsRouter = GetIt.I<TabsRouter>();
-      final String activeRouteName = tabsRouter.current.name;
-
-      developer.log('--==--==-- didPopNext relay → "$activeRouteName"');
-
-      GetIt.I<GlobalNavigationRegistry>().notify(
-        activeRouteName,
-        (AutoRouteAware listener) => listener.didPopNext(),
-      );
-    } catch (e, s) {
-      developer.log('--==--==-- NavigationBarView.didPopNext ERROR: $e\n$s');
-    }
-  }
-
-  @override
   void dispose() {
     if (GetIt.I.isRegistered<TabsRouter>()) {
       GetIt.I.unregister<TabsRouter>();
     }
-    GetIt.I<GlobalNavigationObserver>().unsubscribe(this);
     super.dispose();
   }
 }

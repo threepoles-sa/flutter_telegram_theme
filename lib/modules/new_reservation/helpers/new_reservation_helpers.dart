@@ -188,10 +188,10 @@ final class NewReservationHelpers {
 
     // Mark screens as dirty to force refresh
     if (GetIt.I.isRegistered<RefreshManager>()) {
-      GetIt.I<RefreshManager>().markMultipleDirty({
-        RefreshKey.home,
-        RefreshKey.reservationManagement,
-      });
+      GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+        StaleKey.home,
+        StaleKey.reservationManagement,
+      ]);
     }
 
     final bool cashierMode = cubit.state.cashierMode;
