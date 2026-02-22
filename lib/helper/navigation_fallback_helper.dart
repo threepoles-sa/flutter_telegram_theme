@@ -130,6 +130,7 @@ class NavigationFallbackHelper {
     'Subscriptions': () => const SalonSettingsRoute(),
     'SubscriptionCheckout': () => const SubscriptionsRoute(),
     'PaymentResult': () => const SubscriptionsRoute(),
+    'Appearance': () => const SalonSettingsRoute(),
 
     // ══════════════════════════════════════════════════════════
     // SPECIALISTS MANAGEMENT CHILDREN

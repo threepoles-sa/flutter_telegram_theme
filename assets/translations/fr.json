@@ -1539,6 +1539,7 @@
   "basic_plan": "Basique",
   "plus_plan": "Plus",
   "basic_features": "Fonctionnalités de base incluses",
+
   "limited_reservations": "Réservations limitées",
   "unlimited_reservations": "Réservations illimitées",
   "advanced_reports": "Rapports et analyses avancés",
@@ -1574,5 +1575,22 @@
   "payment_result_cancelled_title": "Paiement annulé",
   "payment_result_cancelled_message": "Votre paiement a été annulé. Veuillez réessayer si vous souhaitez vous abonner.",
   "payment_result_not_found_title": "Transaction introuvable",
-  "payment_result_not_found_message": "Transaction introuvable. Ce lien de paiement est peut-être invalide ou expiré. Veuillez contacter le support si vous avez été débité."
+  "payment_result_not_found_message": "Transaction introuvable. Ce lien de paiement est peut-être invalide ou expiré. Veuillez contacter le support si vous avez été débité.",
+  "appearance": "Apparence",
+  "logo": "Logo",
+  "change": "Modifier",
+  "select_color": "Sélectionner la couleur",
+  "welcome_text_placeholder": "Texte de bienvenue qui apparaît sur la page d'accueil",
+  "uploadSiteImages": "Télécharger des images du site",
+  "chooseOrDragImage": "Choisissez l'image ou faites-la glisser pour la placer",
+  "maxUploadSize": "Taille maximale de téléchargement autorisée est de 1 GB",
+  "add_images": "Ajouter des images",
+  "welcome_text": "Texte de bienvenue",
+  "something_went_wrong": "Quelque chose s'est mal passé",
+  "google_maps_link": "Lien Google Maps",
+  "place_valid": "Lieu vérifié : {placeName} (ID : {placeId})",
+  "place_name_mismatch": "Correspondance du nom incorrecte : Le salon '{salonName}' ne correspond pas au lieu '{placeName}'",
+  "invalid_google_maps_url": "URL Google Maps invalide. Veuillez entrer une URL valide.",
+  "could_not_fetch_place": "Lieu introuvable. Veuillez vérifier l'URL et réessayer.",
+  "place_id_empty": "Veuillez entrer une URL Google Maps pour vérifier."
 }

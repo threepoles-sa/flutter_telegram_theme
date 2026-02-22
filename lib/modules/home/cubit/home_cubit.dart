@@ -412,6 +412,11 @@ class HomeCubit extends Cubit<HomeState> {
           <String, Map<String, dynamic>>{};
 
       bool fallbackUsed = false;
+      // When both per-day API calls (users + salon) succeed for at least one
+      // day, allow exposing the salon-level series even if the user is not
+      // an admin. This fixes cases where salon totals are available but were
+      // previously hidden by an admin-only guard.
+      bool exposeSalonFromApi = false;
 
       for (final dynamic item in fetched) {
         final DateTime day = item['day'] as DateTime;
@@ -419,6 +424,14 @@ class HomeCubit extends Cubit<HomeState> {
             item['usersResult'] as Either<ApiException, List<FinancialReport>>;
         final Either<ApiException, FinancialReport> salonResult =
             item['salonResult'] as Either<ApiException, FinancialReport>;
+
+        // If both API calls succeeded for this day, mark that we can expose
+        // the salon-level series regardless of the current user's role.
+        bool usersOk = false;
+        bool salonOk = false;
+        usersResult.fold((_) => usersOk = false, (_) => usersOk = true);
+        salonResult.fold((_) => salonOk = false, (_) => salonOk = true);
+        if (usersOk && salonOk) exposeSalonFromApi = true;
 
         final FinancialReport? fallbackUserReport = salonResult.fold(
           (ApiException _) => null,
@@ -465,6 +478,7 @@ class HomeCubit extends Cubit<HomeState> {
       List<RevenueUserData> revenueUsers = _buildRevenueUsersFromDayReports(
         reportsByDay,
         salonIncomeByDay,
+        exposeSalonFromApi: exposeSalonFromApi,
       );
 
       if (fallbackUsed) {
@@ -1043,8 +1057,11 @@ class HomeCubit extends Cubit<HomeState> {
 
   List<RevenueUserData> _buildRevenueUsersFromDayReports(
     Map<DateTime, List<FinancialReport>> reportsByDay,
-    Map<DateTime, double> salonIncomeByDay,
-  ) {
+    Map<DateTime, double> salonIncomeByDay, {
+    // When true, expose salon-level series because upstream API provided
+    // both users and salon totals for at least one requested day.
+    bool exposeSalonFromApi = false,
+  }) {
     final Map<String, List<RevenuePoint>> userDataMap =
         <String, List<RevenuePoint>>{};
     final Map<String, String> userAvatars = <String, String>{};
@@ -1058,13 +1075,12 @@ class HomeCubit extends Cubit<HomeState> {
       for (final FinancialReport report in reports) {
         final User? rUser = report.user;
 
-        final bool isCurrentUser = rUser?.id == appServices.user?.id;
-
         // Include specialists normally — additionally allow the current
-        // logged-in user to appear even if they don't have `specialist` role
+        // user even if they are not a specialist when the report had to be built
+        //
         // (covers the `getGeneralReport` fallback/permission case).
         if (rUser == null ||
-            (!rUser.roles.contains(UserRole.specialist) && !isCurrentUser)) {
+            !rUser.roles.contains(UserRole.specialist)) {
           continue;
         }
 
@@ -1091,10 +1107,15 @@ class HomeCubit extends Cubit<HomeState> {
         .toList();
 
     if (salonIncomeByDay.isNotEmpty) {
-      // Only expose salon-level daily series to admin users (super-admin).
+      // Expose salon-level daily series when either:
+      //  - the API returned both users and salon totals for at least one day
+      //    (exposeSalonFromApi == true), or
+      //  - the current user is an admin (backwards-compatible).
       final bool isAdmin =
           appServices.user?.roles.any((r) => r.isAdmin) ?? false;
-      if (isAdmin) {
+      final bool canShowSalon = exposeSalonFromApi || isAdmin;
+
+      if (canShowSalon) {
         final List<DateTime> sortedSalonDays = salonIncomeByDay.keys.toList()
           ..sort((DateTime a, DateTime b) => a.compareTo(b));
 

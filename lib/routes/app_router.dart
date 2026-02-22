@@ -61,6 +61,7 @@ import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
+import 'package:salon_template/modules/appearance/appearance_view.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/routes/guards/auth_route_guard.dart';
 import 'package:salon_template/routes/guards/check_data_guard.dart';
@@ -170,7 +171,7 @@ class AppRouter extends RootStackRouter {
           restorationId: (RouteMatch route) =>
               '${route.name}-${route.params.get('id')}',
           page: PurchaseDetailsRoute.page,
-          path: 'purchase_details/:id',
+          path: '${DeepLinks.purchaseDetails}/:id',
           guards: <AutoRouteGuard>[CheckDataGuard()],
         ),
 
@@ -226,7 +227,7 @@ class AppRouter extends RootStackRouter {
                   restorationId: (RouteMatch route) =>
                       '${route.name}-${route.params.get('id')}',
                   page: PurchaseDetailsRoute.page,
-                  path: 'purchase_details/:id',
+                  path: '${DeepLinks.purchaseDetails}/:id',
                   guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
               ],
@@ -286,7 +287,7 @@ class AppRouter extends RootStackRouter {
           restorationId: (RouteMatch route) =>
               '${route.name}-${route.params.get('id')}',
           page: FinancialHistoryRoute.page,
-          path: '${DeepLinks.financialHistory}/:id',
+          path: '${DeepLinks.teamContracts}/:id',
         ),
         AutoRoute(page: FinancialHistoryContractsStandaloneRoute.page),
         AutoRoute(page: FinancialHistoryIncentivesStandaloneRoute.page),
@@ -344,6 +345,7 @@ class AppRouter extends RootStackRouter {
           path: DeepLinks.reservationWebsiteManagement,
         ),
         AutoRoute(page: ShareekWhatsRoute.page, path: DeepLinks.shareekWhats),
+        AutoRoute(page: AppearanceRoute.page, path: DeepLinks.appearance),
       ],
     ),
   ];

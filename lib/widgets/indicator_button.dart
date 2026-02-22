@@ -24,6 +24,7 @@ class IndicatorButton extends StatelessWidget {
   final bool outlined;
   final Color? borderColor;
   final Widget? icon;
+  final double? height;
 
   const IndicatorButton({
     required this.onPressed,
@@ -40,6 +41,7 @@ class IndicatorButton extends StatelessWidget {
     this.borderColor,
     this.icon,
     this.textColor = kWhiteColor,
+    this.height,
   });
 
   @override
@@ -59,7 +61,7 @@ class IndicatorButton extends StatelessWidget {
       child: Align(
         alignment: alignment,
         child: AnimatedContainer(
-          height: kButtonHeight,
+          height: height ?? kButtonHeight,
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeInOut,
           decoration: BoxDecoration(
