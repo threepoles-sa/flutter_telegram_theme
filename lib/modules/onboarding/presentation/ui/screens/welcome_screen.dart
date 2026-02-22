@@ -531,16 +531,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                     outlined: !_isLoginMode,
                                     borderColor: kOnBoardingPrimaryColor,
                                     isEnabled: !loginState.isLoading,
-                                    bgColor: loginFilled
-                                        ? kOnBoardingPrimaryColor
-                                        : Colors.white,
-                                    textColor: loginFilled
-                                        ? Colors.white
-                                        : kOnBoardingPrimaryColor,
-                                    outlined: !loginFilled,
-                                    borderColor: loginFilled
-                                        ? null
-                                        : kOnBoardingPrimaryColor,
                                     onPressed: () async {
                                       // If not in login mode, animate into it by first
                                       // hiding the current buttons (slide down + fade),
