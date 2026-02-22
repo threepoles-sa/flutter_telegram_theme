@@ -206,6 +206,9 @@ abstract class  LocaleKeys {
   static const your_name = 'your_name';
   static const create_salon_branch = 'create_salon_branch';
   static const branch_created_successfully = 'branch_created_successfully';
+  static const intro_initializing_services = 'intro_initializing_services';
+  static const intro_loading_data = 'intro_loading_data';
+  static const intro_preparing_pages = 'intro_preparing_pages';
   static const organization_created_successfully = 'organization_created_successfully';
   static const opening_hours_updated = 'opening_hours_updated';
   static const edit_opening_hours = 'edit_opening_hours';
