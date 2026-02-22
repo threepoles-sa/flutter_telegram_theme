@@ -241,7 +241,7 @@ class _PathInputFieldState extends State<PathInputField> {
                 focusNode: _focusNode,
                 style: inputTextStyle,
                 decoration: InputDecoration(
-                  hintText: 'your-salon-key',
+                  hintText: LocaleKeys.reservation_website_management_path_hint.tr(),
                   hintStyle: const TextStyle(color: kBlackColor800),
                   counterText: '',
                   filled: true,

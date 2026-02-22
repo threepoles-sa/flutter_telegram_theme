@@ -1549,6 +1549,7 @@
   "reservation_website_management": {
     "title": "ملاقاتوں کی سائٹ",
     "current_link": "موجودہ لنک",
+    "path_hint": "your-salon-key",
     "copy_link": "لنک نقل کریں",
     "open_link": "لنک کھولیں",
     "appearance": "ظاہری شکل",

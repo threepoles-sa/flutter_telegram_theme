@@ -1545,6 +1545,7 @@ abstract class  LocaleKeys {
   static const home_add_reservation_now = 'home_add_reservation_now';
   static const reservation_website_management_title = 'reservation_website_management.title';
   static const reservation_website_management_current_link = 'reservation_website_management.current_link';
+  static const reservation_website_management_path_hint = 'reservation_website_management.path_hint';
   static const reservation_website_management_copy_link = 'reservation_website_management.copy_link';
   static const reservation_website_management_open_link = 'reservation_website_management.open_link';
   static const reservation_website_management_appearance = 'reservation_website_management.appearance';

@@ -1548,6 +1548,7 @@
   "reservation_website_management": {
     "title": "Site sa mga appointment",
     "current_link": "Karon nga link",
+    "path_hint": "your-salon-key",
     "copy_link": "Kopyaha ang link",
     "open_link": "Abliha ang link",
     "appearance": "Hitsura",

@@ -10,10 +10,14 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/appearance_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
+import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
+import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
 import 'package:salon_template/modules/reservation_website_management/cubit/salon_path_cubit.dart';
 import 'package:salon_template/modules/reservation_website_management/cubit/salon_path_state.dart';
 import 'package:salon_template/modules/reservation_website_management/data/salon_path_repository.dart';
@@ -27,15 +31,10 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/services/remote_config_service.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
-import 'package:salon_template/widgets/summary_card.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
-import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
-import 'package:salon_template/data/repositories/appearance_repository.dart';
-import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 
 @RoutePage()
 class ReservationWebsiteManagementView extends StatelessWidget {

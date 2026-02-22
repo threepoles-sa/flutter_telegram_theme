@@ -216,6 +216,8 @@ class SalonPathCubit extends Cubit<SalonPathState> {
         },
         (SalonPath saved) async {
           if (!isClosed) {
+            // notify listeners of success before reloading data
+            emit(state.copyWith(justSaved: true));
             await _load();
           }
           return true;

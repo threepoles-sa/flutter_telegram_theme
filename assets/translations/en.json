@@ -1573,6 +1573,7 @@
   "reservation_website_management": {
     "title": "Appointments Site",
     "current_link": "Current link",
+    "path_hint": "your-salon-key",
     "copy_link": "Copy link",
     "open_link": "Open link",
     "appearance": "Appearance",

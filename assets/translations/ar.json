@@ -1575,6 +1575,7 @@
   "reservation_website_management": {
     "title": "موقع الحجوزات",
     "current_link": "الرابط الحالي",
+    "path_hint": "your-salon-key",
     "copy_link": "نسخ الرابط",
     "open_link": "فتح الرابط",
     "appearance": "المظهر",
