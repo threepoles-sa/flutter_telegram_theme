@@ -493,10 +493,11 @@ class AppearanceCubit extends Cubit<AppearanceState> {
                   ? state.pendingGalleryImages
                   : null,
             );
-
+        String? uploadErrorMessage;
         final bool uploadSuccess = uploadResult.fold(
           (ApiException error) {
             logger.w('Image upload failed but text saved: ${error.message}');
+            uploadErrorMessage = error.message;
             return false;
           },
           (List<SalonAttribute> newAttributes) {
@@ -519,7 +520,7 @@ class AppearanceCubit extends Cubit<AppearanceState> {
           emit(
             state.copyWith(
               saveStatus: RequestStatus.failure,
-              errorMessage: LocaleKeys.error_happened.tr(),
+              errorMessage: uploadErrorMessage ?? LocaleKeys.error_happened.tr(),
             ),
           );
           return;
