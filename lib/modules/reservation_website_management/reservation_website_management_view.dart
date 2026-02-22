@@ -410,84 +410,84 @@ class _ReservationWebsiteManagementBodyState
                       ),
                       kGap20,
 
-                      Text(
-                        LocaleKeys.statistics.tr(),
-                        style: const TextStyle(fontSize: 25),
-                      ),
-                      kGap20,
+                      // Text(
+                      //   LocaleKeys.statistics.tr(),
+                      //   style: const TextStyle(fontSize: 25),
+                      // ),
+                      // kGap20,
 
-                      SummaryStatsCard(
-                        moreButton: TextButton(
-                          onPressed: () {
-                            // TODO: navigate to detailed reports
-                          },
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(0, 60),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            foregroundColor: colors.onSurface,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                LocaleKeys.more_reports.tr(),
-                                style: theme.textTheme.bodyMedium,
-                              ),
+                      // SummaryStatsCard(
+                      //   moreButton: TextButton(
+                      //     onPressed: () {
+                      //       // TODO: navigate to detailed reports
+                      //     },
+                      //     style: TextButton.styleFrom(
+                      //       padding: EdgeInsets.zero,
+                      //       minimumSize: const Size(0, 60),
+                      //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      //       foregroundColor: colors.onSurface,
+                      //     ),
+                      //     child: Row(
+                      //       mainAxisSize: MainAxisSize.min,
+                      //       crossAxisAlignment: CrossAxisAlignment.start,
+                      //       children: <Widget>[
+                      //         Text(
+                      //           LocaleKeys.more_reports.tr(),
+                      //           style: theme.textTheme.bodyMedium,
+                      //         ),
 
-                              const Icon(Icons.chevron_right, size: 20),
-                            ],
-                          ),
-                        ),
-                        children: <SummaryStatTile>[
-                          SummaryStatTile(
-                            iconWidget: SvgPicture.asset(
-                              AppStrings.peopleIcon,
-                              width: 18,
-                              height: 18,
-                              colorFilter: const ColorFilter.mode(
-                                Colors.black,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            value: '700',
-                            label: LocaleKeys
-                                .reservation_website_management_reservations_count
-                                .tr(),
-                          ),
-                          SummaryStatTile(
-                            iconWidget: SvgPicture.asset(
-                              AppStrings.calendarIcon,
-                              width: 18,
-                              height: 18,
-                              colorFilter: const ColorFilter.mode(
-                                Colors.black,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            value: '200',
-                            label: LocaleKeys
-                                .reservation_website_management_visitors_count
-                                .tr(),
-                          ),
-                          SummaryStatTile(
-                            iconWidget: SvgPicture.asset(
-                              AppStrings.sarIcon,
-                              width: 18,
-                              height: 18,
-                              colorFilter: const ColorFilter.mode(
-                                Colors.black,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            value: '1902',
-                            label: LocaleKeys
-                                .reservation_website_management_total_amount
-                                .tr(),
-                          ),
-                        ],
-                      ),
+                      //         const Icon(Icons.chevron_right, size: 20),
+                      //       ],
+                      //     ),
+                      //   ),
+                      //   children: <SummaryStatTile>[
+                      //     SummaryStatTile(
+                      //       iconWidget: SvgPicture.asset(
+                      //         AppStrings.peopleIcon,
+                      //         width: 18,
+                      //         height: 18,
+                      //         colorFilter: const ColorFilter.mode(
+                      //           Colors.black,
+                      //           BlendMode.srcIn,
+                      //         ),
+                      //       ),
+                      //       value: '700',
+                      //       label: LocaleKeys
+                      //           .reservation_website_management_reservations_count
+                      //           .tr(),
+                      //     ),
+                      //     SummaryStatTile(
+                      //       iconWidget: SvgPicture.asset(
+                      //         AppStrings.calendarIcon,
+                      //         width: 18,
+                      //         height: 18,
+                      //         colorFilter: const ColorFilter.mode(
+                      //           Colors.black,
+                      //           BlendMode.srcIn,
+                      //         ),
+                      //       ),
+                      //       value: '200',
+                      //       label: LocaleKeys
+                      //           .reservation_website_management_visitors_count
+                      //           .tr(),
+                      //     ),
+                      //     SummaryStatTile(
+                      //       iconWidget: SvgPicture.asset(
+                      //         AppStrings.sarIcon,
+                      //         width: 18,
+                      //         height: 18,
+                      //         colorFilter: const ColorFilter.mode(
+                      //           Colors.black,
+                      //           BlendMode.srcIn,
+                      //         ),
+                      //       ),
+                      //       value: '1902',
+                      //       label: LocaleKeys
+                      //           .reservation_website_management_total_amount
+                      //           .tr(),
+                      //     ),
+                      //   ],
+                      // ),
 
                       if (isCustomSiteManagementEnabled) ...<Widget>[
                         kGap25,
