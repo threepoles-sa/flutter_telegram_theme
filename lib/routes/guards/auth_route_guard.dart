@@ -14,11 +14,26 @@ class AuthRouteGuard extends AutoRouteGuard {
     final AuthSettings? authSettings = appServices.authSettings;
     final bool isSalonSuspended = salon?.status.isSuspended ?? false;
 
-    logger.i('activeSalonId: ${authSettings?.activeSalonId}, '
-        'activeUserId: ${authSettings?.activeUserId}, '
-        'isSwitchUserEnable: ${authSettings?.isSwitchUserEnable}');
+    logger.i(
+      'activeSalonId: ${authSettings?.activeSalonId}, '
+      'activeUserId: ${authSettings?.activeUserId}, '
+      'isSwitchUserEnable: ${authSettings?.isSwitchUserEnable}',
+    );
 
-    if (authSettings?.activeUserId == null &&
+    final bool hasSelectedSalon = (salon?.id?.isNotEmpty ?? false);
+    final bool isNavigatingToBranches =
+        resolver.routeName == BranchesBaseRoute.name ||
+        resolver.routeName == BranchesRoute.name ||
+        router.current.name == BranchesBaseRoute.name ||
+        router.current.name == BranchesRoute.name;
+
+    if (!hasSelectedSalon) {
+      if (isNavigatingToBranches) {
+        resolver.next(true);
+      } else {
+        resolver.redirectUntil(const BranchesBaseRoute());
+      }
+    } else if (authSettings?.activeUserId == null &&
         authSettings?.activeSalonId != null &&
         (authSettings?.isSwitchUserEnable ?? false)) {
       resolver.redirectUntil(const SwitchAccountRoute());

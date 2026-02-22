@@ -31,22 +31,7 @@ class AccountInformationState extends Equatable {
       return true;
     }
 
-    if (user.roles.any((r) => r.isAdmin)) {
-      logger.i(
-        'Is there any changes? ${user.name} != $name = ${user.name != name}',
-      );
-
-      logger.i(
-        'Is there any changes? ${salon?.name} != $name = ${salon?.name != name}',
-      );
-      logger.i(
-        'Is there any changes? ${salon?.placeGeometry} != $placeGeometry = ${salon?.placeGeometry != placeGeometry}',
-      );
-
-      return salon!.name != name || salon?.placeGeometry != placeGeometry;
-    } else {
-      return user.name != name;
-    }
+    return user.name != name;
   }
 
   /// Current focus node.

@@ -3,12 +3,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
@@ -18,13 +15,12 @@ import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
-import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/services/feature_control.dart';
+import 'package:salon_template/modules/salon_settings/widgets/salon_data_card.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -88,6 +84,8 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
   ListsCubit get _listsCubit => GetIt.I<ListsCubit>();
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<SalonDataCardState> _salonDataCardKey =
+      GlobalKey<SalonDataCardState>();
 
   @override
   void initState() {
@@ -188,6 +186,45 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
     super.dispose();
   }
 
+  // ── Salon-data helpers ─────────────────────────────────────────────────
+
+  /// Returns `true` if any salon identity field differs from the last
+  /// persisted value. Uses [AccountInformationState] directly — no GlobalKey
+  /// indirection needed.
+  bool _salonDataHasChanges(AccountInformationState st) {
+    if (st.image != null || st.commercialRegister != null) return true;
+    // st.name is updated on every keystroke via AccountInformationCubit.setName
+    if ((st.salon?.name ?? '') != st.name.trim()) return true;
+    if (st.placeGeometry != null && st.placeGeometry != st.salon?.placeGeometry)
+      return true;
+    return false;
+  }
+
+  /// Submits salon identity changes via [AccountInformationCubit].
+  /// Returns an error message on failure, or `null` on success.
+  Future<String?> _submitSalonData(BuildContext context) async {
+    // Validate the card's embedded form (salon name required/length check).
+    if (!(_salonDataCardKey.currentState?.validateForm() ?? false)) {
+      return null;
+    }
+    final AccountInformationState st = context
+        .read<AccountInformationCubit>()
+        .state;
+    final String trimmedName = st.name.trim();
+    final result = await context
+        .read<AccountInformationCubit>()
+        .updateSalonInformation(
+          salonName: (st.salon?.name ?? '') != trimmedName ? trimmedName : null,
+          placeGeometry: st.placeGeometry == st.salon?.placeGeometry
+              ? null
+              : st.placeGeometry,
+        );
+    return result.fold((String error) {
+      if (context.mounted) CustomSnackBar.error(context, message: error);
+      return error;
+    }, (_) => null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final String currentLanguage = context.languageCode;
@@ -236,27 +273,47 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
           title: Text(LocaleKeys.salon_settings.tr()),
           leading: NavigationHelper.buildBackButton(context),
         ),
-        body: BlocProvider<SalonSettingsCubit>(
-          create: (BuildContext context) => SalonSettingsCubit(
-            salonSettings: salonSettings,
-            appSettings: appSettings,
-            salon: salon,
-            user: user,
-            authSettings: authSettings,
-            userPreferences: userPreferences.copyWith(
-              language: currentLanguage,
+        body: MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<SalonSettingsCubit>(
+              create: (BuildContext context) => SalonSettingsCubit(
+                salonSettings: salonSettings,
+                appSettings: appSettings,
+                salon: salon,
+                user: user,
+                authSettings: authSettings,
+                userPreferences: userPreferences.copyWith(
+                  language: currentLanguage,
+                ),
+                userRepository: UserRepository(
+                  userId: user.id,
+                  salonId: salon.id,
+                  apiBaseHelper: apiBaseHelper,
+                ),
+                salonRepository: SalonRepository(
+                  userId: user.id,
+                  salonId: salon.id,
+                  apiBaseHelper: apiBaseHelper,
+                ),
+              ),
             ),
-            userRepository: UserRepository(
-              userId: user.id,
-              salonId: salon.id,
-              apiBaseHelper: apiBaseHelper,
+            BlocProvider<AccountInformationCubit>(
+              create: (BuildContext context) => AccountInformationCubit(
+                SalonRepository(
+                  userId: user.id ?? '',
+                  salonId: salon.id ?? '',
+                  apiBaseHelper: apiBaseHelper,
+                ),
+                UserRepository(
+                  userId: user.id ?? '',
+                  salonId: salon.id ?? '',
+                  apiBaseHelper: apiBaseHelper,
+                ),
+                salon.id ?? '',
+                user.id ?? '',
+              )..init(),
             ),
-            salonRepository: SalonRepository(
-              userId: user.id,
-              salonId: salon.id,
-              apiBaseHelper: apiBaseHelper,
-            ),
-          ),
+          ],
           child: Column(
             children: <Widget>[
               Expanded(
@@ -265,6 +322,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                   child: ListView(
                     padding: const EdgeInsets.only(top: 30, bottom: 120),
                     children: <Widget>[
+                      // Salon identity (name, logo, location, commercial register)
+                      SalonDataCard(key: _salonDataCardKey),
+                      const SizedBox(height: 16),
+
                       // Salon settings list
                       Container(
                         decoration: kContainerDecoration,
@@ -634,45 +695,98 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                     vertical: 8,
                     horizontal: 12,
                   ),
+                  // Listen to both cubits so isLoading reflects either save.
                   child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
-                    builder: (BuildContext context, SalonSettingsState state) =>
-                        IndicatorButton(
-                          text: LocaleKeys.confirm.tr(),
-                          alignment: Alignment.bottomCenter,
-                          isLoading: state.requestStatus.isLoading,
-                          onLoadingText: LocaleKeys.saving_changes.tr(),
-                          isEnabled: canEditSettings,
-                          onPressed: () async {
-                            if (state.requestStatus.isLoading ||
-                                !canEditSettings) {
-                              return;
-                            }
+                    builder:
+                        (
+                          BuildContext context,
+                          SalonSettingsState settingsState,
+                        ) =>
+                            BlocBuilder<
+                              AccountInformationCubit,
+                              AccountInformationState
+                            >(
+                              buildWhen:
+                                  (
+                                    AccountInformationState prev,
+                                    AccountInformationState curr,
+                                  ) => prev.requestStatus != curr.requestStatus,
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    AccountInformationState dataState,
+                                  ) => IndicatorButton(
+                                    text: LocaleKeys.confirm.tr(),
+                                    alignment: Alignment.bottomCenter,
+                                    isLoading:
+                                        settingsState.requestStatus.isLoading ||
+                                        dataState.requestStatus.isLoading,
+                                    onLoadingText: LocaleKeys.saving_changes
+                                        .tr(),
+                                    isEnabled: canEditSettings,
+                                    onPressed: () async {
+                                      if (!canEditSettings) return;
 
-                            if (isFunctionActionAccessible()) {
-                              // Validate form first
-                              if (!(_formKey.currentState?.validate() ??
-                                  false)) {
-                                return;
-                              }
+                                      if (isFunctionActionAccessible()) {
+                                        // Validate outer settings form.
+                                        if (!(_formKey.currentState
+                                                ?.validate() ??
+                                            false)) {
+                                          return;
+                                        }
 
-                              // Check if there are any changes to save
-                              if (!state.isThereAnyChanges) {
-                                CustomSnackBar.warning(
-                                  context,
-                                  message: LocaleKeys
-                                      .there_are_no_changes_to_save
-                                      .tr(),
-                                );
-                                return;
-                              }
+                                        // Determine which sections changed.
+                                        final bool dataHasChanges =
+                                            _salonDataHasChanges(dataState);
+                                        final bool settingsHaveChanges =
+                                            settingsState.isThereAnyChanges;
 
-                              // Proceed with submission
-                              context.read<SalonSettingsCubit>().submit(
-                                context: context,
-                              );
-                            }
-                          },
-                        ),
+                                        if (!dataHasChanges &&
+                                            !settingsHaveChanges) {
+                                          CustomSnackBar.warning(
+                                            context,
+                                            message: LocaleKeys
+                                                .there_are_no_changes_to_save
+                                                .tr(),
+                                          );
+                                          return;
+                                        }
+
+                                        // Submit only sections that have changes,
+                                        // in parallel via Future.wait.
+                                        final List<dynamic>
+                                        results = await Future.wait<dynamic>([
+                                          dataHasChanges
+                                              ? _submitSalonData(context)
+                                              : Future<String?>.value(null),
+                                          settingsHaveChanges
+                                              ? context
+                                                    .read<SalonSettingsCubit>()
+                                                    .submit(context: context)
+                                              : Future<List<String>>.value(
+                                                  <String>[],
+                                                ),
+                                        ]);
+
+                                        final String? dataError =
+                                            results[0] as String?;
+                                        final List<String> settingsErrors =
+                                            results[1] as List<String>;
+
+                                        if (dataError == null &&
+                                            settingsErrors.isEmpty &&
+                                            context.mounted) {
+                                          CustomSnackBar.successful(
+                                            context,
+                                            message: LocaleKeys
+                                                .saved_successfully
+                                                .tr(),
+                                          );
+                                        }
+                                      }
+                                    },
+                                  ),
+                            ),
                   ),
                 ),
               ),

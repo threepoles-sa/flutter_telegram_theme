@@ -12,6 +12,7 @@ import 'package:salon_template/modules/authentication/register/cubit/register_cu
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_dummy_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_remote_data_source.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/data/repositories/onboarding_repository.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
@@ -35,10 +36,25 @@ class OnboardingView extends StatefulWidget {
     super.key,
     this.isLoginMode = false,
     this.isCompleteAccount = false,
-  });
+    this.flowType = OnboardingFlowType.standard,
+    this.organizationId,
+    this.organizationName,
+  }) : assert(
+         flowType != OnboardingFlowType.newBranch || organizationId != null,
+         'organizationId must be provided for newBranch flow and must be null for other flows',
+       );
 
   final bool isLoginMode;
   final bool isCompleteAccount;
+  final OnboardingFlowType flowType;
+
+  /// Optional organization ID to use for new branch creation. Should be provided when flowType is newBranch.
+  final String? organizationId;
+
+  /// Human readable name for the organization. When launching onboarding for a
+  /// new branch we typically already know this and can pass it directly so that
+  /// the registration screens don't need to look it up themselves.
+  final String? organizationName;
 
   @override
   State<OnboardingView> createState() => _OnboardingViewState();
@@ -81,6 +97,8 @@ class _OnboardingViewState extends State<OnboardingView> {
   Widget build(BuildContext context) => BlocProvider<OnboardingCubit>(
     create: (BuildContext context) {
       final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
+      final AppServices appServices = GetIt.I<AppServices>();
+
       return OnboardingCubit(
         repository: OnboardingRepository(
           remoteDataSource: OnboardingRemoteDataSource(apiBaseHelper),
@@ -90,6 +108,7 @@ class _OnboardingViewState extends State<OnboardingView> {
         pageController: _pageController,
         isLoginMode: widget.isLoginMode,
         isCompleteAccount: widget.isCompleteAccount,
+        flowType: widget.flowType,
         eventSender: GetIt.I.isRegistered<EventSender>()
             ? GetIt.I<EventSender>()
             : null,
@@ -106,16 +125,29 @@ class _OnboardingViewState extends State<OnboardingView> {
               userId: '0',
               salonId: '0',
             ),
+            organizationId: widget.organizationId,
+            // allow callers to opportunistically provide the org name so that
+            // the register cubit does not have to perform an extra network
+            // request just to fetch it.
+            initialOrganizationName: widget.organizationName,
             eventSender: GetIt.I.isRegistered<EventSender>()
                 ? GetIt.I<EventSender>()
                 : null,
             onRegistrationComplete: () {
+              // Close the route first
               context.maybePop();
               FocusManager.instance.primaryFocus?.unfocus();
-              Future<void>.delayed(const Duration(milliseconds: 300), () {
-                onboardingCubit.nextScreen();
-              });
+
+              // Only advance the internal onboarding flow for standard flows.
+              // For new branch/new organization we close the page entirely and
+              // should not call nextScreen on a possibly disposed cubit.
+              if (widget.flowType == OnboardingFlowType.standard) {
+                Future<void>.delayed(const Duration(milliseconds: 300), () {
+                  onboardingCubit.nextScreen();
+                });
+              }
             },
+            flowType: widget.flowType,
           ),
           child: BlocProvider<CompleteAccountCubit>(
             create: (_) {
@@ -132,6 +164,7 @@ class _OnboardingViewState extends State<OnboardingView> {
             child: _OnboardingContent(
               pageController: _pageController,
               isCompleteAccount: widget.isCompleteAccount,
+              flowType: widget.flowType,
               isBackgroundExpanded: _isBackgroundExpanded,
               onExpandBackground: _expandBackground,
               onCollapseBackground: _collapseBackground,
@@ -151,6 +184,7 @@ class _OnboardingContent extends StatefulWidget {
   const _OnboardingContent({
     required this.pageController,
     required this.isCompleteAccount,
+    required this.flowType,
     required this.isBackgroundExpanded,
     required this.onExpandBackground,
     required this.onCollapseBackground,
@@ -162,6 +196,7 @@ class _OnboardingContent extends StatefulWidget {
 
   final PageController pageController;
   final bool isCompleteAccount;
+  final OnboardingFlowType flowType;
   final bool isBackgroundExpanded;
   final VoidCallback onExpandBackground;
   final VoidCallback onCollapseBackground;
@@ -218,8 +253,13 @@ class _OnboardingContentState extends State<_OnboardingContent>
         : null;
 
     // Prevent back navigation on the first after-registration screen (when resumed)
-    final String? firstAfterRegKey = OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(state.content);
-    if (config?.screenId != null && config?.screenId == firstAfterRegKey && state.resumedAfterReg) {
+    final String? firstAfterRegKey =
+        OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(
+          state.content,
+        );
+    if (config?.screenId != null &&
+        config?.screenId == firstAfterRegKey &&
+        state.resumedAfterReg) {
       return;
     }
 
@@ -255,9 +295,12 @@ class _OnboardingContentState extends State<_OnboardingContent>
       state.content,
       state.isCompleteAccount,
       skipRegistration: state.skipRegistration,
+      flowType: state.flowType,
     );
     final bool shouldAnimateBackground =
-        !state.isCompleteAccount && !state.skipRegistration;
+        !state.isCompleteAccount &&
+        !state.skipRegistration &&
+        state.flowType == OnboardingFlowType.standard;
 
     // For firstLaunch, first screen is Welcome (needs special animation)
     // and second screen is ValueProp (also needs background fade)
@@ -315,8 +358,10 @@ class _OnboardingContentState extends State<_OnboardingContent>
   ) => BlocBuilder<OnboardingCubit, OnboardingState>(
     builder: (BuildContext context, OnboardingState state) {
       // No need to check for state.content == null, always render onboarding UI
-      final bool isWelcomeScreen = !state.isCompleteAccount &&
+      final bool isWelcomeScreen =
+          !state.isCompleteAccount &&
           !state.skipRegistration &&
+          state.flowType == OnboardingFlowType.standard &&
           state.currentScreenIndex == 0;
 
       return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -336,9 +381,16 @@ class _OnboardingContentState extends State<_OnboardingContent>
                 systemNavigationBarIconBrightness: Brightness.light,
               ),
         child: PopScope(
-          canPop: false,
+          canPop:
+              widget.flowType == OnboardingFlowType.newBranch ||
+              widget.flowType == OnboardingFlowType.newOrganization,
           onPopInvokedWithResult: (bool didPop, Object? result) async {
             if (didPop) {
+              return;
+            }
+            // For new branch/organization flows, allow direct pop
+            if (widget.flowType == OnboardingFlowType.newBranch ||
+                widget.flowType == OnboardingFlowType.newOrganization) {
               return;
             }
             await _handleBackButton(context, state);
@@ -359,8 +411,10 @@ class _OnboardingContentState extends State<_OnboardingContent>
                     // (new user flow, index 0). For all other starting points
                     // (including resuming at previousExperience) force the
                     // dark background to avoid the white flash.
-                    fadeToWhite: (!state.isCompleteAccount &&
+                    fadeToWhite:
+                        (!state.isCompleteAccount &&
                             !state.skipRegistration &&
+                            state.flowType == OnboardingFlowType.standard &&
                             state.currentScreenIndex == 0)
                         ? widget.fadeToWhite
                         : false,
@@ -379,7 +433,9 @@ class _OnboardingContentState extends State<_OnboardingContent>
                     // since we navigate to register in the middle of the flow
                   },
                   builder: (BuildContext context, OnboardingState state) {
-                    if (state.error != null && !state.isLoading && state.content == null) {
+                    if (state.error != null &&
+                        !state.isLoading &&
+                        state.content == null) {
                       return ErrorStateWidget(
                         errorMessage: state.error,
                         onRetry: () {
@@ -400,7 +456,8 @@ class _OnboardingContentState extends State<_OnboardingContent>
                           AnimatedBuilder(
                             animation: _fadeController,
                             builder: (BuildContext context, Widget? child) {
-                              final double opacity = !state.isCompleteAccount &&
+                              final double opacity =
+                                  !state.isCompleteAccount &&
                                       !state.skipRegistration
                                   ? _screen2FadeAnimation.value
                                   : 1.0;
@@ -414,6 +471,7 @@ class _OnboardingContentState extends State<_OnboardingContent>
                                       state.content,
                                       state.isCompleteAccount,
                                       skipRegistration: state.skipRegistration,
+                                      flowType: state.flowType,
                                     );
                                 final OnboardingScreenConfig? config =
                                     sectionKey != null
@@ -451,17 +509,18 @@ class _OnboardingContentState extends State<_OnboardingContent>
                                 // No gradient needed for Register/CompleteAccount step screens
                                 final String? currentSectionKey =
                                     OnboardingScreenBuilder.getSectionKeyAt(
-                                  state.currentScreenIndex,
-                                  state.content,
-                                  state.isCompleteAccount,
-                                  skipRegistration: state.skipRegistration,
-                                );
+                                      state.currentScreenIndex,
+                                      state.content,
+                                      state.isCompleteAccount,
+                                      skipRegistration: state.skipRegistration,
+                                      flowType: state.flowType,
+                                    );
                                 final OnboardingScreenConfig? currentConfig =
                                     currentSectionKey != null
-                                        ? OnboardingScreenConfig.getConfigByKey(
-                                            currentSectionKey,
-                                          )
-                                        : null;
+                                    ? OnboardingScreenConfig.getConfigByKey(
+                                        currentSectionKey,
+                                      )
+                                    : null;
                                 final bool isFixedFormScreen =
                                     currentConfig?.type ==
                                         OnboardingScreenType.registerStep1 ||
@@ -473,7 +532,8 @@ class _OnboardingContentState extends State<_OnboardingContent>
                                         OnboardingScreenType
                                             .completeAccountStep1 ||
                                     currentConfig?.type ==
-                                        OnboardingScreenType.completeAccountStep2;
+                                        OnboardingScreenType
+                                            .completeAccountStep2;
                                 if (isFixedFormScreen) {
                                   // No shader needed for these screens
                                   return const LinearGradient(
@@ -524,15 +584,20 @@ class _OnboardingContentState extends State<_OnboardingContent>
                           // Show button bar for all screens except Welcome screen (only in new user flow)
                           if (state.isCompleteAccount ||
                               state.skipRegistration ||
+                              state.flowType == OnboardingFlowType.newBranch ||
+                              state.flowType ==
+                                  OnboardingFlowType.newOrganization ||
                               state.currentScreenIndex > 0)
                             AnimatedBuilder(
                               animation: _fadeController,
                               builder: (BuildContext context, Widget? child) {
                                 final double opacity =
                                     !state.isCompleteAccount &&
-                                            !state.skipRegistration
-                                        ? _screen2FadeAnimation.value
-                                        : 1.0;
+                                        !state.skipRegistration &&
+                                        state.flowType ==
+                                            OnboardingFlowType.standard
+                                    ? _screen2FadeAnimation.value
+                                    : 1.0;
                                 return Opacity(opacity: opacity, child: child);
                               },
                               child: OnboardingButtonBar(

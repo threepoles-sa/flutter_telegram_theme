@@ -1,12 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/screens/otp_onboarding_screen.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_navigation_handler.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
@@ -34,6 +36,7 @@ class OnboardingButtonBar extends StatelessWidget {
       state.content,
       state.isCompleteAccount,
       skipRegistration: state.skipRegistration,
+      flowType: state.flowType,
     );
 
     final OnboardingScreenConfig? config = sectionKey != null
@@ -91,26 +94,41 @@ class OnboardingButtonBar extends StatelessWidget {
     // Show logout button on first screen when user is logged in
     // Also show logout on first after-reg screen (user can't go back to OTP)
     final bool isLoggedIn = state.isCompleteAccount || state.skipRegistration;
-    final String? firstAfterRegKey = OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(state.content);
+    final String? firstAfterRegKey =
+        OnboardingScreenBuilder.getFirstAfterRegistrationScreenKey(
+          state.content,
+        );
     final bool isFirstAfterRegScreen = config.screenId == firstAfterRegKey;
-    
+
+    // Detect creation flows (new branch / new organization)
+    final bool isCreationFlow =
+        state.flowType == OnboardingFlowType.newBranch ||
+        state.flowType == OnboardingFlowType.newOrganization;
+
     // Show logout button when: first screen and logged in, OR first after-reg screen when resumed from after-reg status
     // For onboardingIncompleteBeforeReg, resumedAfterReg=false, so no logout on first after-reg screen
-    final bool showLogoutButton = (isLoggedIn && state.currentScreenIndex == 0) ||
+    final bool showLogoutButton =
+        (isLoggedIn && state.currentScreenIndex == 0) ||
         (isFirstAfterRegScreen && state.resumedAfterReg);
-    
+
     String previousButtonText;
     if (showLogoutButton) {
       previousButtonText = LocaleKeys.sign_out.tr();
+    } else if (isCreationFlow && state.currentScreenIndex == 0) {
+      // Show Cancel on the first step when creating branch/org
+      previousButtonText = LocaleKeys.cancel.tr();
     } else {
       previousButtonText = LocaleKeys.previous.tr();
     }
 
     // Determine button layout
-    // Show previous/logout button when: can navigate back OR showing logout
+    // Show previous/logout button when: can navigate back OR showing logout OR in creation flow (to allow cancel)
     final bool showPrevious =
-        state.currentScreenIndex > 0 || isLoggedIn || showLogoutButton;
-    
+        state.currentScreenIndex > 0 ||
+        isLoggedIn ||
+        showLogoutButton ||
+        (isCreationFlow && state.currentScreenIndex == 0);
+
     // Single button only when there's truly nothing to go back to and not showing logout
     final bool isSingleButton = !showPrevious;
 
@@ -118,7 +136,7 @@ class OnboardingButtonBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
       child: isSingleButton
           ? // Single centered button
-          Center(
+            Center(
               child: _buildNextButton(
                 context,
                 config,
@@ -131,24 +149,39 @@ class OnboardingButtonBar extends StatelessWidget {
               ),
             )
           : // Two buttons
-          Row(
+            Row(
               children: <Widget>[
                 Expanded(
                   child: IndicatorButton(
                     text: previousButtonText,
                     isLoading: false,
                     outlined: true,
-                     isEnabled:
+                    bgColor: kWhiteColor,
+                    borderColor: kWhiteColor,
+                    textColor: kWhiteColor,
+                    isEnabled:
                         (!state.isLastScreen || !state.isLoading) &&
                         (!isRegisterScreen || !registerLoading) &&
                         (!isCompleteAccountScreen || !completeAccountLoading),
-                    onPressed: () => OnboardingNavigationHandler.handlePrevious(
-                      context: context,
-                      config: config,
-                      collapseBackground: collapseBackground,
-                      reverseBackgroundAnimation: reverseBackgroundAnimation,
-                      setFadeToWhite: setFadeToWhite,
-                    ),
+                    onPressed: () {
+                      // If this is a branch/org creation flow on the first screen,
+                      // treat the previous button as a Cancel/Close action.
+                      if (state.flowType == OnboardingFlowType.newBranch ||
+                          state.flowType ==
+                              OnboardingFlowType.newOrganization) {
+                        // Close the onboarding route
+                        if (context.mounted) Navigator.of(context).maybePop();
+                        return;
+                      }
+
+                      OnboardingNavigationHandler.handlePrevious(
+                        context: context,
+                        config: config,
+                        collapseBackground: collapseBackground,
+                        reverseBackgroundAnimation: reverseBackgroundAnimation,
+                        setFadeToWhite: setFadeToWhite,
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -192,8 +225,8 @@ class OnboardingButtonBar extends StatelessWidget {
           isEnabled:
               otpState.isButtonEnabled && !otpState.requestStatus.isLoading,
           onPressed: () async {
-            final OtpOnboardingScreenState? otpScreenKey =
-                context.findAncestorStateOfType<OtpOnboardingScreenState>();
+            final OtpOnboardingScreenState? otpScreenKey = context
+                .findAncestorStateOfType<OtpOnboardingScreenState>();
             if (otpScreenKey != null) {
               await otpScreenKey.submitOtpValidation();
             }

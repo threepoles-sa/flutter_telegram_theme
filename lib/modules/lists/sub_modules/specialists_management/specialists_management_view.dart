@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,10 +23,12 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
 import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
+import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -79,6 +81,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
     showSheet: true,
     context: context,
   );
+
   @override
   Widget build(BuildContext context) {
     super.build(context); // required for AutomaticKeepAliveClientMixin
@@ -118,7 +121,6 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                     isSetup: widget.isSetup,
                   ),
                 ),
-
               // AvailableRolesCubit is provided by GetIt as a singleton; use value provider.
               BlocProvider<AvailableRolesCubit>.value(
                 value: GetIt.I<AvailableRolesCubit>(),
@@ -141,29 +143,9 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                             previous.moduleStatus != current.moduleStatus ||
                             previous.specialists != current.specialists,
                     builder: (BuildContext context, SpecialistsManagementState state) => Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: EdgeInsets.zero,
                       child: Column(
                         children: <Widget>[
-                          // Specialists title & counter
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Text(
-                                  LocaleKeys.all_team.tr(),
-                                  style: textTheme.titleMedium,
-                                ),
-                                Text(
-                                  '(${state.specialists.length})',
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: kDarkWhiteColor500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
                           // Specialists list
                           Flexible(
                             child:
@@ -248,6 +230,86 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                 physics: physics,
                                                 controller: scrollController,
                                                 slivers: <Widget>[
+                                                  if(PermissionHelper.hasPermission(
+                                                    PermissionKey.manageBranches,
+                                                  ))
+                                                  SliverToBoxAdapter(
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                            16,
+                                                          ),
+                                                      child: PatternGrid(
+                                                        children: <Widget>[
+                                                          PatternGridTile(
+                                                            iconWidget: Center(
+                                                              child: SvgPicture.asset(
+                                                                AppStrings
+                                                                    .mingCutInviteIcon,
+                                                                width: 20,
+                                                                height: 20,
+                                                              ),
+                                                            ),
+                                                            title: LocaleKeys
+                                                                .join_requests_received
+                                                                .tr(),
+                                                            onTap: () => context
+                                                                .router
+                                                                .push(
+                                                                  const UsersToOrganizationJoinRequestsRoute(),
+                                                                )
+                                                                .then((
+                                                                  Object? value,
+                                                                ) {
+                                                                  try {
+                                                                    context
+                                                                        .read<
+                                                                          SpecialistsManagementCubit
+                                                                        >()
+                                                                        .getAllSpecialists();
+                                                                  } catch (_) {}
+                                                                }),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+
+                                                  // Specialists section title
+                                                  SliverToBoxAdapter(
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.fromLTRB(
+                                                            12,
+                                                            6,
+                                                            12,
+                                                            12,
+                                                          ),
+                                                      child: Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                        children: <Widget>[
+                                                          Text(
+                                                            LocaleKeys.all_team
+                                                                .tr(),
+                                                            style: textTheme
+                                                                .titleMedium,
+                                                          ),
+                                                          Text(
+                                                            '(${state.specialists.length})',
+                                                            style: textTheme
+                                                                .titleMedium
+                                                                ?.copyWith(
+                                                                  color:
+                                                                      kDarkWhiteColor500,
+                                                                ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+
                                                   state
                                                               .moduleStatus
                                                               .isLoading &&
@@ -484,7 +546,10 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                                     ),
                                                                   ),
                                                                   specialist.roles.any(
-                                                                        (r) =>
+                                                                        (
+                                                                          UserRole
+                                                                          r,
+                                                                        ) =>
                                                                             r.value ==
                                                                             'admin',
                                                                       )

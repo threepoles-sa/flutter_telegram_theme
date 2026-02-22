@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
 
 class OnboardingState extends Equatable {
@@ -17,6 +18,7 @@ class OnboardingState extends Equatable {
   final bool skipRegistration;
   final bool showBackgroundAnimation;
   final bool resumedAfterReg;
+  final OnboardingFlowType flowType;
 
   const OnboardingState({
     required this.isLoginMode,
@@ -32,9 +34,15 @@ class OnboardingState extends Equatable {
     this.showBackgroundAnimation = true,
     this.otpSubmitting = false,
     this.resumedAfterReg = false,
+    this.flowType = OnboardingFlowType.standard,
   });
 
-  int get totalScreens => OnboardingScreenBuilder.getScreenCount(content, isCompleteAccount, skipRegistration: skipRegistration);
+  int get totalScreens => OnboardingScreenBuilder.getScreenCount(
+    content,
+    isCompleteAccount,
+    skipRegistration: skipRegistration,
+    flowType: flowType,
+  );
 
   bool get canGoBack => currentScreenIndex > 0;
   bool get isLastScreen => currentScreenIndex >= totalScreens - 1;
@@ -66,6 +74,7 @@ class OnboardingState extends Equatable {
     bool? otpSubmitting,
     bool? skipRegistration,
     bool? resumedAfterReg,
+    OnboardingFlowType? flowType,
   }) => OnboardingState(
     isCompleteAccount: isCompleteAccount ?? this.isCompleteAccount,
     currentScreenIndex: currentScreenIndex ?? this.currentScreenIndex,
@@ -81,6 +90,7 @@ class OnboardingState extends Equatable {
     otpSubmitting: otpSubmitting ?? this.otpSubmitting,
     skipRegistration: skipRegistration ?? this.skipRegistration,
     resumedAfterReg: resumedAfterReg ?? this.resumedAfterReg,
+    flowType: flowType ?? this.flowType,
   );
 
   @override
@@ -98,5 +108,6 @@ class OnboardingState extends Equatable {
     otpSubmitting,
     skipRegistration,
     resumedAfterReg,
+    flowType,
   ];
 }

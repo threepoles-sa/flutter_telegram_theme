@@ -18,10 +18,12 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
@@ -32,10 +34,13 @@ import 'package:world_countries/world_countries.dart' hide Country;
 part 'register_state.dart';
 
 class RegisterCubit extends Cubit<RegisterState> {
+  /// Optional organization ID for new branch creation
+  final String? organizationId;
   final SalonRepository _salonRepository;
   final EventSender? eventSender;
   final ShareekEventTags shareekEventTags = ShareekEventTags.instance;
   final VoidCallback? onRegistrationComplete;
+  final OnboardingFlowType flowType;
 
   /// Callback to validate step 1 form (RegisterStep1Screen)
   bool Function()? validateStep1;
@@ -47,6 +52,9 @@ class RegisterCubit extends Cubit<RegisterState> {
     this._salonRepository, {
     this.eventSender,
     this.onRegistrationComplete,
+    this.flowType = OnboardingFlowType.standard,
+    this.organizationId,
+    String? initialOrganizationName,
     String? initialCountryCode,
     String? initialPhoneNumber,
   }) : super(
@@ -55,11 +63,34 @@ class RegisterCubit extends Cubit<RegisterState> {
                ? CountryParser.parsePhoneCode(initialCountryCode ?? '966')
                : CountryHelper.getInitialPhoneCountry(),
            phoneNumber: initialPhoneNumber,
+           flowType: flowType,
+           organizationName: initialOrganizationName,
          ),
        ) {
+    // if we are creating a branch within existing organization, fetch its name
+    // only when no name was supplied by the caller.
+    if (organizationId != null && initialOrganizationName == null) {
+      _loadOrganizationName();
+    }
     if (initialPhoneNumber.isNotBlank) {
       validatePhoneNumber(initialPhoneNumber);
     }
+  }
+
+  /// Internal helper to fetch organization name based on [organizationId].
+  Future<void> _loadOrganizationName() async {
+    try {
+      final Either<ApiException, List<Organization>> maybeOrgs =
+          await _salonRepository.getOrganizations();
+      maybeOrgs.fold((_) {}, (List<Organization> orgs) {
+        final Organization? org = orgs.firstWhereOrNull(
+          (Organization o) => o.id == organizationId,
+        );
+        if (org != null) {
+          emit(state.copyWith(organizationName: org.name));
+        }
+      });
+    } catch (_) {}
   }
 
   /// Load salon logo
@@ -95,6 +126,10 @@ class RegisterCubit extends Cubit<RegisterState> {
       weekDays: weekDays,
     ),
   );
+
+  /// Update user name
+  void userNameChanged(String? value) =>
+      emit(state.copyWith(userName: value?.trim()));
 
   /// Validate salon name
   void validateSalonName(String? salonName) {
@@ -157,6 +192,18 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// - salonLogo [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
   /// - commercialRegister [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
   Future<void> registerSalon(BuildContext context) async {
+    // Handle new branch/organization flows differently
+    if (flowType == OnboardingFlowType.newBranch) {
+      await _createNewBranch(context);
+      return;
+    }
+
+    if (flowType == OnboardingFlowType.newOrganization) {
+      await _createNewOrganization(context);
+      return;
+    }
+
+    // Standard registration flow
     eventSender?.addEvent(
       AnalyticsEvent(
         shareekEventTags.registrationAttempt,
@@ -194,8 +241,8 @@ class RegisterCubit extends Cubit<RegisterState> {
         'mobile_number': state.phoneNumber,
         'mobile_country_code': state.selectedCountry.phoneCode,
         'country_code': state.selectedCountry.countryCode,
-        'name': state.salonName,
-        'salon': state.salonName,
+        'name': state.userName,
+        'salon_name': state.salonName,
         'currency': currency?.code ?? 'USD',
 
         // Salon location parameters
@@ -317,6 +364,138 @@ class RegisterCubit extends Cubit<RegisterState> {
       } catch (e) {
         logger.e('Failed to update opening hours after registration: $e');
       }
+    }
+  }
+
+  /// Create a new branch within an existing organization
+  Future<void> _createNewBranch(BuildContext context) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    try {
+      MultipartFile? salonLogo;
+      MultipartFile? commercialRegister;
+
+      await Future.wait(<Future<MultipartFile>>[
+        if (state.salonLogo != null)
+          state.salonLogo!.createMultipartFile().then(
+            (MultipartFile file) => salonLogo = file,
+          ),
+        if (state.commercialRegister != null)
+          state.commercialRegister!.createMultipartFile().then(
+            (MultipartFile file) => commercialRegister = file,
+          ),
+      ]);
+
+      final Either<ApiException, dynamic> result = await _salonRepository
+          .createBranch(
+            name: state.salonName ?? '',
+            organizationId: organizationId ?? '',
+            placeGeometry: state.placeGeometry,
+            salonLogo: salonLogo,
+            commercialRegister: commercialRegister,
+            countryCode: state.selectedCountry.countryCode,
+          );
+
+      result.fold(
+        (ApiException error) {
+          emit(state.copyWith(requestStatus: RequestStatus.failure));
+          if (context.mounted) {
+            context.showErrorSnackBar(message: error.message);
+          }
+        },
+        (dynamic salon) {
+          emit(state.copyWith(requestStatus: RequestStatus.success));
+          if (context.mounted) {
+            context.showSuccessSnackBar(
+              message: LocaleKeys.branch_created_successfully.tr(),
+            );
+          }
+          onRegistrationComplete?.call();
+        },
+      );
+    } catch (e, s) {
+      logger.e('Error while creating branch', error: e, stackTrace: s);
+      if (context.mounted) {
+        context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
+      }
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
+    }
+  }
+
+  /// Create a new organization
+  Future<void> _createNewOrganization(BuildContext context) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    try {
+      MultipartFile? orgImage;
+
+      if (state.salonLogo != null) {
+        orgImage = await state.salonLogo!.createMultipartFile();
+      }
+
+      final AppServices appServices = GetIt.I.get<AppServices>();
+
+      // Prefer salon country where available, otherwise use the selected phone country.
+      // Default to 'SA' when no country is available.
+      String effectiveCountryCode =
+          appServices.salon?.countryCode?.isNotBlank == true
+          ? appServices.salon!.countryCode!
+          : (state.selectedCountry.countryCode.isNotBlank
+                ? state.selectedCountry.countryCode
+                : 'SA');
+
+      // Resolve currency code from effective country (fallback to selected country's currency or SAR).
+      // Default to 'SAR' when resolution fails.
+      String resolvedCurrencyCode = 'SAR';
+      try {
+        final WorldCountry fiatCountry = WorldCountry.fromCodeShort(
+          effectiveCountryCode,
+        );
+        resolvedCurrencyCode =
+            fiatCountry.currencies?.firstOrNull?.code ?? 'SAR';
+      } catch (_) {
+        try {
+          final WorldCountry fallback = WorldCountry.fromCodeShort(
+            state.selectedCountry.countryCode,
+          );
+          resolvedCurrencyCode =
+              fallback.currencies?.firstOrNull?.code ?? 'SAR';
+        } catch (_) {
+          resolvedCurrencyCode = 'SAR';
+        }
+      }
+
+      final Either<ApiException, dynamic> result = await _salonRepository
+          .createOrganization(
+            name: state.salonName ?? '',
+            image: orgImage,
+            countryCode: effectiveCountryCode,
+            currencyCode: resolvedCurrencyCode,
+          );
+
+      result.fold(
+        (ApiException error) {
+          emit(state.copyWith(requestStatus: RequestStatus.failure));
+          if (context.mounted) {
+            context.showErrorSnackBar(message: error.message);
+          }
+        },
+        (dynamic organization) {
+          emit(state.copyWith(requestStatus: RequestStatus.success));
+          if (context.mounted) {
+            context.showSuccessSnackBar(
+              message: LocaleKeys.organization_created_successfully.tr(),
+            );
+          }
+          onRegistrationComplete?.call();
+        },
+      );
+    } catch (e, s) {
+      logger.e('Error while creating organization', error: e, stackTrace: s);
+      if (context.mounted) {
+        context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
+      }
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
     }
   }
 }

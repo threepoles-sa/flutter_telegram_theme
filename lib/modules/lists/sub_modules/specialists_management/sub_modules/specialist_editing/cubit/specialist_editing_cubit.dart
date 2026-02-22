@@ -9,6 +9,7 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/core/refresh/refresh_manager.dart';
 import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
@@ -24,9 +25,11 @@ part 'specialist_editing_state.dart';
 
 class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   final UserRepository _userRepository;
+  final SalonRepository _salonRepository;
 
   SpecialistEditingCubit(
-    this._userRepository, {
+    this._userRepository,
+    this._salonRepository, {
     User? specialist,
     String? national,
   }) : super(
@@ -42,7 +45,10 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                CountryParser.tryParsePhoneCode(specialist?.dialCode ?? '') ??
                CountryHelper.getInitialPhoneCountry(),
          ),
-       );
+       ) {
+    // Preload public invitation key to reduce latency when needed (fire-and-forget).
+    loadPublicInvitationKey();
+  }
 
   static List<UserRole> _getUserRoles(User? specialist) {
     // If specialist exists and has roles, return them; otherwise return empty list
@@ -177,6 +183,19 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
 
   void resetState() =>
       emit(SpecialistEditingState(selectedCountry: state.selectedCountry));
+
+  Future<Either<ApiException, String>> loadPublicInvitationKey() async {
+    final Either<ApiException, String> result = await _salonRepository
+        .getSalonPublicInvitationUrl();
+
+    return result.fold(
+      (ApiException error) => Left<ApiException, String>(error),
+      (String key) {
+        emit(state.copyWith(publicInvitationKey: key));
+        return Right<ApiException, String>(key);
+      },
+    );
+  }
 
   Future<Either<ApiException, User>> updateSpecialist({
     required User specialist,

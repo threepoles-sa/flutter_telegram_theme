@@ -6,8 +6,8 @@ class StaggeredAnimationItem extends StatefulWidget {
   const StaggeredAnimationItem({
     required this.child,
     required this.delay,
-    this.fadeDuration = const Duration(milliseconds: 900),
-    this.slideDuration = const Duration(milliseconds: 700),
+    this.fadeDuration = const Duration(milliseconds: 400),
+    this.slideDuration = const Duration(milliseconds: 300),
     this.slideOffset = const Offset(0, .30),
     this.startAnimation = true,
     super.key,

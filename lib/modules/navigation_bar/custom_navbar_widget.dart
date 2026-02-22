@@ -4,9 +4,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -19,19 +21,15 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:salon_template/constants/app_strings.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
   final int currentIndex;
   final Function(int newIndex)? onChanged;
   final User user;
-  final Salon salon;
   final bool canViewAppointments;
   final bool canViewPurchases;
 
@@ -39,7 +37,6 @@ class CustomSalonNavBarWidget extends StatefulWidget {
     required this.currentIndex,
     required this.pageController,
     required this.user,
-    required this.salon,
     required this.canViewAppointments,
     required this.canViewPurchases,
     this.onChanged,
@@ -51,11 +48,15 @@ class CustomSalonNavBarWidget extends StatefulWidget {
       _CustomSalonNavBarWidgetState();
 }
 
-class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
+class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget>
+    with WidgetsBindingObserver {
   final AppServices appServices = GetIt.I<AppServices>();
   late User user;
-  late Salon salon;
   late int _currentIndex;
+
+  // track keyboard visibility using metrics observer rather than querying
+  // MediaQuery in every build
+  bool _isKeyboardOpen = false;
 
   final Color inactiveColor = kDarkWhiteColor;
   final Color activeColor = kPrimaryColor;
@@ -72,11 +73,15 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     user = widget.user;
-    salon = widget.salon;
     // widget.currentIndex is a page index (TabsRouter index). Convert it to the
     // selected index used by the bottom bar (which may include an action item).
     _currentIndex = _selectedIndexFromPage(widget.currentIndex);
+
+    // initialize keyboard state from current window metrics
+    _isKeyboardOpen = WidgetsBinding.instance.window.viewInsets.bottom > 200.0;
   }
 
   bool get _shouldShowActionButton =>
@@ -155,9 +160,6 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
     if (oldWidget.user != widget.user) {
       user = widget.user;
     }
-    if (oldWidget.salon != widget.salon) {
-      salon = widget.salon;
-    }
     if (widget.currentIndex != oldWidget.currentIndex) {
       setState(() {
         _currentIndex = _selectedIndexFromPage(widget.currentIndex);
@@ -166,7 +168,29 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   }
 
   @override
+  void didChangeMetrics() {
+    // Called when window metrics (including viewInsets) change e.g. keyboard
+    final bool newState =
+        WidgetsBinding.instance.window.viewInsets.bottom > 0.0;
+    if (newState != _isKeyboardOpen) {
+      setState(() {
+        _isKeyboardOpen = newState;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_isKeyboardOpen) {
+      return const SizedBox.shrink();
+    }
+
     final ThemeData theme = Theme.of(context);
     final StackRouter appRouter = context.appRouter;
     final bool isRtl = context.isRtl;
