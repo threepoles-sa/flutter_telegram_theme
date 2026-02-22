@@ -658,6 +658,8 @@
   "contract_change": "Sözleşme değişikliği",
   "or_you_can_use": "Veya kullanabilirsiniz",
   "password": "şifre",
+  "salon_branch_name": "Salon şube adı",
+  "please_enter_your_salon_branch_name": "Lütfen salon şube adınızı girin",
   "welcome_back": "Tekrar hoş geldiniz",
   "change_theme": "Temayı değiştir",
   "january": "Ocak",

@@ -662,6 +662,8 @@ abstract class  LocaleKeys {
   static const contract_change = 'contract_change';
   static const or_you_can_use = 'or_you_can_use';
   static const password = 'password';
+  static const salon_branch_name = 'salon_branch_name';
+  static const please_enter_your_salon_branch_name = 'please_enter_your_salon_branch_name';
   static const welcome_back = 'welcome_back';
   static const change_theme = 'change_theme';
   static const january = 'january';

@@ -25,6 +25,7 @@ class CompleteAccountRepository {
   CompleteAccountRepository({required this.userRepository});
 
   Future<Either<String, Tuple2<Salon, User>>> submit({
+    required String name,
     String? salonName,
     PlaceGeometry? placeGeometry,
     PlatformFile? logo,
@@ -49,9 +50,9 @@ class CompleteAccountRepository {
       String currencyCode = _phoneCountryCurrency() ?? 'USD';
 
       final Map<String, dynamic> body = <String, dynamic>{
+        'name': name.trim(),
         if (salonName?.trim().isNotEmpty ?? false) ...<String, dynamic>{
-          'name': salonName!.trim(),
-          'salon': salonName.trim(),
+          'salon_name': salonName?.trim(),
         },
         'currency': currencyCode,
         if (referralCode?.trim().isNotEmpty ?? false)
