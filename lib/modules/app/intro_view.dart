@@ -1695,34 +1695,36 @@ class _IntroViewState extends State<IntroView>
                       ),
                 ),
 
-                // Render loading sections underneath logo
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: IntroLoadingStep.values.map((
-                      IntroLoadingStep step,
-                    ) {
-                      String title;
-                      switch (step) {
-                        case IntroLoadingStep.initializingServices:
-                          title = LocaleKeys.intro_initializing_services.tr();
-                          break;
-                        case IntroLoadingStep.loadingData:
-                          title = LocaleKeys.intro_loading_data.tr();
-                          break;
-                        case IntroLoadingStep.preparingPages:
-                          title = LocaleKeys.intro_preparing_pages.tr();
-                          break;
-                      }
-                      return LoadingSection(
-                        key: ValueKey<IntroLoadingStep>(step),
-                        title: title,
-                        state: _stepStates[step]!,
-                      );
-                    }).toList(),
+                // Render loading sections underneath logo (handled by
+                // web/index.html splash on web to show before Flutter starts).
+                if (!kIsWeb)
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: IntroLoadingStep.values.map((
+                        IntroLoadingStep step,
+                      ) {
+                        String title;
+                        switch (step) {
+                          case IntroLoadingStep.initializingServices:
+                            title = LocaleKeys.intro_initializing_services.tr();
+                            break;
+                          case IntroLoadingStep.loadingData:
+                            title = LocaleKeys.intro_loading_data.tr();
+                            break;
+                          case IntroLoadingStep.preparingPages:
+                            title = LocaleKeys.intro_preparing_pages.tr();
+                            break;
+                        }
+                        return LoadingSection(
+                          key: ValueKey<IntroLoadingStep>(step),
+                          title: title,
+                          state: _stepStates[step]!,
+                        );
+                      }).toList(),
+                    ),
                   ),
-                ),
               ],
             ),
 

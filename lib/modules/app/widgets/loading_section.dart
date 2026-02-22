@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/modules/app/widgets/spinning_loader.dart';
 import 'package:super_animations/super_animations.dart';
@@ -38,38 +39,41 @@ class LoadingSection extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
         // AnimatedSwitcher to transition between loading states (dots, checkmark, etc.)
-        SuperAnimatedListSwitcher(
-          currentIndex: state.index,
-          animations: <SuperAnimationStep>[
-            const SuperAnimationStep.scale(
-              begin: 0.8,
-              end: 1.0,
-              duration: animationDuration,
-            ),
-          ],
-          items: <Widget>[
-            // Initial state - show nothing
-            kEmptyWidget,
-
-            // Loading state - show progressiveDots
-            const Padding(
-              padding: EdgeInsetsDirectional.only(end: 8),
-              child: SpinningLoader(size: 40),
-            ),
-
-            // Success state - show checkbox icon
-            const SizedBox.square(
-              dimension: 40,
-              child: Checkbox(
-                value: true,
-                onChanged: null,
-                materialTapTargetSize: MaterialTapTargetSize.padded,
-                visualDensity: VisualDensity(horizontal: 0, vertical: 0),
-                splashRadius: 0,
-                tristate: false,
+        SizedBox(
+          width: 40,
+          child: SuperAnimatedListSwitcher(
+            currentIndex: state.index,
+            animations: <SuperAnimationStep>[
+              const SuperAnimationStep.scale(
+                begin: 0.8,
+                end: 1.0,
+                duration: animationDuration,
               ),
-            ),
-          ],
+            ],
+            items: <Widget>[
+              // Initial state - show nothing
+              kEmptyWidget,
+          
+              // Loading state - show progressiveDots
+              const Padding(
+                padding: EdgeInsetsDirectional.only(end: 8),
+                child: SpinningLoader(size: 40),
+              ),
+          
+              // Success state - show checkbox icon
+              const SizedBox.square(
+                dimension: 40,
+                child: Checkbox(
+                  value: true,
+                  onChanged: null,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  visualDensity: VisualDensity(horizontal: 0, vertical: 0),
+                  splashRadius: 0,
+                  tristate: false,
+                ),
+              ),
+            ],
+          ),
         ),
 
         Flexible(
@@ -113,6 +117,8 @@ class LoadingSection extends StatelessWidget {
             ),
           ),
         ),
+        
+        const Gap(40),
       ],
     );
   }
