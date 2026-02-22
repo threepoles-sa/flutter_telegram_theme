@@ -25,6 +25,9 @@ final class AppStrings {
   static const String thursday = 'Thursday';
   static const String saturday = 'Saturday';
   static const String deviceIdKey = 'device_id';
+
+  /// Header name for active salon id used in API requests.
+  static const String xSalonIdHeader = 'X-Salon-Id';
   static const String percentage = 'percentage';
   static const String salary = 'salary';
   static const String nullValue = 'null';
@@ -63,7 +66,7 @@ final class AppStrings {
   static const String emptyBoxImage = 'assets/images/empty_box.png';
   static const String doubleArrowImage = 'assets/images/double_arrow.png';
   static const String successfulAddingImage =
-      'assets/images/successful_adding.png';
+      'assets/images/successful-submission.svg';
   static const String fingerprintImage = 'assets/images/fingerprint.svg';
   static const String faceIdImage = 'assets/images/face_id.svg';
   static const String googleMapBGImage = 'assets/images/google_maps.png';
@@ -78,6 +81,7 @@ final class AppStrings {
       'assets/images/Shareek_Pay-ar-dark.png';
   static const String shareekPayEnDarkImage =
       'assets/images/Shareek_Pay-en-dark.png';
+  static const String websiteFeatureImage = 'assets/images/website_feature.png';
 
   static const String premiumLottie = 'assets/lottie/premium.json';
   static const String sunLottie = 'assets/lottie/sun.json';
@@ -85,6 +89,7 @@ final class AppStrings {
   static const String warningLottie = 'assets/lottie/warning.json';
   static const String successV2Lottie = 'assets/lottie/success.json';
   static const String updateLottie = 'assets/lottie/update.json';
+  static const String shareLottie = 'assets/lottie/share.json';
 
   // Icons
   static const String notificationsIcon =
@@ -100,6 +105,8 @@ final class AppStrings {
   static const String switchIcon = 'assets/images/icons/switch_icon.svg';
   static const String termsConditionsIcon =
       'assets/images/icons/terms_conditions.svg';
+  static const String carbonHazeNightIcon =
+      'assets/images/icons/carbon_haze-night.svg';
 
   // New icons
   static const String reportProblemIcon =
@@ -122,6 +129,9 @@ final class AppStrings {
   static const String sarIcon = 'assets/images/icons/sar.svg';
   static const String chatNotificationsIcon =
       'assets/images/icons/chat-notifications.svg';
+  static const String giftIcon = 'assets/images/icons/noto-v1_wrapped-gift.svg';
+  static const String mingCutInviteIcon =
+      'assets/images/icons/mingcute_invite-line.svg';
 
   // Additional icons present in assets/images/icons but not previously exposed
   static const String clarityDateSolidIcon =
@@ -154,16 +164,10 @@ final class AppStrings {
   static const String streamlineWrappedGiftIcon =
       'assets/images/streamline-emojis_wrapped-gift-2.svg';
 
-  static const String deleteIcon =
-      'assets/images/icons/delete.svg';
-  static const String uploadIcon =
-      'assets/images/icons/upload.svg';
+  static const String deleteIcon = 'assets/images/icons/delete.svg';
+  static const String uploadIcon = 'assets/images/icons/upload.svg';
 
-
-  static const String orderIcon =
-      'assets/images/icons/order.svg';
-
-
+  static const String orderIcon = 'assets/images/icons/order.svg';
 
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';

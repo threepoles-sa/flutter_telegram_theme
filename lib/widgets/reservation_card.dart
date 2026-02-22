@@ -150,7 +150,7 @@ class ReservationCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                // Reservation number and time
+                // Reservation number, time, and web reservation flag
                 Skeleton.shade(
                   child: IntrinsicHeight(
                     child: Row(
@@ -265,7 +265,9 @@ class ReservationCard extends StatelessWidget {
                           FractionallySizedBox(
                             heightFactor: 1,
                             child: CustomTooltip(
-                              message: LocaleKeys.reservation_created_from_booking_site.tr(),
+                              message: LocaleKeys
+                                  .reservation_created_from_booking_site
+                                  .tr(),
                               icon: Container(
                                 alignment: Alignment.center,
                                 padding: const EdgeInsets.symmetric(
@@ -351,25 +353,28 @@ class ReservationCard extends StatelessWidget {
                   ),
                 ),
 
+
+                // Smart payment flag
+                if (reservation.isPaidSmart)
+                  CustomTooltip(
+                    message: LocaleKeys.smart_payment_tooltip.tr(),
+                    preferBelow: false,
+                    showDuration: const Duration(seconds: 10),
+                    size: 16,
+                    margin: const EdgeInsets.symmetric(horizontal: 16),
+                    icon: const Icon(
+                      Icons.verified_rounded,
+                      size: 16,
+                      color: kDarkGreenColor,
+                    ),
+                  ),
+
                 // Reservation status
                 Expanded(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     spacing: 8,
                     children: <Widget>[
-                      if (reservation.isPaidSmart)
-                        CustomTooltip(
-                          message: LocaleKeys.smart_payment_tooltip.tr(),
-                          preferBelow: false,
-                          showDuration: const Duration(seconds: 10),
-                          size: 16,
-                          margin: const EdgeInsets.symmetric(horizontal: 16),
-                          icon: const Icon(
-                            Icons.verified_rounded,
-                            size: 16,
-                            color: kDarkGreenColor,
-                          ),
-                        ),
                       Flexible(
                         child: Container(
                           constraints: const BoxConstraints(minWidth: 90),

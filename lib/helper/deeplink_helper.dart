@@ -144,7 +144,29 @@ class DeeplinkHandler {
       ].contains(element.name),
     );
 
-    if (isOnAuthPage) {
+    // Allow certain deep-links (public-join / branches with salon_code) to be
+    // delivered even when the app is currently on an auth/onboarding page.
+    // This enables opening PublicRegistration (join-by-salon-code) while the
+    // user is still in the onboarding flow.
+    final bool isSalonJoinDeepLink =
+        processedPath.startsWith('/join') ||
+        (processedPath.startsWith('/branches') &&
+            deepLink.uri.queryParameters.containsKey('salon_code'));
+
+    // If the app is already showing Onboarding, push PublicRegistration
+    // directly on top of it (avoids guard/redirection races when the app is
+    // already in the auth flow).
+    final bool isOnboardingVisible = globalAppRouter.currentHierarchy().any(
+      (HierarchySegment element) => element.name == OnboardingRoute.name,
+    );
+
+    if (isOnboardingVisible && isSalonJoinDeepLink) {
+      final String? salonCode = deepLink.uri.queryParameters['salon_code'];
+      globalAppRouter.push(PublicRegistrationRoute(salonCode: salonCode));
+      return DeepLink.none;
+    }
+
+    if (isOnAuthPage && !isSalonJoinDeepLink) {
       return DeepLink.none;
     } else {
       return DeepLink.single(IntroRoute(routeTo: path.isEmpty ? null : path));

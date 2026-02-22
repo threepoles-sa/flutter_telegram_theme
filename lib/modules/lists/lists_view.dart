@@ -1,5 +1,6 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:banner_widget/banner_widget.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/data/analytics_event.dart';
@@ -23,26 +24,32 @@ import 'package:salon_template/data/repositories/app_features_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/app_shell_route_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
+import 'package:salon_template/modules/lists/widgets/feature_card.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/compact_setup_card.dart';
+import 'package:salon_template/widgets/empty_state.dart';
+import 'package:salon_template/widgets/entity_card.dart';
+import 'package:salon_template/widgets/entity_grid.dart';
 import 'package:salon_template/widgets/gradient_background.dart';
-import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/language_selector_widget.dart';
-import 'package:salon_template/widgets/role_chips.dart';
-import 'package:banner_widget/banner_widget.dart';
+import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
+import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
+import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
+import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -50,9 +57,9 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:super_animations/super_animations.dart';
-
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -184,9 +191,228 @@ class ListsView extends StatelessWidget {
     updateFn();
   }
 
+  Future<void> _reloadAppShell(BuildContext context) async {
+    await AppShellRouteHelper.replaceWithNavigationShell(context);
+
+    // Sync global setup progress so the BaseView banner reflects the
+    // currently selected salon after a branch/account switch.
+    try {
+      // Read current ListsCubit state to determine setup progress for the
+      // newly-selected salon.
+      final ListsCubit listsCubit = context.read<ListsCubit>();
+      final ListsState st = listsCubit.state;
+
+      appServices.updateSetupProgress(
+        isSpecialistsCompleted: st.isSpecialistsCompleted,
+        isServicesCompleted: st.isServicesCompleted,
+        isWorkingHoursCompleted: st.isWorkingHoursCompleted,
+      );
+    } catch (e, s) {
+      logger.w(
+        'Failed to sync setup progress with BaseViewCubit',
+        error: e,
+        stackTrace: s,
+      );
+    }
+  }
+
+  Future<void> _showBranchesPickerSheet(BuildContext context) async {
+    final ListsCubit listsCubit = context.read<ListsCubit>();
+    final StackRouter appRouter = context.appRouter;
+
+    final List<Salon>? branches = listsCubit.state.organizations
+        ?.expand((Organization element) => element.salons)
+        .toList();
+
+    // Route directly to BranchesBaseRoute if user has less than 2 branches to avoid showing the sheet with a single branch option
+    if (branches != null && branches.length < 2 ||
+        listsCubit.state.branchesRequestStatus.isLoading) {
+      appRouter.push(const BranchesBaseRoute());
+      return;
+    }
+
+    await CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.change_salon.tr(),
+      useRootNavigator: true,
+      height: 800,
+      widget: (BuildContext sheetContext) {
+        final TextTheme textTheme = Theme.of(context).textTheme;
+        return BlocProvider.value(
+          value: listsCubit,
+          child: BlocBuilder<ListsCubit, ListsState>(
+            buildWhen: (ListsState previous, ListsState current) =>
+                previous.organizations != current.organizations ||
+                previous.branchesRequestStatus !=
+                    current.branchesRequestStatus ||
+                previous.branchesErrorMessage != current.branchesErrorMessage ||
+                previous.salon != current.salon,
+            builder: (BuildContext context, ListsState state) {
+              final List<Organization>? organizations = state.organizations;
+              final List<Organization> othersOrganizations =
+                  organizations
+                      ?.where(
+                        (Organization o) => o.id != state.salon.organizationId,
+                      )
+                      .toList() ??
+                  <Organization>[];
+              final Organization? currentOrganization = organizations
+                  ?.activeOrganization(state.salon.id ?? '');
+              logger.i('Current organization: ${state.salon.id}');
+              final List<Salon>? branches = currentOrganization?.salons
+                  .where((Salon s) => s.id != state.salon.id)
+                  .toList();
+              final bool hasBranches = branches != null && branches.isNotEmpty;
+
+              final bool isLoading =
+                  state.branchesRequestStatus == RequestStatus.loading;
+
+              return SafeArea(
+                top: false,
+                child: Column(
+                  children: <Widget>[
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: isLoading && branches == null
+                            ? EntityGrid<Salon>(
+                                isLoading: true,
+                                itemBuilder: (BuildContext _, Salon __) =>
+                                    const SizedBox.shrink(),
+                              )
+                            : (branches == null || branches.isEmpty)
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 50,
+                                      ),
+                                      child: EmptyState(
+                                        title: LocaleKeys.no_other_branches
+                                            .tr(),
+                                      ),
+                                    ),
+                                  ),
+
+                                  // Your other salons
+                                  if (!hasBranches) ...<Widget>[
+                                    Text(
+                                      LocaleKeys.your_other_salons.tr(),
+                                      style: textTheme.headlineMedium,
+                                    ),
+
+                                    // Organization list
+                                    Expanded(
+                                      child: EntityGrid<Organization>(
+                                        items: othersOrganizations,
+                                        itemBuilder:
+                                            (
+                                              BuildContext _,
+                                              Organization org,
+                                            ) => EntityCard(
+                                              title: org.name,
+                                              imageUrl: org.imageUrl,
+                                              onTap: () async {
+                                                final Salon? firstBranch =
+                                                    org.defaultSalon;
+                                                if (firstBranch == null) {
+                                                  return;
+                                                }
+
+                                                final bool switched =
+                                                    await listsCubit
+                                                        .selectBranchFromSheet(
+                                                          firstBranch,
+                                                        );
+                                                if (!switched) {
+                                                  return;
+                                                }
+
+                                                if (sheetContext.mounted) {
+                                                  Navigator.of(
+                                                    sheetContext,
+                                                  ).maybePop();
+                                                }
+
+                                                if (context.mounted) {
+                                                  await _reloadAppShell(
+                                                    context,
+                                                  );
+                                                }
+                                              },
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              )
+                            : EntityGrid<Salon>(
+                                items: branches,
+                                itemBuilder: (BuildContext _, Salon branch) =>
+                                    EntityCard(
+                                      title: branch.name,
+                                      address: branch.placeGeometry?.address
+                                          ?.trim(),
+                                      imageUrl: branch.imagePath,
+                                      selected: branch.id == state.salon.id,
+                                      onTap: () async {
+                                        final bool switched = await listsCubit
+                                            .selectBranchFromSheet(branch);
+                                        if (!switched) {
+                                          return;
+                                        }
+
+                                        if (sheetContext.mounted) {
+                                          Navigator.of(sheetContext).maybePop();
+                                        }
+
+                                        if (context.mounted) {
+                                          await _reloadAppShell(context);
+                                        }
+                                      },
+                                    ),
+                              ),
+                      ),
+                    ),
+
+                    if (state.branchesErrorMessage.isNotBlank)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          state.branchesErrorMessage ?? '',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(color: kRedColor),
+                        ),
+                      ),
+
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 16),
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(sheetContext).maybePop();
+                          appRouter.push(const BranchesBaseRoute());
+                        },
+                        child: Text(LocaleKeys.show_more.tr()),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
     final TextTheme textTheme = theme.textTheme;
     final TextStyle? versionTitleStyle = textTheme.bodyLarge?.copyWith(
       color: kDarkWhiteColor500,
@@ -206,6 +432,19 @@ class ListsView extends StatelessWidget {
     final Set<PatternGridTileBorderSide> borderSides =
         <PatternGridTileBorderSide>{PatternGridTileBorderSide.top};
 
+    final bool canViewServices = PermissionHelper.hasPermission(
+      PermissionKey.viewServices,
+    );
+    final bool canViewSalonSettings = PermissionHelper.hasPermission(
+      PermissionKey.viewSalonSettings,
+    );
+    final bool canViewWorkingHours = PermissionHelper.hasPermission(
+      PermissionKey.viewWorkingHours,
+    );
+    final bool canViewTeamMembers = PermissionHelper.hasPermission(
+      PermissionKey.viewTeam,
+    );
+
     return GradientBackground(
       color: kPrimaryColor.withAlpha(100),
       child: Scaffold(
@@ -213,27 +452,59 @@ class ListsView extends StatelessWidget {
         appBar: AppBar(
           title: Text(LocaleKeys.settings.tr()),
           backgroundColor: Colors.transparent,
+          actions: <Widget>[
+            // Switch Salon/Branch
+            InkWell(
+              onTap: () => _showBranchesPickerSheet(context),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainer,
+                  borderRadius: BorderRadius.circular(1000),
+                  border: Border.all(color: colorScheme.outline),
+                ),
+                child: Row(
+                  spacing: 8,
+                  children: <Widget>[
+                    Text(
+                      LocaleKeys.switch_salon.tr(),
+                      style: textTheme.titleMedium?.copyWith(height: 1),
+                    ),
+
+                    const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  ],
+                ),
+              ),
+            ),
+            kGap15,
+          ],
         ),
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
+            // Always use the same BlocProvider constructor. If a singleton
+            // `ListsCubit` is already registered return it, otherwise create
+            // a local instance and register it so the same instance is
+            // available elsewhere in the app.
             BlocProvider<ListsCubit>(
-              create: (BuildContext context) {
+              create: (BuildContext _) {
+                if (GetIt.I.isRegistered<ListsCubit>()) {
+                  return GetIt.I<ListsCubit>();
+                }
+
                 final ListsCubit cubit = ListsCubit(
                   user: user,
                   salon: salon,
                   apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                 );
 
-                if (GetIt.I.isRegistered<ListsCubit>()) {
-                  // Unregister the previous instance
-                  GetIt.I.unregister<ListsCubit>();
-                }
-                // Register the new instance
                 GetIt.I.registerSingleton<ListsCubit>(cubit);
-
                 return cubit;
               },
             ),
+
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
             ),
@@ -273,13 +544,9 @@ class ListsView extends StatelessWidget {
                     children: <Widget>[
                       // User image
                       CustomListTile(
-                        // onPress: () => isFunctionAccessible(context)
-                        //     ? appRouter.push(const SwitchAccountRoute())
-                        //     : null,
                         backgroundColor: kWhiteColor.withAlpha(100),
                         selectable: false,
                         leadingHeight: 100,
-                        // borderRadius: BorderRadius.circular(16),
                         margin: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 8,
@@ -288,14 +555,70 @@ class ListsView extends StatelessWidget {
                             ? kPersonPlaceholder.image
                             : CachedNetworkImageProvider(user.imgUrl ?? ''),
                         title: Expanded(
-                          child: Text(
-                            user.name,
-                            softWrap: true,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
+                          child: Row(
+                            spacing: 12,
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  user.name,
+                                  softWrap: true,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+
+                              // Edit profile
+                              InkWell(
+                                onTap: () async {
+                                  final bool isAccessible =
+                                      isFunctionAccessible(context);
+                                  if (!isAccessible) {
+                                    return;
+                                  }
+                                  appRouter.push(
+                                    AccountInformationRoute(
+                                      onUpdated:
+                                          (
+                                            User? updatedUser,
+                                            Salon? updatedSalon,
+                                          ) {
+                                            if (updatedUser != null) {
+                                              // ignore: use_build_context_synchronously
+                                              context
+                                                  .read<ListsCubit>()
+                                                  .updateUser(updatedUser);
+                                            }
+                                            if (updatedSalon != null) {
+                                              // ignore: use_build_context_synchronously
+                                              context
+                                                  .read<ListsCubit>()
+                                                  .updateSalon(updatedSalon);
+                                            }
+                                          },
+                                    ),
+                                  );
+                                },
+                                child: Row(
+                                  spacing: 8,
+                                  children: <Widget>[
+                                    Text(
+                                      LocaleKeys.edit.tr(),
+                                      style: textTheme.bodyLarge?.copyWith(
+                                        color: colorScheme.tertiary,
+                                      ),
+                                    ),
+                                    Icon(
+                                      FontAwesomeIcons.penToSquare,
+                                      size: 16,
+                                      color: colorScheme.tertiary,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         subTitle1: Padding(
@@ -328,39 +651,8 @@ class ListsView extends StatelessWidget {
                             RoleChips(roles: user.roles),
                           ],
                         ),
-                        // trailing: Icon(
-                        //   context.isLtr
-                        //       ? FontAwesomeIcons.chevronRight
-                        //       : FontAwesomeIcons.chevronLeft,
-                        //   size: 16,
-                        //   color: kDarkWhiteColor400,
-                        // ),
                         bottomWidget: PatternGrid(
                           children: <Widget>[
-                            PatternGridTile(
-                              position: PatternGridTilePosition.middle,
-                              icon: Icons.person_2_outlined,
-                              borderSides: borderSides,
-                              title: LocaleKeys.account_data.tr(),
-                              onTap: () async => appRouter.push(
-                                AccountInformationRoute(
-                                  onUpdated: (User? updatedUser, Salon? updatedSalon) {
-                                    if (updatedUser != null) {
-                                      // ignore: use_build_context_synchronously
-                                      context.read<ListsCubit>().updateUser(
-                                        updatedUser,
-                                      );
-                                    }
-                                    if (updatedSalon != null) {
-                                      // ignore: use_build_context_synchronously
-                                      context.read<ListsCubit>().updateSalon(
-                                        updatedSalon,
-                                      );
-                                    }
-                                  },
-                                ),
-                              ),
-                            ),
                             if (PermissionHelper.hasPermission(
                               PermissionKey.manageSubscription,
                             ))
@@ -710,117 +1002,181 @@ class ListsView extends StatelessWidget {
                       ),
 
                       // Setting options grid
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          top: 20,
-                          bottom: 12,
-                          start: 16,
+                      if (canViewServices ||
+                          canViewSalonSettings ||
+                          canViewWorkingHours ||
+                          canViewTeamMembers) ...<Widget>[
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            top: 20,
+                            bottom: 12,
+                            start: 16,
+                          ),
+                          child: Text(
+                            LocaleKeys.salon.tr(),
+                            style: sectionTitleStyle,
+                          ),
                         ),
-                        child: Text(
-                          LocaleKeys.salon_settings.tr(),
-                          style: sectionTitleStyle,
-                        ),
-                      ),
 
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: PatternGrid(
-                          children: <Widget>[
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewServices,
-                            ))
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: PatternGrid(
+                            children: <Widget>[
+                              if (canViewSalonSettings)
+                                PatternGridTile(
+                                  icon: Icons.settings_rounded,
+                                  title: LocaleKeys.salon_settings.tr(),
+                                  onTap: () => appRouter.push(
+                                    const SalonSettingsRoute(),
+                                  ),
+                                ),
+
+                              if (canViewServices)
+                                PatternGridTile(
+                                  key: context.read<ListsCubit>().servicesKey,
+                                  iconWidget: Center(
+                                    child: SvgPicture.asset(
+                                      AppStrings.mapBeautySalonIcon,
+                                      width: 18,
+                                      height: 18,
+                                    ),
+                                  ),
+                                  title: LocaleKeys.services_and_packages.tr(),
+                                  showIndicator:
+                                      !state.isServicesCompleted &&
+                                      !state.isSalonSetupDone,
+                                  indicatorLabel: LocaleKeys.setup_required
+                                      .tr(),
+                                  onTap: () => context.router.push(
+                                    ServicesManagementRoute(
+                                      onServicesChanged: () => context
+                                          .read<ListsCubit>()
+                                          .checkSalonSetupStatus(
+                                            isServicesCompleted: true,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+
+                              // Specialists management moved from Salon Settings
+                              if (canViewTeamMembers)
+                                PatternGridTile(
+                                  key: context
+                                      .read<ListsCubit>()
+                                      .specialistsKey,
+                                  iconWidget: Center(
+                                    child: SvgPicture.asset(
+                                      AppStrings.groupIcon,
+                                      width: 18,
+                                      height: 18,
+                                    ),
+                                  ),
+                                  title: LocaleKeys.team_and_contracts.tr(),
+                                  showIndicator:
+                                      !state.isSpecialistsCompleted &&
+                                      !state.isSalonSetupDone,
+                                  indicatorLabel: LocaleKeys.setup_required
+                                      .tr(),
+                                  onTap: () => appRouter.push(
+                                    FinancialHistoryRoute(
+                                      onSpecialistAdded: () => context
+                                          .read<ListsCubit>()
+                                          .checkSalonSetupStatus(
+                                            isSpecialistsCompleted: true,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+
+                              if (canViewWorkingHours)
+                                PatternGridTile(
+                                  key: context
+                                      .read<ListsCubit>()
+                                      .workingHoursKey,
+                                  icon: Icons.access_time_outlined,
+                                  title: LocaleKeys.opening_hours.tr(),
+                                  showIndicator:
+                                      !state.isWorkingHoursCompleted &&
+                                      !state.isSalonSetupDone,
+                                  indicatorLabel: LocaleKeys.setup_required
+                                      .tr(),
+                                  onTap: () => context.router.push(
+                                    OpeningHoursRoute(
+                                      onWeekDaysChanged: (_) => context
+                                          .read<ListsCubit>()
+                                          .checkSalonSetupStatus(
+                                            isWorkingHoursCompleted: true,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+
+                              // Financial reports access
                               PatternGridTile(
-                                key: context.read<ListsCubit>().servicesKey,
-                                iconWidget: Center(
-                                  child: SvgPicture.asset(
-                                    AppStrings.mapBeautySalonIcon,
-                                    width: 18,
-                                    height: 18,
-                                  ),
-                                ),
-                                title: LocaleKeys.services_and_packages.tr(),
-                                showIndicator:
-                                    !state.isServicesCompleted &&
-                                    !state.isSalonSetupDone,
-                                indicatorLabel: LocaleKeys.setup_required.tr(),
-                                onTap: () => context.router.push(
-                                  ServicesManagementRoute(
-                                    onServicesChanged: () => context
-                                        .read<ListsCubit>()
-                                        .checkSalonSetupStatus(
-                                          isServicesCompleted: true,
-                                        ),
-                                  ),
-                                ),
+                                icon: Icons.bar_chart_rounded,
+                                title: LocaleKeys.financial_reports.tr(),
+                                onTap: () {
+                                  // Track event and navigate to reports
+                                  _eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      _eventTags.financialReportsClicked,
+                                    ),
+                                  );
+                                  appRouter.push(const ReportsRoute());
+                                },
                               ),
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewSalonSettings,
-                            ))
-                              PatternGridTile(
-                                icon: Icons.settings_rounded,
-                                title: LocaleKeys.salon_settings.tr(),
-                                onTap: () =>
-                                    appRouter.push(const SalonSettingsRoute()),
-                              ),
-                            // Specialists management moved from Salon Settings
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewTeam,
-                            ))
-                              PatternGridTile(
-                                key: context.read<ListsCubit>().specialistsKey,
-                                iconWidget: Center(
-                                  child: SvgPicture.asset(
-                                    AppStrings.groupIcon,
-                                    width: 18,
-                                    height: 18,
-                                  ),
-                                ),
-                                title: LocaleKeys.team_and_contracts.tr(),
-                                showIndicator:
-                                    !state.isSpecialistsCompleted &&
-                                    !state.isSalonSetupDone,
-                                indicatorLabel: LocaleKeys.setup_required.tr(),
-                                onTap: () => appRouter.push(
-                                  FinancialHistoryRoute(
-                                    onSpecialistAdded: () => context
-                                        .read<ListsCubit>()
-                                        .checkSalonSetupStatus(
-                                          isSpecialistsCompleted: true,
-                                        ),
-                                  ),
-                                ),
-                              ),
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewWorkingHours,
-                            ))
-                              PatternGridTile(
-                                key: context.read<ListsCubit>().workingHoursKey,
-                                icon: Icons.access_time_outlined,
-                                title: LocaleKeys.opening_hours.tr(),
-                                showIndicator:
-                                    !state.isWorkingHoursCompleted &&
-                                    !state.isSalonSetupDone,
-                                indicatorLabel: LocaleKeys.setup_required.tr(),
-                                onTap: () => context.router.push(
-                                  OpeningHoursRoute(
-                                    onWeekDaysChanged: (_) => context
-                                        .read<ListsCubit>()
-                                        .checkSalonSetupStatus(
-                                          isWorkingHoursCompleted: true,
-                                        ),
-                                  ),
-                                ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
 
                       // Advanced
                       Padding(
                         padding: const EdgeInsetsDirectional.all(16),
                         child: Text(
-                          LocaleKeys.advanced_settings.tr(),
+                          LocaleKeys.advanced_features.tr(),
                           style: sectionTitleStyle,
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 16),
+                        child: Column(
+                          spacing: 16,
+                          children: [
+                            if (PermissionHelper.hasPermission(
+                              PermissionKey.viewPosDevices,
+                            ))
+                              FeatureCard(
+                                title: LocaleKeys.pos_management.tr(),
+                                badgeLabel: LocaleKeys.setup_now.tr(),
+                                image: Image.asset(
+                                  context.isRtl
+                                      ? AppStrings.shareekPayArDarkImage
+                                      : AppStrings.shareekPayEnDarkImage,
+                                  width: 46,
+                                ).image,
+                                onTap: () =>
+                                    context.router.push(PosManagementRoute()),
+                              ),
+
+                            if (canViewSettings &&
+                                isCustomSiteManagementEnabled)
+                              FeatureCard(
+                                image: Image.asset(
+                                  AppStrings.websiteFeatureImage,
+                                  width: 78,
+                                  height: 78,
+                                ).image,
+                                title: LocaleKeys
+                                    .reservation_website_management_title
+                                    .tr(),
+                                badgeLabel: LocaleKeys.customize_now.tr(),
+                                onTap: () => context.router.push(
+                                  const ReservationWebsiteManagementRoute(),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
 
@@ -829,37 +1185,33 @@ class ListsView extends StatelessWidget {
                         child: PatternGrid(
                           startWithTwo: false,
                           children: <Widget>[
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.viewPosDevices,
-                            ))
-                              PatternGridTile(
-                                iconWidget: Center(
-                                  child: Image.asset(
-                                    context.isRtl
-                                        ? AppStrings.shareekPayArDarkImage
-                                        : AppStrings.shareekPayEnDarkImage,
-                                    width: 28,
-                                    height: 28,
-                                  ),
-                                ),
-                                title: LocaleKeys.pos_management.tr(),
-                                onTap: () =>
-                                    context.router.push(PosManagementRoute()),
-                              ),
+                            //   PatternGridTile(
+                            //     iconWidget: Center(
+                            //       child: Image.asset(
+                            //         context.isRtl
+                            //             ? AppStrings.shareekPayArDarkImage
+                            //             : AppStrings.shareekPayEnDarkImage,
+                            //         width: 28,
+                            //         height: 28,
+                            //       ),
+                            //     ),
+                            //     title: LocaleKeys.pos_management.tr(),
+                            //     onTap: () =>
+                            //         context.router.push(PosManagementRoute()),
+                            //   ),
 
-                            if (canViewSettings &&
-                                isCustomSiteManagementEnabled)
-                              PatternGridTile(
-                                position: PatternGridTilePosition.last,
-                                icon: FontAwesomeIcons.link,
-                                title: LocaleKeys
-                                    .reservation_website_management_title
-                                    .tr(),
-                                onTap: () => context.router.push(
-                                  const ReservationWebsiteManagementRoute(),
-                                ),
-                              ),
-
+                            // if (canViewSettings &&
+                            //     isCustomSiteManagementEnabled)
+                            //   PatternGridTile(
+                            //     position: PatternGridTilePosition.last,
+                            //     icon: FontAwesomeIcons.link,
+                            //     title: LocaleKeys
+                            //         .reservation_website_management_title
+                            //         .tr(),
+                            //     onTap: () => context.router.push(
+                            //       const ReservationWebsiteManagementRoute(),
+                            //     ),
+                            //   ),
                             PatternGridTile(
                               icon: Icons.share_outlined,
                               iconColor: kWhiteColor100,
@@ -885,7 +1237,7 @@ class ListsView extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsetsDirectional.all(16),
                         child: Text(
-                          LocaleKeys.app_settings.tr(),
+                          LocaleKeys.app.tr(),
                           style: sectionTitleStyle,
                         ),
                       ),
@@ -1076,7 +1428,6 @@ class ListsView extends StatelessWidget {
                           children: <Widget>[
                             // Feedback tile
                             PatternGridTile(
-                              position: PatternGridTilePosition.last,
                               iconWidget: Center(
                                 child: SvgPicture.asset(
                                   AppStrings.suggestionsIcon,
@@ -1129,20 +1480,28 @@ class ListsView extends StatelessWidget {
                                     context.pushRoute(HelpCenterRoute()),
                               ),
 
-                            if (flavor.isNotProduction)
-                              PatternGridTile(
-                                icon: FontAwesomeIcons.whatsapp,
-                                title: LocaleKeys.shareek_whats.tr(),
-                                onTap: () => context.pushRoute(
-                                  const ShareekWhatsRoute(),
-                                ),
-                              ),
-                           ],
+                            // if (flavor.isNotProduction)
+                            //   PatternGridTile(
+                            //     icon: FontAwesomeIcons.whatsapp,
+                            //     title: LocaleKeys.shareek_whats.tr(),
+                            //     onTap: () => context.pushRoute(
+                            //       const ShareekWhatsRoute(),
+                            //     ),
+                            //   ),
+                          ],
                         ),
                       ),
 
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24),
+                        padding: const EdgeInsetsDirectional.all(16),
+                        child: Text(
+                          LocaleKeys.the_account.tr(),
+                          style: sectionTitleStyle,
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
                         child: PatternGrid(
                           children: <Widget>[
                             // Switch account

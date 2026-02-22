@@ -9,9 +9,11 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/core/services/onboarding_prefetch_service.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_item_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_option_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_submission_model.dart';
@@ -38,6 +40,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     required this.isLoginMode,
     this.isCompleteAccount = false,
     this.eventSender,
+    OnboardingFlowType flowType = OnboardingFlowType.standard,
   }) : super(
          (() {
            final OnboardingPrefetchService? prefetch = GetIt.I
@@ -51,17 +54,26 @@ class OnboardingCubit extends Cubit<OnboardingState> {
            final bool effectiveIsCompleteAccount =
                isCompleteAccount || isStatusUncompleted;
 
+           // Determine if background animation should be shown
+           final bool showAnimation =
+               OnboardingScreenBuilder.shouldShowBackgroundAnimation(
+                 effectiveIsCompleteAccount,
+                 flowType,
+               );
+
            if (prefetch?.hasContent == true && prefetch!.getContent() != null) {
              return OnboardingState(
                isLoginMode: isLoginMode,
                isCompleteAccount: effectiveIsCompleteAccount,
-               showBackgroundAnimation: !effectiveIsCompleteAccount,
+               showBackgroundAnimation: showAnimation,
+               flowType: flowType,
              ).copyWith(content: prefetch.getContent());
            }
            return OnboardingState(
              isLoginMode: isLoginMode,
              isCompleteAccount: effectiveIsCompleteAccount,
-             showBackgroundAnimation: !effectiveIsCompleteAccount,
+             showBackgroundAnimation: showAnimation,
+             flowType: flowType,
            );
          })(),
        );
@@ -84,6 +96,14 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   Future<void> initialize() async {
+    // Skip initialization for new branch/organization flows
+    // They don't need the full onboarding content
+    if (state.flowType == OnboardingFlowType.newBranch ||
+        state.flowType == OnboardingFlowType.newOrganization) {
+      emit(state.copyWith(isLoading: false));
+      return;
+    }
+
     emit(state.copyWith(isLoading: true, error: null));
 
     // If prefetch service has content (loaded while in intro view), use it
@@ -109,7 +129,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
     // Check if onboarding is incomplete (e.g. user registered but didn't finish flow)
     final AppServices? appServices = GetIt.I.getSafe<AppServices>();
-    final String? statusName = appServices?.salon?.status.name;
+    final String? statusName = appServices?.salon?.organizationStatus.name;
     final String cachedStatus =
         GetIt.I.getSafe<CacheBase>()?.getString('onboarding_status') ?? '';
 
@@ -163,9 +183,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     // because they start directly on content screens (skipping Welcome)
     if (state.isCompleteAccount ||
         state.skipRegistration ||
-        (isBeforeReg && !usedPrefetch)) { 
-        // Note: isBeforeReg sets skipRegistration=true above, so the explicit check is redundant but safe.
-        // We check state.skipRegistration which is set in the if(isBeforeReg) block.
+        (isBeforeReg && !usedPrefetch)) {
+      // Note: isBeforeReg sets skipRegistration=true above, so the explicit check is redundant but safe.
+      // We check state.skipRegistration which is set in the if(isBeforeReg) block.
       eventSender?.addEvent(AnalyticsEvent(eventTags.onBoardingStarted));
     }
   }
@@ -324,6 +344,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         state.content,
         state.isCompleteAccount,
         skipRegistration: state.skipRegistration,
+        flowType: state.flowType,
       );
 
       // Track OnBoarding_Started:
@@ -355,7 +376,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       // 3. Otherwise:
       //    - Fire generic events (unless it's a fixed screen like 'welcome' etc).
 
-      final bool isFirstAfterWelcome = _isFirstScreenAfterWelcome(state.currentScreenIndex);
+      final bool isFirstAfterWelcome = _isFirstScreenAfterWelcome(
+        state.currentScreenIndex,
+      );
       final bool isTextScreen = _isTextScreen(currentKey);
 
       if (isFirstAfterWelcome && isTextScreen) {
@@ -442,6 +465,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       state.content,
       state.isCompleteAccount,
       skipRegistration: state.skipRegistration,
+      flowType: state.flowType,
     );
 
     // Skip 'welcome' (not part of onboarding), 'register_step1', 'register_step2',
@@ -453,8 +477,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         currentKey != 'register_step2' &&
         currentKey != 'complete_account_step1' &&
         currentKey != 'complete_account_step2') {
-
-      final bool isFirstAfterWelcome = _isFirstScreenAfterWelcome(state.currentScreenIndex);
+      final bool isFirstAfterWelcome = _isFirstScreenAfterWelcome(
+        state.currentScreenIndex,
+      );
       final bool isTextScreen = _isTextScreen(currentKey);
 
       // If it is the first screen and text type, we suppress the generic screen event
@@ -486,6 +511,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         state.content,
         state.isCompleteAccount,
         skipRegistration: state.skipRegistration,
+        flowType: state.flowType,
       );
 
       // Track previous_click event
@@ -505,12 +531,15 @@ class OnboardingCubit extends Cubit<OnboardingState> {
           currentKey != 'register_step2' &&
           currentKey != 'complete_account_step1' &&
           currentKey != 'complete_account_step2') {
-
-        final bool isFirstAfterWelcome = _isFirstScreenAfterWelcome(state.currentScreenIndex);
+        final bool isFirstAfterWelcome = _isFirstScreenAfterWelcome(
+          state.currentScreenIndex,
+        );
         final bool isTextScreen = _isTextScreen(currentKey);
 
         if (isFirstAfterWelcome && isTextScreen) {
-          eventSender?.addEvent(AnalyticsEvent(eventTags.exitOnboardingClicked));
+          eventSender?.addEvent(
+            AnalyticsEvent(eventTags.exitOnboardingClicked),
+          );
         } else {
           eventSender?.addEvent(
             AnalyticsEvent(

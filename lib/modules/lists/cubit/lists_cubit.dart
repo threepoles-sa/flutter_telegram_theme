@@ -4,26 +4,28 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/permission_helper.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
+import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-
-// Subscriptions - used to fetch latest subscription info when deciding whether
-// to show the payment issues banner.
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
 
 part 'lists_state.dart';
 
 class ListsCubit extends Cubit<ListsState> {
   final UserRepository _userRepository;
+  final SalonRepository _salonRepository;
+  final AppServices _appServices;
 
   final GlobalKey specialistsKey = GlobalKey();
   final GlobalKey servicesKey = GlobalKey();
@@ -38,6 +40,12 @@ class ListsCubit extends Cubit<ListsState> {
          salonId: salon.id,
          apiBaseHelper: apiBaseHelper,
        ),
+       _salonRepository = SalonRepository(
+         userId: user.id,
+         salonId: salon.id,
+         apiBaseHelper: apiBaseHelper,
+       ),
+       _appServices = GetIt.I<AppServices>(),
        super(
          ListsState(
            user: user,
@@ -47,8 +55,119 @@ class ListsCubit extends Cubit<ListsState> {
            isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
          ),
        ) {
+    loadCurrentOrganizationBranches();
     fetchAppVersion();
     _checkSalonPaymentStatus();
+  }
+
+  Future<void> loadCurrentOrganizationBranches() async {
+    emit(
+      state.copyWith(
+        branchesRequestStatus: RequestStatus.loading,
+        clearBranchesErrorMessage: true,
+      ),
+    );
+
+    final Either<ApiException, List<Organization>> result =
+        await _salonRepository.getOrganizations();
+
+    result.fold(
+      (ApiException error) {
+        emit(
+          state.copyWith(
+            branchesRequestStatus: RequestStatus.failure,
+            branchesErrorMessage: error.message,
+          ),
+        );
+      },
+      (List<Organization> organizations) {
+        emit(
+          state.copyWith(
+            branchesRequestStatus: RequestStatus.success,
+            organizations: organizations,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<bool> selectBranchFromSheet(Salon branch) async {
+    emit(
+      state.copyWith(
+        branchesRequestStatus: RequestStatus.loading,
+        clearBranchesErrorMessage: true,
+      ),
+    );
+
+    try {
+      final String branchId = branch.id ?? '';
+      if (branchId.isEmpty) {
+        emit(
+          state.copyWith(
+            branchesRequestStatus: RequestStatus.failure,
+            branchesErrorMessage: 'Invalid branch id',
+          ),
+        );
+        return false;
+      }
+
+      final Either<ApiException, void> switchResult = await _salonRepository
+          .selectActiveSalon(salonId: branchId);
+
+      if (switchResult.isLeft()) {
+        final ApiException error = switchResult.swap().getOrElse(
+          () => UnknownException(message: 'Failed to switch branch'),
+        );
+        emit(
+          state.copyWith(
+            branchesRequestStatus: RequestStatus.failure,
+            branchesErrorMessage: error.message,
+          ),
+        );
+        return false;
+      }
+
+      // Update header immediately so in-flight requests use the selected branch
+      try {
+        await GetIt.I<AppServices>().setActiveSalonId(branchId);
+      } catch (_) {
+        // defensive: ignore if AppServices not available
+      }
+
+      final Either<ApiException, Tuple2<Salon?, User>> refreshedResult =
+          await _appServices.requestCurrentUser();
+
+      final Tuple2<Salon?, User>? refreshedData = refreshedResult.fold(
+        (_) => null,
+        (Tuple2<Salon?, User> value) => value,
+      );
+
+      final Salon effectiveSalon = refreshedData?.value1 ?? branch;
+      final User effectiveUser = refreshedData?.value2 ?? state.user;
+
+      // If the server returned null salon (race condition / API hiccup after
+      // selectActiveSalon), restore in-memory salon to avoid auth-guard redirect.
+      if (refreshedData == null || refreshedData.value1 == null) {
+        await _appServices.updateSalon(branch);
+      }
+
+      emit(
+        state.copyWith(
+          user: effectiveUser,
+          salon: effectiveSalon,
+          branchesRequestStatus: RequestStatus.success,
+        ),
+      );
+      return true;
+    } catch (error) {
+      emit(
+        state.copyWith(
+          branchesRequestStatus: RequestStatus.failure,
+          branchesErrorMessage: error.toString(),
+        ),
+      );
+      return false;
+    }
   }
 
   Future<void> _checkSalonPaymentStatus() async {
@@ -57,30 +176,28 @@ class ListsCubit extends Cubit<ListsState> {
     );
 
     if (!hasPermission) {
-      emit(
-        state.copyWith(
-          showPaymentIssuesBanner: false,
-        ),
-      );
+      emit(state.copyWith(showPaymentIssuesBanner: false));
       return;
     }
 
     // Try to obtain the most up-to-date subscription info from the server.
     Subscription? latestRemoteSubscription;
     try {
-      final SubscriptionManagementRepository repo = SubscriptionManagementRepository(
-        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-        salonId: state.salon.id,
-        userId: state.user.id,
-      );
+      final SubscriptionManagementRepository repo =
+          SubscriptionManagementRepository(
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            salonId: state.salon.id,
+            userId: state.user.id,
+          );
 
-      final Either<ApiException, Subscription?> curRes = await repo.getCurrentSubscription();
+      final Either<ApiException, Subscription?> curRes = await repo
+          .getCurrentSubscription();
       curRes.fold((_) {}, (Subscription? s) => latestRemoteSubscription = s);
 
       // If we didn't get a current subscription, try fetching recent history
       if (latestRemoteSubscription == null) {
-        final Either<ApiException, SubscriptionHistory> histRes =
-            await repo.getSubscriptionHistory(page: 1, perPage: 1);
+        final Either<ApiException, SubscriptionHistory> histRes = await repo
+            .getSubscriptionHistory(page: 1, perPage: 1);
         histRes.fold((_) {}, (SubscriptionHistory h) {
           if (h.items.isNotEmpty) latestRemoteSubscription = h.items.first;
         });
@@ -123,11 +240,7 @@ class ListsCubit extends Cubit<ListsState> {
   }
 
   void markPaymentIssuesBannerAsSeen() {
-    emit(
-      state.copyWith(
-        showPaymentIssuesBanner: false,
-      ),
-    );
+    emit(state.copyWith(showPaymentIssuesBanner: false));
   }
 
   bool centerSalonSettingsOnOpen = false;
@@ -159,9 +272,9 @@ class ListsCubit extends Cubit<ListsState> {
   );
 
   Future<void> refreshUserData() async => _userRepository.getCurrentUser().then(
-    (Either<ApiException, Tuple2<Salon, User>> value) =>
-        value.fold((ApiException l) async {}, (Tuple2<Salon, User> r) {
-          final Salon salon = r.value1;
+    (Either<ApiException, Tuple2<Salon?, User>> value) =>
+        value.fold((ApiException l) async {}, (Tuple2<Salon?, User> r) {
+          final Salon salon = r.value1 ?? state.salon;
           final User user = r.value2;
 
           emit(state.copyWith(user: user, salon: salon));

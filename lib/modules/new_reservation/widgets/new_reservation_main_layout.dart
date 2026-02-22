@@ -1154,8 +1154,8 @@ class NewReservationMainLayout extends StatelessWidget {
 
                                   // Check if services are required but not selected
                                   final bool isServiceRequiredButNotSelected =
-                                      !(salonSettings
-                                          .enableBookWithoutService) &&
+                                      // !(salonSettings
+                                      //     .enableBookWithoutService) &&
                                       currentState.selectedServices.isEmpty &&
                                       currentState
                                           .selectedServicesPackages

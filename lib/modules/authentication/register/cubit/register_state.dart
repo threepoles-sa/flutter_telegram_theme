@@ -3,6 +3,8 @@ part of 'register_cubit.dart';
 class RegisterState extends Equatable {
   final RequestStatus requestStatus;
   final String? salonName;
+  final String? userName;
+  final String? organizationName;
   final String? phoneNumber;
   final String? referralCode;
   final Placemark? address;
@@ -12,6 +14,9 @@ class RegisterState extends Equatable {
   final PlatformFile? commercialRegister;
 
   final Country selectedCountry;
+
+  /// The current onboarding flow type (standard, newBranch, newOrganization).
+  final OnboardingFlowType flowType;
 
   /// OTP-related fields for onboarding integration
   final String? otpDialCode;
@@ -35,8 +40,11 @@ class RegisterState extends Equatable {
 
   const RegisterState({
     required this.selectedCountry,
+    this.flowType = OnboardingFlowType.standard,
     this.requestStatus = RequestStatus.initial,
     this.salonName,
+    this.userName,
+    this.organizationName,
     this.phoneNumber,
     this.referralCode,
     this.address,
@@ -58,6 +66,8 @@ class RegisterState extends Equatable {
   RegisterState copyWith({
     RequestStatus? requestStatus,
     String? salonName,
+    String? userName,
+    String? organizationName,
     String? phoneNumber,
     String? referralCode,
     Placemark? address,
@@ -79,9 +89,14 @@ class RegisterState extends Equatable {
     bool clearOtpData = false,
     Uint8List? commercialRegisterByte,
     Country? selectedCountry,
+    OnboardingFlowType? flowType,
   }) => RegisterState(
+    selectedCountry: selectedCountry ?? this.selectedCountry,
+    flowType: flowType ?? this.flowType,
+    organizationName: organizationName ?? this.organizationName,
     requestStatus: requestStatus ?? this.requestStatus,
     salonName: salonName ?? this.salonName,
+    userName: userName ?? this.userName,
     phoneNumber: phoneNumber ?? this.phoneNumber,
     referralCode: referralCode ?? this.referralCode,
     address: address ?? this.address,
@@ -97,7 +112,6 @@ class RegisterState extends Equatable {
     currentFocusNode: currentFocusNode == null && clearCurrentFocusNode
         ? null
         : currentFocusNode ?? this.currentFocusNode,
-    selectedCountry: selectedCountry ?? this.selectedCountry,
     otpDialCode: clearOtpData ? null : (otpDialCode ?? this.otpDialCode),
     otpPhoneNumber: clearOtpData
         ? null
@@ -119,6 +133,7 @@ class RegisterState extends Equatable {
   List<Object?> get props => <Object?>[
     requestStatus,
     salonName,
+    userName,
     phoneNumber,
     referralCode,
     address,
@@ -130,11 +145,13 @@ class RegisterState extends Equatable {
     isPhoneNumberValid,
     isReferralCodeValid,
     selectedCountry,
+    flowType,
     currentFocusNode,
     otpDialCode,
     otpPhoneNumber,
     otpCode,
     otpObjectId,
     registrationRequestBody,
+    organizationName,
   ];
 }

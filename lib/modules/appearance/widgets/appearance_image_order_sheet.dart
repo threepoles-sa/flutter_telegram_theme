@@ -69,7 +69,7 @@ class AppearanceImageOrderSheet {
 
     CustomBottomSheet.show(
       context,
-      title: LocaleKeys.galleryOrderImages.tr(),
+      title: LocaleKeys.gallery_order_images.tr(),
       height: 800,
       widget: (BuildContext sheetContext) => _OrderSheetContent(
         existingImages: existingImages,

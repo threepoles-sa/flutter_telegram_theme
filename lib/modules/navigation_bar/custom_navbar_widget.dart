@@ -4,9 +4,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -17,19 +19,15 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:salon_template/constants/app_strings.dart';
 
 class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
   final int currentIndex;
   final Function(int newIndex)? onChanged;
   final User user;
-  final Salon salon;
   final bool canViewAppointments;
   final bool canViewPurchases;
 
@@ -37,7 +35,6 @@ class CustomSalonNavBarWidget extends StatefulWidget {
     required this.currentIndex,
     required this.pageController,
     required this.user,
-    required this.salon,
     required this.canViewAppointments,
     required this.canViewPurchases,
     this.onChanged,
@@ -49,11 +46,15 @@ class CustomSalonNavBarWidget extends StatefulWidget {
       _CustomSalonNavBarWidgetState();
 }
 
-class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
+class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget>
+    with WidgetsBindingObserver {
   final AppServices appServices = GetIt.I<AppServices>();
   late User user;
-  late Salon salon;
   late int _currentIndex;
+
+  // track keyboard visibility using metrics observer rather than querying
+  // MediaQuery in every build
+  bool _isKeyboardOpen = false;
 
   final Color inactiveColor = kDarkWhiteColor;
   final Color activeColor = kPrimaryColor;
@@ -70,11 +71,15 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     user = widget.user;
-    salon = widget.salon;
     // widget.currentIndex is a page index (TabsRouter index). Convert it to the
     // selected index used by the bottom bar (which may include an action item).
     _currentIndex = _selectedIndexFromPage(widget.currentIndex);
+
+    // initialize keyboard state from current window metrics
+    _isKeyboardOpen = WidgetsBinding.instance.window.viewInsets.bottom > 200.0;
   }
 
   bool get _shouldShowActionButton =>
@@ -103,44 +108,41 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
 
   /// Track bottom navigation tab click events
   void _trackBottomNavEvent(int selectedIndex) {
-    // Map selected index to event based on tab configuration
-    // Tab order (when both appointments and purchases visible):
-    // 0 = Appointments, 1 = Purchases, 2 = Action (skip), 3 = Reports, 4 = More
     String? eventName;
 
     if (_shouldShowActionButton) {
-      // 5-item layout with action button in middle
+      // 5-item layout (Home, Appointments, Action, Purchases, Settings)
       switch (selectedIndex) {
         case 0:
-          eventName = _eventTags.appointmentsScreen;
+          eventName = _eventTags.homeScreen;
           break;
         case 1:
-          eventName = _eventTags.purchasesScreen;
+          eventName = _eventTags.appointmentsScreen;
           break;
         // case 2 is the action button, handled separately
         case 3:
-          eventName = _eventTags.reportsScreen;
+          eventName = _eventTags.purchasesScreen;
           break;
         case 4:
-          eventName = _eventTags.moreScreen;
+          eventName = _eventTags.settingsScreen;
           break;
       }
     } else {
-      // Layout without action button or reduced tabs
       final int pageIndex = _pageIndexFromSelected(selectedIndex);
+      // pageIndex mapping (0=Home,1=Appointments or Purchases depending on permissions...)
       switch (pageIndex) {
         case 0:
+          eventName = _eventTags.homeScreen;
+          break;
+        case 1:
           if (widget.canViewAppointments) {
             eventName = _eventTags.appointmentsScreen;
           } else if (widget.canViewPurchases) {
             eventName = _eventTags.purchasesScreen;
           }
           break;
-        case 1:
-          eventName = _eventTags.reportsScreen;
-          break;
         case 2:
-          eventName = _eventTags.moreScreen;
+          eventName = _eventTags.settingsScreen;
           break;
       }
     }
@@ -156,9 +158,6 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
     if (oldWidget.user != widget.user) {
       user = widget.user;
     }
-    if (oldWidget.salon != widget.salon) {
-      salon = widget.salon;
-    }
     if (widget.currentIndex != oldWidget.currentIndex) {
       setState(() {
         _currentIndex = _selectedIndexFromPage(widget.currentIndex);
@@ -167,7 +166,29 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
   }
 
   @override
+  void didChangeMetrics() {
+    // Called when window metrics (including viewInsets) change e.g. keyboard
+    final bool newState =
+        WidgetsBinding.instance.window.viewInsets.bottom > 0.0;
+    if (newState != _isKeyboardOpen) {
+      setState(() {
+        _isKeyboardOpen = newState;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_isKeyboardOpen) {
+      return const SizedBox.shrink();
+    }
+
     final ThemeData theme = Theme.of(context);
     final StackRouter appRouter = context.appRouter;
     final bool isRtl = context.isRtl;
@@ -213,7 +234,8 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                       )) {
                         return null;
                       }
-                      _updateIndex(0);
+                      // Navigate to Reservations page after creating new reservation
+                      _updateIndex(1);
                       return appRouter.push(
                         NewReservationRoute(
                           onReservationCreated: (Reservation value) {
@@ -247,6 +269,31 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
               },
               items: (() {
                 final List<BottomNavyBarItem> navItems = <BottomNavyBarItem>[];
+
+                // Home - always visible
+                navItems.add(
+                  BottomNavyBarItem(
+                    icon: Builder(
+                      builder: (BuildContext ctx) {
+                        final bool selected = _currentIndex == 0;
+                        final String asset = selected
+                            ? AppStrings.homeFilledIcon
+                            : AppStrings.homeOutlineIcon;
+                        return SvgPicture.asset(
+                          asset,
+                          width: 22,
+                          height: 22,
+                          color: IconTheme.of(ctx).color,
+                        );
+                      },
+                    ),
+                    title: LocaleKeys.nav_buttons_home.tr(),
+                    activeColor: activeColor,
+                    inactiveColor: inactiveColor,
+                    textAlign: TextAlign.center,
+                  ),
+                );
+
                 // Bookings tab - shown if user has permission
                 if (PermissionHelper.hasPermission(
                   PermissionKey.viewAppointments,
@@ -268,6 +315,39 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                         },
                       ),
                       title: LocaleKeys.bookings.tr(),
+                      activeColor: activeColor,
+                      inactiveColor: inactiveColor,
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                }
+
+                // Add new reservation button - only shown for 5-item layout
+                if (_shouldShowActionButton) {
+                  navItems.add(
+                    BottomNavyBarItem(
+                      icon: Container(
+                        alignment: Alignment.center,
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: kPrimaryColor,
+                          shape: BoxShape.circle,
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: kPrimaryColor.withOpacity(0.3),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.add_rounded,
+                          color: kBlackColor,
+                          size: 28,
+                        ),
+                      ),
+                      actionButton: true,
                       activeColor: activeColor,
                       inactiveColor: inactiveColor,
                       textAlign: TextAlign.center,
@@ -305,54 +385,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
                   );
                 }
 
-                // Add new reservation button - only shown for 4-tab layout
-                if (_shouldShowActionButton) {
-                  final int idx = navItems.length;
-                  navItems.add(
-                    BottomNavyBarItem(
-                      icon: Container(
-                        alignment: Alignment.center,
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: kPrimaryColor,
-                          shape: BoxShape.circle,
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: kPrimaryColor.withOpacity(0.3),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.add_rounded,
-                          color: kBlackColor,
-                          size: 28,
-                        ),
-                      ),
-                      actionButton: true,
-                      activeColor: activeColor,
-                      inactiveColor: inactiveColor,
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
-
-                // Reports tab
-                {
-                  navItems.add(
-                    BottomNavyBarItem(
-                      icon: const Icon(Icons.bar_chart_rounded),
-                      title: LocaleKeys.the_reports.tr(),
-                      activeColor: activeColor,
-                      inactiveColor: inactiveColor,
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
-
-                // Lists tab
+                // Settings tab
                 {
                   navItems.add(
                     BottomNavyBarItem(

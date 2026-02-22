@@ -49,6 +49,10 @@ final class DeepLinks {
   static const String completeAccount = '/complete-account';
   static const String posManagement = 'pos';
   static const String invitation = 'invitation';
+  static const String organizationsToUserJoinRequests =
+      'organizations-to-user-join-requests';
+  static const String usersToOrganizationJoinRequests =
+      'users-to-organization-join-requests';
   static const String subscriptions = 'subscriptions';
   static const String checkout = 'checkout';
   static const String paymentResult = 'payment-result';
@@ -59,6 +63,9 @@ final class DeepLinks {
   static const String shareekWhatsConfig = 'bot-config';
   static const String reservationWebsiteManagement = 'appointment-website';
   static const String appearance = 'appearance';
+  static const String branches = 'branches';
+  static const String joinSalon = 'join_salon';
+  static const String publicRegistration = '/join';
 
   // **************************
   // * App links              *

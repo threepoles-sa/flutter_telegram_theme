@@ -801,17 +801,6 @@ class _PaymentsState extends State<Payments> {
                                       .tr(),
                                 );
                                 context.router.popUntilRoot();
-                                context.router.navigate(
-                                  NavigationBarRoute(
-                                    children: <PageRouteInfo<Object?>>[
-                                       PurchasesManagementBaseRoute(
-                                        children: <PageRouteInfo<Object?>>[
-                                          PurchasesManagementRoute(),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                );
                               },
                             ),
                           );

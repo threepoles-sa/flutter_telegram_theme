@@ -1,6 +1,7 @@
 part of '../new_purchase_view.dart';
 
 class InvoiceData extends StatefulWidget {
+  final User currentUser;
   final bool isUserSpecialist;
   final bool createPurchaseForSelfOnly;
   final VoidCallback onNext;
@@ -16,6 +17,7 @@ class InvoiceData extends StatefulWidget {
   final String dateFormat;
 
   const InvoiceData({
+    required this.currentUser,
     required this.isUserSpecialist,
     required this.createPurchaseForSelfOnly,
     required this.onNext,
@@ -57,6 +59,18 @@ class _InvoiceDataState extends State<InvoiceData>
     invoiceNumberController = TextEditingController(
       text: widget.initialInvoiceNumber ?? '',
     );
+
+    if (widget.isUserSpecialist) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        final NewPurchaseCubit cubit = context.read<NewPurchaseCubit>();
+        if (cubit.state.selectedBeneficiary == null) {
+          cubit.setSelectedBeneficiary(widget.currentUser);
+        }
+      });
+    }
   }
 
   @override
@@ -120,7 +134,7 @@ class _InvoiceDataState extends State<InvoiceData>
               return;
             }
             if (contact.displayName.isNotBlank) {
-              supplierNameController.text = contact.displayName??'';
+              supplierNameController.text = contact.displayName ?? '';
               if (context.mounted) {
                 context.read<NewPurchaseCubit>().setSupplierName(
                   contact.displayName,
@@ -912,95 +926,187 @@ class _InvoiceDataState extends State<InvoiceData>
                       ),
                     ),
 
-                    if (widget.isUserSpecialist == false) ...<Widget>[
-                      // Purchase for who title.
-                      Padding(
-                        padding: rowPadding.copyWith(bottom: 16),
-                        child: RichText(
-                          text: TextSpan(
-                            text: LocaleKeys.beneficiary_of_purchases.tr(),
-                            style: textTheme.titleMedium,
-                            children: const <InlineSpan>[kMandatoryField],
-                          ),
-                        ),
-                      ),
+                    widget.isUserSpecialist
+                        ? Padding(
+                            padding: rowPadding.copyWith(top: 16),
+                            child:
+                                BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                                  buildWhen:
+                                      (
+                                        NewPurchaseState previous,
+                                        NewPurchaseState current,
+                                      ) =>
+                                          previous.selectedBeneficiary !=
+                                              current.selectedBeneficiary ||
+                                          previous.requestStatus !=
+                                              current.requestStatus,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        NewPurchaseState state,
+                                      ) {
+                                        final User beneficiary =
+                                            state.selectedBeneficiary ??
+                                            widget.currentUser;
 
-                      // Users list.
-                      SizedBox(
-                        height: 110,
-                        child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                          buildWhen:
-                              (
-                                NewPurchaseState previous,
-                                NewPurchaseState current,
-                              ) =>
-                                  previous.moduleStatus !=
-                                      current.moduleStatus ||
-                                  previous.selectedBeneficiary !=
-                                      current.selectedBeneficiary ||
-                                  previous.users != current.users,
-                          builder:
-                              (
-                                BuildContext context,
-                                NewPurchaseState state,
-                              ) => ListView(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                                scrollDirection: Axis.horizontal,
-                                shrinkWrap: true,
-                                children:
-                                    state.users == null &&
-                                        state.moduleStatus.isLoading
-                                    ? List<Widget>.generate(
-                                        5,
-                                        (int index) => SmallSpecialistCard(
-                                          isSalon: false,
-                                          key: ValueKey<String>(
-                                            'shimmer_$index',
-                                          ),
-                                          specialist: DummyData.users.first,
-                                          isSelected: false,
-                                          isShimmer: true,
-                                          onTap: null,
-                                        ),
-                                      )
-                                    : (state.users
-                                              ?.map(
-                                                (
-                                                  User user,
-                                                ) => SmallSpecialistCard(
-                                                  isSalon: widget
-                                                      .createPurchaseForSelfOnly,
-                                                  key: ValueKey<String?>(
-                                                    user.id,
+                                        return InfoCard(
+                                          title: RichText(
+                                            text: TextSpan(
+                                              text: LocaleKeys
+                                                  .beneficiary_of_purchases
+                                                  .tr(),
+                                              style: textTheme.titleMedium
+                                                  ?.copyWith(
+                                                    color: kBlackColor,
                                                   ),
-                                                  specialist: user,
-                                                  isSelected:
-                                                      user.id ==
-                                                      state
-                                                          .selectedBeneficiary
-                                                          ?.id,
-                                                  onTap: () =>
-                                                      state
-                                                          .requestStatus
-                                                          .isLoading
-                                                      ? null
-                                                      : context
-                                                            .read<
-                                                              NewPurchaseCubit
-                                                            >()
-                                                            .setSelectedBeneficiary(
-                                                              user,
-                                                            ),
+                                              children: <InlineSpan>[
+                                                TextSpan(
+                                                  text: ' *',
+                                                  style: textTheme.titleMedium
+                                                      ?.copyWith(
+                                                        color: kRedColor,
+                                                      ),
                                                 ),
-                                              )
-                                              .toList() ??
-                                          <Widget>[]),
-                              ),
-                        ),
-                      ),
-                    ],
+                                              ],
+                                            ),
+                                          ),
+                                          bodyPadding: const EdgeInsets.all(12),
+                                          body: ResponsiveGridList(
+                                            listViewBuilderOptions:
+                                                kStaticListViewOptionsRGL,
+                                            minItemWidth: 120,
+                                            horizontalGridMargin: 0,
+                                            verticalGridMargin: 0,
+                                            verticalGridSpacing: 12,
+                                            horizontalGridSpacing: 12,
+                                            maxItemsPerRow: 2,
+                                            children: <Widget>[
+                                              SmallSpecialistCard(
+                                                isSalon: widget
+                                                    .createPurchaseForSelfOnly,
+                                                key: ValueKey<String?>(
+                                                  beneficiary.id,
+                                                ),
+                                                specialist: beneficiary,
+                                                isSelected: true,
+                                                onTap: null,
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                ),
+                          )
+                        : Padding(
+                            padding: rowPadding.copyWith(top: 16),
+                            child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                              buildWhen:
+                                  (
+                                    NewPurchaseState previous,
+                                    NewPurchaseState current,
+                                  ) =>
+                                      previous.moduleStatus !=
+                                          current.moduleStatus ||
+                                      previous.selectedBeneficiary !=
+                                          current.selectedBeneficiary ||
+                                      previous.users != current.users ||
+                                      previous.requestStatus !=
+                                          current.requestStatus,
+                              builder: (BuildContext context, NewPurchaseState state) {
+                                final bool shouldShimmer =
+                                    state.moduleStatus.isLoading &&
+                                    (state.users == null ||
+                                        state.users!.isEmpty);
+
+                                final List<User> displayUsers = shouldShimmer
+                                    ? List<User>.generate(
+                                        4,
+                                        (_) => DummyData.users.first,
+                                      )
+                                    : (state.users ?? const <User>[]);
+
+                                return Skeletonizer(
+                                  enabled: shouldShimmer,
+                                  child: InfoCard(
+                                    title: Skeleton.keep(
+                                      child: RichText(
+                                        text: TextSpan(
+                                          text: LocaleKeys
+                                              .beneficiary_of_purchases
+                                              .tr(),
+                                          style: textTheme.titleMedium
+                                              ?.copyWith(color: kBlackColor),
+                                          children: <InlineSpan>[
+                                            TextSpan(
+                                              text: ' *',
+                                              style: textTheme.titleMedium
+                                                  ?.copyWith(color: kRedColor),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    bodyPadding: const EdgeInsets.all(12),
+                                    body: displayUsers.isEmpty
+                                        ? Padding(
+                                            padding: const EdgeInsets.all(8),
+                                            child: Text(
+                                              LocaleKeys
+                                                  .you_dont_have_specialists_in_your_salon
+                                                  .tr(),
+                                              textAlign: TextAlign.center,
+                                              style: textTheme.titleMedium
+                                                  ?.copyWith(
+                                                    color: kGrayColor500,
+                                                  ),
+                                            ),
+                                          )
+                                        : ResponsiveGridList(
+                                            listViewBuilderOptions:
+                                                kStaticListViewOptionsRGL,
+                                            minItemWidth: 120,
+                                            horizontalGridMargin: 0,
+                                            verticalGridMargin: 0,
+                                            verticalGridSpacing: 12,
+                                            horizontalGridSpacing: 12,
+                                            maxItemsPerRow: 2,
+                                            children: displayUsers
+                                                .map(
+                                                  (
+                                                    User user,
+                                                  ) => SmallSpecialistCard(
+                                                    isSalon: widget
+                                                        .createPurchaseForSelfOnly,
+                                                    key: ValueKey<String?>(
+                                                      user.id,
+                                                    ),
+                                                    specialist: user,
+                                                    isSelected:
+                                                        user.id ==
+                                                        state
+                                                            .selectedBeneficiary
+                                                            ?.id,
+                                                    onTap:
+                                                        state
+                                                            .requestStatus
+                                                            .isLoading
+                                                        ? null
+                                                        : () => context
+                                                              .read<
+                                                                NewPurchaseCubit
+                                                              >()
+                                                              .setSelectedBeneficiary(
+                                                                user,
+                                                              ),
+                                                  ),
+                                                )
+                                                .toList(),
+                                          ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
                   ],
                 ),
               ),

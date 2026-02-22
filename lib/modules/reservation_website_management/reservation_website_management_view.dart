@@ -32,6 +32,10 @@ import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
+import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
+import 'package:salon_template/data/repositories/appearance_repository.dart';
+import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 
 @RoutePage()
 class ReservationWebsiteManagementView extends StatelessWidget {
@@ -100,6 +104,9 @@ class ReservationWebsiteManagementView extends StatelessWidget {
                   ),
                 );
               },
+            ),
+            BlocProvider<AppearanceCubit>(
+              create: (_) => AppearanceCubit(AppearanceRepository())..init(),
             ),
           ],
           child: const ReservationWebsiteManagementBody(),
@@ -382,6 +389,24 @@ class _ReservationWebsiteManagementBodyState
                         onTap: () {
                           context.router.push(const AppearanceRoute());
                         },
+                      ),
+                      kGap20,
+                      // Google place section moved from appearance screen
+                      BlocBuilder<AppearanceCubit, AppearanceState>(
+                        builder:
+                            (
+                              BuildContext context,
+                              AppearanceState appearanceState,
+                            ) {
+                              if (appearanceState.requestStatus.isLoading &&
+                                  appearanceState.settings ==
+                                      AppearanceSettings.empty) {
+                                return const SizedBox.shrink();
+                              }
+                              return AppearanceGooglePlaceSection(
+                                settings: appearanceState.settings,
+                              );
+                            },
                       ),
                       kGap20,
 

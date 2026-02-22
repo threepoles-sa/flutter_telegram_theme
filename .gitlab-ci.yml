@@ -171,6 +171,7 @@ generate_changelog:
       set -eu
       apt-get update && apt-get install -y git
       git fetch --no-recurse-submodules origin "+refs/heads/*:refs/remotes/origin/*" --tags || true
+      
       BASE_SHA="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}"
       if [ -z "$BASE_SHA" ] && [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-}" ]; then
         BASE_SHA="$(git merge-base "$CI_COMMIT_SHA" "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true)"
@@ -179,27 +180,30 @@ generate_changelog:
         echo "Could not determine MR base SHA; generating from last commit only as fallback"
         BASE_SHA="$(git rev-parse "$CI_COMMIT_SHA^" 2>/dev/null || echo "")"
       fi
+      
       echo "MR changelog range: ${BASE_SHA}..${CI_COMMIT_SHA}"
       git-cliff -o release-notes.md -- "${BASE_SHA}..${CI_COMMIT_SHA}"
+      
       BRANCH_NAME="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_REF_NAME:-unknown}}"
-      # Try to get branch description from git config; fall back to last commit subject
-      BRANCH_DESCRIPTION="$(git config --get "branch.${BRANCH_NAME}.description" || true)"
-      if [ -z "$BRANCH_DESCRIPTION" ]; then
-        BRANCH_DESCRIPTION="$(git show -s --format=%B "${CI_COMMIT_SHA}" | head -n 1 || true)"
-      fi
-      BRANCH_DESCRIPTION="$(echo "$BRANCH_DESCRIPTION" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr '\n' ' ' )"
+      MR_DESCRIPTION="${CI_MERGE_REQUEST_DESCRIPTION:-}"
+      
+      # Build header with branch name and MR description
       echo "Source branch: ${BRANCH_NAME}" > release-notes-with-branch.md
-      if [ -n "${BRANCH_DESCRIPTION}" ]; then
-        echo "Branch description: ${BRANCH_DESCRIPTION}" >> release-notes-with-branch.md
+      if [ -n "$MR_DESCRIPTION" ]; then
+        echo "Description: ${MR_DESCRIPTION}" >> release-notes-with-branch.md
       fi
       echo "" >> release-notes-with-branch.md
       cat release-notes.md >> release-notes-with-branch.md
       mv release-notes-with-branch.md release-notes.md
+      
       cp release-notes.md CHANGELOG.md
+      
       sed -e 's/^##* //' -e 's/\*\*\(.*\)\*\*/\1/g' -e 's/\*\([^*]*\)\*/\1/g' -e 's/^- /• /' -e '/^$/d' release-notes.md > release-notes.txt
+      
       if [ -n "${VERSION-}" ]; then
         sed -i "s/\[unreleased\]/[$VERSION]/I" release-notes.txt CHANGELOG.md || true
       fi
+      
       echo "Plain-text release notes preview:"
       cat release-notes.txt || true
   artifacts:
@@ -211,6 +215,7 @@ generate_changelog:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production")'
       when: always
 
+
 # Unified prepare job with automatic compression detection
 .prepare_template:
   stage: prepare
@@ -221,18 +226,58 @@ generate_changelog:
       echo "Cloning dependencies for $ENVIRONMENT environment..."
       rm -rf ../tp_flutter_packages ../tp_flutter_modules ../flutter-terminal-sdk
 
-      # Force using 'dev' branch for all package/module clones to ensure consistent builds
-      BRANCH_TO_USE="dev"
-      echo "Forcing BRANCH_NAME=${BRANCH_TO_USE} for all builds"
+      # ---------------------------------------------------------
+      # 1. Define Defaults
+      # ---------------------------------------------------------
+      PACKAGES_BRANCH="dev"
+      MODULES_BRANCH="dev"
+      TERMINAL_BRANCH="master"
 
+      # ---------------------------------------------------------
+      # 2. Parse Merge Request Description for Overrides
+      #    Looks for patterns like "Packages Branch: <name>"
+      # ---------------------------------------------------------
+      if [ -n "${CI_MERGE_REQUEST_DESCRIPTION:-}" ]; then
+        echo "Checking MR description for dependency overrides..."
+
+        # Extract 'Packages Branch' - add '|| true' to prevent failure if not found
+        PKG_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Packages Branch:" | head -n 1 | sed -E 's/.*Packages Branch:[[:space:]]*([^[:space:]]*).*/\1/' || true)
+        if [ -n "$PKG_OVERRIDE" ]; then
+          echo "🔹 Overriding Packages Branch to: $PKG_OVERRIDE"
+          PACKAGES_BRANCH="$PKG_OVERRIDE"
+        fi
+
+        # Extract 'Modules Branch' - add '|| true' here too
+        MOD_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Modules Branch:" | head -n 1 | sed -E 's/.*Modules Branch:[[:space:]]*([^[:space:]]*).*/\1/' || true)
+        if [ -n "$MOD_OVERRIDE" ]; then
+          echo "🔹 Overriding Modules Branch to: $MOD_OVERRIDE"
+          MODULES_BRANCH="$MOD_OVERRIDE"
+        fi
+
+        # Extract 'Terminal Branch' - add '|| true' here too
+        TERM_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Terminal Branch:" | head -n 1 | sed -E 's/.*Terminal Branch:[[:space:]]*([^[:space:]]*).*/\1/' || true)
+        if [ -n "$TERM_OVERRIDE" ]; then
+          echo "🔹 Overriding Terminal Branch to: $TERM_OVERRIDE"
+          TERMINAL_BRANCH="$TERM_OVERRIDE"
+        fi
+      fi
+
+
+      echo "✅ Final Branches -> Packages: $PACKAGES_BRANCH | Modules: $MODULES_BRANCH | Terminal: $TERMINAL_BRANCH"
+
+      # ---------------------------------------------------------
+      # 3. Clone Repositories
+      # ---------------------------------------------------------
       PACKAGES_REPO="https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git"
       MODULES_REPO="https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_modules.git"
+      TERMINAL_REPO="https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git"
 
-      # Use shallow clones with depth 1 for faster cloning
-      git clone --depth 1 --single-branch -b "${BRANCH_TO_USE}" "${PACKAGES_REPO}" ../tp_flutter_packages
-      git clone --depth 1 --single-branch -b "${BRANCH_TO_USE}" "${MODULES_REPO}" ../tp_flutter_modules
-      git clone --depth 1 --single-branch -b master https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git ../flutter-terminal-sdk
+      git clone --depth 1 --single-branch -b "${PACKAGES_BRANCH}" "${PACKAGES_REPO}" ../tp_flutter_packages
+      git clone --depth 1 --single-branch -b "${MODULES_BRANCH}" "${MODULES_REPO}" ../tp_flutter_modules
+      git clone --depth 1 --single-branch -b "${TERMINAL_BRANCH}" "${TERMINAL_REPO}" ../flutter-terminal-sdk
 
+      # ... (Existing compression logic remains below unchanged) ...
+      
       # Ensure zstd is available (install if possible), then prefer zstd; otherwise gzip
       if ! command -v zstd >/dev/null 2>&1; then
         echo "zstd not found — attempting to install"
@@ -257,7 +302,7 @@ generate_changelog:
         tar -czf tp_flutter_packages.tar.gz -C .. tp_flutter_packages
         tar -czf tp_flutter_modules.tar.gz -C .. tp_flutter_modules
         tar -czf flutter-terminal-sdk.tar.gz -C .. flutter-terminal-sdk
-
+        
         # create .tar.zst copies so consumers expecting .tar.zst still work
         cp tp_flutter_packages.tar.gz tp_flutter_packages.tar.zst || true
         cp tp_flutter_modules.tar.gz tp_flutter_modules.tar.zst || true

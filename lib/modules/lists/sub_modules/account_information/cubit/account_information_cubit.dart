@@ -59,7 +59,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
     try {
       await _userRepository.getCurrentUser().then((
-        Either<ApiException, Tuple2<Salon, User>> result,
+        Either<ApiException, Tuple2<Salon?, User>> result,
       ) {
         result.fold(
           (ApiException error) {
@@ -70,9 +70,9 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               ),
             );
           },
-          (Tuple2<Salon, User> data) {
+          (Tuple2<Salon?, User> data) {
             final User freshUser = data.value2;
-            final Salon freshSalon = data.value1;
+            final Salon freshSalon = data.value1 ?? kNullSalon;
 
             currentUser = freshUser;
             currentSalon = freshSalon;
@@ -174,7 +174,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
   Future<Either<String, Tuple2<Salon, User>>> updateSalonInformation({
     String? salonName,
     PlaceGeometry? placeGeometry,
-    String? email,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     Salon? updatedSalon = state.salon;
@@ -205,12 +204,17 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           : null;
 
       await Future.wait(<Future<void>>[
-        // Updating salon information
-        if (commercialRegister != null || placeGeometry != null)
+        // Updating salon information (name, image, location, commercial register)
+        if (commercialRegister != null ||
+            placeGeometry != null ||
+            salonName != null ||
+            salonLogo != null)
           _salonRepository
               .updateSalon(
                 salonId: _salonId,
+                name: salonName,
                 placeGeometry: placeGeometry,
+                salonLogo: salonLogo,
                 commercialRegister: commercialRegister,
               )
               .then(
@@ -224,42 +228,22 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                   },
                 ),
               ),
-
-        // Updating user information
-        if (salonName != null || email != null || salonLogo != null)
-          _userRepository
-              .updateUser(
-                userId: _userId,
-                name: salonName,
-                email: email,
-                userImage: salonLogo,
-              )
-              .then(
-                (Either<ApiException, User> value) => value.fold(
-                  (ApiException l) => errorMessage = l.message,
-                  (User r) {
-                    updatedUser = r;
-
-                    // Updating local data
-                    appServices?.setUser(r);
-                  },
-                ),
-              ),
       ]).then(
         (List<void> value) async => _userRepository.getCurrentUser().then(
           (
-            Either<ApiException, Tuple2<Salon, User>> value,
-          ) => value.fold((ApiException l) {}, (Tuple2<Salon, User> r) {
+            Either<ApiException, Tuple2<Salon?, User>> value,
+          ) => value.fold((ApiException l) {}, (Tuple2<Salon?, User> r) {
             updatedUser = currentUser = r.value2;
-            updatedSalon = currentSalon = r.value1;
+            updatedSalon = currentSalon = r.value1 ?? updatedSalon;
 
             // Update controller data
             appServices?.setUser(currentUser!);
-            appServices?.updateSalon(currentSalon!);
+            if (currentSalon != null) {
+              appServices?.updateSalon(currentSalon!);
+            }
 
             // If image updated successfully, then update the image in NavigationCubit
             if (state.image != null && navigationCubit != null) {
-              navigationCubit.setSalon(r.value1);
               navigationCubit.setUser(r.value2);
             }
           }),

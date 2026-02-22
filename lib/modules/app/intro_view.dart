@@ -35,6 +35,7 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/injections/injection.dart';
+import 'package:salon_template/modules/app/widgets/loading_section.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_dummy_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_remote_data_source.dart';
@@ -68,6 +69,14 @@ import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
+// loading steps shown on the intro screen
+enum IntroLoadingStep {
+  initializingServices,
+  loadingData,
+  // registeringDeps,
+  preparingPages,
+}
+
 @RoutePage()
 class IntroView extends StatefulWidget {
   /// Route name for the next screen.
@@ -84,6 +93,13 @@ class _IntroViewState extends State<IntroView>
   final TextEditingController newPasswordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
+
+  // track loading progress for each major initialization step
+  final Map<IntroLoadingStep, LoadingState> _stepStates =
+      <IntroLoadingStep, LoadingState>{
+        for (final IntroLoadingStep step in IntroLoadingStep.values)
+          step: LoadingState.initial,
+      };
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final FocusNode confirmPasswordFocusNode = FocusNode();
@@ -380,20 +396,31 @@ class _IntroViewState extends State<IntroView>
     final AuthCache authCache = const AuthCache();
     final AuthSettings? authSettings = await authCache.getAuthSettings;
 
-    final UserToken? activeToken =
-        authSettings?.loggedUserData.entries
-            .firstWhereOrNull(
-              (MapEntry<String, UserToken> element) =>
-                  element.value.salonId == authSettings.activeSalonId &&
-                  element.key == authSettings.activeUserId,
-            )
-            ?.value ??
-        authSettings?.loggedUserData.entries
-            .firstWhereOrNull(
-              (MapEntry<String, UserToken> element) =>
-                  element.value.salonId == authSettings.activeSalonId,
-            )
-            ?.value;
+    // Resolve an active token robustly:
+    // 1) token for activeUserId
+    // 2) token matching activeSalonId
+    // 3) fallback to the most-recent logged user token (last entry)
+    UserToken? activeToken;
+    if (authSettings != null && authSettings.loggedUserData.isNotEmpty) {
+      // 1) try by activeUserId
+      if (authSettings.activeUserId != null &&
+          authSettings.loggedUserData.containsKey(authSettings.activeUserId)) {
+        activeToken = authSettings.loggedUserData[authSettings.activeUserId];
+      }
+
+      // 2) try by salon id
+      activeToken ??= authSettings.loggedUserData.entries
+          .firstWhereOrNull(
+            (MapEntry<String, UserToken> e) =>
+                e.value.salonId == authSettings.activeSalonId,
+          )
+          ?.value;
+
+      // 3) fallback to last-known token
+      activeToken ??= authSettings.loggedUserData.entries.isNotEmpty
+          ? authSettings.loggedUserData.entries.last.value
+          : null;
+    }
 
     final CacheBase cacheBase = await CacheBase.getInstance();
     final Alice? alice = flavor == Flavor.staging
@@ -416,6 +443,7 @@ class _IntroViewState extends State<IntroView>
               ? null
               : AppStrings.tokenKey(activeToken?.token ?? ''),
           'Content-Type': 'application/json',
+          AppStrings.xSalonIdHeader: authSettings?.activeSalonId,
         },
       ),
     );
@@ -454,6 +482,8 @@ class _IntroViewState extends State<IntroView>
       logger.i('Updating token...');
       apiBaseHelper.updateToken(AppStrings.tokenKey(activeToken?.token ?? ''));
     }
+    // X-Salon-Id header will be applied later via AppServices.setActiveSalonId
+    // after AppServices is registered (keeps header + authSettings in sync).
 
     return (
       cacheBase: cacheBase,
@@ -481,14 +511,14 @@ class _IntroViewState extends State<IntroView>
       'Salon: ${authSettings?.activeSalonId}, User: ${authSettings?.activeUserId} activeToken: $activeToken',
     );
 
-    // Only load user/salon data if we have both a valid token AND an active user ID
-    // If activeUserId is null (after logout), skip API calls to avoid hanging on stale tokens
-    if (activeToken != null && authSettings?.activeUserId != null) {
+    // Only load user/salon data if we have a valid token. We can fetch the
+    // current user using the token even when `activeUserId` is not set.
+    if (activeToken != null) {
       try {
         await Future.wait(<Future<bool>>[
           // Get user data & salon data
           userRepository.getCurrentUser().then(
-            (Either<ApiException, Tuple2<Salon, User>> value) => value.fold(
+            (Either<ApiException, Tuple2<Salon?, User>> value) => value.fold(
               (ApiException l) async => userRepository.refreshToken().then(
                 (Either<ApiException, String> value) => value.fold(
                   (ApiException l) async {
@@ -523,7 +553,7 @@ class _IntroViewState extends State<IntroView>
                     // Retry the request
                     return userRepository.getCurrentUser().then(
                       (
-                        Either<ApiException, Tuple2<Salon, User>> value,
+                        Either<ApiException, Tuple2<Salon?, User>> value,
                       ) => value.fold(
                         (ApiException l) {
                           logger.e(
@@ -538,7 +568,7 @@ class _IntroViewState extends State<IntroView>
                           );
                           return false;
                         },
-                        (Tuple2<Salon, User> r) {
+                        (Tuple2<Salon?, User> r) {
                           salon = r.value1;
                           user = r.value2;
                           return true;
@@ -548,7 +578,7 @@ class _IntroViewState extends State<IntroView>
                   },
                 ),
               ),
-              (Tuple2<Salon, User> r) {
+              (Tuple2<Salon?, User> r) {
                 salon = r.value1;
                 user = r.value2;
                 return true;
@@ -1157,6 +1187,10 @@ class _IntroViewState extends State<IntroView>
       }
 
       // Step 1: Initialize core services and get auth settings
+      setState(() {
+        _stepStates[IntroLoadingStep.initializingServices] =
+            LoadingState.loading;
+      });
       final ({
         UserToken? activeToken,
         ApiBaseHelper apiBaseHelper,
@@ -1164,6 +1198,10 @@ class _IntroViewState extends State<IntroView>
         CacheBase cacheBase,
       })
       coreServices = await _initializeCoreServices();
+      setState(() {
+        _stepStates[IntroLoadingStep.initializingServices] =
+            LoadingState.success;
+      });
       final AuthCache authCache = const AuthCache();
 
       // Step 2: Create repositories for data fetching
@@ -1178,7 +1216,10 @@ class _IntroViewState extends State<IntroView>
         salonId: coreServices.authSettings?.activeSalonId ?? '',
       );
 
-      // Step 3: Load user and salon data
+      // Step 2: Load user and salon data
+      setState(() {
+        _stepStates[IntroLoadingStep.loadingData] = LoadingState.loading;
+      });
       // Get the active token for the active current salon
       final UserToken? activeToken =
           coreServices.activeToken ??
@@ -1194,6 +1235,36 @@ class _IntroViewState extends State<IntroView>
       logger.i(
         'ActiveToken for data load: ${coreServices.authSettings?.loggedUserData.entries.where((MapEntry<String, UserToken> element) => element.value.salonId == coreServices.authSettings?.activeSalonId && element.key == coreServices.authSettings?.activeUserId).toList()}',
       );
+
+      // Ensure X-Salon-Id header is applied to ApiBaseHelper BEFORE making
+      // requests for user/salon data. Prefer persisted activeSalonId, then
+      // fallback to the token's salonId, else remove the header.
+      try {
+        final String? headerSalonId =
+            coreServices.authSettings?.activeSalonId?.isNotEmpty == true
+            ? coreServices.authSettings?.activeSalonId
+            : activeToken?.salonId;
+
+        if (headerSalonId != null && headerSalonId.isNotEmpty) {
+          coreServices.apiBaseHelper.setHeader(
+            AppStrings.xSalonIdHeader,
+            headerSalonId,
+          );
+          logger.i(
+            'Applied X-Salon-Id to ApiBaseHelper before load: $headerSalonId',
+          );
+        } else {
+          coreServices.apiBaseHelper.setHeader(AppStrings.xSalonIdHeader, null);
+          logger.i('Cleared X-Salon-Id header before load (no active salon)');
+        }
+      } catch (e, s) {
+        logger.w(
+          'Failed to apply X-Salon-Id header before load',
+          error: e,
+          stackTrace: s,
+        );
+      }
+
       final ({Salon? salon, SalonSettings? salonSettings, User? user})
       userData = await _loadUserAndSalonData(
         userRepository: userRepository,
@@ -1203,6 +1274,28 @@ class _IntroViewState extends State<IntroView>
         apiBaseHelper: coreServices.apiBaseHelper,
         authCache: authCache,
       );
+      setState(() {
+        _stepStates[IntroLoadingStep.loadingData] = LoadingState.success;
+      });
+
+      // If we were able to fetch a current user but the persisted
+      // AuthSettings lacks an activeUserId, set and persist it so startup
+      // routing and token lookups behave consistently.
+      AuthSettings? effectiveAuthSettings = coreServices.authSettings;
+      if (effectiveAuthSettings?.activeUserId == null &&
+          userData.user != null) {
+        try {
+          effectiveAuthSettings = effectiveAuthSettings!.copyWith(
+            activeUserId: userData.user!.id,
+          );
+          await authCache.putAuthSettings(effectiveAuthSettings);
+        } catch (_) {
+          // ignore persistence failures; proceed with in-memory update
+        }
+      }
+
+      // X-Salon-Id will be set centrally by AppServices after registration.
+      // (No direct setHeader here to keep single source of truth.)
 
       // Step 4: Create AppServices instance
       String? deviceId;
@@ -1237,18 +1330,67 @@ class _IntroViewState extends State<IntroView>
       final AppServicesImplementation appServices = AppServicesImplementation(
         cacheBase: coreServices.cacheBase,
         deviceId: deviceId,
-        authSettings: coreServices.authSettings,
+        authSettings: effectiveAuthSettings,
         user: userData.user,
         salon: userData.salon,
         salonSettings: userData.salonSettings,
       );
 
-      // Step 5: Register all dependencies
+      // Step 3: Register all dependencies
       await _registerDependencies(
         apiBaseHelper: coreServices.apiBaseHelper,
         cacheBase: coreServices.cacheBase,
         appServices: appServices,
       );
+
+      // The X-Salon-Id header was already set from persisted activeSalonId in
+      // _initializeCoreServices (BaseOptions). The ApiBaseHelper singleton IS
+      // the same instance registered here, so the header is already correct.
+      // We must NOT call setActiveSalonId(userData.salon!.id) here because
+      // the API may return a stale/cached salon that differs from the
+      // user-selected branch, which would silently overwrite activeSalonId.
+      // activeSalonId is already correctly persisted from the prior session.
+
+      // Defensive startup fix: if we have a persisted activeSalonId but the
+      // constructed AppServices has no in-memory `salon`, restore a lightweight
+      // placeholder salon (so route guards treat the app as having a selected
+      // salon) and ensure the Api header is set. This prevents the app from
+      // redirecting to the Branches screen on cold start when the real salon
+      // details are still being fetched or missing from the API response.
+      if (appServices.salon == null &&
+          appServices.authSettings?.activeSalonId?.isNotEmpty == true) {
+        try {
+          final String activeId = appServices.authSettings!.activeSalonId!;
+          // Use kNullSalon as a minimal placeholder and keep the authoritative id.
+          final Salon placeholder = kNullSalon.copyWith(id: activeId);
+
+          // Update in-memory salon (this will *not* overwrite a different
+          // activeSalonId because updateSalon/setActiveSalonId guard checks).
+          await appServices.updateSalon(placeholder, updateSettings: false);
+
+          // Ensure the ApiBaseHelper header reflects the persisted activeSalonId.
+          try {
+            GetIt.I<ApiBaseHelper>().setHeader(
+              AppStrings.xSalonIdHeader,
+              activeId,
+            );
+          } catch (_) {}
+        } catch (_) {
+          // defensive: don't fail startup if placeholder creation fails
+        }
+      }
+
+      // Update BaseView setup status after loading the salon so the main UI
+      // shows correct setup progress immediately on startup.
+      try {
+        appServices.updateSetupProgress(
+          isSpecialistsCompleted: appServices.salon?.hasSpecialists ?? false,
+          isServicesCompleted: appServices.salon?.hasServices ?? false,
+          isWorkingHoursCompleted: appServices.salon?.hasWeekDays ?? false,
+        );
+      } catch (_) {
+        // ignore if cubit not yet registered
+      }
 
       // Step 5b: Configure injectable dependencies (after manual registrations)
       // Initialize timezone database before DI that may resolve TimezoneService
@@ -1320,12 +1462,19 @@ class _IntroViewState extends State<IntroView>
         appServices: appServices,
       );
 
+      setState(() {
+        _stepStates[IntroLoadingStep.preparingPages] = LoadingState.loading;
+      });
+
       _markNavigatedAway();
 
       // Step 10: Initialize Quick Actions after a short delay (After navigation)
       Future<void>.delayed(const Duration(milliseconds: 200), () {
         // Initialize Quick Actions for home screen shortcuts
         QuickActionsService.instance.initialize();
+      });
+      setState(() {
+        _stepStates[IntroLoadingStep.preparingPages] = LoadingState.success;
       });
     } catch (e, s) {
       logger.e('Error occurred while loading data', error: e, stackTrace: s);
@@ -1382,7 +1531,7 @@ class _IntroViewState extends State<IntroView>
       if (routeTo == '/onboarding' || routeTo == OnboardingRoute.name) {
         // Check if we should open in complete account mode
         final AppServices? appServices = GetIt.I.getSafe<AppServices>();
-        final String? statusName = appServices?.salon?.status.name;
+        final String? statusName = appServices?.salon?.organizationStatus.name;
         final String? cachedStatus = GetIt.I.getSafe<CacheBase>()?.getString(
           'onboarding_status',
         );
@@ -1417,6 +1566,25 @@ class _IntroViewState extends State<IntroView>
 
       if ((routeTo.length) > 1) {
         if (!context.mounted) {
+          return;
+        }
+
+        // Special-case: external /branches?salon_code=... deep-link while the
+        // user is NOT logged-in. IntroView runs on cold-start and guards may
+        // not reliably push PublicRegistration, so replace the stack with
+        // Onboarding then push PublicRegistration explicitly.
+        if (!isUserLoggedIn &&
+            routeTo.startsWith('/${DeepLinks.branches}') &&
+            routeTo.contains('salon_code=')) {
+          final String? salonCode = Uri.parse(
+            routeTo,
+          ).queryParameters['salon_code'];
+          context.appRouter.replace(OnboardingRoute(isLoginMode: true));
+          if (salonCode != null && salonCode.isNotEmpty) {
+            context.appRouter.push(
+              PublicRegistrationRoute(salonCode: salonCode),
+            );
+          }
           return;
         }
 
@@ -1505,24 +1673,59 @@ class _IntroViewState extends State<IntroView>
 
     return Scaffold(
       body: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 80, 14, 30),
+        padding: const EdgeInsets.fromLTRB(20, 80, 20, 30),
         child: Stack(
           children: <Widget>[
             // App logo with animations - positioned with AlignTransition
-            AnimatedBuilder(
-              animation: _animationController,
-              builder: (BuildContext context, Widget? child) => AlignTransition(
-                alignment: _positionAnimation,
-                child: Transform.scale(
-                  scale: _scaleAnimation.value,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Image.asset(AppStrings.appLogo, width: 150),
-                    ],
-                  ),
+            Column(
+              spacing: 40,
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                AnimatedBuilder(
+                  animation: _animationController,
+                  builder: (BuildContext context, Widget? child) =>
+                      AlignTransition(
+                        alignment: _positionAnimation,
+                        child: Transform.scale(
+                          scale: _scaleAnimation.value,
+                          child: Image.asset(AppStrings.appLogo, width: 170),
+                        ),
+                      ),
                 ),
-              ),
+
+                // Render loading sections underneath logo (handled by
+                // web/index.html splash on web to show before Flutter starts).
+                if (!kIsWeb)
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: IntroLoadingStep.values.map((
+                        IntroLoadingStep step,
+                      ) {
+                        String title;
+                        switch (step) {
+                          case IntroLoadingStep.initializingServices:
+                            title = LocaleKeys.intro_initializing_services.tr();
+                            break;
+                          case IntroLoadingStep.loadingData:
+                            title = LocaleKeys.intro_loading_data.tr();
+                            break;
+                          case IntroLoadingStep.preparingPages:
+                            title = LocaleKeys.intro_preparing_pages.tr();
+                            break;
+                        }
+                        return LoadingSection(
+                          key: ValueKey<IntroLoadingStep>(step),
+                          title: title,
+                          state: _stepStates[step]!,
+                        );
+                      }).toList(),
+                    ),
+                  ),
+              ],
             ),
 
             // Bottom section with progress indicator and version
@@ -1547,76 +1750,79 @@ class _IntroViewState extends State<IntroView>
             ),
 
             // Error overlay for non-production flavors
-            if (_errorMessage != null && !flavor.isProduction)
-              Positioned.fill(
-                child: Container(
-                  color: Colors.black54,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 700),
-                      child: Card(
-                        elevation: 8,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              const Text(
-                                'An error occurred',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                height: 180,
-                                child: SingleChildScrollView(
-                                  child: Text(
-                                    _errorMessage ?? '',
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  TextButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        _errorMessage = null;
-                                      });
-                                      loadData();
-                                    },
-                                    child: const Text('Retry'),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      _markNavigatedAway();
-                                      if (context.mounted) {
-                                        context.appRouter.replaceAll(
-                                          <PageRouteInfo<Object?>>[
-                                            OnboardingRoute(),
-                                          ],
-                                        );
-                                      }
-                                    },
-                                    child: const Text('Go to Login'),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            // if (_errorMessage != null && !flavor.isProduction)
+            //   Positioned.fill(
+            //     child: Container(
+            //       color: Colors.black54,
+            //       child: Center(
+            //         child: ConstrainedBox(
+            //           constraints: const BoxConstraints(maxWidth: 700),
+            //           child: Card(
+            //             elevation: 8,
+            //             child: Padding(
+            //               padding: const EdgeInsets.all(16),
+            //               child: Column(
+            //                 mainAxisSize: MainAxisSize.min,
+            //                 children: <Widget>[
+            //                   const Text(
+            //                     'An error occurred',
+            //                     style: TextStyle(
+            //                       fontSize: 18,
+            //                       fontWeight: FontWeight.bold,
+            //                     ),
+            //                   ),
+            //                   const SizedBox(height: 8),
+            //                   SizedBox(
+            //                     height: 180,
+            //                     child: SingleChildScrollView(
+            //                       child: Text(
+            //                         _errorMessage ?? '',
+            //                         style: const TextStyle(
+            //                           fontFamily: 'monospace',
+            //                         ),
+            //                       ),
+            //                     ),
+            //                   ),
+            //                   const SizedBox(height: 12),
+            //                   Row(
+            //                     mainAxisSize: MainAxisSize.min,
+            //                     mainAxisAlignment: MainAxisAlignment.end,
+            //                     children: <Widget>[
+            //                       TextButton(
+            //                         onPressed: () {
+            //                           setState(() {
+            //                             _errorMessage = null;
+            //                           });
+            //                           loadData();
+            //                         },
+            //                         child: const Text('Retry'),
+            //                       ),
+            //                       const SizedBox(width: 8),
+            //                       Flexible(
+            //                         child: ElevatedButton(
+            //                           onPressed: () {
+            //                             _markNavigatedAway();
+            //                             if (context.mounted) {
+            //                               context.appRouter.replaceAll(
+            //                                 <PageRouteInfo<Object?>>[
+            //                                   OnboardingRoute(),
+            //                                 ],
+            //                               );
+            //                             }
+            //                           },
+            //                           child: const Text('Go to Login'),
+            //                         ),
+            //                       ),
+            //                     ],
+            //                   ),
+            //                 ],
+            //               ),
+            //             ),
+            //           ),
+            //         ),
+            //       ),
+            //     ),
+            //   ),
           ],
         ),
       ),

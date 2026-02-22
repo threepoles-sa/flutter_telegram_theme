@@ -22,6 +22,7 @@ import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/reports/cubit/reports_cubit.dart';
@@ -551,6 +552,9 @@ class _ReportsViewState extends State<ReportsView>
     return UnderlineTabs(
       controller: tabController,
       tabs: visibleTabs,
+      fillWidth: true,
+      slim: true,
+      backgroundColor: Colors.transparent,
       onTap: (int idx) => _reportsCubit?.onTabChanged(idx),
     );
   }
@@ -649,7 +653,11 @@ class _ReportsViewState extends State<ReportsView>
 
             return Scaffold(
               backgroundColor: Colors.transparent,
-              appBar: tabBar(context, reportsState.tabIndex, reportsState),
+              appBar: AppBar(
+                title: Text(LocaleKeys.financial_reports.tr()),
+                leading: NavigationHelper.buildBackButton(context),
+                bottom: tabBar(context, reportsState.tabIndex, reportsState),
+              ),
               body: BlocConsumer<ReportsCubit, ReportsState>(
                 listenWhen: (ReportsState previous, ReportsState current) =>
                     previous.isGeneralTabVisible !=
@@ -669,26 +677,25 @@ class _ReportsViewState extends State<ReportsView>
                         current.isPurchasesTabVisible ||
                     previous.isFinancialTabVisible !=
                         current.isFinancialTabVisible,
-                builder: (BuildContext context, ReportsState reportsState) => BlocSelector<
-                  UserSettingsCubit,
-                  UserSettingsState,
-                  Tuple2<String, Currency?>
-                >(
-                  selector: (UserSettingsState state) =>
-                      Tuple2<String, Currency?>(
-                        state.userPreferences.dateFormat,
-                        state.salonSettings?.currency,
-                      ),
-                  builder:
-                      (
-                        BuildContext context,
-                        Tuple2<String, Currency?> state,
-                      ) {
-                        final String dateFormat = state.value1;
-                        final String currency =
-                            state.value2?.code ?? '';
-                        final List<Widget> tabViews =
-                            _buildVisibleTabViews(
+                builder: (BuildContext context, ReportsState reportsState) =>
+                    BlocSelector<
+                      UserSettingsCubit,
+                      UserSettingsState,
+                      Tuple2<String, Currency?>
+                    >(
+                      selector: (UserSettingsState state) =>
+                          Tuple2<String, Currency?>(
+                            state.userPreferences.dateFormat,
+                            state.salonSettings?.currency,
+                          ),
+                      builder:
+                          (
+                            BuildContext context,
+                            Tuple2<String, Currency?> state,
+                          ) {
+                            final String dateFormat = state.value1;
+                            final String currency = state.value2?.code ?? '';
+                            final List<Widget> tabViews = _buildVisibleTabViews(
                               reportsState,
                               horizontalPadding,
                               dateFormat,
@@ -696,21 +703,16 @@ class _ReportsViewState extends State<ReportsView>
                               chartsTextStyle,
                               textDirection,
                             );
-                                
-                        return Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            0,
-                            16,
-                            0,
-                            0,
-                          ),
-                          child: TabBarView(
-                            controller: tabController,
-                            children: tabViews,
-                          ),
-                        );
-                      },
-                ),
+
+                            return Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
+                              child: TabBarView(
+                                controller: tabController,
+                                children: tabViews,
+                              ),
+                            );
+                          },
+                    ),
               ),
             );
           },
