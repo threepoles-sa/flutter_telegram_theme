@@ -22,6 +22,8 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
@@ -1197,6 +1199,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                   reservation: newReservation,
                 ),
               );
+              try {
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                  StaleKey.reservationManagement,
+                  StaleKey.home,
+                ]);
+              } catch (_) {}
               return Right<String, Reservation>(newReservation);
             },
           ),

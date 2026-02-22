@@ -47,6 +47,8 @@ import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/underline_tab.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 
 part 'services_packages_tab.dart';
 part 'services_tab.dart';
@@ -568,12 +570,25 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
           ),
         ),
       ),
+    ).refreshOn(
+      key: StaleKey.services,
+      onRefresh: _triggerRefresh,
+    ).refreshOn(
+      key: StaleKey.packages,
+      onRefresh: _triggerRefresh,
     );
   }
 
   @override
   void dispose() {
     tabController.dispose();
+    servicesGroupsController.dispose();
+    servicesController.dispose();
     super.dispose();
+  }
+
+  void _triggerRefresh() {
+    final userPreferences = GetIt.I<UserSettingsCubit>().state.userPreferences;
+    GetIt.I<ServicesManagementCubit>().getAllServices(userPreferences);
   }
 }

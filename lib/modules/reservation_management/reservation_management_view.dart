@@ -72,6 +72,9 @@ class ReservationManagementView extends StatefulWidget {
 class _ReservationManagementViewState extends State<ReservationManagementView>
     with SingleTickerProviderStateMixin {
   void _triggerRefresh() {
+    if (!mounted) {
+      return;
+    }
     final ReservationManagementCubit cubit = context
         .read<ReservationManagementCubit>();
     if (cubit.state.viewMode == ReservationViewMode.list) {
@@ -116,10 +119,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     super.initState();
     // _tabController removed
     if (GetIt.I.isRegistered<RefreshManager>()) {
-      GetIt.I<RefreshManager>().registerCallback(
-        StaleKey.reservationManagement,
-        _triggerRefresh,
-      );
+      final RefreshManager refreshManager = GetIt.I<RefreshManager>();
+      refreshManager.registerCallback(StaleKey.reservationManagement, _triggerRefresh);
     }
 
     if (kIsWeb) {
@@ -354,7 +355,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
   @override
   void dispose() {
     if (GetIt.I.isRegistered<RefreshManager>()) {
-      GetIt.I<RefreshManager>().unregisterCallback(StaleKey.reservationManagement);
+      final RefreshManager refreshManager = GetIt.I<RefreshManager>();
+      refreshManager.unregisterCallback(StaleKey.reservationManagement);
     }
     easyRefreshController.dispose();
     scrollController.dispose();

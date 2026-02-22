@@ -33,7 +33,9 @@ class HomeView extends StatefulWidget {
 class _HomeViewState extends State<HomeView>
     with SingleTickerProviderStateMixin {
   void _triggerRefresh() {
-    _refreshController.callRefresh();
+    if (mounted) {
+      _refreshController.callRefresh();
+    }
   }
 
   late final HomeCubit _homeCubit;

@@ -94,6 +94,18 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
     currentUser = appServices.user ?? kNullUser;
   }
 
+  Future<void> _onRefreshContracts() async {
+    if (mounted) {
+      await context.read<SpecialistDetailsCubit>().getContracts();
+    }
+  }
+
+  Future<void> _onRefreshIncentives() async {
+    if (mounted) {
+      await context.read<SpecialistDetailsCubit>().getIncentives();
+    }
+  }
+
   void _showDeleteIncentiveConfirmation({
     required BuildContext context,
     required Incentive incentive,
@@ -927,7 +939,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           ),
                                   ).refreshOn(
                                     key: StaleKey.contracts,
-                                    onRefresh: () => context.read<SpecialistDetailsCubit>().getContracts(),
+                                    onRefresh: _onRefreshContracts,
                                   );
                                 },
                           ),
@@ -1088,7 +1100,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           ),
                                   ).refreshOn(
                                     key: StaleKey.incentives,
-                                    onRefresh: () => context.read<SpecialistDetailsCubit>().getIncentives(),
+                                    onRefresh: _onRefreshIncentives,
                                   );
                                 },
                           ),

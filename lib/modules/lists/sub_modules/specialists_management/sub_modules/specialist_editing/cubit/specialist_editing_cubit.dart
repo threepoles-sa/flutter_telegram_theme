@@ -320,9 +320,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                 specialist: user,
               ),
             );
-            try {
-              GetIt.I<RefreshManager>().markStale(StaleKey.specialists);
-            } catch (_) {}
+            GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+              StaleKey.specialists,
+              StaleKey.home,
+              StaleKey.reservationManagement,
+              StaleKey.purchasesManagement,
+            ]);
             return Right<ApiException, User>(user);
           },
         );
@@ -349,9 +352,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
               ),
             );
             result = Right<ApiException, User>(updated);
-            try {
-              GetIt.I<RefreshManager>().markStale(StaleKey.specialists);
-            } catch (_) {}
+            GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+              StaleKey.specialists,
+              StaleKey.home,
+              StaleKey.reservationManagement,
+              StaleKey.purchasesManagement,
+            ]);
           },
         );
       }
@@ -415,9 +421,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                   ),
                 );
                 // Notify global listeners about the new specialist
-                try {
-                  GetIt.I<RefreshManager>().markStale(StaleKey.specialists);
-                } catch (_) {}
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                  StaleKey.specialists,
+                  StaleKey.home,
+                  StaleKey.reservationManagement,
+                  StaleKey.purchasesManagement,
+                ]);
                 return Right<ApiException, User>(user);
               },
             ),

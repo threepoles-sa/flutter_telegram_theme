@@ -4,6 +4,9 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/extensions/list_extension.dart';
@@ -74,6 +77,11 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
               (ApiException l) => Left<String, ServicesPackage>(l.message),
               (ServicesPackage r) {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                  StaleKey.packages,
+                  StaleKey.home,
+                  StaleKey.reservationManagement,
+                ]);
                 return Right<String, ServicesPackage>(r);
               },
             ),
@@ -126,6 +134,11 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
               },
               (ServicesPackage r) {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                  StaleKey.packages,
+                  StaleKey.home,
+                  StaleKey.reservationManagement,
+                ]);
 
                 return Right<String, ServicesPackage>(
                   r.copyWith(

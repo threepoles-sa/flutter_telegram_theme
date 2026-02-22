@@ -10,4 +10,6 @@ enum StaleKey {
   specialists,
   contracts,
   incentives,
+  services,
+  packages,
 }

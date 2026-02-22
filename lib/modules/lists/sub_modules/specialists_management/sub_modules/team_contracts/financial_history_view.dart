@@ -92,6 +92,12 @@ class _FinancialHistoryContractsStandaloneViewState
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final ScrollController scrollController = ScrollController();
 
+  void _onRefresh() {
+    if (mounted) {
+      easyRefreshController.callRefresh();
+    }
+  }
+
   @override
   void dispose() {
     easyRefreshController.dispose();
@@ -179,7 +185,7 @@ class _FinancialHistoryContractsStandaloneViewState
                         onContractAdded: widget.onContractAdded,
                       ).refreshOn(
                         key: StaleKey.contracts,
-                        onRefresh: () => easyRefreshController.callRefresh(),
+                        onRefresh: _onRefresh,
                       );
                     },
               ),
@@ -210,6 +216,12 @@ class _FinancialHistoryIncentivesStandaloneViewState
   final AppServices appServices = GetIt.I<AppServices>();
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final ScrollController scrollController = ScrollController();
+
+  void _onRefresh() {
+    if (mounted) {
+      easyRefreshController.callRefresh();
+    }
+  }
 
   @override
   void dispose() {
@@ -298,7 +310,7 @@ class _FinancialHistoryIncentivesStandaloneViewState
                         contractTextPadding: contractTextPadding,
                       ).refreshOn(
                         key: StaleKey.incentives,
-                        onRefresh: () => easyRefreshController.callRefresh(),
+                        onRefresh: _onRefresh,
                       );
                     },
               ),
@@ -331,6 +343,18 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
     super.initState();
     currentUser = appServices.user!;
     // TabController is attached to the cubit in its constructor (see FinancialHistoryCubit).
+  }
+
+  void _onRefreshContracts() {
+    if (mounted) {
+      easyRefreshController.callRefresh();
+    }
+  }
+
+  void _onRefreshIncentives() {
+    if (mounted) {
+      incentivesRefreshController.callRefresh();
+    }
   }
 
   @override
@@ -569,8 +593,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                         hideBottomAction: true,
                                       ).refreshOn(
                                         key: StaleKey.contracts,
-                                        onRefresh: () => easyRefreshController
-                                            .callRefresh(),
+                                        onRefresh: _onRefreshContracts,
                                       ),
 
                                       // Incentives Page with filter
@@ -668,8 +691,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                               hideBottomAction: true,
                                             ).refreshOn(
                                               key: StaleKey.incentives,
-                                              onRefresh: () => incentivesRefreshController
-                                                  .callRefresh(),
+                                              onRefresh: _onRefreshIncentives,
                                             ),
                                           ),
                                         ],

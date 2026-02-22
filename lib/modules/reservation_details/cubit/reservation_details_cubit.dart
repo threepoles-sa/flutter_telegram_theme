@@ -4,6 +4,8 @@ import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:intl/intl.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
@@ -381,14 +383,15 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                       ),
                     );
 
-              logger.i(
-                'Reservation completed successfully: \\${newReservation.toJson()}\\',
-              );
+              logger.i('rrr Reservation completed successfully: ${newReservation.toJson()}');
               _eventSender?.addEvent(
                 AnalyticsEvent(_eventTags.confirmAppointmentSuccessfull),
               );
 
-              logger.i('rrr Reservation completed successfully: ${r.toJson()}');
+              GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                StaleKey.reservationManagement,
+                StaleKey.home,
+              ]);
 
               return Right<String, Reservation>(newReservation);
             },
@@ -423,6 +426,10 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
                   reservation: updatedReservation,
                 ),
               );
+              GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                StaleKey.reservationManagement,
+                StaleKey.home,
+              ]);
               return Right<String, Reservation>(updatedReservation);
             },
           ),
