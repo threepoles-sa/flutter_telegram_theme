@@ -24,7 +24,8 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/team_contracts/cubit/financial_history_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/team_contracts/widgets/financial_history_filter_button.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/services/callback_manager.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/role_chips.dart';
@@ -176,6 +177,9 @@ class _FinancialHistoryContractsStandaloneViewState
                         scrollController: scrollController,
                         isInFinancialHistoryView: true,
                         onContractAdded: widget.onContractAdded,
+                      ).refreshOn(
+                        key: StaleKey.contracts,
+                        onRefresh: () => easyRefreshController.callRefresh(),
                       );
                     },
               ),
@@ -292,6 +296,9 @@ class _FinancialHistoryIncentivesStandaloneViewState
                         scrollController: scrollController,
                         easyRefreshController: easyRefreshController,
                         contractTextPadding: contractTextPadding,
+                      ).refreshOn(
+                        key: StaleKey.incentives,
+                        onRefresh: () => easyRefreshController.callRefresh(),
                       );
                     },
               ),
@@ -304,7 +311,6 @@ class _FinancialHistoryIncentivesStandaloneViewState
 class _FinancialHistoryViewState extends State<FinancialHistoryView>
     with SingleTickerProviderStateMixin {
   final AppServices appServices = GetIt.I<AppServices>();
-  final CallbackManager callbackManager = GetIt.I<CallbackManager>();
   late final User currentUser;
   late final bool isAdmin = PermissionHelper.hasAnyPermission(<Object?>[
     PermissionKey.viewTeamContracts,
@@ -320,48 +326,15 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
       EasyRefreshController();
   final ScrollController scrollController = ScrollController();
 
-  void _onSpecialistAdded(User? specialist) {
-    // SpecialistsManagementCubit handles inserting the new specialist.
-    // Just propagate the event to whoever opened this view.
-    widget.onSpecialistAdded?.call();
-  }
-
-  void _onSpecialistUpdated(User? specialist) {
-    // SpecialistsManagementCubit handles updates. No view-level action required.
-  }
-
-  void _onContractAdded(Contract? contract) {
-    // FinancialHistoryCubit handles refreshing contract data.
-  }
-
-  void _onIncentiveAdded(Incentive? incentive) {
-    // FinancialHistoryCubit handles refreshing incentives; propagate to parent.
-    if (incentive != null) {
-      widget.onIncentiveUpdated?.call(incentive);
-    }
-  }
-
   @override
   void initState() {
     super.initState();
     currentUser = appServices.user!;
     // TabController is attached to the cubit in its constructor (see FinancialHistoryCubit).
-
-    // Register callbacks with CallbackManager
-    callbackManager.registerSpecialistAddedCallback(_onSpecialistAdded);
-    callbackManager.registerSpecialistUpdatedCallback(_onSpecialistUpdated);
-    callbackManager.registerContractAddedCallback(_onContractAdded);
-    callbackManager.registerIncentiveAddedCallback(_onIncentiveAdded);
   }
 
   @override
   void dispose() {
-    // Unregister callbacks
-    callbackManager.unregisterSpecialistAddedCallback(_onSpecialistAdded);
-    callbackManager.unregisterSpecialistUpdatedCallback(_onSpecialistUpdated);
-    callbackManager.unregisterContractAddedCallback(_onContractAdded);
-    callbackManager.unregisterIncentiveAddedCallback(_onIncentiveAdded);
-
     // TabController listener is managed by the cubit; just dispose locally.
     tabController.dispose();
     easyRefreshController.dispose();
@@ -594,6 +567,10 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                         scrollController: scrollController,
                                         isInFinancialHistoryView: false,
                                         hideBottomAction: true,
+                                      ).refreshOn(
+                                        key: StaleKey.contracts,
+                                        onRefresh: () => easyRefreshController
+                                            .callRefresh(),
                                       ),
 
                                       // Incentives Page with filter
@@ -689,6 +666,10 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                               contractTextPadding:
                                                   contractTextPadding,
                                               hideBottomAction: true,
+                                            ).refreshOn(
+                                              key: StaleKey.incentives,
+                                              onRefresh: () => incentivesRefreshController
+                                                  .callRefresh(),
                                             ),
                                           ),
                                         ],

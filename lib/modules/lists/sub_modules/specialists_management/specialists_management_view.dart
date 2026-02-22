@@ -20,6 +20,8 @@ import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -531,6 +533,11 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                 ],
                                               ),
                                             ),
+                                      ).refreshOn(
+                                        key: StaleKey.specialists,
+                                        onRefresh: () => context
+                                            .read<SpecialistsManagementCubit>()
+                                            .getAllSpecialists(),
                                       ),
                                 ),
                           ),

@@ -6,7 +6,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/services/callback_manager.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -23,7 +24,6 @@ part 'specialist_editing_state.dart';
 
 class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   final UserRepository _userRepository;
-  final CallbackManager _callbackManager = GetIt.I<CallbackManager>();
 
   SpecialistEditingCubit(
     this._userRepository, {
@@ -321,7 +321,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
               ),
             );
             try {
-              _callbackManager.notifySpecialistUpdated(user);
+              GetIt.I<RefreshManager>().markStale(StaleKey.specialists);
             } catch (_) {}
             return Right<ApiException, User>(user);
           },
@@ -350,7 +350,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             );
             result = Right<ApiException, User>(updated);
             try {
-              _callbackManager.notifySpecialistUpdated(updated);
+              GetIt.I<RefreshManager>().markStale(StaleKey.specialists);
             } catch (_) {}
           },
         );
@@ -416,7 +416,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                 );
                 // Notify global listeners about the new specialist
                 try {
-                  _callbackManager.notifySpecialistAdded(user);
+                  GetIt.I<RefreshManager>().markStale(StaleKey.specialists);
                 } catch (_) {}
                 return Right<ApiException, User>(user);
               },
