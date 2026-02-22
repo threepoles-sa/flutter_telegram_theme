@@ -190,6 +190,23 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     return updateUserPreferences(context: context);
   }
 
+  /// Switch between light and dark UI modes. The value is stored in
+  /// [UserPreferences.isDarkModeEnabled] and persisted via
+  /// [AppServices.updateUserPreferences]. A corresponding `BlocBuilder` in
+  /// the root widget listens for changes and applies the theme.
+  Future<void> updateDarkMode(BuildContext context, bool isDarkMode) async {
+    emit(
+      state.copyWith(
+        userPreferences: state.userPreferences.copyWith(
+          isDarkModeEnabled: isDarkMode,
+        ),
+      ),
+    );
+
+    // Persist the change
+    return updateUserPreferences(context: context);
+  }
+
   /// Submit the changes.
   /// There are three things to do:
   /// 1. Update the [UserPreferences] in the [AppServices].

@@ -150,7 +150,11 @@ class _WelcomeSheetState extends State<WelcomeSheet>
               spacing: 12,
               children: <Widget>[
                 // App logo
-                Image.asset(AppStrings.appLogo, width: 40, height: 40),
+                Image.asset(
+                  AppStrings.appLogo(appTheme.brightness == Brightness.dark),
+                  width: 40,
+                  height: 40,
+                ),
 
                 // Welcome title
                 Expanded(

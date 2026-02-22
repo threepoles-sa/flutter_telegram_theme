@@ -1,0 +1,376 @@
+import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
+import 'package:sharik_app_core/utilities/app_transition.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+
+// Material Color Swatch (required by Flutter for primarySwatch)
+const MaterialColor kPrimarySwatch = MaterialColor(0xFFAFD3CE, <int, Color>{
+  50: Color(0xFFF7FBFA),
+  100: Color(0xFFEAF9EF),
+  200: Color(0xFFDEEDEB),
+  300: Color(0xFFD3E7E4),
+  400: Color(0xFFC1DFDA),
+  500: Color(0xFFAFD3CE),
+  600: Color(0xFF9BC7C1),
+  700: Color(0xFF7DB5AD),
+  800: Color(0xFF67A89F),
+  900: Color(0xFF59A096),
+});
+
+// Dark Color Scheme
+const ColorScheme kDarkColorScheme = ColorScheme(
+  brightness: Brightness.dark,
+  primary: AppPalette.legacyPrimary,
+  onPrimary: AppPalette.darkSurface,
+  secondary: AppPalette.darkTextSecondary,
+  onSecondary: AppPalette.white,
+  error: Color(0xFFCF6679),
+  onError: AppPalette.darkSurface,
+  surface: AppPalette.darkSurface,
+  onSurface: AppPalette.darkTextPrimary,
+  outline: AppPalette.darkOutline,
+  tertiary: kTealColor,
+  onTertiary: kTealColor100,
+  tertiaryContainer: const Color(0xFFD9D9D9),
+);
+
+// Light Color Scheme
+const ColorScheme kColorScheme = ColorScheme(
+  brightness: Brightness.light,
+  primary: AppPalette.legacyPrimary,
+  onPrimary: AppPalette.black,
+  secondary: AppPalette.secondary,
+  onSecondary: AppPalette.black,
+  error: AppPalette.red,
+  errorContainer: Color(0xB0FFB6B6),
+  onError: AppPalette.black,
+  surface: AppPalette.white,
+  onSurface: AppPalette.black,
+  outline: AppPalette.divider,
+  tertiary: kTealColor,
+  onTertiary: kTealColor100,
+  tertiaryContainer: Color(0xFFD9D9D9),
+);
+
+final PageTransitionsTheme pageTransitionsTheme = PageTransitionsTheme(
+  builders: <TargetPlatform, PageTransitionsBuilder>{
+    TargetPlatform.iOS: AppTransitions(),
+    TargetPlatform.android: AppTransitions(),
+    TargetPlatform.windows: AppTransitions(),
+  },
+);
+
+abstract class AppTheme {
+  static ThemeData lightTheme = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+    fontFamily: 'DinNext',
+    scaffoldBackgroundColor: AppPalette.white,
+    primaryColor: AppPalette.legacyPrimary,
+    primarySwatch: kPrimarySwatch,
+    canvasColor: AppPalette.white,
+    colorScheme: kColorScheme,
+
+    // Application transition
+    pageTransitionsTheme: pageTransitionsTheme,
+
+    checkboxTheme: CheckboxThemeData(
+      checkColor: WidgetStateProperty.all(AppPalette.legacyPrimary),
+      fillColor: WidgetStateProperty.all(AppPalette.white),
+      overlayColor: WidgetStateProperty.all(AppPalette.legacyPrimary),
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      side: WidgetStateBorderSide.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.pressed) ||
+            states.contains(WidgetState.selected) ||
+            states.contains(WidgetState.hovered)) {
+          return const BorderSide(color: AppPalette.legacyPrimary);
+        }
+        return const BorderSide(color: AppPalette.gray100);
+      }),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(4)),
+        side: BorderSide(color: AppPalette.legacyPrimary),
+      ),
+    ),
+    iconTheme: const IconThemeData(color: AppPalette.black),
+    primaryIconTheme: const IconThemeData(color: AppPalette.black),
+    extensions: <ThemeExtension<dynamic>>[
+      AppColors.light,
+      AppTextStyles.light,
+      const SkeletonizerConfigData(
+        effect: ShimmerEffect(
+          baseColor: kBlackColor500,
+          highlightColor: kWhiteColor400,
+          duration: Duration(milliseconds: 1300),
+        ),
+        textBorderRadius: TextBoneBorderRadius.fromHeightFactor(.3),
+      ),
+    ],
+    appBarTheme: const AppBarTheme(
+      backgroundColor: AppPalette.white,
+      foregroundColor: Colors.black,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        minimumSize: const Size(double.maxFinite, 56),
+        padding: const EdgeInsets.all(16),
+        backgroundColor: AppPalette.black,
+        foregroundColor: AppPalette.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kBorderRadius),
+          side: const BorderSide(color: AppPalette.black, width: 1.0),
+        ),
+        shadowColor: AppPalette.transparent,
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(double.maxFinite, 56),
+        padding: const EdgeInsets.all(16),
+        backgroundColor: AppPalette.legacyPrimary,
+        foregroundColor: AppPalette.black,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kBorderRadius),
+          side: const BorderSide(color: AppPalette.legacyPrimary, width: 1.0),
+        ),
+        shadowColor: AppPalette.transparent,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(double.maxFinite, 56),
+        padding: const EdgeInsets.all(16),
+        side: const BorderSide(color: AppPalette.black, width: 1.0),
+        backgroundColor: AppPalette.transparent,
+        foregroundColor: AppPalette.black,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kBorderRadius),
+        ),
+        shadowColor: AppPalette.transparent,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      shadowColor: AppPalette.legacyPrimary200,
+      color: AppPalette.white,
+      elevation: 0,
+      margin: const EdgeInsets.all(8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        side: const BorderSide(color: AppPalette.legacyPrimary, width: 1.0),
+      ),
+    ),
+    listTileTheme: const ListTileThemeData(
+      tileColor: AppPalette.white,
+      selectedTileColor: AppPalette.white,
+      iconColor: AppPalette.legacyPrimary,
+      textColor: AppPalette.black,
+      selectedColor: AppPalette.legacyPrimary,
+      contentPadding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(8)),
+        side: BorderSide(color: AppPalette.divider, width: 1.0),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: const Color(0xFFF9F9F9),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        borderSide: const BorderSide(color: AppPalette.gray100),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        borderSide: const BorderSide(color: AppPalette.gray100),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        borderSide: const BorderSide(color: AppPalette.legacyPrimary, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        borderSide: const BorderSide(color: Colors.red),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        borderSide: const BorderSide(color: Colors.red, width: 2),
+      ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: AppPalette.legacyPrimary,
+      foregroundColor: AppPalette.black,
+    ),
+    splashColor: AppPalette.transparent,
+    hoverColor: AppPalette.transparent,
+    highlightColor: AppPalette.transparent,
+    dialogTheme: const DialogThemeData(backgroundColor: AppPalette.white),
+    tabBarTheme: const TabBarThemeData(
+      labelColor: AppPalette.black,
+      unselectedLabelColor: AppPalette.textMedium,
+      dividerColor: Colors.transparent,
+      dividerHeight: 0,
+    ),
+  );
+
+  static ThemeData darkTheme = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    fontFamily: 'DinNext',
+    scaffoldBackgroundColor: AppPalette.darkBackground,
+    primaryColor: AppPalette.legacyPrimary,
+    primarySwatch: kPrimarySwatch,
+    canvasColor: AppPalette.darkSurface,
+    colorScheme: kDarkColorScheme,
+    iconTheme: const IconThemeData(color: AppPalette.darkTextPrimary),
+    primaryIconTheme: const IconThemeData(color: AppPalette.legacyPrimary),
+    extensions: <ThemeExtension<dynamic>>[
+      AppColors.dark,
+      AppTextStyles.dark,
+      const SkeletonizerConfigData(
+        effect: ShimmerEffect(
+          baseColor: kBlackColor500,
+          highlightColor: kWhiteColor400,
+          duration: Duration(milliseconds: 1300),
+        ),
+        textBorderRadius: TextBoneBorderRadius.fromHeightFactor(.3),
+      ),
+    ],
+    pageTransitionsTheme: pageTransitionsTheme,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: AppPalette.darkSurface,
+      foregroundColor: AppPalette.darkTextPrimary,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+    ),
+
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        minimumSize: const Size(double.maxFinite, 56),
+        padding: const EdgeInsets.all(16),
+        backgroundColor: AppPalette.legacyPrimary,
+        foregroundColor: AppPalette.black,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kBorderRadius),
+          side: const BorderSide(color: AppPalette.legacyPrimary, width: 1.0),
+        ),
+        shadowColor: AppPalette.transparent,
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(double.maxFinite, 56),
+        padding: const EdgeInsets.all(16),
+        backgroundColor: AppPalette.legacyPrimary,
+        foregroundColor: AppPalette.black,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kBorderRadius),
+          side: const BorderSide(color: AppPalette.legacyPrimary, width: 1.0),
+        ),
+        shadowColor: AppPalette.transparent,
+      ),
+    ),
+
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(double.maxFinite, 56),
+        padding: const EdgeInsets.all(16),
+        side: const BorderSide(color: AppPalette.legacyPrimary, width: 1.0),
+        backgroundColor: AppPalette.transparent,
+        foregroundColor: AppPalette.legacyPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kBorderRadius),
+        ),
+        shadowColor: AppPalette.transparent,
+      ),
+    ),
+
+    cardTheme: CardThemeData(
+      color: AppPalette.darkCard,
+      elevation: 0,
+      margin: const EdgeInsets.all(8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        side: BorderSide(
+          color: AppPalette.darkOutline.withAlpha(128),
+          width: 1.0,
+        ),
+      ),
+    ),
+
+    listTileTheme: const ListTileThemeData(
+      tileColor: AppPalette.darkSurface,
+      selectedTileColor: AppPalette.darkCard,
+      iconColor: AppPalette.legacyPrimary,
+      textColor: AppPalette.darkTextPrimary,
+      selectedColor: AppPalette.legacyPrimary,
+      contentPadding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0),
+    ),
+
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppPalette.darkCard,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        borderSide: const BorderSide(color: AppPalette.darkOutline),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        borderSide: const BorderSide(color: AppPalette.darkOutline),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        borderSide: const BorderSide(color: AppPalette.legacyPrimary, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        borderSide: const BorderSide(color: Colors.redAccent),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kBorderRadius),
+        borderSide: const BorderSide(color: Colors.redAccent, width: 2),
+      ),
+    ),
+
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: AppPalette.legacyPrimaryDark,
+      foregroundColor: AppPalette.black,
+    ),
+
+    checkboxTheme: CheckboxThemeData(
+      checkColor: WidgetStateProperty.all(AppPalette.black),
+      fillColor: WidgetStateProperty.all(AppPalette.legacyPrimary),
+      overlayColor: WidgetStateProperty.all(
+        AppPalette.legacyPrimary.withAlpha(51),
+      ),
+      side: const BorderSide(color: AppPalette.legacyPrimary),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(4)),
+      ),
+    ),
+
+    splashColor: AppPalette.transparent,
+    hoverColor: AppPalette.transparent,
+    highlightColor: AppPalette.transparent,
+    applyElevationOverlayColor: false,
+    splashFactory: NoSplash.splashFactory,
+
+    dialogTheme: const DialogThemeData(
+      backgroundColor: AppPalette.darkSurface,
+      titleTextStyle: TextStyle(color: AppPalette.darkTextPrimary),
+      contentTextStyle: TextStyle(color: AppPalette.darkTextSecondary),
+    ),
+
+    tabBarTheme: const TabBarThemeData(
+      labelColor: AppPalette.legacyPrimary,
+      unselectedLabelColor: AppPalette.darkTextSecondary,
+      dividerColor: Colors.transparent,
+      dividerHeight: 0,
+    ),
+  );
+}

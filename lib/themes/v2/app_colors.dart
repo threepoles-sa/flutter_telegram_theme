@@ -1,0 +1,275 @@
+import 'package:flutter/material.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
+
+/// Semantic color system for light/dark mode support.
+///
+/// This extension provides theme-aware colors that automatically adapt
+/// based on the current theme mode (light/dark).
+///
+/// Usage:
+/// ```dart
+/// final colors = context.appColors;
+/// Container(color: colors.surface);
+/// Text('Hello', style: TextStyle(color: colors.onSurface));
+/// ```
+@immutable
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({
+    // Brand colors
+    required this.primary,
+    required this.selectedIndicatorColor,
+    required this.unselectedIndicatorColor,
+    // Surface colors
+    required this.surface,
+    required this.surfaceContainer,
+    required this.surfaceContainerHigh,
+    // Text/Icon colors
+    required this.onSurface,
+    required this.onSurfaceSecondary,
+    required this.onSurfaceTertiary,
+    required this.onSurfaceDisabled,
+    // Border/Outline colors
+    required this.outline,
+    required this.outlineVariant,
+    // Selection states
+    required this.selectedBackground,
+    required this.onSelected,
+    required this.disabledBackground,
+    // Selected card (flips bg on selection) - for smooth theme transitions
+    required this.selectedCardBackground,
+    required this.onSelectedCard,
+    // Special
+    required this.shadow,
+  });
+
+  // ===== Brand Colors =====
+  /// Primary brand color
+  final Color primary;
+
+  /// Color for selected indicators
+  final Color selectedIndicatorColor;
+
+  /// Color for unselected indicators
+  final Color unselectedIndicatorColor;
+
+  // ===== Surface Colors =====
+  /// Main surface color (scaffold, cards, sheets)
+  final Color surface;
+
+  /// Container surface (input fields, empty states)
+  final Color surfaceContainer;
+
+  /// Higher emphasis container surface
+  final Color surfaceContainerHigh;
+
+  // ===== Text/Icon Colors =====
+  /// Primary text and icon color
+  final Color onSurface;
+
+  /// Secondary text color (subtitles, less emphasis)
+  final Color onSurfaceSecondary;
+
+  /// Tertiary text color (hints, labels, disabled icons)
+  final Color onSurfaceTertiary;
+
+  /// Disabled text/icon color
+  final Color onSurfaceDisabled;
+
+  // ===== Border/Outline Colors =====
+  /// Standard border/outline color
+  final Color outline;
+
+  /// Lighter outline variant (unselected states)
+  final Color outlineVariant;
+
+  // ===== Selection States =====
+  /// Background color for selected items (cards, buttons)
+  final Color selectedBackground;
+
+  /// Text/icon color on selected background
+  final Color onSelected;
+
+  /// Background for disabled elements
+  final Color disabledBackground;
+
+  // ===== Selected Card (for cards that flip bg on selection) =====
+  /// Background for selected cards (black in light mode, white in dark mode)
+  /// Used for cards that need smooth theme transitions when selected
+  final Color selectedCardBackground;
+
+  /// Text/icon color on selected card background
+  final Color onSelectedCard;
+
+  // ===== Special Colors =====
+  /// Shadow color
+  final Color shadow;
+
+  @override
+  AppColors copyWith({
+    Color? primary,
+    Color? selectedIndicatorColor,
+    Color? unselectedIndicatorColor,
+    Color? surface,
+    Color? surfaceContainer,
+    Color? surfaceContainerHigh,
+    Color? onSurface,
+    Color? onSurfaceSecondary,
+    Color? onSurfaceTertiary,
+    Color? onSurfaceDisabled,
+    Color? outline,
+    Color? outlineVariant,
+    Color? selectedBackground,
+    Color? onSelected,
+    Color? disabledBackground,
+    Color? selectedCardBackground,
+    Color? onSelectedCard,
+    Color? shadow,
+  }) => AppColors(
+    primary: primary ?? this.primary,
+    selectedIndicatorColor:
+        selectedIndicatorColor ?? this.selectedIndicatorColor,
+    unselectedIndicatorColor:
+        unselectedIndicatorColor ?? this.unselectedIndicatorColor,
+    surface: surface ?? this.surface,
+    surfaceContainer: surfaceContainer ?? this.surfaceContainer,
+    surfaceContainerHigh: surfaceContainerHigh ?? this.surfaceContainerHigh,
+    onSurface: onSurface ?? this.onSurface,
+    onSurfaceSecondary: onSurfaceSecondary ?? this.onSurfaceSecondary,
+    onSurfaceTertiary: onSurfaceTertiary ?? this.onSurfaceTertiary,
+    onSurfaceDisabled: onSurfaceDisabled ?? this.onSurfaceDisabled,
+    outline: outline ?? this.outline,
+    outlineVariant: outlineVariant ?? this.outlineVariant,
+    selectedBackground: selectedBackground ?? this.selectedBackground,
+    onSelected: onSelected ?? this.onSelected,
+    disabledBackground: disabledBackground ?? this.disabledBackground,
+    selectedCardBackground:
+        selectedCardBackground ?? this.selectedCardBackground,
+    onSelectedCard: onSelectedCard ?? this.onSelectedCard,
+    shadow: shadow ?? this.shadow,
+  );
+
+  @override
+  AppColors lerp(ThemeExtension<AppColors>? other, double t) {
+    if (other is! AppColors) {
+      return this;
+    }
+    return AppColors(
+      primary: Color.lerp(primary, other.primary, t)!,
+      selectedIndicatorColor: Color.lerp(
+        selectedIndicatorColor,
+        other.selectedIndicatorColor,
+        t,
+      )!,
+      unselectedIndicatorColor: Color.lerp(
+        unselectedIndicatorColor,
+        other.unselectedIndicatorColor,
+        t,
+      )!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      surfaceContainer: Color.lerp(
+        surfaceContainer,
+        other.surfaceContainer,
+        t,
+      )!,
+      surfaceContainerHigh: Color.lerp(
+        surfaceContainerHigh,
+        other.surfaceContainerHigh,
+        t,
+      )!,
+      onSurface: Color.lerp(onSurface, other.onSurface, t)!,
+      onSurfaceSecondary: Color.lerp(
+        onSurfaceSecondary,
+        other.onSurfaceSecondary,
+        t,
+      )!,
+      onSurfaceTertiary: Color.lerp(
+        onSurfaceTertiary,
+        other.onSurfaceTertiary,
+        t,
+      )!,
+      onSurfaceDisabled: Color.lerp(
+        onSurfaceDisabled,
+        other.onSurfaceDisabled,
+        t,
+      )!,
+      outline: Color.lerp(outline, other.outline, t)!,
+      outlineVariant: Color.lerp(outlineVariant, other.outlineVariant, t)!,
+      selectedBackground: Color.lerp(
+        selectedBackground,
+        other.selectedBackground,
+        t,
+      )!,
+      onSelected: Color.lerp(onSelected, other.onSelected, t)!,
+      disabledBackground: Color.lerp(
+        disabledBackground,
+        other.disabledBackground,
+        t,
+      )!,
+      selectedCardBackground: Color.lerp(
+        selectedCardBackground,
+        other.selectedCardBackground,
+        t,
+      )!,
+      onSelectedCard: Color.lerp(onSelectedCard, other.onSelectedCard, t)!,
+      shadow: Color.lerp(shadow, other.shadow, t)!,
+    );
+  }
+
+  // ===== LIGHT THEME =====
+  static const AppColors light = AppColors(
+    // Brand
+    primary: AppPalette.primaryLight,
+    selectedIndicatorColor: AppPalette.primaryDark,
+    unselectedIndicatorColor: AppPalette.gray500,
+    // Surfaces
+    surface: AppPalette.white,
+    surfaceContainer: Color(0xFFFAFAFA), // Grey.shade50
+    surfaceContainerHigh: Color(0xFFF5F5F5), // Grey.shade100
+    // Text/Icons
+    onSurface: AppPalette.black,
+    onSurfaceSecondary: Color(0xFF565656),
+    onSurfaceTertiary: AppPalette.textMedium,
+    onSurfaceDisabled: AppPalette.gray400,
+    // Borders/Outlines
+    outline: AppPalette.gray100,
+    outlineVariant: AppPalette.divider,
+    // Selection
+    selectedBackground: AppPalette.black,
+    onSelected: AppPalette.white,
+    disabledBackground: Color(0xFFD9D9D9),
+    // Selected card (flips bg)
+    selectedCardBackground: AppPalette.black,
+    onSelectedCard: AppPalette.white,
+    // Special
+    shadow: AppPalette.black05,
+  );
+
+  // ===== DARK THEME =====
+  static const AppColors dark = AppColors(
+    // Brand
+    primary: AppPalette.primaryLight,
+    selectedIndicatorColor: AppPalette.primaryLight,
+    unselectedIndicatorColor: AppPalette.gray500,
+    // Surfaces
+    surface: AppPalette.darkSurface,
+    surfaceContainer: Color(0xFF252525),
+    surfaceContainerHigh: Color(0xFF2C2C2C),
+    // Text/Icons
+    onSurface: AppPalette.darkTextPrimary,
+    onSurfaceSecondary: Color(0xFFB3B3B3),
+    onSurfaceTertiary: Color(0xFF8A8A8A),
+    onSurfaceDisabled: Color(0xFF5C5C5C),
+    // Borders/Outlines
+    outline: AppPalette.darkOutline,
+    outlineVariant: Color(0xFF2E2E2E),
+    // Selection
+    selectedBackground: AppPalette.primaryLight,
+    onSelected: AppPalette.darkSurface,
+    disabledBackground: Color(0xFF2E2E2E),
+    // Selected card (flips bg)
+    selectedCardBackground: AppPalette.white,
+    onSelectedCard: AppPalette.black,
+    // Special
+    shadow: Color(0x40000000),
+  );
+}

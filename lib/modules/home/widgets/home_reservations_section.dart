@@ -480,16 +480,8 @@ class _ActionButton extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: colors.primary,
-        foregroundColor: colors.onPrimary,
-        elevation: 0,
-      ),
+  Widget build(BuildContext context) => FilledButton(
       onPressed: onPressed,
       child: Text(label),
     );
-  }
 }

@@ -30,6 +30,7 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
+import 'package:circular_theme_reveal/circular_theme_reveal.dart';
 import 'package:salon_template/modules/lists/widgets/feature_card.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -1406,6 +1407,83 @@ class ListsView extends StatelessWidget {
                                               .toList(),
                                         ),
                                       ),
+                                    ),
+                                  ),
+
+                                  // UI mode (dark / light)
+                                  PatternGridTile(
+                                    icon: Icons.brightness_6,
+                                    title: LocaleKeys.ui_mode.tr(),
+                                    trailing: ToggleButtons(
+                                      constraints: toggleButtonConstraints,
+                                      onPressed: (int index) async {
+                                        final bool oldValue = state
+                                            .userPreferences
+                                            .isDarkModeEnabled;
+                                        final bool newValue = index == 0;
+                                        _trackSettingChange(
+                                          settingType: 'ui_mode',
+                                          oldValue: oldValue,
+                                          newValue: newValue,
+                                          updateFn: () async {
+                                            // trigger circular reveal animation if available
+                                            final overlay =
+                                                CircularThemeRevealOverlay.of(
+                                                  context,
+                                                );
+                                            final center =
+                                                CircularThemeRevealOverlay.getCenterFromContext(
+                                                  context,
+                                                );
+                                            if (overlay != null) {
+                                              await overlay.startTransition(
+                                                center: center,
+                                                reverse: oldValue,
+                                                onThemeChange: () {
+                                                  context
+                                                      .read<AppSettingsCubit>()
+                                                      .updateDarkMode(
+                                                        context,
+                                                        newValue,
+                                                      );
+                                                },
+                                              );
+                                            } else {
+                                              // fallback without animation
+                                              context
+                                                  .read<AppSettingsCubit>()
+                                                  .updateDarkMode(
+                                                    context,
+                                                    newValue,
+                                                  );
+                                            }
+                                          },
+                                        );
+                                      },
+                                      isSelected: <bool>[
+                                        state.userPreferences.isDarkModeEnabled,
+                                        !state
+                                            .userPreferences
+                                            .isDarkModeEnabled,
+                                      ],
+                                      children: <Widget>[
+                                        ToggleOption(
+                                          icon: Icons.dark_mode_rounded,
+                                          title: LocaleKeys.dark_mode.tr(),
+                                          minWidth: 100.0,
+                                          isSelected: state
+                                              .userPreferences
+                                              .isDarkModeEnabled,
+                                        ),
+                                        ToggleOption(
+                                          icon: Icons.light_mode_rounded,
+                                          title: LocaleKeys.light_mode.tr(),
+                                          minWidth: 100.0,
+                                          isSelected: !state
+                                              .userPreferences
+                                              .isDarkModeEnabled,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],

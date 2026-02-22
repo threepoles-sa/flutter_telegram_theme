@@ -125,6 +125,7 @@ dependencies:
   banner_widget:
     path: ../tp_flutter_packages/packages/widgets/banner_widget
   fluentui_system_icons: ^1.1.273
+  circular_theme_reveal: ^1.0.1
 
   # Networking Libraries
   dio: ^5.7.0

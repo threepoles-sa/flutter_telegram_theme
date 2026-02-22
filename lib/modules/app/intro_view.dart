@@ -1666,7 +1666,8 @@ class _IntroViewState extends State<IntroView>
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData theme = context.appTheme;
+    final TextTheme textTheme = theme.textTheme;
     final TextStyle? versionTitleStyle = textTheme.bodyMedium?.copyWith(
       color: kDarkWhiteColor500,
     );
@@ -1690,7 +1691,12 @@ class _IntroViewState extends State<IntroView>
                         alignment: _positionAnimation,
                         child: Transform.scale(
                           scale: _scaleAnimation.value,
-                          child: Image.asset(AppStrings.appLogo, width: 170),
+                          child: Image.asset(
+                            AppStrings.appLogo(
+                              theme.brightness == Brightness.dark,
+                            ),
+                            width: 170,
+                          ),
                         ),
                       ),
                 ),

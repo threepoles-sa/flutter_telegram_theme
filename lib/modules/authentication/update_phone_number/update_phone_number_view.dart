@@ -42,7 +42,8 @@ class UpdatePhoneNumberView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData theme = context.appTheme;
+    final TextTheme textTheme = theme.textTheme;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -70,7 +71,9 @@ class UpdatePhoneNumberView extends StatelessWidget {
                   child: Center(
                     child: // App logo
                     Image.asset(
-                      AppStrings.appLogo,
+                      AppStrings.appLogo(
+                        theme.brightness == Brightness.dark,
+                      ),
                       width: 150,
                       height: 150,
                     ),

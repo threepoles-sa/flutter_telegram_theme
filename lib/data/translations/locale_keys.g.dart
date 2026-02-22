@@ -146,6 +146,9 @@ abstract class  LocaleKeys {
   static const choose = 'choose';
   static const salon_availability = 'salon_availability';
   static const settings = 'settings';
+  static const ui_mode = 'ui_mode';
+  static const dark_mode = 'dark_mode';
+  static const light_mode = 'light_mode';
   static const team_and_contracts = 'team_and_contracts';
   static const advanced_features = 'advanced_features';
   static const advanced_settings = 'advanced_settings';
