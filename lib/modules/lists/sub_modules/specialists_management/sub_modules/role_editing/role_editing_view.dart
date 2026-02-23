@@ -70,10 +70,12 @@ class RoleEditingView extends StatelessWidget {
           }
         },
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(LocaleKeys.team_member_role.tr()),
-            backgroundColor: Theme.of(context).colorScheme.surface,
-          ),
+          appBar: pickOnly
+              ? null
+              : AppBar(
+                  title: Text(LocaleKeys.team_member_role.tr()),
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                ),
           body: SafeArea(
             child: Column(
               children: <Widget>[
@@ -125,19 +127,21 @@ class RoleEditingView extends StatelessWidget {
                               },
                         ),
 
-                        const SizedBox(height: 24),
+                        if (!pickOnly) ...<Widget>[
+                          const SizedBox(height: 24),
 
-                        // Role label with tooltip
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: Text(
-                            LocaleKeys.team_member_role.tr(),
-                            style: textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
+                          // Role label with tooltip
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: Text(
+                              LocaleKeys.team_member_role.tr(),
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
-
+                        ],
+                        
                         // Role selection cards
                         BlocBuilder<AvailableRolesCubit, AvailableRolesState>(
                           builder:

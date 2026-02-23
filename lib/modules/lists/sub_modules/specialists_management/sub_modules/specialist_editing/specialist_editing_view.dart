@@ -31,6 +31,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/role_editing/role_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -1226,34 +1227,66 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           ))
                             Padding(
                               padding: itemPadding,
-                              child:
-                                  BlocBuilder<
-                                    SpecialistEditingCubit,
-                                    SpecialistEditingState
-                                  >(
-                                    buildWhen:
-                                        (
-                                          SpecialistEditingState previous,
-                                          SpecialistEditingState current,
-                                        ) =>
-                                            previous.selectedRoles !=
-                                                current.selectedRoles ||
-                                            previous.requestStatus !=
-                                                current.requestStatus,
-                                    builder:
-                                        (
-                                          BuildContext context,
-                                          SpecialistEditingState state,
-                                        ) => InkWell(
-                                          onTap: state.requestStatus.isLoading
-                                              ? null
-                                              : () => context.appRouter.push(
+                              child: BlocBuilder<SpecialistEditingCubit, SpecialistEditingState>(
+                                buildWhen:
+                                    (
+                                      SpecialistEditingState previous,
+                                      SpecialistEditingState current,
+                                    ) =>
+                                        previous.selectedRoles !=
+                                            current.selectedRoles ||
+                                        previous.requestStatus !=
+                                            current.requestStatus,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      SpecialistEditingState state,
+                                    ) => InkWell(
+                                      onTap: state.requestStatus.isLoading
+                                          ? null
+                                          : () async {
+                                              final User?
+                                              specialistForRolePicker = state
+                                                  .specialist
+                                                  ?.copyWith(
+                                                    roles: state.selectedRoles,
+                                                  );
+
+                                              if (isSetupFlow) {
+                                                await CustomBottomSheet.show(
+                                                  context,
+                                                  title: LocaleKeys
+                                                      .team_member_role
+                                                      .tr(),
+                                                  height: 700,
+                                                  widget:
+                                                      (
+                                                        BuildContext
+                                                        sheetContext,
+                                                      ) => RoleEditingView(
+                                                        specialist:
+                                                            specialistForRolePicker,
+                                                        preselectedRoles:
+                                                            state.selectedRoles,
+                                                        pickOnly: true,
+                                                        onRoleUpdated:
+                                                            (
+                                                              User updatedUser,
+                                                            ) => context
+                                                                .read<
+                                                                  SpecialistEditingCubit
+                                                                >()
+                                                                .updateRoles(
+                                                                  updatedUser
+                                                                      .roles,
+                                                                ),
+                                                      ),
+                                                );
+                                              } else {
+                                                await context.appRouter.push(
                                                   RoleEditingRoute(
-                                                    specialist: state.specialist
-                                                        ?.copyWith(
-                                                          roles: state
-                                                              .selectedRoles,
-                                                        ),
+                                                    specialist:
+                                                        specialistForRolePicker,
                                                     preselectedRoles:
                                                         state.selectedRoles,
                                                     pickOnly: !widget.isEditing,
@@ -1268,68 +1301,65 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                               updatedUser.roles,
                                                             ),
                                                   ),
-                                                ),
-                                          child: Container(
-                                            padding: const EdgeInsets.all(16),
-                                            decoration: BoxDecoration(
-                                              border: Border.all(
-                                                color: kWhiteColor300,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                            child: Row(
-                                              children: <Widget>[
-                                                Expanded(
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: <Widget>[
-                                                      Text(
-                                                        LocaleKeys
-                                                            .team_member_role
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .bodyLarge
-                                                            ?.copyWith(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                      ),
-                                                      const SizedBox(height: 8),
-                                                      RoleChips(
-                                                        roles:
-                                                            state.selectedRoles,
-                                                        placeholder: Text(
-                                                          LocaleKeys
-                                                              .please_select_a_role_for_member
-                                                              .tr(),
-                                                          style: textTheme
-                                                              .bodyMedium
-                                                              ?.copyWith(
-                                                                color:
-                                                                    kDarkWhiteColor500,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w400,
-                                                              ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                const Icon(
-                                                  Icons.arrow_forward_ios,
-                                                  size: 16,
-                                                  color: kDarkWhiteColor500,
-                                                ),
-                                              ],
-                                            ),
+                                                );
+                                              }
+                                            },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(16),
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: kWhiteColor300,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
                                           ),
                                         ),
-                                  ),
+                                        child: Row(
+                                          children: <Widget>[
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: <Widget>[
+                                                  Text(
+                                                    LocaleKeys.team_member_role
+                                                        .tr(),
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  RoleChips(
+                                                    roles: state.selectedRoles,
+                                                    placeholder: Text(
+                                                      LocaleKeys
+                                                          .please_select_a_role_for_member
+                                                          .tr(),
+                                                      style: textTheme
+                                                          .bodyMedium
+                                                          ?.copyWith(
+                                                            color:
+                                                                kDarkWhiteColor500,
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            const Icon(
+                                              Icons.arrow_forward_ios,
+                                              size: 16,
+                                              color: kDarkWhiteColor500,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                              ),
                             ),
 
                           // 6- Service time field
