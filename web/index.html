@@ -83,14 +83,14 @@
     }
 
     html {
-      height: 100%;
+      height: 100vh;
     }
 
     body {
       margin: 0;
-      min-height: 100%;
+      min-height: 100vh;
       background-color: #ffffff;
-      background-size: 100% 100%;
+      background-size: 100vw 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -102,7 +102,7 @@
       margin: 0 auto;
       display: block;
       /* constrain the logo size so it doesn’t overflow or stretch */
-      width: 50%;
+      width: 190px;
       max-width: 500px;
       height: auto;
       animation: pulse 2s ease-in-out infinite;
@@ -134,19 +134,17 @@
       align-items: center;
       gap: 10px;
       margin-top: 0px;
-      width: 40%;
+      width: 360px;
       color: #1f1f1f;
       font-size: 20px;
       font-weight: 500;
       text-align: center;
-      width: min(90vw, 420px);
     }
 
     .splash-loading-item {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 100%;
       gap: 10px;
       transition: transform 220ms ease, color 220ms ease, opacity 220ms ease;
     }
@@ -168,7 +166,7 @@
       font-size: 20px;
       line-height: 1.2;
       transition: font-size 220ms ease, transform 220ms ease;
-      margin-inline-end: 8px;
+      margin-inline-end: 22px;
       transform: scale(0.9);
     }
 
@@ -267,25 +265,25 @@
 
     .three-circles-loader .circle {
       position: absolute;
-      top: 50%;
+      top: 7px;
       transform: translate(-50%, -50%);
-      width: 20%;
-      height: 20%;
-      border-radius: 50%;
+      width: 3px;
+      height: 3px;
+      border-radius: 1.5px;
     }
 
     .three-circles-loader .c1 {
-      left: 16.7%;
+      left: 2px;
       background: #A5A5A5;
     }
 
     .three-circles-loader .c2 {
-      left: 50%;
+      left: 7px;
       background: rgba(103, 184, 172, 0.58);
     }
 
     .three-circles-loader .c3 {
-      left: 83.3%;
+      left: 12px;
       background: #006C35;
     }
 
@@ -301,28 +299,28 @@
 
     .contain {
       display: block;
-      width: 100%;
-      height: 100%;
+      width: 360px;
+      height: 360px;
       object-fit: contain;
     }
 
     .stretch {
       display: block;
-      width: 100%;
-      height: 100%;
+      width: 360px;
+      height: 360px;
     }
 
     .cover {
       display: block;
-      width: 100%;
-      height: 100%;
+      width: 360px;
+      height: 360px;
       object-fit: cover;
     }
 
     .bottom {
       position: absolute;
       bottom: 0;
-      left: 50%;
+      left: 180px;
       -ms-transform: translate(-50%, 0);
       transform: translate(-50%, 0);
     }
@@ -527,6 +525,14 @@
       };
 
       const advanceStep = () => {
+        const lastStepIndex = STEP_KEYS.length - 1;
+        const lastStep = STEP_KEYS[lastStepIndex];
+        // if the final step is already marked success, don't loop back; stop timer
+        if (itemsByStep[lastStep]?.classList.contains("state-success")) {
+          stopAutoProgress();
+          return;
+        }
+
         const loadingIndex = STEP_KEYS.findIndex(
           (step) => itemsByStep[step]?.classList.contains("state-loading")
         );
@@ -536,10 +542,16 @@
           return;
         }
 
-        setStepState(STEP_KEYS[loadingIndex], "success");
-        if (loadingIndex + 1 < STEP_KEYS.length) {
-          setStepState(STEP_KEYS[loadingIndex + 1], "loading");
+        // if we're currently displaying the last step, keep it loading and stop
+        if (loadingIndex === lastStepIndex) {
+          // stay on the last step and halt further progress
+          stopAutoProgress();
+          return;
         }
+
+        // mark current step success and advance to next
+        setStepState(STEP_KEYS[loadingIndex], "success");
+        setStepState(STEP_KEYS[loadingIndex + 1], "loading");
       };
 
       const startAutoProgress = () => {
