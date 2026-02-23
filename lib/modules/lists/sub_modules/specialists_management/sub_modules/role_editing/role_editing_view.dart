@@ -12,7 +12,6 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/role_editing/cubit/role_editing_cubit.dart';
 import 'package:salon_template/services/ui_remote_elements.dart';
-import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
@@ -39,6 +38,7 @@ class RoleEditingView extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.appRouter;
+    final bool hasPremium = PremiumHelper.isPremiumUser;
 
     return MultiBlocProvider(
       providers: <SingleChildWidget>[
@@ -169,6 +169,15 @@ class RoleEditingView extends StatelessWidget {
                                         ),
                                       ];
 
+                                // let cubit decide whether to auto-select a role
+                                // based on available roles and premium status
+                                context
+                                    .read<RoleEditingCubit>()
+                                    .handleAvailableRoles(
+                                      availableRoles,
+                                      hasPremium,
+                                    );
+
                                 return BlocBuilder<
                                   RoleEditingCubit,
                                   RoleEditingState
@@ -273,7 +282,7 @@ class RoleEditingView extends StatelessWidget {
                       ),
                 ),
               ],
-            ).withPremiumOverlay(),
+            ),
           ),
         ),
       ),
