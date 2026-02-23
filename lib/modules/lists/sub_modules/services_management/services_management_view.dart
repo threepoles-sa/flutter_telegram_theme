@@ -490,7 +490,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                 state.selectedServicePackages,
                                             onSubmitted: () {
                                               this.context
-                                                  .read<ServicesManagementCubit>()
+                                                  .read<
+                                                    ServicesManagementCubit
+                                                  >()
                                                   .getAllServices(
                                                     userPreferences,
                                                   );
@@ -498,16 +500,14 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                             },
                                           ),
                                         );
-                                    
+
                                         if (didUpdate == true && mounted) {
                                           await context
                                               .read<ServicesManagementCubit>()
                                               .getAllServices(userPreferences);
                                         }
                                       },
-                                      child: const Text(
-                                        'Bulk Edit',
-                                      ),
+                                      child: Text(LocaleKeys.edit_all.tr()),
                                     ),
                                   ),
                                   Expanded(
@@ -563,7 +563,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                               .addNewServicePackage(
                                                                 value,
                                                               );
-                                                          widget.onServicesChanged
+                                                          widget
+                                                              .onServicesChanged
                                                               ?.call();
                                                         }
                                                       },
@@ -584,9 +585,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                               : LocaleKeys
                                                     .add_new_services_package
                                                     .tr(),
-                                          style: textTheme.titleMedium?.copyWith(
-                                            color: kWhiteColor,
-                                          ),
+                                          style: textTheme.titleMedium
+                                              ?.copyWith(color: kWhiteColor),
                                         ),
                                       ),
                                     ),

@@ -1948,6 +1948,12 @@ abstract class LocaleKeys {
   static const chooseOrDragImage = 'chooseOrDragImage';
   static const maxUploadSize = 'maxUploadSize';
   static const add_images = 'add_images';
+  static const preview_changes = 'preview_changes';
+  static const edit_services_and_packages = 'edit_services_and_packages';
+  static const edit_all = 'edit_all';
+  static const bulk_edit = 'bulk_edit';
+  static const bulk_edit_services_and_packages =
+      'bulk_edit_services_and_packages';
   static const something_went_wrong = 'something_went_wrong';
   static const google_maps_link = 'google_maps_link';
   static const place_valid = 'place_valid';

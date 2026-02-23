@@ -1661,5 +1661,10 @@
   "gallery": {
     "order": "Sırala",
     "order_images": "Resimleri Sırala"
-  }
+  },
+  "preview_changes": "Değişiklikleri önizle",
+  "edit_services_and_packages": "Hizmetleri ve paketleri düzenle",
+  "edit_all": "Tümünü Düzenle",
+  "bulk_edit": "Toplu Düzenleme",
+  "bulk_edit_services_and_packages": "Hizmet ve paketleri toplu düzenle"
 }

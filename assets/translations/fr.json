@@ -1661,5 +1661,10 @@
   "gallery": {
     "order": "Trier",
     "order_images": "Trier les images"
-  }
+  },
+  "preview_changes": "Aperçu des modifications",
+  "edit_services_and_packages": "Modifier services et forfaits",
+  "edit_all": "Tout modifier",
+  "bulk_edit": "Modification en masse",
+  "bulk_edit_services_and_packages": "Modification groupée des services et forfaits"
 }

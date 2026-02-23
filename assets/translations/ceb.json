@@ -1659,5 +1659,10 @@
   "gallery": {
     "order": "Han-ay",
     "order_images": "Han-ay ang mga imahe"
-  }
+  },
+  "preview_changes": "Tan-awa ang mga kausaban",
+  "edit_services_and_packages": "Pag-edit sa mga serbisyo ug pakete",
+  "edit_all": "I-edit ang Tanan",
+  "bulk_edit": "Bulk Edit",
+  "bulk_edit_services_and_packages": "Daghang pag-edit sa mga serbisyo ug package"
 }

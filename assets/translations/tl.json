@@ -1661,5 +1661,10 @@
   "gallery": {
     "order": "Ayusin",
     "order_images": "Ayusin ang mga Larawan"
-  }
+  },
+  "preview_changes": "I-preview ang mga pagbabago",
+  "edit_services_and_packages": "I-edit ang mga serbisyo at pakete",
+  "edit_all": "I-edit Lahat",
+  "bulk_edit": "Bulk Edit",
+  "bulk_edit_services_and_packages": "Maramihang pag-edit ng mga serbisyo at package"
 }

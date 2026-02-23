@@ -1,9 +1,11 @@
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
@@ -17,12 +19,14 @@ class BulkEditableService extends Equatable {
   final String name;
   final double price;
   final bool isActive;
+  final MultipartFile? image;
 
   const BulkEditableService({
     required this.original,
     required this.name,
     required this.price,
     required this.isActive,
+    this.image,
   });
 
   factory BulkEditableService.fromService(Service service) =>
@@ -31,6 +35,7 @@ class BulkEditableService extends Equatable {
         name: service.name,
         price: service.price,
         isActive: service.isActive,
+        image: null,
       );
 
   String get id => original.id;
@@ -38,18 +43,24 @@ class BulkEditableService extends Equatable {
   bool get isChanged =>
       name.trim() != original.name.trim() ||
       price != original.price ||
-      isActive != original.isActive;
+      isActive != original.isActive ||
+      image != null;
 
-  BulkEditableService copyWith({String? name, double? price, bool? isActive}) =>
-      BulkEditableService(
-        original: original,
-        name: name ?? this.name,
-        price: price ?? this.price,
-        isActive: isActive ?? this.isActive,
-      );
+  BulkEditableService copyWith({
+    String? name,
+    double? price,
+    bool? isActive,
+    MultipartFile? image,
+  }) => BulkEditableService(
+    original: original,
+    name: name ?? this.name,
+    price: price ?? this.price,
+    isActive: isActive ?? this.isActive,
+    image: image ?? this.image,
+  );
 
   @override
-  List<Object?> get props => <Object?>[original, name, price, isActive];
+  List<Object?> get props => <Object?>[original, name, price, isActive, image];
 }
 
 class BulkEditablePackage extends Equatable {
@@ -58,6 +69,7 @@ class BulkEditablePackage extends Equatable {
   final double price;
   final List<Service> services;
   final bool isActive;
+  final MultipartFile? image;
 
   const BulkEditablePackage({
     required this.original,
@@ -65,6 +77,7 @@ class BulkEditablePackage extends Equatable {
     required this.price,
     required this.services,
     required this.isActive,
+    this.image,
   });
 
   factory BulkEditablePackage.fromPackage(ServicesPackage servicesPackage) =>
@@ -74,6 +87,7 @@ class BulkEditablePackage extends Equatable {
         price: servicesPackage.price,
         services: servicesPackage.services,
         isActive: servicesPackage.isActive,
+        image: null,
       );
 
   String get id => original.id;
@@ -93,19 +107,22 @@ class BulkEditablePackage extends Equatable {
       name.trim() != original.name.trim() ||
       price != original.price ||
       didServicesChange ||
-      isActive != original.isActive;
+      isActive != original.isActive ||
+      image != null;
 
   BulkEditablePackage copyWith({
     String? name,
     double? price,
     List<Service>? services,
     bool? isActive,
+    MultipartFile? image,
   }) => BulkEditablePackage(
     original: original,
     name: name ?? this.name,
     price: price ?? this.price,
     services: services ?? this.services,
     isActive: isActive ?? this.isActive,
+    image: image ?? this.image,
   );
 
   @override
@@ -115,6 +132,7 @@ class BulkEditablePackage extends Equatable {
     price,
     services,
     isActive,
+    image,
   ];
 }
 
@@ -206,6 +224,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                     name: service.name.trim(),
                     price: service.price,
                     isActive: service.isActive,
+                    image: service.image,
                   ),
             ),
             ...changedPackages.map(
@@ -218,6 +237,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                     newServicesIds: servicesPackage.didServicesChange
                         ? servicesPackage.selectedServicesIds
                         : null,
+                    image: servicesPackage.image,
                   ),
             ),
           ];
@@ -252,14 +272,14 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
       );
       return const Right<String, void>(null);
     } catch (_) {
-      const String fallbackMessage = 'Something went wrong';
+      final String fallbackMessage = LocaleKeys.something_went_wrong.tr();
       emit(
         state.copyWith(
           requestStatus: RequestStatus.failure,
           errorMessage: fallbackMessage,
         ),
       );
-      return const Left<String, void>(fallbackMessage);
+      return Left<String, void>(fallbackMessage);
     }
   }
 
@@ -269,12 +289,14 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     String? name,
     double? price,
     bool? isActive,
+    MultipartFile? image,
   }) {
     final List<BulkEditableService> drafts = List.from(state.serviceDrafts);
     drafts[index] = drafts[index].copyWith(
       name: name,
       price: price,
       isActive: isActive,
+      image: image,
     );
     emit(state.copyWith(serviceDrafts: drafts));
   }
@@ -285,6 +307,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     double? price,
     List<Service>? services,
     bool? isActive,
+    MultipartFile? image,
   }) {
     final List<BulkEditablePackage> drafts = List.from(state.packageDrafts);
     drafts[index] = drafts[index].copyWith(
@@ -292,6 +315,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
       price: price,
       services: services,
       isActive: isActive,
+      image: image,
     );
     emit(state.copyWith(packageDrafts: drafts));
   }

@@ -1723,5 +1723,10 @@
       "activate": "Activate gift"
     }
   },
-  "plus_features": "Shareek Plus benefits"
+  "plus_features": "Shareek Plus benefits",
+  "preview_changes": "Preview changes",
+  "edit_services_and_packages": "Edit services & packages",
+  "edit_all": "Edit All",
+  "bulk_edit": "Bulk Edit",
+  "bulk_edit_services_and_packages": "Bulk edit services & packages"
 }
