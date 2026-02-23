@@ -191,6 +191,7 @@ class _MyAppState extends State<MyApp> {
               // simple.
               theme: AppTheme.lightTheme,
               darkTheme: AppTheme.darkTheme,
+              themeAnimationDuration: Duration.zero,
               themeMode: state.userPreferences.isDarkModeEnabled
                   ? ThemeMode.dark
                   : ThemeMode.light,
@@ -218,7 +219,7 @@ class _MyAppState extends State<MyApp> {
                   child: Container(
                     // 1. We keep the background color OUTSIDE the animation
                     // so it stays visible when content fades.
-                    color: Colors.white,
+                    color: Theme.of(context).scaffoldBackgroundColor,
 
                     // 2. We animate only the content inside
                     child: AnimatedOpacity(

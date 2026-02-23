@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/language_info.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -67,11 +66,11 @@ class LanguageSelectorWidget extends StatelessWidget {
                   Expanded(
                     child: Text(
                       lang.name,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      style: context.appTextStyles.bodyLarge.copyWith(
                         fontWeight: isSelected
                             ? FontWeight.w600
                             : FontWeight.normal,
-                        color: isSelected ? kDarkGreenColor : kBlackColor,
+                        color: isSelected ? context.appColors.primary : context.appColors.onSurface,
                       ),
                     ),
                   ),
@@ -86,8 +85,6 @@ class LanguageSelectorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = context.appTheme;
-    final TextTheme textTheme = theme.textTheme;
     final LanguageInfo currentLang = LanguageInfo.getByCodeOrDefault(
       selectedLanguageCode,
     );
@@ -102,15 +99,15 @@ class LanguageSelectorWidget extends StatelessWidget {
           children: <Widget>[
             Icon(
               Icons.language,
-              color: enabled ? kBlackColor : kDarkWhiteColor,
+              color: enabled ? context.appColors.onSurface : Theme.of(context).disabledColor,
             ),
             const SizedBox(width: 8),
             Text(
               currentLang.name,
               style:
                   textStyle ??
-                  textTheme.bodyLarge?.copyWith(
-                    color: enabled ? kBlackColor : kDarkWhiteColor,
+                  context.appTextStyles.bodyLarge.copyWith(
+                    color: enabled ? context.appColors.onSurface : Theme.of(context).disabledColor,
                   ),
             ),
           ],

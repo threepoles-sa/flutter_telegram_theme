@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/themes/v2/app_palette.dart';
@@ -114,6 +115,11 @@ abstract class AppTheme {
       foregroundColor: Colors.black,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
+      systemOverlayStyle: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark, // Android
+        statusBarBrightness: Brightness.light,    // iOS
+      ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -246,6 +252,11 @@ abstract class AppTheme {
       foregroundColor: AppPalette.darkTextPrimary,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
+      systemOverlayStyle: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light, // Android
+        statusBarBrightness: Brightness.dark,     // iOS
+      ),
     ),
 
     elevatedButtonTheme: ElevatedButtonThemeData(

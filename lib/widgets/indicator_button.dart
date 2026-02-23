@@ -55,8 +55,8 @@ class IndicatorButton extends StatelessWidget {
             ? (theme.outlinedButtonTheme.style?.backgroundColor?.resolve(
                     <WidgetState>{},
                   ) ??
-                  theme.colorScheme.primary)
-            : kBlackColor);
+                  context.appColors.primary)
+            : context.appColors.primary);
     final Color resolvedBorder =
         borderColor ??
         theme.outlinedButtonTheme.style?.side
@@ -243,7 +243,7 @@ class DotsLoader extends StatefulWidget {
     this.count = 5,
     this.dotSize = 6,
     this.gap = 5,
-    this.color = kWhiteColor,
+    this.color = Colors.white,
   });
 
   @override

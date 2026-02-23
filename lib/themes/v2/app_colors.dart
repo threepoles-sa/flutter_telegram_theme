@@ -19,6 +19,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.primary,
     required this.selectedIndicatorColor,
     required this.unselectedIndicatorColor,
+    required this.onPrimary,
     // Surface colors
     required this.surface,
     required this.surfaceContainer,
@@ -40,6 +41,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onSelectedCard,
     // Special
     required this.shadow,
+    // Status
+    required this.error,
+    required this.onError,
   });
 
   // ===== Brand Colors =====
@@ -51,6 +55,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Color for unselected indicators
   final Color unselectedIndicatorColor;
+
+  /// Text/icon color on primary background
+  final Color onPrimary;
 
   // ===== Surface Colors =====
   /// Main surface color (scaffold, cards, sheets)
@@ -104,6 +111,13 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Shadow color
   final Color shadow;
 
+  // ===== Status Colors =====
+  /// Error/destructive color
+  final Color error;
+
+  /// Text/icon color on error background
+  final Color onError;
+
   @override
   AppColors copyWith({
     Color? primary,
@@ -123,13 +137,17 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? disabledBackground,
     Color? selectedCardBackground,
     Color? onSelectedCard,
+    Color? onPrimary,
     Color? shadow,
+    Color? error,
+    Color? onError,
   }) => AppColors(
     primary: primary ?? this.primary,
     selectedIndicatorColor:
         selectedIndicatorColor ?? this.selectedIndicatorColor,
     unselectedIndicatorColor:
         unselectedIndicatorColor ?? this.unselectedIndicatorColor,
+    onPrimary: onPrimary ?? this.onPrimary,
     surface: surface ?? this.surface,
     surfaceContainer: surfaceContainer ?? this.surfaceContainer,
     surfaceContainerHigh: surfaceContainerHigh ?? this.surfaceContainerHigh,
@@ -146,6 +164,8 @@ class AppColors extends ThemeExtension<AppColors> {
         selectedCardBackground ?? this.selectedCardBackground,
     onSelectedCard: onSelectedCard ?? this.onSelectedCard,
     shadow: shadow ?? this.shadow,
+    error: error ?? this.error,
+    onError: onError ?? this.onError,
   );
 
   @override
@@ -165,6 +185,7 @@ class AppColors extends ThemeExtension<AppColors> {
         other.unselectedIndicatorColor,
         t,
       )!,
+      onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceContainer: Color.lerp(
         surfaceContainer,
@@ -212,15 +233,18 @@ class AppColors extends ThemeExtension<AppColors> {
       )!,
       onSelectedCard: Color.lerp(onSelectedCard, other.onSelectedCard, t)!,
       shadow: Color.lerp(shadow, other.shadow, t)!,
+      error: Color.lerp(error, other.error, t)!,
+      onError: Color.lerp(onError, other.onError, t)!,
     );
   }
 
   // ===== LIGHT THEME =====
   static const AppColors light = AppColors(
     // Brand
-    primary: AppPalette.primaryLight,
+    primary: AppPalette.legacyPrimary,
     selectedIndicatorColor: AppPalette.primaryDark,
     unselectedIndicatorColor: AppPalette.gray500,
+    onPrimary: AppPalette.white,
     // Surfaces
     surface: AppPalette.white,
     surfaceContainer: Color(0xFFFAFAFA), // Grey.shade50
@@ -242,6 +266,9 @@ class AppColors extends ThemeExtension<AppColors> {
     onSelectedCard: AppPalette.white,
     // Special
     shadow: AppPalette.black05,
+    // Status
+    error: AppPalette.error,
+    onError: AppPalette.white,
   );
 
   // ===== DARK THEME =====
@@ -250,6 +277,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primary: AppPalette.primaryLight,
     selectedIndicatorColor: AppPalette.primaryLight,
     unselectedIndicatorColor: AppPalette.gray500,
+    onPrimary: AppPalette.darkSurface,
     // Surfaces
     surface: AppPalette.darkSurface,
     surfaceContainer: Color(0xFF252525),
@@ -271,5 +299,8 @@ class AppColors extends ThemeExtension<AppColors> {
     onSelectedCard: AppPalette.black,
     // Special
     shadow: Color(0x40000000),
+    // Status
+    error: AppPalette.red400,
+    onError: AppPalette.darkSurface,
   );
 }

@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -56,12 +55,9 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget>
   // MediaQuery in every build
   bool _isKeyboardOpen = false;
 
-  final Color inactiveColor = kDarkWhiteColor;
-  final Color activeColor = kPrimaryColor;
-  final BorderSide containerBorder = const BorderSide(
-    color: kWhiteColor200,
-    width: 1,
-  );
+  late Color inactiveColor;
+  late Color activeColor;
+  late BorderSide containerBorder;
 
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
       ? GetIt.I<EventSender>()
@@ -169,7 +165,7 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget>
   void didChangeMetrics() {
     // Called when window metrics (including viewInsets) change e.g. keyboard
     final bool newState =
-        WidgetsBinding.instance.window.viewInsets.bottom > 0.0;
+        WidgetsBinding.instance.window.viewInsets.bottom > 200.0;
     if (newState != _isKeyboardOpen) {
       setState(() {
         _isKeyboardOpen = newState;
@@ -183,297 +179,269 @@ class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget>
     super.dispose();
   }
 
+  Future<void> _onActionPressed(BuildContext context, StackRouter appRouter) async {
+    // Track main add appointment button click
+    _eventSender?.addEvent(
+      AnalyticsEvent(_eventTags.mainAddAppointmentClicked),
+    );
+    if (!appServices.isFunctionAccessible(
+      action: FunctionAction.addReservation,
+      showSheet: true,
+      context: context,
+    )) {
+      return;
+    }
+    // Navigate to Reservations page after creating new reservation
+    _updateIndex(1);
+    await appRouter.push(
+      NewReservationRoute(
+        onReservationCreated: (Reservation value) {
+          if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
+            final ReservationManagementCubit cubit =
+                GetIt.I<ReservationManagementCubit>();
+            cubit.upsertReservation(
+              value,
+              refreshAfter: true,
+            );
+          }
+        },
+      ),
+    );
+  }
+
+  void _onItemSelected(int index, StackRouter appRouter) {
+    // Track bottom nav tab clicks
+    _trackBottomNavEvent(index);
+
+    if (index == _currentIndex) {
+      if (widget.pageController.canPop()) {
+        appRouter.maybePopTop();
+      }
+    } else {
+      _updateIndex(index);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isKeyboardOpen) {
       return const SizedBox.shrink();
     }
 
-    final ThemeData theme = Theme.of(context);
+    final isDark = context.isDarkMode;
+    final colors = context.appColors;
     final StackRouter appRouter = context.appRouter;
     final bool isRtl = context.isRtl;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 12,
-            offset: const Offset(0, -2),
-          ),
-        ],
+    final Color inactiveColor = colors.unselectedIndicatorColor;
+    final Color activeColor = colors.primary;
+
+    final List<BottomNavyBarItem> navItems = <BottomNavyBarItem>[];
+
+    // Home - always visible
+    navItems.add(
+      BottomNavyBarItem(
+        icon: Builder(
+          builder: (BuildContext ctx) {
+            final bool selected = _currentIndex == 0;
+            final String asset = selected
+                ? AppStrings.homeFilledIcon
+                : AppStrings.homeOutlineIcon;
+            return SvgPicture.asset(
+              asset,
+              width: 22,
+              height: 22,
+              color: IconTheme.of(ctx).color,
+            );
+          },
+        ),
+        title: LocaleKeys.nav_buttons_home.tr(),
+        activeColor: activeColor,
+        inactiveColor: inactiveColor,
+        textAlign: TextAlign.center,
       ),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            CustomAnimatedBottomBar(
-              containerHeight: 70,
-              backgroundColor: Colors.white,
-              selectedIndex: _currentIndex,
-              showElevation: false,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.zero,
-              ),
-              curve: Curves.easeInOut,
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              animationDuration: const Duration(milliseconds: 250),
+    );
 
-              onActionItemSelected: _shouldShowActionButton
-                  ? () {
-                      // Track main add appointment button click
-                      _eventSender?.addEvent(
-                        AnalyticsEvent(_eventTags.mainAddAppointmentClicked),
-                      );
-                      if (!appServices.isFunctionAccessible(
-                        action: FunctionAction.addReservation,
-                        showSheet: true,
-                        context: context,
-                      )) {
-                        return null;
-                      }
-                      // Navigate to Reservations page after creating new reservation
-                      _updateIndex(1);
-                      return appRouter.push(
-                        NewReservationRoute(
-                          onReservationCreated: (Reservation value) {
-                            if (GetIt.I
-                                .isRegistered<ReservationManagementCubit>()) {
-                              final ReservationManagementCubit cubit =
-                                  GetIt.I<ReservationManagementCubit>();
-                              cubit.upsertReservation(
-                                value,
-                                refreshAfter: true,
-                              );
-                            }
-                          },
-                        ),
-                      );
-                    }
-                  : null,
+    // Bookings tab - shown if user has permission
+    if (PermissionHelper.hasPermission(
+      PermissionKey.viewAppointments,
+    )) {
+      final int idx = navItems.length;
+      navItems.add(
+        BottomNavyBarItem(
+          icon: Builder(
+            builder: (BuildContext ctx) {
+              final String asset = _currentIndex == idx
+                  ? AppStrings.clarityDateSolidIcon
+                  : AppStrings.calendarMonthOutlineIcon;
+              return SvgPicture.asset(
+                asset,
+                width: 22,
+                height: 22,
+                color: IconTheme.of(ctx).color,
+              );
+            },
+          ),
+          title: LocaleKeys.bookings.tr(),
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
 
-              // If the current index is the same as the selected index, then go back to the root if there is a child.
-              onItemSelected: (int index) {
-                // Track bottom nav tab clicks
-                _trackBottomNavEvent(index);
+    // Add new reservation button - only shown for 5-item layout
+    if (_shouldShowActionButton) {
+      navItems.add(
+        BottomNavyBarItem(
+          icon: Container(
+            alignment: Alignment.center,
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: colors.primary,
+              shape: BoxShape.circle,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: colors.primary.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.add_rounded,
+              color: colors.onPrimary,
+              size: 28,
+            ),
+          ),
+          actionButton: true,
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
 
-                if (index == _currentIndex) {
-                  if (widget.pageController.canPop()) {
-                    appRouter.maybePopTop();
-                  }
-                } else {
-                  _updateIndex(index);
-                }
-              },
-              items: (() {
-                final List<BottomNavyBarItem> navItems = <BottomNavyBarItem>[];
+    // Store tab - shown if user has permission
+    if (PermissionHelper.hasPermission(
+      PermissionKey.viewPurchases,
+    )) {
+      final int idx = navItems.length;
+      navItems.add(
+        BottomNavyBarItem(
+          icon: Builder(
+            builder: (BuildContext ctx) {
+              final bool selected = _currentIndex == idx;
+              final String asset = selected
+                  ? AppStrings.streamlinePlumpStore2SolidIcon
+                  : AppStrings.storeOutlinedIcon;
+              return SvgPicture.asset(
+                asset,
+                width: 22,
+                height: 22,
+                color: IconTheme.of(ctx).color,
+              );
+            },
+          ),
+          title: LocaleKeys.purchases.tr(),
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
 
-                // Home - always visible
-                navItems.add(
-                  BottomNavyBarItem(
-                    icon: Builder(
-                      builder: (BuildContext ctx) {
-                        final bool selected = _currentIndex == 0;
-                        final String asset = selected
-                            ? AppStrings.homeFilledIcon
-                            : AppStrings.homeOutlineIcon;
-                        return SvgPicture.asset(
-                          asset,
-                          width: 22,
-                          height: 22,
-                          color: IconTheme.of(ctx).color,
-                        );
-                      },
+    // Settings tab
+    {
+      navItems.add(
+        BottomNavyBarItem(
+          icon: Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              // Use salon image if user has salon settings permission, otherwise user image
+              user.imgUrl.isBlank
+                  ? Icon(Icons.person, color: colors.onSurface)
+                  : CircleAvatar(
+                      radius: 12,
+                      backgroundColor: colors.surfaceContainerHigh,
+                      backgroundImage: CachedNetworkImageProvider(
+                        user.imgUrl ?? '',
+                      ),
                     ),
-                    title: LocaleKeys.nav_buttons_home.tr(),
-                    activeColor: activeColor,
-                    inactiveColor: inactiveColor,
-                    textAlign: TextAlign.center,
-                  ),
-                );
 
-                // Bookings tab - shown if user has permission
-                if (PermissionHelper.hasPermission(
-                  PermissionKey.viewAppointments,
-                )) {
-                  final int idx = navItems.length;
-                  navItems.add(
-                    BottomNavyBarItem(
-                      icon: Builder(
-                        builder: (BuildContext ctx) {
-                          final String asset = _currentIndex == idx
-                              ? AppStrings.clarityDateSolidIcon
-                              : AppStrings.calendarMonthOutlineIcon;
-                          return SvgPicture.asset(
-                            asset,
-                            width: 24,
-                            height: 24,
-                            color: IconTheme.of(ctx).color,
+              // Tag for users with elevated permissions
+              Positioned(
+                bottom: -2,
+                right: isRtl ? null : -4,
+                left: isRtl ? -4 : null,
+                child: BlocBuilder<AvailableRolesCubit, AvailableRolesState>(
+                  builder: (BuildContext ctx, AvailableRolesState st) {
+                    UserRole? roleDef;
+                    try {
+                      roleDef = ctx.read<AvailableRolesCubit>().getRoleByName(
+                            user.roles.isNotEmpty ? user.roles.first.value : '',
                           );
-                        },
-                      ),
-                      title: LocaleKeys.bookings.tr(),
-                      activeColor: activeColor,
-                      inactiveColor: inactiveColor,
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
+                    } catch (_) {}
 
-                // Add new reservation button - only shown for 5-item layout
-                if (_shouldShowActionButton) {
-                  navItems.add(
-                    BottomNavyBarItem(
-                      icon: Container(
-                        alignment: Alignment.center,
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: kPrimaryColor,
-                          shape: BoxShape.circle,
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: kPrimaryColor.withOpacity(0.3),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.add_rounded,
-                          color: kBlackColor,
-                          size: 28,
-                        ),
-                      ),
-                      actionButton: true,
-                      activeColor: activeColor,
-                      inactiveColor: inactiveColor,
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
+                    if (roleDef?.icon == null) return const SizedBox.shrink();
 
-                // Store tab - shown if user has permission
-                if (PermissionHelper.hasPermission(
-                  PermissionKey.viewPurchases,
-                )) {
-                  final int idx = navItems.length;
-                  navItems.add(
-                    BottomNavyBarItem(
-                      icon: Builder(
-                        builder: (BuildContext ctx) {
-                          final bool selected = _currentIndex == idx;
-                          final String asset = selected
-                              ? AppStrings.streamlinePlumpStore2SolidIcon
-                              : AppStrings.storeOutlinedIcon;
-                          final double size = selected ? 24 : 22;
-                          return SvgPicture.asset(
-                            asset,
-                            width: size,
-                            height: size,
-                            color: IconTheme.of(ctx).color,
-                          );
-                        },
-                      ),
-                      title: LocaleKeys.purchases.tr(),
-                      activeColor: activeColor,
-                      inactiveColor: inactiveColor,
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
-
-                // Settings tab
-                {
-                  navItems.add(
-                    BottomNavyBarItem(
-                      icon: Stack(
-                        children: <Widget>[
-                          // Use salon image if user has salon settings permission, otherwise user image
-                          user.imgUrl.isBlank
-                              ? const Icon(Icons.person)
-                              : CircleAvatar(
-                                  radius: 12,
-                                  backgroundColor: kWhiteColor100,
-                                  backgroundImage: CachedNetworkImageProvider(
-                                    user.imgUrl ?? '',
-                                  ),
-                                ),
-
-                          // Tag for users with elevated permissions
-                          Positioned(
-                            // right: -10,
-                            // width: 30,
-                            bottom: 4,
-                            child: Container(
-                              padding: const EdgeInsets.all(2),
-                              transform: Matrix4.translationValues(
-                                isRtl ? 8 : -8,
-                                0.0,
-                                0.0,
-                              ),
-                              decoration: const BoxDecoration(
-                                color: kWhiteColor,
-                                shape: BoxShape.circle,
-                              ),
-                              child:
-                                  BlocBuilder<
-                                    AvailableRolesCubit,
-                                    AvailableRolesState
-                                  >(
-                                    builder:
-                                        (
-                                          BuildContext ctx,
-                                          AvailableRolesState st,
-                                        ) {
-                                          UserRole? roleDef;
-                                          try {
-                                            roleDef = ctx
-                                                .read<AvailableRolesCubit>()
-                                                .getRoleByName(
-                                                  user.roles.isNotEmpty
-                                                      ? user.roles.first.value
-                                                      : '',
-                                                );
-                                          } catch (_) {
-                                            // AvailableRolesCubit not available in context
-                                          }
-
-                                          return roleDef?.icon == null
-                                              ? kEmptyWidget
-                                              : Center(
-                                                  child: Icon(
-                                                    roleDef?.icon ??
-                                                        (user.roles.isNotEmpty
-                                                            ? user
-                                                                  .roles
-                                                                  .first
-                                                                  .icon
-                                                            : null),
-                                                    size: 10,
-                                                    color: theme.primaryColor,
-                                                  ),
-                                                );
-                                        },
-                                  ),
-                            ),
+                    return Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        shape: BoxShape.circle,
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: colors.shadow,
+                            blurRadius: 4,
                           ),
                         ],
                       ),
-                      title: LocaleKeys.settings.tr(),
-                      activeColor: activeColor,
-                      inactiveColor: inactiveColor,
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
+                      child: Icon(
+                        roleDef?.icon,
+                        size: 8,
+                        color: colors.primary,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+          title: LocaleKeys.settings.tr(),
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
 
-                return navItems;
-              })(),
+    return Material(
+      elevation: 8,
+      shadowColor: isDark ? Colors.black.withOpacity(0.5) : colors.shadow,
+      color: colors.surface,
+      child: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.only(top: 8),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border(
+              top: BorderSide(color: colors.outlineVariant),
             ),
-          ],
+          ),
+          child: CustomAnimatedBottomBar(
+            containerHeight: 70,
+            backgroundColor: colors.surface,
+            showElevation: false,
+            itemCornerRadius: 24,
+            curve: Curves.easeIn,
+            selectedIndex: _currentIndex,
+            onActionItemSelected: () => _onActionPressed(context, appRouter),
+            onItemSelected: (int index) => _onItemSelected(index, appRouter),
+            items: navItems,
+          ),
         ),
       ),
     );
