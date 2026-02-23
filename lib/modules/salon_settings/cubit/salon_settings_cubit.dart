@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:bloc/bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -8,6 +10,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
@@ -257,10 +261,16 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
                     return l.message;
                   },
                   (r) {
-                    // Update local data
-                    userSettingsCubit.updateSalonSettings(state.salonSettings);
-                    return null;
-                  },
+                  // Update local data
+                  userSettingsCubit.updateSalonSettings(state.salonSettings);
+
+                  GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                    StaleKey.home,
+                    StaleKey.settings,
+                  ]);
+
+                  return null;
+                },
                 ),
               ),
       ]).then((List<String?> value) {

@@ -21,6 +21,8 @@ import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 
 part 'account_information_state.dart';
 
@@ -260,6 +262,12 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
         );
         return Left<String, Tuple2<Salon, User>>(errorMessage!);
       } else {
+        GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+          StaleKey.reservationManagement,
+          StaleKey.purchasesManagement,
+          StaleKey.home,
+          StaleKey.settings,
+        ]);
         emit(
           state.copyWith(
             requestStatus: RequestStatus.success,
@@ -314,6 +322,13 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                 // Updating local data
                 currentUser = r;
                 GetIt.I<AppServices>().user = r;
+
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                  StaleKey.reservationManagement,
+                  StaleKey.purchasesManagement,
+                  StaleKey.home,
+                  StaleKey.settings,
+                ]);
 
                 // If image updated successfully, then update the image in NavigationCubit
                 if (state.image != null) {

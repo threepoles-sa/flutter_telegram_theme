@@ -135,7 +135,7 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
       // Notify global listeners about created incentives
       try {
         if (newIncentives.isNotEmpty) {
-          GetIt.I<RefreshManager>().markStale(StaleKey.incentives);
+          GetIt.I<RefreshManager>().markMultipleStale([StaleKey.incentives, StaleKey.home]);
         }
       } catch (_) {}
       return errorMessage == null

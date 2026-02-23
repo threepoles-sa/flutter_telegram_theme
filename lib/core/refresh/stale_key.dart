@@ -12,4 +12,5 @@ enum StaleKey {
   incentives,
   services,
   packages,
+  settings,
 }

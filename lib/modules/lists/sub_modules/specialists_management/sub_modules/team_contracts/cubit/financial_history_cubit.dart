@@ -339,7 +339,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
                   ),
                 );
                 
-                GetIt.I<RefreshManager>().markStale(StaleKey.incentives);
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[StaleKey.incentives, StaleKey.home]);
                 return Right<String, Incentive>(updatedIncentive);
               },
             ),
@@ -404,7 +404,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
       ),
     );
 
-    GetIt.I<RefreshManager>().markStale(StaleKey.contracts);
+    GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[StaleKey.contracts, StaleKey.home]);
 
     return null;
   }

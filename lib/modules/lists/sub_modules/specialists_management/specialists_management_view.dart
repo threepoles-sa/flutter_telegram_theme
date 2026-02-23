@@ -62,6 +62,10 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
   late User currentUser;
   late Salon salon;
   final ScrollController scrollController = ScrollController();
+  final EasyRefreshController refreshController = EasyRefreshController(
+    controlFinishRefresh: false,
+    controlFinishLoad: false,
+  );
 
   @override
   void initState() {
@@ -73,6 +77,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
   @override
   void dispose() {
     scrollController.dispose();
+    refreshController.dispose();
     super.dispose();
   }
 
@@ -172,6 +177,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                             (ScrollPhysics? physics) =>
                                                 const BouncingScrollBehavior(),
                                         scrollController: scrollController,
+                                        controller: refreshController,
                                         onRefresh: () async => context
                                             .read<SpecialistsManagementCubit>()
                                             .getAllSpecialists(),
@@ -600,9 +606,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                             ),
                                       ).refreshOn(
                                         key: StaleKey.specialists,
-                                        onRefresh: () => context
-                                            .read<SpecialistsManagementCubit>()
-                                            .getAllSpecialists(),
+                                        onRefresh: () => refreshController.callRefresh(),
                                       ),
                                 ),
                           ),

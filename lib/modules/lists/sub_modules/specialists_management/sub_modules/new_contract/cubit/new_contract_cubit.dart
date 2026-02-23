@@ -65,7 +65,10 @@ class NewContractCubit extends Cubit<NewContractState> {
               (Contract newContract) async {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
                 try {
-                  GetIt.I<RefreshManager>().markStale(StaleKey.contracts);
+                  GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                    StaleKey.contracts,
+                    StaleKey.home,
+                  ]);
                 } catch (_) {}
                 return right(newContract);
               },

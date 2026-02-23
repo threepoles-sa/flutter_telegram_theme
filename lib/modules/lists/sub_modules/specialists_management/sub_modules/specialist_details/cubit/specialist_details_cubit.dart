@@ -265,7 +265,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
 
       // Notify listeners about updated (deactivated) contract
       try {
-        GetIt.I<RefreshManager>().markStale(StaleKey.contracts);
+        GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[StaleKey.contracts, StaleKey.home]);
       } catch (_) {}
 
       return null; // Successfully deleted
