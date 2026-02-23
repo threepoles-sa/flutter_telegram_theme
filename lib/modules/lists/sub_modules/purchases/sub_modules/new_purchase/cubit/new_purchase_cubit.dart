@@ -4,9 +4,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/product.dart';
@@ -20,6 +22,7 @@ import 'package:three_poles_core_app/global.dart';
 part 'new_purchase_state.dart';
 
 class NewPurchaseCubit extends Cubit<NewPurchaseState> {
+  final AppServices _appServices = GetIt.I<AppServices>();
   final PurchasesRepository _purchasesRepository;
   final UserRepository _userRepository;
 
@@ -58,9 +61,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
           ),
         ),
         _userRepository
-            .getFilteredUsers(
-              statuses: <String>[ElementStatus.active.name],
-            )
+            .getFilteredUsers(statuses: <String>[ElementStatus.active.name])
             .then(
               (Either<ApiException, List<User>> value) => value.fold(
                 (ApiException error) {
@@ -116,10 +117,18 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       }
     }
 
+    User? beneficiaryId;
+    if (PermissionHelper.hasPermission(
+          PermissionKey.createPurchaseForAllUsers,
+        ) &&
+        _appServices.user?.id != purchase.beneficiaryId) {
+      beneficiaryId = purchase.beneficiary;
+    }
+
     // Initialize state with purchase data
     emit(
       state.copyWith(
-        selectedBeneficiary: purchase.beneficiary,
+        selectedBeneficiary: beneficiaryId,
         selectedSupplier: purchase.supplier,
         invoiceNumber: purchase.sourceInvoiceId,
         purchaseCategory: purchase.category,

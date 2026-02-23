@@ -12,6 +12,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_styles.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/staggered_animation_item.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -32,6 +33,8 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
   AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   final TextEditingController _nameController = TextEditingController();
   final FocusNode _nameFocusNode = FocusNode(debugLabel: 'name');
+  final TextEditingController _userNameController = TextEditingController();
+  final FocusNode _userNameFocusNode = FocusNode(debugLabel: 'userName');
 
   // FIX: Store cubit reference to prevent hot reload issues
   RegisterCubit? _cubit;
@@ -64,6 +67,7 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
       if (_cubit != null) {
         _cubit!.validateStep1 = validateForm;
         _nameController.text = _cubit!.state.salonName ?? '';
+        _userNameController.text = _cubit!.state.userName ?? '';
       }
     });
   }
@@ -74,6 +78,8 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
     _cubit?.validateStep1 = null;
     _nameController.dispose();
     _nameFocusNode.dispose();
+    _userNameController.dispose();
+    _userNameFocusNode.dispose();
     super.dispose();
   }
 
@@ -97,9 +103,22 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                 StaggeredAnimationItem(
                   delay: const Duration(milliseconds: 700),
                   child: Center(
-                    child: Text(
-                      LocaleKeys.create_new_salon_account.tr(),
-                      style: OnboardingStyles.headlineStyle(context),
+                    child: BlocBuilder<RegisterCubit, RegisterState>(
+                      builder: (BuildContext context, RegisterState state) {
+                        final String title =
+                            state.flowType == OnboardingFlowType.newBranch
+                            ? LocaleKeys.create_salon_branch.tr(
+                                namedArgs: <String, String>{
+                                  'organization': state.organizationName ?? '',
+                                },
+                              )
+                            : LocaleKeys.create_new_salon_account.tr();
+                        return Text(
+                          title,
+                          style: OnboardingStyles.headlineStyle(context),
+                          textAlign: TextAlign.center,
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -231,19 +250,36 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                             isFocused: state.currentFocusNode == 'name',
                             errorText: LocaleKeys.please_enter_your_salon_name
                                 .tr(),
-                            onEditingComplete: () =>
-                                FocusScope.of(context).unfocus(),
+                            onEditingComplete: () {
+                              final OnboardingFlowType flow = context
+                                  .read<RegisterCubit>()
+                                  .state
+                                  .flowType;
+                              if (flow == OnboardingFlowType.standard) {
+                                FocusScope.of(
+                                  context,
+                                ).requestFocus(_userNameFocusNode);
+                              } else {
+                                FocusScope.of(context).unfocus();
+                              }
+                            },
                             onFocus: () {
                               if (_nameFocusNode.hasPrimaryFocus) {
                                 context
                                     .read<RegisterCubit>()
                                     .updateCurrentFocusNode('name');
+                              } else {
+                                context
+                                    .read<RegisterCubit>()
+                                    .updateCurrentFocusNode(null);
                               }
                             },
                             labelWidget: Row(
                               children: <Widget>[
                                 Text(
-                                  LocaleKeys.salon_name.tr(),
+                                  state.flowType == OnboardingFlowType.newBranch
+                                  ? LocaleKeys.salon_branch_name.tr()
+                                  : LocaleKeys.salon_name.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
                                     color: OnboardingStyles.secondaryText,
                                   ),
@@ -276,8 +312,9 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                             },
                             validator: (String? value) {
                               if (value == null || value.isEmpty) {
-                                return LocaleKeys.please_enter_your_salon_name
-                                    .tr();
+                                return state.flowType == OnboardingFlowType.newBranch
+                                    ? LocaleKeys.please_enter_your_salon_branch_name.tr()
+                                    : LocaleKeys.please_enter_your_salon_name.tr();
                               } else if (value.length < 3) {
                                 return LocaleKeys
                                     .the_salon_name_must_be_at_least_3_characters
@@ -287,6 +324,109 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                             },
                           ),
                     ),
+                  ),
+                  // User name (standard flow only)
+                  BlocBuilder<RegisterCubit, RegisterState>(
+                    buildWhen:
+                        (RegisterState previous, RegisterState current) =>
+                            previous.flowType != current.flowType,
+                    builder: (BuildContext context, RegisterState state) {
+                      if (state.flowType != OnboardingFlowType.standard) {
+                        return const SizedBox.shrink();
+                      }
+                      return Column(
+                        children: <Widget>[
+                          const SizedBox(height: 20),
+                          StaggeredAnimationItem(
+                            delay: const Duration(milliseconds: 200),
+                            child: BlocBuilder<RegisterCubit, RegisterState>(
+                              buildWhen:
+                                  (
+                                    RegisterState previous,
+                                    RegisterState current,
+                                  ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
+                                      previous.userName != current.userName ||
+                                      previous.currentFocusNode !=
+                                          current.currentFocusNode,
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    RegisterState state,
+                                  ) => BorderlessTextField(
+                                    useOnboardingTheme: true,
+                                    focusNode: _userNameFocusNode,
+                                    controller: _userNameController,
+                                    textInputAction: TextInputAction.next,
+                                    autoHideSuffix: true,
+                                    enabled: !state.requestStatus.isLoading,
+                                    isFocused:
+                                        state.currentFocusNode == 'userName',
+                                    onEditingComplete: () =>
+                                        FocusScope.of(context).unfocus(),
+                                    onFocus: () {
+                                      if (_userNameFocusNode.hasPrimaryFocus) {
+                                        context
+                                            .read<RegisterCubit>()
+                                            .updateCurrentFocusNode('userName');
+                                      } else {
+                                        context
+                                            .read<RegisterCubit>()
+                                            .updateCurrentFocusNode(null);
+                                      }
+                                    },
+                                    prefixWidget: const Padding(
+                                      padding: EdgeInsetsDirectional.only(
+                                        end: 8,
+                                      ),
+                                      child: Icon(
+                                        Icons.person_outline,
+                                        color: OnboardingStyles.secondaryText,
+                                      ),
+                                    ),
+                                    labelWidget: Row(
+                                      children: <Widget>[
+                                        Text(
+                                          LocaleKeys.your_name.tr(),
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color:
+                                                OnboardingStyles.secondaryText,
+                                          ),
+                                        ),
+                                        Text(
+                                          ' *',
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kRedColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    suffixWidget:
+                                        _userNameController.text.isEmpty
+                                        ? kEmptyWidget
+                                        : Center(
+                                            child: GestureDetector(
+                                              onTap: () {
+                                                _userNameController.clear();
+                                                context
+                                                    .read<RegisterCubit>()
+                                                    .userNameChanged('');
+                                              },
+                                              child: const ClearWidget(),
+                                            ),
+                                          ),
+                                    onChanged: (String value) {
+                                      context
+                                          .read<RegisterCubit>()
+                                          .userNameChanged(value);
+                                    },
+                                  ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 150),
                 ],

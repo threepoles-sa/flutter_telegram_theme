@@ -21,10 +21,12 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/models/promo_resource.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart'
     show QuickDateFilter;
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
@@ -34,8 +36,6 @@ import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
 
 part 'home_state.dart';
 
@@ -46,9 +46,13 @@ class HomeCubit extends Cubit<HomeState> {
   static const String _purchasesMonthPrefix = 'purchases_month_';
   static const String _incomeMonthPrefix = 'income_month_';
 
-  // Returns the current user id (or 'anonymous' when not available) to
-  // namespace cache keys so the Hive box can safely contain multiple users' data.
-  String get _currentUserId => appServices.user?.id ?? 'anonymous';
+  // Returns a stable account namespace based on both salon and user ids
+  // so cache keys remain isolated across account/salon switching.
+  String get _currentAccountNamespace {
+    final String userId = appServices.user?.id ?? 'anonymous';
+    final String salonId = appServices.salon?.id ?? 'no_salon';
+    return '$salonId::$userId';
+  }
 
   // Initialize repository
   final AppServices appServices = GetIt.I<AppServices>();
@@ -65,11 +69,7 @@ class HomeCubit extends Cubit<HomeState> {
     _rebuildRepositories();
   }
 
-  String _buildAccountContextKey() {
-    final String userId = appServices.user?.id ?? 'anonymous';
-    final String salonId = appServices.salon?.id ?? 'no_salon';
-    return '$salonId::$userId';
-  }
+  String _buildAccountContextKey() => _currentAccountNamespace;
 
   void _rebuildRepositories() {
     final String salonId = appServices.salon?.id ?? '';
@@ -922,16 +922,16 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   String _revenueDayCacheKey(DateTime day) =>
-      '${_currentUserId}_${_revenueDayPrefix}${_dateKey(day)}';
+      '${_currentAccountNamespace}_${_revenueDayPrefix}${_dateKey(day)}';
 
   String _revenueSalonDayCacheKey(DateTime day) =>
-      '${_currentUserId}_${_revenueSalonDayPrefix}${_dateKey(day)}';
+      '${_currentAccountNamespace}_${_revenueSalonDayPrefix}${_dateKey(day)}';
 
   String _purchasesMonthCacheKey(DateTime month) =>
-      '${_currentUserId}_${_purchasesMonthPrefix}${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
+      '${_currentAccountNamespace}_${_purchasesMonthPrefix}${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
 
   String _incomeMonthCacheKey(DateTime month) =>
-      '${_currentUserId}_${_incomeMonthPrefix}${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
+      '${_currentAccountNamespace}_${_incomeMonthPrefix}${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
 
   List<Map<String, dynamic>> _serializeReports(List<FinancialReport> reports) =>
       reports.map((FinancialReport report) {
@@ -1079,8 +1079,7 @@ class HomeCubit extends Cubit<HomeState> {
         // user even if they are not a specialist when the report had to be built
         //
         // (covers the `getGeneralReport` fallback/permission case).
-        if (rUser == null ||
-            !rUser.roles.contains(UserRole.specialist)) {
+        if (rUser == null || !rUser.roles.contains(UserRole.specialist)) {
           continue;
         }
 

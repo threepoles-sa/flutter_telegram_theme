@@ -30,7 +30,6 @@ import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -47,6 +46,7 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -420,6 +420,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                                                 BuildContext context,
                                                 NewPurchaseState state,
                                               ) => InvoiceData(
+                                                currentUser: currentUser,
                                                 isUserSpecialist:
                                                     createPurchaseForSelfOnly,
                                                 createPurchaseForSelfOnly:
@@ -466,18 +467,16 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                                                     .read<NewPurchaseCubit>()
                                                     .state;
 
-                                              // Set total cost to credit controller as a default value.
-                                              final double totalCost =
-                                                  state.cost;
-                                              context.read<NewPurchaseCubit>()
-                                                ..selectPaymentMethod(
-                                                  PaymentMethod.credit,
-                                                )
-                                                ..updateCredit(totalCost);
+                                            // Set total cost to credit controller as a default value.
+                                            final double totalCost = state.cost;
+                                            context.read<NewPurchaseCubit>()
+                                              ..selectPaymentMethod(
+                                                PaymentMethod.credit,
+                                              )
+                                              ..updateCredit(totalCost);
 
-                                              creditController.text = totalCost
-                                                  .toStringAsFixed(2);
-                                            
+                                            creditController.text = totalCost
+                                                .toStringAsFixed(2);
 
                                             animatedJumpToPage(2);
                                           },

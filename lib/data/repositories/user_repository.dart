@@ -23,6 +23,7 @@ import 'package:sharik_app_core/data/models/auth_settings.dart'
     show AuthSettings;
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/raw_contract.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -355,7 +356,7 @@ class UserRepository extends AbstractRepository {
   ///
   /// Returns the current user & salon data.
   ///
-  Future<Either<ApiException, Tuple2<Salon, User>>> getCurrentUser() async {
+  Future<Either<ApiException, Tuple2<Salon?, User>>> getCurrentUser() async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
@@ -366,51 +367,101 @@ class UserRepository extends AbstractRepository {
           endpoint: Endpoints.me,
         );
 
+        logger.i('Get current user response: ${result.data}');
+
         final Map<String, dynamic> response =
             result.data ?? <String, dynamic>{};
+
+        User? user;
+        Salon? salon;
 
         if (response['data'] != null) {
           /// Data is map containing the user data & salon data.
           /// The user data is under the key 'included'.
           /// The salon data is under the key 'data'.
-          ///
-          final String userId = response['data']['attributes']['auth']['id']
-              .toString();
+          try {
+            final String currentUserId =
+                response['data']['attributes']['auth']['id'].toString();
 
-          final Map<String, dynamic> userData =
-              (response['included'] as List<dynamic>).firstWhereOrNull(
-                (element) =>
-                    element is Map<String, dynamic> &&
-                    element['type'] == 'users' &&
-                    element['id'] == userId,
-              ) ??
-              <String, dynamic>{};
+            final Map<String, dynamic> userData =
+                (response['included'] as List<dynamic>).firstWhereOrNull(
+                  (element) =>
+                      element is Map<String, dynamic> &&
+                      element['type'] == 'users' &&
+                      element['id'] == currentUserId,
+                ) ??
+                <String, dynamic>{};
 
-          final User user = User.fromResponse(userData);
-          final Salon salon = Salon.fromResponse(response);
+            if (userData.isNotEmpty) {
+              user = User.fromResponse(userData);
+            }
+          } catch (error, stackTrace) {
+            logger.e(
+              'Error parsing user data',
+              error: error,
+              stackTrace: stackTrace,
+            );
+            user = null;
+          }
 
-          logger.i('Fetched user: ${salon.subscription}');
+          try {
+            final Salon parsedSalon = Salon.fromResponse(response);
+            salon = (parsedSalon.id ?? '').isNotEmpty ? parsedSalon : null;
+          } catch (error, stackTrace) {
+            logger.e(
+              'Error parsing salon data',
+              error: error,
+              stackTrace: stackTrace,
+            );
+            salon = null;
+          }
+        }
+
+        // Fallback endpoint for cases where /auth/me returns empty/invalid user payload.
+        // NOTE: keep the salon parsed from the primary response if present —
+        // only use the fallback to obtain the missing User object.
+        if (user == null) {
+          logger.w(
+            'User not found in /auth/me included resources, calling fallback /auth/meUser',
+          );
+          final Response<Map<String, dynamic>> fallbackResult =
+              await apiBaseHelper.get(endpoint: Endpoints.meUser);
+          final Map<String, dynamic> fallbackResponse =
+              fallbackResult.data ?? <String, dynamic>{};
+          final dynamic fallbackData = fallbackResponse['data'];
+
+          if (fallbackData is Map<String, dynamic>) {
+            user = User.fromResponse(fallbackData);
+            // Keep previously-parsed `salon` (if any) from the original response.
+            logger.i(
+              'Fallback /auth/meUser returned a user; retaining salon from initial /auth/me response: ${salon?.id}',
+            );
+          }
+        }
+
+        if (user != null) {
+          logger.i('Fetched user: ${salon?.subscription}');
 
           await _localUserDataSource.cacheUserData(user: user, salon: salon);
 
-          return Right<ApiException, Tuple2<Salon, User>>(
-            Tuple2<Salon, User>(salon, user),
-          );
-        } else {
-          return Left<ApiException, Tuple2<Salon, User>>(
-            UnknownException(
-              message: 'No user found with id $userId',
-              url: _usersEndpoint,
-            ),
+          return Right<ApiException, Tuple2<Salon?, User>>(
+            Tuple2<Salon?, User>(salon, user),
           );
         }
+
+        return Left<ApiException, Tuple2<Salon?, User>>(
+          UnknownException(
+            message: 'No user found with id $userId',
+            url: Endpoints.meUser,
+          ),
+        );
       }
     } on ApiException catch (error) {
       logger.e('Error: $error');
-      return Left<ApiException, Tuple2<Salon, User>>(error);
+      return Left<ApiException, Tuple2<Salon?, User>>(error);
     } catch (error, stackTrace) {
       logger.e('Error: $error', error: error, stackTrace: stackTrace);
-      return Left<ApiException, Tuple2<Salon, User>>(
+      return Left<ApiException, Tuple2<Salon?, User>>(
         UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
@@ -559,9 +610,7 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       final List<String> roles = user.roles.isNotEmpty
-          ? user.roles
-              .map((UserRole role) => role.value)
-              .toList()
+          ? user.roles.map((UserRole role) => role.value).toList()
           : <String>[UserRole.specialist.value];
       return await apiBaseHelper
           .post(
@@ -575,10 +624,71 @@ class UserRepository extends AbstractRepository {
               'avgTime': user.aveTime.isEmpty ? '0' : user.aveTime,
               'status': ElementStatus.active.name,
               if (image != null) 'img': image,
-            // TODO: Use `roles` key when backend is fixed to support array of roles
-              // for (int i = 0; i < roles.length; i++)
-              //   'roles[$i]': roles[i].value,
-              'role': 'specialist'
+
+              for (int i = 0; i < user.roles.length; i++)
+                'role[$i]': user.roles[i].value,
+            }),
+          )
+          .then((Response<dynamic> response) async {
+            logger.i('Response: ${response.data}');
+            User newUser = User.fromResponse(
+              response.data?['data'] ?? <String, dynamic>{},
+            );
+
+            // Change upgrade user role if the created user is a supervisor.
+            await setUserRole(userId: newUser.id ?? '', roles: user.roles).then(
+              (Either<ApiException, void> value) {
+                value.fold(
+                  (ApiException l) =>
+                      logger.e('Error on setting user role ${l.message}'),
+                  (r) => newUser = newUser.copyWith(roles: user.roles),
+                );
+              },
+            );
+
+            return response.isSuccessful
+                ? Right<ApiException, User>(newUser)
+                : Left<ApiException, User>(
+                    UnknownException(
+                      message: response.data?['message'],
+                      url: _usersEndpoint,
+                    ),
+                  );
+          });
+    } on ApiException catch (error) {
+      logger.e('Error ApiException: $error');
+      return Left<ApiException, User>(error);
+    } catch (error) {
+      logger.e('Error: $error');
+      return Left<ApiException, User>(
+        UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /// Create new user.
+  /// - [user] is the user to be created.
+  ///
+  /// Returns the id of the user.
+  Future<Either<ApiException, User>> createUserByPublicURL({
+    required String url,
+    required User user,
+    MultipartFile? image,
+  }) async {
+    try {
+      return await apiBaseHelper
+          .post(
+            endpoint: '$_usersEndpoint/invitations/join/guests',
+            body: FormData.fromMap(<String, dynamic>{
+              'url': url,
+              'name': user.name,
+              'mobile_country_code': user.dialCode,
+              'mobile_number': user.phoneNumber,
+              if (user.email.isNotBlank) 'email': user.email,
+              'nationality': user.nationality,
+              'avgTime': user.aveTime.isEmpty ? '0' : user.aveTime,
+              'email': user.email,
+              if (image != null) 'img': image,
             }),
           )
           .then((Response<dynamic> response) async {
@@ -680,6 +790,35 @@ class UserRepository extends AbstractRepository {
         UnknownException(
           message: error.toString(),
           url: '$_usersEndpoint/$userId',
+        ),
+      );
+    }
+  }
+
+  /// Update membership role for a user.
+  /// - [userId] is the id of the user to be updated.
+  /// - [status] is the new status of the user.
+  ///
+  Future<Either<ApiException, void>> updateMembership({
+    required String userId,
+    ElementStatus? status,
+  }) async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: '${Endpoints.salons}/$_usersEndpoint/memberships',
+        body: <String, dynamic>{
+          'user_id': userId,
+          if (status != null) 'status': status.isActive ? 'active' : 'hold',
+        },
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: '$_usersEndpoint/$userId/membership',
         ),
       );
     }

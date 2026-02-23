@@ -14,6 +14,7 @@ class SpecialistEditingState extends Equatable {
   final String? email;
   final String? averageServiceTime;
   final String? name;
+  final String? publicInvitationKey;
 
   const SpecialistEditingState({
     required this.selectedCountry,
@@ -27,6 +28,7 @@ class SpecialistEditingState extends Equatable {
     this.email,
     this.averageServiceTime,
     this.name,
+    this.publicInvitationKey,
   });
 
   SpecialistEditingState copyWith({
@@ -44,6 +46,7 @@ class SpecialistEditingState extends Equatable {
     String? email,
     String? averageServiceTime,
     String? name,
+    String? publicInvitationKey,
   }) => SpecialistEditingState(
     selectedCountry: selectedCountry ?? this.selectedCountry,
     specialist: specialist ?? this.specialist,
@@ -58,6 +61,7 @@ class SpecialistEditingState extends Equatable {
     email: email ?? this.email,
     averageServiceTime: averageServiceTime ?? this.averageServiceTime,
     name: name ?? this.name,
+    publicInvitationKey: publicInvitationKey ?? this.publicInvitationKey,
   );
 
   bool get isThereAnyChanges {
@@ -111,5 +115,6 @@ class SpecialistEditingState extends Equatable {
     email,
     averageServiceTime,
     name,
+    publicInvitationKey,
   ];
 }

@@ -25,6 +25,7 @@ class CompleteAccountRepository {
   CompleteAccountRepository({required this.userRepository});
 
   Future<Either<String, Tuple2<Salon, User>>> submit({
+    required String name,
     String? salonName,
     PlaceGeometry? placeGeometry,
     PlatformFile? logo,
@@ -49,9 +50,9 @@ class CompleteAccountRepository {
       String currencyCode = _phoneCountryCurrency() ?? 'USD';
 
       final Map<String, dynamic> body = <String, dynamic>{
+        'name': name.trim(),
         if (salonName?.trim().isNotEmpty ?? false) ...<String, dynamic>{
-          'name': salonName!.trim(),
-          'salon': salonName.trim(),
+          'salon_name': salonName?.trim(),
         },
         'currency': currencyCode,
         if (referralCode?.trim().isNotEmpty ?? false)
@@ -77,20 +78,25 @@ class CompleteAccountRepository {
         );
       }
 
-      final Either<ApiException, Tuple2<Salon, User>> refreshed =
+      final Either<ApiException, Tuple2<Salon?, User>> refreshed =
           await userRepository.getCurrentUser();
       return refreshed.fold((ApiException l) => Left(l.message), (
-        Tuple2<Salon, User> data,
+        Tuple2<Salon?, User> data,
       ) async {
+        if (data.value1 == null) {
+          return Left(LocaleKeys.error_happened.tr());
+        }
+
+        final Salon refreshedSalon = data.value1!;
         final AppServices app = GetIt.I<AppServices>();
         await app.setUser(data.value2);
-        await app.updateSalon(data.value1);
+        await app.updateSalon(refreshedSalon);
 
         try {
           final SalonRepository salonRepository = SalonRepository(
             userId: data.value2.id,
             apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-            salonId: data.value1.id,
+            salonId: refreshedSalon.id,
           );
           final Either<ApiException, SalonSettings> settingsResult =
               await salonRepository.getSalonSettings();
@@ -101,7 +107,7 @@ class CompleteAccountRepository {
           });
         } catch (_) {}
 
-        return Right(data);
+        return Right(Tuple2<Salon, User>(refreshedSalon, data.value2));
       });
     } on ApiException catch (e) {
       return Left(e.message);

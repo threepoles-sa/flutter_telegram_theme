@@ -226,18 +226,58 @@ generate_changelog:
       echo "Cloning dependencies for $ENVIRONMENT environment..."
       rm -rf ../tp_flutter_packages ../tp_flutter_modules ../flutter-terminal-sdk
 
-      # Force using 'dev' branch for all package/module clones to ensure consistent builds
-      BRANCH_TO_USE="dev"
-      echo "Forcing BRANCH_NAME=${BRANCH_TO_USE} for all builds"
+      # ---------------------------------------------------------
+      # 1. Define Defaults
+      # ---------------------------------------------------------
+      PACKAGES_BRANCH="dev"
+      MODULES_BRANCH="dev"
+      TERMINAL_BRANCH="master"
 
+      # ---------------------------------------------------------
+      # 2. Parse Merge Request Description for Overrides
+      #    Looks for patterns like "Packages Branch: <name>"
+      # ---------------------------------------------------------
+      if [ -n "${CI_MERGE_REQUEST_DESCRIPTION:-}" ]; then
+        echo "Checking MR description for dependency overrides..."
+
+        # Extract 'Packages Branch' - add '|| true' to prevent failure if not found
+        PKG_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Packages Branch:" | head -n 1 | sed -E 's/.*Packages Branch:[[:space:]]*([^[:space:]]*).*/\1/' || true)
+        if [ -n "$PKG_OVERRIDE" ]; then
+          echo "🔹 Overriding Packages Branch to: $PKG_OVERRIDE"
+          PACKAGES_BRANCH="$PKG_OVERRIDE"
+        fi
+
+        # Extract 'Modules Branch' - add '|| true' here too
+        MOD_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Modules Branch:" | head -n 1 | sed -E 's/.*Modules Branch:[[:space:]]*([^[:space:]]*).*/\1/' || true)
+        if [ -n "$MOD_OVERRIDE" ]; then
+          echo "🔹 Overriding Modules Branch to: $MOD_OVERRIDE"
+          MODULES_BRANCH="$MOD_OVERRIDE"
+        fi
+
+        # Extract 'Terminal Branch' - add '|| true' here too
+        TERM_OVERRIDE=$(echo "$CI_MERGE_REQUEST_DESCRIPTION" | grep -i "Terminal Branch:" | head -n 1 | sed -E 's/.*Terminal Branch:[[:space:]]*([^[:space:]]*).*/\1/' || true)
+        if [ -n "$TERM_OVERRIDE" ]; then
+          echo "🔹 Overriding Terminal Branch to: $TERM_OVERRIDE"
+          TERMINAL_BRANCH="$TERM_OVERRIDE"
+        fi
+      fi
+
+
+      echo "✅ Final Branches -> Packages: $PACKAGES_BRANCH | Modules: $MODULES_BRANCH | Terminal: $TERMINAL_BRANCH"
+
+      # ---------------------------------------------------------
+      # 3. Clone Repositories
+      # ---------------------------------------------------------
       PACKAGES_REPO="https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_packages.git"
       MODULES_REPO="https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/tp_flutter_modules.git"
+      TERMINAL_REPO="https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git"
 
-      # Use shallow clones with depth 1 for faster cloning
-      git clone --depth 1 --single-branch -b "${BRANCH_TO_USE}" "${PACKAGES_REPO}" ../tp_flutter_packages
-      git clone --depth 1 --single-branch -b "${BRANCH_TO_USE}" "${MODULES_REPO}" ../tp_flutter_modules
-      git clone --depth 1 --single-branch -b master https://oauth2:${REPO_ACCESS}@gitlab.hser.xyz/work/near-pay.git ../flutter-terminal-sdk
+      git clone --depth 1 --single-branch -b "${PACKAGES_BRANCH}" "${PACKAGES_REPO}" ../tp_flutter_packages
+      git clone --depth 1 --single-branch -b "${MODULES_BRANCH}" "${MODULES_REPO}" ../tp_flutter_modules
+      git clone --depth 1 --single-branch -b "${TERMINAL_BRANCH}" "${TERMINAL_REPO}" ../flutter-terminal-sdk
 
+      # ... (Existing compression logic remains below unchanged) ...
+      
       # Ensure zstd is available (install if possible), then prefer zstd; otherwise gzip
       if ! command -v zstd >/dev/null 2>&1; then
         echo "zstd not found — attempting to install"
@@ -262,7 +302,7 @@ generate_changelog:
         tar -czf tp_flutter_packages.tar.gz -C .. tp_flutter_packages
         tar -czf tp_flutter_modules.tar.gz -C .. tp_flutter_modules
         tar -czf flutter-terminal-sdk.tar.gz -C .. flutter-terminal-sdk
-
+        
         # create .tar.zst copies so consumers expecting .tar.zst still work
         cp tp_flutter_packages.tar.gz tp_flutter_packages.tar.zst || true
         cp tp_flutter_modules.tar.gz tp_flutter_modules.tar.zst || true

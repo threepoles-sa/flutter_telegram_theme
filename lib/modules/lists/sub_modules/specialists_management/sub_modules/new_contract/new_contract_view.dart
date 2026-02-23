@@ -14,6 +14,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_contract/cubit/new_contract_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
@@ -159,6 +160,13 @@ class _NewContractViewState extends State<NewContractView> {
                                   style: context.textTheme.titleMedium,
                                 ),
                                 subTitle1: RoleChips(roles: widget.user!.roles),
+                                onPress: () => widget.user != null
+                                    ? context.appRouter.push(
+                                        SpecialistDetailsRoute(
+                                          specialist: widget.user!,
+                                        ),
+                                      )
+                                    : null,
                               ),
                             ),
 

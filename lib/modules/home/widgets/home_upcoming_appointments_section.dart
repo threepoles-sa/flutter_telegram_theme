@@ -39,12 +39,23 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
   DateTime _dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
 
-  void _navigateToAppointmentsList() {
+  void _navigateToAppointmentsList(BuildContext context) {
     // Navigate to Lists tab and scroll to setup section
     try {
-      final TabsRouter? tabsRouter = GetIt.I.getSafe<TabsRouter>();
+      TabsRouter? tabsRouter = GetIt.I.getSafe<TabsRouter>();
+      if (tabsRouter == null) {
+        try {
+          tabsRouter = AutoTabsRouter.of(context);
+        } catch (_) {
+          tabsRouter = null;
+        }
+      }
       if (tabsRouter != null) {
         tabsRouter.setActiveIndex(1);
+      } else {
+        logger.e(
+          'TabsRouter not found in GetIt/context when navigating to appointments list',
+        );
       }
     } catch (e) {
       logger.e('Error navigating to appointments list', error: e);
@@ -81,7 +92,7 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
                   actionText: hasAppointments
                       ? LocaleKeys.show_more.tr()
                       : null,
-                  onAction: _navigateToAppointmentsList,
+                  onAction: () => _navigateToAppointmentsList(context),
                 ),
 
                 hasAppointments
@@ -171,7 +182,8 @@ class HomeUpcomingAppointmentsSection extends StatelessWidget {
 
                             // Show all
                             TextButton(
-                              onPressed: _navigateToAppointmentsList,
+                              onPressed: () =>
+                                  _navigateToAppointmentsList(context),
                               child: Text(LocaleKeys.show_all.tr()),
                             ),
                           ],

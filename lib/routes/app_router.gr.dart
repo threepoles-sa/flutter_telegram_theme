@@ -109,6 +109,81 @@ class BaseRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [BranchesBaseView]
+class BranchesBaseRoute extends PageRouteInfo<void> {
+  const BranchesBaseRoute({List<PageRouteInfo>? children})
+    : super(BranchesBaseRoute.name, initialChildren: children);
+
+  static const String name = 'BranchesBaseRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const BranchesBaseView();
+    },
+  );
+}
+
+/// generated route for
+/// [BranchesView]
+class BranchesRoute extends PageRouteInfo<BranchesRouteArgs> {
+  BranchesRoute({
+    Key? key,
+    String? salonInvitationCode,
+    List<PageRouteInfo>? children,
+  }) : super(
+         BranchesRoute.name,
+         args: BranchesRouteArgs(
+           key: key,
+           salonInvitationCode: salonInvitationCode,
+         ),
+         rawQueryParams: {'salon_code': salonInvitationCode},
+         initialChildren: children,
+       );
+
+  static const String name = 'BranchesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<BranchesRouteArgs>(
+        orElse: () => BranchesRouteArgs(
+          salonInvitationCode: queryParams.optString('salon_code'),
+        ),
+      );
+      return BranchesView(
+        key: args.key,
+        salonInvitationCode: args.salonInvitationCode,
+      );
+    },
+  );
+}
+
+class BranchesRouteArgs {
+  const BranchesRouteArgs({this.key, this.salonInvitationCode});
+
+  final Key? key;
+
+  final String? salonInvitationCode;
+
+  @override
+  String toString() {
+    return 'BranchesRouteArgs{key: $key, salonInvitationCode: $salonInvitationCode}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! BranchesRouteArgs) return false;
+    return key == other.key && salonInvitationCode == other.salonInvitationCode;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ salonInvitationCode.hashCode;
+}
+
+/// generated route for
 /// [ClientDetailsView]
 class ClientDetailsRoute extends PageRouteInfo<ClientDetailsRouteArgs> {
   ClientDetailsRoute({
@@ -661,6 +736,55 @@ class InvitationRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [JoinSalonView]
+class JoinSalonRoute extends PageRouteInfo<JoinSalonRouteArgs> {
+  JoinSalonRoute({Key? key, String? salonCode, List<PageRouteInfo>? children})
+    : super(
+        JoinSalonRoute.name,
+        args: JoinSalonRouteArgs(key: key, salonCode: salonCode),
+        rawQueryParams: {'salon_code': salonCode},
+        initialChildren: children,
+      );
+
+  static const String name = 'JoinSalonRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<JoinSalonRouteArgs>(
+        orElse: () =>
+            JoinSalonRouteArgs(salonCode: queryParams.optString('salon_code')),
+      );
+      return JoinSalonView(key: args.key, salonCode: args.salonCode);
+    },
+  );
+}
+
+class JoinSalonRouteArgs {
+  const JoinSalonRouteArgs({this.key, this.salonCode});
+
+  final Key? key;
+
+  final String? salonCode;
+
+  @override
+  String toString() {
+    return 'JoinSalonRouteArgs{key: $key, salonCode: $salonCode}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! JoinSalonRouteArgs) return false;
+    return key == other.key && salonCode == other.salonCode;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ salonCode.hashCode;
+}
+
+/// generated route for
 /// [ListsView]
 class ListsRoute extends PageRouteInfo<ListsRouteArgs> {
   ListsRoute({Key? key, List<PageRouteInfo>? children})
@@ -1080,6 +1204,9 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
     Key? key,
     bool isLoginMode = false,
     bool isCompleteAccount = false,
+    OnboardingFlowType flowType = OnboardingFlowType.standard,
+    String? organizationId,
+    String? organizationName,
     List<PageRouteInfo>? children,
   }) : super(
          OnboardingRoute.name,
@@ -1087,6 +1214,9 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
            key: key,
            isLoginMode: isLoginMode,
            isCompleteAccount: isCompleteAccount,
+           flowType: flowType,
+           organizationId: organizationId,
+           organizationName: organizationName,
          ),
          initialChildren: children,
        );
@@ -1103,6 +1233,9 @@ class OnboardingRoute extends PageRouteInfo<OnboardingRouteArgs> {
         key: args.key,
         isLoginMode: args.isLoginMode,
         isCompleteAccount: args.isCompleteAccount,
+        flowType: args.flowType,
+        organizationId: args.organizationId,
+        organizationName: args.organizationName,
       );
     },
   );
@@ -1113,6 +1246,9 @@ class OnboardingRouteArgs {
     this.key,
     this.isLoginMode = false,
     this.isCompleteAccount = false,
+    this.flowType = OnboardingFlowType.standard,
+    this.organizationId,
+    this.organizationName,
   });
 
   final Key? key;
@@ -1121,9 +1257,15 @@ class OnboardingRouteArgs {
 
   final bool isCompleteAccount;
 
+  final OnboardingFlowType flowType;
+
+  final String? organizationId;
+
+  final String? organizationName;
+
   @override
   String toString() {
-    return 'OnboardingRouteArgs{key: $key, isLoginMode: $isLoginMode, isCompleteAccount: $isCompleteAccount}';
+    return 'OnboardingRouteArgs{key: $key, isLoginMode: $isLoginMode, isCompleteAccount: $isCompleteAccount, flowType: $flowType, organizationId: $organizationId, organizationName: $organizationName}';
   }
 
   @override
@@ -1132,12 +1274,20 @@ class OnboardingRouteArgs {
     if (other is! OnboardingRouteArgs) return false;
     return key == other.key &&
         isLoginMode == other.isLoginMode &&
-        isCompleteAccount == other.isCompleteAccount;
+        isCompleteAccount == other.isCompleteAccount &&
+        flowType == other.flowType &&
+        organizationId == other.organizationId &&
+        organizationName == other.organizationName;
   }
 
   @override
   int get hashCode =>
-      key.hashCode ^ isLoginMode.hashCode ^ isCompleteAccount.hashCode;
+      key.hashCode ^
+      isLoginMode.hashCode ^
+      isCompleteAccount.hashCode ^
+      flowType.hashCode ^
+      organizationId.hashCode ^
+      organizationName.hashCode;
 }
 
 /// generated route for
@@ -1193,6 +1343,69 @@ class OpeningHoursRouteArgs {
 
   @override
   int get hashCode => key.hashCode;
+}
+
+/// generated route for
+/// [OrganizationsToUserJoinRequestsView]
+class OrganizationsToUserJoinRequestsRoute
+    extends PageRouteInfo<OrganizationsToUserJoinRequestsRouteArgs> {
+  OrganizationsToUserJoinRequestsRoute({
+    Key? key,
+    String? userInvitationCode,
+    List<PageRouteInfo>? children,
+  }) : super(
+         OrganizationsToUserJoinRequestsRoute.name,
+         args: OrganizationsToUserJoinRequestsRouteArgs(
+           key: key,
+           userInvitationCode: userInvitationCode,
+         ),
+         rawQueryParams: {'user_code': userInvitationCode},
+         initialChildren: children,
+       );
+
+  static const String name = 'OrganizationsToUserJoinRequestsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<OrganizationsToUserJoinRequestsRouteArgs>(
+        orElse: () => OrganizationsToUserJoinRequestsRouteArgs(
+          userInvitationCode: queryParams.optString('user_code'),
+        ),
+      );
+      return OrganizationsToUserJoinRequestsView(
+        key: args.key,
+        userInvitationCode: args.userInvitationCode,
+      );
+    },
+  );
+}
+
+class OrganizationsToUserJoinRequestsRouteArgs {
+  const OrganizationsToUserJoinRequestsRouteArgs({
+    this.key,
+    this.userInvitationCode,
+  });
+
+  final Key? key;
+
+  final String? userInvitationCode;
+
+  @override
+  String toString() {
+    return 'OrganizationsToUserJoinRequestsRouteArgs{key: $key, userInvitationCode: $userInvitationCode}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! OrganizationsToUserJoinRequestsRouteArgs) return false;
+    return key == other.key && userInvitationCode == other.userInvitationCode;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ userInvitationCode.hashCode;
 }
 
 /// generated route for
@@ -1623,6 +1836,60 @@ class PostDetailsRouteArgs {
       feedbackRepository.hashCode ^
       feedbackCubit.hashCode ^
       key.hashCode;
+}
+
+/// generated route for
+/// [PublicRegistrationView]
+class PublicRegistrationRoute
+    extends PageRouteInfo<PublicRegistrationRouteArgs> {
+  PublicRegistrationRoute({
+    Key? key,
+    String? salonCode,
+    List<PageRouteInfo>? children,
+  }) : super(
+         PublicRegistrationRoute.name,
+         args: PublicRegistrationRouteArgs(key: key, salonCode: salonCode),
+         rawQueryParams: {'salon_code': salonCode},
+         initialChildren: children,
+       );
+
+  static const String name = 'PublicRegistrationRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final queryParams = data.queryParams;
+      final args = data.argsAs<PublicRegistrationRouteArgs>(
+        orElse: () => PublicRegistrationRouteArgs(
+          salonCode: queryParams.optString('salon_code'),
+        ),
+      );
+      return PublicRegistrationView(key: args.key, salonCode: args.salonCode);
+    },
+  );
+}
+
+class PublicRegistrationRouteArgs {
+  const PublicRegistrationRouteArgs({this.key, this.salonCode});
+
+  final Key? key;
+
+  final String? salonCode;
+
+  @override
+  String toString() {
+    return 'PublicRegistrationRouteArgs{key: $key, salonCode: $salonCode}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PublicRegistrationRouteArgs) return false;
+    return key == other.key && salonCode == other.salonCode;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ salonCode.hashCode;
 }
 
 /// generated route for
@@ -3013,4 +3280,23 @@ class UpdatePhoneNumberRouteArgs {
 
   @override
   int get hashCode => key.hashCode;
+}
+
+/// generated route for
+/// [UsersToOrganizationJoinRequestsView]
+class UsersToOrganizationJoinRequestsRoute extends PageRouteInfo<void> {
+  const UsersToOrganizationJoinRequestsRoute({List<PageRouteInfo>? children})
+    : super(
+        UsersToOrganizationJoinRequestsRoute.name,
+        initialChildren: children,
+      );
+
+  static const String name = 'UsersToOrganizationJoinRequestsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const UsersToOrganizationJoinRequestsView();
+    },
+  );
 }

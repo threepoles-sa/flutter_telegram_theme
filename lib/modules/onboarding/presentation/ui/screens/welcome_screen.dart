@@ -79,6 +79,113 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     super.dispose();
   }
 
+  // Shared login submission logic extracted so it can be invoked from the
+  // keyboard's submit action (onEditingComplete) or the login button.
+  Future<void> _submitPhoneLogin(LoginCubit loginCubit) async {
+    // Defensive: avoid duplicated submissions
+    if (loginCubit.state.loginStatus.isLoading || !mounted) return;
+
+    if (!(_phoneFormKey.currentState?.validate() ?? false)) return;
+
+    // Track login_clicked event
+    _eventSender?.addEvent(
+      AnalyticsEvent(
+        _eventTags.loginClicked,
+        properties: <String, dynamic>{
+          'country_code': loginCubit.state.selectedCountry.phoneCode,
+          'phone_number': _phoneController.text,
+        },
+      ),
+    );
+
+    loginCubit.startLoginProcess();
+
+    bool? isUserHasPassword;
+    await loginCubit.checkUserPassword().then(
+      (Either<String, bool> value) => value.fold(
+        (String l) => CustomSnackBar.error(context, message: l),
+        (bool r) => isUserHasPassword = r,
+      ),
+    );
+
+    if (isUserHasPassword != null) {
+      if (!mounted) return;
+
+      await AuthHelper.startAuthProcess(
+        context: context,
+        phoneNumber: _phoneController.text,
+        isPasswordExist: isUserHasPassword ?? false,
+        authSettings: GetIt.I<AppServices>().authSettings,
+        onCancel: (_) => mounted && !loginCubit.isClosed
+            ? loginCubit.endLoginProcess()
+            : null,
+        onMoveToOTP: () async {
+          final Either<ApiException, Map<String, dynamic>> result =
+              await loginCubit.sendOtp();
+          if (!mounted) return false;
+
+          return result.fold(
+            (ApiException error) async {
+              _eventSender?.addEvent(
+                AnalyticsEvent(
+                  _eventTags.generateOtpFailed,
+                  properties: <String, dynamic>{
+                    'failure_reason': error.message,
+                    'response_code': error.statusCode?.toString() ?? 'UNKNOWN',
+                  },
+                ),
+              );
+
+              logger.w('Error occurred while sending OTP: ${error.statusCode}');
+              if (error.statusNumber == 404) {
+                CustomSnackBar.error(context, message: error.message);
+              } else {
+                CustomSnackBar.warning(context, message: error.message);
+              }
+              return false;
+            },
+            (Map<String, dynamic> data) {
+              _eventSender?.addEvent(
+                AnalyticsEvent(_eventTags.generateOtpSucess),
+              );
+
+              context.appRouter
+                  .push(
+                    OtpRoute(
+                      verificationPurpose: VerificationPurpose.login,
+                      dialCode: loginCubit.state.selectedCountry.phoneCode,
+                      phoneNumber: _phoneController.text,
+                      otp: data['otp'] ?? data['code'] ?? '',
+                      objectId: data['object_id'] ?? '',
+                    ),
+                  )
+                  .whenComplete(
+                    () => mounted && !loginCubit.isClosed
+                        ? loginCubit.endLoginProcess()
+                        : null,
+                  );
+
+              return true;
+            },
+          );
+        },
+        onSubmitForm: (String? password, bool isViaQuickLogin) async {
+          if (mounted) {
+            await loginCubit.login(
+              context: context,
+              password: password ?? '',
+              isViaQuickLogin: isViaQuickLogin,
+            );
+          }
+        },
+      );
+    } else {
+      if (mounted) {
+        loginCubit.endLoginProcess();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     Duration effectiveDelay(Duration base, bool backFromValueProp) =>
@@ -207,6 +314,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                         focusNode: _phoneFocusNode,
                                         enabled: _isLoginMode,
                                         keyboardType: TextInputType.phone,
+                                        textInputAction: TextInputAction.done,
+                                        onEditingComplete: () async {
+                                          if (_isLoginMode) {
+                                            final LoginCubit loginCubit =
+                                                context.read<LoginCubit>();
+                                            await _submitPhoneLogin(loginCubit);
+                                          }
+                                        },
                                         maxLength:
                                             selectedCountrySettings
                                                 ?.maxLength ??
@@ -344,6 +459,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                 ? Duration(milliseconds: _isAnimatingMode ? 400 : 100)
                                 : const Duration(milliseconds: 260);
 
+                            // determine which button is shown first in the current layout
+                            final bool registerFirst = !_isLoginMode;
+                            final bool registerFilled = registerFirst;
+                            final bool loginFilled = !registerFirst;
+
                             final Widget
                             registerButton = StaggeredAnimationItem(
                               key: ValueKey<String>(
@@ -365,10 +485,16 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             .create_new_salon_account
                                             .tr(),
                                         isLoading: false,
-                                        bgColor: _isLoginMode ? Colors.white : kOnBoardingPrimaryColor,
-                                        textColor: _isLoginMode ? kOnBoardingPrimaryColor : Colors.white,
-                                        outlined: _isLoginMode,
-                                        borderColor: kOnBoardingPrimaryColor,
+                                        bgColor: registerFilled
+                                            ? kOnBoardingPrimaryColor
+                                            : Colors.white,
+                                        textColor: registerFilled
+                                            ? Colors.white
+                                            : kOnBoardingPrimaryColor,
+                                        outlined: !registerFilled,
+                                        borderColor: registerFilled
+                                            ? null
+                                            : kOnBoardingPrimaryColor,
                                         isEnabled: !loginState.isLoading,
                                         onPressed: () {
                                           // Track register_click event
@@ -406,11 +532,17 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   child: IndicatorButton(
                                     text: LocaleKeys.login.tr(),
                                     isLoading: loginState.isLoading,
-                                    bgColor: _isLoginMode ? kOnBoardingPrimaryColor : Colors.white,
-                                    textColor: _isLoginMode ? Colors.white : kOnBoardingPrimaryColor,
-                                    outlined: !_isLoginMode,
-                                    borderColor: kOnBoardingPrimaryColor,
                                     isEnabled: !loginState.isLoading,
+                                    bgColor: loginFilled
+                                        ? kOnBoardingPrimaryColor
+                                        : Colors.white,
+                                    textColor: loginFilled
+                                        ? Colors.white
+                                        : kOnBoardingPrimaryColor,
+                                    outlined: !loginFilled,
+                                    borderColor: loginFilled
+                                        ? null
+                                        : kOnBoardingPrimaryColor,
                                     onPressed: () async {
                                       // If not in login mode, animate into it by first
                                       // hiding the current buttons (slide down + fade),

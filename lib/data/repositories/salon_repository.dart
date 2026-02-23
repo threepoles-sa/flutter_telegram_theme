@@ -5,15 +5,20 @@ import 'package:injectable/injectable.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_salon_data_source.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/invitations/invitation_request.dart';
+import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/subscription_record.dart';
+import 'package:sharik_app_core/data/models/membership_record.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/stage_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -25,7 +30,6 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:world_countries/world_countries.dart';
-import 'dart:convert';
 
 @injectable
 class SalonRepository extends AbstractRepository {
@@ -219,7 +223,14 @@ class SalonRepository extends AbstractRepository {
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
-        return Right<ApiException, Salon>(Salon.fromMap(response['data']));
+        // Support both JSON:API (data+relationships) and legacy map shapes.
+        try {
+          return Right<ApiException, Salon>(Salon.fromResponse(response));
+        } catch (_) {
+          return Right<ApiException, Salon>(
+            Salon.fromMap(Map<String, dynamic>.from(response['data'])),
+          );
+        }
       } else {
         return Left<ApiException, Salon>(
           UnknownException(
@@ -240,6 +251,262 @@ class SalonRepository extends AbstractRepository {
     }
   }
 
+  /// Create a new branch (Salon).
+  ///
+  /// If [organizationId] is provided, the request is sent to
+  /// `/organizations/{id}/salons` (organization-scoped branches).
+  /// Otherwise it falls back to `/salons`.
+  Future<Either<ApiException, Salon>> createBranch({
+    required String name,
+    required String organizationId,
+    PlaceGeometry? placeGeometry,
+    MultipartFile? salonLogo,
+    MultipartFile? commercialRegister,
+    String? countryCode,
+  }) async {
+    final String endpoint = salonsEndpoint;
+
+    try {
+      // Determine currency using provided countryCode or fall back to salon's country
+      final String? effectiveCountryCode =
+          countryCode ?? _getSalonCountryCode();
+      Currency? currency;
+      if (effectiveCountryCode != null && effectiveCountryCode.isNotEmpty) {
+        try {
+          final WorldCountry fiatCountry = WorldCountry.fromCodeShort(
+            effectiveCountryCode,
+          );
+          if (fiatCountry.currencies != null &&
+              fiatCountry.currencies!.isNotEmpty) {
+            currency = fiatCountry.currencies!.first;
+          }
+        } catch (_) {}
+      }
+
+      final Map<String, dynamic> body = _cloneMultipartFiles(<String, dynamic>{
+        'name': name,
+        'organization_id': organizationId,
+        if (countryCode != null && countryCode.isNotEmpty)
+          'country_code': countryCode,
+        if (placeGeometry != null) 'location': placeGeometry.toJson(),
+        if (salonLogo != null) 'image': salonLogo,
+        if (commercialRegister != null)
+          'commercial_register': commercialRegister,
+        // Include currency (fallback to SAR)
+        'currency': currency?.code ?? 'SAR',
+      });
+
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(endpoint: endpoint, body: FormData.fromMap(body))
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      if (response['data'] != null) {
+        try {
+          return Right<ApiException, Salon>(Salon.fromResponse(response));
+        } catch (_) {
+          return Right<ApiException, Salon>(
+            Salon.fromMap(Map<String, dynamic>.from(response['data'])),
+          );
+        }
+      }
+
+      return Left<ApiException, Salon>(
+        UnknownException(
+          message:
+              response['message']?.toString() ?? LocaleKeys.error_happened.tr(),
+          url: endpoint,
+        ),
+      );
+    } on ApiException catch (error) {
+      return Left<ApiException, Salon>(error);
+    } catch (error) {
+      return Left<ApiException, Salon>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Update a branch (Salon).
+  ///
+  /// This is an alias for [updateSalon] to keep naming aligned with
+  /// the "branch" terminology.
+  Future<Either<ApiException, Salon>> updateBranch({
+    required String branchId,
+    String? name,
+    PlaceGeometry? placeGeometry,
+    MultipartFile? salonLogo,
+    MultipartFile? commercialRegister,
+  }) => updateSalon(
+    salonId: branchId,
+    name: name,
+    placeGeometry: placeGeometry,
+    salonLogo: salonLogo,
+    commercialRegister: commercialRegister,
+  );
+
+  /// Get organizations list including their salons/branches.
+  ///
+  /// - [name] is an optional query parameter to filter organizations by name.
+  ///
+  /// This calls the `/users/salons` endpoint, which returns a top-level
+  /// `organizations` array of objects shaped like
+  /// `{ "organization": {...}, "salons": [ ... ] }`.
+  /// The method parses the response into a `List<Organization>` and returns an
+  /// empty list when none are present.
+  Future<Either<ApiException, List<Organization>>> getOrganizations({
+    String? name,
+  }) async {
+    final String orgEndpoint = '${Endpoints.users}/salons';
+
+    try {
+      final Map<String, dynamic> orgResponse = await apiBaseHelper
+          .get(
+            endpoint: orgEndpoint,
+            queryParameters: name.isNotBlank
+                ? <String, dynamic>{'salon_name': name}
+                : null,
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      if (orgResponse['organizations'] is List) {
+        final List<Organization> organizations = <Organization>[];
+
+        for (final dynamic rawItem in orgResponse['organizations'] as List) {
+          try {
+            if (rawItem is Map) {
+              // The API shape contains an 'organization' object and a 'salons' list
+              final Map<String, dynamic> item = Map<String, dynamic>.from(
+                rawItem,
+              );
+              final Map<String, dynamic>? orgAttrs = item['organization'] is Map
+                  ? Map<String, dynamic>.from(item['organization'])
+                  : null;
+
+              final List<Salon> salons = <Salon>[];
+              if (item['salons'] is List) {
+                for (final dynamic s in item['salons'] as List) {
+                  try {
+                    if (s is Map) {
+                      salons.add(
+                        Salon.fromResponse(Map<String, dynamic>.from(s)),
+                      );
+                    }
+                  } catch (error, stackTrace) {
+                    logger.e(
+                      'Failed to parse salon in organization',
+                      error: error,
+                      stackTrace: stackTrace,
+                    );
+                  }
+                }
+              }
+
+              final String? id = orgAttrs?['id']?.toString();
+              final String name = orgAttrs?['name']?.toString() ?? '';
+              final OrganizationStatus status = OrganizationStatus.fromString(
+                orgAttrs?['status']?.toString(),
+              );
+
+              organizations.add(
+                Organization(
+                  id: id,
+                  name: name,
+                  status: status,
+                  salons: salons,
+                ),
+              );
+            }
+          } catch (_) {
+            // ignore and continue
+          }
+        }
+
+        return Right<ApiException, List<Organization>>(organizations);
+      }
+
+      // No organizations in response -> return empty list
+      return const Right<ApiException, List<Organization>>(<Organization>[]);
+    } on ApiException catch (error) {
+      return Left<ApiException, List<Organization>>(error);
+    } catch (error) {
+      return Left<ApiException, List<Organization>>(
+        UnknownException(message: error.toString(), url: orgEndpoint),
+      );
+    }
+  }
+
+  Future<Either<ApiException, Organization>> createOrganization({
+    required String name,
+    required String countryCode,
+    required String currencyCode,
+    MultipartFile? image,
+  }) async {
+    const String endpoint = Endpoints.organizations;
+    try {
+      final Map<String, dynamic> body = _cloneMultipartFiles(<String, dynamic>{
+        'name': name,
+        if (image != null) 'image': image,
+        'country_code': countryCode,
+        'currency': currencyCode,
+      });
+
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(endpoint: endpoint, body: FormData.fromMap(body))
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      if (response['data'] != null) {
+        try {
+          final Map<String, dynamic> data = response['data'] is Map
+              ? Map<String, dynamic>.from(response['data'])
+              : <String, dynamic>{};
+          final Map<String, dynamic> attrs = data['attributes'] is Map
+              ? Map<String, dynamic>.from(data['attributes'])
+              : data;
+
+          final String? id = data['id']?.toString() ?? attrs['id']?.toString();
+          final String orgName = attrs['name']?.toString() ?? name;
+          final OrganizationStatus status = OrganizationStatus.fromString(
+            attrs['status']?.toString(),
+          );
+
+          return Right<ApiException, Organization>(
+            Organization(
+              id: id,
+              name: orgName,
+              status: status,
+              salons: <Salon>[],
+            ),
+          );
+        } catch (_) {
+          return Right<ApiException, Organization>(
+            Organization(
+              id: response['data']['id']?.toString(),
+              name: response['data']['name']?.toString() ?? name,
+              status: OrganizationStatus.fromString(
+                response['data']['status']?.toString(),
+              ),
+              salons: <Salon>[],
+            ),
+          );
+        }
+      }
+
+      return Left<ApiException, Organization>(
+        UnknownException(
+          message:
+              response['message']?.toString() ?? LocaleKeys.error_happened.tr(),
+          url: endpoint,
+        ),
+      );
+    } on ApiException catch (error) {
+      return Left<ApiException, Organization>(error);
+    } catch (error) {
+      return Left<ApiException, Organization>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
   /// Update salon data.
   /// - [salonId] is the id of the salon to be updated.
   /// - [name] is the name of the salon to be updated.
@@ -254,11 +521,12 @@ class SalonRepository extends AbstractRepository {
     MultipartFile? salonLogo,
     MultipartFile? commercialRegister,
   }) async {
+    logger.i('Updating salon with id: ${salonLogo == null}');
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
             endpoint: '$salonsEndpoint/$salonId',
-            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            queryParameters: <String, dynamic>{'_method': 'PATCH'},
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
 
@@ -293,6 +561,27 @@ class SalonRepository extends AbstractRepository {
         UnknownException(
           message: error.toString(),
           url: '$salonsEndpoint/$salonId',
+        ),
+      );
+    }
+  }
+
+  Future<Either<ApiException, void>> approveSalonRequest({
+    required String salonId,
+  }) async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: Endpoints.approveSalonRequest(salonId),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.approveSalonRequest(salonId),
         ),
       );
     }
@@ -1730,5 +2019,444 @@ class SalonRepository extends AbstractRepository {
     );
 
     return _timezoneService.formatToServerTime(salonLocal);
+  }
+
+  /// Get the salon's public invitation URL.
+  ///
+  /// Returns the invitation URL string that can be shared for users to join the salon.
+  Future<Either<ApiException, String>> getSalonPublicInvitationUrl() async {
+    final String endpoint = '$salonsEndpoint/urls/invitations';
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+      );
+
+      final String? url = response.data?['full_url'];
+      if (url == null) {
+        return Left<ApiException, String>(
+          UnknownException(
+            message: 'Invalid response: missing url',
+            url: endpoint,
+          ),
+        );
+      }
+
+      return Right<ApiException, String>(url);
+    } on ApiException catch (error) {
+      return Left<ApiException, String>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, String>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Get list of salon invitations.
+  ///
+  /// Returns a list of invitations sent by the salon to users as `InvitationRequest` models.
+  Future<Either<ApiException, List<InvitationRequest>>>
+  getSalonInvitations() async {
+    final String endpoint = '${Endpoints.users}/invitations';
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+      );
+
+      final List<dynamic>? data = response.data?['data'] as List<dynamic>?;
+      if (data == null) {
+        return const Right<ApiException, List<InvitationRequest>>(
+          <InvitationRequest>[],
+        );
+      }
+
+      final List<InvitationRequest> invitations = data
+          .map(
+            (dynamic e) =>
+                InvitationRequest.fromResponse(e as Map<String, dynamic>),
+          )
+          .toList();
+
+      return Right<ApiException, List<InvitationRequest>>(invitations);
+    } on ApiException catch (error) {
+      logger.e('Error while fetching salon invitations', error: error);
+      return Left<ApiException, List<InvitationRequest>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Unknown error while fetching salon invitations',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, List<InvitationRequest>>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Get list of invitations for the current user.
+  ///
+  /// Returns a list of invitations the user has received from salons as `InvitationRequest` models.
+  Future<Either<ApiException, List<InvitationRequest>>>
+  getUserInvitations() async {
+    final String endpoint = '$salonsEndpoint/invitations';
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+      );
+
+      final List<dynamic>? data = response.data?['data'] as List<dynamic>?;
+      if (data == null) {
+        return const Right<ApiException, List<InvitationRequest>>(
+          <InvitationRequest>[],
+        );
+      }
+
+      final List<InvitationRequest> invitations = data
+          .map(
+            (dynamic e) =>
+                InvitationRequest.fromResponse(e as Map<String, dynamic>),
+          )
+          .toList();
+
+      return Right<ApiException, List<InvitationRequest>>(invitations);
+    } on ApiException catch (error) {
+      logger.e('Error while fetching user invitations', error: error);
+      return Left<ApiException, List<InvitationRequest>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while fetching user invitations',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, List<InvitationRequest>>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Get a salon invitation by its private code or URL.
+  ///
+  /// The [code] is typically the private identifier or URL fragment
+  /// shared by the salon. This method returns the corresponding
+  /// [InvitationRequest] when available.
+  Future<Either<ApiException, InvitationRequest>> getInvitationByPrivateCode({
+    required String code,
+  }) async {
+    final String endpoint = '$salonsEndpoint/invitations/invitation';
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{'private_url': code}),
+      );
+
+      final Map<String, dynamic>? data =
+          response.data?['data'] as Map<String, dynamic>?;
+      if (data == null) {
+        return Left<ApiException, InvitationRequest>(
+          UnknownException(
+            message: LocaleKeys.error_happened.tr(),
+            url: endpoint,
+          ),
+        );
+      }
+
+      final InvitationRequest invitation = InvitationRequest.fromResponse(data);
+      return Right<ApiException, InvitationRequest>(invitation);
+    } on ApiException catch (error) {
+      return Left<ApiException, InvitationRequest>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, InvitationRequest>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Normalize and build a `Salon` from a loose/legacy map shape.
+  /// Handles: int id, alternate image keys, string `location` → `PlaceGeometry`,
+  /// literal `"null"` address_description, and provides safe defaults.
+  Salon _salonFromLooseMap(Map<String, dynamic> src) {
+    final Map<String, dynamic> m = Map<String, dynamic>.from(src);
+
+    final String? id = m['id']?.toString();
+    final String name = (m['name'] ?? m['title'])?.toString() ?? '';
+
+    final String? imageRaw =
+        (m['image'] ?? m['image_path'] ?? m['img'] ?? m['img_url'])?.toString();
+    final String? imagePath = (imageRaw?.trim().isNotEmpty ?? false)
+        ? imageRaw
+        : null;
+
+    // Treat literal "null" (string) address_description as absent when present
+    if (m['address_description'] is String &&
+        (m['address_description'] as String).trim().toLowerCase() == 'null') {
+      m.remove('address_description');
+    }
+
+    PlaceGeometry? placeGeometry;
+    final dynamic locRaw = m['location'] ?? m['place_geometry'];
+    if (locRaw != null) {
+      if (locRaw is String && locRaw.isNotEmpty) {
+        try {
+          placeGeometry = PlaceGeometry.fromString(locRaw);
+        } catch (_) {
+          // fall back to null
+        }
+      } else if (locRaw is Map) {
+        placeGeometry = PlaceGeometry.fromJson(
+          Map<String, dynamic>.from(locRaw),
+        );
+      }
+    }
+
+    final List<WeekDay> weekDays = (m['week_days'] is List)
+        ? List<WeekDay>.from(
+            (m['week_days'] as List).map((x) => WeekDay.fromMap(x)),
+          )
+        : <WeekDay>[];
+
+    final List<String> specialists = (m['specialists'] is List)
+        ? List<String>.from((m['specialists'] as List).map((e) => e.toString()))
+        : <String>[];
+
+    final List<String> services = (m['services'] is List)
+        ? List<String>.from((m['services'] as List).map((e) => e.toString()))
+        : <String>[];
+
+    final List<String> servicesPackages = (m['services_packages'] is List)
+        ? List<String>.from(
+            (m['services_packages'] as List).map((e) => e.toString()),
+          )
+        : <String>[];
+
+    final List<User>? users = (m['users'] is List)
+        ? List<User>.from(
+            (m['users'] as List).map(
+              (x) => User.fromJson(x as Map<String, dynamic>),
+            ),
+          )
+        : null;
+
+    final SubscriptionRecord? subscription = m['subscription'] is Map
+        ? SubscriptionRecord.fromJson(m['subscription'])
+        : null;
+
+    final MembershipRecord? membership =
+        (m['membership'] is Map && (m['membership'] as Map).isNotEmpty)
+        ? MembershipRecord.fromJson(m['membership'])
+        : null;
+
+    return Salon(
+      id: id,
+      name: name,
+      status: SalonStatus.fromString(m['status']?.toString() ?? 'active'),
+      organizationId: m['organization_id']?.toString(),
+      organizationStatus: SalonStatus.fromString(
+        m['organization_status']?.toString() ?? 'active',
+      ),
+      imagePath: imagePath,
+      commercialRegisterUrl:
+          m['commercial_register_url']?.toString() ??
+          m['commercial_register']?.toString(),
+      countryCode: m['country_code']?.toString() ?? m['country']?.toString(),
+      specialists: specialists,
+      users: users,
+      services: services,
+      servicesPackages: servicesPackages,
+      weekDays: weekDays,
+      placeGeometry: placeGeometry,
+      subscription: subscription,
+      membership: membership,
+    );
+  }
+
+  /// Get a salon by its public code or URL.
+  ///
+  /// The [code] is typically the public identifier or URL fragment
+  /// shared by the salon. This method returns the corresponding
+  /// [Salon] when available.
+  Future<Either<ApiException, Salon>> getSalonByPublicCode({
+    required String code,
+  }) async {
+    final String endpoint = '$salonsEndpoint/url/public';
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+        queryParameters: <String, dynamic>{'url': code},
+      );
+
+      final dynamic resp = response.data ?? <String, dynamic>{};
+      logger.d('getSalonByPublicCode response: $resp');
+
+      // Try to parse with the flexible response mapper first (handles JSON:API or other shapes)
+      try {
+        final Salon salon = Salon.fromResponse(resp);
+        logger.i('getSalonByPublicCode: parsed via Salon.fromResponse');
+        return Right<ApiException, Salon>(salon);
+      } catch (e, st) {
+        logger.w(
+          'Salon.fromResponse failed, attempting fallback parsing',
+          error: e,
+          stackTrace: st,
+        );
+      }
+
+      // If the API returned a `data` map with direct fields (legacy/simple shape), try Salon.fromMap
+      final Map<String, dynamic>? dataMap = (resp is Map && resp['data'] is Map)
+          ? Map<String, dynamic>.from(resp['data'] as Map)
+          : (resp is Map<String, dynamic> ? resp : null);
+
+      if (dataMap != null) {
+        try {
+          final Salon salon = _salonFromLooseMap(dataMap);
+          logger.i('getSalonByPublicCode: parsed via _salonFromLooseMap');
+          return Right<ApiException, Salon>(salon);
+        } catch (e, st) {
+          logger.w('Failed to parse loose salon map', error: e, stackTrace: st);
+          return Left<ApiException, Salon>(
+            UnknownException(
+              message: LocaleKeys.error_happened.tr(),
+              url: endpoint,
+            ),
+          );
+        }
+      }
+
+      logger.w(
+        'getSalonByPublicCode: unexpected response shape, unable to parse',
+      );
+      return Left<ApiException, Salon>(
+        UnknownException(
+          message: LocaleKeys.error_happened.tr(),
+          url: endpoint,
+        ),
+      );
+    } on ApiException catch (error) {
+      return Left<ApiException, Salon>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, Salon>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Send a join request to a salon
+  ///
+  Future<Either<ApiException, void>> sendJoinSalonRequest({
+    required String url,
+  }) async {
+    final String endpoint = '${Endpoints.users}/invitations/join';
+
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{'url': url}),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Manage a user invitation (accept/reject).
+  ///
+  /// Parameters:
+  /// - [invitationId] is the ID of the invitation to manage.
+  /// - [action] is the action to perform ('accept' or 'reject').
+  Future<Either<ApiException, void>> manageUserInvitation({
+    required String invitationId,
+    required InvitationRequestResponse action,
+  }) async {
+    const String endpoint = '${Endpoints.users}/invitations/manage';
+
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'private_url': invitationId,
+          'action': action.name,
+        }),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// Manage a salon invitation (accept/reject).
+  ///
+  /// Parameters:
+  /// - [invitationId] is the ID of the invitation to manage.
+  /// - [action] is the action to perform ('accept' or 'reject').
+  Future<Either<ApiException, void>> manageSalonInvitation({
+    required String invitationId,
+    required InvitationRequestResponse action,
+  }) async {
+    final String endpoint = '$salonsEndpoint/invitations/manage';
+
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'invitation_id': invitationId,
+          'action': action.name,
+        }),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
+  }
+
+  /// User selects an active salon.
+  ///
+  /// Parameters:
+  /// - [salonId] is the ID of the salon to set as active.
+  Future<Either<ApiException, void>> selectActiveSalon({
+    required String salonId,
+  }) async {
+    const String endpoint = '${Endpoints.users}/salons/active';
+
+    try {
+      await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: FormData.fromMap(<String, dynamic>{'salon_id': salonId}),
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      Sentry.captureException(error, stackTrace: stackTrace);
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: endpoint),
+      );
+    }
   }
 }

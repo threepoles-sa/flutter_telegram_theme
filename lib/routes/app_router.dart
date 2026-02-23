@@ -10,6 +10,10 @@ import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/update_phone_number_view.dart';
 import 'package:salon_template/modules/base_view/base_view.dart';
+import 'package:salon_template/modules/branches/branches_base_view.dart';
+import 'package:salon_template/modules/join_salon/join_salon_view.dart';
+import 'package:salon_template/modules/branches/branches_view.dart';
+import 'package:salon_template/modules/public_registration/public_registration_view.dart';
 import 'package:salon_template/modules/create_post/create_post_view.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/feedback_view.dart';
@@ -20,6 +24,8 @@ import 'package:salon_template/modules/lists/lists_view_base.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/account_information_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/app_settings_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/views/invitation_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/organizations_to_user_join_requests/views/organizations_to_user_join_requests_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/users_to_organization_join_requests/users_to_organization_join_requests_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/opening_hours_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/pos_management/pos_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_management_base_view.dart';
@@ -44,6 +50,7 @@ import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentat
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/onboarding_view.dart';
 import 'package:salon_template/modules/post_details/post_details_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
@@ -64,6 +71,8 @@ import 'package:salon_template/modules/terms_conditions/terms_and_conditions_vie
 import 'package:salon_template/modules/appearance/appearance_view.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/routes/guards/auth_route_guard.dart';
+import 'package:salon_template/routes/guards/salon_code_join_guard.dart';
+import 'package:salon_template/routes/guards/salon_code_registration_guard.dart';
 import 'package:salon_template/routes/guards/check_data_guard.dart';
 import 'package:salon_template/routes/guards/complete_account_guard.dart';
 import 'package:salon_template/routes/guards/new_reservation_guard.dart';
@@ -137,7 +146,49 @@ class AppRouter extends RootStackRouter {
       page: SwitchAccountRoute.page,
       path: _switchAccountPathRoot,
       guards: <AutoRouteGuard>[CheckDataGuard(), SwitchAccountGuard()],
-    ), // New Reservation
+    ),
+
+    AutoRoute(
+      page: PublicRegistrationRoute.page,
+      path: DeepLinks.publicRegistration,
+      guards: <AutoRouteGuard>[CheckDataGuard()],
+    ),
+
+    AutoRoute(
+      page: JoinSalonRoute.page,
+      path: '/${DeepLinks.joinSalon}',
+      guards: <AutoRouteGuard>[CheckDataGuard(), AuthRouteGuard()],
+    ),
+
+    // Ensure deep-links to /branches with salon_code are intercepted for
+    // authenticated and unauthenticated users by matching the path at the
+    // top level first.
+    AutoRoute(
+      page: BranchesBaseRoute.page,
+      path: '/${DeepLinks.branches}',
+      guards: <AutoRouteGuard>[
+        CheckDataGuard(),
+        SalonCodeJoinGuard(),
+        SalonCodeRegistrationGuard(),
+      ],
+      children: <AutoRoute>[
+        AutoRoute(
+          page: BranchesRoute.page,
+          initial: true,
+          guards: <AutoRouteGuard>[SalonCodeJoinGuard()],
+        ),
+        AutoRoute(
+          page: OrganizationsToUserJoinRequestsRoute.page,
+          path: DeepLinks.organizationsToUserJoinRequests,
+        ),
+        AutoRoute(
+          page: UsersToOrganizationJoinRequestsRoute.page,
+          path: DeepLinks.usersToOrganizationJoinRequests,
+        ),
+      ],
+    ),
+
+    // New Reservation
     // **************************
     // * App Routes             *
     // **************************
@@ -145,12 +196,39 @@ class AppRouter extends RootStackRouter {
       page: BaseRoute.page,
       path: '/',
       guards: <AutoRouteGuard>[
+        SalonCodeJoinGuard(),
+        SalonCodeRegistrationGuard(),
         CheckDataGuard(),
         AuthRouteGuard(),
         CompleteAccountGuard(),
       ],
       children: <AutoRoute>[
         AutoRoute(page: HomeRoute.page),
+        AutoRoute(page: JoinSalonRoute.page, path: DeepLinks.joinSalon),
+        AutoRoute(
+          page: UsersToOrganizationJoinRequestsRoute.page,
+          path: DeepLinks.usersToOrganizationJoinRequests,
+        ),
+        AutoRoute(
+          page: BranchesBaseRoute.page,
+          path: DeepLinks.branches,
+          guards: <AutoRouteGuard>[CheckDataGuard(), SalonCodeJoinGuard()],
+          children: <AutoRoute>[
+            AutoRoute(
+              page: BranchesRoute.page,
+              initial: true,
+              guards: <AutoRouteGuard>[SalonCodeJoinGuard()],
+            ),
+            AutoRoute(
+              page: OrganizationsToUserJoinRequestsRoute.page,
+              path: DeepLinks.organizationsToUserJoinRequests,
+            ),
+            AutoRoute(
+              page: UsersToOrganizationJoinRequestsRoute.page,
+              path: DeepLinks.usersToOrganizationJoinRequests,
+            ),
+          ],
+        ),
 
         AutoRoute(
           page: NewReservationRoute.page,
@@ -183,7 +261,7 @@ class AppRouter extends RootStackRouter {
           children: <AutoRoute>[
             // Home tab
             AutoRoute(page: HomeRoute.page, path: 'home', initial: true),
-
+            AutoRoute(page: JoinSalonRoute.page, path: DeepLinks.joinSalon),
             // Reservation Management
             AutoRoute(
               page: ReservationManagementBaseRoute.page,

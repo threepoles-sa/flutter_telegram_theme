@@ -119,16 +119,18 @@ class SummaryStatTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Center(
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              margin: const EdgeInsets.only(top: 4),
-              decoration: BoxDecoration(
-                color: containerColor,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Center(
-                child: iconWidget ?? Icon(icon, size: 18, color: iconColor),
+          Skeleton.shade(
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                margin: const EdgeInsets.only(top: 4),
+                decoration: BoxDecoration(
+                  color: containerColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Center(
+                  child: iconWidget ?? Icon(icon, size: 18, color: iconColor),
+                ),
               ),
             ),
           ),

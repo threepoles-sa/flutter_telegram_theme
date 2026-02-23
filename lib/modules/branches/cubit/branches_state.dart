@@ -1,0 +1,102 @@
+part of 'branches_cubit.dart';
+
+class BranchesState extends Equatable {
+  final RequestStatus status;
+  final RequestStatus searchRequestStatus;
+  final List<Organization>? organizations;
+  final List<Organization>? filteredOrganizations;
+  final String searchQuery;
+  final String? errorMessage;
+  final String? expandedOrganizationId;
+  final String? switchingBranchId;
+  final RequestStatus joinStatus;
+  final List<InvitationRequest> salonInvitations;
+  final List<InvitationRequest> userInvitations;
+  final bool hasNewInvitations;
+
+  /// Whether the accept action is currently in progress for the pending invitation.
+  final bool isAcceptingInvitation;
+
+  /// Whether the reject action is currently in progress for the pending invitation.
+  final bool isRejectingInvitation;
+
+  /// The fetched invitation response that is currently being processed (e.g. user just accepted/declined an invite and we're waiting for API response). This is used to show a loading state on the specific invitation card in the UI.
+  final InvitationRequest? pendingInvitationResponse;
+
+  const BranchesState({
+    this.status = RequestStatus.initial,
+    this.searchRequestStatus = RequestStatus.initial,
+    this.organizations,
+    this.filteredOrganizations,
+    this.searchQuery = '',
+    this.errorMessage,
+    this.expandedOrganizationId,
+    this.switchingBranchId,
+    this.joinStatus = RequestStatus.initial,
+    this.salonInvitations = const <InvitationRequest>[],
+    this.userInvitations = const <InvitationRequest>[],
+    this.hasNewInvitations = false,
+    this.isAcceptingInvitation = false,
+    this.isRejectingInvitation = false,
+    this.pendingInvitationResponse,
+  });
+
+  BranchesState copyWith({
+    RequestStatus? status,
+    RequestStatus? searchRequestStatus,
+    List<Organization>? organizations,
+    List<Organization>? filteredOrganizations,
+    String? searchQuery,
+    String? errorMessage,
+    bool clearErrorMessage = false,
+    String? expandedOrganizationId,
+    String? switchingBranchId,
+    bool clearSwitchingBranchId = false,
+    RequestStatus? joinStatus,
+    List<InvitationRequest>? salonInvitations,
+    List<InvitationRequest>? userInvitations,
+    bool? hasNewInvitations,
+    bool? isAcceptingInvitation,
+    bool? isRejectingInvitation,
+    InvitationRequest? pendingInvitationResponse,
+  }) => BranchesState(
+    status: status ?? this.status,
+    searchRequestStatus: searchRequestStatus ?? this.searchRequestStatus,
+    organizations: organizations ?? this.organizations,
+    filteredOrganizations: filteredOrganizations ?? this.filteredOrganizations,
+    searchQuery: searchQuery ?? this.searchQuery,
+    errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
+    expandedOrganizationId:
+        expandedOrganizationId ?? this.expandedOrganizationId,
+    switchingBranchId: clearSwitchingBranchId
+        ? null
+        : switchingBranchId ?? this.switchingBranchId,
+    joinStatus: joinStatus ?? this.joinStatus,
+    salonInvitations: salonInvitations ?? this.salonInvitations,
+    userInvitations: userInvitations ?? this.userInvitations,
+    hasNewInvitations: hasNewInvitations ?? this.hasNewInvitations,
+    isAcceptingInvitation: isAcceptingInvitation ?? this.isAcceptingInvitation,
+    isRejectingInvitation: isRejectingInvitation ?? this.isRejectingInvitation,
+    pendingInvitationResponse:
+        pendingInvitationResponse ?? this.pendingInvitationResponse,
+  );
+
+  @override
+  List<Object?> get props => <Object?>[
+    status,
+    searchRequestStatus,
+    organizations,
+    filteredOrganizations,
+    searchQuery,
+    errorMessage,
+    expandedOrganizationId,
+    switchingBranchId,
+    joinStatus,
+    salonInvitations,
+    userInvitations,
+    hasNewInvitations,
+    isAcceptingInvitation,
+    isRejectingInvitation,
+    pendingInvitationResponse,
+  ];
+}

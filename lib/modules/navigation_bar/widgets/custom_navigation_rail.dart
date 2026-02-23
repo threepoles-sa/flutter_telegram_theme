@@ -28,7 +28,6 @@ class CustomNavigationRail extends StatefulWidget {
     required this.currentIndex,
     required this.pageController,
     required this.user,
-    required this.salon,
     required this.onIndexChanged,
     required this.canViewAppointments,
     required this.canViewPurchases,
@@ -38,7 +37,6 @@ class CustomNavigationRail extends StatefulWidget {
   final int currentIndex;
   final TabsRouter pageController;
   final User user;
-  final Salon salon;
   final ValueChanged<int> onIndexChanged;
   final bool canViewAppointments;
   final bool canViewPurchases;
@@ -56,7 +54,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
 
   late User user;
-  late Salon salon;
+  Salon? salon;
   late int _currentIndex;
 
   int _pageCount() {
@@ -70,7 +68,6 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   void initState() {
     super.initState();
     user = widget.user;
-    salon = widget.salon;
     _currentIndex = widget.currentIndex;
     final int pages = _pageCount();
     if (_currentIndex < 0 || _currentIndex >= pages) {
@@ -83,9 +80,6 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.user != widget.user) {
       user = widget.user;
-    }
-    if (oldWidget.salon != widget.salon) {
-      salon = widget.salon;
     }
     if (widget.currentIndex != oldWidget.currentIndex) {
       _currentIndex = widget.currentIndex;
@@ -337,9 +331,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   }
 
   Widget _buildProfileIcon({required bool isSelected}) {
-    final String? imageUrl = user.roles.any((r) => r.isAdmin)
-        ? salon.imagePath
-        : user.imgUrl;
+    final String? imageUrl = user.imgUrl;
 
     final bool hasImage = imageUrl?.isNotEmpty ?? false;
 

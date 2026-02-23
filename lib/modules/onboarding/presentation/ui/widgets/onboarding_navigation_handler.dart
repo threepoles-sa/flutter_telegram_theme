@@ -13,6 +13,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_screen_config.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:salon_template/modules/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:salon_template/modules/onboarding/presentation/screens/onboarding_screen_builder.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
@@ -57,7 +58,14 @@ class OnboardingNavigationHandler {
                 },
               ),
             );
-            cubit.nextScreen();
+
+            // For branch/organization flows, registration happens on step1
+            if (registerCubit1.flowType == OnboardingFlowType.newBranch ||
+                registerCubit1.flowType == OnboardingFlowType.newOrganization) {
+              await registerCubit1.registerSalon(context);
+            } else {
+              cubit.nextScreen();
+            }
           }
         } else {
           cubit.nextScreen();
@@ -119,6 +127,7 @@ class OnboardingNavigationHandler {
                 _eventTags.completeAccountNameNextClicked,
                 properties: <String, dynamic>{
                   'image_url': completeAccountCubit1.state.logo?.path ?? '',
+                  'name': completeAccountCubit1.state.userName ?? '',
                   'salon_name': completeAccountCubit1.state.salonName ?? '',
                 },
               ),
@@ -214,16 +223,22 @@ class OnboardingNavigationHandler {
             return;
           }
 
-          // Update salon status to active in memory so guard doesn't redirect back
+          // Update salon status *and* organizationStatus to active in memory
+          // so route guards (which check organizationStatus) won't redirect back
           final Salon? currentSalon = appServices.salon;
           if (currentSalon != null) {
             await appServices.updateSalon(
-              currentSalon.copyWith(status: SalonStatus.active),
+              currentSalon.copyWith(
+                status: SalonStatus.active,
+                organizationStatus: SalonStatus.active,
+              ),
             );
           }
 
           GetIt.I.get<CacheBase>().removeKey('onboarding_status');
-          context.router.replace(NavigationBarRoute());
+          context.router.root.replaceAll(<PageRouteInfo<Object?>>[
+            BaseRoute(children: <PageRouteInfo<Object?>>[NavigationBarRoute()]),
+          ]);
           return;
         }
 
