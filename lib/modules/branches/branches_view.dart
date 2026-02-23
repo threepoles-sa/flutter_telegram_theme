@@ -714,8 +714,10 @@ class _BranchesViewState extends State<BranchesView> {
                                       activeBranchId: _appServices.salon?.id,
                                       organization: org,
                                       isExpanded:
+                                          state.activeOrganization?.id ==
+                                              org.id ||
                                           state.expandedOrganizationId ==
-                                          org.id,
+                                              org.id,
                                       onSelect: () async {
                                         if (org.id.isNotBlank) {
                                           await context
