@@ -564,19 +564,22 @@
         dispose: stopAutoProgress,
       };
     })();
+  </script>
 
+  <script>
     window.addEventListener("load", function (ev) {
-      // Download main.dart.js (new API)
-      _flutter.loader.load().then(function (engineInitializer) {
-        window.splashLoadingController?.markAll("success");
-        window.splashLoadingController?.stopAutoProgress();
-        engineInitializer.initializeEngine().then(function (appRunner) {
-          window.splashLoadingController?.setStepState(
+      // Download main.dart.js via entrypoint loader; service worker handled automatically.
+      _flutter.loader.loadEntrypoint({
+        onEntrypointLoaded: function (engineInitializer) {
+          window.splashLoadingController?.markAll("success");
+          window.splashLoadingController?.stopAutoProgress(); window.splashLoadingController?.setStepState(
             "preparingPages",
             "loading"
           );
-          appRunner.runApp();
-        });
+          engineInitializer.initializeEngine().then(function (appRunner) {
+            appRunner.runApp();
+          });
+        },
       });
     });
   </script>
