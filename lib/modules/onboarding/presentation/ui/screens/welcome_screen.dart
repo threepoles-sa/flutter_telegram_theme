@@ -441,7 +441,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                 'phone_${backFromValueProp ? 1 : 0}',
                               ),
                               delay: effectiveDelay(
-                                const Duration(milliseconds: 400),
+                                Duration(milliseconds: _isAnimatingMode ? 600 : 400),
                                 backFromValueProp,
                               ),
                               startAnimation: _isLoginMode,
@@ -453,10 +453,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             // mode so that after swapping the staggered delays match
                             // the visual order.
                             final Duration loginDelayBase = _isLoginMode
-                                ? const Duration(milliseconds: 260)
+                                ? Duration(milliseconds: _isAnimatingMode ? 500 : 260)
                                 : const Duration(milliseconds: 100);
                             final Duration registerDelayBase = _isLoginMode
-                                ? const Duration(milliseconds: 100)
+                                ? Duration(milliseconds: _isAnimatingMode ? 400 : 100)
                                 : const Duration(milliseconds: 260);
 
                             // determine which button is shown first in the current layout
@@ -553,17 +553,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                           AnalyticsEvent(_eventTags.loginClick),
                                         );
 
-                                        setState(() {
-                                          _isAnimatingMode = true;
-                                        });
-
-                                        // run hide animation
-                                        await _hideController.forward();
-
-                                        if (!context.mounted) {
-                                          return;
-                                        }
-
                                         // Track login_screen event
                                         _eventSender?.addEvent(
                                           AnalyticsEvent(
@@ -571,15 +560,28 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                           ),
                                         );
 
+                                        setState(() {
+                                          _isAnimatingMode = true;
+                                        });
+
+                                        // run hide animation (300ms)
+                                        await _hideController.forward();
+
+                                        if (!context.mounted) {
+                                          return;
+                                        }
+
                                         // persist mode in cubit so returning preserves it
                                         context
                                             .read<OnboardingCubit>()
                                             .setWelcomeLoginMode(true);
+
+                                        // Set _isLoginMode AFTER hiding to swap animation keys natively
                                         setState(() {
                                           _isLoginMode = true;
                                         });
 
-                                        // allow staggered phone/buttons to animate in
+                                        // allow staggered phone/buttons to init with highspeed mode before resetting
                                         await Future<void>.delayed(
                                           const Duration(milliseconds: 20),
                                         );
