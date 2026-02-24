@@ -5,6 +5,7 @@ class BranchesState extends Equatable {
   final RequestStatus searchRequestStatus;
   final List<Organization>? organizations;
   final List<Organization>? filteredOrganizations;
+  final Organization? activeOrganization;
   final String searchQuery;
   final String? errorMessage;
   final String? expandedOrganizationId;
@@ -28,6 +29,7 @@ class BranchesState extends Equatable {
     this.searchRequestStatus = RequestStatus.initial,
     this.organizations,
     this.filteredOrganizations,
+    this.activeOrganization,
     this.searchQuery = '',
     this.errorMessage,
     this.expandedOrganizationId,
@@ -46,6 +48,7 @@ class BranchesState extends Equatable {
     RequestStatus? searchRequestStatus,
     List<Organization>? organizations,
     List<Organization>? filteredOrganizations,
+    Organization? activeOrganization,
     String? searchQuery,
     String? errorMessage,
     bool clearErrorMessage = false,
@@ -64,6 +67,7 @@ class BranchesState extends Equatable {
     searchRequestStatus: searchRequestStatus ?? this.searchRequestStatus,
     organizations: organizations ?? this.organizations,
     filteredOrganizations: filteredOrganizations ?? this.filteredOrganizations,
+    activeOrganization: activeOrganization ?? this.activeOrganization,
     searchQuery: searchQuery ?? this.searchQuery,
     errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
     expandedOrganizationId:
@@ -87,6 +91,7 @@ class BranchesState extends Equatable {
     searchRequestStatus,
     organizations,
     filteredOrganizations,
+    activeOrganization,
     searchQuery,
     errorMessage,
     expandedOrganizationId,

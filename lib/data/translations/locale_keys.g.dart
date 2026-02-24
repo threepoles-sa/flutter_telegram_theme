@@ -295,6 +295,7 @@ abstract class  LocaleKeys {
   static const i_will_restart_later = 'i_will_restart_later';
   static const app_language = 'app_language';
   static const change_app_language = 'change_app_language';
+  static const choose_branch = 'choose_branch';
   static const change_branch = 'change_branch';
   static const change_salon = 'change_salon';
   static const switch_salon = 'switch_salon';

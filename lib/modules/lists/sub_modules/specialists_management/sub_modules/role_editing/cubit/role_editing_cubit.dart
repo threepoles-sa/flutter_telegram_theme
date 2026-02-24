@@ -27,6 +27,27 @@ class RoleEditingCubit extends Cubit<RoleEditingState> {
     salonId: '',
   );
 
+  /// Called when the list of roles available for assignment is loaded.
+  ///
+  /// If the current user does *not* have a premium subscription and there
+  /// are no roles selected yet, we automatically pick the specialist role
+  /// (if present) so that non-premium users always start with a valid
+  /// selection. This keeps the view layer slim; the widgets simply inform
+  /// the cubit about the available roles and subscription status.
+  void handleAvailableRoles(List<UserRole> availableRoles, bool hasPremium) {
+    if (hasPremium) return;
+    if (state.selectedRoles.isNotEmpty) return;
+
+    try {
+      final UserRole specialistRole =
+          availableRoles.firstWhere((r) => r.value == 'specialist');
+      // toggleRole will update state and emit; will no-op if already present
+      toggleRole(specialistRole);
+    } catch (_) {
+      // no specialist role available; nothing to auto‑select
+    }
+  }
+
   /// Toggle role selection
   void toggleRole(UserRole role) {
     final List<UserRole> updatedRoles = List<UserRole>.from(

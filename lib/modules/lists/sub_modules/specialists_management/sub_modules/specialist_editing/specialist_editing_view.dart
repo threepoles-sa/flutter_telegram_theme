@@ -14,7 +14,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:lottie/lottie.dart';
@@ -32,6 +31,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/role_editing/role_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -1244,15 +1244,49 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                     ) => InkWell(
                                       onTap: state.requestStatus.isLoading
                                           ? null
-                                          : () {
-                                              PremiumHelper.wrapMethodWithPremium(
-                                                () => context.appRouter.push(
+                                          : () async {
+                                              final User?
+                                              specialistForRolePicker = state
+                                                  .specialist
+                                                  ?.copyWith(
+                                                    roles: state.selectedRoles,
+                                                  );
+
+                                              if (isSetupFlow) {
+                                                await CustomBottomSheet.show(
+                                                  context,
+                                                  title: LocaleKeys
+                                                      .team_member_role
+                                                      .tr(),
+                                                  height: 700,
+                                                  widget:
+                                                      (
+                                                        BuildContext
+                                                        sheetContext,
+                                                      ) => RoleEditingView(
+                                                        specialist:
+                                                            specialistForRolePicker,
+                                                        preselectedRoles:
+                                                            state.selectedRoles,
+                                                        pickOnly: true,
+                                                        onRoleUpdated:
+                                                            (
+                                                              User updatedUser,
+                                                            ) => context
+                                                                .read<
+                                                                  SpecialistEditingCubit
+                                                                >()
+                                                                .updateRoles(
+                                                                  updatedUser
+                                                                      .roles,
+                                                                ),
+                                                      ),
+                                                );
+                                              } else {
+                                                await context.appRouter.push(
                                                   RoleEditingRoute(
-                                                    specialist: state.specialist
-                                                        ?.copyWith(
-                                                          roles: state
-                                                              .selectedRoles,
-                                                        ),
+                                                    specialist:
+                                                        specialistForRolePicker,
                                                     preselectedRoles:
                                                         state.selectedRoles,
                                                     pickOnly: !widget.isEditing,
@@ -1267,10 +1301,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                               updatedUser.roles,
                                                             ),
                                                   ),
-                                                ),
-                                                context: context,
-                                                openManageDirect: isSetupFlow,
-                                              );
+                                                );
+                                              }
                                             },
                                       child: Container(
                                         padding: const EdgeInsets.all(16),

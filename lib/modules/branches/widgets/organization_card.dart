@@ -254,13 +254,13 @@ class _OrganizationRow extends StatelessWidget {
                   alignment: AlignmentDirectional.bottomEnd,
                   child: actionType == OrganizationRowAction.expand
                       ? Skeleton.ignore(
-                          child: ElevatedButton(
+                          child: OutlinedButton(
                             onPressed: onSelect,
-                            style: ElevatedButton.styleFrom(
-                              fixedSize: const Size(100, 36),
+                            style: OutlinedButton.styleFrom(
+                              // fixedSize: const Size.fromHeight(100),
                               minimumSize: const Size(100, 36),
                             ),
-                            child: Text(LocaleKeys.enter.tr()),
+                            child: Text(LocaleKeys.choose_branch.tr()),
                           ),
                         )
                       : isActiveBranch
