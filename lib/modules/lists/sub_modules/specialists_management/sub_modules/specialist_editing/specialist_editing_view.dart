@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
@@ -2052,12 +2053,14 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
     await CustomBottomSheet.show(
       context,
       title: '',
-      height: 400,
+      height: 500,
       useRootNavigator: true,
       widget: (BuildContext sheetContext) {
         final TextTheme textTheme = sheetContext.textTheme;
 
         return Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             Expanded(
               child: Column(
@@ -2072,19 +2075,20 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                     height: 200,
                     filterQuality: FilterQuality.high,
                   ),
-                  Text(
-                    LocaleKeys.cannot_invite_user_other_salon.tr(),
-                    textAlign: TextAlign.center,
-                    style: textTheme.headlineMedium,
+                  Flexible(
+                    child: AutoSizeText(
+                      LocaleKeys.cannot_invite_user_other_salon.tr(),
+                      textAlign: TextAlign.center,
+                      softWrap: true,
+                      style: textTheme.headlineSmall,
+                      minFontSize: 12,
+                    ),
                   ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12.0,
-                vertical: 8.0,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: (() {
                 bool isInviteProcessing = false;
                 return StatefulBuilder(
