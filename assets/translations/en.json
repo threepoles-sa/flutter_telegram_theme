@@ -697,6 +697,8 @@
   "attach_the_commercial_register": "Attach the commercial register",
   "by_registering_you_agree_to": "By registering, you agree to",
   "please_enter_a_password_that_is_not_less_than_8_characters": "Please enter a password that is not less than 8 characters, and should not contain spaces.",
+  "salon_branch_name": "Salon branch name",
+  "please_enter_your_salon_branch_name": "Please enter your salon branch name",
   "you_should_attache_commercial_register": "You should attach the commercial register",
   "you_should_select_salon_location_on_map": "You should select salon location on map",
   "there_is_no_internet_connection": "There is no internet connection",
@@ -1574,6 +1576,7 @@
   "reservation_website_management": {
     "title": "Appointments Site",
     "current_link": "Current link",
+    "path_hint": "your-salon-key",
     "copy_link": "Copy link",
     "open_link": "Open link",
     "appearance": "Appearance",

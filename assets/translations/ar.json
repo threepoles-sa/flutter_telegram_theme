@@ -661,6 +661,8 @@
   "contract_change": "تغيير العقد",
   "or_you_can_use": "أو يمكنك إستخدام",
   "password": "كلمة المرور",
+  "salon_branch_name": "اسم فرع الصالون",
+  "please_enter_your_salon_branch_name": "الرجاء إدخال اسم فرع الصالون",
   "welcome_back": "أهلا بك من جديد",
   "change_theme": "تغيير نمط الألوان",
   "january": "يناير",
@@ -1576,6 +1578,7 @@
   "reservation_website_management": {
     "title": "موقع الحجوزات",
     "current_link": "الرابط الحالي",
+    "path_hint": "your-salon-key",
     "copy_link": "نسخ الرابط",
     "open_link": "فتح الرابط",
     "appearance": "المظهر",

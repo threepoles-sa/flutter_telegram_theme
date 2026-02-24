@@ -661,6 +661,8 @@
   "contract_change": "Pagbabago ng kontrata",
   "or_you_can_use": "O maaari mong gamitin ang",
   "password": "password",
+  "salon_branch_name": "Pangalan ng sangay ng salon",
+  "please_enter_your_salon_branch_name": "Mangyaring ilagay ang pangalan ng sangay ng salon",
   "welcome_back": "Maligayang pagbabalik",
   "change_theme": "Baguhin ang tema",
   "january": "Enero",
@@ -1551,6 +1553,7 @@
   "reservation_website_management": {
     "title": "Website ng mga appointment",
     "current_link": "Kasalukuyang link",
+    "path_hint": "your-salon-key",
     "copy_link": "Kopyahin ang link",
     "open_link": "Buksan ang link",
     "appearance": "Hitsura",

@@ -661,6 +661,8 @@
   "contract_change": "Sözleşme değişikliği",
   "or_you_can_use": "Veya kullanabilirsiniz",
   "password": "şifre",
+  "salon_branch_name": "Salon şube adı",
+  "please_enter_your_salon_branch_name": "Lütfen salon şube adınızı girin",
   "welcome_back": "Tekrar hoş geldiniz",
   "change_theme": "Temayı değiştir",
   "january": "Ocak",
@@ -1551,6 +1553,7 @@
   "reservation_website_management": {
     "title": "Randevu Sitesi",
     "current_link": "Geçerli bağlantı",
+    "path_hint": "your-salon-key",
     "copy_link": "Bağlantıyı kopyala",
     "open_link": "Bağlantıyı aç",
     "appearance": "Görünüm",

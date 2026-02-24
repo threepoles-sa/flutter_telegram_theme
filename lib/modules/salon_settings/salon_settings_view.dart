@@ -11,6 +11,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/app_shell_route_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -32,6 +33,7 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
@@ -465,43 +467,43 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                   //   ),
                                   // ),
 
-                                //   // 1.6 Enable book without service
-                                //   getSettingItem(
-                                //     titleWidget: RichText(
-                                //       maxLines: 2,
-                                //       text: TextSpan(
-                                //         text: LocaleKeys
-                                //             .enable_book_without_service
-                                //             .tr(),
-                                //         style: textTheme.bodyLarge,
-                                //         children: <InlineSpan>[
-                                //           WidgetSpan(
-                                //             child: Padding(
-                                //               padding: tooltipPadding,
-                                //               child: CustomTooltip(
-                                //                 message: LocaleKeys
-                                //                     .ability_to_create_new_reservation_without_selecting_service
-                                //                     .tr(),
-                                //               ),
-                                //             ),
-                                //           ),
-                                //         ],
-                                //       ),
-                                //     ),
-                                //     trailing: Switch(
-                                //       value: state
-                                //           .salonSettings
-                                //           .enableBookWithoutService,
-                                //       onChanged: (bool value) =>
-                                //           isEditingEnabled
-                                //           ? context
-                                //                 .read<SalonSettingsCubit>()
-                                //                 .changeEnableBookWithoutService(
-                                //                   value,
-                                //                 )
-                                //           : null,
-                                //     ),
-                                //   ),
+                                  //   // 1.6 Enable book without service
+                                  //   getSettingItem(
+                                  //     titleWidget: RichText(
+                                  //       maxLines: 2,
+                                  //       text: TextSpan(
+                                  //         text: LocaleKeys
+                                  //             .enable_book_without_service
+                                  //             .tr(),
+                                  //         style: textTheme.bodyLarge,
+                                  //         children: <InlineSpan>[
+                                  //           WidgetSpan(
+                                  //             child: Padding(
+                                  //               padding: tooltipPadding,
+                                  //               child: CustomTooltip(
+                                  //                 message: LocaleKeys
+                                  //                     .ability_to_create_new_reservation_without_selecting_service
+                                  //                     .tr(),
+                                  //               ),
+                                  //             ),
+                                  //           ),
+                                  //         ],
+                                  //       ),
+                                  //     ),
+                                  //     trailing: Switch(
+                                  //       value: state
+                                  //           .salonSettings
+                                  //           .enableBookWithoutService,
+                                  //       onChanged: (bool value) =>
+                                  //           isEditingEnabled
+                                  //           ? context
+                                  //                 .read<SalonSettingsCubit>()
+                                  //                 .changeEnableBookWithoutService(
+                                  //                   value,
+                                  //                 )
+                                  //           : null,
+                                  //     ),
+                                  //   ),
                                 ],
 
                                 // 1.7 The way to order services
@@ -782,6 +784,15 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                                 .saved_successfully
                                                 .tr(),
                                           );
+                                          // notify lists view
+                                          try {
+                                            final ListsCubit? listsCubit = GetIt
+                                                .I
+                                                .getSafe<ListsCubit>();
+                                            listsCubit?.refreshUserData();
+                                          } catch (_) {
+                                            // ignore errors
+                                          }
                                         }
                                       }
                                     },
