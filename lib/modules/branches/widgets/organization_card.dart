@@ -38,11 +38,13 @@ class OrganizationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = context.appTheme;
     final ColorScheme colorScheme = theme.colorScheme;
-    final Salon? salon = organization.defaultSalon;
+    final List<Salon> branches = organization.salons.toList();
+    final Salon? salon =
+        organization.defaultSalon ??
+        (branches.isNotEmpty ? branches.first : null);
     final String? imageUrl = salon?.imagePath;
     final bool hasImage = imageUrl?.isNotEmpty ?? false;
     final String address = salon?.placeGeometry?.address?.trim() ?? '';
-    final List<Salon> branches = organization.salons.toList();
     final bool hasManyBranches = branches.length > 1;
 
     return Skeletonizer(
@@ -268,9 +270,7 @@ class _OrganizationRow extends StatelessWidget {
                           width: 100,
                           height: 36,
                           alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
                             color: colorScheme.primaryContainer,
                             borderRadius: kDefaultRadius,
