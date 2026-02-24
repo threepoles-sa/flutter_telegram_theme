@@ -471,7 +471,12 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                 (
                                   ServicesManagementState previous,
                                   ServicesManagementState current,
-                                ) => previous.tabIndex != current.tabIndex,
+                                ) =>
+                                    previous.tabIndex != current.tabIndex ||
+                                    previous.selectedServices !=
+                                        current.selectedServices ||
+                                    previous.selectedServicePackages !=
+                                        current.selectedServicePackages,
                             builder: (BuildContext context, ServicesManagementState state) {
                               final bool isServicesTab = state.tabIndex == 0;
                               return Row(
@@ -489,7 +494,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                             initialPackages:
                                                 state.selectedServicePackages,
                                             onSubmitted: () {
-                                              this.context
+                                              context
                                                   .read<
                                                     ServicesManagementCubit
                                                   >()

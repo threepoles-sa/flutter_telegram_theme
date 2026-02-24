@@ -147,20 +147,32 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     List<Service>? initialServices,
     List<ServicesPackage>? initialPackages,
   }) async {
+    // if caller provided initial data we may want to display it while we
+    // fetch updated values, but we still want to show loading skeleton if the
+    // lists themselves are empty. to simplify we clear the drafts at the start
+    // of a fresh load so `null` indicates "waiting for network".
+    emit(
+      state.copyWith(
+        // explicit null resets
+        serviceDrafts: null,
+        packageDrafts: null,
+      ),
+    );
+
     if (initialServices != null || initialPackages != null) {
       emit(
         state.copyWith(
-          serviceDrafts: initialServices
-              ?.map(BulkEditableService.fromService)
-              .toList(),
-          packageDrafts: initialPackages
-              ?.map(BulkEditablePackage.fromPackage)
-              .toList(),
+          serviceDrafts: initialServices == null
+              ? null
+              : initialServices.map(BulkEditableService.fromService).toList(),
+          packageDrafts: initialPackages == null
+              ? null
+              : initialPackages.map(BulkEditablePackage.fromPackage).toList(),
         ),
       );
     }
 
-    // fetch from repository if none provided
+    // fetch from repository
     try {
       final List<Service> services = <Service>[];
       final List<ServicesPackage> packages = <ServicesPackage>[];
@@ -194,7 +206,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
       );
 
       logger.i(
-        'Services and packages loaded for bulk editing. Services loaded: ${state.serviceDrafts.length}, Packages loaded: ${state.packageDrafts.length}',
+        'Services and packages loaded for bulk editing. Services loaded: ${(state.serviceDrafts ?? const <BulkEditableService>[]).length}, Packages loaded: ${(state.packageDrafts ?? const <BulkEditablePackage>[]).length}',
       );
     } catch (e) {
       // ignore errors; view can show empty list
@@ -202,14 +214,17 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
   }
 
   Future<Either<String, void>> submitBulkChanges() async {
-    final List<BulkEditableService> changedServices = state.serviceDrafts
-        .where((BulkEditableService service) => service.isChanged)
-        .toList();
-    final List<BulkEditablePackage> changedPackages = state.packageDrafts
-        .where(
-          (BulkEditablePackage servicesPackage) => servicesPackage.isChanged,
-        )
-        .toList();
+    final List<BulkEditableService> changedServices =
+        (state.serviceDrafts ?? const <BulkEditableService>[])
+            .where((BulkEditableService service) => service.isChanged)
+            .toList();
+    final List<BulkEditablePackage> changedPackages =
+        (state.packageDrafts ?? const <BulkEditablePackage>[])
+            .where(
+              (BulkEditablePackage servicesPackage) =>
+                  servicesPackage.isChanged,
+            )
+            .toList();
     emit(
       state.copyWith(requestStatus: RequestStatus.loading, errorMessage: null),
     );
@@ -291,7 +306,13 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     bool? isActive,
     MultipartFile? image,
   }) {
-    final List<BulkEditableService> drafts = List.from(state.serviceDrafts);
+    final List<BulkEditableService>? currentDrafts = state.serviceDrafts;
+    if (currentDrafts == null || index < 0 || index >= currentDrafts.length) {
+      return;
+    }
+    final List<BulkEditableService> drafts = List<BulkEditableService>.from(
+      currentDrafts,
+    );
     drafts[index] = drafts[index].copyWith(
       name: name,
       price: price,
@@ -309,7 +330,13 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     bool? isActive,
     MultipartFile? image,
   }) {
-    final List<BulkEditablePackage> drafts = List.from(state.packageDrafts);
+    final List<BulkEditablePackage>? currentDrafts = state.packageDrafts;
+    if (currentDrafts == null || index < 0 || index >= currentDrafts.length) {
+      return;
+    }
+    final List<BulkEditablePackage> drafts = List<BulkEditablePackage>.from(
+      currentDrafts,
+    );
     drafts[index] = drafts[index].copyWith(
       name: name,
       price: price,

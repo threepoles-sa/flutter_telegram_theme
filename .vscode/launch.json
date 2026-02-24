@@ -8,8 +8,8 @@
             "flutterMode": "debug",
             "program": "lib/main_dev.dart",
             "args": [
-                // "--flavor",
-                // "dev",
+                "--flavor",
+                "dev",
                 "--web-port",
                 "5000"
             ]
