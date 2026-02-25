@@ -1664,5 +1664,8 @@
   "gallery": {
     "order": "Sırala",
     "order_images": "Resimleri Sırala"
-  }
+  },
+  "try_platform_message": "Platformu en iyi şekilde deneyimlemek için uygulamayı indirip tüm özelliklerin tadını çıkarmanızı öneririz.",
+  "download_app": "Uygulamayı indir",
+  "continue_in_browser": "Tarayıcıda devam et"
 }

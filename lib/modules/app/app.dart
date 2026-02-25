@@ -21,7 +21,6 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:world_countries/world_countries.dart';
 
-
 /// Custom ScrollBehavior to hide scrollbars globally for cleaner web UX.
 class NoScrollbarScrollBehavior extends MaterialScrollBehavior {
   const NoScrollbarScrollBehavior();

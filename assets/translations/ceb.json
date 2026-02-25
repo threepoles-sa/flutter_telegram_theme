@@ -1662,5 +1662,8 @@
   "gallery": {
     "order": "Han-ay",
     "order_images": "Han-ay ang mga imahe"
-  }
+  },
+  "try_platform_message": "Aron masulayan ang plataporma sa labing maayo nga kasinatian, girekomenda namo nga i-download ang app ug malingaw sa tibuuk nga mga bahin.",
+  "download_app": "I-download ang app",
+  "continue_in_browser": "Padayon sa browser"
 }

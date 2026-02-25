@@ -1692,5 +1692,8 @@ abstract class  LocaleKeys {
   static const home_premium_gift = 'home.premium_gift';
   static const home = 'home';
   static const plus_features = 'plus_features';
+  static const try_platform_message = 'try_platform_message';
+  static const download_app = 'download_app';
+  static const continue_in_browser = 'continue_in_browser';
 
 }

@@ -1664,5 +1664,8 @@
   "gallery": {
     "order": "Ayusin",
     "order_images": "Ayusin ang mga Larawan"
-  }
+  },
+  "try_platform_message": "Upang maranasan ang platform nang pinakamahusay, inirerekumenda naming i-download ang app at tamasahin ang lahat ng mga tampok.",
+  "download_app": "I-download ang app",
+  "continue_in_browser": "Magpatuloy sa browser"
 }
