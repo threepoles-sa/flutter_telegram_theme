@@ -43,6 +43,7 @@ import 'package:salon_template/widgets/language_selector_widget.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
 import 'package:salon_template/widgets/role_chips.dart';
+import 'package:salon_template/widgets/subscription_badge.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
@@ -56,6 +57,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
+import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -537,6 +539,8 @@ class ListsView extends StatelessWidget {
                   final Salon salon = state.salon;
                   final SubscriptionRecord? subscriptionRecord =
                       salon.subscription;
+                  final bool hasSubscription =
+                      subscriptionRecord != null && subscriptionRecord.isActive;
 
                   return ListView(
                     padding: const EdgeInsets.only(top: 20, bottom: 60),
@@ -546,27 +550,45 @@ class ListsView extends StatelessWidget {
                       CustomListTile(
                         backgroundColor: kWhiteColor.withAlpha(100),
                         selectable: false,
-                        leadingHeight: 100,
                         margin: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 8,
                         ),
-                        image: user.imgUrl.isBlank
-                            ? kPersonPlaceholder.image
-                            : CachedNetworkImageProvider(user.imgUrl ?? ''),
+                        leading: Align(
+                          alignment: Alignment.topCenter,
+                          child: Avatar(
+                            size: 60,
+                            imageUrl: user.imgUrl,
+                            name: user.name,
+                            border: hasSubscription
+                                ? Border.all(color: kOrangeColor200, width: 3)
+                                : null,
+                          ),
+                        ),
                         title: Expanded(
                           child: Row(
                             spacing: 12,
                             children: <Widget>[
+                              // Name and subscription badge
                               Expanded(
-                                child: Text(
-                                  user.name,
-                                  softWrap: true,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                                child: Row(
+                                  spacing: 12,
+                                  children: <Widget>[
+                                    Flexible(
+                                      child: Text(
+                                        user.name,
+                                        softWrap: true,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.titleLarge?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                    SubscriptionBadge(
+                                      hasSubscription: hasSubscription,
+                                    ),
+                                  ],
                                 ),
                               ),
 

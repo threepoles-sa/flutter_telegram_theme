@@ -127,6 +127,8 @@ const Color kRed100 = Color(0xFFFFECEB);
 
 // Orange shades
 const Color kOrangeColor = Color(0xFFFF9526);
+const Color kOrangeColor200 = Color(0xFFFFA629);
+const Color kOrangeColor300 = Color(0xFF996419); // darker shade added
 const Color kOrangeColor100 = Color(0xFFFFF4E9);
 
 // Pink shades

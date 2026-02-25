@@ -78,6 +78,7 @@ class BranchesCubit extends Cubit<BranchesState> {
     final Either<ApiException, List<Organization>> result =
         await salonRepository.getOrganizations(
           name: normalizedQuery.isEmpty ? null : normalizedQuery,
+          retrieveWithSubscriptions: true,
         );
 
     if (requestId != _latestOrganizationRequest) {
