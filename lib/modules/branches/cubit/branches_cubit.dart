@@ -103,14 +103,16 @@ class BranchesCubit extends Cubit<BranchesState> {
         }
       },
       (List<Organization> organizations) {
+        final Organization? activeOrg = organizations.activeOrganization(
+          currentSalon?.id ?? '',
+        );
         if (normalizedQuery.isEmpty) {
           emit(
             state.copyWith(
               status: RequestStatus.success,
               organizations: organizations,
-              expandedOrganizationId: organizations
-                  .activeOrganization(currentSalon?.id ?? '')
-                  ?.id,
+              expandedOrganizationId: activeOrg?.id,
+              activeOrganization: activeOrg,
               filteredOrganizations: null,
             ),
           );
@@ -119,9 +121,8 @@ class BranchesCubit extends Cubit<BranchesState> {
             state.copyWith(
               searchRequestStatus: RequestStatus.success,
               organizations: organizations,
-              expandedOrganizationId: organizations
-                  .activeOrganization(currentSalon?.id ?? '')
-                  ?.id,
+              expandedOrganizationId: activeOrg?.id,
+              activeOrganization: activeOrg,
               filteredOrganizations: null,
             ),
           );
@@ -133,7 +134,7 @@ class BranchesCubit extends Cubit<BranchesState> {
   /// Reload all data used by Branches module.
   /// This includes organizations list and invitations, and can optionally
   /// reset active search query to ensure full data is fetched.
-  Future<void> reloadAllData({bool resetSearch = true}) async {
+  Future<void> reloadAllData({bool resetSearch = false}) async {
     if (resetSearch) {
       emit(
         state.copyWith(

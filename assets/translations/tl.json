@@ -291,6 +291,7 @@
   "i_will_restart_later": "Ire-restart ko ang app mamaya",
   "app_language": "Wika ng app",
   "change_app_language": "Baguhin ang wika ng app",
+  "choose_branch": "Pumili ng sangay",
   "change_branch": "Palitan ang sangay",
   "change_salon": "Palitan ang salon",
   "switch_salon": "Lumipat ng salon",
@@ -1663,5 +1664,8 @@
   "gallery": {
     "order": "Ayusin",
     "order_images": "Ayusin ang mga Larawan"
-  }
+  },
+  "try_platform_message": "Upang maranasan ang platform nang pinakamahusay, inirerekumenda naming i-download ang app at tamasahin ang lahat ng mga tampok.",
+  "download_app": "I-download ang app",
+  "continue_in_browser": "Magpatuloy sa browser"
 }

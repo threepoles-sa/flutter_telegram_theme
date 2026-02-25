@@ -291,6 +291,7 @@
   "i_will_restart_later": "Je redémarrerai l'application plus tard",
   "app_language": "Langue de l'application",
   "change_app_language": "Changer la langue de l'application",
+  "choose_branch": "Choisir une succursale",
   "change_branch": "Changer de succursale",
   "change_salon": "Changer de salon",
   "switch_salon": "Changer de salon",
@@ -1663,5 +1664,8 @@
   "gallery": {
     "order": "Trier",
     "order_images": "Trier les images"
-  }
+  },
+  "try_platform_message": "Pour profiter pleinement de la plateforme, nous vous recommandons de télécharger l'application et de profiter de toutes les fonctionnalités.",
+  "download_app": "Télécharger l'application",
+  "continue_in_browser": "Continuer dans le navigateur"
 }

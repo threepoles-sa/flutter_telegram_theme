@@ -291,6 +291,7 @@
   "i_will_restart_later": "Akong i-restart ang app unya",
   "app_language": "Lengguwahe sa app",
   "change_app_language": "Usba ang lengguwahe sa app",
+  "choose_branch": "Pilia ang sanga",
   "change_branch": "Usba ang sanga",
   "change_salon": "Usba ang salon",
   "switch_salon": "Usba ang salon",
@@ -1661,5 +1662,8 @@
   "gallery": {
     "order": "Han-ay",
     "order_images": "Han-ay ang mga imahe"
-  }
+  },
+  "try_platform_message": "Aron masulayan ang plataporma sa labing maayo nga kasinatian, girekomenda namo nga i-download ang app ug malingaw sa tibuuk nga mga bahin.",
+  "download_app": "I-download ang app",
+  "continue_in_browser": "Padayon sa browser"
 }

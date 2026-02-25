@@ -62,10 +62,7 @@ class _BranchesViewState extends State<BranchesView> {
         return;
       }
 
-      _searchController.clear();
-      await (branchesCubit ?? context.read<BranchesCubit>()).reloadAllData(
-        resetSearch: true,
-      );
+      await (branchesCubit ?? context.read<BranchesCubit>()).reloadAllData();
     } catch (e, stackTrace) {
       logger.e('Error reloading branches', error: e, stackTrace: stackTrace);
     }
@@ -536,8 +533,7 @@ class _BranchesViewState extends State<BranchesView> {
                             try {
                               final BranchesCubit cubit = context
                                   .read<BranchesCubit>();
-                              _searchController.clear();
-                              await cubit.reloadAllData(resetSearch: true);
+                              await cubit.reloadAllData();
 
                               if (cubit.state.status.isFailure) {
                                 return IndicatorResult.fail;
@@ -718,8 +714,10 @@ class _BranchesViewState extends State<BranchesView> {
                                       activeBranchId: _appServices.salon?.id,
                                       organization: org,
                                       isExpanded:
+                                          state.activeOrganization?.id ==
+                                              org.id ||
                                           state.expandedOrganizationId ==
-                                          org.id,
+                                              org.id,
                                       onSelect: () async {
                                         if (org.id.isNotBlank) {
                                           await context

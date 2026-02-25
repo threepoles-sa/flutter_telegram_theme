@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -15,14 +16,31 @@ import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/home/cubit/home_cubit.dart';
 import 'package:salon_template/modules/home/models/promo_resource.dart';
 import 'package:salon_template/modules/home/widgets/home_widgets.dart';
+import 'package:salon_template/modules/home/helpers/download_app_helper.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 
 @RoutePage()
-class HomeView extends StatelessWidget {
+class HomeView extends StatefulWidget {
   const HomeView({super.key});
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  @override
+  void initState() {
+    super.initState();
+    // delegate toast logic to helper; it itself handles web check & once-per-session
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        showDownloadAppToast(context);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

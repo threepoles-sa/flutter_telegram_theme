@@ -38,11 +38,13 @@ class OrganizationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = context.appTheme;
     final ColorScheme colorScheme = theme.colorScheme;
-    final Salon? salon = organization.defaultSalon;
+    final List<Salon> branches = organization.salons.toList();
+    final Salon? salon =
+        organization.defaultSalon ??
+        (branches.isNotEmpty ? branches.first : null);
     final String? imageUrl = salon?.imagePath;
     final bool hasImage = imageUrl?.isNotEmpty ?? false;
     final String address = salon?.placeGeometry?.address?.trim() ?? '';
-    final List<Salon> branches = organization.salons.toList();
     final bool hasManyBranches = branches.length > 1;
 
     return Skeletonizer(
@@ -254,13 +256,13 @@ class _OrganizationRow extends StatelessWidget {
                   alignment: AlignmentDirectional.bottomEnd,
                   child: actionType == OrganizationRowAction.expand
                       ? Skeleton.ignore(
-                          child: ElevatedButton(
+                          child: OutlinedButton(
                             onPressed: onSelect,
-                            style: ElevatedButton.styleFrom(
-                              fixedSize: const Size(100, 36),
+                            style: OutlinedButton.styleFrom(
+                              // fixedSize: const Size.fromHeight(100),
                               minimumSize: const Size(100, 36),
                             ),
-                            child: Text(LocaleKeys.enter.tr()),
+                            child: Text(LocaleKeys.choose_branch.tr()),
                           ),
                         )
                       : isActiveBranch
@@ -268,9 +270,7 @@ class _OrganizationRow extends StatelessWidget {
                           width: 100,
                           height: 36,
                           alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
                             color: colorScheme.primaryContainer,
                             borderRadius: kDefaultRadius,

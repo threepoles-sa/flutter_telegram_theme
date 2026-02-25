@@ -289,6 +289,7 @@
   "i_will_restart_later": "I will restart the app later",
   "app_language": "App language",
   "change_app_language": "Change app language",
+  "choose_branch": "Choose branch",
   "change_branch": "Change branch",
   "change_salon": "Change salon",
   "switch_salon": "Switch salon",
@@ -1725,5 +1726,8 @@
       "activate": "Activate gift"
     }
   },
-  "plus_features": "Shareek Plus benefits"
+  "plus_features": "Shareek Plus benefits",
+  "try_platform_message": "To experience the platform with the best experience, we recommend downloading the app and enjoying all features.",
+  "download_app": "Download the app",
+  "continue_in_browser": "Continue in browser"
 }

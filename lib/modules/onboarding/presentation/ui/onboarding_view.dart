@@ -24,6 +24,7 @@ import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboar
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_navigation_handler.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_progress_widget.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
+import 'package:salon_template/modules/home/helpers/download_app_helper.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -76,6 +77,9 @@ class _OnboardingViewState extends State<OnboardingView> {
     // For normal flow, background should be expanded from start to show gradient
     // For complete account flow, background should also be expanded
     _isBackgroundExpanded = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showDownloadAppToast(context);
+    });
   }
 
   void _expandBackground() => setState(() => _isBackgroundExpanded = true);
@@ -97,7 +101,6 @@ class _OnboardingViewState extends State<OnboardingView> {
   Widget build(BuildContext context) => BlocProvider<OnboardingCubit>(
     create: (BuildContext context) {
       final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
-      final AppServices appServices = GetIt.I<AppServices>();
 
       return OnboardingCubit(
         repository: OnboardingRepository(
