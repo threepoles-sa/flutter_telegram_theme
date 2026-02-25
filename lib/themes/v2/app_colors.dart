@@ -20,10 +20,13 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.selectedIndicatorColor,
     required this.unselectedIndicatorColor,
     required this.onPrimary,
+    required this.tertiary,
+    required this.onTertiary,
     // Surface colors
     required this.surface,
     required this.surfaceContainer,
     required this.surfaceContainerHigh,
+    required this.surfaceContainerLowest,
     // Text/Icon colors
     required this.onSurface,
     required this.onSurfaceSecondary,
@@ -44,6 +47,12 @@ class AppColors extends ThemeExtension<AppColors> {
     // Status
     required this.error,
     required this.onError,
+    // Semantic Refinement
+    required this.secondary,
+    required this.secondaryContainer,
+    required this.primaryContainer,
+    required this.onPrimaryContainer,
+    required this.inverseOnSurface,
   });
 
   // ===== Brand Colors =====
@@ -59,6 +68,12 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Text/icon color on primary background
   final Color onPrimary;
 
+  /// Tertiary color (brand teal)
+  final Color tertiary;
+
+  /// Text/icon color on tertiary background
+  final Color onTertiary;
+
   // ===== Surface Colors =====
   /// Main surface color (scaffold, cards, sheets)
   final Color surface;
@@ -68,6 +83,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Higher emphasis container surface
   final Color surfaceContainerHigh;
+
+  /// Lowest elevation surface (Pure white in light mode, transparent in dark mode)
+  final Color surfaceContainerLowest;
 
   // ===== Text/Icon Colors =====
   /// Primary text and icon color
@@ -118,6 +136,22 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Text/icon color on error background
   final Color onError;
 
+  // ===== Semantic Colors =====
+  /// Secondary brand color
+  final Color secondary;
+
+  /// Secondary container color
+  final Color secondaryContainer;
+
+  /// Primary container color
+  final Color primaryContainer;
+
+  /// Text color on primary container
+  final Color onPrimaryContainer;
+
+  /// Inverse on surface color (for light text on brand/dark backgrounds)
+  final Color inverseOnSurface;
+
   @override
   AppColors copyWith({
     Color? primary,
@@ -138,9 +172,15 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? selectedCardBackground,
     Color? onSelectedCard,
     Color? onPrimary,
+    Color? tertiary,
+    Color? onTertiary,
     Color? shadow,
     Color? error,
     Color? onError,
+    Color? secondary,
+    Color? secondaryContainer,
+    Color? inverseOnSurface,
+    Color? surfaceContainerLowest,
   }) => AppColors(
     primary: primary ?? this.primary,
     selectedIndicatorColor:
@@ -148,9 +188,13 @@ class AppColors extends ThemeExtension<AppColors> {
     unselectedIndicatorColor:
         unselectedIndicatorColor ?? this.unselectedIndicatorColor,
     onPrimary: onPrimary ?? this.onPrimary,
+    tertiary: tertiary ?? this.tertiary,
+    onTertiary: onTertiary ?? this.onTertiary,
     surface: surface ?? this.surface,
     surfaceContainer: surfaceContainer ?? this.surfaceContainer,
     surfaceContainerHigh: surfaceContainerHigh ?? this.surfaceContainerHigh,
+    surfaceContainerLowest:
+        surfaceContainerLowest ?? this.surfaceContainerLowest,
     onSurface: onSurface ?? this.onSurface,
     onSurfaceSecondary: onSurfaceSecondary ?? this.onSurfaceSecondary,
     onSurfaceTertiary: onSurfaceTertiary ?? this.onSurfaceTertiary,
@@ -166,6 +210,11 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: shadow ?? this.shadow,
     error: error ?? this.error,
     onError: onError ?? this.onError,
+    secondary: secondary ?? this.secondary,
+    secondaryContainer: secondaryContainer ?? this.secondaryContainer,
+    primaryContainer: primaryContainer,
+    onPrimaryContainer: onPrimaryContainer,
+    inverseOnSurface: inverseOnSurface ?? this.inverseOnSurface,
   );
 
   @override
@@ -186,6 +235,8 @@ class AppColors extends ThemeExtension<AppColors> {
         t,
       )!,
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
+      tertiary: Color.lerp(tertiary, other.tertiary, t)!,
+      onTertiary: Color.lerp(onTertiary, other.onTertiary, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceContainer: Color.lerp(
         surfaceContainer,
@@ -195,6 +246,11 @@ class AppColors extends ThemeExtension<AppColors> {
       surfaceContainerHigh: Color.lerp(
         surfaceContainerHigh,
         other.surfaceContainerHigh,
+        t,
+      )!,
+      surfaceContainerLowest: Color.lerp(
+        surfaceContainerLowest,
+        other.surfaceContainerLowest,
         t,
       )!,
       onSurface: Color.lerp(onSurface, other.onSurface, t)!,
@@ -235,6 +291,11 @@ class AppColors extends ThemeExtension<AppColors> {
       shadow: Color.lerp(shadow, other.shadow, t)!,
       error: Color.lerp(error, other.error, t)!,
       onError: Color.lerp(onError, other.onError, t)!,
+      secondary: Color.lerp(secondary, other.secondary, t)!,
+      secondaryContainer: Color.lerp(secondaryContainer, other.secondaryContainer, t)!,
+      primaryContainer: Color.lerp(primaryContainer, other.primaryContainer, t)!,
+      onPrimaryContainer: Color.lerp(onPrimaryContainer, other.onPrimaryContainer, t)!,
+      inverseOnSurface: Color.lerp(inverseOnSurface, other.inverseOnSurface, t)!,
     );
   }
 
@@ -245,10 +306,13 @@ class AppColors extends ThemeExtension<AppColors> {
     selectedIndicatorColor: AppPalette.primaryDark,
     unselectedIndicatorColor: AppPalette.gray500,
     onPrimary: AppPalette.white,
+    tertiary: Color(0xFF67B8AC),
+    onTertiary: Color(0xFFD9EAE7),
     // Surfaces
     surface: AppPalette.white,
     surfaceContainer: Color(0xFFFAFAFA), // Grey.shade50
     surfaceContainerHigh: Color(0xFFF5F5F5), // Grey.shade100
+    surfaceContainerLowest: AppPalette.white,
     // Text/Icons
     onSurface: AppPalette.black,
     onSurfaceSecondary: Color(0xFF565656),
@@ -269,6 +333,12 @@ class AppColors extends ThemeExtension<AppColors> {
     // Status
     error: AppPalette.error,
     onError: AppPalette.white,
+    // Semantic Refinement
+    secondary: Color(0xFFA5A5A5),
+    secondaryContainer: Color(0xFFE6E6E6),
+    primaryContainer: AppPalette.legacyPrimary200,
+    onPrimaryContainer: AppPalette.black,
+    inverseOnSurface: Color(0xCCFFFFFF),
   );
 
   // ===== DARK THEME =====
@@ -278,10 +348,13 @@ class AppColors extends ThemeExtension<AppColors> {
     selectedIndicatorColor: AppPalette.primaryLight,
     unselectedIndicatorColor: AppPalette.gray500,
     onPrimary: AppPalette.darkSurface,
+    tertiary: AppPalette.primaryLight,
+    onTertiary: Color(0xFF1B2B28),
     // Surfaces
     surface: AppPalette.darkSurface,
     surfaceContainer: Color(0xFF252525),
     surfaceContainerHigh: Color(0xFF2C2C2C),
+    surfaceContainerLowest: Colors.transparent,
     // Text/Icons
     onSurface: AppPalette.darkTextPrimary,
     onSurfaceSecondary: Color(0xFFB3B3B3),
@@ -302,5 +375,11 @@ class AppColors extends ThemeExtension<AppColors> {
     // Status
     error: AppPalette.red400,
     onError: AppPalette.darkSurface,
+    // Semantic Refinement
+    secondary: AppPalette.primaryLight,
+    secondaryContainer: Color(0xFF1B2B28),
+    primaryContainer: Color(0xFF1B2B28),
+    onPrimaryContainer: Colors.white,
+    inverseOnSurface: Color(0x66FFFFFF),
   );
 }

@@ -14,6 +14,9 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     required this.labelSmall,
     required this.button,
     required this.caption,
+    // Semantic Refinement
+    required this.headlineSmall,
+    required this.titleMedium,
   });
 
   final TextStyle title;
@@ -27,6 +30,13 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
   final TextStyle button;
   final TextStyle caption;
 
+  // ===== Semantic Text Styles =====
+  /// Small headline style
+  final TextStyle headlineSmall;
+
+  /// Medium title style
+  final TextStyle titleMedium;
+
   @override
   AppTextStyles copyWith({
     TextStyle? title,
@@ -39,6 +49,8 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     TextStyle? labelSmall,
     TextStyle? button,
     TextStyle? caption,
+    TextStyle? headlineSmall,
+    TextStyle? titleMedium,
   }) =>
       AppTextStyles(
         title: title ?? this.title,
@@ -51,6 +63,8 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
         labelSmall: labelSmall ?? this.labelSmall,
         button: button ?? this.button,
         caption: caption ?? this.caption,
+        headlineSmall: headlineSmall ?? this.headlineSmall,
+        titleMedium: titleMedium ?? this.titleMedium,
       );
 
   @override
@@ -69,6 +83,8 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
       labelSmall: TextStyle.lerp(labelSmall, other.labelSmall, t)!,
       button: TextStyle.lerp(button, other.button, t)!,
       caption: TextStyle.lerp(caption, other.caption, t)!,
+      headlineSmall: TextStyle.lerp(headlineSmall, other.headlineSmall, t)!,
+      titleMedium: TextStyle.lerp(titleMedium, other.titleMedium, t)!,
     );
   }
 
@@ -83,6 +99,9 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     labelSmall: AppTypo.w500_10.copyWith(fontFamily: AppTypo.defaultFont),
     button: AppTypo.w700_16.copyWith(fontFamily: AppTypo.defaultFont),
     caption: AppTypo.w400_12.copyWith(fontFamily: AppTypo.defaultFont),
+    // Semantic Refinement
+    headlineSmall: AppTypo.w400_20.copyWith(fontFamily: AppTypo.defaultFont),
+    titleMedium: AppTypo.w500_16.copyWith(fontFamily: AppTypo.defaultFont),
   );
 
   static AppTextStyles dark = AppTextStyles(
@@ -96,5 +115,8 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     labelSmall: AppTypo.w500_10.copyWith(fontFamily: AppTypo.defaultFont),
     button: AppTypo.w700_16.copyWith(fontFamily: AppTypo.defaultFont),
     caption: AppTypo.w400_12.copyWith(fontFamily: AppTypo.defaultFont),
+    // Semantic Refinement
+    headlineSmall: AppTypo.w400_20.copyWith(fontFamily: AppTypo.defaultFont),
+    titleMedium: AppTypo.w500_16.copyWith(fontFamily: AppTypo.defaultFont),
   );
 }

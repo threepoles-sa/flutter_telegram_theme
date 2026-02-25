@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
@@ -34,9 +35,7 @@ class _HomePremiumSectionState extends State<HomePremiumSection> {
       height: 800,
       title: '',
       cancelText: LocaleKeys.cancel.tr(),
-      widget: (BuildContext bottomSheetContext) {
-        final ThemeData theme = Theme.of(bottomSheetContext);
-        return BlocProvider<HomeCubit>.value(
+      widget: (BuildContext bottomSheetContext) => BlocProvider<HomeCubit>.value(
           value: homeCubit,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
@@ -63,7 +62,7 @@ class _HomePremiumSectionState extends State<HomePremiumSection> {
                         LocaleKeys.home_premium_gift_includes.tr(),
                         style: TextStyle(
                           fontSize: 17,
-                          color: theme.colorScheme.tertiary,
+                          color: context.appColors.secondary,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -81,7 +80,7 @@ class _HomePremiumSectionState extends State<HomePremiumSection> {
                         LocaleKeys.plus_features.tr(),
                         style: TextStyle(
                           fontSize: 25,
-                          color: theme.colorScheme.tertiary,
+                          color: context.appColors.secondary,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -106,7 +105,9 @@ class _HomePremiumSectionState extends State<HomePremiumSection> {
                         state.trialRequestStatus == RequestStatus.loading;
                     return IndicatorButton(
                       onPressed: () {
-                        if (state.trialRequestStatus.isLoading) return;
+                        if (state.trialRequestStatus.isLoading) {
+                          return;
+                        }
                         context.read<HomeCubit>().requestTrial();
                       },
                       isLoading: isLoading,
@@ -118,8 +119,7 @@ class _HomePremiumSectionState extends State<HomePremiumSection> {
               ],
             ),
           ),
-        );
-      },
+        ),
     );
     _isConfirmSheetOpen = false;
   }
@@ -130,89 +130,84 @@ class _HomePremiumSectionState extends State<HomePremiumSection> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
-    return BlocConsumer<HomeCubit, HomeState>(
-      listenWhen: (HomeState p, HomeState c) =>
-          p.trialRequestStatus != c.trialRequestStatus,
-      listener: (BuildContext context, HomeState state) {
-        if (state.trialRequestStatus == RequestStatus.success) {
-          if (_isConfirmSheetOpen && Navigator.of(context).canPop()) {
-            Navigator.of(context).pop();
-            _isConfirmSheetOpen = false;
+  Widget build(BuildContext context) => BlocConsumer<HomeCubit, HomeState>(
+        listenWhen: (HomeState p, HomeState c) =>
+            p.trialRequestStatus != c.trialRequestStatus,
+        listener: (BuildContext context, HomeState state) {
+          if (state.trialRequestStatus == RequestStatus.success) {
+            if (_isConfirmSheetOpen && Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+              _isConfirmSheetOpen = false;
+            }
+            CustomSnackBar.successful(
+              context,
+              message: LocaleKeys.home_trial_success_message.tr(),
+            );
+          } else if (state.trialRequestStatus == RequestStatus.failure) {
+            // Do NOT close the confirmation sheet on error — keep it open so the
+            // user can retry or read the error message.
+            CustomSnackBar.error(
+              context,
+              message: (state.trialRequestError != null &&
+                      state.trialRequestError!.trim().isNotEmpty)
+                  ? state.trialRequestError!
+                  : LocaleKeys.home_trial_failure_message.tr(),
+            );
           }
-          CustomSnackBar.successful(
-            context,
-            message: LocaleKeys.home_trial_success_message.tr(),
-          );
-        } else if (state.trialRequestStatus == RequestStatus.failure) {
-          // Do NOT close the confirmation sheet on error — keep it open so the
-          // user can retry or read the error message.
-          CustomSnackBar.error(
-            context,
-            message:
-                (state.trialRequestError != null &&
-                    state.trialRequestError!.trim().isNotEmpty)
-                ? state.trialRequestError!
-                : LocaleKeys.home_trial_failure_message.tr(),
-          );
-        }
-      },
-      builder: (BuildContext context, HomeState state) {
-        final bool available = state.isTrialAvailable;
-        final RequestStatus status = state.trialRequestStatus;
-        final bool loading = status == RequestStatus.loading;
-        final bool success = status == RequestStatus.success;
+        },
+        builder: (BuildContext context, HomeState state) {
+          final bool available = state.isTrialAvailable;
+          final RequestStatus status = state.trialRequestStatus;
+          final bool loading = status == RequestStatus.loading;
+          final bool success = status == RequestStatus.success;
 
-        final String buttonLabel = available
-            ? (loading
+          final String buttonLabel = available
+              ? (loading
                   ? LocaleKeys.home_trial_requesting.tr()
                   : success
-                  ? LocaleKeys.home_trial_requested.tr()
-                  : LocaleKeys.home_premium_gift_explore.tr())
-            : LocaleKeys.home_trial_unavailable.tr();
+                      ? LocaleKeys.home_trial_requested.tr()
+                      : LocaleKeys.home_premium_gift_explore.tr())
+              : LocaleKeys.home_trial_unavailable.tr();
 
-        return available
-            ? Column(
-                spacing: 8,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  // Gift icon
-                  SvgPicture.asset(AppStrings.giftIcon, width: 76, height: 76),
+          return available
+              ? Column(
+                  spacing: 8,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    // Gift icon
+                    SvgPicture.asset(AppStrings.giftIcon, width: 76, height: 76),
 
-                  // Headline + subtitle (use new premium_gift texts)
-                  Text(
-                    LocaleKeys.home_premium_gift_headline.tr(),
-                    style: const TextStyle(fontSize: 20),
-                    textAlign: TextAlign.center,
-                  ),
-                  //
-                  Text(
-                    LocaleKeys.home_premium_gift_explore_with_plus.tr(),
-                    style: const TextStyle(fontSize: 16),
-                    textAlign: TextAlign.center,
-                  ),
+                    // Headline + subtitle (use new premium_gift texts)
+                    Text(
+                      LocaleKeys.home_premium_gift_headline.tr(),
+                      style: context.appTextStyles.headlineSmall,
+                      textAlign: TextAlign.center,
+                    ),
+                    //
+                    Text(
+                      LocaleKeys.home_premium_gift_explore_with_plus.tr(),
+                      style: const TextStyle(fontSize: 16),
+                      textAlign: TextAlign.center,
+                    ),
 
-                  // Redeem / Trial button (uses premium_gift activate text when idle)
-                  TextButton(
-                    onPressed: (!available || loading || success)
-                        ? null
-                        : () =>
-                              _showConfirmTrialSheet(context.read<HomeCubit>()),
-                    child: Text(
-                      buttonLabel,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: available
-                            ? theme.colorScheme.tertiary
-                            : theme.disabledColor,
+                    // Redeem / Trial button (uses premium_gift activate text when idle)
+                    TextButton(
+                      onPressed: (!available || loading || success)
+                          ? null
+                          : () => _showConfirmTrialSheet(
+                              context.read<HomeCubit>()),
+                      child: Text(
+                        buttonLabel,
+                        style: context.textTheme.titleMedium?.copyWith(
+                          color: available
+                              ? context.appColors.secondary
+                              : context.appColors.onSurfaceDisabled,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              )
-            : kEmptyWidget;
-      },
-    );
-  }
+                  ],
+                )
+              : kEmptyWidget;
+        },
+      );
 }

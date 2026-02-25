@@ -3,11 +3,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:nested/nested.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
@@ -19,6 +19,7 @@ import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
+import 'package:gap/gap.dart';
 
 @RoutePage()
 class HomeView extends StatelessWidget {
@@ -26,9 +27,6 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
-    final ColorScheme colors = theme.colorScheme;
     final bool enableAppointments = PermissionHelper.hasPermission(
       PermissionKey.viewAppointments,
     );
@@ -41,7 +39,7 @@ class HomeView extends StatelessWidget {
         ),
       ],
       child: Scaffold(
-        backgroundColor: colors.surface,
+        backgroundColor: context.appColors.surface,
         appBar: AppBar(
           leadingWidth: 70,
           leading: Padding(
@@ -51,12 +49,12 @@ class HomeView extends StatelessWidget {
               builder: (BuildContext context, String? avatarUrl) => Avatar(
                 size: 32,
                 imageUrl: avatarUrl,
-                backgroundColor: colors.primary.withValues(alpha: 0.66),
+                backgroundColor: context.appColors.primary.withValues(alpha: 0.66),
                 placeholder: Container(
-                  color: colors.primary.withValues(alpha: 0.66),
-                  child: const Icon(
+                  color: context.appColors.primary.withValues(alpha: 0.66),
+                  child: Icon(
                     Icons.person,
-                    color: Colors.white,
+                    color: context.appColors.onPrimary,
                     size: 18,
                   ),
                 ),
@@ -71,9 +69,7 @@ class HomeView extends StatelessWidget {
             children: <Widget>[
               Text(
                 LocaleKeys.hello.tr(),
-                style: theme.appBarTheme.titleTextStyle?.copyWith(
-                  fontWeight: FontWeight.normal,
-                  fontSize: 20,
+                style: context.appTextStyles.headlineSmall.copyWith(
                   height: 0.6,
                 ),
               ),
@@ -83,9 +79,8 @@ class HomeView extends StatelessWidget {
                 selector: (HomeState s) => s.user?.name ?? '',
                 builder: (BuildContext context, String userName) => Text(
                   userName,
-                  style: const TextStyle(
-                    color: kTealColor,
-                    fontSize: 16,
+                  style: context.appTextStyles.titleMedium.copyWith(
+                    color: context.appColors.secondary,
                     fontWeight: FontWeight.normal,
                   ),
                 ),
@@ -141,8 +136,8 @@ class HomeView extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(
                             text,
-                            style: textTheme.titleMedium?.copyWith(
-                              color: kDarkWhiteColor500,
+                            style: context.textTheme.titleMedium?.copyWith(
+                              color: context.appColors.onSurfaceSecondary,
                             ),
                           ),
                         ),

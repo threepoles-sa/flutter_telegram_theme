@@ -3,6 +3,7 @@ import 'package:banner_widget/banner_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/modules/home/models/promo_resource.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 class HomePromoCarousel extends StatelessWidget {
   final List<PromoResource> banners;
@@ -15,8 +16,6 @@ class HomePromoCarousel extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
     final List<BannerResource> resources = banners
         .map(
           (PromoResource promo) => BannerResource(
@@ -36,8 +35,8 @@ class HomePromoCarousel extends StatelessWidget {
       enlargeCenterPage: true,
       centerPageScale: 0.7,
       autoPlayDuration: const Duration(seconds: 6),
-      indicatorActiveColor: colors.onTertiary,
-      indicatorInactiveColor: colors.tertiaryContainer.withValues(alpha: 0.53),
+      indicatorActiveColor: context.appColors.selectedIndicatorColor,
+      indicatorInactiveColor: context.appColors.unselectedIndicatorColor.withValues(alpha: 0.53),
       indicatorPosition: IndicatorPosition.belowCenter,
       indicatorPadding: const EdgeInsets.only(bottom: 8),
     );

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:flutter/material.dart';
 
-import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 /// A card variant used to present a row of statistic tiles and an optional
@@ -25,9 +25,9 @@ class SummaryStatsCard extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kWhiteColor,
+        color: context.appColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kWhiteColor200),
+        border: Border.all(color: context.appColors.outlineVariant),
       ),
       child: Column(
         children: <Widget>[
@@ -102,13 +102,11 @@ class SummaryStatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
-    final ColorScheme colors = theme.colorScheme;
+
 
     final Color containerColor = color != null
-        ? color!.withOpacity(0.1)
-        : colors.onTertiary;
+        ? color!.withValues(alpha: 0.12)
+        : context.appColors.primary.withValues(alpha: 0.5);
     final Color iconColor = color ?? Colors.black;
 
     return Container(
@@ -144,15 +142,13 @@ class SummaryStatTile extends StatelessWidget {
                 valueWidget != null
                     ? DefaultTextStyle(
                         style:
-                            textTheme.titleMedium?.copyWith(
+                            context.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
-                              fontSize: 16,
-                              color: colors.onSurface,
+                              color: context.appColors.onSurface,
                             ) ??
                             TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 16,
-                              color: colors.onSurface,
+                              color: context.appColors.onSurface,
                             ),
                         child: valueWidget!,
                       )
@@ -162,15 +158,13 @@ class SummaryStatTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         minFontSize: 12,
                         style:
-                            textTheme.titleMedium?.copyWith(
+                            context.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
-                              fontSize: 16,
-                              color: colors.onSurface,
+                              color: context.appColors.onSurface,
                             ) ??
                             TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 16,
-                              color: colors.onSurface,
+                              color: context.appColors.onSurface,
                             ),
                       ),
 
@@ -179,8 +173,8 @@ class SummaryStatTile extends StatelessWidget {
                     label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.tertiary,
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: context.appColors.tertiary,
                       height: 1,
                     ),
                   ),
@@ -192,9 +186,9 @@ class SummaryStatTile extends StatelessWidget {
                       subtitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colors.tertiary,
-                        fontSize: (textTheme.bodySmall?.fontSize ?? 12) - 1,
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: context.appColors.tertiary,
+                        fontSize: (context.textTheme.bodySmall?.fontSize ?? 12) - 1,
                       ),
                     ),
                   ),

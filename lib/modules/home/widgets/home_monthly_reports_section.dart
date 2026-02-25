@@ -11,6 +11,8 @@ import 'package:salon_template/modules/home/widgets/home_section_header.dart';
 import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
@@ -85,9 +87,6 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
-
     return BlocBuilder<HomeCubit, HomeState>(
       buildWhen: (HomeState previous, HomeState current) =>
           previous.purchasesUsers != current.purchasesUsers ||
@@ -106,7 +105,7 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
             ? _dummyRevenueUsers()
             : state.purchasesUsers;
 
-        final List<_RevenueUser> users = _resolveUsers(colors, dataToShow);
+        final List<_RevenueUser> users = _resolveUsers(context.appColors, dataToShow);
         final int lineCount = users.length;
 
         final DateTime now = DateTime.now();
@@ -120,9 +119,9 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: colors.surface,
+              color: context.appColors.surface,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: colors.outline),
+              border: Border.all(color: context.appColors.outlineVariant),
             ),
             child: Column(
               spacing: 16,
@@ -167,8 +166,6 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
     int? tooltipXIndex,
   }) {
     final String languageCode = context.locale.languageCode;
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
     final List<DateTime> xValues = _collectXValues(users, dateRange);
 
     // Limit bottom axis labels to at most 4 evenly spaced titles to avoid overflow
@@ -268,7 +265,7 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
                             radius: 3.5,
                             color: baseColor,
                             strokeWidth: 1,
-                            strokeColor: colors.surface,
+                            strokeColor: context.appColors.surface,
                           );
                         }
                         return FlDotCirclePainter(
@@ -302,7 +299,7 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
                         radius: 3.5,
                         color: baseColor,
                         strokeWidth: 1,
-                        strokeColor: colors.surface,
+                        strokeColor: context.appColors.surface,
                       );
                     }
                     return FlDotCirclePainter(
@@ -342,7 +339,7 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
               verticalLines: <VerticalLine>[
                 VerticalLine(
                   x: currentMonthIndex.toDouble(),
-                  color: colors.onSurface.withOpacity(0.08),
+                  color: context.appColors.onSurface.withValues(alpha: 0.08),
                   strokeWidth: 1,
                   dashArray: <int>[4, 4],
                 ),
@@ -363,7 +360,7 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
         touchTooltipData: LineTouchTooltipData(
           fitInsideHorizontally: true,
           fitInsideVertically: true,
-          getTooltipColor: (_) => colors.surface,
+          getTooltipColor: (_) => context.appColors.surface,
           getTooltipItems: (List<LineBarSpot> touchedSpots) {
             if (touchedSpots.isEmpty) {
               return <LineTooltipItem>[];
@@ -417,18 +414,18 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
             // - color-coded rows for each user
 
             final TextStyle headerStyle =
-                theme.textTheme.bodySmall?.copyWith(
-                  color: colors.onSurface,
+                context.textTheme.bodySmall?.copyWith(
+                  color: context.appColors.onSurface,
                   fontWeight: FontWeight.w700,
                 ) ??
-                TextStyle(color: colors.onSurface, fontWeight: FontWeight.w700);
+                TextStyle(color: context.appColors.onSurface, fontWeight: FontWeight.w700);
 
             final TextStyle rowTextStyle =
-                theme.textTheme.bodySmall?.copyWith(
-                  color: colors.onSurface,
+                context.textTheme.bodySmall?.copyWith(
+                  color: context.appColors.onSurface,
                   fontWeight: FontWeight.w500,
                 ) ??
-                TextStyle(color: colors.onSurface, fontWeight: FontWeight.w500);
+                TextStyle(color: context.appColors.onSurface, fontWeight: FontWeight.w500);
 
             final StringBuffer textBuffer = StringBuffer()..writeln(dateTitle);
 
@@ -439,7 +436,7 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
               final double value = rows[i]['value'] as double;
               final _RevenueUser user = users[userIndex];
               final Color bulletColor = value <= 0
-                  ? user.color.withOpacity(0.5)
+                  ? user.color.withValues(alpha: 0.5)
                   : user.color;
               final String valueText = _formatTooltipAmount(value);
               children.add(
@@ -451,13 +448,13 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
               children.add(
                 TextSpan(
                   text: '${user.name}: ',
-                  style: rowTextStyle.copyWith(color: colors.onSurface),
+                  style: rowTextStyle.copyWith(color: context.appColors.onSurfaceSecondary),
                 ),
               );
               children.add(
                 TextSpan(
                   text: valueText,
-                  style: rowTextStyle.copyWith(color: colors.onSurface),
+                  style: rowTextStyle.copyWith(color: context.appColors.onSurfaceSecondary),
                 ),
               );
               if (i != rows.length - 1) {
@@ -513,8 +510,8 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
               padding: const EdgeInsets.only(left: 6),
               child: Text(
                 _formatAmount(value),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.onSurface.withOpacity(0.6),
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: context.appColors.onSurface.withValues(alpha: 0.6),
                 ),
               ),
             ),
@@ -549,8 +546,8 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   label,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurface.withOpacity(0.7),
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: context.appColors.onSurface.withValues(alpha: 0.7),
                   ),
                 ),
               );
@@ -601,7 +598,7 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
   }
 
   List<_RevenueUser> _resolveUsers(
-    ColorScheme colors,
+    AppColors colors,
     List<RevenueUserData> revenueUsers,
   ) {
     final List<Color> palette = <Color>[
@@ -610,7 +607,7 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
       colors.tertiary,
       colors.secondary,
       colors.primaryContainer,
-      colors.outline,
+      colors.outlineVariant,
     ];
 
     if (revenueUsers.isNotEmpty) {

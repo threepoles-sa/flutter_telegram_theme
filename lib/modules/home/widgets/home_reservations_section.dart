@@ -73,10 +73,6 @@ class HomeReservationsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
-    final ColorScheme colors = theme.colorScheme;
-
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -95,12 +91,12 @@ class HomeReservationsSection extends StatelessWidget {
                 spacing: 6,
                 children: <Widget>[
                   HomeSectionHeader(title: LocaleKeys.reservations.tr()),
-                  Text(
-                    LocaleKeys.home_add_reservation_now.tr(),
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: colors.onSurface.withOpacity(0.6),
+                    Text(
+                      LocaleKeys.home_add_reservation_now.tr(),
+                      style: context.textTheme.bodyLarge?.copyWith(
+                        color: context.appColors.onSurfaceSecondary,
+                      ),
                     ),
-                  ),
                 ],
               ),
 
@@ -242,13 +238,13 @@ class _QuickBookingSheetState extends State<_QuickBookingSheet> {
       children: <Widget>[
         Text(
           LocaleKeys.specialists.tr(),
-          style: Theme.of(context).textTheme.titleMedium,
+          style: context.textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
         if (specialists.isEmpty)
           Text(
             LocaleKeys.you_dont_have_specialists_in_your_salon.tr(),
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: context.textTheme.bodyMedium,
           )
         else
           SizedBox(
@@ -282,7 +278,7 @@ class _QuickBookingSheetState extends State<_QuickBookingSheet> {
           children: <Widget>[
             Text(
               LocaleKeys.reservation_date.tr(),
-              style: Theme.of(context).textTheme.titleMedium,
+              style: context.textTheme.titleMedium,
             ),
             const SalonTimezoneNotice(),
           ],
@@ -316,9 +312,9 @@ class _QuickBookingSheetState extends State<_QuickBookingSheet> {
             });
           },
           labelWidget: Text(LocaleKeys.reservation_date.tr()),
-          suffixWidget: const Icon(
+          suffixWidget: Icon(
             Icons.calendar_today_rounded,
-            color: Colors.black,
+            color: context.appColors.onSurface,
           ),
         ),
         const SizedBox(height: 12),
