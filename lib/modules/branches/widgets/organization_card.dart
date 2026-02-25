@@ -1,12 +1,13 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/widgets/subscription_badge.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:super_animations/super_animations.dart';
 
@@ -71,6 +72,7 @@ class OrganizationCard extends StatelessWidget {
                 address: address,
                 isActiveBranch: activeBranchId == salon?.id,
                 switchingBranchId: switchingBranchId,
+                hasSubscription: organization.subscription?.isActive ?? false,
                 onSelect: !isExpanded
                     ? onSelect
                     : () {
@@ -178,6 +180,7 @@ class _OrganizationRow extends StatelessWidget {
   final String? switchingBranchId;
   final VoidCallback onSelect;
   final OrganizationRowAction actionType;
+  final bool? hasSubscription;
 
   const _OrganizationRow({
     required this.salon,
@@ -188,6 +191,7 @@ class _OrganizationRow extends StatelessWidget {
     required this.switchingBranchId,
     required this.onSelect,
     required this.actionType,
+    this.hasSubscription,
   });
 
   @override
@@ -199,17 +203,15 @@ class _OrganizationRow extends StatelessWidget {
       spacing: 12,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        Skeleton.shade(
-          child: CircleAvatar(
-            radius: 24,
-            backgroundColor: kWhiteColor100,
-            backgroundImage: hasImage
-                ? CachedNetworkImageProvider(imageUrl ?? '')
-                : null,
-            child: hasImage
-                ? null
-                : const Icon(Icons.storefront, color: kDarkWhiteColor),
-          ),
+        Avatar(
+          size: 48,
+          imageUrl: hasImage ? imageUrl : null,
+          name: salon?.name,
+          border: hasSubscription ?? false
+              ? Border.all(color: kOrangeColor200, width: 2)
+              : null,
+          backgroundColor: kWhiteColor100,
+          placeholder: const Icon(Icons.storefront, color: kDarkWhiteColor),
         ),
 
         Expanded(
@@ -218,13 +220,27 @@ class _OrganizationRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               // Salon name
-              Skeleton.shade(
-                child: Text(
-                  salon?.name ?? '',
-                  textAlign: TextAlign.start,
-                  style: const TextStyle(fontSize: 17),
-                  overflow: TextOverflow.ellipsis,
-                ),
+              Row(
+                spacing: 8,
+                children: <Widget>[
+                  Flexible(
+                    child: Skeleton.shade(
+                      child: Text(
+                        salon?.name ?? '',
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(fontSize: 17),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+
+                  // Subscription badge
+                  if (hasSubscription != null)
+                    SubscriptionBadge(
+                      hasSubscription: hasSubscription ?? false,
+                    ),
+                ],
               ),
 
               // Salon address

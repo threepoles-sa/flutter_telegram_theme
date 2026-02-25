@@ -81,11 +81,15 @@ class SubscriptionManagementRepository extends AbstractRepository {
   Future<Either<ApiException, SubscriptionHistory>> getSubscriptionHistory({
     int page = 1,
     int perPage = 5,
+    String? salonId,
   }) async {
     const String endpoint = Endpoints.salonSubscriptions;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         endpoint: endpoint,
+        headers: <String, String>{
+          if (salonId != null) 'X-Salon-ID': salonId,
+        },
         queryParameters: <String, dynamic>{
           'page': page,
           'perPage': perPage,
