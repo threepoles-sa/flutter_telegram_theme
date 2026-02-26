@@ -77,6 +77,10 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
       <String, PlatformFile>{};
   final Map<String, PlatformFile> _pickedPackageImages =
       <String, PlatformFile>{};
+
+  // prevent user from triggering multiple pick operations by rapidly tapping
+  bool _isPickingServiceImage = false;
+  bool _isPickingPackageImage = false;
   // controllers to keep focus when content updates
   final Map<String, TextEditingController> _serviceNameControllers =
       <String, TextEditingController>{};
@@ -139,95 +143,111 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
   }
 
   Future<void> _pickServiceImage(int index) async {
-    final Either<String, FilePickerResult?> value =
-        await DeviceHelper.pickImage();
+    if (_isPickingServiceImage) {
+      return; // already in progress
+    }
+    _isPickingServiceImage = true;
+    try {
+      final Either<String, FilePickerResult?> value =
+          await DeviceHelper.pickImage();
 
-    await value.fold(
-      (String error) async {
-        if (mounted) {
-          CustomSnackBar.error(context, message: error);
-        }
-      },
-      (FilePickerResult? result) async {
-        final PlatformFile? pickedFile = result?.files.first;
-        if (pickedFile == null) {
-          return;
-        }
+      await value.fold(
+        (String error) async {
+          if (mounted) {
+            CustomSnackBar.error(context, message: error);
+          }
+        },
+        (FilePickerResult? result) async {
+          final PlatformFile? pickedFile = result?.files.first;
+          if (pickedFile == null) {
+            return;
+          }
 
-        // compress before creating multipart so API gets smaller payload
-        PlatformFile fileToUpload = pickedFile;
-        final PlatformFile? compressed =
-            await GetIt.I<ImageCompressionService>().compressImage(
-              platformFile: pickedFile,
-              quality: 70,
-            );
-        if (compressed != null) {
-          fileToUpload = compressed;
-        }
+          // compress before creating multipart so API gets smaller payload
+          PlatformFile fileToUpload = pickedFile;
+          final PlatformFile? compressed =
+              await GetIt.I<ImageCompressionService>().compressImage(
+                platformFile: pickedFile,
+                quality: 70,
+              );
+          if (compressed != null) {
+            fileToUpload = compressed;
+          }
 
-        final MultipartFile image = await fileToUpload.createMultipartFile();
-        if (!mounted) {
-          return;
-        }
+          final MultipartFile image = await fileToUpload.createMultipartFile();
+          if (!mounted) {
+            return;
+          }
 
-        final List<BulkEditableService> drafts =
-            _cubit.state.serviceDrafts ?? <BulkEditableService>[];
-        if (index < 0 || index >= drafts.length) {
-          return;
-        }
+          final List<BulkEditableService> drafts =
+              _cubit.state.serviceDrafts ?? <BulkEditableService>[];
+          if (index < 0 || index >= drafts.length) {
+            return;
+          }
 
-        setState(() {
-          _pickedServiceImages[drafts[index].id] = fileToUpload;
-        });
-        _cubit.updateServiceDraft(index, image: image);
-      },
-    );
+          setState(() {
+            _pickedServiceImages[drafts[index].id] = fileToUpload;
+          });
+          _cubit.updateServiceDraft(index, image: image);
+        },
+      );
+    } finally {
+      _isPickingServiceImage = false;
+    }
   }
 
   Future<void> _pickPackageImage(int index) async {
-    final Either<String, FilePickerResult?> value =
-        await DeviceHelper.pickImage();
+    if (_isPickingPackageImage) {
+      return; // prevent duplicate calls
+    }
+    _isPickingPackageImage = true;
+    try {
+      final Either<String, FilePickerResult?> value =
+          await DeviceHelper.pickImage();
 
-    await value.fold(
-      (String error) async {
-        if (mounted) {
-          CustomSnackBar.error(context, message: error);
-        }
-      },
-      (FilePickerResult? result) async {
-        final PlatformFile? pickedFile = result?.files.first;
-        if (pickedFile == null) {
-          return;
-        }
+      await value.fold(
+        (String error) async {
+          if (mounted) {
+            CustomSnackBar.error(context, message: error);
+          }
+        },
+        (FilePickerResult? result) async {
+          final PlatformFile? pickedFile = result?.files.first;
+          if (pickedFile == null) {
+            return;
+          }
 
-        // compress image before upload
-        PlatformFile fileToUpload = pickedFile;
-        final PlatformFile? compressed =
-            await GetIt.I<ImageCompressionService>().compressImage(
-              platformFile: pickedFile,
-              quality: 70,
-            );
-        if (compressed != null) {
-          fileToUpload = compressed;
-        }
+          // compress image before upload
+          PlatformFile fileToUpload = pickedFile;
+          final PlatformFile? compressed =
+              await GetIt.I<ImageCompressionService>().compressImage(
+                platformFile: pickedFile,
+                quality: 70,
+              );
+          if (compressed != null) {
+            fileToUpload = compressed;
+          }
 
-        final MultipartFile image = await fileToUpload.createMultipartFile();
-        if (!mounted) {
-          return;
-        }
+          final MultipartFile image = await fileToUpload.createMultipartFile();
+          if (!mounted) {
+            return;
+          }
 
-        final List<BulkEditablePackage> drafts =
-            _cubit.state.packageDrafts ?? <BulkEditablePackage>[];
-        if (index < 0 || index >= drafts.length) {
-          return;
-        }
+          final List<BulkEditablePackage> drafts =
+              _cubit.state.packageDrafts ?? <BulkEditablePackage>[];
+          if (index < 0 || index >= drafts.length) {
+            return;
+          }
 
-        setState(() {
-          _pickedPackageImages[drafts[index].id] = fileToUpload;
-        });
-        _cubit.updatePackageDraft(index, image: image);
-      },
-    );
+          setState(() {
+            _pickedPackageImages[drafts[index].id] = fileToUpload;
+          });
+          _cubit.updatePackageDraft(index, image: image);
+        },
+      );
+    } finally {
+      _isPickingPackageImage = false;
+    }
   }
 
   @override
@@ -818,7 +838,9 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               GestureDetector(
-                onTap: disabled ? null : () => _pickPackageImage(index),
+                onTap: (disabled || _isPickingPackageImage)
+                    ? null
+                    : () => _pickPackageImage(index),
                 child: Stack(
                   children: <Widget>[
                     CircleAvatar(
