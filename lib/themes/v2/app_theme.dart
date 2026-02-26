@@ -4,6 +4,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:salon_template/themes/v2/app_text_styles.dart';
+import 'package:salon_template/themes/v2/app_typo.dart';
 import 'package:sharik_app_core/utilities/app_transition.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -127,6 +128,7 @@ abstract class AppTheme {
         padding: const EdgeInsets.all(16),
         backgroundColor: AppPalette.black,
         foregroundColor: AppPalette.white,
+        textStyle: AppTypo.w500_17,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kBorderRadius),
           side: const BorderSide(color: AppPalette.black, width: 1.0),
@@ -140,6 +142,7 @@ abstract class AppTheme {
         padding: const EdgeInsets.all(16),
         backgroundColor: AppPalette.legacyPrimary,
         foregroundColor: AppPalette.black,
+        textStyle: AppTypo.w500_17,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kBorderRadius),
           side: const BorderSide(color: AppPalette.legacyPrimary, width: 1.0),
@@ -151,9 +154,10 @@ abstract class AppTheme {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(double.maxFinite, 56),
         padding: const EdgeInsets.all(16),
-        side: const BorderSide(color: AppPalette.black, width: 1.0),
+        side: const BorderSide(color: AppPalette.gray100, width: 1.0),
         backgroundColor: AppPalette.transparent,
         foregroundColor: AppPalette.black,
+        textStyle: AppTypo.w500_17,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kBorderRadius),
         ),
@@ -184,7 +188,7 @@ abstract class AppTheme {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: const Color(0xFFF9F9F9),
+      fillColor: Colors.transparent,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kBorderRadius),
@@ -282,8 +286,9 @@ abstract class AppTheme {
       style: ElevatedButton.styleFrom(
         minimumSize: const Size(double.maxFinite, 56),
         padding: const EdgeInsets.all(16),
-        backgroundColor: AppPalette.legacyPrimary,
+        backgroundColor: AppPalette.white,
         foregroundColor: AppPalette.black,
+        textStyle: AppTypo.w500_17,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kBorderRadius),
           side: const BorderSide(color: AppPalette.legacyPrimary, width: 1.0),
@@ -297,6 +302,7 @@ abstract class AppTheme {
         padding: const EdgeInsets.all(16),
         backgroundColor: AppPalette.legacyPrimary,
         foregroundColor: AppPalette.black,
+        textStyle: AppTypo.w500_17,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kBorderRadius),
           side: const BorderSide(color: AppPalette.legacyPrimary, width: 1.0),
@@ -309,9 +315,10 @@ abstract class AppTheme {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(double.maxFinite, 56),
         padding: const EdgeInsets.all(16),
-        side: const BorderSide(color: AppPalette.legacyPrimary, width: 1.0),
+        side: BorderSide(color: AppPalette.darkOutline.withAlpha(128), width: 1.0),
         backgroundColor: AppPalette.transparent,
-        foregroundColor: AppPalette.legacyPrimary,
+        foregroundColor: AppPalette.darkTextPrimary,
+        textStyle: AppTypo.w500_17,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kBorderRadius),
         ),
@@ -343,7 +350,7 @@ abstract class AppTheme {
 
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppPalette.darkCard,
+      fillColor: Colors.transparent,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kBorderRadius),

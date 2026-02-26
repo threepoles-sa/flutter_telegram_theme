@@ -12,7 +12,7 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/app_choice_chip.dart';
-
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
@@ -98,6 +98,7 @@ class PurchasesFiltersSheet {
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
     final ColorScheme colorScheme = theme.colorScheme;
+    final AppColors colors = context.appColors;
     final Size size = context.mediaQuery.size;
     final PurchaseDataFilter filterData = state.filterData;
 
@@ -146,9 +147,9 @@ class PurchasesFiltersSheet {
           MediaQuery.of(sheetContext).viewInsets.bottom,
         ),
         child: Container(
-          decoration: const BoxDecoration(
-            color: kWhiteColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(kRadius)),
           ),
           child: StatefulBuilder(
             builder: (BuildContext statefulContext, void Function(void Function()) setState) {
@@ -367,9 +368,9 @@ class PurchasesFiltersSheet {
                                                         BorderRadius.circular(
                                                           kBorderRadius,
                                                         ),
-                                                    color: kPrimaryColor,
+                                                    color: colors.primary,
                                                     border: Border.all(
-                                                      color: kPrimaryColor,
+                                                      color: colors.primary,
                                                     ),
                                                   )
                                                 : BoxDecoration(
@@ -377,11 +378,11 @@ class PurchasesFiltersSheet {
                                                         BorderRadius.circular(
                                                           kBorderRadius,
                                                         ),
-                                                    color: kWhiteColor100,
+                                                    color: colors.surfaceContainerHigh,
                                                     border: isCurrentMonth
                                                         ? Border.all(
                                                             color:
-                                                                kPrimaryColor,
+                                                                colors.primary,
                                                           )
                                                         : null,
                                                   ),
@@ -404,8 +405,8 @@ class PurchasesFiltersSheet {
                                         kBorderRadius,
                                       ),
                                       color: currentIsAllMonthsSelected
-                                          ? kPrimaryColor
-                                          : kWhiteColor100,
+                                          ? colors.primary
+                                          : colors.surfaceContainerHigh,
                                     ),
                                     child: GestureDetector(
                                       onTap: () {
@@ -464,8 +465,8 @@ class PurchasesFiltersSheet {
                               decoration: BoxDecoration(
                                 border: Border.all(
                                   color: isSelected
-                                      ? kPrimaryColor
-                                      : kLighterGrayColor,
+                                      ? colors.primary
+                                      : colors.outlineVariant,
                                   width: 1.5,
                                 ),
                                 borderRadius: BorderRadius.circular(8),
@@ -521,8 +522,8 @@ class PurchasesFiltersSheet {
                               decoration: BoxDecoration(
                                 border: Border.all(
                                   color: isSelected
-                                      ? kPrimaryColor
-                                      : kLighterGrayColor,
+                                      ? colors.primary
+                                      : colors.outlineVariant,
                                   width: 1.5,
                                 ),
                                 borderRadius: BorderRadius.circular(8),
@@ -579,8 +580,8 @@ class PurchasesFiltersSheet {
                             decoration: BoxDecoration(
                               border: Border.all(
                                 color: isSelected
-                                    ? kPrimaryColor
-                                    : kLighterGrayColor,
+                                    ? colors.primary
+                                    : colors.outlineVariant,
                                 width: 1.5,
                               ),
                               borderRadius: BorderRadius.circular(8),
@@ -743,7 +744,7 @@ class PurchasesFiltersSheet {
                                 Text(
                                   sections[pageIndex].title,
                                   style: textTheme.titleSmall?.copyWith(
-                                    color: kDarkWhiteColor500,
+                                    color: colors.onSurfaceSecondary,
                                   ),
                                 ),
                                 sections[pageIndex].builder(),
@@ -870,7 +871,7 @@ class PurchasesFiltersSheet {
                     ),
                   ),
                   kGap14,
-                  const Divider(height: 1, color: kLighterGrayColor),
+                  Divider(height: 1, color: colors.outlineVariant),
                   kGap14,
                   SafeArea(
                     bottom: true,
@@ -968,7 +969,7 @@ Widget _buildSortTile({
     margin: const EdgeInsets.only(bottom: 16),
     decoration: BoxDecoration(
       border: Border.all(
-        color: groupValue == value ? kPrimaryColor : kLighterGrayColor,
+        color: groupValue == value ? context.appColors.primary : context.appColors.outlineVariant,
         width: 1.5,
       ),
       borderRadius: BorderRadius.circular(8),

@@ -55,6 +55,10 @@ abstract class AppTypo {
     fontWeight: FontWeight.w700,
   );
 
+  static const TextStyle w500_17 = TextStyle(
+    fontSize: 17.0,
+    fontWeight: FontWeight.w500,
+  );
   static const TextStyle w400_18 = TextStyle(
     fontSize: 18.0,
     fontWeight: FontWeight.w400,

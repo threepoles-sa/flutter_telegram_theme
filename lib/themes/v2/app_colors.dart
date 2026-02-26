@@ -58,6 +58,10 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.timelineGroupBorder,
     required this.timelineNowIndicator,
     required this.warning,
+    
+    // Status - Success
+    required this.success,
+    required this.onSuccess,
   });
 
   // ===== Brand Colors =====
@@ -170,6 +174,13 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Warning/retry color (orange)
   final Color warning;
 
+  // ===== Status - Success =====
+  /// Success/confirmed status color
+  final Color success;
+
+  /// Text/icon color on success background
+  final Color onSuccess;
+
   @override
   AppColors copyWith({
     Color? primary,
@@ -203,6 +214,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? timelineGroupBorder,
     Color? timelineNowIndicator,
     Color? warning,
+    Color? success,
+    Color? onSuccess,
   }) => AppColors(
     primary: primary ?? this.primary,
     selectedIndicatorColor:
@@ -241,6 +254,8 @@ class AppColors extends ThemeExtension<AppColors> {
     timelineGroupBorder: timelineGroupBorder ?? this.timelineGroupBorder,
     timelineNowIndicator: timelineNowIndicator ?? this.timelineNowIndicator,
     warning: warning ?? this.warning,
+    success: success ?? this.success,
+    onSuccess: onSuccess ?? this.onSuccess,
   );
 
   @override
@@ -326,6 +341,8 @@ class AppColors extends ThemeExtension<AppColors> {
       timelineGroupBorder: Color.lerp(timelineGroupBorder, other.timelineGroupBorder, t)!,
       timelineNowIndicator: Color.lerp(timelineNowIndicator, other.timelineNowIndicator, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      onSuccess: Color.lerp(onSuccess, other.onSuccess, t)!,
     );
   }
 
@@ -373,6 +390,8 @@ class AppColors extends ThemeExtension<AppColors> {
     timelineGroupBorder: Color(0xCCAFD3CE),
     timelineNowIndicator: Color(0xFFF44336),
     warning: Color(0xFFFF9526),
+    success: AppPalette.legacyPrimary, // kLightGreenColor
+    onSuccess: AppPalette.white,
   );
 
   // ===== DARK THEME =====
@@ -419,5 +438,7 @@ class AppColors extends ThemeExtension<AppColors> {
     timelineGroupBorder: Color(0x99D9EAEB),
     timelineNowIndicator: AppPalette.red400,
     warning: Color(0xFFFFB74D),
+    success: AppPalette.green,
+    onSuccess: AppPalette.white,
   );
 }

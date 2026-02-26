@@ -18,6 +18,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -109,17 +110,18 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
-    final String languageCode = context.languageCode;
     final StackRouter appRouter = context.router;
+    final String languageCode = context.languageCode;
+    final AppColors colors = context.appColors;
 
     return Container(
       decoration: BoxDecoration(
         gradient: RadialGradient(
           colors: <Color>[
-            kPrimaryColor.withAlpha(100),
+            colors.primary.withAlpha(100),
             // kOrangeColor.withAlpha(1),
             // Colors.yellow.shade100.withOpacity(0.4),
-            kWhiteColor,
+            colors.surface,
           ],
           stops: const <double>[0.0, 0.3],
           center: const Alignment(0, -1),
@@ -207,7 +209,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                   child: Text(
                                     text,
                                     style: textTheme.titleMedium?.copyWith(
-                                      color: kDarkWhiteColor500,
+                                      color: colors.onSurfaceSecondary,
                                     ),
                                   ),
                                 ),
@@ -240,7 +242,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                       Text(
                                         text ?? '',
                                         style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor500,
+                                          color: colors.onSurfaceSecondary,
                                         ),
                                       ),
                                       if (lastUpdated != null)
@@ -252,7 +254,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                             '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: timeFormat)}',
                                             style: textTheme.bodyMedium
                                                 ?.copyWith(
-                                                  color: kGrayColor500,
+                                                  color: colors.onSurfaceSecondary,
                                                 ),
                                           ),
                                         ),
@@ -271,7 +273,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                   child: Text(
                                     text,
                                     style: textTheme.titleMedium?.copyWith(
-                                      color: kDarkWhiteColor500,
+                                      color: colors.onSurfaceSecondary,
                                     ),
                                   ),
                                 ),
@@ -297,7 +299,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                 pinned: false,
                                 floating: true,
                                 snap: true,
-                                backgroundColor: kWhiteColor,
+                                backgroundColor: colors.surface,
                                 elevation: 0,
                                 stretch: false,
                                 flexibleSpace: FlexibleSpaceBar(
@@ -411,7 +413,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                             .bodyLarge
                                                             ?.copyWith(
                                                               color:
-                                                                  kGrayColor500,
+                                                                  colors.onSurfaceSecondary,
                                                             ),
                                                       ),
                                                     ),
@@ -452,7 +454,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                           kRadius,
                                                         ),
                                                       ),
-                                                  color: kWhiteColor
+                                                  color: colors.surface
                                                       .withOpacity(0.60),
 
                                                   child: Row(
@@ -693,7 +695,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                     child: Text(
                                       LocaleKeys.add_purchase.tr(),
                                       style: textTheme.titleLarge?.copyWith(
-                                        color: kWhiteColor,
+                                        color: colors.onPrimary,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
