@@ -268,10 +268,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           const Spacer(),
-          const FaIcon(
+          FaIcon(
             FontAwesomeIcons.solidCalendarPlus,
             size: 60,
-            color: kPrimaryColor,
+            color: context.appColors.primary,
           ),
 
           const Gap(20),
@@ -359,7 +359,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
     return BlocProvider<UserSettingsCubit>.value(
       value: GetIt.I<UserSettingsCubit>(),
       child: GradientBackground(
-        color: kPrimaryColor.withAlpha(100),
+        color: context.appColors.primary.withAlpha(100),
         child: BlocConsumer<ReservationManagementCubit, ReservationManagementState>(
           listenWhen:
               (
@@ -500,7 +500,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
                                                         color:
-                                                            kDarkWhiteColor500,
+                                                            context.appColors.onSurfaceTertiary,
                                                       ),
                                                 ),
                                               ),
@@ -547,7 +547,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                           .titleMedium
                                                           ?.copyWith(
                                                             color:
-                                                                kDarkWhiteColor500,
+                                                                context.appColors.onSurfaceTertiary,
                                                           ),
                                                     ),
                                                     if (lastUpdated != null)
@@ -562,7 +562,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                               .bodyMedium
                                                               ?.copyWith(
                                                                 color:
-                                                                    kGrayColor500,
+                                                                    context.appColors.onSurfaceTertiary,
                                                               ),
                                                         ),
                                                       ),
@@ -584,7 +584,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
                                                         color:
-                                                            kDarkWhiteColor500,
+                                                            context.appColors.onSurfaceTertiary,
                                                       ),
                                                 ),
                                               ),
@@ -622,7 +622,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                                   pinned: false,
                                                   floating: true,
                                                   snap: true,
-                                                  backgroundColor: kWhiteColor,
+                                                  backgroundColor: context.appColors.surface,
                                                   elevation: 0,
                                                   stretch: false,
                                                   flexibleSpace: FlexibleSpaceBar(
@@ -753,7 +753,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                               pinned: false,
                                               floating: true,
                                               snap: true,
-                                              backgroundColor: kWhiteColor,
+                                              backgroundColor: context.appColors.surface,
                                               elevation: 0,
                                               stretch: false,
                                               forceElevated: innerBoxIsScrolled,
@@ -1287,7 +1287,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                 LocaleKeys.no_reservations_added_yet.tr(),
                                 textAlign: TextAlign.center,
                                 style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor500,
+                                  color: context.appColors.onSurfaceTertiary,
                                 ),
                               ),
                             ),
@@ -1329,7 +1329,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                                   child: Text(
                                     LocaleKeys.adding_reservation.tr(),
                                     style: textTheme.titleLarge?.copyWith(
-                                      color: kWhiteColor,
+                                      color: context.appColors.onPrimary,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -1358,7 +1358,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
                               borderRadius: const BorderRadius.all(
                                 Radius.circular(kRadius),
                               ),
-                              color: kWhiteColor.withOpacity(0.60),
+                              color: context.appColors.surface.withOpacity(0.60),
 
                               child: Row(
                                 mainAxisAlignment:

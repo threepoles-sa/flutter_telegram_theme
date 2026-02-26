@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/extensions/reservation_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -40,7 +41,7 @@ class ReservationBlock extends StatelessWidget {
         final TextStyle statusStyle =
             (textTheme.labelMedium ?? const TextStyle()).copyWith(
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: context.appColors.onPrimary,
               fontSize: isVeryTiny ? 10 : (isTiny ? 11 : null),
               height: 1.1,
             );
@@ -61,7 +62,7 @@ class ReservationBlock extends StatelessWidget {
                 ),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
+                    color: context.appColors.shadow,
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),

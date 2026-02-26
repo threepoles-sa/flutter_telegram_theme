@@ -215,6 +215,25 @@ abstract class AppTheme {
     hoverColor: AppPalette.transparent,
     highlightColor: AppPalette.transparent,
     dialogTheme: const DialogThemeData(backgroundColor: AppPalette.white),
+    chipTheme: ChipThemeData(
+      backgroundColor: AppPalette.gray100,
+      selectedColor: AppPalette.legacyPrimary,
+      disabledColor: AppPalette.gray100,
+      labelStyle: const TextStyle(
+        color: AppPalette.black,
+        fontFamily: 'DinNext',
+        fontWeight: FontWeight.w500,
+      ),
+      secondaryLabelStyle: const TextStyle(
+        color: AppPalette.black,
+        fontFamily: 'DinNext',
+        fontWeight: FontWeight.w600,
+      ),
+      side: BorderSide.none,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    ),
     tabBarTheme: const TabBarThemeData(
       labelColor: AppPalette.black,
       unselectedLabelColor: AppPalette.textMedium,
@@ -377,9 +396,29 @@ abstract class AppTheme {
       contentTextStyle: TextStyle(color: AppPalette.darkTextSecondary),
     ),
 
+    chipTheme: ChipThemeData(
+      backgroundColor: AppPalette.darkOutline,
+      selectedColor: AppPalette.legacyPrimary,
+      disabledColor: AppPalette.darkCard,
+      labelStyle: const TextStyle(
+        color: AppPalette.darkTextPrimary,
+        fontFamily: 'DinNext',
+        fontWeight: FontWeight.w500,
+      ),
+      secondaryLabelStyle: const TextStyle(
+        color: AppPalette.black,
+        fontFamily: 'DinNext',
+        fontWeight: FontWeight.w600,
+      ),
+      side: BorderSide.none,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    ),
     tabBarTheme: const TabBarThemeData(
-      labelColor: AppPalette.legacyPrimary,
+      labelColor: AppPalette.darkTextPrimary,
       unselectedLabelColor: AppPalette.darkTextSecondary,
+      indicatorColor: AppPalette.legacyPrimary,
       dividerColor: Colors.transparent,
       dividerHeight: 0,
     ),

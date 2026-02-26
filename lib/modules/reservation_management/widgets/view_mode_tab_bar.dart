@@ -35,11 +35,7 @@ class ViewModeTabBar extends StatelessWidget {
             0,
             null,
             LocaleKeys.list.tr(),
-            iconWidget: SvgPicture.asset(
-              AppStrings.listFilledIcon,
-              width: 18,
-              height: 18,
-            ),
+            svgAsset: AppStrings.listFilledIcon,
           ),
 
           // 1 - Current day view
@@ -57,11 +53,7 @@ class ViewModeTabBar extends StatelessWidget {
             2,
             null,
             '3 ${LocaleKeys.days.tr()}',
-            iconWidget: SvgPicture.asset(
-              AppStrings.viewDayIcon,
-              width: 18,
-              height: 18,
-            ),
+            svgAsset: AppStrings.viewDayIcon,
           ),
 
           // 3 - Month view
@@ -70,11 +62,7 @@ class ViewModeTabBar extends StatelessWidget {
             3,
             null,
             LocaleKeys.month.tr(),
-            iconWidget: SvgPicture.asset(
-              AppStrings.calendarMonthOutlineIcon,
-              width: 18,
-              height: 18,
-            ),
+            svgAsset: AppStrings.calendarMonthOutlineIcon,
           ),
         ],
       ),
@@ -87,10 +75,31 @@ class ViewModeTabBar extends StatelessWidget {
     IconData? icon,
     String text, {
     Widget? iconWidget,
+    String? svgAsset,
   }) {
     final bool isSelected = currentIndex == index;
 
     final Object keySeed = groupId ?? identityHashCode(context);
+
+    // Resolve icon color from chip theme so SVGs adapt to dark mode.
+    final ChipThemeData chipTheme = ChipTheme.of(context);
+    final Color iconColor = isSelected
+        ? (chipTheme.secondaryLabelStyle?.color ??
+              Theme.of(context).colorScheme.onPrimary)
+        : (chipTheme.labelStyle?.color ??
+              Theme.of(context).colorScheme.onSurface);
+
+    final Widget resolvedIcon = svgAsset != null
+        ? SvgPicture.asset(
+            svgAsset,
+            width: 18,
+            height: 18,
+            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+          )
+        : IconTheme(
+            data: IconThemeData(color: iconColor, size: 18),
+            child: iconWidget ?? Icon(icon, size: 18),
+          );
 
     return AppChoiceChip(
       key: ValueKey('view_mode_tab_${keySeed}_$index'),
@@ -99,8 +108,7 @@ class ViewModeTabBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          // Prefer a provided widget (e.g. SvgPicture) over an IconData.
-          iconWidget ?? Icon(icon, size: 18),
+          resolvedIcon,
 
           if (isSelected)
             Padding(

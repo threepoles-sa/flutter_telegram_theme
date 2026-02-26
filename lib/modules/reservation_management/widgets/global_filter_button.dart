@@ -171,9 +171,9 @@ class GlobalFiltersSheet {
           MediaQuery.of(sheetContext).viewInsets.bottom,
         ),
         child: Container(
-          decoration: const BoxDecoration(
-            color: kWhiteColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
+          decoration: BoxDecoration(
+            color: context.appColors.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(kRadius)),
           ),
           child: StatefulBuilder(
             builder: (BuildContext statefulContext, void Function(void Function()) setState) {
@@ -365,9 +365,9 @@ class GlobalFiltersSheet {
                                                           BorderRadius.circular(
                                                             kBorderRadius,
                                                           ),
-                                                      color: kPrimaryColor,
+                                                      color: context.appColors.primary,
                                                       border: Border.all(
-                                                        color: kPrimaryColor,
+                                                        color: context.appColors.primary,
                                                       ),
                                                     )
                                                   : BoxDecoration(
@@ -375,11 +375,11 @@ class GlobalFiltersSheet {
                                                           BorderRadius.circular(
                                                             kBorderRadius,
                                                           ),
-                                                      color: kWhiteColor100,
+                                                      color: context.appColors.surfaceContainer,
                                                       border: isCurrentMonth
                                                           ? Border.all(
                                                               color:
-                                                                  kPrimaryColor,
+                                                                  context.appColors.primary,
                                                             )
                                                           : null,
                                                     ),
@@ -402,8 +402,8 @@ class GlobalFiltersSheet {
                                           kBorderRadius,
                                         ),
                                         color: currentIsAllMonthsSelected
-                                            ? kPrimaryColor
-                                            : kWhiteColor100,
+                                            ? context.appColors.primary
+                                            : context.appColors.surfaceContainer,
                                       ),
                                       child: GestureDetector(
                                         onTap: () {
@@ -463,8 +463,8 @@ class GlobalFiltersSheet {
                               decoration: BoxDecoration(
                                 border: Border.all(
                                   color: isSelected
-                                      ? kPrimaryColor
-                                      : kLighterGrayColor,
+                                      ? context.appColors.primary
+                                      : context.appColors.outlineVariant,
                                   width: 1.5,
                                 ),
                                 borderRadius: BorderRadius.circular(8),
@@ -547,8 +547,8 @@ class GlobalFiltersSheet {
                                 decoration: BoxDecoration(
                                   border: Border.all(
                                     color: isSelected
-                                        ? kPrimaryColor
-                                        : kLighterGrayColor,
+                                        ? context.appColors.primary
+                                        : context.appColors.outlineVariant,
                                     width: 1.5,
                                   ),
                                   borderRadius: BorderRadius.circular(8),
@@ -622,15 +622,15 @@ class GlobalFiltersSheet {
                             labelWidget: Text(
                               LocaleKeys.search_by_service_or_package_name.tr(),
                               style: textTheme.bodyLarge?.copyWith(
-                                color: kBlackColor900,
+                                color: context.appColors.onSurface,
                                 fontSize: 17,
                               ),
                             ),
                             onChanged: (String value) =>
                                 setState(() => searchQuery = value),
-                            suffixWidget: const Icon(
+                            suffixWidget:  Icon(
                               Icons.search,
-                              color: kBlackColor,
+                              color: context.appColors.onSurface,
                             ),
                           ),
                         ),
@@ -824,8 +824,8 @@ class GlobalFiltersSheet {
                                 if (sections[pageIndex].showTitle)
                                   Text(
                                     sections[pageIndex].title,
-                                    style: textTheme.titleSmall?.copyWith(
-                                      color: kDarkWhiteColor500,
+                                     style: textTheme.titleSmall?.copyWith(
+                                      color: context.appColors.onSurfaceTertiary,
                                     ),
                                   ),
                                 sections[pageIndex].builder(),
@@ -991,7 +991,7 @@ class GlobalFiltersSheet {
                     ),
                   ),
                   kGap14,
-                  const Divider(height: 1, color: kLighterGrayColor),
+                  Divider(height: 1, color: context.appColors.outlineVariant),
                   kGap14,
 
                   // Bottom action buttons: apply all filters

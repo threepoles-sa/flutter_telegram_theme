@@ -53,6 +53,11 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.primaryContainer,
     required this.onPrimaryContainer,
     required this.inverseOnSurface,
+    // Reservation timeline
+    required this.timelineGridDivider,
+    required this.timelineGroupBorder,
+    required this.timelineNowIndicator,
+    required this.warning,
   });
 
   // ===== Brand Colors =====
@@ -152,6 +157,19 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Inverse on surface color (for light text on brand/dark backgrounds)
   final Color inverseOnSurface;
 
+  // ===== Reservation Timeline =====
+  /// Faint vertical grid divider in 3-day timeline
+  final Color timelineGridDivider;
+
+  /// Border color for grouped reservation blocks
+  final Color timelineGroupBorder;
+
+  /// Current-time indicator line color
+  final Color timelineNowIndicator;
+
+  /// Warning/retry color (orange)
+  final Color warning;
+
   @override
   AppColors copyWith({
     Color? primary,
@@ -181,6 +199,10 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? secondaryContainer,
     Color? inverseOnSurface,
     Color? surfaceContainerLowest,
+    Color? timelineGridDivider,
+    Color? timelineGroupBorder,
+    Color? timelineNowIndicator,
+    Color? warning,
   }) => AppColors(
     primary: primary ?? this.primary,
     selectedIndicatorColor:
@@ -215,6 +237,10 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryContainer: primaryContainer,
     onPrimaryContainer: onPrimaryContainer,
     inverseOnSurface: inverseOnSurface ?? this.inverseOnSurface,
+    timelineGridDivider: timelineGridDivider ?? this.timelineGridDivider,
+    timelineGroupBorder: timelineGroupBorder ?? this.timelineGroupBorder,
+    timelineNowIndicator: timelineNowIndicator ?? this.timelineNowIndicator,
+    warning: warning ?? this.warning,
   );
 
   @override
@@ -296,6 +322,10 @@ class AppColors extends ThemeExtension<AppColors> {
       primaryContainer: Color.lerp(primaryContainer, other.primaryContainer, t)!,
       onPrimaryContainer: Color.lerp(onPrimaryContainer, other.onPrimaryContainer, t)!,
       inverseOnSurface: Color.lerp(inverseOnSurface, other.inverseOnSurface, t)!,
+      timelineGridDivider: Color.lerp(timelineGridDivider, other.timelineGridDivider, t)!,
+      timelineGroupBorder: Color.lerp(timelineGroupBorder, other.timelineGroupBorder, t)!,
+      timelineNowIndicator: Color.lerp(timelineNowIndicator, other.timelineNowIndicator, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
     );
   }
 
@@ -339,6 +369,10 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryContainer: AppPalette.legacyPrimary200,
     onPrimaryContainer: AppPalette.black,
     inverseOnSurface: Color(0xCCFFFFFF),
+    timelineGridDivider: Color(0x19989898),
+    timelineGroupBorder: Color(0xCCAFD3CE),
+    timelineNowIndicator: Color(0xFFF44336),
+    warning: Color(0xFFFF9526),
   );
 
   // ===== DARK THEME =====
@@ -381,5 +415,9 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryContainer: Color(0xFF1B2B28),
     onPrimaryContainer: Colors.white,
     inverseOnSurface: Color(0x66FFFFFF),
+    timelineGridDivider: Color(0x0DFFFFFF),
+    timelineGroupBorder: Color(0x99D9EAEB),
+    timelineNowIndicator: AppPalette.red400,
+    warning: Color(0xFFFFB74D),
   );
 }

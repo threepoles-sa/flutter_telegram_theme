@@ -239,7 +239,7 @@ class _ClientManagementViewState extends State<ClientManagementView> {
                         pinned: false,
                         floating: true,
                         snap: true,
-                        backgroundColor: kWhiteColor,
+                        backgroundColor: context.appColors.surface,
                         elevation: 0,
                         stretch: false,
                         flexibleSpace: FlexibleSpaceBar(
