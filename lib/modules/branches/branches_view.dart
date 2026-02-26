@@ -21,6 +21,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/app_shell_route_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/branches/cubit/branches_cubit.dart';
 import 'package:salon_template/modules/branches/widgets/organization_card.dart';
@@ -758,7 +759,7 @@ class _BranchesViewState extends State<BranchesView> {
                                         } else {
                                           PremiumHelper.showPremiumSheet(
                                             context,
-                                            canSubscribe: true,
+                                            canSubscribe: PermissionHelper.canManageSubscription
                                           );
                                         }
                                       },
