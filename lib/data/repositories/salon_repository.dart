@@ -10,6 +10,7 @@ import 'package:salon_template/data/models/invitations/invitation_request_respon
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
 import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -438,10 +439,8 @@ class SalonRepository extends AbstractRepository {
             Organization org,
           ) async {
             try {
-              final Either<ApiException, SubscriptionHistory> histRes =
-                  await subscriptionManagementRepository.getSubscriptionHistory(
-                    page: 1,
-                    perPage: 1,
+              final Either<ApiException, Subscription?> histRes =
+                  await subscriptionManagementRepository.getCurrentSubscription(
                     salonId: org.salons.isNotEmpty ? org.salons.first.id : null,
                   );
               return histRes.fold(
@@ -452,12 +451,12 @@ class SalonRepository extends AbstractRepository {
                   );
                   return org;
                 },
-                (SubscriptionHistory subscriptionHistory) {
-                  if (subscriptionHistory.items.isNotEmpty) {
-                    final SubscriptionRecord record = subscriptionHistory
-                        .items
-                        .first
-                        .toRecord();
+                (Subscription? subscription) {
+                  if (subscription != null) {
+                    final SubscriptionRecord record = subscription.toRecord();
+                    logger.i(
+                      'Fetched active subscription for salon ${org.salons.first.id}, status: ${record.isActive}',
+                    );
                     return org.copyWith(
                       subscription: record,
                       salons: org.salons
@@ -465,6 +464,7 @@ class SalonRepository extends AbstractRepository {
                           .toList(),
                     );
                   }
+                  logger.i('No active subscription for salon ${org.salons.first.id}');
                   return org;
                 },
               );
