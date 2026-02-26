@@ -293,6 +293,8 @@
   "app_language": "ایپ کی زبان",
   "change_app_language": "ایپ کی زبان تبدیل کریں",
   "choose_branch": "برانچ کا انتخاب کریں",
+  "get_trial": "آزمائشی حاصل کریں",
+  "try_plus": "پلس آزمائیں",
   "change_branch": "شاخ تبدیل کریں",
   "change_salon": "سیلون تبدیل کریں",
   "switch_salon": "سیلون تبدیل کریں",
@@ -1539,7 +1541,7 @@
       "requesting": "درخواست کی جا رہی ہے...",
       "requested": "درخواست بھیجی گئی",
       "unavailable": "آزمائش دستیاب نہیں ہے",
-      "success_message": "آزمائش کامیابی سے درخواست کی گئی",
+      "success_message": "آزمائشی مدت کامیابی سے فعال ہوگئی",
       "failure_message": "آزمائش کی درخواست ناکام رہی"
     },
     "premium_gift": {

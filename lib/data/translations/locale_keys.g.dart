@@ -218,7 +218,8 @@ abstract class LocaleKeys {
   static const intro_initializing_services = 'intro_initializing_services';
   static const intro_loading_data = 'intro_loading_data';
   static const intro_preparing_pages = 'intro_preparing_pages';
-  static const organization_created_successfully = 'organization_created_successfully';
+  static const organization_created_successfully =
+      'organization_created_successfully';
   static const opening_hours_updated = 'opening_hours_updated';
   static const edit_opening_hours = 'edit_opening_hours';
   static const specialist_shift_exceeds_salon_boundary =
@@ -314,6 +315,8 @@ abstract class LocaleKeys {
   static const app_language = 'app_language';
   static const change_app_language = 'change_app_language';
   static const choose_branch = 'choose_branch';
+  static const get_trial = 'get_trial';
+  static const try_plus = 'try_plus';
   static const change_branch = 'change_branch';
   static const change_salon = 'change_salon';
   static const switch_salon = 'switch_salon';

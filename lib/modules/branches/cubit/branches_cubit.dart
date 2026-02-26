@@ -10,6 +10,7 @@ import 'package:salon_template/data/models/invitations/invitation_request.dart';
 import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
@@ -62,6 +63,7 @@ class BranchesCubit extends Cubit<BranchesState> {
           status: RequestStatus.loading,
           searchRequestStatus: RequestStatus.initial,
           searchQuery: normalizedQuery,
+          trialAvailabilityByOrganizationId: const <String, bool>{},
           clearErrorMessage: true,
         ),
       );
@@ -70,6 +72,7 @@ class BranchesCubit extends Cubit<BranchesState> {
         state.copyWith(
           searchRequestStatus: RequestStatus.loading,
           searchQuery: normalizedQuery,
+          trialAvailabilityByOrganizationId: const <String, bool>{},
           clearErrorMessage: true,
         ),
       );
@@ -128,8 +131,74 @@ class BranchesCubit extends Cubit<BranchesState> {
             ),
           );
         }
+
+        _loadOrganizationsTrialAvailability(organizations, requestId);
       },
     );
+  }
+
+  Future<void> _loadOrganizationsTrialAvailability(
+    List<Organization> organizations,
+    int requestId,
+  ) async {
+    try {
+      final AppServices? appServices = _appServices;
+      final SubscriptionManagementRepository repo =
+          SubscriptionManagementRepository(
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            userId: appServices?.user?.id?.toString() ?? '0',
+            salonId: appServices?.salon?.id?.toString() ?? '0',
+          );
+
+      final List<Future<MapEntry<String, bool>?>> tasks = organizations.map((
+        Organization org,
+      ) async {
+        final String? orgId = org.id;
+        final List<Salon> salons = org.salons.toList();
+        final String? firstSalonId = salons.isNotEmpty ? salons.first.id : null;
+
+        if (orgId == null ||
+            orgId.isEmpty ||
+            firstSalonId == null ||
+            firstSalonId.isEmpty) {
+          return null;
+        }
+
+        final Either<ApiException, bool> result = await repo.isTrialAvailable(
+          salonId: firstSalonId,
+        );
+
+        return MapEntry<String, bool>(
+          orgId,
+          result.fold((ApiException _) => false, (bool available) => available),
+        );
+      }).toList();
+
+      final List<MapEntry<String, bool>?> values = await Future.wait(tasks);
+
+      if (requestId != _latestOrganizationRequest || isClosed) {
+        return;
+      }
+
+      final Map<String, bool> availabilityByOrg = <String, bool>{
+        for (final MapEntry<String, bool>? entry in values)
+          if (entry != null) entry.key: entry.value,
+      };
+
+      emit(
+        state.copyWith(trialAvailabilityByOrganizationId: availabilityByOrg),
+      );
+    } catch (_) {
+      if (requestId != _latestOrganizationRequest || isClosed) {
+        return;
+      }
+
+      emit(
+        state.copyWith(
+          trialAvailabilityByOrganizationId: const <String, bool>{},
+        ),
+      );
+    }
   }
 
   /// Reload all data used by Branches module.

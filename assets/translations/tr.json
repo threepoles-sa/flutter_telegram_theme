@@ -293,6 +293,8 @@
   "app_language": "Uygulama dili",
   "change_app_language": "Uygulama dilini değiştir",
   "choose_branch": "Şube seç",
+  "get_trial": "Deneme al",
+  "try_plus": "Plus'ı Deneyin",
   "change_branch": "Şubeyi değiştir",
   "change_salon": "Salonu değiştir",
   "switch_salon": "Salonu değiştir",
@@ -1540,7 +1542,7 @@
       "requesting": "İstek gönderiliyor...",
       "requested": "İstendi",
       "unavailable": "Deneme kullanılamıyor",
-      "success_message": "Deneme başarıyla istendi",
+      "success_message": "Deneme başarıyla etkinleştirildi",
       "failure_message": "Deneme isteği başarısız oldu"
     },
     "premium_gift": {

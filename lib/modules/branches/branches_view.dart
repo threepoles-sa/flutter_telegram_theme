@@ -717,6 +717,11 @@ class _BranchesViewState extends State<BranchesView> {
                                     child: OrganizationCard(
                                       activeBranchId: _appServices.salon?.id,
                                       organization: org,
+                                      canGetTrial:
+                                          state
+                                              .trialAvailabilityByOrganizationId[org
+                                              .id] ??
+                                          true,
                                       isExpanded:
                                           state.activeOrganization?.id ==
                                               org.id ||
@@ -759,7 +764,8 @@ class _BranchesViewState extends State<BranchesView> {
                                         } else {
                                           PremiumHelper.showPremiumSheet(
                                             context,
-                                            canSubscribe: PermissionHelper.canManageSubscription
+                                            canSubscribe: PermissionHelper
+                                                .canManageSubscription,
                                           );
                                         }
                                       },

@@ -293,6 +293,8 @@
   "app_language": "Lengguwahe sa app",
   "change_app_language": "Usba ang lengguwahe sa app",
   "choose_branch": "Pilia ang sanga",
+  "get_trial": "Kuhaa ang pagsulay",
+  "try_plus": "Sulayi ang Plus",
   "change_branch": "Usba ang sanga",
   "change_salon": "Usba ang salon",
   "switch_salon": "Usba ang salon",
@@ -1538,7 +1540,7 @@
       "requesting": "Nag-request...",
       "requested": "Gire-request",
       "unavailable": "Walay magamit nga pagsulay",
-      "success_message": "Malampuson nga na-request ang pagsulay",
+      "success_message": "Malampuson nga na-aktibar ang pagsulay",
       "failure_message": "Napakyas ang pag-request sa pagsulay"
     },
     "premium_gift": {

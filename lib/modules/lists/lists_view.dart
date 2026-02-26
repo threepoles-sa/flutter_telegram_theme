@@ -587,6 +587,7 @@ class ListsView extends StatelessWidget {
                                     ),
                                     SubscriptionBadge(
                                       hasSubscription: hasSubscription,
+                                      canGetTrial: state.canGetTrial,
                                     ),
                                   ],
                                 ),

@@ -293,6 +293,8 @@
   "app_language": "لغة التطبيق",
   "change_app_language": "تغيير لغة التطبيق",
   "choose_branch": "إختيار فرع",
+  "get_trial": "احصل على نسخة تجريبية",
+  "try_plus": "جرّب بلس",
   "change_branch": "تغيير الفرع",
   "change_salon": "تغيير الصالون",
   "switch_salon": "تبديل الصالون",
@@ -1715,7 +1717,7 @@
       "requesting": "جارٍ إرسال الطلب...",
       "requested": "تم إرسال الطلب",
       "unavailable": "الفترة التجريبية غير متاحة",
-      "success_message": "تم طلب الفترة التجريبية بنجاح",
+      "success_message": "تم تفعيل الفترة التجريبية بنجاح",
       "failure_message": "تعذر طلب الفترة التجريبية"
     },
     "premium_gift": {

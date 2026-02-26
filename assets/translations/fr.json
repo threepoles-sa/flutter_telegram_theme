@@ -293,6 +293,8 @@
   "app_language": "Langue de l'application",
   "change_app_language": "Changer la langue de l'application",
   "choose_branch": "Choisir une succursale",
+  "get_trial": "Obtenir un essai",
+  "try_plus": "Essayez Plus",
   "change_branch": "Changer de succursale",
   "change_salon": "Changer de salon",
   "switch_salon": "Changer de salon",
@@ -1540,7 +1542,7 @@
       "requesting": "Demande en cours...",
       "requested": "Demandé",
       "unavailable": "L'essai n'est pas disponible",
-      "success_message": "Essai demandé avec succès",
+      "success_message": "Essai activé avec succès",
       "failure_message": "Échec de la demande d'essai"
     },
     "premium_gift": {

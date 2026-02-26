@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -15,10 +17,15 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/benefit_category.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscriptions_cubit.dart';
+import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/widgets/components/benefits_card.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class PremiumHelper {
@@ -46,107 +53,244 @@ class PremiumHelper {
     }
   }
 
-  /// Shows the premium feature sheet
   static Future<dynamic> showPremiumSheet(
     BuildContext context, {
     required bool canSubscribe,
     bool openManageDirect = false,
-  }) => CustomBottomSheet.show(
-    context,
-    isScrollControlled: true,
-    title: LocaleKeys.get_the_feature.tr(),
-    confirmText: openManageDirect
-        ? LocaleKeys.manage_subscription.tr()
-        : LocaleKeys.show_more.tr(),
-    onConfirm: canSubscribe
-        ? (BuildContext sheetContext) async {
-            // Close the sheet first
-            await Navigator.of(sheetContext).maybePop();
-            if (openManageDirect) {
-              try {
-                // Instantiate a temporary SubscriptionsCubit to run the
-                // authentication + navigation flow without requiring a
-                // provider to be present above the current context.
-                final SubscriptionsCubit subsCubit = SubscriptionsCubit();
-                try {
-                  if (!context.mounted) {
-                    return null;
-                  }
+  }) {
+    bool isRequestingTrial = false;
+    bool isCheckingTrialAvailability = true;
+    bool isTrialAvailable = false;
+    bool hasCheckedTrialAvailability = false;
 
-                  await subsCubit.authenticateAndOpenSubscriptionPage(context);
-                  return null;
-                } finally {
-                  await subsCubit.close();
+    return CustomBottomSheet.show(
+      context,
+      isScrollControlled: true,
+      title: LocaleKeys.get_the_feature.tr(),
+      widget: (BuildContext context) => SizedBox(
+        height: 760,
+        child: StatefulBuilder(
+          builder: (BuildContext sheetContext, StateSetter setState) {
+            if (!hasCheckedTrialAvailability && canSubscribe) {
+              hasCheckedTrialAvailability = true;
+              _isTrialAvailable().then((bool available) {
+                if (!sheetContext.mounted) {
+                  return;
                 }
-              } catch (error) {
-                logger.e(
-                  'Error opening subscription page from premium sheet',
-                  error: error,
-                );
+                setState(() {
+                  isTrialAvailable = available;
+                  isCheckingTrialAvailability = false;
+                });
+              });
+            }
+
+            Future<void> onTrialPressed() async {
+              if (isRequestingTrial) {
+                return;
               }
 
-              // Fallback to router push if cubit not available or failed
-              if (context.mounted) {
-                return context.appRouter.push(const SubscriptionsRoute());
-              }
-            } else {
-              if (context.mounted) {
-                return context.appRouter.push(const SubscriptionsRoute());
+              setState(() => isRequestingTrial = true);
+              final bool success = await _requestTrial(context);
+              if (sheetContext.mounted) {
+                setState(() => isRequestingTrial = false);
+                if (success) {
+                  await Navigator.of(sheetContext).maybePop();
+                }
               }
             }
-          }
-        : null,
-    widget: (BuildContext context) => SizedBox(
-      height: 760,
-      child: Column(
-        spacing: 20,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          // Premium icon
-          Lottie.asset(
-            AppStrings.premiumLottie,
-            height: 150,
-            width: 150,
-            repeat: false,
-            frameRate: FrameRate.max,
-          ),
 
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              physics: const BouncingScrollPhysics(),
+            Future<void> onManagePressed() async {
+              if (!canSubscribe) {
+                return;
+              }
+
+              await Navigator.of(sheetContext).maybePop();
+              if (!context.mounted) {
+                return;
+              }
+
+              await _openSubscriptionPage(
+                context,
+                openManageDirect: openManageDirect,
+              );
+            }
+
+            return Column(
+              spacing: 20,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                // Localized fixed description
-                Text(
-                  LocaleKeys.premium_benefits_title.tr(),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.tertiary,
-                    fontSize: 25,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const Gap(6),
-                Text(
-                  LocaleKeys.premium_benefits_subtitle.tr(),
-                  style: const TextStyle(fontSize: 20),
-                  textAlign: TextAlign.center,
+                Lottie.asset(
+                  AppStrings.premiumLottie,
+                  height: 150,
+                  width: 150,
+                  repeat: false,
+                  frameRate: FrameRate.max,
                 ),
 
-                const Gap(24),
-
-                BenefitsCard(
-                  categories: getBenefitCategories(
-                    languageCode: context.locale.languageCode,
+                Expanded(
+                  child: ListView(
+                    shrinkWrap: true,
+                    physics: const BouncingScrollPhysics(),
+                    children: <Widget>[
+                      Text(
+                        LocaleKeys.premium_benefits_title.tr(),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.tertiary,
+                          fontSize: 25,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const Gap(6),
+                      Text(
+                        LocaleKeys.premium_benefits_subtitle.tr(),
+                        style: const TextStyle(fontSize: 20),
+                        textAlign: TextAlign.center,
+                      ),
+                      const Gap(24),
+                      BenefitsCard(
+                        categories: getBenefitCategories(
+                          languageCode: context.locale.languageCode,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+
+                SafeArea(
+                  top: false,
+                  child: isTrialAvailable
+                      ? IndicatorButton(
+                        onPressed: onTrialPressed,
+                        isLoading: isRequestingTrial,
+                        text: LocaleKeys.get_trial.tr(),
+                        onLoadingText: LocaleKeys.home_trial_requesting
+                            .tr(),
+                      )
+                      : IndicatorButton(
+                          onPressed: onManagePressed,
+                          isLoading: false,
+                          isEnabled: canSubscribe,
+                          text: LocaleKeys.manage_subscription.tr(),
+                          onLoadingText: LocaleKeys.manage_subscription
+                              .tr(),
+                        ),
+                ),
+                if (isCheckingTrialAvailability) const Gap(4),
               ],
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  static Future<bool> _isTrialAvailable() async {
+    try {
+      final AppServices appServices = GetIt.I<AppServices>();
+      final SubscriptionManagementRepository repo =
+          SubscriptionManagementRepository(
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            userId: appServices.user?.id?.toString() ?? '0',
+            salonId: appServices.salon?.id?.toString() ?? '0',
+          );
+
+      final Either<ApiException, bool> result = await repo.isTrialAvailable();
+      return result.fold(
+        (ApiException _) => false,
+        (bool available) => available,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> _openSubscriptionPage(
+    BuildContext context, {
+    required bool openManageDirect,
+  }) async {
+    if (openManageDirect) {
+      try {
+        final SubscriptionsCubit subsCubit = SubscriptionsCubit();
+        try {
+          if (!context.mounted) {
+            return;
+          }
+
+          await subsCubit.authenticateAndOpenSubscriptionPage(context);
+          return;
+        } finally {
+          await subsCubit.close();
+        }
+      } catch (error) {
+        logger.e(
+          'Error opening subscription page from premium sheet',
+          error: error,
+        );
+      }
+
+      if (context.mounted) {
+        await context.appRouter.push(const SubscriptionsRoute());
+      }
+      return;
+    }
+
+    if (context.mounted) {
+      await context.appRouter.push(const SubscriptionsRoute());
+    }
+  }
+
+  static Future<bool> _requestTrial(BuildContext context) async {
+    try {
+      final AppServices appServices = GetIt.I<AppServices>();
+      final SubscriptionManagementRepository repo =
+          SubscriptionManagementRepository(
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            userId: appServices.user?.id?.toString() ?? '0',
+            salonId: appServices.salon?.id?.toString() ?? '0',
+          );
+
+      final Either<ApiException, void> result = await repo.requestTrial();
+
+      return result.fold(
+        (ApiException error) {
+          if (context.mounted) {
+            final String message = error.message.trim().isNotEmpty
+                ? error.message
+                : LocaleKeys.home_trial_failure_message.tr();
+            CustomSnackBar.error(context, message: message);
+          }
+          return false;
+        },
+        (_) {
+          if (context.mounted) {
+            CustomSnackBar.successful(
+              context,
+              message: LocaleKeys.home_trial_success_message.tr(),
+            );
+          }
+
+          // reload app services (refresh subscription/user data) if available
+          if (GetIt.I.isRegistered<AppServices>()) {
+            GetIt.I<AppServices>().requestCurrentUser();
+          }
+
+          // if the lists module is initialized, refresh its data too
+          if (GetIt.I.isRegistered<ListsCubit>()) {
+            GetIt.I<ListsCubit>().refreshUserData();
+          }
+
+          return true;
+        },
+      );
+    } catch (error) {
+      if (context.mounted) {
+        CustomSnackBar.error(context, message: LocaleKeys.request_failed.tr());
+      }
+      logger.e('Error requesting trial from premium sheet', error: error);
+      return false;
+    }
+  }
 
   static List<BenefitCategory> getBenefitCategories({
     required String languageCode,

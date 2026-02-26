@@ -291,6 +291,8 @@
   "app_language": "App language",
   "change_app_language": "Change app language",
   "choose_branch": "Choose branch",
+  "get_trial": "Get trial",
+  "try_plus": "Try Plus",
   "change_branch": "Change branch",
   "change_salon": "Change salon",
   "switch_salon": "Switch salon",
@@ -1716,7 +1718,7 @@
       "requesting": "Requesting...",
       "requested": "Requested",
       "unavailable": "Trial is not available",
-      "success_message": "Trial requested successfully",
+      "success_message": "Trial activated successfully",
       "failure_message": "Failed to request trial"
     },
     "premium_gift": {
