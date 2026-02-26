@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:sharik_app_core/data/models/subscription_record.dart';
 
 /// Status of a subscription.
 enum SubscriptionStatus {
@@ -89,18 +90,20 @@ class Subscription extends Equatable {
       subscriptionPlanId: data['subscription_plan_id']?.toString(),
       status: SubscriptionStatus.fromString(data['status']?.toString()),
       currency: (data['currency'] ?? 'SAR').toString(),
-      amount: double.tryParse(
+      amount:
+          double.tryParse(
             (data['current_price'] ?? data['price'] ?? 0).toString(),
           ) ??
           0.0,
       startDate: parseDate(data['start_date'] ?? data['startDate']),
       endDate: parseDate(data['end_date'] ?? data['endDate']),
-      nextBillingDate:
-          parseDate(data['next_billing_date'] ?? data['nextBillingDate']),
+      nextBillingDate: parseDate(
+        data['next_billing_date'] ?? data['nextBillingDate'],
+      ),
       cancellationDate: parseCancellationDate(),
       autoRenewEnabled:
           (data['auto_renew'] ?? data['autoRenew'] ?? false) == true ||
-              data['auto_renew'] == 1,
+          data['auto_renew'] == 1,
     );
   }
 
@@ -114,28 +117,42 @@ class Subscription extends Equatable {
       autoRenewEnabled: true,
       subscriptionPlanId: '1',
       // Start date: 1 Jan 2024
-      startDate:  DateTime(2025, 1, 1),
+      startDate: DateTime(2025, 1, 1),
       // End date: 1 Feb 2024
       endDate: DateTime(2025, 2, 1),
       nextBillingDate: DateTime(2025, 2, 1),
     );
   }
 
-  bool get canRefund =>
-      (status.isActive || status.isPending) && amount > 0;
+  bool get canRefund => (status.isActive || status.isPending) && amount > 0;
+
+  /// Converts this [Subscription] into a [SubscriptionRecord] instance.
+  SubscriptionRecord toRecord() {
+    final DateTime now = DateTime.now();
+    final DateTime start = startDate ?? now;
+    final DateTime end = endDate ?? now;
+    return SubscriptionRecord(
+      id: id,
+      startDate: start,
+      endDate: end,
+      isActive: status.isActive,
+      subscriptionType: planName,
+      duration: end.difference(start).inDays,
+    );
+  }
 
   @override
   List<Object?> get props => <Object?>[
-        id,
-        planName,
-        subscriptionPlanId,
-        status,
-        currency,
-        amount,
-        startDate,
-        endDate,
-        nextBillingDate,
-        cancellationDate,
-        autoRenewEnabled,
-      ];
+    id,
+    planName,
+    subscriptionPlanId,
+    status,
+    currency,
+    amount,
+    startDate,
+    endDate,
+    nextBillingDate,
+    cancellationDate,
+    autoRenewEnabled,
+  ];
 }

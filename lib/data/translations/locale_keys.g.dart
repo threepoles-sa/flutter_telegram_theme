@@ -215,8 +215,10 @@ abstract class LocaleKeys {
   static const your_name = 'your_name';
   static const create_salon_branch = 'create_salon_branch';
   static const branch_created_successfully = 'branch_created_successfully';
-  static const organization_created_successfully =
-      'organization_created_successfully';
+  static const intro_initializing_services = 'intro_initializing_services';
+  static const intro_loading_data = 'intro_loading_data';
+  static const intro_preparing_pages = 'intro_preparing_pages';
+  static const organization_created_successfully = 'organization_created_successfully';
   static const opening_hours_updated = 'opening_hours_updated';
   static const edit_opening_hours = 'edit_opening_hours';
   static const specialist_shift_exceeds_salon_boundary =
@@ -311,6 +313,7 @@ abstract class LocaleKeys {
   static const i_will_restart_later = 'i_will_restart_later';
   static const app_language = 'app_language';
   static const change_app_language = 'change_app_language';
+  static const choose_branch = 'choose_branch';
   static const change_branch = 'change_branch';
   static const change_salon = 'change_salon';
   static const switch_salon = 'switch_salon';
@@ -1445,6 +1448,7 @@ abstract class LocaleKeys {
   static const month = 'month';
   static const months_single = 'months_single';
   static const get_the_feature = 'get_the_feature';
+  static const get_plus = 'get_plus';
   static const premium_benefits_header = 'premium_benefits_header';
   static const premium_sheet_description = 'premium_sheet_description';
   static const salon_profile_completed_successfully =

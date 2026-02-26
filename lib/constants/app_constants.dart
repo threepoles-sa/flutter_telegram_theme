@@ -127,6 +127,8 @@ const Color kRed100 = Color(0xFFFFECEB);
 
 // Orange shades
 const Color kOrangeColor = Color(0xFFFF9526);
+const Color kOrangeColor200 = Color(0xFFFFA629);
+const Color kOrangeColor300 = Color(0xFF996419); // darker shade added
 const Color kOrangeColor100 = Color(0xFFFFF4E9);
 
 // Pink shades
@@ -194,7 +196,11 @@ const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(
 const PinTheme kDefaultPinTheme = PinTheme(
   width: 56,
   height: 56,
-  textStyle: TextStyle(fontSize: 18, color: kBlackColor, fontWeight: FontWeight.w600),
+  textStyle: TextStyle(
+    fontSize: 18,
+    color: kBlackColor,
+    fontWeight: FontWeight.w600,
+  ),
   margin: EdgeInsets.zero,
   decoration: BoxDecoration(
     color: kLighterGrayColor,

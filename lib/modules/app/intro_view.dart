@@ -427,7 +427,7 @@ class _IntroViewState extends State<IntroView>
               ? null
               : AppStrings.tokenKey(activeToken?.token ?? ''),
           'Content-Type': 'application/json',
-            AppStrings.xSalonIdHeader: authSettings?.activeSalonId,
+          AppStrings.xSalonIdHeader: authSettings?.activeSalonId,
         },
       ),
     );
@@ -1192,7 +1192,7 @@ class _IntroViewState extends State<IntroView>
         salonId: coreServices.authSettings?.activeSalonId ?? '',
       );
 
-      // Step 3: Load user and salon data
+      // Step 2: Load user and salon data
       // Get the active token for the active current salon
       final UserToken? activeToken =
           coreServices.activeToken ??
@@ -1306,7 +1306,7 @@ class _IntroViewState extends State<IntroView>
         salonSettings: userData.salonSettings,
       );
 
-      // Step 5: Register all dependencies
+      // Step 3: Register all dependencies
       await _registerDependencies(
         apiBaseHelper: coreServices.apiBaseHelper,
         cacheBase: coreServices.cacheBase,
@@ -1636,24 +1636,28 @@ class _IntroViewState extends State<IntroView>
 
     return Scaffold(
       body: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 80, 14, 30),
+        padding: const EdgeInsets.fromLTRB(20, 80, 20, 30),
         child: Stack(
           children: <Widget>[
             // App logo with animations - positioned with AlignTransition
-            AnimatedBuilder(
-              animation: _animationController,
-              builder: (BuildContext context, Widget? child) => AlignTransition(
-                alignment: _positionAnimation,
-                child: Transform.scale(
-                  scale: _scaleAnimation.value,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Image.asset(AppStrings.appLogo, width: 150),
-                    ],
-                  ),
+            Column(
+              spacing: 40,
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                AnimatedBuilder(
+                  animation: _animationController,
+                  builder: (BuildContext context, Widget? child) =>
+                      AlignTransition(
+                        alignment: _positionAnimation,
+                        child: Transform.scale(
+                          scale: _scaleAnimation.value,
+                          child: Image.asset(AppStrings.appLogo, width: 170),
+                        ),
+                      ),
                 ),
-              ),
+              ],
             ),
 
             // Bottom section with progress indicator and version
@@ -1713,6 +1717,7 @@ class _IntroViewState extends State<IntroView>
                               ),
                               const SizedBox(height: 12),
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: <Widget>[
                                   TextButton(
@@ -1725,18 +1730,20 @@ class _IntroViewState extends State<IntroView>
                                     child: const Text('Retry'),
                                   ),
                                   const SizedBox(width: 8),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      _markNavigatedAway();
-                                      if (context.mounted) {
-                                        context.appRouter.replaceAll(
-                                          <PageRouteInfo<Object?>>[
-                                            OnboardingRoute(),
-                                          ],
-                                        );
-                                      }
-                                    },
-                                    child: const Text('Go to Login'),
+                                  Flexible(
+                                    child: ElevatedButton(
+                                      onPressed: () {
+                                        _markNavigatedAway();
+                                        if (context.mounted) {
+                                          context.appRouter.replaceAll(
+                                            <PageRouteInfo<Object?>>[
+                                              OnboardingRoute(),
+                                            ],
+                                          );
+                                        }
+                                      },
+                                      child: const Text('Go to Login'),
+                                    ),
                                   ),
                                 ],
                               ),

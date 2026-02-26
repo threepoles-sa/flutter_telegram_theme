@@ -588,28 +588,26 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             return;
                                           }
 
-                                          PremiumHelper.wrapMethodWithPremium(() {
-                                            context.appRouter.push(
-                                              RoleEditingRoute(
-                                                specialist: state.specialist,
-                                                preselectedRoles:
-                                                    state.specialist.roles,
-                                                onRoleUpdated:
-                                                    (User updatedUser) {
-                                                      context
-                                                          .read<
-                                                            SpecialistDetailsCubit
-                                                          >()
-                                                          .updateSpecialist(
-                                                            specialist:
-                                                                updatedUser,
-                                                          );
-                                                      widget.onSpecialistUpdated
-                                                          ?.call(updatedUser);
-                                                    },
-                                              ),
-                                            );
-                                          }, context: context);
+                                          context.appRouter.push(
+                                            RoleEditingRoute(
+                                              specialist: state.specialist,
+                                              preselectedRoles:
+                                                  state.specialist.roles,
+                                              onRoleUpdated:
+                                                  (User updatedUser) {
+                                                    context
+                                                        .read<
+                                                          SpecialistDetailsCubit
+                                                        >()
+                                                        .updateSpecialist(
+                                                          specialist:
+                                                              updatedUser,
+                                                        );
+                                                    widget.onSpecialistUpdated
+                                                        ?.call(updatedUser);
+                                                  },
+                                            ),
+                                          );
                                         },
                                       ),
                                   ],
@@ -826,13 +824,14 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                         latestContract,
                                                     user:
                                                         detailsState.specialist,
-                                                    onContractAdded: (Contract contract) {
-                                                      context.showSuccessSnackBar(
-                                                        message: LocaleKeys
-                                                            .updated_successfully
-                                                            .tr(),
-                                                      );
-                                                    },
+                                                    onContractAdded:
+                                                        (Contract contract) {
+                                                          context.showSuccessSnackBar(
+                                                            message: LocaleKeys
+                                                                .updated_successfully
+                                                                .tr(),
+                                                          );
+                                                        },
                                                   ),
                                                 );
                                               },
@@ -1048,11 +1047,15 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                   (
                                                     Incentive activeIncentive,
                                                   ) => Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          vertical: 8.0,
+                                                        ),
                                                     child: IncentiveCard(
-                                                      user:
-                                                          detailsState.specialist,
-                                                      incentive: activeIncentive,
+                                                      user: detailsState
+                                                          .specialist,
+                                                      incentive:
+                                                          activeIncentive,
                                                       currency: currency,
                                                       dateFormat: dateFormat,
                                                       timeFormat: timeFormat,
@@ -1066,7 +1069,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                               )
                                                           ? () {
                                                               _showDeleteIncentiveConfirmation(
-                                                                context: context,
+                                                                context:
+                                                                    context,
                                                                 incentive:
                                                                     activeIncentive,
                                                                 textTheme:
