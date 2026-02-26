@@ -150,9 +150,10 @@ class BranchesCubit extends Cubit<BranchesState> {
             salonId: appServices?.salon?.id?.toString() ?? '0',
           );
 
-      final List<Future<MapEntry<String, bool>?>> tasks = organizations.map((
-        Organization org,
-      ) async {
+      // sequentially request availability to ensure each call's headers stay
+      // isolated. parallel requests were causing header overrides previously.
+      final List<MapEntry<String, bool>?> values = <MapEntry<String, bool>?>[];
+      for (final Organization org in organizations) {
         final String? orgId = org.id;
         final List<Salon> salons = org.salons.toList();
         final String? firstSalonId = salons.isNotEmpty ? salons.first.id : null;
@@ -161,20 +162,27 @@ class BranchesCubit extends Cubit<BranchesState> {
             orgId.isEmpty ||
             firstSalonId == null ||
             firstSalonId.isEmpty) {
-          return null;
+          values.add(null);
+          continue;
         }
 
-        final Either<ApiException, bool> result = await repo.isTrialAvailable(
-          salonId: firstSalonId,
-        );
-
-        return MapEntry<String, bool>(
-          orgId,
-          result.fold((ApiException _) => false, (bool available) => available),
-        );
-      }).toList();
-
-      final List<MapEntry<String, bool>?> values = await Future.wait(tasks);
+        try {
+          final Either<ApiException, bool> result = await repo.isTrialAvailable(
+            salonId: firstSalonId,
+          );
+          values.add(
+            MapEntry<String, bool>(
+              orgId,
+              result.fold(
+                (ApiException _) => false,
+                (bool available) => available,
+              ),
+            ),
+          );
+        } catch (_) {
+          values.add(null);
+        }
+      }
 
       if (requestId != _latestOrganizationRequest || isClosed) {
         return;
