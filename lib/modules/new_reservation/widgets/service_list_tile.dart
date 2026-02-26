@@ -17,6 +17,7 @@ class ServiceListTile extends StatelessWidget {
   final ShapeBorder shape;
   final Widget? trailing;
   final bool removeBorder;
+  final ImageProvider? imageOverride;
 
   const ServiceListTile({
     required this.service,
@@ -29,6 +30,7 @@ class ServiceListTile extends StatelessWidget {
     ),
     this.trailing,
     this.removeBorder = false,
+    this.imageOverride,
     super.key,
   });
 
@@ -38,9 +40,11 @@ class ServiceListTile extends StatelessWidget {
 
     return CustomListTile(
       leadingHeight: 80,
-      image: service.imgUrl.isNotBlank
-          ? CachedNetworkImageProvider(service.imgUrl!)
-          : kServicePlaceholder.image,
+      image:
+          imageOverride ??
+          (service.imgUrl.isNotBlank
+              ? CachedNetworkImageProvider(service.imgUrl!)
+              : kServicePlaceholder.image),
       selectable: false,
       margin: EdgeInsets.zero,
       elevation: 0,

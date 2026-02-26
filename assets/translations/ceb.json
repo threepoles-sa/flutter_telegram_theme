@@ -101,6 +101,7 @@
   "remove": "Tanggala",
   "service": "Serbisyo",
   "services": "Mga Serbisyo",
+  "edit_services": "I-edit ang mga serbisyo",
   "salon": "Salon",
   "as_salon": "Sama sa salon",
   "salons": "Mga Salon",
@@ -206,6 +207,9 @@
   "your_name": "Imong Ngalan",
   "create_salon_branch": "Paghimo og sanga sa salon para sa {organization}",
   "branch_created_successfully": "Malampusong nahimo ang branch",
+  "intro_initializing_services": "Gipangandaman ang mga serbisyo",
+  "intro_loading_data": "Datos sa tiggamit ug salon",
+  "intro_preparing_pages": "Gipangandaman ang mga pahina",
   "organization_created_successfully": "Malampusong nahimo ang organisasyon",
   "opening_hours_updated": "Na-update ang oras sa trabaho",
   "edit_opening_hours": "I-edit ang oras sa trabaho",
@@ -288,6 +292,9 @@
   "i_will_restart_later": "Akong i-restart ang app unya",
   "app_language": "Lengguwahe sa app",
   "change_app_language": "Usba ang lengguwahe sa app",
+  "choose_branch": "Pilia ang sanga",
+  "get_trial": "Kuhaa ang pagsulay",
+  "try_plus": "Sulayi ang Plus",
   "change_branch": "Usba ang sanga",
   "change_salon": "Usba ang salon",
   "switch_salon": "Usba ang salon",
@@ -658,6 +665,8 @@
   "contract_change": "Pagbag-o sa kontrata",
   "or_you_can_use": "O mahimo nimong gamiton",
   "password": "password",
+  "salon_branch_name": "Ngalan sa sanga sa salon",
+  "please_enter_your_salon_branch_name": "Palihug isulod ang ngalan sa sanga sa salon",
   "welcome_back": "Welcome balik",
   "change_theme": "Usba ang tema",
   "january": "Enero",
@@ -1301,6 +1310,7 @@
   "month": "Bulan",
   "months_single": "Mga Bulan",
   "get_the_feature": "Kuhaa ang feature",
+  "get_plus": "Kuhaa ang Plus",
   "premium_benefits_header": "Unsa'y imong makuha kung mag-subscribe ka:",
   "premium_sheet_description": "Makuha nimo kini nga feature kung mag-subscribe ka",
   "salon_profile_completed_successfully": "Malampuson nga nakompleto ang imong profile sa salon",
@@ -1530,7 +1540,7 @@
       "requesting": "Nag-request...",
       "requested": "Gire-request",
       "unavailable": "Walay magamit nga pagsulay",
-      "success_message": "Malampuson nga na-request ang pagsulay",
+      "success_message": "Malampuson nga na-aktibar ang pagsulay",
       "failure_message": "Napakyas ang pag-request sa pagsulay"
     },
     "premium_gift": {
@@ -1546,6 +1556,7 @@
   "reservation_website_management": {
     "title": "Site sa mga appointment",
     "current_link": "Karon nga link",
+    "path_hint": "your-salon-key",
     "copy_link": "Kopyaha ang link",
     "open_link": "Abliha ang link",
     "appearance": "Hitsura",
@@ -1655,5 +1666,10 @@
   "gallery": {
     "order": "Han-ay",
     "order_images": "Han-ay ang mga imahe"
-  }
+  },
+  "preview_changes": "Tan-awa ang mga kausaban",
+  "edit_services_and_packages": "Pag-edit sa mga serbisyo ug pakete",
+  "edit_all": "I-edit ang Tanan",
+  "bulk_edit": "Bulk Edit",
+  "bulk_edit_services_and_packages": "Daghang pag-edit sa mga serbisyo ug package"
 }

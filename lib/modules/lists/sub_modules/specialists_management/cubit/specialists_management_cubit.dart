@@ -9,6 +9,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
@@ -53,23 +54,21 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
     }
 
     // Fetch specialists from API
-    return _userRepository
-        .getFilteredUsers()
-        .then(
-          (Either<ApiException, List<User>> value) => value.fold(
-            (ApiException failure) => isClosed
-                ? null
-                : emit(state.copyWith(moduleStatus: RequestStatus.failure)),
-            (List<User> specialists) => isClosed
-                ? null
-                : emit(
-                    state.copyWith(
-                      moduleStatus: RequestStatus.success,
-                      specialists: specialists,
-                    ),
-                  ),
-          ),
-        );
+    return _userRepository.getFilteredUsers().then(
+      (Either<ApiException, List<User>> value) => value.fold(
+        (ApiException failure) => isClosed
+            ? null
+            : emit(state.copyWith(moduleStatus: RequestStatus.failure)),
+        (List<User> specialists) => isClosed
+            ? null
+            : emit(
+                state.copyWith(
+                  moduleStatus: RequestStatus.success,
+                  specialists: specialists,
+                ),
+              ),
+      ),
+    );
   }
 
   Future<void> setSpecialistActiveStatus({
@@ -93,7 +92,10 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
     );
     try {
       await _userRepository
-          .updateUser(userId: specialists[index].id ?? '', isActive: isActive)
+          .updateMembership(
+            userId: specialists[index].id ?? '',
+            status: isActive ? ElementStatus.active : ElementStatus.inactive,
+          )
           .then((Either<ApiException, void> value) {
             final Map<String, RequestStatus> specialistAvailabilityStatus =
                 Map<String, RequestStatus>.from(

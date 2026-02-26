@@ -62,6 +62,7 @@ class ListsCubit extends Cubit<ListsState> {
     loadCurrentOrganizationBranches();
     fetchAppVersion();
     _checkSalonPaymentStatus();
+    _checkTrialAvailability();
   }
 
   Future<void> loadCurrentOrganizationBranches() async {
@@ -162,6 +163,7 @@ class ListsCubit extends Cubit<ListsState> {
           branchesRequestStatus: RequestStatus.success,
         ),
       );
+      await _checkTrialAvailability(salonId: effectiveSalon.id);
       return true;
     } catch (error) {
       emit(
@@ -260,6 +262,7 @@ class ListsCubit extends Cubit<ListsState> {
   void updateSalon(Salon salon) {
     emit(state.copyWith(salon: salon));
     _checkSalonPaymentStatus();
+    _checkTrialAvailability(salonId: salon.id);
   }
 
   /// Update setup statuses for specialists, services and working hours
@@ -293,9 +296,32 @@ class ListsCubit extends Cubit<ListsState> {
                 userDataRequestStatus: RequestStatus.success,
               ));
               _checkSalonPaymentStatus();
+              _checkTrialAvailability(salonId: salon.id);
             }
           ),
     );
+  }
+
+  Future<void> _checkTrialAvailability({String? salonId}) async {
+    try {
+      final SubscriptionManagementRepository repo =
+          SubscriptionManagementRepository(
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            salonId: state.salon.id,
+            userId: state.user.id,
+          );
+
+      final Either<ApiException, bool> result = await repo.isTrialAvailable(
+        salonId: salonId ?? state.salon.id,
+      );
+
+      result.fold(
+        (ApiException _) => emit(state.copyWith(canGetTrial: false)),
+        (bool available) => emit(state.copyWith(canGetTrial: available)),
+      );
+    } catch (_) {
+      emit(state.copyWith(canGetTrial: false));
+    }
   }
 
   Future<void> fetchAppVersion() => PackageInfo.fromPlatform()

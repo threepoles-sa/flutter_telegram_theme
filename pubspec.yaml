@@ -203,7 +203,7 @@ flutter_launcher_icons:
   image_path: "assets/images/Shareek_Light.png"
   web:
     generate: true
-    image_path: "assets/images/Shareek_Light.png"
+    image_path: "assets/images/icon.png"
 
   adaptive_icon_background: "#ffffff"
   adaptive_icon_foreground: "assets/images/Shareek_Light.png"

@@ -97,6 +97,7 @@
   "service": "خدمة",
   "the_services": "الخدمات",
   "services": "خدمات",
+  "edit_services": "تعديل الخدمات",
   "salon": "الصالون",
   "as_salon": "مثل الصالون",
   "salons": "الصوالين",
@@ -202,6 +203,9 @@
   "your_name": "اسمك الكريم",
   "create_salon_branch": "إنشاء فرع لصالون {organization}",
   "branch_created_successfully": "تم إنشاء الفرع بنجاح",
+  "intro_initializing_services": "تهيئة الخدمات",
+  "intro_loading_data": "بيانات المستخدم والصالون",
+  "intro_preparing_pages": "تحضير الصفحات",
   "organization_created_successfully": "تم إنشاء المؤسسة بنجاح",
   "opening_hours_updated": "تم تحديث ساعات العمل",
   "edit_opening_hours": "تعديل ساعات العمل",
@@ -288,6 +292,9 @@
   "i_will_restart_later": "سأعيد تشغيل التطبيق لاحقًا",
   "app_language": "لغة التطبيق",
   "change_app_language": "تغيير لغة التطبيق",
+  "choose_branch": "إختيار فرع",
+  "get_trial": "احصل على نسخة تجريبية",
+  "try_plus": "جرّب بلس",
   "change_branch": "تغيير الفرع",
   "change_salon": "تغيير الصالون",
   "switch_salon": "تبديل الصالون",
@@ -658,6 +665,8 @@
   "contract_change": "تغيير العقد",
   "or_you_can_use": "أو يمكنك إستخدام",
   "password": "كلمة المرور",
+  "salon_branch_name": "اسم فرع الصالون",
+  "please_enter_your_salon_branch_name": "الرجاء إدخال اسم فرع الصالون",
   "welcome_back": "أهلا بك من جديد",
   "change_theme": "تغيير نمط الألوان",
   "january": "يناير",
@@ -1309,6 +1318,7 @@
   "month": "شهر",
   "months_single": "شهور",
   "get_the_feature": "احصل على الميزة",
+  "get_plus": "احصل على بلس",
   "premium_benefits_header": "ما ستحصل عليه عند الاشتراك:",
   "premium_sheet_description": "يمكنك الحصول على هذه الميزة عند الاشتراك",
   "salon_profile_completed_successfully": "تم إكمال ملف الصالون بنجاح",
@@ -1573,6 +1583,7 @@
   "reservation_website_management": {
     "title": "موقع الحجوزات",
     "current_link": "الرابط الحالي",
+    "path_hint": "your-salon-key",
     "copy_link": "نسخ الرابط",
     "open_link": "فتح الرابط",
     "appearance": "المظهر",
@@ -1706,7 +1717,7 @@
       "requesting": "جارٍ إرسال الطلب...",
       "requested": "تم إرسال الطلب",
       "unavailable": "الفترة التجريبية غير متاحة",
-      "success_message": "تم طلب الفترة التجريبية بنجاح",
+      "success_message": "تم تفعيل الفترة التجريبية بنجاح",
       "failure_message": "تعذر طلب الفترة التجريبية"
     },
     "premium_gift": {
@@ -1718,5 +1729,10 @@
       "activate": "فعل الهدية"
     }
   },
-  "plus_features": "مزايا شريك بلس"
+  "plus_features": "مزايا شريك بلس",
+  "preview_changes": "معاينة التغييرات",
+  "edit_services_and_packages": "تعديل الخدمات والباقات",
+  "edit_all": "تعديل الكل",
+  "bulk_edit": "تعديل جماعي",
+  "bulk_edit_services_and_packages": "تعديل الخدمات والباقات بشكل جماعي"
 }

@@ -127,6 +127,7 @@ class OnboardingNavigationHandler {
                 _eventTags.completeAccountNameNextClicked,
                 properties: <String, dynamic>{
                   'image_url': completeAccountCubit1.state.logo?.path ?? '',
+                  'name': completeAccountCubit1.state.userName ?? '',
                   'salon_name': completeAccountCubit1.state.salonName ?? '',
                 },
               ),

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 // import 'package:in_app_update/in_app_update.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_material_localizations_delegate.dart';
 import 'package:salon_template/helper/deeplink_helper.dart';
@@ -16,10 +17,10 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/observer/global_navigation_observer.dart';
 import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/themes/app_theme.dart';
-import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:world_countries/world_countries.dart';
+
 
 /// Custom ScrollBehavior to hide scrollbars globally for cleaner web UX.
 class NoScrollbarScrollBehavior extends MaterialScrollBehavior {

@@ -96,6 +96,7 @@
   "remove": "Remove",
   "service": "Service",
   "services": "Services",
+  "edit_services": "Edit services",
   "salon": "Salon",
   "as_salon": "As salon",
   "salons": "Salons",
@@ -198,6 +199,9 @@
   "your_name": "Your Name",
   "create_salon_branch": "Create salon branch for {organization}",
   "branch_created_successfully": "Branch created successfully",
+  "intro_initializing_services": "Initializing Services",
+  "intro_loading_data": "User & Salon Data",
+  "intro_preparing_pages": "Preparing Pages",
   "organization_created_successfully": "Organization created successfully",
   "opening_hours_updated": "Working hours updated",
   "edit_opening_hours": "Edit working hours",
@@ -286,6 +290,9 @@
   "i_will_restart_later": "I will restart the app later",
   "app_language": "App language",
   "change_app_language": "Change app language",
+  "choose_branch": "Choose branch",
+  "get_trial": "Get trial",
+  "try_plus": "Try Plus",
   "change_branch": "Change branch",
   "change_salon": "Change salon",
   "switch_salon": "Switch salon",
@@ -694,6 +701,8 @@
   "attach_the_commercial_register": "Attach the commercial register",
   "by_registering_you_agree_to": "By registering, you agree to",
   "please_enter_a_password_that_is_not_less_than_8_characters": "Please enter a password that is not less than 8 characters, and should not contain spaces.",
+  "salon_branch_name": "Salon branch name",
+  "please_enter_your_salon_branch_name": "Please enter your salon branch name",
   "you_should_attache_commercial_register": "You should attach the commercial register",
   "you_should_select_salon_location_on_map": "You should select salon location on map",
   "there_is_no_internet_connection": "There is no internet connection",
@@ -1304,6 +1313,7 @@
   "month": "Month",
   "months_single": "Months",
   "get_the_feature": "Get the feature",
+  "get_plus": "Get Plus",
   "premium_benefits_header": "What you'll get when you subscribe:",
   "premium_sheet_description": "You can get this feature when you subscribe",
   "salon_profile_completed_successfully": "Your salon profile is completed successfully",
@@ -1571,6 +1581,7 @@
   "reservation_website_management": {
     "title": "Appointments Site",
     "current_link": "Current link",
+    "path_hint": "your-salon-key",
     "copy_link": "Copy link",
     "open_link": "Open link",
     "appearance": "Appearance",
@@ -1707,7 +1718,7 @@
       "requesting": "Requesting...",
       "requested": "Requested",
       "unavailable": "Trial is not available",
-      "success_message": "Trial requested successfully",
+      "success_message": "Trial activated successfully",
       "failure_message": "Failed to request trial"
     },
     "premium_gift": {
@@ -1719,5 +1730,10 @@
       "activate": "Activate gift"
     }
   },
-  "plus_features": "Shareek Plus benefits"
+  "plus_features": "Shareek Plus benefits",
+  "preview_changes": "Preview changes",
+  "edit_services_and_packages": "Edit services & packages",
+  "edit_all": "Edit All",
+  "bulk_edit": "Bulk Edit",
+  "bulk_edit_services_and_packages": "Bulk edit services & packages"
 }
