@@ -97,6 +97,7 @@
   "service": "خدمة",
   "the_services": "الخدمات",
   "services": "خدمات",
+  "edit_services": "تعديل الخدمات",
   "salon": "الصالون",
   "as_salon": "مثل الصالون",
   "salons": "الصوالين",
@@ -1726,5 +1727,10 @@
       "activate": "فعل الهدية"
     }
   },
-  "plus_features": "مزايا شريك بلس"
+  "plus_features": "مزايا شريك بلس",
+  "preview_changes": "معاينة التغييرات",
+  "edit_services_and_packages": "تعديل الخدمات والباقات",
+  "edit_all": "تعديل الكل",
+  "bulk_edit": "تعديل جماعي",
+  "bulk_edit_services_and_packages": "تعديل الخدمات والباقات بشكل جماعي"
 }
