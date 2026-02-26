@@ -55,6 +55,10 @@ class ListsCubit extends Cubit<ListsState> {
            isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
          ),
        ) {
+    init();
+  }
+
+  Future<void> init() async {
     loadCurrentOrganizationBranches();
     fetchAppVersion();
     _checkSalonPaymentStatus();
@@ -274,17 +278,29 @@ class ListsCubit extends Cubit<ListsState> {
     ),
   );
 
-  Future<void> refreshUserData() async => _userRepository.getCurrentUser().then(
-    (Either<ApiException, Tuple2<Salon?, User>> value) =>
-        value.fold((ApiException l) async {}, (Tuple2<Salon?, User> r) {
-          final Salon salon = r.value1 ?? state.salon;
-          final User user = r.value2;
+  Future<void> refreshUserData() async {
+    emit(state.copyWith(userDataRequestStatus: RequestStatus.loading));
+    return _userRepository.getCurrentUser().then(
+      (Either<ApiException, Tuple2<Salon?, User>> value) =>
+          value.fold(
+            (ApiException l) async {
+               emit(state.copyWith(userDataRequestStatus: RequestStatus.failure));
+            }, 
+            (Tuple2<Salon?, User> r) {
+              final Salon salon = r.value1 ?? state.salon;
+              final User user = r.value2;
 
-          emit(state.copyWith(user: user, salon: salon));
-          _checkSalonPaymentStatus();
-          _checkTrialAvailability(salonId: salon.id);
-        }),
-  );
+              emit(state.copyWith(
+                user: user, 
+                salon: salon, 
+                userDataRequestStatus: RequestStatus.success,
+              ));
+              _checkSalonPaymentStatus();
+              _checkTrialAvailability(salonId: salon.id);
+            }
+          ),
+    );
+  }
 
   Future<void> _checkTrialAvailability({String? salonId}) async {
     try {

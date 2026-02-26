@@ -14,6 +14,8 @@ import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
 
 part 'reservation_confirm_state.dart';
 
@@ -61,6 +63,12 @@ class ReservationConfirmCubit extends Cubit<ReservationConfirmState> {
                     AnalyticsEvent(_eventTags.confirmNewAppointmentSuccessfull),
                   );
                   emit(state.copyWith(requestStatus: RequestStatus.success));
+                  if (GetIt.I.isRegistered<RefreshManager>()) {
+                    GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                      StaleKey.home,
+                      StaleKey.reservationManagement,
+                    ]);
+                  }
                   context.showSuccessSnackBar(
                     message: r.status.isActive
                         ? LocaleKeys.reservation_added.tr()

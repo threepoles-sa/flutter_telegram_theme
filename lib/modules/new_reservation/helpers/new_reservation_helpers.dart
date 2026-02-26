@@ -186,6 +186,14 @@ final class NewReservationHelpers {
     );
     onReservationCreated?.call(reservationWithSpecialist);
 
+    // Mark screens as dirty to force refresh
+    if (GetIt.I.isRegistered<RefreshManager>()) {
+      GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+        StaleKey.home,
+        StaleKey.reservationManagement,
+      ]);
+    }
+
     final bool cashierMode = cubit.state.cashierMode;
 
     if (cashierMode) {

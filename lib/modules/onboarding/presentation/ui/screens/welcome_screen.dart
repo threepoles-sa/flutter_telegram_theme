@@ -485,16 +485,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             .create_new_salon_account
                                             .tr(),
                                         isLoading: false,
-                                        bgColor: registerFilled
-                                            ? kOnBoardingPrimaryColor
-                                            : Colors.white,
-                                        textColor: registerFilled
-                                            ? Colors.white
-                                            : kOnBoardingPrimaryColor,
-                                        outlined: !registerFilled,
-                                        borderColor: registerFilled
-                                            ? null
-                                            : kOnBoardingPrimaryColor,
+                                        bgColor: _isLoginMode ? Colors.white : kOnBoardingPrimaryColor,
+                                        textColor: _isLoginMode ? kOnBoardingPrimaryColor : Colors.white,
+                                        outlined: _isLoginMode,
+                                        borderColor: kOnBoardingPrimaryColor,
                                         isEnabled: !loginState.isLoading,
                                         onPressed: () {
                                           // Track register_click event
@@ -532,17 +526,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   child: IndicatorButton(
                                     text: LocaleKeys.login.tr(),
                                     isLoading: loginState.isLoading,
+                                    bgColor: _isLoginMode ? kOnBoardingPrimaryColor : Colors.white,
+                                    textColor: _isLoginMode ? Colors.white : kOnBoardingPrimaryColor,
+                                    outlined: !_isLoginMode,
+                                    borderColor: kOnBoardingPrimaryColor,
                                     isEnabled: !loginState.isLoading,
-                                    bgColor: loginFilled
-                                        ? kOnBoardingPrimaryColor
-                                        : Colors.white,
-                                    textColor: loginFilled
-                                        ? Colors.white
-                                        : kOnBoardingPrimaryColor,
-                                    outlined: !loginFilled,
-                                    borderColor: loginFilled
-                                        ? null
-                                        : kOnBoardingPrimaryColor,
                                     onPressed: () async {
                                       // If not in login mode, animate into it by first
                                       // hiding the current buttons (slide down + fade),

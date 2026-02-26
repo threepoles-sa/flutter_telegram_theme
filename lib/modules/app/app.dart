@@ -158,7 +158,7 @@ class _MyAppState extends State<MyApp> {
         routerDelegate: widget.appRouter.delegate(
           navigatorObservers: () => <NavigatorObserver>[
             HeroController(),
-            GlobalNavigationObserver(),
+            GetIt.I<GlobalNavigationObserver>(),
             SentryNavigatorObserver(setRouteNameAsTransaction: true),
             if (GetIt.I.isRegistered<EventSender>())
               EventTrackingNavigationObserver(

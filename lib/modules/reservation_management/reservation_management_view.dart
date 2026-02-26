@@ -23,6 +23,8 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/reservation_management/calendar_day_detail_view.dart';
@@ -52,6 +54,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:world_countries/world_countries.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
 
 @RoutePage()
 class ReservationManagementView extends StatefulWidget {
@@ -68,6 +71,19 @@ class ReservationManagementView extends StatefulWidget {
 
 class _ReservationManagementViewState extends State<ReservationManagementView>
     with SingleTickerProviderStateMixin {
+  void _triggerRefresh() {
+    if (!mounted) {
+      return;
+    }
+    final ReservationManagementCubit cubit = context
+        .read<ReservationManagementCubit>();
+    if (cubit.state.viewMode == ReservationViewMode.list) {
+      easyRefreshController.callRefresh();
+    } else {
+      cubit.updateReservationGroup(reloadAllData: true);
+    }
+  }
+
   final AppServices appServices = GetIt.I<AppServices>();
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   late final Salon salon = appServices.salon ?? kNullSalon;
@@ -102,6 +118,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
   void initState() {
     super.initState();
     // _tabController removed
+    if (GetIt.I.isRegistered<RefreshManager>()) {
+      final RefreshManager refreshManager = GetIt.I<RefreshManager>();
+      refreshManager.registerCallback(StaleKey.reservationManagement, _triggerRefresh);
+    }
 
     if (kIsWeb) {
       final ReservationManagementCubit cubit = context
@@ -334,6 +354,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
 
   @override
   void dispose() {
+    if (GetIt.I.isRegistered<RefreshManager>()) {
+      final RefreshManager refreshManager = GetIt.I<RefreshManager>();
+      refreshManager.unregisterCallback(StaleKey.reservationManagement);
+    }
     easyRefreshController.dispose();
     scrollController.dispose();
     selectedYear.dispose();
@@ -933,6 +957,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView>
           ),
         ),
       ),
+    ).refreshOn(
+      key: StaleKey.reservationManagement,
+      onRefresh: _triggerRefresh,
     );
   }
 

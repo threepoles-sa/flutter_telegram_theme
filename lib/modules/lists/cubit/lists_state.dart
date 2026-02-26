@@ -12,6 +12,7 @@ class ListsState extends Equatable {
   final List<Organization>? organizations;
   final RequestStatus branchesRequestStatus;
   final String? branchesErrorMessage;
+  final RequestStatus userDataRequestStatus;
   final bool canGetTrial;
 
   const ListsState({
@@ -26,6 +27,7 @@ class ListsState extends Equatable {
     this.branchesErrorMessage,
     this.canGetTrial = true,
     this.appVersion,
+    this.userDataRequestStatus = RequestStatus.initial,
   });
 
   bool get isSalonSetupDone =>
@@ -44,6 +46,7 @@ class ListsState extends Equatable {
     String? branchesErrorMessage,
     bool? canGetTrial,
     bool clearBranchesErrorMessage = false,
+    RequestStatus? userDataRequestStatus,
   }) => ListsState(
     salon: salon ?? this.salon,
     user: user ?? this.user,
@@ -61,6 +64,7 @@ class ListsState extends Equatable {
     branchesErrorMessage: clearBranchesErrorMessage
         ? null
         : (branchesErrorMessage ?? this.branchesErrorMessage),
+    userDataRequestStatus: userDataRequestStatus ?? this.userDataRequestStatus,
   );
 
   @override
@@ -77,5 +81,6 @@ class ListsState extends Equatable {
     branchesRequestStatus,
     canGetTrial,
     branchesErrorMessage,
+    userDataRequestStatus,
   ];
 }

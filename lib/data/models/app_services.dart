@@ -39,6 +39,7 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
 import 'package:three_poles_core_app/global.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
@@ -496,6 +497,16 @@ class AppServicesImplementation extends AppServices {
       if (isLogoutPermanently)
         if (nearpayHelper != null) nearpayHelper.logout(),
     ]);
+
+    // Clear all refresh flags
+    if (GetIt.I.isRegistered<RefreshManager>()) {
+      GetIt.I<RefreshManager>().clearAll();
+    }
+
+    // Clear all refresh flags
+    if (GetIt.I.isRegistered<RefreshManager>()) {
+      GetIt.I<RefreshManager>().clearAll();
+    }
 
     // Remove token from ApiBaseHelper on permanent logout
     if (isLogoutPermanently) {

@@ -17,6 +17,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -57,6 +58,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -65,6 +67,7 @@ import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 
 @RoutePage()
 class ListsView extends StatelessWidget {
@@ -668,7 +671,12 @@ class ListsView extends StatelessWidget {
                                   )
                                 : kEmptyWidget,
 
-                            Text('${LocaleKeys.salon.tr()}: ${salon.name}'),
+                            Skeletonizer(
+                              enabled: state.userDataRequestStatus.isLoading,
+                              child: Text(
+                                '${LocaleKeys.salon.tr()}: ${salon.name}',
+                              ),
+                            ),
                             // User role
                             // Role display — reactive if AvailableRolesCubit is registered
                             RoleChips(roles: user.roles),
@@ -846,6 +854,17 @@ class ListsView extends StatelessWidget {
                                 ),
                               ),
                           ],
+                        ).refreshOn(
+                          key: StaleKey.settings,
+                          onRefresh: () async {
+                            if (!context.mounted) {
+                              return;
+                            }
+                            await context.read<ListsCubit>().refreshUserData();
+                            if (context.mounted) {
+                              context.read<ListsCubit>().init();
+                            }
+                          },
                         ),
                       ),
 
