@@ -224,19 +224,21 @@ class _OrganizationRow extends StatelessWidget {
             // spacing: 12,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Salon name
-              Row(
+              // Salon name with badge; wrap onto new line if space is tight
+              Wrap(
                 spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.start,
+                runAlignment: WrapAlignment.start,
+                alignment: WrapAlignment.start,
+                
                 children: <Widget>[
-                  Flexible(
-                    child: Skeleton.shade(
-                      child: Text(
-                        salon?.name ?? '',
-                        textAlign: TextAlign.start,
-                        style: const TextStyle(fontSize: 17),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                  Skeleton.shade(
+                    child: Text(
+                      salon?.name ?? '',
+                      textAlign: TextAlign.start,
+                      style: const TextStyle(fontSize: 17),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
 

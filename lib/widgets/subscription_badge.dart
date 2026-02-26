@@ -86,6 +86,7 @@ class SubscriptionBadge extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(10.0, 3.0, 10.0, 6.0),
                 child: Row(
                   spacing: 4,
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: <Widget>[
                     const Icon(
