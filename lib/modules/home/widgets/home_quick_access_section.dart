@@ -201,7 +201,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ),
       OpeningHoursRoute.name: _RouteDefinition(
         icon: Icons.schedule_outlined,
-        titleBuilder: () => LocaleKeys.opening_hours.tr(),
+        titleBuilder: () => LocaleKeys.working_hours.tr(),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(OpeningHoursRoute()),
       ),
@@ -319,6 +319,30 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
             PermissionHelper.hasPermission(PermissionKey.viewAppointments),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(NewReservationRoute()),
+      ),
+      NewPurchaseRoute.name: _RouteDefinition(
+        icon: Icons.shopping_cart_outlined,
+        titleBuilder: () => LocaleKeys.add_purchase.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewPurchases),
+        navigate: (BuildContext ctx) =>
+            ctx.appRouter.navigate(NewPurchaseRoute()),
+      ),
+      ServiceEditingRoute.name: _RouteDefinition(
+        icon: Icons.spa_outlined,
+        titleBuilder: () => LocaleKeys.add_new_service.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.createService),
+        navigate: (BuildContext ctx) =>
+            ctx.appRouter.navigate(ServiceEditingRoute()),
+      ),
+      SpecialistEditingRoute.name: _RouteDefinition(
+        icon: Icons.person_add_outlined,
+        titleBuilder: () => LocaleKeys.add_new_specialist.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission('createSpecialist'),
+        navigate: (BuildContext ctx) =>
+            ctx.appRouter.navigate(SpecialistEditingRoute()),
       ),
       PurchasesManagementBaseRoute.name: _RouteDefinition(
         icon: Icons.shopping_bag_outlined,

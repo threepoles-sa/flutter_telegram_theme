@@ -269,8 +269,10 @@ class QuickAccessHelper {
     final DateTime? lastVisit = epochMillis == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(epochMillis);
-    return (freq * frequencyWeight) +
-        _recencyBoost(now: now, lastVisit: lastVisit);
+
+    return (lastVisit?.millisecondsSinceEpoch ?? 0).toDouble();
+    // return (freq * frequencyWeight) +
+    //     _recencyBoost(now: now, lastVisit: lastVisit);
   }
 
   static double _recencyBoost({

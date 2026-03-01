@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 
 class QuickAction extends StatelessWidget {
@@ -37,12 +38,16 @@ class QuickAction extends StatelessWidget {
           fit: StackFit.expand,
           children: <Widget>[
             // Main Content: Icon and Text centered
-            Align(
-              alignment: Alignment.center,
+            Positioned(
+              left: 4,
+              right: 4,
+              top: 8,
+              bottom: 8,
               child: Column(
                 spacing: 6,
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   Container(
                     padding: const EdgeInsets.all(4),
@@ -54,21 +59,17 @@ class QuickAction extends StatelessWidget {
                         width: 1,
                       ),
                     ),
-                    child: Icon(
-                      icon,
-                      size: 14,
-                      color: scheme.tertiary,
-                    ),
+                    child: Icon(icon, size: 14, color: scheme.tertiary),
                   ),
 
-                  Text(
+                  AutoSizeText(
                     title,
                     style:
-                        Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                           height: 19 / 13,
-                          color: Theme.of(context).colorScheme.onSurface,
+                          color: scheme.onSurface,
                         ) ??
                         const TextStyle(
                           fontSize: 13,
@@ -77,6 +78,10 @@ class QuickAction extends StatelessWidget {
                           color: Color(0xFF252525),
                         ),
                     textAlign: TextAlign.center,
+                    minFontSize: 10,
+                    softWrap: true,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
