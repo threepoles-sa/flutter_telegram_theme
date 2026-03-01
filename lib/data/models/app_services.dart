@@ -33,7 +33,7 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/temp_cache.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';

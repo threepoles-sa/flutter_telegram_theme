@@ -1,0 +1,113 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+
+class QuickAction extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final VoidCallback onTap;
+  const QuickAction({
+    required this.title,
+    required this.icon,
+    required this.onTap,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        width: 70,
+        height: 90,
+        decoration: BoxDecoration(
+          color: scheme.tertiaryContainer.withOpacity(0.2),
+          borderRadius: BorderRadius.circular(6),
+          border: Border(
+            bottom: BorderSide(
+              color: scheme.tertiary,
+              width: 4.0, // Calculated from SVG path coordinates (Y=66 to Y=70)
+            ),
+          ),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            // Main Content: Icon and Text centered
+            Align(
+              alignment: Alignment.center,
+              child: Column(
+                spacing: 6,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4),
+                      color: scheme.tertiaryContainer.withOpacity(0.24),
+                      border: Border.all(
+                        color: scheme.tertiary.withOpacity(0.53),
+                        width: 1,
+                      ),
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 14,
+                      color: scheme.tertiary,
+                    ),
+                  ),
+
+                  Text(
+                    title,
+                    style:
+                        Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          height: 19 / 13,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ) ??
+                        const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          height: 19 / 13,
+                          color: Color(0xFF252525),
+                        ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+
+            // Top Left Badge (Group 70909 / Ellipse 426)
+            Positioned(
+              left: 8,
+              top: 8,
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                transform: Matrix4.rotationZ(math.pi / 4), // Rotate 45 degrees
+                transformAlignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: scheme.tertiaryContainer.withOpacity(0.36),
+                  border: Border.all(
+                    color: const Color.fromRGBO(0, 0, 0, 0.07),
+                    width: 1,
+                  ),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.arrow_forward,
+                  size: 7,
+                  color: scheme.tertiary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

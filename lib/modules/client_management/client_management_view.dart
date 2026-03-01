@@ -17,7 +17,7 @@ import 'package:salon_template/modules/client_management/cubit/client_management
 import 'package:salon_template/widgets/client_card.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 

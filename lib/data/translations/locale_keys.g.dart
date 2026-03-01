@@ -742,6 +742,7 @@ abstract class  LocaleKeys {
   static const main = 'main';
   static const other_k = 'other_k';
   static const quick_actions = 'quick_actions';
+  static const quick_access = 'quick_access';
   static const support_and_help = 'support_and_help';
   static const account_management = 'account_management';
   static const change_password = 'change_password';
