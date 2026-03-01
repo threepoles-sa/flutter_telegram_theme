@@ -263,6 +263,7 @@ class HomeView extends StatelessWidget {
                   ),
 
                   const HomeQuickAccessSection(),
+                  const Gap(16),
 
                   const HomeSummarySection(),
                   const Gap(16),

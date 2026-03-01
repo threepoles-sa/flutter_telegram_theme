@@ -134,12 +134,50 @@ class QuickAccessItem {
       );
     }
 
+    // -- 3. Fallback routes fill remaining slots when history is sparse --------
+    final Set<String> existing = <String>{
+      ...pinnedItems.map((QuickAccessItem i) => i.routeName),
+      ...rankedItems.map((QuickAccessItem i) => i.routeName),
+    };
+    for (final String routeName in _kFallbackRoutes) {
+      if (pinnedItems.length + rankedItems.length >=
+          preferences.quickAccessLimit) {
+        break;
+      }
+      if (existing.contains(routeName)) continue;
+      if (hidden.contains(routeName)) continue;
+      final _RouteDefinition? def = registry[routeName];
+      if (def == null) continue;
+      if (def.permissionCheck?.call() == false) continue;
+      existing.add(routeName);
+      rankedItems.add(
+        QuickAccessItem(
+          routeName: routeName,
+          icon: def.icon,
+          title: def.titleBuilder(),
+          score: 0,
+          onTap: () => def.navigate(context),
+        ),
+      );
+    }
+
     return <QuickAccessItem>[
       ...pinnedItems,
       ...rankedItems,
     ].take(preferences.quickAccessLimit).toList();
   }
 }
+
+// ---------------------------------------------------------------------------
+// Fallback routes – shown when history has fewer than [quickAccessLimit] items.
+// Ordered by importance; permission-gated entries are skipped automatically.
+// ---------------------------------------------------------------------------
+const List<String> _kFallbackRoutes = <String>[
+  NewReservationRoute.name,
+  NewPurchaseRoute.name,
+  ServicesManagementRoute.name,
+  SpecialistsManagementRoute.name,
+];
 
 // ---------------------------------------------------------------------------
 // Registry – maps every known route name to its static definition.
@@ -156,12 +194,16 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       AppSettingsRoute.name: _RouteDefinition(
         icon: Icons.tune_outlined,
         titleBuilder: () => LocaleKeys.settings.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewSalonSettings),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const AppSettingsRoute()),
       ),
       AppearanceRoute.name: _RouteDefinition(
         icon: Icons.palette_outlined,
         titleBuilder: () => LocaleKeys.appearance.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewSalonSettings),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const AppearanceRoute()),
       ),
@@ -170,16 +212,6 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
         titleBuilder: () => LocaleKeys.join_salon.tr(),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(JoinSalonRoute()),
-      ),
-      ListsRoute.name: _RouteDefinition(
-        icon: Icons.settings_outlined,
-        titleBuilder: () => LocaleKeys.settings.tr(),
-        navigate: (BuildContext ctx) => ctx.appRouter.navigate(ListsRoute()),
-      ),
-      ListsViewBaseRoute.name: _RouteDefinition(
-        icon: Icons.settings_outlined,
-        titleBuilder: () => LocaleKeys.settings.tr(),
-        navigate: (BuildContext ctx) => ctx.appRouter.navigate(ListsRoute()),
       ),
       BranchesBaseRoute.name: _RouteDefinition(
         icon: Icons.storefront_outlined,
@@ -196,18 +228,29 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ReportsRoute.name: _RouteDefinition(
         icon: Icons.bar_chart_outlined,
         titleBuilder: () => LocaleKeys.the_reports.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasAnyPermission(<PermissionKey>[
+              PermissionKey.viewGeneralReports,
+              PermissionKey.viewFinancialReports,
+              PermissionKey.viewPurchaseReports,
+              PermissionKey.viewTeamReports,
+            ]),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const ReportsRoute()),
       ),
       OpeningHoursRoute.name: _RouteDefinition(
         icon: Icons.schedule_outlined,
         titleBuilder: () => LocaleKeys.working_hours.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewWorkingHours),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(OpeningHoursRoute()),
       ),
       SubscriptionsRoute.name: _RouteDefinition(
         icon: Icons.workspace_premium_outlined,
         titleBuilder: () => LocaleKeys.subscriptions_record.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.manageSubscription),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const SubscriptionsRoute()),
       ),
@@ -232,42 +275,56 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       PosManagementRoute.name: _RouteDefinition(
         icon: Icons.point_of_sale_outlined,
         titleBuilder: () => LocaleKeys.pos_management.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewPosDevices),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(PosManagementRoute()),
       ),
       SalonSettingsRoute.name: _RouteDefinition(
         icon: Icons.store_mall_directory_outlined,
         titleBuilder: () => LocaleKeys.salon_settings.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewSalonSettings),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const SalonSettingsRoute()),
       ),
       ServicesManagementRoute.name: _RouteDefinition(
         icon: Icons.spa_outlined,
         titleBuilder: () => LocaleKeys.services.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewServices),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(ServicesManagementRoute()),
       ),
       SpecialistsManagementRoute.name: _RouteDefinition(
         icon: Icons.groups_outlined,
         titleBuilder: () => LocaleKeys.specialists.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewTeam),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(SpecialistsManagementRoute()),
       ),
       ReservationWebsiteManagementRoute.name: _RouteDefinition(
         icon: Icons.public_outlined,
-        titleBuilder: () => LocaleKeys.reservation.tr(),
+        titleBuilder: () => LocaleKeys.reservation_website_management_title.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewSalonSettings),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const ReservationWebsiteManagementRoute()),
       ),
       ShareekWhatsRoute.name: _RouteDefinition(
         icon: Icons.chat_bubble_outline,
         titleBuilder: () => LocaleKeys.shareek_whats.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.editSalonSettings),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const ShareekWhatsRoute()),
       ),
       ShareekWhatsConfigRoute.name: _RouteDefinition(
         icon: Icons.settings_suggest_outlined,
         titleBuilder: () => LocaleKeys.shareek_whats.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.editSalonSettings),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const ShareekWhatsConfigRoute()),
       ),
@@ -296,27 +353,11 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const StoreRoute()),
       ),
-      ReservationManagementBaseRoute.name: _RouteDefinition(
-        icon: Icons.event_note_outlined,
-        titleBuilder: () => LocaleKeys.reservations.tr(),
-        permissionCheck: () =>
-            PermissionHelper.hasPermission(PermissionKey.viewAppointments),
-        navigate: (BuildContext ctx) =>
-            ctx.appRouter.navigate(const ReservationManagementBaseRoute()),
-      ),
-      ReservationManagementRoute.name: _RouteDefinition(
-        icon: Icons.event_note_outlined,
-        titleBuilder: () => LocaleKeys.reservations.tr(),
-        permissionCheck: () =>
-            PermissionHelper.hasPermission(PermissionKey.viewAppointments),
-        navigate: (BuildContext ctx) =>
-            ctx.appRouter.navigate(const ReservationManagementBaseRoute()),
-      ),
       NewReservationRoute.name: _RouteDefinition(
         icon: Icons.add_circle_outline,
         titleBuilder: () => LocaleKeys.add_reservation.tr(),
         permissionCheck: () =>
-            PermissionHelper.hasPermission(PermissionKey.viewAppointments),
+            PermissionHelper.hasPermission(PermissionKey.createAppointment),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(NewReservationRoute()),
       ),
@@ -324,7 +365,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
         icon: Icons.shopping_cart_outlined,
         titleBuilder: () => LocaleKeys.add_purchase.tr(),
         permissionCheck: () =>
-            PermissionHelper.hasPermission(PermissionKey.viewPurchases),
+            PermissionHelper.hasPermission(PermissionKey.createPurchase),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(NewPurchaseRoute()),
       ),
@@ -340,25 +381,9 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
         icon: Icons.person_add_outlined,
         titleBuilder: () => LocaleKeys.add_new_specialist.tr(),
         permissionCheck: () =>
-            PermissionHelper.hasPermission('createSpecialist'),
+            PermissionHelper.hasPermission(PermissionKey.addTeamMember),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(SpecialistEditingRoute()),
-      ),
-      PurchasesManagementBaseRoute.name: _RouteDefinition(
-        icon: Icons.shopping_bag_outlined,
-        titleBuilder: () => LocaleKeys.purchases.tr(),
-        permissionCheck: () =>
-            PermissionHelper.hasPermission(PermissionKey.viewPurchases),
-        navigate: (BuildContext ctx) =>
-            ctx.appRouter.navigate(const PurchasesManagementBaseRoute()),
-      ),
-      PurchasesManagementRoute.name: _RouteDefinition(
-        icon: Icons.shopping_bag_outlined,
-        titleBuilder: () => LocaleKeys.purchases.tr(),
-        permissionCheck: () =>
-            PermissionHelper.hasPermission(PermissionKey.viewPurchases),
-        navigate: (BuildContext ctx) =>
-            ctx.appRouter.navigate(const PurchasesManagementBaseRoute()),
       ),
     };
 
