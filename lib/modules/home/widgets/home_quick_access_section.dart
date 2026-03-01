@@ -185,15 +185,9 @@ const List<String> _kFallbackRoutes = <String>[
 // ---------------------------------------------------------------------------
 final Map<String, _RouteDefinition> _kRouteRegistry =
     <String, _RouteDefinition>{
-      HomeRoute.name: _RouteDefinition(
-        icon: Icons.home_outlined,
-        titleBuilder: () => LocaleKeys.nav_buttons_home.tr(),
-        navigate: (BuildContext ctx) =>
-            ctx.appRouter.navigate(const HomeRoute()),
-      ),
       AppSettingsRoute.name: _RouteDefinition(
         icon: Icons.tune_outlined,
-        titleBuilder: () => LocaleKeys.settings.tr(),
+        titleBuilder: () => LocaleKeys.app_settings.tr(),
         permissionCheck: () =>
             PermissionHelper.hasPermission(PermissionKey.viewSalonSettings),
         navigate: (BuildContext ctx) =>
@@ -227,7 +221,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ),
       ReportsRoute.name: _RouteDefinition(
         icon: Icons.bar_chart_outlined,
-        titleBuilder: () => LocaleKeys.the_reports.tr(),
+        titleBuilder: () => LocaleKeys.financial_reports.tr(),
         permissionCheck: () =>
             PermissionHelper.hasAnyPermission(<PermissionKey>[
               PermissionKey.viewGeneralReports,
@@ -256,7 +250,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ),
       FeedbackRoute.name: _RouteDefinition(
         icon: Icons.feedback_outlined,
-        titleBuilder: () => LocaleKeys.feedback.tr(),
+        titleBuilder: () => LocaleKeys.suggestions_and_complaints.tr(),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const FeedbackRoute()),
       ),
@@ -268,7 +262,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ),
       InvitationRoute.name: _RouteDefinition(
         icon: Icons.mail_outline,
-        titleBuilder: () => LocaleKeys.salon_invitation_request.tr(),
+        titleBuilder: () => LocaleKeys.share_app.tr(),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const InvitationRoute()),
       ),
@@ -290,7 +284,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ),
       ServicesManagementRoute.name: _RouteDefinition(
         icon: Icons.spa_outlined,
-        titleBuilder: () => LocaleKeys.services.tr(),
+        titleBuilder: () => LocaleKeys.services_and_packages.tr(),
         permissionCheck: () =>
             PermissionHelper.hasPermission(PermissionKey.viewServices),
         navigate: (BuildContext ctx) =>
@@ -298,7 +292,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ),
       SpecialistsManagementRoute.name: _RouteDefinition(
         icon: Icons.groups_outlined,
-        titleBuilder: () => LocaleKeys.specialists.tr(),
+        titleBuilder: () => LocaleKeys.team.tr(),
         permissionCheck: () =>
             PermissionHelper.hasPermission(PermissionKey.viewTeam),
         navigate: (BuildContext ctx) =>
@@ -306,7 +300,8 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ),
       ReservationWebsiteManagementRoute.name: _RouteDefinition(
         icon: Icons.public_outlined,
-        titleBuilder: () => LocaleKeys.reservation_website_management_title.tr(),
+        titleBuilder: () =>
+            LocaleKeys.reservation_website_management_title.tr(),
         permissionCheck: () =>
             PermissionHelper.hasPermission(PermissionKey.viewSalonSettings),
         navigate: (BuildContext ctx) =>
@@ -342,14 +337,14 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ),
       UsersToOrganizationJoinRequestsRoute.name: _RouteDefinition(
         icon: Icons.how_to_reg_outlined,
-        titleBuilder: () => LocaleKeys.join_salon_request.tr(),
+        titleBuilder: () => LocaleKeys.join_requests_received.tr(),
         navigate: (BuildContext ctx) => ctx.appRouter.navigate(
           const UsersToOrganizationJoinRequestsRoute(),
         ),
       ),
       StoreRoute.name: _RouteDefinition(
         icon: Icons.store_outlined,
-        titleBuilder: () => LocaleKeys.salon_branches.tr(),
+        titleBuilder: () => LocaleKeys.the_store.tr(),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const StoreRoute()),
       ),
@@ -371,7 +366,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ),
       ServiceEditingRoute.name: _RouteDefinition(
         icon: Icons.spa_outlined,
-        titleBuilder: () => LocaleKeys.add_new_service.tr(),
+        titleBuilder: () => LocaleKeys.adding_new_service.tr(),
         permissionCheck: () =>
             PermissionHelper.hasPermission(PermissionKey.createService),
         navigate: (BuildContext ctx) =>
@@ -379,7 +374,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
       ),
       SpecialistEditingRoute.name: _RouteDefinition(
         icon: Icons.person_add_outlined,
-        titleBuilder: () => LocaleKeys.add_new_specialist.tr(),
+        titleBuilder: () => LocaleKeys.adding_new_team_member.tr(),
         permissionCheck: () =>
             PermissionHelper.hasPermission(PermissionKey.addTeamMember),
         navigate: (BuildContext ctx) =>
