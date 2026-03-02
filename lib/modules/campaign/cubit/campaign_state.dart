@@ -1,26 +1,40 @@
 part of 'campaign_cubit.dart';
 
 class CampaignState extends Equatable {
-  final List<Campaign> campaigns;
+  final CampaignProfile? profile;
   final RequestStatus status;
+  final RequestStatus cancelStatus;
+  final RequestStatus changeTypeStatus;
   final String? errorMessage;
 
   const CampaignState({
-    this.campaigns = const <Campaign>[],
+    this.profile,
     this.status = RequestStatus.initial,
+    this.cancelStatus = RequestStatus.initial,
+    this.changeTypeStatus = RequestStatus.initial,
     this.errorMessage,
   });
 
   CampaignState copyWith({
-    List<Campaign>? campaigns,
+    CampaignProfile? profile,
     RequestStatus? status,
     String? errorMessage,
+    RequestStatus? cancelStatus,
+    RequestStatus? changeTypeStatus,
   }) => CampaignState(
-      campaigns: campaigns ?? this.campaigns,
-      status: status ?? this.status,
-      errorMessage: errorMessage ?? this.errorMessage,
-    );
+    profile: profile ?? this.profile,
+    status: status ?? this.status,
+    errorMessage: errorMessage ?? this.errorMessage,
+    cancelStatus: cancelStatus ?? this.cancelStatus,
+    changeTypeStatus: changeTypeStatus ?? this.changeTypeStatus,
+  );
 
   @override
-  List<Object?> get props => <Object?>[campaigns, status, errorMessage];
+  List<Object?> get props => <Object?>[
+    profile,
+    status,
+    errorMessage,
+    cancelStatus,
+    changeTypeStatus,
+  ];
 }

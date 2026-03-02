@@ -55,21 +55,29 @@ class FeatureControl {
     final Map<String, dynamic> config = _config;
 
     // 1) Prefer top-level key (flat JSON like { "filter_user_manually": true })
-    if (config.containsKey(key)) return config[key];
+    if (config.containsKey(key)) {
+      return config[key];
+    }
 
     // 2) Try features map if present
     final dynamic featuresMap = config['features']?[key];
-    if (featuresMap != null) return featuresMap;
+    if (featuresMap != null) {
+      return featuresMap;
+    }
 
     // 3) Sectioned config: section -> data|features -> key
     if (section != null) {
       final sectionData = config['sections']?[section];
       if (sectionData != null) {
         final dynamic dataValue = sectionData['data']?[key];
-        if (dataValue != null) return dataValue;
+        if (dataValue != null) {
+          return dataValue;
+        }
         if (sectionData['features'] != null) {
           final dynamic f = sectionData['features'][key];
-          if (f != null) return f;
+          if (f != null) {
+            return f;
+          }
         }
       }
     }
@@ -84,12 +92,20 @@ class FeatureControl {
     bool defaultValue = false,
   }) {
     final dynamic value = getFeature(key, section: section);
-    if (value == null) return defaultValue;
-    if (value is bool) return value;
-    if (value is num) return value != 0;
+    if (value == null) {
+      return defaultValue;
+    }
+    if (value is bool) {
+      return value;
+    }
+    if (value is num) {
+      return value != 0;
+    }
     if (value is String) {
       final String s = value.trim().toLowerCase();
-      if (s == 'true' || s == '1' || s == 'yes' || s == 'enabled') return true;
+      if (s == 'true' || s == '1' || s == 'yes' || s == 'enabled') {
+        return true;
+      }
       if (s == 'false' || s == '0' || s == 'no' || s == 'disabled')
         return false;
     }
@@ -99,17 +115,27 @@ class FeatureControl {
   /// Retrieve as string
   String? getFeatureString(String key, {String? section}) {
     final dynamic v = getFeature(key, section: section);
-    if (v == null) return null;
+    if (v == null) {
+      return null;
+    }
     return v.toString();
   }
 
   /// Retrieve as int
   int? getFeatureInt(String key, {String? section}) {
     final dynamic v = getFeature(key, section: section);
-    if (v == null) return null;
-    if (v is int) return v;
-    if (v is num) return v.toInt();
-    if (v is String) return int.tryParse(v);
+    if (v == null) {
+      return null;
+    }
+    if (v is int) {
+      return v;
+    }
+    if (v is num) {
+      return v.toInt();
+    }
+    if (v is String) {
+      return int.tryParse(v);
+    }
     return null;
   }
 
@@ -117,7 +143,9 @@ class FeatureControl {
   Map<String, dynamic> getSection(String section) {
     final Map<String, dynamic> config = _config;
     final dynamic sectionData = config['sections']?[section];
-    if (sectionData is Map<String, dynamic>) return sectionData;
+    if (sectionData is Map<String, dynamic>) {
+      return sectionData;
+    }
     return <String, dynamic>{};
   }
 

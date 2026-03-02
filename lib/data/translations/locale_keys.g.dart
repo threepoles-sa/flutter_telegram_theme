@@ -1694,6 +1694,9 @@ abstract class  LocaleKeys {
   static const home = 'home';
   static const plus_features = 'plus_features';
   static const campaign_eid_title = 'campaign.eid_title';
+  static const campaign_are_you_sure_to_cancel = 'campaign.are_you_sure_to_cancel';
+  static const campaign_cancel_sub_note = 'campaign.cancel_sub_note';
+  static const campaign_cancelled_successfully = 'campaign.cancelled_successfully';
   static const campaign_eid_subtitle = 'campaign.eid_subtitle';
   static const campaign_eid_description = 'campaign.eid_description';
   static const campaign_no_campaigns_available = 'campaign.no_campaigns_available';
@@ -1711,6 +1714,10 @@ abstract class  LocaleKeys {
   static const campaign_cannot_change_package = 'campaign.cannot_change_package';
   static const campaign_activate_subscription = 'campaign.activate_subscription';
   static const campaign_packages = 'campaign.packages';
+  static const campaign_you_must_select_a_package = 'campaign.you_must_select_a_package';
+  static const campaign_package_on_us = 'campaign.package_on_us';
+  static const campaign_package_half_on_us = 'campaign.package_half_on_us';
+  static const campaign_package_savings = 'campaign.package_savings';
   static const campaign_maximum = 'campaign.maximum';
   static const campaign_discount = 'campaign.discount';
   static const campaign_free_months = 'campaign.free_months';
