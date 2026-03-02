@@ -169,12 +169,12 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                   final String? beneficiaryImagePath = beneficiary.imgUrl;
 
                   // badge variables
-                  Color badgeColor = kLightGreenColor;
+                  Color badgeColor = context.appColors.success;
                   String badgeString = LocaleKeys.confirmed.tr();
 
                   // Check the purchase status
                   if (purchase.status.isCanceled) {
-                    badgeColor = kRed300;
+                    badgeColor = context.appColors.error;
                     badgeString = LocaleKeys.cancelled.tr();
                   }
 
@@ -186,6 +186,9 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                           children: <Widget>[
                             // 1. User details
                             InfoCard(
+                              titleBackgroundColor:
+                                  context.appColors.infoCardHeader,
+                              backgroundColor: context.appColors.surface,
                               margin: cardPadding,
                               title: Row(
                                 mainAxisAlignment:
@@ -205,13 +208,15 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: kWhiteColor,
+                                        color: context.appColors.onPrimary,
                                         width: 2,
                                       ),
                                     ),
                                     child: CircleAvatar(
                                       radius: 34,
-                                      backgroundColor: kWhiteColor200,
+                                      backgroundColor: context
+                                          .appColors
+                                          .surfaceContainerHigh,
                                       backgroundImage:
                                           beneficiaryImagePath.isBlank
                                           ? kPersonPlaceholder.image
@@ -242,6 +247,9 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
 
                             // 2. Purchase details
                             InfoCard(
+                              titleBackgroundColor:
+                                  context.appColors.infoCardHeader,
+                              backgroundColor: context.appColors.surface,
                               bodyPadding: EdgeInsets.zero,
                               margin: cardPadding,
                               title: Row(
@@ -399,6 +407,9 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
 
                             // 2. Payments
                             InfoCard(
+                              titleBackgroundColor:
+                                  context.appColors.infoCardHeader,
+                              backgroundColor: context.appColors.surface,
                               bodyPadding: EdgeInsets.zero,
                               margin: cardPadding,
                               title: Text(
@@ -462,6 +473,9 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
 
                             // 3. Products
                             InfoCard(
+                              titleBackgroundColor:
+                                  context.appColors.infoCardHeader,
+                              backgroundColor: context.appColors.surface,
                               margin: cardPadding,
                               title: Text(
                                 LocaleKeys.products.tr(),
@@ -495,7 +509,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                             children: <Widget>[
                               // Duplicate button
                               Expanded(
-                                child: ElevatedButton(
+                                child: IndicatorButton(
+                                  isLoading: false,
                                   onPressed: () async {
                                     if (isFunctionActionAccessible()) {
                                       // Analytics: duplicate button tap
@@ -520,13 +535,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       );
                                     }
                                   },
-                                  child: Text(
-                                    LocaleKeys.duplicate.tr(),
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kWhiteColor,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                                  text: LocaleKeys.duplicate.tr(),
                                 ),
                               ),
 
@@ -535,8 +544,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                   (purchase.status.isCompleted ||
                                       purchase.status.isActive))
                                 Expanded(
-                                  child: ElevatedButton(
-                                    style: kRedElevatedOutlinedButtonTheme,
+                                  child: IndicatorButton(
+                                    isLoading: false,
+                                    outlined: true,
+                                    borderColor: context.appColors.error,
                                     onPressed: () async {
                                       if (isFunctionActionAccessible()) {
                                         // If the purchase is completed, ensure user has permission to delete
@@ -572,11 +583,12 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                             children: <Widget>[
                                               // Warning image.
                                               const Spacer(),
-                                              const Center(
+                                              Center(
                                                 child: Icon(
                                                   Icons.error_outline,
                                                   size: 80,
-                                                  color: kOrangeColor,
+                                                  color:
+                                                      context.appColors.warning,
                                                 ),
                                               ),
                                               const Spacer(),
@@ -594,7 +606,9 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                   maxLines: 3,
                                                   style: textTheme.headlineSmall
                                                       ?.copyWith(
-                                                        color: kBlackColor,
+                                                        color: context
+                                                            .appColors
+                                                            .onSurface,
                                                         fontWeight:
                                                             FontWeight.w500,
                                                       ),
@@ -729,27 +743,13 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                         ),
                                                         kHorizontalSpace,
                                                         Expanded(
-                                                          child: ElevatedButton(
-                                                            style:
-                                                                kElevatedOutlinedButtonTheme,
-                                                            child: Text(
-                                                              LocaleKeys.cancel
-                                                                  .tr(),
-                                                              textAlign:
-                                                                  TextAlign
-                                                                      .center,
-                                                              style: kElevatedOutlinedButtonTheme
-                                                                  .textStyle
-                                                                  ?.resolve(
-                                                                    WidgetState
-                                                                        .values
-                                                                        .toSet(),
-                                                                  )
-                                                                  ?.copyWith(
-                                                                    color:
-                                                                        kBlackColor,
-                                                                  ),
-                                                            ),
+                                                          child: IndicatorButton(
+                                                            isLoading:
+                                                                isLoading,
+                                                            outlined: true,
+                                                            text: LocaleKeys
+                                                                .cancel
+                                                                .tr(),
                                                             onPressed: () =>
                                                                 sheetContext
                                                                     .appRouter
@@ -764,13 +764,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                         );
                                       }
                                     },
-                                    child: Text(
-                                      LocaleKeys.cancel_this_invoice.tr(),
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kRedColor,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
+                                    text: LocaleKeys.cancel_this_invoice.tr(),
                                   ),
                                 ),
                             ],

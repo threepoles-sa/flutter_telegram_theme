@@ -27,6 +27,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.surfaceContainer,
     required this.surfaceContainerHigh,
     required this.surfaceContainerLowest,
+
+    /// Background for bottom sheets and dialogs
+    required this.surfaceSheet,
     // Text/Icon colors
     required this.onSurface,
     required this.onSurfaceSecondary,
@@ -58,10 +61,27 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.timelineGroupBorder,
     required this.timelineNowIndicator,
     required this.warning,
-    
+
     // Status - Success
     required this.success,
     required this.onSuccess,
+
+    // ===== Newly Added =====
+    required this.errorContainer,
+    required this.infoCardHeader,
+    required this.info,
+    required this.unselectedBackground,
+    // Onboarding theme colors
+    required this.onboardingCardBackground,
+    required this.onboardingCardBorder,
+
+    // ===== New Reservation Helpers =====
+    required this.timelineStatusBackground,
+    required this.warningContainer,
+    required this.warningBorder,
+    required this.successContainer,
+    required this.successBorder,
+    required this.updateButtonBackground,
   });
 
   // ===== Brand Colors =====
@@ -95,6 +115,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Lowest elevation surface (Pure white in light mode, transparent in dark mode)
   final Color surfaceContainerLowest;
+
+  /// Background for bottom sheets and dialogs
+  final Color surfaceSheet;
 
   // ===== Text/Icon Colors =====
   /// Primary text and icon color
@@ -181,6 +204,45 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Text/icon color on success background
   final Color onSuccess;
 
+  // ===== Newly Added =====
+  /// Error container background
+  final Color errorContainer;
+
+  /// InfoCard header background
+  final Color infoCardHeader;
+
+  /// Information/Secondary brand color
+  final Color info;
+
+  /// Unselected control background (buttons, toggles in unselected state)
+  final Color unselectedBackground;
+
+  // ===== Onboarding Theme =====
+  /// Onboarding card background (translucent white/dark)
+  final Color onboardingCardBackground;
+
+  /// Onboarding card border color (translucent white/dark)
+  final Color onboardingCardBorder;
+
+  // ===== New Reservation Helpers =====
+  /// Timeline status indicator background (yellow warning)
+  final Color timelineStatusBackground;
+
+  /// Warning/alert container background (orange @ 10% opacity)
+  final Color warningContainer;
+
+  /// Warning/alert container border (orange @ 30% opacity)
+  final Color warningBorder;
+
+  /// Success/confirmation background (green @ 15% opacity)
+  final Color successContainer;
+
+  /// Success/confirmation border (green @ 30% opacity)
+  final Color successBorder;
+
+  /// Update button background (semi-transparent gray/white)
+  final Color updateButtonBackground;
+
   @override
   AppColors copyWith({
     Color? primary,
@@ -210,12 +272,27 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? secondaryContainer,
     Color? inverseOnSurface,
     Color? surfaceContainerLowest,
+    Color? surfaceSheet,
     Color? timelineGridDivider,
     Color? timelineGroupBorder,
     Color? timelineNowIndicator,
     Color? warning,
     Color? success,
     Color? onSuccess,
+
+    Color? errorContainer,
+    Color? infoCardHeader,
+    Color? info,
+    Color? unselectedBackground,
+    Color? onboardingCardBackground,
+    Color? onboardingCardBorder,
+
+    Color? timelineStatusBackground,
+    Color? warningContainer,
+    Color? warningBorder,
+    Color? successContainer,
+    Color? successBorder,
+    Color? updateButtonBackground,
   }) => AppColors(
     primary: primary ?? this.primary,
     selectedIndicatorColor:
@@ -256,6 +333,24 @@ class AppColors extends ThemeExtension<AppColors> {
     warning: warning ?? this.warning,
     success: success ?? this.success,
     onSuccess: onSuccess ?? this.onSuccess,
+
+    errorContainer: errorContainer ?? this.errorContainer,
+    infoCardHeader: infoCardHeader ?? this.infoCardHeader,
+    info: info ?? this.info,
+    surfaceSheet: surfaceSheet ?? this.surfaceSheet,
+    unselectedBackground: unselectedBackground ?? this.unselectedBackground,
+    onboardingCardBackground:
+        onboardingCardBackground ?? this.onboardingCardBackground,
+    onboardingCardBorder: onboardingCardBorder ?? this.onboardingCardBorder,
+
+    timelineStatusBackground:
+        timelineStatusBackground ?? this.timelineStatusBackground,
+    warningContainer: warningContainer ?? this.warningContainer,
+    warningBorder: warningBorder ?? this.warningBorder,
+    successContainer: successContainer ?? this.successContainer,
+    successBorder: successBorder ?? this.successBorder,
+    updateButtonBackground:
+        updateButtonBackground ?? this.updateButtonBackground,
   );
 
   @override
@@ -333,16 +428,87 @@ class AppColors extends ThemeExtension<AppColors> {
       error: Color.lerp(error, other.error, t)!,
       onError: Color.lerp(onError, other.onError, t)!,
       secondary: Color.lerp(secondary, other.secondary, t)!,
-      secondaryContainer: Color.lerp(secondaryContainer, other.secondaryContainer, t)!,
-      primaryContainer: Color.lerp(primaryContainer, other.primaryContainer, t)!,
-      onPrimaryContainer: Color.lerp(onPrimaryContainer, other.onPrimaryContainer, t)!,
-      inverseOnSurface: Color.lerp(inverseOnSurface, other.inverseOnSurface, t)!,
-      timelineGridDivider: Color.lerp(timelineGridDivider, other.timelineGridDivider, t)!,
-      timelineGroupBorder: Color.lerp(timelineGroupBorder, other.timelineGroupBorder, t)!,
-      timelineNowIndicator: Color.lerp(timelineNowIndicator, other.timelineNowIndicator, t)!,
+      secondaryContainer: Color.lerp(
+        secondaryContainer,
+        other.secondaryContainer,
+        t,
+      )!,
+      primaryContainer: Color.lerp(
+        primaryContainer,
+        other.primaryContainer,
+        t,
+      )!,
+      onPrimaryContainer: Color.lerp(
+        onPrimaryContainer,
+        other.onPrimaryContainer,
+        t,
+      )!,
+      inverseOnSurface: Color.lerp(
+        inverseOnSurface,
+        other.inverseOnSurface,
+        t,
+      )!,
+      timelineGridDivider: Color.lerp(
+        timelineGridDivider,
+        other.timelineGridDivider,
+        t,
+      )!,
+      timelineGroupBorder: Color.lerp(
+        timelineGroupBorder,
+        other.timelineGroupBorder,
+        t,
+      )!,
+      timelineNowIndicator: Color.lerp(
+        timelineNowIndicator,
+        other.timelineNowIndicator,
+        t,
+      )!,
       warning: Color.lerp(warning, other.warning, t)!,
       success: Color.lerp(success, other.success, t)!,
       onSuccess: Color.lerp(onSuccess, other.onSuccess, t)!,
+
+      errorContainer: Color.lerp(errorContainer, other.errorContainer, t)!,
+      infoCardHeader: Color.lerp(infoCardHeader, other.infoCardHeader, t)!,
+      info: Color.lerp(info, other.info, t)!,
+      surfaceSheet: Color.lerp(surfaceSheet, other.surfaceSheet, t)!,
+      unselectedBackground: Color.lerp(
+        unselectedBackground,
+        other.unselectedBackground,
+        t,
+      )!,
+      onboardingCardBackground: Color.lerp(
+        onboardingCardBackground,
+        other.onboardingCardBackground,
+        t,
+      )!,
+      onboardingCardBorder: Color.lerp(
+        onboardingCardBorder,
+        other.onboardingCardBorder,
+        t,
+      )!,
+
+      timelineStatusBackground: Color.lerp(
+        timelineStatusBackground,
+        other.timelineStatusBackground,
+        t,
+      )!,
+      warningContainer: Color.lerp(
+        warningContainer,
+        other.warningContainer,
+        t,
+      )!,
+      warningBorder: Color.lerp(warningBorder, other.warningBorder, t)!,
+      successContainer: Color.lerp(
+        successContainer,
+        other.successContainer,
+        t,
+      )!,
+      successBorder: Color.lerp(successBorder, other.successBorder, t)!,
+      updateButtonBackground: Color.lerp(
+        updateButtonBackground,
+        other.updateButtonBackground,
+        t,
+      )!,
     );
   }
 
@@ -360,6 +526,7 @@ class AppColors extends ThemeExtension<AppColors> {
     surfaceContainer: Color(0xFFFAFAFA), // Grey.shade50
     surfaceContainerHigh: Color(0xFFF5F5F5), // Grey.shade100
     surfaceContainerLowest: AppPalette.white,
+    surfaceSheet: AppPalette.white,
     // Text/Icons
     onSurface: AppPalette.black,
     onSurfaceSecondary: Color(0xFF565656),
@@ -392,6 +559,21 @@ class AppColors extends ThemeExtension<AppColors> {
     warning: Color(0xFFFF9526),
     success: AppPalette.legacyPrimary, // kLightGreenColor
     onSuccess: AppPalette.white,
+
+    errorContainer: Color(0x1AF44336), // AppPalette.error with 10% alpha
+    infoCardHeader: Color(0xFFF7FBFA), // previously kPrimaryColor100
+    info: Color(0xFF2283FA),
+    unselectedBackground: Color(0xFFE7E7E7),
+
+    onboardingCardBackground: Color(0x14FFFFFF), // Invariant: 14% white opacity
+    onboardingCardBorder: Color(0x1FFFFFFF), // Invariant: 31% white opacity
+    // New Reservation Helpers
+    timelineStatusBackground: Color(0xFFFEBF21), // kYellow
+    warningContainer: Color(0x1AFF9526), // Colors.orange @ 10% opacity
+    warningBorder: Color(0x4DFF9526), // Colors.orange @ 30% opacity
+    successContainer: Color(0x2659A096), // kDarkGreenColor @ 15% opacity
+    successBorder: Color(0x4D59A096), // kDarkGreenColor @ 30% opacity
+    updateButtonBackground: Color(0xB3FFFFFF), // Colors.white @ 70% opacity
   );
 
   // ===== DARK THEME =====
@@ -408,8 +590,9 @@ class AppColors extends ThemeExtension<AppColors> {
     surfaceContainer: Color(0xFF252525),
     surfaceContainerHigh: Color(0xFF2C2C2C),
     surfaceContainerLowest: Colors.transparent,
+    surfaceSheet: AppPalette.darkSheet,
     // Text/Icons
-    onSurface: AppPalette.darkTextPrimary,
+    onSurface: AppPalette.white,
     onSurfaceSecondary: Color(0xFFB3B3B3),
     onSurfaceTertiary: Color(0xFF8A8A8A),
     onSurfaceDisabled: Color(0xFF5C5C5C),
@@ -440,5 +623,24 @@ class AppColors extends ThemeExtension<AppColors> {
     warning: Color(0xFFFFB74D),
     success: AppPalette.green,
     onSuccess: AppPalette.white,
+
+    errorContainer: Color(0x26EF5350), // AppPalette.red400 with 15% alpha
+    infoCardHeader: Color(
+      0xFF2E3331,
+    ), // surfaceContainerHigh (0xFF2C2C2C) with subtle green mix
+    info: Color(0xFF2283FA),
+    unselectedBackground: Color(0xFF3A3A3A),
+
+    onboardingCardBackground: Color(0x14FFFFFF), // Invariant: 14% white opacity
+    onboardingCardBorder: Color(0x1FFFFFFF), // Invariant: 31% white opacity
+    // New Reservation Helpers
+    timelineStatusBackground: Color(0xFFFFB74D), // Lighter yellow for dark mode
+    warningContainer: Color(0x1AFFB74D), // Colors.orange (light) @ 10% opacity
+    warningBorder: Color(0x4DFFB74D), // Colors.orange (light) @ 30% opacity
+    successContainer: Color(
+      0x2698C4BB,
+    ), // kDarkGreenColor lighter @ 15% opacity
+    successBorder: Color(0x4D98C4BB), // kDarkGreenColor lighter @ 30% opacity
+    updateButtonBackground: Color(0xB3333333), // Dark gray @ 70% opacity
   );
 }

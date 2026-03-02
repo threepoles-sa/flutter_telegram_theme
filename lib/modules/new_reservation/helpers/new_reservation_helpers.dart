@@ -1735,7 +1735,7 @@ final class NewReservationHelpers {
 
     final TextEditingController searchController = TextEditingController();
     int pageIndex = 0;
-    bool _tabControllerListenerAdded = false;
+    bool tabControllerListenerAdded = false;
 
     await CustomBottomSheet.show(
       context,
@@ -1801,10 +1801,10 @@ final class NewReservationHelpers {
             length: 2,
             child: Builder(
               builder: (BuildContext context) {
-                final TabController? tabController = DefaultTabController.of(
+                final TabController tabController = DefaultTabController.of(
                   context,
                 );
-                if (!_tabControllerListenerAdded && tabController != null) {
+                if (!tabControllerListenerAdded) {
                   tabController.addListener(() {
                     if (!tabController.indexIsChanging) {
                       setter(() {
@@ -1827,7 +1827,7 @@ final class NewReservationHelpers {
                       });
                     }
                   });
-                  _tabControllerListenerAdded = true;
+                  tabControllerListenerAdded = true;
                 }
 
                 return Column(
@@ -1840,7 +1840,7 @@ final class NewReservationHelpers {
                         labelWidget: Text(
                           LocaleKeys.search_by_service_or_package_name.tr(),
                           style: textTheme.bodyLarge?.copyWith(
-                            color: kBlackColor900,
+                            color: context.appColors.onSurfaceSecondary,
                             fontSize: 17,
                           ),
                         ),
@@ -1854,18 +1854,21 @@ final class NewReservationHelpers {
                                     searchController.clear();
                                   });
                                 },
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.close,
-                                  color: kBlackColor,
+                                  color: context.appColors.onSurface,
                                 ),
                               )
-                            : const Icon(Icons.search, color: kBlackColor),
+                            : Icon(
+                                Icons.search,
+                                color: context.appColors.onSurface,
+                              ),
                       ),
                     ),
 
                     // Tabs for Services and Packages
                     Padding(
-                      padding: const EdgeInsets.only( bottom: 12.0),
+                      padding: const EdgeInsets.only(bottom: 12.0),
                       child: UnderlineTabs(
                         controller: tabController,
                         fillWidth: true,
@@ -1890,7 +1893,7 @@ final class NewReservationHelpers {
                               pageIndex = selected;
                               // Keep current searchQuery when switching tabs so it applies to both lists
                             });
-                            tabController?.animateTo(selected);
+                            tabController.animateTo(selected);
                           }
                         },
                         tabs: <String>[
@@ -1906,18 +1909,18 @@ final class NewReservationHelpers {
                         margin: const EdgeInsets.fromLTRB(0, 0, 0, 12),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.orange.withOpacity(0.1),
+                          color: context.appColors.warningContainer,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: Colors.orange.withOpacity(0.3),
+                            color: context.appColors.warningBorder,
                             width: 1,
                           ),
                         ),
                         child: Row(
                           children: <Widget>[
-                            const Icon(
+                            Icon(
                               Icons.info_outline,
-                              color: Colors.orange,
+                              color: context.appColors.warning,
                               size: 20,
                             ),
                             const SizedBox(width: 8),
@@ -1926,7 +1929,7 @@ final class NewReservationHelpers {
                                 LocaleKeys.packages_negative_discount_warning
                                     .tr(),
                                 style: textTheme.bodySmall?.copyWith(
-                                  color: Colors.orange.shade700,
+                                  color: context.appColors.warning,
                                 ),
                               ),
                             ),
@@ -1936,6 +1939,7 @@ final class NewReservationHelpers {
 
                     Expanded(
                       child: Material(
+                        color: Colors.transparent,
                         elevation: 0,
                         child: TabBarView(
                           controller: DefaultTabController.of(context),
@@ -1967,9 +1971,9 @@ final class NewReservationHelpers {
                                             vertical: 8,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: kDarkGreenColor.withOpacity(
-                                              0.15,
-                                            ),
+                                            color: context
+                                                .appColors
+                                                .successContainer,
                                             borderRadius:
                                                 const BorderRadius.only(
                                                   topLeft: Radius.circular(8),
@@ -1977,27 +1981,31 @@ final class NewReservationHelpers {
                                                 ),
                                             border: Border(
                                               top: BorderSide(
-                                                color: kDarkGreenColor
-                                                    .withOpacity(0.3),
+                                                color: context
+                                                    .appColors
+                                                    .successBorder,
                                                 width: 1.5,
                                               ),
                                               left: BorderSide(
-                                                color: kDarkGreenColor
-                                                    .withOpacity(0.3),
+                                                color: context
+                                                    .appColors
+                                                    .successBorder,
                                                 width: 1.5,
                                               ),
                                               right: BorderSide(
-                                                color: kDarkGreenColor
-                                                    .withOpacity(0.3),
+                                                color: context
+                                                    .appColors
+                                                    .successBorder,
                                                 width: 1.5,
                                               ),
                                             ),
                                           ),
                                           child: Row(
                                             children: <Widget>[
-                                              const Icon(
+                                              Icon(
                                                 Icons.info_outline,
-                                                color: kDarkGreenColor,
+                                                color:
+                                                    context.appColors.success,
                                                 size: 16,
                                               ),
                                               const SizedBox(width: 8),
@@ -2007,7 +2015,9 @@ final class NewReservationHelpers {
                                                     .tr(),
                                                 style: textTheme.bodySmall
                                                     ?.copyWith(
-                                                      color: kDarkGreenColor,
+                                                      color: context
+                                                          .appColors
+                                                          .success,
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w600,
@@ -2057,7 +2067,7 @@ final class NewReservationHelpers {
                                                 },
                                                 style: TextButton.styleFrom(
                                                   foregroundColor:
-                                                      kDarkGreenColor,
+                                                      context.appColors.success,
                                                   padding:
                                                       const EdgeInsets.symmetric(
                                                         horizontal: 12,
@@ -2067,8 +2077,9 @@ final class NewReservationHelpers {
                                                   tapTargetSize:
                                                       MaterialTapTargetSize
                                                           .shrinkWrap,
-                                                  backgroundColor: Colors.white
-                                                      .withOpacity(0.7),
+                                                  backgroundColor: context
+                                                      .appColors
+                                                      .updateButtonBackground,
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
                                                         BorderRadius.circular(
@@ -2177,9 +2188,9 @@ final class NewReservationHelpers {
                                             vertical: 8,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: kDarkGreenColor.withOpacity(
-                                              0.15,
-                                            ),
+                                            color: context
+                                                .appColors
+                                                .successContainer,
                                             borderRadius:
                                                 const BorderRadius.only(
                                                   topLeft: Radius.circular(8),
@@ -2187,27 +2198,31 @@ final class NewReservationHelpers {
                                                 ),
                                             border: Border(
                                               top: BorderSide(
-                                                color: kDarkGreenColor
-                                                    .withOpacity(0.3),
+                                                color: context
+                                                    .appColors
+                                                    .successBorder,
                                                 width: 1.5,
                                               ),
                                               left: BorderSide(
-                                                color: kDarkGreenColor
-                                                    .withOpacity(0.3),
+                                                color: context
+                                                    .appColors
+                                                    .successBorder,
                                                 width: 1.5,
                                               ),
                                               right: BorderSide(
-                                                color: kDarkGreenColor
-                                                    .withOpacity(0.3),
+                                                color: context
+                                                    .appColors
+                                                    .successBorder,
                                                 width: 1.5,
                                               ),
                                             ),
                                           ),
                                           child: Row(
                                             children: <Widget>[
-                                              const Icon(
+                                              Icon(
                                                 Icons.info_outline,
-                                                color: kDarkGreenColor,
+                                                color:
+                                                    context.appColors.success,
                                                 size: 16,
                                               ),
                                               const SizedBox(width: 8),
@@ -2217,7 +2232,9 @@ final class NewReservationHelpers {
                                                     .tr(),
                                                 style: textTheme.bodySmall
                                                     ?.copyWith(
-                                                      color: kDarkGreenColor,
+                                                      color: context
+                                                          .appColors
+                                                          .success,
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w600,
@@ -2274,7 +2291,7 @@ final class NewReservationHelpers {
                                                 },
                                                 style: TextButton.styleFrom(
                                                   foregroundColor:
-                                                      kDarkGreenColor,
+                                                      context.appColors.success,
                                                   padding:
                                                       const EdgeInsets.symmetric(
                                                         horizontal: 12,
@@ -2284,8 +2301,9 @@ final class NewReservationHelpers {
                                                   tapTargetSize:
                                                       MaterialTapTargetSize
                                                           .shrinkWrap,
-                                                  backgroundColor: Colors.white
-                                                      .withOpacity(0.7),
+                                                  backgroundColor: context
+                                                      .appColors
+                                                      .updateButtonBackground,
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
                                                         BorderRadius.circular(
@@ -2310,18 +2328,21 @@ final class NewReservationHelpers {
                                             ? BoxDecoration(
                                                 border: Border(
                                                   left: BorderSide(
-                                                    color: kDarkGreenColor
-                                                        .withOpacity(0.3),
+                                                    color: context
+                                                        .appColors
+                                                        .successBorder,
                                                     width: 1.5,
                                                   ),
                                                   right: BorderSide(
-                                                    color: kDarkGreenColor
-                                                        .withOpacity(0.3),
+                                                    color: context
+                                                        .appColors
+                                                        .successBorder,
                                                     width: 1.5,
                                                   ),
                                                   bottom: BorderSide(
-                                                    color: kDarkGreenColor
-                                                        .withOpacity(0.3),
+                                                    color: context
+                                                        .appColors
+                                                        .successBorder,
                                                     width: 1.5,
                                                   ),
                                                 ),

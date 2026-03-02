@@ -83,6 +83,9 @@ abstract class AppPalette {
   /// Dark theme background (#121212)
   static const Color darkBackground = Color(0xFF121212);
 
+  /// Dark theme sheet background (#272B2B)
+  static const Color darkSheet = Color(0xFF272B2B);
+
   /// Dark theme outline/border (#3D3D3D)
   static const Color darkOutline = Color(0xFF3D3D3D);
 

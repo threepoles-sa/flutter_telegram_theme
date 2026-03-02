@@ -172,7 +172,7 @@ class GlobalFiltersSheet {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: context.appColors.surface,
+            color: context.appColors.surfaceSheet,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(kRadius)),
           ),
           child: StatefulBuilder(

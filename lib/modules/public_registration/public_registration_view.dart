@@ -100,7 +100,7 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
       favorite: CountryPreferencesService.instance.favoriteCountries,
       countryListTheme: CountryListThemeData(
         flagSize: 25,
-        backgroundColor: Colors.white,
+        backgroundColor: context.appColors.surfaceSheet,
         bottomSheetHeight: 500,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(kRadius),

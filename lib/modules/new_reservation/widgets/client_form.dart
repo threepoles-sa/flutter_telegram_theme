@@ -37,8 +37,9 @@ class _ClientFormState extends State<ClientForm> {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
     late final TextStyle? fieldLabelTextStyle = context.textTheme.bodyLarge
-        ?.copyWith(color: kBlackColor900);
+        ?.copyWith(color: appColors.onSurface);
 
     return Form(
       key: widget.clientFormKey,
@@ -142,7 +143,7 @@ class _ClientFormState extends State<ClientForm> {
                 suffixWidget: AnimatedSlidingSwitcher(
                   child: state.isSearchingClients
                       ? LoadingAnimationWidget.fourRotatingDots(
-                          key: ValueKey('loading_indicator'),
+                          key: const ValueKey('loading_indicator'),
                           size: 20,
                           color: context.appTheme.primaryColor,
                         )
@@ -269,10 +270,10 @@ class _ClientFormState extends State<ClientForm> {
                     text: TextSpan(
                       text: LocaleKeys.phone_number.tr(),
                       style: fieldLabelTextStyle,
-                      children: const <InlineSpan>[
+                      children: <InlineSpan>[
                         TextSpan(
                           text: ' *',
-                          style: TextStyle(color: kRedColor),
+                          style: TextStyle(color: appColors.error),
                         ),
                       ],
                     ),
@@ -312,11 +313,11 @@ class _ClientFormState extends State<ClientForm> {
                                   },
                                 ),
                           ),
-                          const VerticalDivider(
+                          VerticalDivider(
                             width: 3,
                             endIndent: 2,
                             indent: 2,
-                            color: kBlackColor,
+                            color: appColors.outlineVariant,
                           ),
                         ],
                       ),
@@ -325,7 +326,7 @@ class _ClientFormState extends State<ClientForm> {
                   suffixWidget: AnimatedSlidingSwitcher(
                     child: state.isSearchingClients
                         ? LoadingAnimationWidget.fourRotatingDots(
-                            key: ValueKey('loading_indicator'),
+                            key: const ValueKey('loading_indicator'),
                             size: 20,
                             color: context.appTheme.primaryColor,
                           )

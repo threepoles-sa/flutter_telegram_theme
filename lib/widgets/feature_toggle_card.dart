@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
 
 /// A reusable toggle card widget mirroring Smart Pay design
@@ -83,6 +84,7 @@ class FeatureToggleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
+    final AppColors appColors = theme.extension<AppColors>()!;
 
     return ValueListenableBuilder<bool?>(
       valueListenable: availabilityNotifier ?? ValueNotifier<bool?>(true),
@@ -102,19 +104,19 @@ class FeatureToggleCard extends StatelessWidget {
               borderRadius: kDefaultRadius,
               border: Border.all(
                 color: isActive
-                    ? kPrimaryColor
+                    ? appColors.primary
                     : showDisabledState
-                    ? kBlackColor700.withValues(alpha: 0.5)
-                    : kBlackColor700,
+                    ? appColors.outline.withValues(alpha: 0.5)
+                    : appColors.outline,
                 width: isActive ? 2 : 1,
               ),
               color: isActive
-                  ? kPrimaryColor.withValues(alpha: 0.05)
+                  ? appColors.primary.withValues(alpha: 0.05)
                   : Colors.transparent,
               boxShadow: isActive
                   ? <BoxShadow>[
                       BoxShadow(
-                        color: kPrimaryColor.withValues(alpha: 0.1),
+                        color: appColors.primary.withValues(alpha: 0.1),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -138,7 +140,7 @@ class FeatureToggleCard extends StatelessWidget {
                     spacing: 16,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
-                      _buildIcon(isActive, showDisabledState),
+                      _buildIcon(isActive, showDisabledState, appColors),
 
                       Expanded(
                         child: _buildContent(
@@ -148,6 +150,7 @@ class FeatureToggleCard extends StatelessWidget {
                           showDisabledState,
                           checking,
                           available,
+                          appColors,
                         ),
                       ),
 
@@ -163,46 +166,47 @@ class FeatureToggleCard extends StatelessWidget {
     );
   }
 
-  Widget _buildIcon(bool isActive, bool isDisabled) => AnimatedContainer(
-    duration: kAnimationDuration,
-    curve: Curves.easeInOut,
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: isActive
-          ? kPrimaryColor
-          : isDisabled
-          ? kLighterGrayColor.withValues(alpha: 0.3)
-          : kLighterGrayColor,
-      boxShadow: isActive
-          ? <BoxShadow>[
-              BoxShadow(
-                color: kPrimaryColor.withValues(alpha: 0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ]
-          : null,
-    ),
-    child: SizedBox(
-      height: 32,
-      width: 32,
-      child: FittedBox(
-        child: IconTheme(
-          data: IconThemeData(
-            color:
-                iconColor ??
-                (isActive
-                    ? kWhiteColor
-                    : (isDisabled
-                          ? kBlackColor.withValues(alpha: 0.3)
-                          : kBlackColor800)),
-          ),
-          child: icon ?? const Icon(Icons.tune),
+  Widget _buildIcon(bool isActive, bool isDisabled, AppColors appColors) =>
+      AnimatedContainer(
+        duration: kAnimationDuration,
+        curve: Curves.easeInOut,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: isActive
+              ? appColors.primary
+              : isDisabled
+              ? appColors.disabledBackground.withValues(alpha: 0.3)
+              : appColors.surfaceContainerHigh,
+          boxShadow: isActive
+              ? <BoxShadow>[
+                  BoxShadow(
+                    color: appColors.primary.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
-      ),
-    ),
-  );
+        child: SizedBox(
+          height: 32,
+          width: 32,
+          child: FittedBox(
+            child: IconTheme(
+              data: IconThemeData(
+                color:
+                    iconColor ??
+                    (isActive
+                        ? appColors.onPrimary
+                        : (isDisabled
+                              ? appColors.onSurfaceDisabled
+                              : appColors.onSurface)),
+              ),
+              child: icon ?? const Icon(Icons.tune),
+            ),
+          ),
+        ),
+      );
 
   Widget _buildContent(
     BuildContext context,
@@ -211,6 +215,7 @@ class FeatureToggleCard extends StatelessWidget {
     bool isDisabled,
     bool isChecking,
     bool isAvailable,
+    AppColors appColors,
   ) => Column(
     spacing: 4,
     mainAxisAlignment: MainAxisAlignment.center,
@@ -223,48 +228,49 @@ class FeatureToggleCard extends StatelessWidget {
         style:
             textTheme.titleLarge?.copyWith(
               color: isActive
-                  ? kPrimaryColor
+                  ? appColors.primary
                   : isDisabled
-                  ? kBlackColor.withValues(alpha: 0.4)
-                  : kBlackColor,
+                  ? appColors.onSurfaceDisabled
+                  : appColors.onSurface,
               fontWeight: FontWeight.bold,
             ) ??
             const TextStyle(),
-            child: Row(
-              spacing: 8,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Flexible(
-                  child: titleWidget ??
-                      (title != null ? Text(title!) : const SizedBox.shrink()),
-                ),
-                
-                if (headerSuffix != null) headerSuffix!,
-              ],
+        child: Row(
+          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            Flexible(
+              child:
+                  titleWidget ??
+                  (title != null ? Text(title!) : const SizedBox.shrink()),
             ),
+
+            if (headerSuffix != null) headerSuffix!,
+          ],
+        ),
       ),
 
       // Subtitle
-      if(subtitleResolver != null)
-      AnimatedDefaultTextStyle(
-        duration: kAnimationDuration,
-        style:
-            textTheme.bodyMedium?.copyWith(
-              color: isDisabled
-                  ? kDarkWhiteColor500.withValues(alpha: 0.5)
-                  : kDarkWhiteColor500,
-            ) ??
-            const TextStyle(),
-        child: Text(
-          _getSubtitleText(
-            isChecking: isChecking,
-            isAvailable: isAvailable,
-            canUse: _canUse,
+      if (subtitleResolver != null)
+        AnimatedDefaultTextStyle(
+          duration: kAnimationDuration,
+          style:
+              textTheme.bodyMedium?.copyWith(
+                color: isDisabled
+                    ? appColors.onSurfaceSecondary.withValues(alpha: 0.5)
+                    : appColors.onSurfaceSecondary,
+              ) ??
+              const TextStyle(),
+          child: Text(
+            _getSubtitleText(
+              isChecking: isChecking,
+              isAvailable: isAvailable,
+              canUse: _canUse,
+            ),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
           ),
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
         ),
-      ),
     ],
   );
 

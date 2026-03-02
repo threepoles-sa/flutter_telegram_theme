@@ -148,7 +148,7 @@ class PurchasesFiltersSheet {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: colors.surface,
+            color: colors.surfaceSheet,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(kRadius)),
           ),
           child: StatefulBuilder(

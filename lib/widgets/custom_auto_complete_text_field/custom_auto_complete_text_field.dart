@@ -111,11 +111,9 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8.0),
               decoration: BoxDecoration(
-                color: kInputBackgroundColor,
+                color: context.appColors.surfaceContainer,
                 borderRadius: kDefaultRadius,
-                border: Border.all(
-                  color: kWhiteColor200,
-                ),
+                border: Border.all(color: context.appColors.outline),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -149,21 +147,15 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                         itemFilter: itemFilter,
                         itemBuilder: itemBuilder,
                         autofocus: autofocus,
-                        cursorColor: kSecondaryColor,
+                        cursorColor: context.appColors.secondary,
                         maxLength: maxLength,
                         style: style,
                         decoration: InputDecoration(
                           label: labelWidget != null
                               ? DefaultTextStyle(
-                                  style: context.textTheme.labelLarge?.copyWith(
-                                        color: kBlackColor900,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w400,
-                                      ) ??
-                                      const TextStyle(
-                                        fontSize: 16,
-                                        color: kBlackColor900,
-                                        fontWeight: FontWeight.w400,
+                                  style: context.appTextStyles.labelLarge
+                                      .copyWith(
+                                        color: context.appColors.onSurface,
                                       ),
                                   child: labelWidget!,
                                 )
@@ -189,11 +181,13 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
 
           // Error text
           AnimatedSwitcher(
-            duration: kThemeAnimationDuration,
+            duration: kAnimationDuration,
             child: fieldState.hasError
                 ? Padding(
-                    padding:
-                        const EdgeInsetsDirectional.only(top: 4.0, start: 4),
+                    padding: const EdgeInsetsDirectional.only(
+                      top: 4.0,
+                      start: 4,
+                    ),
                     child: Directionality(
                       textDirection: errorTextDirection ?? context.direction,
                       child: Row(
@@ -204,7 +198,7 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                             softWrap: true,
                             overflow: TextOverflow.ellipsis,
                             style: context.textTheme.bodySmall?.copyWith(
-                              color: kRedColor,
+                              color: context.appColors.error,
                             ),
                           ),
                         ],

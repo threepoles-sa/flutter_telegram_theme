@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 /// A beautiful, reusable error state widget that displays error information
@@ -71,12 +72,12 @@ class ErrorStateWidget extends StatelessWidget {
                   ),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: errorColor.withValues(alpha: 0.2),
+                    color: context.appColors.errorContainer,
                     width: 2,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: errorColor.withValues(alpha: 0.1),
+                      color: context.appColors.errorContainer,
                       blurRadius: 20,
                       spreadRadius: 0,
                       offset: const Offset(0, 8),
@@ -111,7 +112,7 @@ class ErrorStateWidget extends StatelessWidget {
                 child: Text(
                   errorTitle ?? LocaleKeys.error_title.tr(),
                   style: textTheme.headlineSmall?.copyWith(
-                    color: kBlackColor900,
+                    color: context.appColors.onSurface,
                     fontWeight: FontWeight.bold,
                     fontSize: 24,
                     letterSpacing: -0.5,
@@ -143,7 +144,7 @@ class ErrorStateWidget extends StatelessWidget {
                   child: Text(
                     errorMessage ?? LocaleKeys.error_message.tr(),
                     style: textTheme.bodyLarge?.copyWith(
-                      color: kBlackColor900,
+                      color: context.appColors.onSurface,
                       fontSize: 16,
                       height: 1.5,
                       fontWeight: FontWeight.w500,

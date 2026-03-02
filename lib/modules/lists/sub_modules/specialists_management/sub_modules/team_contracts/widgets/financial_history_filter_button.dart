@@ -129,9 +129,9 @@ class FinancialHistoryFiltersSheet {
           MediaQuery.of(sheetContext).viewInsets.bottom,
         ),
         child: Container(
-          decoration: const BoxDecoration(
-            color: kWhiteColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
+          decoration: BoxDecoration(
+            color: context.appColors.surfaceSheet,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(kRadius)),
           ),
           child: StatefulBuilder(
             builder:

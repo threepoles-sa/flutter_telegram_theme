@@ -36,7 +36,7 @@ const ColorScheme kDarkColorScheme = ColorScheme(
   outline: AppPalette.darkOutline,
   tertiary: kTealColor,
   onTertiary: kTealColor100,
-  tertiaryContainer: const Color(0xFFD9D9D9),
+  tertiaryContainer: Color(0xFFD9D9D9),
 );
 
 // Light Color Scheme
@@ -80,8 +80,12 @@ abstract class AppTheme {
     pageTransitionsTheme: pageTransitionsTheme,
 
     checkboxTheme: CheckboxThemeData(
-      checkColor: WidgetStateProperty.all(AppPalette.legacyPrimary),
-      fillColor: WidgetStateProperty.all(AppPalette.white),
+      checkColor: WidgetStateProperty.all(AppPalette.black),
+      fillColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? AppPalette.legacyPrimary
+            : AppPalette.white,
+      ),
       overlayColor: WidgetStateProperty.all(AppPalette.legacyPrimary),
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       side: WidgetStateBorderSide.resolveWith((Set<WidgetState> states) {
@@ -90,13 +94,29 @@ abstract class AppTheme {
             states.contains(WidgetState.hovered)) {
           return const BorderSide(color: AppPalette.legacyPrimary);
         }
-        return const BorderSide(color: AppPalette.gray100);
+        return const BorderSide(color: AppPalette.gray200);
       }),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(4)),
-        side: BorderSide(color: AppPalette.legacyPrimary),
       ),
     ),
+
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? AppPalette.legacyPrimary
+            : AppPalette.gray200,
+      ),
+      overlayColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? AppPalette.legacyPrimary.withAlpha(51)
+            : AppPalette.gray200.withAlpha(51),
+      ),
+      splashRadius: 0,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.comfortable,
+    ),
+
     iconTheme: const IconThemeData(color: AppPalette.black),
     primaryIconTheme: const IconThemeData(color: AppPalette.black),
     extensions: <ThemeExtension<dynamic>>[
@@ -119,7 +139,7 @@ abstract class AppTheme {
       systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark, // Android
-        statusBarBrightness: Brightness.light,    // iOS
+        statusBarBrightness: Brightness.light, // iOS
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -189,7 +209,7 @@ abstract class AppTheme {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.transparent,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kBorderRadius),
         borderSide: const BorderSide(color: AppPalette.gray100),
@@ -218,7 +238,11 @@ abstract class AppTheme {
     splashColor: AppPalette.transparent,
     hoverColor: AppPalette.transparent,
     highlightColor: AppPalette.transparent,
-    dialogTheme: const DialogThemeData(backgroundColor: AppPalette.white),
+    dialogTheme: DialogThemeData(backgroundColor: AppColors.light.surfaceSheet),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: AppColors.light.surfaceSheet,
+      surfaceTintColor: Colors.transparent,
+    ),
     chipTheme: ChipThemeData(
       backgroundColor: AppPalette.gray100,
       selectedColor: AppPalette.legacyPrimary,
@@ -234,15 +258,20 @@ abstract class AppTheme {
         fontWeight: FontWeight.w600,
       ),
       side: BorderSide.none,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     tabBarTheme: const TabBarThemeData(
       labelColor: AppPalette.black,
       unselectedLabelColor: AppPalette.textMedium,
       dividerColor: Colors.transparent,
       dividerHeight: 0,
+    ),
+    toggleButtonsTheme: const ToggleButtonsThemeData(
+      fillColor: AppPalette.legacyPrimary,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+      constraints: BoxConstraints(minWidth: 80),
     ),
   );
 
@@ -262,8 +291,10 @@ abstract class AppTheme {
       AppTextStyles.dark,
       const SkeletonizerConfigData(
         effect: ShimmerEffect(
-          baseColor: kBlackColor500,
-          highlightColor: kWhiteColor400,
+          baseColor: Color(0xFF252525), // Matches dark surfaceContainer
+          highlightColor: Color(
+            0xFF2C2C2C,
+          ), // Matches dark surfaceContainerHigh
           duration: Duration(milliseconds: 1300),
         ),
         textBorderRadius: TextBoneBorderRadius.fromHeightFactor(.3),
@@ -278,7 +309,7 @@ abstract class AppTheme {
       systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light, // Android
-        statusBarBrightness: Brightness.dark,     // iOS
+        statusBarBrightness: Brightness.dark, // iOS
       ),
     ),
 
@@ -315,7 +346,10 @@ abstract class AppTheme {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(double.maxFinite, 56),
         padding: const EdgeInsets.all(16),
-        side: BorderSide(color: AppPalette.darkOutline.withAlpha(128), width: 1.0),
+        side: BorderSide(
+          color: AppPalette.darkOutline.withAlpha(128),
+          width: 1.0,
+        ),
         backgroundColor: AppPalette.transparent,
         foregroundColor: AppPalette.darkTextPrimary,
         textStyle: AppTypo.w500_17,
@@ -351,7 +385,7 @@ abstract class AppTheme {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.transparent,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kBorderRadius),
         borderSide: const BorderSide(color: AppPalette.darkOutline),
@@ -381,14 +415,42 @@ abstract class AppTheme {
 
     checkboxTheme: CheckboxThemeData(
       checkColor: WidgetStateProperty.all(AppPalette.black),
-      fillColor: WidgetStateProperty.all(AppPalette.legacyPrimary),
+      fillColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? AppPalette.legacyPrimary
+            : Colors.transparent,
+      ),
       overlayColor: WidgetStateProperty.all(
         AppPalette.legacyPrimary.withAlpha(51),
       ),
-      side: const BorderSide(color: AppPalette.legacyPrimary),
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      side: WidgetStateBorderSide.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.pressed) ||
+            states.contains(WidgetState.selected) ||
+            states.contains(WidgetState.hovered)) {
+          return const BorderSide(color: AppPalette.legacyPrimary);
+        }
+        return const BorderSide(color: Color(0xFF3A3A3A));
+      }),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(4)),
       ),
+    ),
+
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? AppPalette.legacyPrimary
+            : AppPalette.darkOutline,
+      ),
+      overlayColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? AppPalette.legacyPrimary.withAlpha(51)
+            : AppPalette.darkOutline.withAlpha(51),
+      ),
+      splashRadius: 0,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.comfortable,
     ),
 
     splashColor: AppPalette.transparent,
@@ -397,10 +459,14 @@ abstract class AppTheme {
     applyElevationOverlayColor: false,
     splashFactory: NoSplash.splashFactory,
 
-    dialogTheme: const DialogThemeData(
-      backgroundColor: AppPalette.darkSurface,
-      titleTextStyle: TextStyle(color: AppPalette.darkTextPrimary),
-      contentTextStyle: TextStyle(color: AppPalette.darkTextSecondary),
+    dialogTheme: DialogThemeData(
+      backgroundColor: AppColors.dark.surfaceSheet,
+      titleTextStyle: const TextStyle(color: AppPalette.darkTextPrimary),
+      contentTextStyle: const TextStyle(color: AppPalette.darkTextSecondary),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: AppColors.dark.surfaceSheet,
+      surfaceTintColor: Colors.transparent,
     ),
 
     chipTheme: ChipThemeData(
@@ -408,19 +474,17 @@ abstract class AppTheme {
       selectedColor: AppPalette.legacyPrimary,
       disabledColor: AppPalette.darkCard,
       labelStyle: const TextStyle(
-        color: AppPalette.darkTextPrimary,
+        color: AppPalette.white,
         fontFamily: 'DinNext',
         fontWeight: FontWeight.w500,
       ),
       secondaryLabelStyle: const TextStyle(
-        color: AppPalette.black,
+        color: AppPalette.darkSurface,
         fontFamily: 'DinNext',
         fontWeight: FontWeight.w600,
       ),
       side: BorderSide.none,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     tabBarTheme: const TabBarThemeData(
       labelColor: AppPalette.darkTextPrimary,
@@ -428,6 +492,13 @@ abstract class AppTheme {
       indicatorColor: AppPalette.legacyPrimary,
       dividerColor: Colors.transparent,
       dividerHeight: 0,
+    ),
+    toggleButtonsTheme: const ToggleButtonsThemeData(
+      fillColor: AppPalette.legacyPrimary,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+      constraints: BoxConstraints(minWidth: 80),
     ),
   );
 }

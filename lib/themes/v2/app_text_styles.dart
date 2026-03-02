@@ -51,21 +51,20 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     TextStyle? caption,
     TextStyle? headlineSmall,
     TextStyle? titleMedium,
-  }) =>
-      AppTextStyles(
-        title: title ?? this.title,
-        subTitle: subTitle ?? this.subTitle,
-        bodyLarge: bodyLarge ?? this.bodyLarge,
-        bodyMedium: bodyMedium ?? this.bodyMedium,
-        bodySmall: bodySmall ?? this.bodySmall,
-        labelLarge: labelLarge ?? this.labelLarge,
-        labelMedium: labelMedium ?? this.labelMedium,
-        labelSmall: labelSmall ?? this.labelSmall,
-        button: button ?? this.button,
-        caption: caption ?? this.caption,
-        headlineSmall: headlineSmall ?? this.headlineSmall,
-        titleMedium: titleMedium ?? this.titleMedium,
-      );
+  }) => AppTextStyles(
+    title: title ?? this.title,
+    subTitle: subTitle ?? this.subTitle,
+    bodyLarge: bodyLarge ?? this.bodyLarge,
+    bodyMedium: bodyMedium ?? this.bodyMedium,
+    bodySmall: bodySmall ?? this.bodySmall,
+    labelLarge: labelLarge ?? this.labelLarge,
+    labelMedium: labelMedium ?? this.labelMedium,
+    labelSmall: labelSmall ?? this.labelSmall,
+    button: button ?? this.button,
+    caption: caption ?? this.caption,
+    headlineSmall: headlineSmall ?? this.headlineSmall,
+    titleMedium: titleMedium ?? this.titleMedium,
+  );
 
   @override
   AppTextStyles lerp(ThemeExtension<AppTextStyles>? other, double t) {
@@ -91,9 +90,9 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
   static AppTextStyles light = AppTextStyles(
     title: AppTypo.w700_24.copyWith(fontFamily: AppTypo.defaultFont),
     subTitle: AppTypo.w500_18.copyWith(fontFamily: AppTypo.defaultFont),
-    bodyLarge: AppTypo.w400_16.copyWith(fontFamily: AppTypo.defaultFont),
-    bodyMedium: AppTypo.w400_14.copyWith(fontFamily: AppTypo.defaultFont),
-    bodySmall: AppTypo.w400_12.copyWith(fontFamily: AppTypo.defaultFont),
+    bodyLarge: AppTypo.w400_14.copyWith(fontFamily: AppTypo.defaultFont),
+    bodyMedium: AppTypo.w400_12.copyWith(fontFamily: AppTypo.defaultFont),
+    bodySmall: AppTypo.w400_10.copyWith(fontFamily: AppTypo.defaultFont),
     labelLarge: AppTypo.w500_14.copyWith(fontFamily: AppTypo.defaultFont),
     labelMedium: AppTypo.w500_12.copyWith(fontFamily: AppTypo.defaultFont),
     labelSmall: AppTypo.w500_10.copyWith(fontFamily: AppTypo.defaultFont),
@@ -107,9 +106,9 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
   static AppTextStyles dark = AppTextStyles(
     title: AppTypo.w700_24.copyWith(fontFamily: AppTypo.defaultFont),
     subTitle: AppTypo.w500_18.copyWith(fontFamily: AppTypo.defaultFont),
-    bodyLarge: AppTypo.w400_16.copyWith(fontFamily: AppTypo.defaultFont),
-    bodyMedium: AppTypo.w400_14.copyWith(fontFamily: AppTypo.defaultFont),
-    bodySmall: AppTypo.w400_12.copyWith(fontFamily: AppTypo.defaultFont),
+    bodyLarge: AppTypo.w400_14.copyWith(fontFamily: AppTypo.defaultFont),
+    bodyMedium: AppTypo.w400_12.copyWith(fontFamily: AppTypo.defaultFont),
+    bodySmall: AppTypo.w400_10.copyWith(fontFamily: AppTypo.defaultFont),
     labelLarge: AppTypo.w500_14.copyWith(fontFamily: AppTypo.defaultFont),
     labelMedium: AppTypo.w500_12.copyWith(fontFamily: AppTypo.defaultFont),
     labelSmall: AppTypo.w500_10.copyWith(fontFamily: AppTypo.defaultFont),

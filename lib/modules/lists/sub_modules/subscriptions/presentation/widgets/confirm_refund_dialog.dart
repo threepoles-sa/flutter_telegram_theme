@@ -56,9 +56,7 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
               Text(
                 LocaleKeys.refund_confirmation_subtitle.tr(),
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+                style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 32),
               Align(
@@ -78,22 +76,22 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
                 decoration: InputDecoration(
                   hintText: LocaleKeys.refund_reason_hint.tr(),
                   hintStyle: theme.textTheme.bodyLarge?.copyWith(
-                    color: Colors.grey.shade400,
+                    color: theme.hintColor,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(kBorderRadius / 2),
-                    borderSide: BorderSide(color: Colors.grey.shade300),
+                    borderSide: BorderSide(color: theme.dividerColor),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(kBorderRadius / 2),
-                    borderSide: BorderSide(color: Colors.grey.shade300),
+                    borderSide: BorderSide(color: theme.dividerColor),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(kBorderRadius / 2),
                     borderSide: BorderSide(color: theme.primaryColor),
                   ),
                   filled: true,
-                  fillColor: Colors.grey.shade50,
+                  fillColor: theme.cardColor,
                 ),
               ),
               const SizedBox(height: 32),
@@ -105,8 +103,8 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
                       isLoading: false,
                       text: LocaleKeys.cancel.tr(),
                       bgColor: Colors.transparent,
-                      textColor: kBlackColor,
-                      borderColor: kBlackColor,
+                      textColor: theme.textTheme.bodyLarge?.color ?? kBlackColor,
+                      borderColor: theme.dividerColor,
                       alignment: Alignment.center,
                     ),
                   ),
@@ -117,8 +115,8 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
                           widget.onConfirm(_reasonController.text.trim()),
                       isLoading: widget.isLoading,
                       text: LocaleKeys.request_refund.tr(),
-                      bgColor: kBlackColor,
-                      textColor: kWhiteColor,
+                      bgColor: theme.primaryColor,
+                      textColor: Colors.white,
                       alignment: Alignment.center,
                     ),
                   ),

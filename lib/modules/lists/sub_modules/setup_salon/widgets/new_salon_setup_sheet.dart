@@ -16,6 +16,7 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/service.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -327,9 +328,9 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
       }
     },
     child: Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      decoration: BoxDecoration(
+        color: context.appColors.surfaceSheet,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Column(
         spacing: 16,
@@ -752,7 +753,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
               return Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.appColors.surfaceSheet,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: kGrayColor.withOpacity(0.2),
@@ -916,7 +917,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
               return Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.appColors.surfaceSheet,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: kGrayColor.withOpacity(0.2),

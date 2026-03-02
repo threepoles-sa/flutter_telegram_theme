@@ -70,7 +70,7 @@ class CustomBottomSheet {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
           decoration: BoxDecoration(
-            color: sheetContext.appColors.surface,
+            color: sheetContext.appColors.surfaceSheet,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(kRadius)),
           ),
           child: SafeArea(
@@ -281,7 +281,7 @@ class CustomBottomSheet {
     return Container(
       padding: useBodyPadding ? null : sheetPadding,
       decoration: BoxDecoration(
-        color: context.appColors.surface,
+        color: context.appColors.surfaceSheet,
         borderRadius: borderRadius,
       ),
       child: SafeArea(
@@ -301,7 +301,7 @@ class CustomBottomSheet {
                       if (title != null)
                         Container(
                           padding: useBodyPadding ? sheetPadding : null,
-                          color: context.appColors.surface,
+                          color: context.appColors.surfaceSheet,
                           child: SheetHeader(
                             title: title,
                             prefixWidget: prefixWidget,
@@ -377,7 +377,7 @@ class CustomBottomSheet {
             constraints: const BoxConstraints(maxWidth: 500),
             child: Container(
               decoration: BoxDecoration(
-                color: backgroundColor ?? context.appColors.surface,
+                color: backgroundColor ?? context.appColors.surfaceSheet,
                 borderRadius: BorderRadius.circular(kRadius),
               ),
               child: widget.call(context),

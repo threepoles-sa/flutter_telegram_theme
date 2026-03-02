@@ -63,14 +63,15 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
         : TabBarIndicatorSize.label;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: theme.appBarTheme.systemOverlayStyle ??
+      value:
+          theme.appBarTheme.systemOverlayStyle ??
           const SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.dark,
             statusBarBrightness: Brightness.light,
           ),
       child: Material(
-        color: backgroundColor ?? theme.colorScheme.surface,
+        color: backgroundColor ?? Colors.transparent,
         child: SafeArea(
           bottom: false,
           right: false,

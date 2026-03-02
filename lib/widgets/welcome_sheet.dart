@@ -131,9 +131,9 @@ class _WelcomeSheetState extends State<WelcomeSheet>
     final TextTheme textTheme = appTheme.textTheme;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      decoration: BoxDecoration(
+        color: context.appColors.surfaceSheet,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
         spacing: 20,

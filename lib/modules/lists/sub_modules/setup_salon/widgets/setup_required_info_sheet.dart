@@ -33,8 +33,8 @@ class SetupRequiredInfoSheet extends StatelessWidget {
 
     return Container(
       height: screenSize.height * 0.6,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: context.appColors.surfaceSheet,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(16),
         ),

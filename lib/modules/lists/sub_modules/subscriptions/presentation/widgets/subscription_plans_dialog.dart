@@ -8,6 +8,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscription_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 /// Dialog widget for selecting subscription plans.
@@ -159,7 +160,7 @@ class _PlanOptionCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: isHighlighted ? kDarkGreenColor : Colors.white,
+          color: isHighlighted ? kDarkGreenColor : context.appColors.surfaceSheet,
           borderRadius: BorderRadius.circular(kBorderRadius),
           border: Border.all(
             color: isHighlighted ? kDarkGreenColor : Colors.grey.shade300,
