@@ -210,6 +210,10 @@ class Features {
         section: section,
         defaultValue: defaultValue,
       );
+
+  /// Promotional URL for the campaign (string).
+  static String? campaignPromotionalUrl({String? section}) =>
+      remote.getFeatureString('campaign_promotional_url', section: section);
 }
 
 extension FeatureControlExtension on FeatureControl {
@@ -232,4 +236,8 @@ extension FeatureControlExtension on FeatureControl {
   /// Feature flag for managing Eid campaign specifically
   bool get canManageEidCampaign =>
       isFeatureEnabled('manage_eid_campaign', defaultValue: false);
+
+  /// Campaign promotional link (if provided)
+  String? get campaignPromotionalUrl =>
+      getFeatureString('campaign_promotional_url');
 }

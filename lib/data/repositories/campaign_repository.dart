@@ -16,6 +16,16 @@ class CampaignRepository extends AbstractRepository {
   });
 
   Future<Either<ApiException, CampaignProfile>> getProfile() async {
+    // DEBUG: return dummy data for testing (remove this block to hit network)
+    return Right<ApiException, CampaignProfile>(
+      CampaignProfile(
+        enabled: true,
+        type: CampaignType.basic,
+        remainingTime: const Duration(hours: 2),
+        totalDuration: const Duration(hours: 24),
+      ),
+    );
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
@@ -64,6 +74,9 @@ class CampaignRepository extends AbstractRepository {
   Future<Either<ApiException, CampaignProfile>> updateProfile(
     CampaignProfile profile,
   ) async {
+    // DEBUG: return passed profile immediately for testing
+    return Right<ApiException, CampaignProfile>(profile);
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
@@ -111,6 +124,16 @@ class CampaignRepository extends AbstractRepository {
 
   /// Convenience: cancel campaign (set enabled = false)
   Future<Either<ApiException, CampaignProfile>> cancelCampaign() async {
+    // DEBUG: simulate cancellation by returning dummy disabled profile
+    return Right<ApiException, CampaignProfile>(
+      CampaignProfile(
+        enabled: false,
+        type: CampaignType.basic,
+        remainingTime: Duration.zero,
+        totalDuration: const Duration(hours: 24),
+      ),
+    );
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
@@ -160,6 +183,16 @@ class CampaignRepository extends AbstractRepository {
   Future<Either<ApiException, CampaignProfile>> changeCampaignType(
     CampaignType type,
   ) async {
+    // DEBUG: return profile with requested type
+    return Right<ApiException, CampaignProfile>(
+      CampaignProfile(
+        enabled: true,
+        type: type,
+        remainingTime: const Duration(hours: 12),
+        totalDuration: const Duration(hours: 24),
+      ),
+    );
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
@@ -222,6 +255,16 @@ class CampaignRepository extends AbstractRepository {
   Future<Either<ApiException, CampaignProfile>> subscribeCampaign(
     CampaignType type,
   ) async {
+    // DEBUG: simulate subscription by returning enabled profile
+    return Right<ApiException, CampaignProfile>(
+      CampaignProfile(
+        enabled: true,
+        type: type,
+        remainingTime: const Duration(hours: 24),
+        totalDuration: const Duration(hours: 24),
+      ),
+    );
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {

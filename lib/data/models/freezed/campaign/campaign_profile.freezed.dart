@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CampaignProfile {
 
- bool get enabled; CampaignType get type; Duration get remainingTime;
+ bool get enabled; CampaignType get type; Duration get remainingTime; Duration get totalDuration;
 /// Create a copy of CampaignProfile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $CampaignProfileCopyWith<CampaignProfile> get copyWith => _$CampaignProfileCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CampaignProfile&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.type, type) || other.type == type)&&(identical(other.remainingTime, remainingTime) || other.remainingTime == remainingTime));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CampaignProfile&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.type, type) || other.type == type)&&(identical(other.remainingTime, remainingTime) || other.remainingTime == remainingTime)&&(identical(other.totalDuration, totalDuration) || other.totalDuration == totalDuration));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,enabled,type,remainingTime);
+int get hashCode => Object.hash(runtimeType,enabled,type,remainingTime,totalDuration);
 
 @override
 String toString() {
-  return 'CampaignProfile(enabled: $enabled, type: $type, remainingTime: $remainingTime)';
+  return 'CampaignProfile(enabled: $enabled, type: $type, remainingTime: $remainingTime, totalDuration: $totalDuration)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $CampaignProfileCopyWith<$Res>  {
   factory $CampaignProfileCopyWith(CampaignProfile value, $Res Function(CampaignProfile) _then) = _$CampaignProfileCopyWithImpl;
 @useResult
 $Res call({
- bool enabled, CampaignType type, Duration remainingTime
+ bool enabled, CampaignType type, Duration remainingTime, Duration totalDuration
 });
 
 
@@ -65,11 +65,12 @@ class _$CampaignProfileCopyWithImpl<$Res>
 
 /// Create a copy of CampaignProfile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? enabled = null,Object? type = null,Object? remainingTime = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? enabled = null,Object? type = null,Object? remainingTime = null,Object? totalDuration = null,}) {
   return _then(_self.copyWith(
 enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as CampaignType,remainingTime: null == remainingTime ? _self.remainingTime : remainingTime // ignore: cast_nullable_to_non_nullable
+as Duration,totalDuration: null == totalDuration ? _self.totalDuration : totalDuration // ignore: cast_nullable_to_non_nullable
 as Duration,
   ));
 }
@@ -155,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enabled,  CampaignType type,  Duration remainingTime)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enabled,  CampaignType type,  Duration remainingTime,  Duration totalDuration)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CampaignProfile() when $default != null:
-return $default(_that.enabled,_that.type,_that.remainingTime);case _:
+return $default(_that.enabled,_that.type,_that.remainingTime,_that.totalDuration);case _:
   return orElse();
 
 }
@@ -176,10 +177,10 @@ return $default(_that.enabled,_that.type,_that.remainingTime);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enabled,  CampaignType type,  Duration remainingTime)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enabled,  CampaignType type,  Duration remainingTime,  Duration totalDuration)  $default,) {final _that = this;
 switch (_that) {
 case _CampaignProfile():
-return $default(_that.enabled,_that.type,_that.remainingTime);case _:
+return $default(_that.enabled,_that.type,_that.remainingTime,_that.totalDuration);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +197,10 @@ return $default(_that.enabled,_that.type,_that.remainingTime);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enabled,  CampaignType type,  Duration remainingTime)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enabled,  CampaignType type,  Duration remainingTime,  Duration totalDuration)?  $default,) {final _that = this;
 switch (_that) {
 case _CampaignProfile() when $default != null:
-return $default(_that.enabled,_that.type,_that.remainingTime);case _:
+return $default(_that.enabled,_that.type,_that.remainingTime,_that.totalDuration);case _:
   return null;
 
 }
@@ -211,12 +212,13 @@ return $default(_that.enabled,_that.type,_that.remainingTime);case _:
 @JsonSerializable()
 
 class _CampaignProfile implements CampaignProfile {
-  const _CampaignProfile({required this.enabled, required this.type, required this.remainingTime});
+  const _CampaignProfile({required this.enabled, required this.type, required this.remainingTime, required this.totalDuration});
   factory _CampaignProfile.fromJson(Map<String, dynamic> json) => _$CampaignProfileFromJson(json);
 
 @override final  bool enabled;
 @override final  CampaignType type;
 @override final  Duration remainingTime;
+@override final  Duration totalDuration;
 
 /// Create a copy of CampaignProfile
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +233,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CampaignProfile&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.type, type) || other.type == type)&&(identical(other.remainingTime, remainingTime) || other.remainingTime == remainingTime));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CampaignProfile&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.type, type) || other.type == type)&&(identical(other.remainingTime, remainingTime) || other.remainingTime == remainingTime)&&(identical(other.totalDuration, totalDuration) || other.totalDuration == totalDuration));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,enabled,type,remainingTime);
+int get hashCode => Object.hash(runtimeType,enabled,type,remainingTime,totalDuration);
 
 @override
 String toString() {
-  return 'CampaignProfile(enabled: $enabled, type: $type, remainingTime: $remainingTime)';
+  return 'CampaignProfile(enabled: $enabled, type: $type, remainingTime: $remainingTime, totalDuration: $totalDuration)';
 }
 
 
@@ -251,7 +253,7 @@ abstract mixin class _$CampaignProfileCopyWith<$Res> implements $CampaignProfile
   factory _$CampaignProfileCopyWith(_CampaignProfile value, $Res Function(_CampaignProfile) _then) = __$CampaignProfileCopyWithImpl;
 @override @useResult
 $Res call({
- bool enabled, CampaignType type, Duration remainingTime
+ bool enabled, CampaignType type, Duration remainingTime, Duration totalDuration
 });
 
 
@@ -268,11 +270,12 @@ class __$CampaignProfileCopyWithImpl<$Res>
 
 /// Create a copy of CampaignProfile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? enabled = null,Object? type = null,Object? remainingTime = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? enabled = null,Object? type = null,Object? remainingTime = null,Object? totalDuration = null,}) {
   return _then(_CampaignProfile(
 enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as CampaignType,remainingTime: null == remainingTime ? _self.remainingTime : remainingTime // ignore: cast_nullable_to_non_nullable
+as Duration,totalDuration: null == totalDuration ? _self.totalDuration : totalDuration // ignore: cast_nullable_to_non_nullable
 as Duration,
   ));
 }

@@ -2,22 +2,28 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart'
     hide State;
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/campaign/campaign_profile.dart';
+import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
+import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/campaign/cubit/campaign_cubit.dart';
+import 'package:salon_template/modules/campaign/widgets/gradient_linear_progress.dart';
 import 'package:salon_template/modules/campaign/widgets/campaign_type_card.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/summary_stats_card.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
@@ -207,126 +213,329 @@ class _CampaignViewState extends State<CampaignView> {
   }
 
   @override
-  Widget build(BuildContext context) => MultiBlocProvider(
-    providers: <SingleChildWidget>[
-      BlocProvider<CampaignCubit>(
-        create: (_) {
-          final CampaignRepository repo = CampaignRepository(
-            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-            salonId: appServices.salon?.id ?? '',
-            userId: appServices.user?.id ?? '',
-          );
-          return CampaignCubit(repo)..loadProfile();
-        },
-      ),
-      BlocProvider<UserSettingsCubit>.value(
-        value: GetIt.I<UserSettingsCubit>(),
-      ),
-    ],
-    child: Scaffold(
-      appBar: AppBar(title: Text(LocaleKeys.campaign_eid_title.tr())),
-      bottomNavigationBar: BlocBuilder<CampaignCubit, CampaignState>(
-        buildWhen: (CampaignState previous, CampaignState current) =>
-            previous.status != current.status ||
-            previous.profile != current.profile ||
-            previous.cancelStatus != current.cancelStatus ||
-            previous.changeTypeStatus != current.changeTypeStatus,
-        builder: (BuildContext context, CampaignState state) {
-          final CampaignProfile? profile = state.profile;
+  Widget build(BuildContext context) {
+    final ThemeData theme = context.appTheme;
+    final ColorScheme colorScheme = theme.colorScheme;
+    final TextTheme textTheme = theme.textTheme;
 
-          // if (profile == null || !isManagingCampaignsEnabled) {
-          //   return kEmptyWidget;
-          // }
+    return MultiBlocProvider(
+      providers: <SingleChildWidget>[
+        BlocProvider<CampaignCubit>(
+          create: (_) {
+            final CampaignRepository repo = CampaignRepository(
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              salonId: appServices.salon?.id ?? '',
+              userId: appServices.user?.id ?? '',
+            );
+            final ReportRepository statsRepo = ReportRepository(
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              salonId: appServices.salon?.id ?? '',
+              userId: appServices.user?.id ?? '',
+            );
+            return CampaignCubit(repo, statsRepo)..loadProfile();
+          },
+        ),
+        BlocProvider<UserSettingsCubit>.value(
+          value: GetIt.I<UserSettingsCubit>(),
+        ),
+      ],
+      child: Scaffold(
+        extendBody: true,
+        appBar: AppBar(title: Text(LocaleKeys.campaign_eid_title.tr())),
+        bottomNavigationBar: BlocBuilder<CampaignCubit, CampaignState>(
+          buildWhen: (CampaignState previous, CampaignState current) =>
+              previous.status != current.status ||
+              previous.profile != current.profile ||
+              previous.cancelStatus != current.cancelStatus ||
+              previous.changeTypeStatus != current.changeTypeStatus,
+          builder: (BuildContext context, CampaignState state) {
+            final CampaignProfile? profile = state.profile;
 
-          return SafeArea(
-            minimum: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: IndicatorButton(
-                    onPressed: () async {
-                      if (state.cancelStatus.isLoading ||
-                          state.changeTypeStatus.isLoading) {
-                        return;
-                      }
-                      _onCancel(context);
-                    },
-                    outlined: true,
-                    isLoading: state.cancelStatus.isLoading,
-                    text: LocaleKeys.campaign_cancel.tr(),
+            // if (profile == null || !isManagingCampaignsEnabled) {
+            //   return kEmptyWidget;
+            // }
+
+            return SafeArea(
+              minimum: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: IndicatorButton(
+                      onPressed: () async {
+                        if (state.cancelStatus.isLoading ||
+                            state.changeTypeStatus.isLoading) {
+                          return;
+                        }
+                        _onCancel(context);
+                      },
+                      outlined: true,
+                      isLoading: state.cancelStatus.isLoading,
+                      text: LocaleKeys.campaign_cancel.tr(),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: IndicatorButton(
-                    onPressed: () async {
-                      if (state.changeTypeStatus.isLoading ||
-                          state.cancelStatus.isLoading) {
-                        return;
-                      }
-                      await _onChangeType(context);
-                    },
-                    isLoading: state.changeTypeStatus == RequestStatus.loading,
-                    text: LocaleKeys.campaign_change.tr(),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: IndicatorButton(
+                      onPressed: () async {
+                        if (state.changeTypeStatus.isLoading ||
+                            state.cancelStatus.isLoading) {
+                          return;
+                        }
+                        await _onChangeType(context);
+                      },
+                      isLoading:
+                          state.changeTypeStatus == RequestStatus.loading,
+                      text: LocaleKeys.campaign_change.tr(),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-      body: BlocBuilder<CampaignCubit, CampaignState>(
-        buildWhen: (CampaignState previous, CampaignState current) =>
-            previous.status != current.status ||
-            previous.profile != current.profile,
-        builder: (BuildContext context, CampaignState state) {
-          // profile should be non-null when status is success
-          final CampaignProfile? profile = state.profile;
-          final CampaignCubit cubit = context.read<CampaignCubit>();
+                ],
+              ),
+            );
+          },
+        ),
+        body: BlocBuilder<CampaignCubit, CampaignState>(
+          buildWhen: (CampaignState previous, CampaignState current) =>
+              previous.status != current.status ||
+              previous.profile != current.profile,
+          builder: (BuildContext context, CampaignState state) {
+            // profile should be non-null when status is success
+            final CampaignProfile? profile = state.profile;
+            final bool hasProfile = profile != null;
+            final CampaignCubit cubit = context.read<CampaignCubit>();
 
-          if (state.status == RequestStatus.loading || profile == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
+            // if (state.status == RequestStatus.loading || profile == null) {
+            //   return const Center(child: CircularProgressIndicator());
+            // }
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Campaign status
-                Row(
-                  spacing: 16,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(LocaleKeys.campaign_activate_subscription.tr()),
-                  ],
-                ),
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 32, 16, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Campaign status
+                  if (hasProfile && !profile.enabled)
+                    Row(
+                      spacing: 16,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Text(LocaleKeys.campaign_activate_subscription.tr()),
 
-                // Switch
-                AnimatedSwitch(
-                  value: profile.enabled,
-                  loading: state.status == RequestStatus.loading,
-                  onChanged: (bool newVal) async {
-                    if (newVal) {
-                      await cubit.subscribeCampaign(profile.type);
-                    } else {
-                      final Either<ApiException, CampaignProfile> res =
-                          await cubit.cancelCampaign();
-                      res.fold(
-                        (ApiException e) => CustomSnackBar.error(
-                          context,
-                          message: e.toString(),
+                        // Switch
+                        AnimatedSwitch(
+                          value: profile.enabled,
+                          loading: state.status == RequestStatus.loading,
+                          onChanged: (bool newVal) async {
+                            if (newVal) {
+                              await cubit.subscribeCampaign(profile.type);
+                            } else {
+                              final Either<ApiException, CampaignProfile> res =
+                                  await cubit.cancelCampaign();
+                              res.fold(
+                                (ApiException e) => CustomSnackBar.error(
+                                  context,
+                                  message: e.toString(),
+                                ),
+                                (_) => null,
+                              );
+                            }
+                          },
                         ),
-                        (_) => null,
+                      ],
+                    ),
+
+                  // Enabled
+                  if (hasProfile && profile.enabled) ...<Widget>[
+                    Text(
+                      '${LocaleKeys.campaign_eid_subtitle.tr()} 🎉',
+                      style: context.textTheme.titleMedium,
+                    ),
+                    Text(
+                      LocaleKeys.campaign_eid_description.tr(),
+                      style: context.textTheme.bodyLarge,
+                    ),
+                  ],
+                  kGap20,
+
+                  // Campaign remaining time
+                  Text(
+                    LocaleKeys.campaign_duration.tr(),
+                    style: textTheme.titleLarge,
+                  ),
+                  kGap10,
+
+                  BlocBuilder<CampaignCubit, CampaignState>(
+                    buildWhen:
+                        (CampaignState previous, CampaignState current) =>
+                            previous.remainingTime != current.remainingTime,
+                    builder: (BuildContext context, CampaignState state) {
+                      final Duration? remaining = state.remainingTime;
+                      String formatDuration(Duration d) {
+                        String two(int n) => n.toString().padLeft(2, '0');
+                        final int hours = d.inHours;
+                        final int minutes = d.inMinutes.remainder(60);
+                        final int seconds = d.inSeconds.remainder(60);
+                        return '${two(hours)}:${two(minutes)}:${two(seconds)}';
+                      }
+
+                      final String remainingStr = remaining != null
+                          ? formatDuration(remaining)
+                          : LocaleKeys.loading.tr();
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            remainingStr,
+                            style: TextStyle(
+                              fontSize: 20,
+                              // fontWeight: FontWeight.bold,
+                              color: colorScheme.tertiary,
+                            ),
+                          ),
+
+                          // Progress bar
+                          if (remaining != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: GradientLinearProgress(
+                                height: 16,
+                                progress:
+                                    1 -
+                                    remaining.inSeconds /
+                                        profile!.totalDuration.inSeconds,
+                              ),
+                            ),
+                        ],
                       );
-                    }
-                  },
-                ),
-              ],
-            ),
-          );
-        },
+                    },
+                  ),
+                  kGap20,
+
+                  // Campaign statistics
+                  BlocBuilder<CampaignCubit, CampaignState>(
+                    buildWhen:
+                        (CampaignState previous, CampaignState current) =>
+                            previous.statsStatus != current.statsStatus ||
+                            previous.stats != current.stats,
+                    builder: (BuildContext context, CampaignState state) {
+                      final CampaignStats? stats = state.stats;
+
+                      return stats == null
+                          ? kEmptyWidget
+                          : Column(
+                              spacing: 10,
+                              children: <Widget>[
+                                Text(
+                                  LocaleKeys.statistics.tr(),
+                                  style: const TextStyle(fontSize: 25),
+                                ),
+                                SummaryStatsCard(
+                                  // moreButton: TextButton(
+                                  //   onPressed: () {
+                                  //     // TODO: navigate to detailed reports
+                                  //   },
+                                  //   style: TextButton.styleFrom(
+                                  //     padding: EdgeInsets.zero,
+                                  //     minimumSize: const Size(0, 60),
+                                  //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  //     foregroundColor: colors.onSurface,
+                                  //   ),
+                                  //   child: Row(
+                                  //     mainAxisSize: MainAxisSize.min,
+                                  //     crossAxisAlignment: CrossAxisAlignment.start,
+                                  //     children: <Widget>[
+                                  //       Text(
+                                  //         LocaleKeys.more_reports.tr(),
+                                  //         style: theme.textTheme.bodyMedium,
+                                  //       ),
+
+                                  //       const Icon(Icons.chevron_right, size: 20),
+                                  //     ],
+                                  //   ),
+                                  // ),
+                                  children: <SummaryStatTile>[
+                                    SummaryStatTile(
+                                      iconWidget: SvgPicture.asset(
+                                        AppStrings.peopleIcon,
+                                        width: 18,
+                                        height: 18,
+                                        colorFilter: const ColorFilter.mode(
+                                          Colors.black,
+                                          BlendMode.srcIn,
+                                        ),
+                                      ),
+                                      value:
+                                          stats.visitsCount.toString(),
+                                      label: LocaleKeys.campaign_visits_count
+                                          .tr(),
+                                    ),
+                                    SummaryStatTile(
+                                      iconWidget: SvgPicture.asset(
+                                        AppStrings.calendarIcon,
+                                        width: 18,
+                                        height: 18,
+                                        colorFilter: const ColorFilter.mode(
+                                          Colors.black,
+                                          BlendMode.srcIn,
+                                        ),
+                                      ),
+                                      value:
+                                          stats.bookingsCount.toString(),
+                                      label: LocaleKeys.campaign_bookings_count
+                                          .tr(),
+                                    ),
+                                    SummaryStatTile(
+                                      iconWidget: SvgPicture.asset(
+                                        AppStrings.sarIcon,
+                                        width: 18,
+                                        height: 18,
+                                        colorFilter: const ColorFilter.mode(
+                                          Colors.black,
+                                          BlendMode.srcIn,
+                                        ),
+                                      ),
+                                      value:
+                                          stats.revenueTotal.toString(),
+                                      label: LocaleKeys.campaign_revenue_total
+                                          .tr(),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                    },
+                  ),
+                  kGap50,
+
+                  // Campaign note
+                  Center(
+                    child: RichText(
+                      softWrap: true,
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                        // style: const TextStyle(fontSize: 16),
+                        // text: LocaleKeys.campaign_discount.tr(),
+                        children: <TextSpan>[
+                          TextSpan(
+                            text: '${LocaleKeys.campaign_note.tr()}: ',
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          TextSpan(
+                            text: LocaleKeys.campaign_discount_once.tr(),
+                            style: textTheme.bodyLarge,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

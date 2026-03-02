@@ -30,6 +30,7 @@ abstract class CampaignProfile with _$CampaignProfile {
     required bool enabled,
     required CampaignType type,
     required Duration remainingTime,
+    required Duration totalDuration,
   }) = _CampaignProfile;
 
   factory CampaignProfile.fromJson(Map<String, dynamic> json) =>

@@ -194,7 +194,11 @@ const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(
 const PinTheme kDefaultPinTheme = PinTheme(
   width: 56,
   height: 56,
-  textStyle: TextStyle(fontSize: 18, color: kBlackColor, fontWeight: FontWeight.w600),
+  textStyle: TextStyle(
+    fontSize: 18,
+    color: kBlackColor,
+    fontWeight: FontWeight.w600,
+  ),
   margin: EdgeInsets.zero,
   decoration: BoxDecoration(
     color: kLighterGrayColor,
