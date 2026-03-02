@@ -1134,6 +1134,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
     final bool attachClient = _hasAnyClientInput(state);
 
+    logger.i(
+      'Updating reservation. Attach client: $attachClient, Client ID: ${state.client?.id}, Clear client: ${!attachClient}',
+    );
+
     return _reservationRepository
         .updateReservation(
           clearClient: !attachClient,
