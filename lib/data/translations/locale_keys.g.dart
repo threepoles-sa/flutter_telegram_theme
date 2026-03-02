@@ -1693,5 +1693,30 @@ abstract class  LocaleKeys {
   static const home_premium_gift = 'home.premium_gift';
   static const home = 'home';
   static const plus_features = 'plus_features';
+  static const campaign_eid_title = 'campaign.eid_title';
+  static const campaign_eid_subtitle = 'campaign.eid_subtitle';
+  static const campaign_eid_description = 'campaign.eid_description';
+  static const campaign_no_campaigns_available = 'campaign.no_campaigns_available';
+  static const campaign_duration = 'campaign.duration';
+  static const campaign_time_left = 'campaign.time_left';
+  static const campaign_visits_count = 'campaign.visits_count';
+  static const campaign_bookings_count = 'campaign.bookings_count';
+  static const campaign_revenue_total = 'campaign.revenue_total';
+  static const campaign_promo_video = 'campaign.promo_video';
+  static const campaign_watch_on_tiktok = 'campaign.watch_on_tiktok';
+  static const campaign_note = 'campaign.note';
+  static const campaign_discount_once = 'campaign.discount_once';
+  static const campaign_cancel = 'campaign.cancel';
+  static const campaign_change = 'campaign.change';
+  static const campaign_cannot_change_package = 'campaign.cannot_change_package';
+  static const campaign_activate_subscription = 'campaign.activate_subscription';
+  static const campaign_packages = 'campaign.packages';
+  static const campaign_maximum = 'campaign.maximum';
+  static const campaign_discount = 'campaign.discount';
+  static const campaign_free_months = 'campaign.free_months';
+  static const campaign_publish_video = 'campaign.publish_video';
+  static const campaign_priority = 'campaign.priority';
+  static const campaign_subscribe = 'campaign.subscribe';
+  static const campaign = 'campaign';
 
 }

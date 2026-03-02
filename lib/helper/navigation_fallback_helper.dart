@@ -48,28 +48,27 @@ class NavigationFallbackHelper {
   /// Fallback that navigates to Lists tab (index 3).
   /// Only passes ONE child - this tells auto_route to activate this specific tab.
   static PageRouteInfo<dynamic> _listsTabFallback() => NavigationBarRoute(
-        children: <PageRouteInfo<Object?>>[
-          ListsViewBaseRoute(
-            children: <PageRouteInfo<Object?>>[ListsRoute()],
-          ),
-        ],
-      );
+    children: <PageRouteInfo<Object?>>[
+      ListsViewBaseRoute(children: <PageRouteInfo<Object?>>[ListsRoute()]),
+    ],
+  );
 
   /// Fallback that navigates to Purchases tab (index 1).
   /// Only passes ONE child - this tells auto_route to activate this specific tab.
   static PageRouteInfo<dynamic> _purchasesTabFallback() => NavigationBarRoute(
-        children: <PageRouteInfo<Object?>>[
-           PurchasesManagementBaseRoute(
-            children: <PageRouteInfo<Object?>>[PurchasesManagementRoute()],
-          ),
-        ],
-      );
+    children: <PageRouteInfo<Object?>>[
+      PurchasesManagementBaseRoute(
+        children: <PageRouteInfo<Object?>>[PurchasesManagementRoute()],
+      ),
+    ],
+  );
 
   /// Fallback that navigates to Reservations tab (index 0).
   /// Only passes ONE child - this tells auto_route to activate this specific tab.
-  static PageRouteInfo<dynamic> _reservationsTabFallback() => NavigationBarRoute(
+  static PageRouteInfo<dynamic> _reservationsTabFallback() =>
+      NavigationBarRoute(
         children: <PageRouteInfo<Object?>>[
-           ReservationManagementBaseRoute(
+          ReservationManagementBaseRoute(
             children: <PageRouteInfo<Object?>>[ReservationManagementRoute()],
           ),
         ],
@@ -85,85 +84,85 @@ class NavigationFallbackHelper {
   /// Value: Builder function returning the fallback route (parent route)
   ///
   /// **UPDATE THIS MAP WHEN ADDING NEW FULL-SCREEN ROUTES!**
-  static final Map<String, PageRouteInfo<dynamic> Function()>
-      routeFallbacks = <String, PageRouteInfo<dynamic> Function()>{
-    // ══════════════════════════════════════════════════════════
-    // LISTS TAB DIRECT CHILDREN
-    // These routes are accessed from the Lists tab and should
-    // fall back to Lists when back is pressed with no history.
-    // ══════════════════════════════════════════════════════════
-    'SalonSettings': _listsTabFallback,
-    'Feedback': _listsTabFallback,
-    'SetupSalon': _listsTabFallback,
-    'AppSettings': _listsTabFallback,
-    'SwitchAccount': _listsTabFallback,
-    'Invitation': _listsTabFallback,
-    'AccountInformation': _listsTabFallback,
-    'HelpCenter': _listsTabFallback,
-    'SpecialistsManagement': _listsTabFallback,
-    'FinancialHistory': _listsTabFallback,
+  static final Map<String, PageRouteInfo<dynamic> Function()> routeFallbacks =
+      <String, PageRouteInfo<dynamic> Function()>{
+        // ══════════════════════════════════════════════════════════
+        // LISTS TAB DIRECT CHILDREN
+        // These routes are accessed from the Lists tab and should
+        // fall back to Lists when back is pressed with no history.
+        // ══════════════════════════════════════════════════════════
+        'SalonSettings': _listsTabFallback,
+        'Feedback': _listsTabFallback,
+        'SetupSalon': _listsTabFallback,
+        'AppSettings': _listsTabFallback,
+        'SwitchAccount': _listsTabFallback,
+        'Invitation': _listsTabFallback,
+        'AccountInformation': _listsTabFallback,
+        'HelpCenter': _listsTabFallback,
+        'SpecialistsManagement': _listsTabFallback,
+        'FinancialHistory': _listsTabFallback,
+        'Campaign': _listsTabFallback,
 
-    // ══════════════════════════════════════════════════════════
-    // RESERVATIONS TAB CHILDREN
-    // These routes are accessed from the Reservations tab.
-    // ══════════════════════════════════════════════════════════
-    'NewReservation': _reservationsTabFallback,
-    'ReservationDetails': _reservationsTabFallback,
-    'ReservationConfirm': _reservationsTabFallback,
+        // ══════════════════════════════════════════════════════════
+        // RESERVATIONS TAB CHILDREN
+        // These routes are accessed from the Reservations tab.
+        // ══════════════════════════════════════════════════════════
+        'NewReservation': _reservationsTabFallback,
+        'ReservationDetails': _reservationsTabFallback,
+        'ReservationConfirm': _reservationsTabFallback,
 
+        // ══════════════════════════════════════════════════════════
+        // PURCHASES TAB CHILDREN
+        // These routes are accessed from the Purchases tab.
+        // ══════════════════════════════════════════════════════════
+        'NewPurchase': _purchasesTabFallback,
+        'PurchaseDetails': _purchasesTabFallback,
 
-    // ══════════════════════════════════════════════════════════
-    // PURCHASES TAB CHILDREN
-    // These routes are accessed from the Purchases tab.
-    // ══════════════════════════════════════════════════════════
-    'NewPurchase': _purchasesTabFallback,
-    'PurchaseDetails': _purchasesTabFallback,
+        // ══════════════════════════════════════════════════════════
+        // SALON SETTINGS CHILDREN
+        // These are accessed from within SalonSettings.
+        // ══════════════════════════════════════════════════════════
+        'ServicesManagement': () => const SalonSettingsRoute(),
+        'OpeningHours': () => const SalonSettingsRoute(),
+        'SalonPath': () => const SalonSettingsRoute(),
+        'PosManagement': () => const SalonSettingsRoute(),
+        'Subscriptions': () => const SalonSettingsRoute(),
+        'SubscriptionCheckout': () => const SubscriptionsRoute(),
+        'PaymentResult': () => const SubscriptionsRoute(),
+        'Appearance': () => const SalonSettingsRoute(),
 
-    // ══════════════════════════════════════════════════════════
-    // SALON SETTINGS CHILDREN
-    // These are accessed from within SalonSettings.
-    // ══════════════════════════════════════════════════════════
-    'ServicesManagement': () => const SalonSettingsRoute(),
-    'OpeningHours': () => const SalonSettingsRoute(),
-    'SalonPath': () => const SalonSettingsRoute(),
-    'PosManagement': () => const SalonSettingsRoute(),
-    'Subscriptions': () => const SalonSettingsRoute(),
-    'SubscriptionCheckout': () => const SubscriptionsRoute(),
-    'PaymentResult': () => const SubscriptionsRoute(),
-    'Appearance': () => const SalonSettingsRoute(),
+        // ══════════════════════════════════════════════════════════
+        // SPECIALISTS MANAGEMENT CHILDREN
+        // ══════════════════════════════════════════════════════════
+        'SpecialistEditing': () => SpecialistsManagementRoute(),
+        'SpecialistDetails': () => SpecialistsManagementRoute(),
+        'NewContract': () => SpecialistsManagementRoute(),
+        'NewIncentive': () => SpecialistsManagementRoute(),
 
-    // ══════════════════════════════════════════════════════════
-    // SPECIALISTS MANAGEMENT CHILDREN
-    // ══════════════════════════════════════════════════════════
-    'SpecialistEditing': () => SpecialistsManagementRoute(),
-    'SpecialistDetails': () => SpecialistsManagementRoute(),
-    'NewContract': () => SpecialistsManagementRoute(),
-    'NewIncentive': () => SpecialistsManagementRoute(),
+        // ══════════════════════════════════════════════════════════
+        // SERVICES MANAGEMENT CHILDREN
+        // ══════════════════════════════════════════════════════════
+        'ServicesPackageEditing': () => ServicesManagementRoute(),
+        'ServiceEditing': () => ServicesManagementRoute(),
 
-    // ══════════════════════════════════════════════════════════
-    // SERVICES MANAGEMENT CHILDREN
-    // ══════════════════════════════════════════════════════════
-    'ServicesPackageEditing': () => ServicesManagementRoute(),
-    'ServiceEditing': () => ServicesManagementRoute(),
+        // ══════════════════════════════════════════════════════════
+        // FEEDBACK CHILDREN
+        // ══════════════════════════════════════════════════════════
+        'CreatePost': () => const FeedbackRoute(),
+        'PostDetails': () => const FeedbackRoute(),
 
-    // ══════════════════════════════════════════════════════════
-    // FEEDBACK CHILDREN
-    // ══════════════════════════════════════════════════════════
-    'CreatePost': () => const FeedbackRoute(),
-    'PostDetails': () => const FeedbackRoute(),
-
-    // ══════════════════════════════════════════════════════════
-    // SPECIAL CASES (auth-based or conditional fallback)
-    // ══════════════════════════════════════════════════════════
-    'TermsAndConditions': () {
-      // Fallback based on auth state
-      if (GetIt.I.isRegistered<AppServices>() &&
-          GetIt.I.get<AppServices>().user != null) {
-        return _listsTabFallback();
-      }
-      return OnboardingRoute();
-    },
-  };
+        // ══════════════════════════════════════════════════════════
+        // SPECIAL CASES (auth-based or conditional fallback)
+        // ══════════════════════════════════════════════════════════
+        'TermsAndConditions': () {
+          // Fallback based on auth state
+          if (GetIt.I.isRegistered<AppServices>() &&
+              GetIt.I.get<AppServices>().user != null) {
+            return _listsTabFallback();
+          }
+          return OnboardingRoute();
+        },
+      };
 
   // ============================================================
   // NAVIGATION METHODS
@@ -193,7 +192,9 @@ class NavigationFallbackHelper {
       router.maybePop();
     } else {
       final String currentRouteName = router.current.name;
-      final PageRouteInfo<dynamic> fallback = getFallbackForRoute(currentRouteName);
+      final PageRouteInfo<dynamic> fallback = getFallbackForRoute(
+        currentRouteName,
+      );
       router.replaceAll(<PageRouteInfo<dynamic>>[fallback]);
     }
   }
@@ -205,7 +206,10 @@ class NavigationFallbackHelper {
   ///
   /// [appRouter] - The root app router (as StackRouter)
   /// [innerRouter] - The inner router of BaseRoute (if available)
-  static bool handleHardwareBack(StackRouter appRouter, StackRouter? innerRouter) {
+  static bool handleHardwareBack(
+    StackRouter appRouter,
+    StackRouter? innerRouter,
+  ) {
     final String? currentRouteName =
         innerRouter?.current.name ?? appRouter.current.name;
 
@@ -231,13 +235,12 @@ class NavigationFallbackHelper {
   static Widget buildBackButton(
     BuildContext context, {
     VoidCallback? onWillPop,
-  }) =>
-      IconButton(
-        icon: const BackButtonIcon(),
-        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-        onPressed: () {
-          onWillPop?.call();
-          smartPop(context);
-        },
-      );
+  }) => IconButton(
+    icon: const BackButtonIcon(),
+    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+    onPressed: () {
+      onWillPop?.call();
+      smartPop(context);
+    },
+  );
 }

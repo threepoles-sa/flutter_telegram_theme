@@ -66,6 +66,7 @@ final class DeepLinks {
   static const String branches = 'branches';
   static const String joinSalon = 'join_salon';
   static const String publicRegistration = '/join';
+  static const String campaign = 'campaign';
 
   // **************************
   // * App links              *

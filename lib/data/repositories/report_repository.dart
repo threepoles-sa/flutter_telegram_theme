@@ -4,6 +4,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -231,6 +232,56 @@ class ReportRepository extends AbstractRepository {
       return Left<ApiException, FinancialReport>(
         UnknownException(
           url: Endpoints.generalReport,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
+
+   /// Fetch campaign statistics such as visits, bookings and total revenue.
+  Future<Either<ApiException, CampaignStats>> getCampaignStats() async {
+    try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        // offline case: no cache for campaign stats yet
+        return Left<ApiException, CampaignStats>(
+          UnknownException(
+            url: Endpoints.campaignStats,
+            message: LocaleKeys.there_is_no_internet_connection.tr(),
+          ),
+        );
+      }
+      final Response<dynamic> response = await apiBaseHelper.get(
+        endpoint: Endpoints.campaignStats,
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        final Map<String, dynamic> data =
+            response.data['data'] as Map<String, dynamic>? ??
+            response.data as Map<String, dynamic>;
+
+        final CampaignStats stats = CampaignStats(
+          visitsCount: int.tryParse(data['visits_count']?.toString() ?? '0') ?? 0,
+          bookingsCount: int.tryParse(data['bookings_count']?.toString() ?? '0') ?? 0,
+          revenueTotal: double.tryParse(data['total_revenue']?.toString() ?? '0') ?? 0.0,
+        );
+        return Right<ApiException, CampaignStats>(stats);
+      } else {
+        return Left<ApiException, CampaignStats>(
+          UnknownException(
+            url: Endpoints.campaignStats,
+            message: LocaleKeys.error_happened.tr(),
+          ),
+        );
+      }
+    } on ApiException catch (e, s) {
+      logger.e('Error in getCampaignStats:', error: e, stackTrace: s);
+      return Left<ApiException, CampaignStats>(e);
+    } catch (e, s) {
+      logger.e('Error in getCampaignStats: ', error: e, stackTrace: s);
+      return Left<ApiException, CampaignStats>(
+        UnknownException(
+          url: Endpoints.campaignStats,
           message: LocaleKeys.error_happened.tr(),
         ),
       );

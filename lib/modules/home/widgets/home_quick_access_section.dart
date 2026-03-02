@@ -348,6 +348,12 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const StoreRoute()),
       ),
+      CampaignRoute.name: _RouteDefinition(
+        icon: Icons.campaign_outlined,
+        titleBuilder: () => LocaleKeys.campaign_eid_title.tr(),
+        navigate: (BuildContext ctx) =>
+            ctx.appRouter.navigate(const CampaignRoute()),
+      ),
       NewReservationRoute.name: _RouteDefinition(
         icon: Icons.add_circle_outline,
         titleBuilder: () => LocaleKeys.add_reservation.tr(),

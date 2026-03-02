@@ -184,6 +184,22 @@ class BranchesRouteArgs {
 }
 
 /// generated route for
+/// [CampaignView]
+class CampaignRoute extends PageRouteInfo<void> {
+  const CampaignRoute({List<PageRouteInfo>? children})
+    : super(CampaignRoute.name, initialChildren: children);
+
+  static const String name = 'CampaignRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CampaignView();
+    },
+  );
+}
+
+/// generated route for
 /// [ClientDetailsView]
 class ClientDetailsRoute extends PageRouteInfo<ClientDetailsRouteArgs> {
   ClientDetailsRoute({

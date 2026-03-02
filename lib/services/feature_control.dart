@@ -166,6 +166,22 @@ class Features {
   /// Convenience accessor for the `support_contact_url` feature (string).
   static String? supportContactUrl({String? section}) =>
       remote.getFeatureString('support_contact_url', section: section);
+
+  /// Convenience boolean accessor for the `campaign` feature flag.
+  static bool campaignEnabled({String? section, bool defaultValue = false}) =>
+      remote.isFeatureEnabled(
+        'campaign',
+        section: section,
+        defaultValue: defaultValue,
+      );
+
+  /// Convenience boolean accessor for `manage_eid_campaign`.
+  static bool manageEidCampaign({String? section, bool defaultValue = false}) =>
+      remote.isFeatureEnabled(
+        'manage_eid_campaign',
+        section: section,
+        defaultValue: defaultValue,
+      );
 }
 
 extension FeatureControlExtension on FeatureControl {
@@ -180,4 +196,12 @@ extension FeatureControlExtension on FeatureControl {
 
   /// Support contact URL (string) from the remote config.
   String? get supportContactUrl => getFeatureString('support_contact_url');
+
+  /// Feature flag enabling the overall campaign system
+  bool get isCampaignEnabled =>
+      isFeatureEnabled('campaign', defaultValue: false);
+
+  /// Feature flag for managing Eid campaign specifically
+  bool get canManageEidCampaign =>
+      isFeatureEnabled('manage_eid_campaign', defaultValue: false);
 }
