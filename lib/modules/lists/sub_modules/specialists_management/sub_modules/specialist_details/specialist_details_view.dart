@@ -775,10 +775,6 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                             ),
                           ),
 
-                        if (flavor.isNotProduction &&
-                            state.specialist.roles.contains(
-                              UserRole.specialist,
-                            ))
                           kVerticalSpace,
 
                         // Current contract
