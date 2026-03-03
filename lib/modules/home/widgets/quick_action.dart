@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 
 class QuickAction extends StatelessWidget {
   final String title;
@@ -93,7 +94,9 @@ class QuickAction extends StatelessWidget {
               top: 8,
               child: Container(
                 padding: const EdgeInsets.all(2),
-                transform: Matrix4.rotationZ(math.pi / 4), // Rotate 45 degrees
+                transform: Matrix4.rotationZ(
+                  (context.isRtl ? 1 : -1) * math.pi / 4,
+                ),
                 transformAlignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: scheme.tertiaryContainer.withOpacity(0.36),

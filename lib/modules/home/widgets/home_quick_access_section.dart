@@ -100,8 +100,12 @@ class QuickAccessItem {
         .where((String r) => !hidden.contains(r))
         .map((String routeName) {
           final _RouteDefinition? def = registry[routeName];
-          if (def == null) return null;
-          if (def.permissionCheck?.call() == false) return null;
+          if (def == null) {
+            return null;
+          }
+          if (def.permissionCheck?.call() == false) {
+            return null;
+          }
           return QuickAccessItem(
             routeName: routeName,
             icon: def.icon,
@@ -120,8 +124,12 @@ class QuickAccessItem {
     final List<QuickAccessItem> rankedItems = <QuickAccessItem>[];
     for (final (:String routeName, :double score) in ranked) {
       final _RouteDefinition? def = registry[routeName];
-      if (def == null) continue;
-      if (def.permissionCheck?.call() == false) continue;
+      if (def == null) {
+        continue;
+      }
+      if (def.permissionCheck?.call() == false) {
+        continue;
+      }
 
       rankedItems.add(
         QuickAccessItem(
@@ -144,11 +152,19 @@ class QuickAccessItem {
           preferences.quickAccessLimit) {
         break;
       }
-      if (existing.contains(routeName)) continue;
-      if (hidden.contains(routeName)) continue;
+      if (existing.contains(routeName)) {
+        continue;
+      }
+      if (hidden.contains(routeName)) {
+        continue;
+      }
       final _RouteDefinition? def = registry[routeName];
-      if (def == null) continue;
-      if (def.permissionCheck?.call() == false) continue;
+      if (def == null) {
+        continue;
+      }
+      if (def.permissionCheck?.call() == false) {
+        continue;
+      }
       existing.add(routeName);
       rankedItems.add(
         QuickAccessItem(
@@ -207,12 +223,12 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(JoinSalonRoute()),
       ),
-      BranchesBaseRoute.name: _RouteDefinition(
-        icon: Icons.storefront_outlined,
-        titleBuilder: () => LocaleKeys.salon_branches.tr(),
-        navigate: (BuildContext ctx) =>
-            ctx.appRouter.navigate(const BranchesBaseRoute()),
-      ),
+      // BranchesBaseRoute.name: _RouteDefinition(
+      //   icon: Icons.storefront_outlined,
+      //   titleBuilder: () => LocaleKeys.salon_branches.tr(),
+      //   navigate: (BuildContext ctx) =>
+      //       ctx.appRouter.navigate(const BranchesBaseRoute()),
+      // ),
       BranchesRoute.name: _RouteDefinition(
         icon: Icons.storefront_outlined,
         titleBuilder: () => LocaleKeys.salon_branches.tr(),
@@ -396,7 +412,9 @@ class HomeQuickAccessSection extends StatelessWidget {
             context: context,
           );
 
-          if (items.isEmpty) return const SizedBox.shrink();
+          if (items.isEmpty) {
+            return const SizedBox.shrink();
+          }
 
           return Column(
             spacing: 12,
