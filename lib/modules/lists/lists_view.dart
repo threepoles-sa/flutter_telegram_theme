@@ -1148,16 +1148,14 @@ class ListsView extends StatelessWidget {
                             // if (PermissionHelper.hasPermission(
                             //   PermissionKey.manageCampaigns,
                             // ))
-                            if(FeatureControl.instance.isCampaignEnabled)
+                            if (FeatureControl.instance.isCampaignEnabled)
                               FeatureCard(
                                 title: LocaleKeys.campaign_eid_title.tr(),
                                 badgeLabel: LocaleKeys.setup_now.tr(),
-                                // image: Image.asset(
-                                //   context.isRtl
-                                //       ? AppStrings.campaignArDarkImage
-                                //       : AppStrings.campaignEnDarkImage,
-                                //   width: 46,
-                                // ).image,
+                                image: Image.asset(
+                                  AppStrings.eidCampaignIcon,
+                                  width: 46,
+                                ).image,
                                 onTap: () =>
                                     context.router.push(const CampaignRoute()),
                               ),

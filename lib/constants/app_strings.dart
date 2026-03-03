@@ -95,6 +95,8 @@ final class AppStrings {
   static const String notificationsIcon =
       'assets/images/icons/notifications.svg';
   static const String calendarIcon = 'assets/images/icons/calendar.svg';
+  static const String tiktokLogoIcon = 'assets/images/icons/streamline-logos_tiktok-logo-block.svg';
+  static const String eidCampaignIcon = 'assets/images/eid_campaign.png';
 
   // Added icons
   static const String groupIcon = 'assets/images/icons/group.svg';

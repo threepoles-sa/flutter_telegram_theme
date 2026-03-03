@@ -67,6 +67,7 @@ dependencies:
   transparent_pointer: ^1.0.1
   timezone: ^0.10.1
   flutter_isolate: ^2.1.0
+  get_thumbnail_video: ^0.7.3
 
   # UI Libraries
   intl_phone_field: ^3.2.0

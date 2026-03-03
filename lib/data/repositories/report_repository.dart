@@ -238,9 +238,16 @@ class ReportRepository extends AbstractRepository {
     }
   }
 
-   /// Fetch campaign statistics such as visits, bookings and total revenue.
+  /// Fetch campaign statistics such as visits, bookings and total revenue.
   Future<Either<ApiException, CampaignStats>> getCampaignStats() async {
     try {
+      return const Right(
+        CampaignStats(
+          visitsCount: 100,
+          bookingsCount: 2000,
+          revenueTotal: 44555,
+        ),
+      );
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
         // offline case: no cache for campaign stats yet
@@ -261,9 +268,12 @@ class ReportRepository extends AbstractRepository {
             response.data as Map<String, dynamic>;
 
         final CampaignStats stats = CampaignStats(
-          visitsCount: int.tryParse(data['visits_count']?.toString() ?? '0') ?? 0,
-          bookingsCount: int.tryParse(data['bookings_count']?.toString() ?? '0') ?? 0,
-          revenueTotal: double.tryParse(data['total_revenue']?.toString() ?? '0') ?? 0.0,
+          visitsCount:
+              int.tryParse(data['visits_count']?.toString() ?? '0') ?? 0,
+          bookingsCount:
+              int.tryParse(data['bookings_count']?.toString() ?? '0') ?? 0,
+          revenueTotal:
+              double.tryParse(data['total_revenue']?.toString() ?? '0') ?? 0.0,
         );
         return Right<ApiException, CampaignStats>(stats);
       } else {

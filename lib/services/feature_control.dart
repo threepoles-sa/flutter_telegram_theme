@@ -212,8 +212,8 @@ class Features {
       );
 
   /// Promotional URL for the campaign (string).
-  static String? campaignPromotionalUrl({String? section}) =>
-      remote.getFeatureString('campaign_promotional_url', section: section);
+  static String? campaignPromotionalUrl() =>
+      remote.getFeatureString('campaign_promotional_url');
 }
 
 extension FeatureControlExtension on FeatureControl {

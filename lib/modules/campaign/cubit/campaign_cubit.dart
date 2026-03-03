@@ -2,12 +2,20 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_thumbnail_video/index.dart';
+import 'package:get_thumbnail_video/video_thumbnail.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:three_poles_core_app/data.dart';
+import 'package:salon_template/services/feature_control.dart';
+import 'package:three_poles_core_app/global.dart';
+import 'package:cross_file/cross_file.dart';
+
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb; // for platform detection
 
 part 'campaign_state.dart';
 
@@ -131,15 +139,22 @@ class CampaignCubit extends Cubit<CampaignState> {
     // cancel existing timer
     _timer?.cancel();
 
-    // emit initial state with profile
+    // emit initial state with profile (include promotional URL)
     emit(
       state.copyWith(
         status: status ?? state.status,
         cancelStatus: cancelStatus ?? state.cancelStatus,
         changeTypeStatus: changeTypeStatus ?? state.changeTypeStatus,
         profile: profile,
+        promotionalUrl: Features.campaignPromotionalUrl(),
       ),
     );
+
+    // try loading thumbnail if url present and platform allows
+    final String? url = Features.campaignPromotionalUrl();
+    if (url != null && !kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      loadThumbnail(url);
+    }
 
     // start countdown if remainingTime > 0
     if (profile.remainingTime.inSeconds > 0) {
@@ -185,6 +200,44 @@ class CampaignCubit extends Cubit<CampaignState> {
         state.copyWith(statsStatus: RequestStatus.success, stats: stats),
       ),
     );
+  }
+
+  Future<void> loadThumbnail(String url) async {
+    // video_thumbnail only has mobile implementations; skip elsewhere
+    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) {
+      logger.w('Thumbnail generation not supported on this platform');
+      emit(state.copyWith(thumbnailStatus: RequestStatus.failure));
+      return;
+    }
+
+    emit(state.copyWith(thumbnailStatus: RequestStatus.loading));
+    try {
+      final XFile? file = await VideoThumbnail.thumbnailFile(
+        video: url,
+        imageFormat: ImageFormat.PNG,
+        maxWidth: 128,
+        quality: 75,
+      );
+      logger.i('Thumbnail generated at path: ${file?.path}');
+      if (file != null) {
+        emit(
+          state.copyWith(
+            thumbnailStatus: RequestStatus.success,
+            thumbnail: file,
+          ),
+        );
+      } else {
+        emit(state.copyWith(thumbnailStatus: RequestStatus.failure));
+      }
+    } catch (e, s) {
+      logger.e('Error generating thumbnail', error: e, stackTrace: s);
+      emit(
+        state.copyWith(
+          thumbnailStatus: RequestStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
   }
 
   @override

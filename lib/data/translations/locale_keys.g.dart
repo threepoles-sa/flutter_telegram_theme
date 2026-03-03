@@ -1702,6 +1702,7 @@ abstract class  LocaleKeys {
   static const campaign_no_campaigns_available = 'campaign.no_campaigns_available';
   static const campaign_duration = 'campaign.duration';
   static const campaign_time_left = 'campaign.time_left';
+  static const campaign_remaining_time = 'campaign.remaining_time';
   static const campaign_visits_count = 'campaign.visits_count';
   static const campaign_bookings_count = 'campaign.bookings_count';
   static const campaign_revenue_total = 'campaign.revenue_total';
