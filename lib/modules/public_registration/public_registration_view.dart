@@ -854,24 +854,14 @@ class _FormBody extends StatelessWidget {
                   // Import from contacts (mobile only)
                   if (!kIsWeb)
                     Expanded(
-                      child: ElevatedButton.icon(
-                        style: kElevatedOutlinedButtonTheme,
+                      child: IndicatorButton(
+                        isLoading: state.requestStatus.isLoading,
+                        outlined: true,
                         icon: const Icon(Icons.import_contacts),
-                        label: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Flexible(
-                              child: Text(
+                        text: 
                                 LocaleKeys.select_from_contacts.tr(),
-                                softWrap: true,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                              ),
-                            ),
-                          ],
-                        ),
                         onPressed: state.requestStatus.isLoading
-                            ? null
+                            ? (){}
                             : () => onImportFromContacts(
                                 ctx,
                                 countrySettings?.maxLength ?? 0,

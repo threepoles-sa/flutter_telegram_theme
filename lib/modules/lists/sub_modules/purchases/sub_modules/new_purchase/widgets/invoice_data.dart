@@ -213,7 +213,7 @@ class _InvoiceDataState extends State<InvoiceData>
 
     final TextTheme textTheme = context.textTheme;
     final TextStyle? fieldLabelTextStyle = textTheme.bodyLarge?.copyWith(
-      color: kBlackColor900,
+      color: context.appColors.onSurfaceSecondary,
     );
     final bool isRtl = context.isRtl;
 
@@ -286,9 +286,10 @@ class _InvoiceDataState extends State<InvoiceData>
                                         ],
                                       ),
                                     ),
-                                    suffixWidget: const Icon(
+                                    suffixWidget: Icon(
                                       Icons.calendar_today_rounded,
-                                      color: kBlackColor,
+                                      color:
+                                          context.appColors.onSurfaceSecondary,
                                     ),
                                     validator: (String? value) => value.isBlank
                                         ? LocaleKeys.add_purchase_date.tr()
@@ -331,9 +332,10 @@ class _InvoiceDataState extends State<InvoiceData>
                                         ],
                                       ),
                                     ),
-                                    suffixWidget: const Icon(
+                                    suffixWidget: Icon(
                                       Icons.access_time_outlined,
-                                      color: kBlackColor,
+                                      color:
+                                          context.appColors.onSurfaceSecondary,
                                     ),
                                     validator: (String? value) => value.isBlank
                                         ? LocaleKeys.add_purchase_time.tr()
@@ -384,9 +386,11 @@ class _InvoiceDataState extends State<InvoiceData>
                                           onPressed: () => context
                                               .read<NewPurchaseCubit>()
                                               .setInvoiceNumber(null),
-                                          icon: const Icon(
+                                          icon: Icon(
                                             Icons.close,
-                                            color: kBlackColor900,
+                                            color: context
+                                                .appColors
+                                                .onSurfaceSecondary,
                                           ),
                                         ),
                                 ),
@@ -802,11 +806,13 @@ class _InvoiceDataState extends State<InvoiceData>
                                       ),
 
                                       // Divider
-                                      const VerticalDivider(
+                                      VerticalDivider(
                                         width: 3,
                                         endIndent: 2,
                                         indent: 2,
-                                        color: kBlackColor,
+                                        color: context
+                                            .appColors
+                                            .onSurfaceSecondary,
                                       ),
                                     ],
                                   ),
@@ -885,12 +891,12 @@ class _InvoiceDataState extends State<InvoiceData>
                                     ),
                                     decoration: kContainerDecoration.copyWith(
                                       color: isSelected
-                                          ? kPrimaryColor100
-                                          : kWhiteColor,
+                                          ? context.appColors.infoCardHeader
+                                          : context.appColors.surface,
                                       border: Border.all(
                                         color: isSelected
-                                            ? kPrimaryColor
-                                            : kWhiteColor200,
+                                            ? context.appColors.primary
+                                            : context.appColors.outline,
                                       ),
                                     ),
                                     child: Row(
@@ -913,7 +919,9 @@ class _InvoiceDataState extends State<InvoiceData>
                                             category.tr(),
                                             style: textTheme.titleMedium
                                                 ?.copyWith(
-                                                  color: kDarkWhiteColor500,
+                                                  color: context
+                                                      .appColors
+                                                      .onSurfaceHint,
                                                 ),
                                           ),
                                         ),
@@ -950,6 +958,10 @@ class _InvoiceDataState extends State<InvoiceData>
                                             widget.currentUser;
 
                                         return InfoCard(
+                                          titleBackgroundColor:
+                                              context.appColors.infoCardHeader,
+                                          backgroundColor:
+                                              context.appColors.surface,
                                           title: RichText(
                                             text: TextSpan(
                                               text: LocaleKeys
@@ -957,14 +969,18 @@ class _InvoiceDataState extends State<InvoiceData>
                                                   .tr(),
                                               style: textTheme.titleMedium
                                                   ?.copyWith(
-                                                    color: kBlackColor,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurface,
                                                   ),
                                               children: <InlineSpan>[
                                                 TextSpan(
                                                   text: ' *',
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
-                                                        color: kRedColor,
+                                                        color: context
+                                                            .appColors
+                                                            .error,
                                                       ),
                                                 ),
                                               ],
@@ -1035,18 +1051,27 @@ class _InvoiceDataState extends State<InvoiceData>
                                               .beneficiary_of_purchases
                                               .tr(),
                                           style: textTheme.titleMedium
-                                              ?.copyWith(color: kBlackColor),
+                                              ?.copyWith(
+                                                color:
+                                                    context.appColors.onSurface,
+                                              ),
                                           children: <InlineSpan>[
                                             TextSpan(
                                               text: ' *',
                                               style: textTheme.titleMedium
-                                                  ?.copyWith(color: kRedColor),
+                                                  ?.copyWith(
+                                                    color:
+                                                        context.appColors.error,
+                                                  ),
                                             ),
                                           ],
                                         ),
                                       ),
                                     ),
                                     bodyPadding: const EdgeInsets.all(12),
+                                    backgroundColor: context.appColors.surface,
+                                    titleBackgroundColor:
+                                        context.appColors.infoCardHeader,
                                     body: displayUsers.isEmpty
                                         ? Padding(
                                             padding: const EdgeInsets.all(8),
@@ -1057,7 +1082,9 @@ class _InvoiceDataState extends State<InvoiceData>
                                               textAlign: TextAlign.center,
                                               style: textTheme.titleMedium
                                                   ?.copyWith(
-                                                    color: kGrayColor500,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceVariant,
                                                   ),
                                             ),
                                           )

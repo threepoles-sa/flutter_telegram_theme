@@ -35,9 +35,7 @@ class SetupRequiredInfoSheet extends StatelessWidget {
       height: screenSize.height * 0.6,
       decoration: BoxDecoration(
         color: context.appColors.surfaceSheet,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(16),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -48,7 +46,7 @@ class SetupRequiredInfoSheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: kGrayColor,
+                color: context.appColors.dragHandle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -60,12 +58,12 @@ class SetupRequiredInfoSheet extends StatelessWidget {
               height: 80,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: kPrimaryColor.withOpacity(0.1),
+                color: context.appColors.primaryContainerMuted,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.info_outline,
                 size: 40,
-                color: kPrimaryColor,
+                color: context.appColors.primary,
               ),
             ),
             const SizedBox(height: 24),
@@ -75,7 +73,7 @@ class SetupRequiredInfoSheet extends StatelessWidget {
               LocaleKeys.setup_your_salon.tr(),
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: kBlackColor900,
+                color: context.appColors.onSurfaceSecondary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -85,7 +83,7 @@ class SetupRequiredInfoSheet extends StatelessWidget {
             Text(
               LocaleKeys.setup_description.tr(),
               style: textTheme.bodyLarge?.copyWith(
-                color: kGrayColor500,
+                color: context.appColors.onSurfaceVariant,
                 height: 1.5,
               ),
               textAlign: TextAlign.center,
@@ -96,10 +94,10 @@ class SetupRequiredInfoSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: kPrimaryColor.withOpacity(0.05),
+                color: context.appColors.primaryContainerSubtle,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: kPrimaryColor.withOpacity(0.2),
+                  color: context.appColors.primaryOutline,
                   width: 1,
                 ),
               ),
@@ -113,7 +111,7 @@ class SetupRequiredInfoSheet extends StatelessWidget {
                       LocaleKeys.complete_your_data.tr(),
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: kBlackColor900,
+                        color: context.appColors.onSurfaceSecondary,
                       ),
                     ),
                   ),
@@ -163,7 +161,7 @@ class SetupRequiredInfoSheet extends StatelessWidget {
                   child: Text(
                     LocaleKeys.not_now.tr(),
                     style: textTheme.bodyLarge?.copyWith(
-                      color: kGrayColor500,
+                      color: context.appColors.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -179,23 +177,18 @@ class SetupRequiredInfoSheet extends StatelessWidget {
     BuildContext context,
     IconData icon,
     String text,
-  ) =>
-      Row(
-        children: <Widget>[
-          Icon(
-            icon,
-            size: 20,
-            color: kPrimaryColor,
+  ) => Row(
+    children: <Widget>[
+      Icon(icon, size: 20, color: context.appColors.primary),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Text(
+          text,
+          style: context.textTheme.bodyMedium?.copyWith(
+            color: context.appColors.onSurfaceTertiary,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              text,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: kBlackColor800,
-              ),
-            ),
-          ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }

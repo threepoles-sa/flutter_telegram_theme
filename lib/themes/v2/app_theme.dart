@@ -209,7 +209,7 @@ abstract class AppTheme {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.transparent,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 1, vertical: 1),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kBorderRadius),
         borderSide: const BorderSide(color: AppPalette.gray100),
@@ -265,6 +265,20 @@ abstract class AppTheme {
       unselectedLabelColor: AppPalette.textMedium,
       dividerColor: Colors.transparent,
       dividerHeight: 0,
+    ),
+    switchTheme: SwitchThemeData(
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      thumbIcon: const WidgetStatePropertyAll<Icon>(
+        Icon(Icons.circle, size: 20, color: AppPalette.white),
+      ),
+      thumbColor: WidgetStateProperty.all<Color>(AppPalette.white),
+      overlayColor: WidgetStateProperty.all<Color>(AppPalette.legacyPrimary),
+      trackOutlineColor: WidgetStateProperty.all<Color>(Colors.transparent),
+      trackColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? AppPalette.legacyPrimary
+            : AppPalette.gray200,
+      ),
     ),
     toggleButtonsTheme: const ToggleButtonsThemeData(
       fillColor: AppPalette.legacyPrimary,
@@ -492,6 +506,20 @@ abstract class AppTheme {
       indicatorColor: AppPalette.legacyPrimary,
       dividerColor: Colors.transparent,
       dividerHeight: 0,
+    ),
+    switchTheme: SwitchThemeData(
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      thumbIcon: const WidgetStatePropertyAll<Icon>(
+        Icon(Icons.circle, size: 20, color: AppPalette.white),
+      ),
+      thumbColor: WidgetStateProperty.all<Color>(AppPalette.white),
+      overlayColor: WidgetStateProperty.all<Color>(AppPalette.legacyPrimary),
+      trackOutlineColor: WidgetStateProperty.all<Color>(Colors.transparent),
+      trackColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
+            ? AppPalette.legacyPrimary
+            : AppPalette.gray200,
+      ),
     ),
     toggleButtonsTheme: const ToggleButtonsThemeData(
       fillColor: AppPalette.legacyPrimary,

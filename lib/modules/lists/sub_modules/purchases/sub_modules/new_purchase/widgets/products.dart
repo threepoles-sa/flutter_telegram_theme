@@ -33,7 +33,7 @@ class _ProductsState extends State<Products> {
   late final FocusNode quantityNode = FocusNode();
 
   late final TextStyle? fieldLabelTextStyle = context.textTheme.bodyLarge
-      ?.copyWith(color: kBlackColor900);
+      ?.copyWith(color: context.appColors.onSurfaceSecondary);
 
   @override
   void dispose() {
@@ -185,13 +185,21 @@ class _ProductsState extends State<Products> {
                             bottom: 12.0,
                             end: 8,
                           ),
-                          decoration: kContainerDecoration.copyWith(
-                            color: isSelected ? kPrimaryColor100 : kWhiteColor,
+                          decoration: BoxDecoration(
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(12),
+                            ),
                             border: Border.all(
                               color: isSelected
-                                  ? kPrimaryColor
-                                  : kWhiteColor200,
+                                  ? context.appColors.primary
+                                  : context.appColors.outline,
                             ),
+                            boxShadow: const <BoxShadow>[
+                              BoxShadow(color: Colors.transparent),
+                            ],
+                            color: isSelected
+                                ? context.appColors.infoCardHeader
+                                : Colors.transparent,
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -217,7 +225,7 @@ class _ProductsState extends State<Products> {
                                     maxLines: 3,
                                     style: textTheme.titleSmall?.copyWith(
                                       fontWeight: FontWeight.w400,
-                                      color: kDarkWhiteColor500,
+                                      color: context.appColors.onSurfaceHint,
                                     ),
                                   ),
                                 ),
@@ -254,9 +262,9 @@ class _ProductsState extends State<Products> {
 
                               stater(() {});
                             },
-                            child: const Icon(
+                            child: Icon(
                               Icons.close,
-                              color: kDarkWhiteColor500,
+                              color: context.appColors.onSurfaceHint,
                             ),
                           ),
                     onChanged: (String? value) {
@@ -499,10 +507,10 @@ class _ProductsState extends State<Products> {
                               }
                             },
                             child: DottedBorder(
-                              options: const RectDottedBorderOptions(
+                              options: RectDottedBorderOptions(
                                 strokeWidth: 1,
-                                color: kDarkGreenColor,
-                                dashPattern: <double>[8, 10],
+                                color: context.appColors.primaryVariant,
+                                dashPattern: const <double>[8, 10],
                               ),
                               child: SizedBox(
                                 width: size.width,
@@ -511,7 +519,7 @@ class _ProductsState extends State<Products> {
                                   child: Text(
                                     LocaleKeys.add_new_product.tr(),
                                     style: textTheme.titleLarge?.copyWith(
-                                      color: kDarkGreenColor,
+                                      color: context.appColors.primaryVariant,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),

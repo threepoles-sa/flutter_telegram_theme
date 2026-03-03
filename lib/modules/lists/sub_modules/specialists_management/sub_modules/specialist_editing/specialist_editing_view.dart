@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'dart:async';
+import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -14,7 +14,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:lottie/lottie.dart';
@@ -28,6 +27,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
@@ -50,7 +50,6 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
@@ -353,13 +352,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                         text: TextSpan(
                           text: LocaleKeys.new_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
-                            color: kBlackColor900,
+                            color: context.appColors.onSurfaceSecondary,
                           ),
                           children: <TextSpan>[
                             TextSpan(
                               text: ' *',
                               style: textTheme.bodyMedium?.copyWith(
-                                color: kRedColor,
+                                color: context.appColors.error,
                               ),
                             ),
                           ],
@@ -373,7 +372,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           isNewPasswordVisible
                               ? Icons.visibility
                               : Icons.visibility_off,
-                          color: kBlackColor,
+                          color: context.appColors.onSurface,
                         ),
                       ),
                       validator: (String? value) => FormValidator.password(
@@ -393,13 +392,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                         text: TextSpan(
                           text: LocaleKeys.confirm_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
-                            color: kBlackColor900,
+                            color: context.appColors.onSurfaceSecondary,
                           ),
                           children: <TextSpan>[
                             TextSpan(
                               text: ' *',
                               style: textTheme.bodyMedium?.copyWith(
-                                color: kRedColor,
+                                color: context.appColors.error,
                               ),
                             ),
                           ],
@@ -414,7 +413,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           isConfirmPasswordVisible
                               ? Icons.visibility
                               : Icons.visibility_off,
-                          color: kBlackColor,
+                          color: context.appColors.onSurface,
                         ),
                       ),
                       validator: (String? value) => FormValidator.equalTo(
@@ -533,7 +532,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                             textAlign: TextAlign.center,
                             style: kElevatedOutlinedButtonTheme.textStyle
                                 ?.resolve(WidgetState.values.toSet())
-                                ?.copyWith(color: kBlackColor),
+                                ?.copyWith(color: context.appColors.onSurface),
                           ),
                         ),
                       ),
@@ -563,6 +562,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
         color: isSetupFlow ? Colors.transparent : null,
       ),
       child: Scaffold(
+        backgroundColor: isSetupFlow ? Colors.transparent : null,
         appBar: isSetupFlow
             ? null
             : AppBar(
@@ -657,7 +657,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                         children: <Widget>[
                                           CircleAvatar(
                                             radius: 36,
-                                            backgroundColor: kWhiteColor200,
+                                            backgroundColor:
+                                                context.appColors.outline,
                                             backgroundImage: imageFile == null
                                                 ? (widget.specialist?.imgUrl ==
                                                           null
@@ -701,13 +702,15 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                             right: 0,
                                             child: Container(
                                               padding: const EdgeInsets.all(4),
-                                              decoration: const BoxDecoration(
-                                                color: kPrimaryColor,
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    context.appColors.primary,
                                                 shape: BoxShape.circle,
                                               ),
-                                              child: const Icon(
+                                              child: Icon(
                                                 Icons.edit_outlined,
-                                                color: kBlackColor,
+                                                color:
+                                                    context.appColors.onSurface,
                                                 size: 18,
                                               ),
                                             ),
@@ -758,14 +761,18 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                             text: LocaleKeys.name.tr(),
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
-                                                  color: kBlackColor900,
+                                                  color: context
+                                                      .appColors
+                                                      .onSurfaceSecondary,
                                                 ),
                                             children: <TextSpan>[
                                               TextSpan(
                                                 text: ' *',
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
-                                                      color: kRedColor,
+                                                      color: context
+                                                          .appColors
+                                                          .error,
                                                     ),
                                               ),
                                             ],
@@ -905,10 +912,11 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                               mainAxisSize: MainAxisSize.min,
                                               children: <Widget>[
                                                 // Red asterisk
-                                                const Text(
+                                                Text(
                                                   '* ',
                                                   style: TextStyle(
-                                                    color: kRedColor,
+                                                    color:
+                                                        context.appColors.error,
                                                     fontSize: 16,
                                                   ),
                                                 ),
@@ -916,7 +924,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                   LocaleKeys.phone_number.tr(),
                                                   style: textTheme.bodyLarge
                                                       ?.copyWith(
-                                                        color: kBlackColor900,
+                                                        color: context
+                                                            .appColors
+                                                            .onSurfaceSecondary,
                                                       ),
                                                 ),
                                               ],
@@ -1058,14 +1068,16 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                             style: textTheme
                                                                 .bodyLarge
                                                                 ?.copyWith(
-                                                                  color:
-                                                                      kDarkGreenColor,
+                                                                  color: context
+                                                                      .appColors
+                                                                      .primaryVariant,
                                                                 ),
                                                           ),
-                                                          const Icon(
+                                                          Icon(
                                                             Icons.edit,
-                                                            color:
-                                                                kDarkGreenColor,
+                                                            color: context
+                                                                .appColors
+                                                                .primaryVariant,
                                                             size: 24,
                                                           ),
                                                         ],
@@ -1124,10 +1136,11 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: <Widget>[
-                                      const Icon(
+                                      Icon(
                                         Icons.info_outline,
                                         size: 16,
-                                        color: kGrayColor500,
+                                        color:
+                                            context.appColors.onSurfaceVariant,
                                       ),
                                       const SizedBox(width: 6),
                                       Expanded(
@@ -1136,7 +1149,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                               .team_member_phone_number_usage_hint
                                               .tr(),
                                           style: textTheme.bodySmall?.copyWith(
-                                            color: kGrayColor500,
+                                            color: context
+                                                .appColors
+                                                .onSurfaceVariant,
                                             height: 1.4,
                                           ),
                                         ),
@@ -1392,7 +1407,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                               .ave_service_time_per_client
                                               .tr(),
                                           style: textTheme.bodyLarge?.copyWith(
-                                            color: kBlackColor900,
+                                            color: context
+                                                .appColors
+                                                .onSurfaceSecondary,
                                           ),
                                           children: <TextSpan>[
                                             TextSpan(
@@ -1492,20 +1509,24 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                           errorTextDirection: isRtl
                                               ? TextDirection.rtl
                                               : null,
-                                          prefixWidget: const Padding(
-                                            padding: EdgeInsetsDirectional.only(
-                                              end: 12.0,
-                                            ),
+                                          prefixWidget: Padding(
+                                            padding:
+                                                const EdgeInsetsDirectional.only(
+                                                  end: 12.0,
+                                                ),
                                             child: Icon(
                                               Icons.email_outlined,
-                                              color: kBlackColor,
+                                              color:
+                                                  context.appColors.onSurface,
                                             ),
                                           ),
                                           labelWidget: Text(
                                             LocaleKeys.optional_email.tr(),
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
-                                                  color: kBlackColor900,
+                                                  color: context
+                                                      .appColors
+                                                      .onSurfaceSecondary,
                                                 ),
                                           ),
                                           onChanged: (String value) => context
@@ -1599,31 +1620,19 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                     // Import from contacts button (hidden on web)
                                     if (!kIsWeb)
                                       Expanded(
-                                        child: ElevatedButton.icon(
-                                          style: kElevatedOutlinedButtonTheme,
+                                        child: IndicatorButton(
+                                          isLoading:
+                                              state.requestStatus.isLoading,
+                                          outlined: true,
                                           icon: const Icon(
                                             Icons.import_contacts,
                                           ),
-                                          label: Row(
-                                            spacing: 8,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: <Widget>[
-                                              Flexible(
-                                                child: Text(
-                                                  LocaleKeys
-                                                      .select_from_contacts
-                                                      .tr(),
-                                                  softWrap: true,
-                                                  textAlign: TextAlign.center,
-                                                  maxLines: 2,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                          text: LocaleKeys.select_from_contacts
+                                              .tr(),
                                           onPressed:
                                               (widget.isEditing &&
                                                   !_isEditingSelf)
-                                              ? null
+                                              ? () {}
                                               : () async => importFromContacts(
                                                   context,
                                                   selectedCountrySettings
@@ -2173,11 +2182,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
     // context.router.replace(const UsersToOrganizationJoinRequestsRoute());
 
     // Use the app-level navigator context (new route's context) to show the sheet
-    final BuildContext? navCtx =
+    final BuildContext navCtx =
         globalAppRouter.navigatorKey.currentContext ?? context;
-    if (navCtx == null) {
-      return;
-    }
 
     await _showJoinRequestSentSheet(navCtx, invitationKey: publicInvitationKey);
   }

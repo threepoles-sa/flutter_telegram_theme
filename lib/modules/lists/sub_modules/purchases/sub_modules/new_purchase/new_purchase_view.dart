@@ -38,7 +38,6 @@ import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
@@ -47,6 +46,7 @@ import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -128,10 +128,12 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   // Data
   final List<String> allPurchaseCategories = AppStrings.purchaseCategories;
 
-  Widget getStepIndicator(bool isActive) => Container(
+  Widget getStepIndicator(BuildContext context, bool isActive) => Container(
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: isActive ? kPrimaryColor : kDarkWhiteColor400,
+      color: isActive
+          ? context.appColors.primary
+          : context.appColors.unselectedIndicatorColor,
     ),
     child: const Icon(Icons.circle, color: Colors.white, size: 14),
   );
@@ -205,7 +207,17 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
     final TextTheme textTheme = context.textTheme;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const <double>[0.1, 1],
+          colors: <Color>[
+            context.appColors.infoCardHeader,
+            context.appColors.surface,
+          ],
+        ),
+      ),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.add_purchase.tr()),
@@ -329,9 +341,11 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                                           child: AnotherStepper(
                                             stepperDirection: Axis.horizontal,
                                             activeIndex: state.activeIndex,
-                                            activeBarColor: kPrimaryColor,
+                                            activeBarColor:
+                                                context.appColors.primary,
                                             inverted: true,
-                                            inActiveBarColor: kWhiteColor300,
+                                            inActiveBarColor:
+                                                context.appColors.inputBorder,
                                             stepperList: <StepperData>[
                                               StepperData(
                                                 title: StepperText(
@@ -344,6 +358,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                                                       ),
                                                 ),
                                                 iconWidget: getStepIndicator(
+                                                  context,
                                                   state.activeIndex >= 0,
                                                 ),
                                               ),
@@ -358,6 +373,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                                                       ),
                                                 ),
                                                 iconWidget: getStepIndicator(
+                                                  context,
                                                   state.activeIndex >= 1,
                                                 ),
                                               ),
@@ -372,6 +388,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                                                       ),
                                                 ),
                                                 iconWidget: getStepIndicator(
+                                                  context,
                                                   state.activeIndex == 2,
                                                 ),
                                               ),

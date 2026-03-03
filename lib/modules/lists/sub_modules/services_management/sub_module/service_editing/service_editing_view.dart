@@ -21,6 +21,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/cubit/service_editing_cubit.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/web_content_wrapper.dart';
@@ -181,6 +182,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
         color: isSetupFlow ? kTransparent : null,
       ),
       child: Scaffold(
+        backgroundColor: isSetupFlow ? kTransparent : null,
         appBar: isSetupFlow
             ? null
             : AppBar(
@@ -276,7 +278,8 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                     children: <Widget>[
                                       CircleAvatar(
                                         radius: 40,
-                                        backgroundColor: kWhiteColor200,
+                                        backgroundColor:
+                                            context.appColors.outline,
                                         backgroundImage: serviceImage == null
                                             ? widget
                                                           .service
@@ -297,10 +300,12 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                             (widget.service?.imgUrl.isBlank ??
                                                     true) &&
                                                 serviceImage == null
-                                            ? const Icon(
+                                            ? Icon(
                                                 Icons
                                                     .add_photo_alternate_outlined,
-                                                color: kDarkWhiteColor500,
+                                                color: context
+                                                    .appColors
+                                                    .onSurfaceHint,
                                               )
                                             : null,
                                       ),
@@ -311,13 +316,13 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         right: 0,
                                         child: Container(
                                           padding: const EdgeInsets.all(4),
-                                          decoration: const BoxDecoration(
-                                            color: kPrimaryColor,
+                                          decoration: BoxDecoration(
+                                            color: context.appColors.primary,
                                             shape: BoxShape.circle,
                                           ),
-                                          child: const Icon(
+                                          child: Icon(
                                             Icons.edit_outlined,
-                                            color: kBlackColor,
+                                            color: context.appColors.onSurface,
                                             size: 18,
                                           ),
                                         ),
@@ -360,13 +365,18 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         text: TextSpan(
                                           text: LocaleKeys.service_name.tr(),
                                           style: textTheme.bodyLarge?.copyWith(
-                                            color: kBlackColor900,
+                                            color: context
+                                                .appColors
+                                                .onSurfaceSecondary,
                                           ),
                                           children: <TextSpan>[
                                             TextSpan(
                                               text: ' *',
                                               style: textTheme.titleMedium
-                                                  ?.copyWith(color: kRedColor),
+                                                  ?.copyWith(
+                                                    color:
+                                                        context.appColors.error,
+                                                  ),
                                             ),
                                           ],
                                         ),
@@ -392,9 +402,10 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                     .read<ServiceEditingCubit>()
                                                     .setServiceName('');
                                               },
-                                              child: const Icon(
+                                              child: Icon(
                                                 Icons.close,
-                                                color: kBlackColor,
+                                                color:
+                                                    context.appColors.onSurface,
                                               ),
                                             ),
                                       validator: (String? value) =>
@@ -438,13 +449,18 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                           text: LocaleKeys.price_including_tax
                                               .tr(),
                                           style: textTheme.bodyLarge?.copyWith(
-                                            color: kBlackColor900,
+                                            color: context
+                                                .appColors
+                                                .onSurfaceSecondary,
                                           ),
                                           children: <TextSpan>[
                                             TextSpan(
                                               text: ' *',
                                               style: textTheme.titleMedium
-                                                  ?.copyWith(color: kRedColor),
+                                                  ?.copyWith(
+                                                    color:
+                                                        context.appColors.error,
+                                                  ),
                                             ),
                                           ],
                                         ),
@@ -501,9 +517,10 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                     .read<ServiceEditingCubit>()
                                                     .setPrice(0);
                                               },
-                                              child: const Icon(
+                                              child: Icon(
                                                 Icons.close,
-                                                color: kBlackColor,
+                                                color:
+                                                    context.appColors.onSurface,
                                               ),
                                             )
                                           : null,
@@ -589,13 +606,13 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                     children: <Widget>[
                                       Container(
                                         padding: const EdgeInsets.all(8.0),
-                                        decoration: const BoxDecoration(
-                                          color: kPrimaryColor,
+                                        decoration: BoxDecoration(
+                                          color: context.appColors.primary,
                                           shape: BoxShape.circle,
                                         ),
                                         child: const Icon(
                                           Icons.add_business,
-                                          color: kBlackColor,
+                                          color: AppPalette.black,
                                           size: 20,
                                         ),
                                       ),
@@ -616,7 +633,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                               LocaleKeys.tap_to_set_price.tr(),
                                               style: textTheme.bodySmall
                                                   ?.copyWith(
-                                                    color: kGrayColor500,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceVariant,
                                                   ),
                                             ),
                                           ],
@@ -653,12 +672,14 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                       vertical: 8,
                                                     ),
                                                 decoration: BoxDecoration(
-                                                  color: kWhiteColor200,
+                                                  color:
+                                                      context.appColors.outline,
                                                   borderRadius:
                                                       BorderRadius.circular(20),
                                                   border: Border.all(
-                                                    color: kPrimaryColor
-                                                        .withAlpha(77),
+                                                    color: context
+                                                        .appColors
+                                                        .primaryOutlineMedium,
                                                   ),
                                                 ),
                                                 child: Row(
@@ -675,10 +696,12 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                           ),
                                                     ),
                                                     const SizedBox(width: 4),
-                                                    const Icon(
+                                                    Icon(
                                                       Icons.add_circle_outline,
                                                       size: 16,
-                                                      color: kPrimaryColor,
+                                                      color: context
+                                                          .appColors
+                                                          .primary,
                                                     ),
                                                   ],
                                                 ),

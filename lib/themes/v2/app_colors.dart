@@ -82,6 +82,22 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.successContainer,
     required this.successBorder,
     required this.updateButtonBackground,
+    // ===== Setup Sheet & UI Polish =====
+    required this.dragHandle,
+    required this.dragHandleMuted,
+    required this.onSurfaceVariant,
+    required this.onSurfaceHint,
+    required this.statusSuccess,
+    required this.successIndicatorContainer,
+    required this.successIndicatorContainerHigh,
+    required this.primaryContainerSubtle,
+    required this.primaryContainerMuted,
+    required this.primaryOutline,
+    required this.primaryOutlineMedium,
+    required this.cardBorderSubtle,
+    required this.inputBorder,
+    required this.primaryVariant,
+    required this.pinCellBackground,
   });
 
   // ===== Brand Colors =====
@@ -243,6 +259,52 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Update button background (semi-transparent gray/white)
   final Color updateButtonBackground;
 
+  // ===== Setup Sheet & UI Polish =====
+  /// Bottom sheet drag handle indicator
+  final Color dragHandle;
+
+  /// Translucent progress/indicator track (30% opacity dragHandle)
+  final Color dragHandleMuted;
+
+  /// Hint, caption, secondary action text (between onSurfaceTertiary and secondary)
+  final Color onSurfaceVariant;
+
+  /// Placeholder / disabled hint text (between onSurfaceSecondary and onSurfaceVariant)
+  final Color onSurfaceHint;
+
+  /// Bright green for confirmed/completed state icons and checkmarks
+  final Color statusSuccess;
+
+  /// 10% bright-green tint container background for success icons
+  final Color successIndicatorContainer;
+
+  /// 20% bright-green tint — inner avatar circle inside success containers
+  final Color successIndicatorContainerHigh;
+
+  /// 5% primary tint panel background (informational / requirements panels)
+  final Color primaryContainerSubtle;
+
+  /// 10% primary tint background for chips, avatars, step-title pills
+  final Color primaryContainerMuted;
+
+  /// 20% primary-tint border for panels and containers
+  final Color primaryOutline;
+
+  /// 30% primary-tint border for pills and selected category chips
+  final Color primaryOutlineMedium;
+
+  /// Faint gray card list item border
+  final Color cardBorderSubtle;
+
+  /// Form input field border stroke
+  final Color inputBorder;
+
+  /// Darker primary teal accent for availability/confirmed state icons
+  final Color primaryVariant;
+
+  /// Background color for OTP/PIN input cells in unfilled/idle state
+  final Color pinCellBackground;
+
   @override
   AppColors copyWith({
     Color? primary,
@@ -293,6 +355,21 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? successContainer,
     Color? successBorder,
     Color? updateButtonBackground,
+    Color? dragHandle,
+    Color? dragHandleMuted,
+    Color? onSurfaceVariant,
+    Color? onSurfaceHint,
+    Color? statusSuccess,
+    Color? successIndicatorContainer,
+    Color? successIndicatorContainerHigh,
+    Color? primaryContainerSubtle,
+    Color? primaryContainerMuted,
+    Color? primaryOutline,
+    Color? primaryOutlineMedium,
+    Color? cardBorderSubtle,
+    Color? inputBorder,
+    Color? primaryVariant,
+    Color? pinCellBackground,
   }) => AppColors(
     primary: primary ?? this.primary,
     selectedIndicatorColor:
@@ -351,6 +428,24 @@ class AppColors extends ThemeExtension<AppColors> {
     successBorder: successBorder ?? this.successBorder,
     updateButtonBackground:
         updateButtonBackground ?? this.updateButtonBackground,
+    dragHandle: dragHandle ?? this.dragHandle,
+    dragHandleMuted: dragHandleMuted ?? this.dragHandleMuted,
+    onSurfaceVariant: onSurfaceVariant ?? this.onSurfaceVariant,
+    onSurfaceHint: onSurfaceHint ?? this.onSurfaceHint,
+    statusSuccess: statusSuccess ?? this.statusSuccess,
+    successIndicatorContainer:
+        successIndicatorContainer ?? this.successIndicatorContainer,
+    successIndicatorContainerHigh:
+        successIndicatorContainerHigh ?? this.successIndicatorContainerHigh,
+    primaryContainerSubtle:
+        primaryContainerSubtle ?? this.primaryContainerSubtle,
+    primaryContainerMuted: primaryContainerMuted ?? this.primaryContainerMuted,
+    primaryOutline: primaryOutline ?? this.primaryOutline,
+    primaryOutlineMedium: primaryOutlineMedium ?? this.primaryOutlineMedium,
+    cardBorderSubtle: cardBorderSubtle ?? this.cardBorderSubtle,
+    inputBorder: inputBorder ?? this.inputBorder,
+    primaryVariant: primaryVariant ?? this.primaryVariant,
+    pinCellBackground: pinCellBackground ?? this.pinCellBackground,
   );
 
   @override
@@ -509,6 +604,53 @@ class AppColors extends ThemeExtension<AppColors> {
         other.updateButtonBackground,
         t,
       )!,
+      dragHandle: Color.lerp(dragHandle, other.dragHandle, t)!,
+      dragHandleMuted: Color.lerp(dragHandleMuted, other.dragHandleMuted, t)!,
+      onSurfaceVariant: Color.lerp(
+        onSurfaceVariant,
+        other.onSurfaceVariant,
+        t,
+      )!,
+      onSurfaceHint: Color.lerp(onSurfaceHint, other.onSurfaceHint, t)!,
+      statusSuccess: Color.lerp(statusSuccess, other.statusSuccess, t)!,
+      successIndicatorContainer: Color.lerp(
+        successIndicatorContainer,
+        other.successIndicatorContainer,
+        t,
+      )!,
+      successIndicatorContainerHigh: Color.lerp(
+        successIndicatorContainerHigh,
+        other.successIndicatorContainerHigh,
+        t,
+      )!,
+      primaryContainerSubtle: Color.lerp(
+        primaryContainerSubtle,
+        other.primaryContainerSubtle,
+        t,
+      )!,
+      primaryContainerMuted: Color.lerp(
+        primaryContainerMuted,
+        other.primaryContainerMuted,
+        t,
+      )!,
+      primaryOutline: Color.lerp(primaryOutline, other.primaryOutline, t)!,
+      primaryOutlineMedium: Color.lerp(
+        primaryOutlineMedium,
+        other.primaryOutlineMedium,
+        t,
+      )!,
+      cardBorderSubtle: Color.lerp(
+        cardBorderSubtle,
+        other.cardBorderSubtle,
+        t,
+      )!,
+      inputBorder: Color.lerp(inputBorder, other.inputBorder, t)!,
+      primaryVariant: Color.lerp(primaryVariant, other.primaryVariant, t)!,
+      pinCellBackground: Color.lerp(
+        pinCellBackground,
+        other.pinCellBackground,
+        t,
+      )!,
     );
   }
 
@@ -574,6 +716,21 @@ class AppColors extends ThemeExtension<AppColors> {
     successContainer: Color(0x2659A096), // kDarkGreenColor @ 15% opacity
     successBorder: Color(0x4D59A096), // kDarkGreenColor @ 30% opacity
     updateButtonBackground: Color(0xB3FFFFFF), // Colors.white @ 70% opacity
+    dragHandle: Color(0xFF989898),
+    dragHandleMuted: Color(0x4D989898),
+    onSurfaceVariant: Color(0xFF727272),
+    onSurfaceHint: Color(0xFF666666),
+    statusSuccess: Color(0xFF2BC761),
+    successIndicatorContainer: Color(0x1A2BC761),
+    successIndicatorContainerHigh: Color(0x332BC761),
+    primaryContainerSubtle: Color(0x0DAFD3CE),
+    primaryContainerMuted: Color(0x1AAFD3CE),
+    primaryOutline: Color(0x33AFD3CE),
+    primaryOutlineMedium: Color(0x4DAFD3CE),
+    cardBorderSubtle: Color(0x33989898),
+    inputBorder: Color(0xFFD6D6D6),
+    primaryVariant: Color(0xFF59A096),
+    pinCellBackground: Color(0xFFEFEFF0),
   );
 
   // ===== DARK THEME =====
@@ -642,5 +799,20 @@ class AppColors extends ThemeExtension<AppColors> {
     ), // kDarkGreenColor lighter @ 15% opacity
     successBorder: Color(0x4D98C4BB), // kDarkGreenColor lighter @ 30% opacity
     updateButtonBackground: Color(0xB3333333), // Dark gray @ 70% opacity
+    dragHandle: Color(0xFF4A4A4A),
+    dragHandleMuted: Color(0x4D4A4A4A),
+    onSurfaceVariant: Color(0xFF9E9E9E),
+    onSurfaceHint: Color(0xFF8A8A8A),
+    statusSuccess: Color(0xFF4CAF50),
+    successIndicatorContainer: Color(0x1A4CAF50),
+    successIndicatorContainerHigh: Color(0x334CAF50),
+    primaryContainerSubtle: Color(0x0DD9EAEB),
+    primaryContainerMuted: Color(0x1AD9EAEB),
+    primaryOutline: Color(0x33D9EAEB),
+    primaryOutlineMedium: Color(0x4DD9EAEB),
+    cardBorderSubtle: Color(0x334A4A4A),
+    inputBorder: Color(0xFF3D3D3D),
+    primaryVariant: Color(0xFF7BB8AF),
+    pinCellBackground: Color(0xFF2C2C2C),
   );
 }

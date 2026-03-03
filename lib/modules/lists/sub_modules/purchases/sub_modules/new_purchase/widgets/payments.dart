@@ -73,7 +73,7 @@ class _PaymentsState extends State<Payments> {
     try {
       _cashFocusListener = () {
         if (cashFocusNode.hasFocus) {
-          final state = context.read<NewPurchaseCubit>().state;
+          final NewPurchaseState state = context.read<NewPurchaseCubit>().state;
           final double actualPrice = state.cost;
           final double credit = state.credit;
 
@@ -101,7 +101,7 @@ class _PaymentsState extends State<Payments> {
 
       _creditFocusListener = () {
         if (widget.creditNode.hasFocus) {
-          final state = context.read<NewPurchaseCubit>().state;
+          final NewPurchaseState state = context.read<NewPurchaseCubit>().state;
           final double actualPrice = state.cost;
           final double cash = state.cash;
 
@@ -422,7 +422,7 @@ class _PaymentsState extends State<Payments> {
     final TextTheme textTheme = context.textTheme;
 
     final TextStyle? fieldLabelTextStyle = context.textTheme.bodyLarge
-        ?.copyWith(color: kBlackColor900);
+        ?.copyWith(color: context.appColors.onSurfaceSecondary);
 
     return Padding(
       padding: pagePadding,
@@ -483,15 +483,21 @@ class _PaymentsState extends State<Payments> {
                                   bottom: 12.0,
                                   end: 8,
                                 ),
-                                decoration: kContainerDecoration.copyWith(
-                                  color: isSelected
-                                      ? kPrimaryColor100
-                                      : kWhiteColor,
+                                decoration: BoxDecoration(
+                                  borderRadius: const BorderRadius.all(
+                                    Radius.circular(12),
+                                  ),
                                   border: Border.all(
                                     color: isSelected
-                                        ? kPrimaryColor
-                                        : kWhiteColor200,
+                                        ? context.appColors.primary
+                                        : context.appColors.outline,
                                   ),
+                                  boxShadow: const <BoxShadow>[
+                                    BoxShadow(color: Colors.transparent),
+                                  ],
+                                  color: isSelected
+                                      ? context.appColors.infoCardHeader
+                                      : context.appColors.surface,
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -513,7 +519,8 @@ class _PaymentsState extends State<Payments> {
                                       child: Text(
                                         paymentMethod.name.tr(),
                                         style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor500,
+                                          color:
+                                              context.appColors.onSurfaceHint,
                                         ),
                                       ),
                                     ),
@@ -540,7 +547,16 @@ class _PaymentsState extends State<Payments> {
                   return Column(
                     children: <Widget>[
                       Container(
-                        decoration: kContainerDecoration,
+                        decoration: BoxDecoration(
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(12),
+                          ),
+                          border: Border.all(color: context.appColors.outline),
+                          boxShadow: const <BoxShadow>[
+                            BoxShadow(color: Colors.transparent),
+                          ],
+                          color: context.appColors.surface,
+                        ),
                         padding: rowPadding,
                         child: Column(
                           children: <Widget>[
@@ -551,14 +567,14 @@ class _PaymentsState extends State<Payments> {
                                 Text(
                                   LocaleKeys.price.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor500,
+                                    color: context.appColors.onSurfaceHint,
                                   ),
                                 ),
                                 MoneyText(
                                   currency: widget.currency,
                                   value: state.cost,
                                   valueStyle: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor500,
+                                    color: context.appColors.onSurfaceHint,
                                   ),
                                 ),
                               ],
@@ -571,14 +587,14 @@ class _PaymentsState extends State<Payments> {
                                 Text(
                                   LocaleKeys.discount.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor500,
+                                    color: context.appColors.onSurfaceHint,
                                   ),
                                 ),
                                 MoneyText(
                                   currency: widget.currency,
                                   value: state.cost - (cash + credit),
                                   valueStyle: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor500,
+                                    color: context.appColors.onSurfaceHint,
                                   ),
                                 ),
                               ],
@@ -639,7 +655,9 @@ class _PaymentsState extends State<Payments> {
                                                     .textTheme
                                                     .bodySmall
                                                     ?.copyWith(
-                                                      color: kPrimaryColor,
+                                                      color: context
+                                                          .appColors
+                                                          .primary,
                                                       fontStyle:
                                                           FontStyle.italic,
                                                     ),
@@ -652,7 +670,9 @@ class _PaymentsState extends State<Payments> {
                                         value: null,
                                         currencyStyle: textTheme.headlineLarge
                                             ?.copyWith(
-                                              color: kDarkWhiteColor500,
+                                              color: context
+                                                  .appColors
+                                                  .onSurfaceHint,
                                             ),
                                       ),
                                       keyboardType:
@@ -714,7 +734,9 @@ class _PaymentsState extends State<Payments> {
                                         value: null,
                                         currencyStyle: textTheme.headlineLarge
                                             ?.copyWith(
-                                              color: kDarkWhiteColor500,
+                                              color: context
+                                                  .appColors
+                                                  .onSurfaceHint,
                                             ),
                                       ),
                                       keyboardType:
