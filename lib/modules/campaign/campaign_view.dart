@@ -34,6 +34,7 @@ import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cross_file/cross_file.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 @RoutePage()
 class CampaignView extends StatefulWidget {
@@ -373,11 +374,18 @@ class _CampaignViewState extends State<CampaignView> {
                     builder: (BuildContext context, CampaignState state) {
                       final Duration? remaining = state.remainingTime;
                       String formatDuration(Duration d) {
-                        String two(int n) => n.toString().padLeft(2, '0');
-                        final int hours = d.inHours;
+                        final int days = d.inDays;
+                        final int hours = d.inHours.remainder(24);
                         final int minutes = d.inMinutes.remainder(60);
-                        final int seconds = d.inSeconds.remainder(60);
-                        return '${two(hours)}:${two(minutes)}:${two(seconds)}';
+
+                        if (days > 0) {
+                          return '$days ${LocaleKeys.campaign_campaign_days.tr()} و $hours ${LocaleKeys.campaign_campaign_hours.tr()}';
+                        } else if (hours > 0) {
+                          // include minutes when hours are present
+                          return '$hours ${LocaleKeys.campaign_campaign_hours.tr()} و $minutes ${LocaleKeys.campaign_campaign_minutes.tr()}';
+                        } else {
+                          return '$minutes ${LocaleKeys.campaign_campaign_minutes.tr()}';
+                        }
                       }
 
                       final double progress =
@@ -387,16 +395,16 @@ class _CampaignViewState extends State<CampaignView> {
                                     profile.totalDuration.inSeconds
                           : 0.2;
 
-                      final String remainingStr = remaining != null
+                      final String formattedDuration = remaining != null
                           ? formatDuration(remaining)
-                          : LocaleKeys.loading.tr();
+                          : '';
 
                       return Column(
                         spacing: 8,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            LocaleKeys.campaign_time_left.tr(),
+                            LocaleKeys.campaign_duration.tr(),
                             style: const TextStyle(fontSize: 25),
                           ),
 
@@ -404,10 +412,21 @@ class _CampaignViewState extends State<CampaignView> {
                             alignment: AlignmentDirectional.centerEnd,
                             child: RichText(
                               text: TextSpan(
-                                text: '${LocaleKeys.campaign_time_left.tr()} ',
-                                style: TextStyle(color: colorScheme.tertiary),
                                 children: <TextSpan>[
-                                  TextSpan(text: remainingStr),
+                                  TextSpan(
+                                    text:
+                                        '${LocaleKeys.campaign_time_left.tr()} ',
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: formattedDuration,
+
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: colorScheme.tertiary,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -415,28 +434,7 @@ class _CampaignViewState extends State<CampaignView> {
 
                           // Progress bar
                           if (remaining != null)
-                            GradientLinearProgress(
-                              height: 56,
-                              progress: progress < 0.2 ? 0.2 : progress,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: <Widget>[
-                                    Text(remainingStr),
-                                    Text(
-                                      LocaleKeys.campaign_time_left.tr(),
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: kWhiteColor.withValues(
-                                          alpha: 0.61,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                            GradientLinearProgress(progress: progress),
                         ],
                       );
                     },
@@ -570,42 +568,75 @@ class _CampaignViewState extends State<CampaignView> {
                                     >(
                                       selector: (CampaignState s) =>
                                           s.thumbnail,
-                                      builder:
-                                          (BuildContext ctx, XFile? thumbFile) {
-                                            if (thumbFile != null) {
-                                              return Stack(
-                                                children: <Widget>[
-                                                  Opacity(
-                                                    opacity: 0.8,
-                                                    child: Image.file(
-                                                      File(thumbFile.path),
-                                                      width: 64,
-                                                      height: 64,
-                                                      fit: BoxFit.cover,
+                                      builder: (BuildContext ctx, XFile? thumbFile) {
+                                        if (thumbFile != null) {
+                                          final String p = thumbFile.path;
+                                          Widget imageWidget;
+                                          if (p.startsWith('http')) {
+                                            imageWidget = CachedNetworkImage(
+                                              imageUrl: p,
+                                              width: 64,
+                                              height: 64,
+                                              fit: BoxFit.cover,
+                                              placeholder: (context, url) =>
+                                                  const SizedBox(
+                                                    width: 64,
+                                                    height: 64,
+                                                    child: Center(
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                            strokeWidth: 2,
+                                                          ),
                                                     ),
                                                   ),
-                                                  Align(
-                                                    alignment: Alignment.center,
-                                                    child: SvgPicture.asset(
-                                                      AppStrings.tiktokLogoIcon,
-                                                      width: 24,
-                                                      height: 24,
-                                                    ),
-                                                  ),
-                                                ],
-                                              );
-                                            }
-                                            // show skeleton while loading or on failure
-                                            return const Skeletonizer(
-                                              enabled: true,
-                                              child: Skeleton.shade(
-                                                child: SizedBox(
-                                                  width: 64,
-                                                  height: 64,
+                                              errorWidget:
+                                                  (context, url, error) =>
+                                                      const Icon(
+                                                        Icons.error,
+                                                        size: 64,
+                                                      ),
+                                            );
+                                          } else {
+                                            imageWidget = Image.file(
+                                              File(p),
+                                              width: 64,
+                                              height: 64,
+                                              fit: BoxFit.cover,
+                                            );
+                                          }
+                                          return Stack(
+                                            children: <Widget>[
+                                              Opacity(
+                                                opacity: 0.8,
+                                                child: ClipRRect(
+                                                  borderRadius: kDefaultRadius,
+                                                  child: imageWidget,
                                                 ),
                                               ),
-                                            );
-                                          },
+                                              Positioned.fill(
+                                                child: Align(
+                                                  alignment: Alignment.center,
+                                                  child: SvgPicture.asset(
+                                                    AppStrings.tiktokLogoIcon,
+                                                    width: 24,
+                                                    height: 24,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        }
+                                        // show skeleton while loading or on failure
+                                        return const Skeletonizer(
+                                          enabled: true,
+                                          child: Skeleton.shade(
+                                            child: SizedBox(
+                                              width: 64,
+                                              height: 64,
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
 
                                     // Title

@@ -15,11 +15,13 @@ import 'package:get_it/get_it.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
+import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
@@ -48,6 +50,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -614,6 +617,11 @@ class _ReportsViewState extends State<ReportsView>
             create: (_) {
               final ReportsCubit cubit = ReportsCubit(
                 ReportRepository(
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                  salonId: appServices.salon?.id ?? '',
+                  userId: appServices.user?.id ?? '',
+                ),
+                CampaignRepository(
                   apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                   salonId: appServices.salon?.id ?? '',
                   userId: appServices.user?.id ?? '',

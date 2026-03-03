@@ -27,6 +27,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
             state.financialSummaryStatus.isLoading ||
             state.financialSummaryStatus == RequestStatus.initial;
         final FinancialSummary? summary = state.financialSummary;
+        final CampaignStats? campaignStats = state.campaignStats;
 
         // Financial summary content
         return Padding(
@@ -87,6 +88,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                         context,
                         summary,
                         widget.currency,
+                        campaignStats,
+                        state.campaignRemainingTime,
                       ),
                     ),
                   ),
@@ -102,8 +105,98 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     BuildContext context,
     FinancialSummary? summary,
     String currency,
+    CampaignStats? campaignStats,
+    Duration? campaignRemainingTime,
   ) {
+    final TextTheme textTheme = context.textTheme;
+    final ColorScheme colorScheme = context.appTheme.colorScheme;
     final List<Widget> sections = <Widget>[];
+
+    // optionally insert campaign stats section
+    if (campaignStats != null) {
+      final List<SummaryStatTile> campaignCards = <SummaryStatTile>[
+        SummaryStatTile(
+          iconWidget: const StatIcon(FontAwesomeIcons.peopleGroup),
+          value: campaignStats.visitsCount.toString(),
+          label: LocaleKeys.campaign_visits_count.tr(),
+        ),
+        SummaryStatTile(
+          iconWidget: const StatIcon(FontAwesomeIcons.calendarCheck),
+          value: campaignStats.bookingsCount.toString(),
+          label: LocaleKeys.campaign_bookings_count.tr(),
+        ),
+        SummaryStatTile(
+          iconWidget: const StatIcon(FontAwesomeIcons.sackDollar),
+          value: '',
+          valueWidget: MoneyText(
+            currency: widget.currency,
+            value: campaignStats.revenueTotal,
+          ),
+          label: LocaleKeys.campaign_revenue_total.tr(),
+        ),
+      ];
+      sections.addAll(<Widget>[
+        Row(
+          spacing: 20,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            _buildSectionHeader(LocaleKeys.campaign_eid_title.tr()),
+
+            Flexible(
+              child: Builder(
+                builder: (BuildContext context) {
+                  // optionally show remaining time with heading
+                  if (campaignRemainingTime != null) {
+                    String formatDuration(Duration d) {
+                      final int days = d.inDays;
+                      final int hours = d.inHours.remainder(24);
+                      final int minutes = d.inMinutes.remainder(60);
+              
+                      if (days > 0) {
+                        return '$days ${LocaleKeys.campaign_campaign_days.tr()} و $hours ${LocaleKeys.campaign_campaign_hours.tr()}';
+                      } else if (hours > 0) {
+                        return '$hours ${LocaleKeys.campaign_campaign_hours.tr()} و $minutes ${LocaleKeys.campaign_campaign_minutes.tr()}';
+                      } else {
+                        return '$minutes ${LocaleKeys.campaign_campaign_minutes.tr()}';
+                      }
+                    }
+              
+                    final String formattedDuration = formatDuration(
+                      campaignRemainingTime,
+                    );
+              
+                    return RichText(
+                      softWrap: true,
+                      text: TextSpan(
+                        children: <TextSpan>[
+                          TextSpan(
+                            text: '${LocaleKeys.campaign_time_left.tr()} ',
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: kDarkWhiteColor400,
+                            ),
+                          ),
+                          TextSpan(
+                            text: formattedDuration,
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: colorScheme.tertiary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+              
+                  return kEmptyWidget;
+                },
+              ),
+            ),
+          ],
+        ),
+        const Gap(12),
+        SummaryStatsCard(children: campaignCards),
+        const Gap(24),
+      ]);
+    }
 
     // Revenue Section
     final List<SummaryStatTile> revenueCards = <SummaryStatTile>[];

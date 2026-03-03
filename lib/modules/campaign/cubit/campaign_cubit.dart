@@ -2,8 +2,12 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:convert';
 import 'package:get_thumbnail_video/index.dart';
 import 'package:get_thumbnail_video/video_thumbnail.dart';
+import 'package:http/http.dart' as http;
+import 'package:metadata_fetch/metadata_fetch.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
@@ -202,6 +206,51 @@ class CampaignCubit extends Cubit<CampaignState> {
     );
   }
 
+  /// Attempts to fetch a thumbnail image for the given URL using a
+  /// sequence of heuristics: oEmbed (TikTok/YouTube), direct video frame
+  /// extraction, and finally Open Graph metadata.  Returns a URL string or
+  /// local file path; null if nothing could be obtained.
+  static Future<String?> fetchThumbnail(String url) async {
+    // 1. oEmbed for TikTok / YouTube
+    if (url.contains('tiktok.com') ||
+        url.contains('youtube.com') ||
+        url.contains('youtu.be')) {
+      final endpoint = url.contains('tiktok.com')
+          ? 'https://www.tiktok.com/oembed'
+          : 'https://www.youtube.com/oembed';
+      try {
+        final response = await http.get(
+          Uri.parse('$endpoint?url=${Uri.encodeComponent(url)}'),
+        );
+        if (response.statusCode == 200) {
+          return json.decode(response.body)['thumbnail_url'] as String?;
+        }
+      } catch (_) {}
+    }
+
+    // 2. Direct Video File Extraction (only supported on mobile)
+    if (url.endsWith('.mp4') || url.endsWith('.mov') || url.endsWith('.mkv')) {
+      try {
+        final tempDir = await getTemporaryDirectory();
+        final XFile? file = await VideoThumbnail.thumbnailFile(
+          video: url,
+          thumbnailPath: tempDir.path,
+          imageFormat: ImageFormat.WEBP,
+          maxHeight: 200,
+          quality: 75,
+        );
+        return file?.path; // local path string
+      } catch (_) {}
+    }
+
+    // 3. Open Graph Metadata (fallback for Vimeo, Instagram, etc.)
+    try {
+      var data = await MetadataFetch.extract(url);
+      return data?.image;
+    } catch (_) {}
+    return null;
+  }
+
   Future<void> loadThumbnail(String url) async {
     // video_thumbnail only has mobile implementations; skip elsewhere
     if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) {
@@ -212,18 +261,12 @@ class CampaignCubit extends Cubit<CampaignState> {
 
     emit(state.copyWith(thumbnailStatus: RequestStatus.loading));
     try {
-      final XFile? file = await VideoThumbnail.thumbnailFile(
-        video: url,
-        imageFormat: ImageFormat.PNG,
-        maxWidth: 128,
-        quality: 75,
-      );
-      logger.i('Thumbnail generated at path: ${file?.path}');
-      if (file != null) {
+      final String? thumb = await fetchThumbnail(url);
+      if (thumb != null) {
         emit(
           state.copyWith(
             thumbnailStatus: RequestStatus.success,
-            thumbnail: file,
+            thumbnail: XFile(thumb),
           ),
         );
       } else {
