@@ -51,6 +51,11 @@ class CampaignCubit extends Cubit<CampaignState> {
     unawaited(loadStats());
   }
 
+  /// track the currently chosen campaign type (nullable)
+  void selectCampaignType(CampaignType? type) {
+    emit(state.copyWith(selectedType: type));
+  }
+
   Future<void> updateProfile(CampaignProfile profile) async {
     emit(state.copyWith(status: RequestStatus.loading));
     final Either<ApiException, CampaignProfile> result = await _repository

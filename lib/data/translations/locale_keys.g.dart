@@ -1727,6 +1727,11 @@ abstract class  LocaleKeys {
   static const campaign_publish_video = 'campaign.publish_video';
   static const campaign_priority = 'campaign.priority';
   static const campaign_subscribe = 'campaign.subscribe';
+  static const campaign_withdraw = 'campaign.withdraw';
+  static const campaign_change_type = 'campaign.change_type';
+  static const campaign_eid_page_description = 'campaign.eid_page_description';
+  static const campaign_eid_initiative_description = 'campaign.eid_initiative_description';
+  static const campaign_choose_discount_type = 'campaign.choose_discount_type';
   static const campaign = 'campaign';
 
 }

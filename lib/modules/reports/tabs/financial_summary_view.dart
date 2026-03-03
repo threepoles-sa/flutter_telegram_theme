@@ -22,6 +22,10 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     final TextTheme textTheme = context.textTheme;
 
     return BlocBuilder<ReportsCubit, ReportsState>(
+      buildWhen: (ReportsState previous, ReportsState current) =>
+          previous.financialSummaryStatus != current.financialSummaryStatus ||
+          previous.financialSummary != current.financialSummary ||
+          previous.campaignStats != current.campaignStats ,
       builder: (BuildContext context, ReportsState state) {
         final bool isLoading =
             state.financialSummaryStatus.isLoading ||
@@ -89,7 +93,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                         summary,
                         widget.currency,
                         campaignStats,
-                        state.campaignRemainingTime,
                       ),
                     ),
                   ),
@@ -106,7 +109,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
     FinancialSummary? summary,
     String currency,
     CampaignStats? campaignStats,
-    Duration? campaignRemainingTime,
   ) {
     final TextTheme textTheme = context.textTheme;
     final ColorScheme colorScheme = context.appTheme.colorScheme;
@@ -143,15 +145,15 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
             _buildSectionHeader(LocaleKeys.campaign_eid_title.tr()),
 
             Flexible(
-              child: Builder(
-                builder: (BuildContext context) {
-                  // optionally show remaining time with heading
-                  if (campaignRemainingTime != null) {
+              child: BlocSelector<ReportsCubit, ReportsState, Duration?>(
+                selector: (s) => s.campaignRemainingTime,
+                builder: (context, remaining) {
+                  if (remaining != null) {
                     String formatDuration(Duration d) {
                       final int days = d.inDays;
                       final int hours = d.inHours.remainder(24);
                       final int minutes = d.inMinutes.remainder(60);
-              
+
                       if (days > 0) {
                         return '$days ${LocaleKeys.campaign_campaign_days.tr()} و $hours ${LocaleKeys.campaign_campaign_hours.tr()}';
                       } else if (hours > 0) {
@@ -160,11 +162,9 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                         return '$minutes ${LocaleKeys.campaign_campaign_minutes.tr()}';
                       }
                     }
-              
-                    final String formattedDuration = formatDuration(
-                      campaignRemainingTime,
-                    );
-              
+
+                    final String formattedDuration = formatDuration(remaining);
+
                     return RichText(
                       softWrap: true,
                       text: TextSpan(
@@ -185,7 +185,6 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                       ),
                     );
                   }
-              
                   return kEmptyWidget;
                 },
               ),

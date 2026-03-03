@@ -2,6 +2,7 @@ part of 'campaign_cubit.dart';
 
 class CampaignState extends Equatable {
   final CampaignProfile? profile;
+  final CampaignType? selectedType;
   final Duration? remainingTime;
   final CampaignStats? stats;
   final String? promotionalUrl;
@@ -15,6 +16,7 @@ class CampaignState extends Equatable {
 
   const CampaignState({
     this.profile,
+    this.selectedType,
     this.remainingTime,
     this.stats,
     this.promotionalUrl,
@@ -29,6 +31,7 @@ class CampaignState extends Equatable {
 
   CampaignState copyWith({
     CampaignProfile? profile,
+    CampaignType? selectedType,
     RequestStatus? status,
     Duration? remainingTime,
     CampaignStats? stats,
@@ -41,6 +44,7 @@ class CampaignState extends Equatable {
     RequestStatus? changeTypeStatus,
   }) => CampaignState(
     profile: profile ?? this.profile,
+    selectedType: selectedType ?? this.selectedType,
     // prefer explicit remainingTime, otherwise derive from provided profile if any
     remainingTime:
         remainingTime ?? profile?.remainingTime ?? this.remainingTime,
@@ -58,6 +62,7 @@ class CampaignState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     profile,
+    selectedType,
     remainingTime,
     stats,
     promotionalUrl,

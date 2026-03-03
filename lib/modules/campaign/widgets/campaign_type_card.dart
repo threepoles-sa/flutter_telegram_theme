@@ -6,6 +6,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 class CampaignTypeCard extends StatelessWidget {
+  final bool isSmall;
   final CampaignType type;
   final String currency;
   final bool isSelected;
@@ -13,31 +14,91 @@ class CampaignTypeCard extends StatelessWidget {
   const CampaignTypeCard({
     required this.type,
     required this.currency,
+    required this.isSmall,
     this.isSelected = false,
     super.key,
   });
 
-  String get _title {
-    switch (type) {
-      case CampaignType.premium:
-        return LocaleKeys.campaign_package_on_us;
-      case CampaignType.standard:
-        return LocaleKeys.campaign_package_half_on_us;
-      case CampaignType.basic:
-        return LocaleKeys.campaign_package_savings;
-    }
-  }
+  // String get _title {
+  //   switch (type) {
+  //     case CampaignType.premium:
+  //       return LocaleKeys.campaign_package_on_us;
+  //     case CampaignType.standard:
+  //       return LocaleKeys.campaign_package_half_on_us;
+  //     case CampaignType.basic:
+  //       return LocaleKeys.campaign_package_savings;
+  //   }
+  // }
 
-  String get _icon {
-    switch (type) {
-      case CampaignType.premium:
-        return ' 💯';
-      case CampaignType.standard:
-        return ' 🎉';
-      case CampaignType.basic:
-        return ' ✨';
-    }
-  }
+  Widget packageTitle(TextTheme textTheme, ColorScheme colorScheme) => Column(
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: <Widget>[
+      RichText(
+        text: TextSpan(
+          style: textTheme.titleLarge?.copyWith(color: colorScheme.tertiary),
+          text: LocaleKeys.campaign_discount.tr(),
+          children: <TextSpan>[TextSpan(text: ' ${type.discountPercentage}%')],
+        ),
+      ), // Maximum discount note
+      RichText(
+        text: TextSpan(
+          style: textTheme.bodySmall?.copyWith(color: kDarkWhiteColor500),
+          text: '${LocaleKeys.campaign_maximum.tr()} ',
+          children: <InlineSpan>[
+            WidgetSpan(
+              child: MoneyText(
+                value: type.maxDiscountAmount,
+                currency: currency,
+                valueStyle: textTheme.bodyMedium?.copyWith(
+                  color: kDarkWhiteColor500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget featuresList(
+    TextTheme textTheme,
+    ColorScheme colorScheme,
+    MainAxisAlignment mainAxisAlignment,
+  ) => Center(
+    child: Column(
+      spacing: 4,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          spacing: 4,
+          mainAxisAlignment: mainAxisAlignment,
+          children: <Widget>[
+            Icon(Icons.check, size: 16, color: colorScheme.tertiary),
+            Text(LocaleKeys.campaign_free_months.tr(args: <String>['3'])),
+          ],
+        ),
+
+        if (type == CampaignType.premium) ...<Widget>[
+          Row(
+            spacing: 4,
+            mainAxisAlignment: mainAxisAlignment,
+            children: <Widget>[
+              Icon(Icons.check, size: 16, color: colorScheme.tertiary),
+              Text(LocaleKeys.campaign_publish_video.tr()),
+            ],
+          ),
+          Row(
+            spacing: 4,
+            mainAxisAlignment: mainAxisAlignment,
+            children: <Widget>[
+              Icon(Icons.check, size: 16, color: colorScheme.tertiary),
+              Text(LocaleKeys.campaign_priority.tr()),
+            ],
+          ),
+        ],
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -68,114 +129,61 @@ class CampaignTypeCard extends StatelessWidget {
               ]
             : null,
       ),
-      child: Column(
-        spacing: 4,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          // Title
-          Text(
-            _title.tr() + _icon,
-            style: textTheme.titleLarge?.copyWith(color: colorScheme.tertiary),
-          ),
-
-          // Description
-          Row(
-            spacing: 6,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    // Localized description with dynamic discount percentage
-                    RichText(
-                      text: TextSpan(
-                        style: textTheme.bodyLarge,
-                        text: LocaleKeys.campaign_discount.tr(),
-                        children: <TextSpan>[
-                          TextSpan(text: ' ${type.discountPercentage}%'),
-                        ],
-                      ),
-                    ),
-
-                    // Maximum discount note
-                    RichText(
-                      text: TextSpan(
-                        style: textTheme.bodySmall?.copyWith(
-                          color: kDarkWhiteColor500,
-                        ),
-                        text: '${LocaleKeys.campaign_maximum.tr()} ',
-                        children: <InlineSpan>[
-                          WidgetSpan(
-                            child: MoneyText(
-                              value: type.maxDiscountAmount,
-                              currency: currency,
-                              valueStyle: textTheme.bodyMedium?.copyWith(
-                                color: kDarkWhiteColor500,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+      child: isSmall
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12.0),
+              child: Column(
+                spacing: 8,
+                children: <Widget>[
+                  packageTitle(textTheme, colorScheme),
+                  const Divider(
+                    color: kBlackColor700,
+                    endIndent: 30,
+                    indent: 30,
+                    height: 1,
+                  ),
+                  featuresList(
+                    textTheme,
+                    colorScheme,
+                    MainAxisAlignment.center,
+                  ),
+                ],
               ),
-
-              // Feature list
-              Expanded(
-                child: Column(
+            )
+          : Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12.0),
+              // ensure divider stretches to match tallest child
+              child: IntrinsicHeight(
+                child: Row(
                   spacing: 4,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Row(
-                      spacing: 4,
-                      children: <Widget>[
-                        Icon(
-                          Icons.check,
-                          size: 16,
-                          color: colorScheme.tertiary,
-                        ),
-                        Text(
-                          LocaleKeys.campaign_free_months.tr(
-                            args: <String>['3'],
-                          ),
-                        ),
-                      ],
+                    Expanded(
+                      flex: 3,
+                      child: packageTitle(textTheme, colorScheme),
                     ),
 
-                    if (type == CampaignType.premium) ...<Widget>[
-                      Row(
-                        spacing: 4,
-                        children: <Widget>[
-                          Icon(
-                            Icons.check,
-                            size: 16,
-                            color: colorScheme.tertiary,
-                          ),
-                          Text(LocaleKeys.campaign_publish_video.tr()),
-                        ],
+                    // Vertical divider (use container for consistent visibility)
+                    Expanded(
+                      flex: 1,
+                      child: Center(
+                        child: Container(width: 1, color: kBlackColor700),
                       ),
-                      Row(
-                        spacing: 4,
-                        children: <Widget>[
-                          Icon(
-                            Icons.check,
-                            size: 16,
-                            color: colorScheme.tertiary,
-                          ),
-                          Text(LocaleKeys.campaign_priority.tr()),
-                        ],
+                    ),
+
+                    // Feature list
+                    Expanded(
+                      flex: 3,
+                      child: featuresList(
+                        textTheme,
+                        colorScheme,
+                        MainAxisAlignment.start,
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
     );
   }
 }

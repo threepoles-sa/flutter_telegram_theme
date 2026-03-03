@@ -1703,6 +1703,11 @@
     "free_months": "{} months free subscription",
     "publish_video": "Publish a promotional video for your salon",
     "priority": "Priority appearance on pages",
-    "subscribe": "Subscribe"
+    "subscribe": "Subscribe",
+    "withdraw": "Withdraw from campaign",
+    "change_type": "Change type",
+    "eid_page_description": "Eid campaign page on us",
+    "eid_initiative_description": "This is a seasonal initiative to increase bookings and boost salon visibility within the app during Eid. The campaign includes varying discounts (100%, 50%, 25%) aimed at attracting new customers and raising turnout during peak season.",
+    "choose_discount_type": "Choose discount type to participate"
   }
 }
