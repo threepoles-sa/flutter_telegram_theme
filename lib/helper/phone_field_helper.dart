@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
-import 'package:three_poles_core_app/global.dart';
+import 'package:salon_template/global.dart';
 
 /// Central helper for phone number formatting and validation.
 ///
@@ -8,6 +8,7 @@ import 'package:three_poles_core_app/global.dart';
 /// to provide country-aware formatting and strict validation for all phone
 /// number fields in the app.
 class PhoneFieldHelper {
+  static final bool _isValidationEnabled = flavor.isProduction;
   PhoneFieldHelper._();
 
   /// Maximum character length for a phone number [TextField].
@@ -37,15 +38,24 @@ class PhoneFieldHelper {
     required String? value,
     required String isoCode,
     required String errorMessage,
-  }) =>
-      isValid(digitsOnly(value ?? '', isoCode), isoCode) ? null : errorMessage;
+  }) {
+    // skip checks in non-production flavors so QA can type whatever they like
+    if (!_isValidationEnabled) return null;
+
+    return isValid(digitsOnly(value ?? '', isoCode), isoCode)
+        ? null
+        : errorMessage;
+  }
 
   /// Returns `true` if [digits] is a valid phone number for [isoCode].
   ///
   /// [digits] should contain only numeric characters (i.e. already stripped
   /// of any formatting characters).
   static bool isValid(String digits, String isoCode) {
-    logger.d('Validating phone number: digits="$digits", isoCode="$isoCode"');
+    // in dev/staging we bypass strict checks for easier testing
+    if (!_isValidationEnabled) return true;
+
+    // (optional) debug logging could be added here if needed
     if (digits.isEmpty) return false;
     try {
       final IsoCode iso = IsoCode.values.byName(isoCode.toUpperCase());
