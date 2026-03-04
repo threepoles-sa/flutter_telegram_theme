@@ -164,7 +164,10 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       selectedSupplier: Supplier(
         name: state.selectedSupplier?.name ?? '',
         dialCode: state.selectedCountry.phoneCode,
-        phoneNumber: PhoneFieldHelper.digitsOnly(phoneNumber ?? ''),
+        phoneNumber: PhoneFieldHelper.digitsOnly(
+          phoneNumber ?? '',
+          state.selectedCountry.countryCode,
+        ),
       ),
     ),
   );

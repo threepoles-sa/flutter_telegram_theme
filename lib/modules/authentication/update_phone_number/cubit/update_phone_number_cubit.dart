@@ -56,7 +56,10 @@ class UpdatePhoneNumberCubit extends Cubit<UpdatePhoneNumberState> {
     Function(User user)? onOtpValidated,
   }) async {
     final String dialCode = state.selectedCountry.phoneCode;
-    final String cleanPhone = PhoneFieldHelper.digitsOnly(phoneNumber);
+    final String cleanPhone = PhoneFieldHelper.digitsOnly(
+      phoneNumber,
+      state.selectedCountry.countryCode,
+    );
     phoneNumber = cleanPhone;
     eventSender?.addEvent(
       AnalyticsEvent(

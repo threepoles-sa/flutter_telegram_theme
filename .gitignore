@@ -55,3 +55,4 @@ app.*.map.json
 # Xcode related
 /ios/build/
 android/.kotlin/
+lib/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart

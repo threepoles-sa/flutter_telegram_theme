@@ -742,7 +742,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void setClientPhoneNumber(String? phoneNumber) {
     if (phoneNumber != null) {
-      final String digits = PhoneFieldHelper.digitsOnly(phoneNumber);
+      final String digits = PhoneFieldHelper.digitsOnly(
+        phoneNumber,
+        state.selectedCountry.countryCode,
+      );
       final Client client =
           state.client?.copyWith(
             dialCode: state.selectedCountry.phoneCode,
@@ -807,7 +810,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   void searchClientsByPhone(String phoneNumber) {
     _clientSearchTimer?.cancel();
 
-    final String digits = PhoneFieldHelper.digitsOnly(phoneNumber);
+    final String digits = PhoneFieldHelper.digitsOnly(
+      phoneNumber,
+      state.selectedCountry.countryCode,
+    );
 
     // Update client phone number in state
     final Client client =

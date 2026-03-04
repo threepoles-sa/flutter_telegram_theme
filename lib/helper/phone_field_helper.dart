@@ -38,7 +38,7 @@ class PhoneFieldHelper {
     required String isoCode,
     required String errorMessage,
   }) =>
-      isValid(digitsOnly(value ?? ''), isoCode) ? null : errorMessage;
+      isValid(digitsOnly(value ?? '', isoCode), isoCode) ? null : errorMessage;
 
   /// Returns `true` if [digits] is a valid phone number for [isoCode].
   ///
@@ -57,7 +57,20 @@ class PhoneFieldHelper {
 
   /// Extracts only numeric digits from [value], stripping spaces,
   /// dashes, parentheses and any other non-digit characters.
-  static String digitsOnly(String value) => value.replaceAll(RegExp(r'\D'), '');
+  ///
+  /// When [isoCode] is provided we also perform any locale-specific
+  /// normalization.  For example Saudi Arabia numbers should not start with
+  /// a leading `0` so it is removed here.  Callers in cubits and helpers pass
+  /// the current country code so the value stored in state is already cleaned.
+  static String digitsOnly(String value, [String? isoCode]) {
+    String digits = value.replaceAll(RegExp(r'\D'), '');
+    if (isoCode != null && isoCode.toUpperCase() == 'SA') {
+      if (digits.startsWith('0')) {
+        digits = digits.substring(1);
+      }
+    }
+    return digits;
+  }
 
   /// Parses a full phone number string (possibly with a country code prefix)
   /// and returns the national significant number (NSN) for the given [isoCode].
@@ -98,7 +111,13 @@ class PhoneNsnInputFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final String digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    String digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+
+    // Saudi Arabia local numbers are not written with a leading zero; if the
+    // user types one we drop it transparently as they type.
+    if (isoCode.toUpperCase() == 'SA' && digits.startsWith('0')) {
+      digits = digits.substring(1);
+    }
 
     if (digits.isEmpty) {
       return newValue.copyWith(text: '');
@@ -143,7 +162,7 @@ class PhoneLengthLimiter extends TextInputFormatter {
     if (digitCount > maxDigits) {
       return oldValue;
     }
-    
+
     return newValue;
   }
 }

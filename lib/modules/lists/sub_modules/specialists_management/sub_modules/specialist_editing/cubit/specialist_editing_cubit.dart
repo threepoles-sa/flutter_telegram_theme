@@ -113,7 +113,10 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void setPhoneNumber(String? phoneNumber) {
     final String? input = phoneNumber?.trim();
-    final String digits = PhoneFieldHelper.digitsOnly(input ?? '');
+    final String digits = PhoneFieldHelper.digitsOnly(
+      input ?? '',
+      state.selectedCountry.countryCode,
+    );
     final bool valid = PhoneFieldHelper.isValid(
       digits,
       state.selectedCountry.countryCode,

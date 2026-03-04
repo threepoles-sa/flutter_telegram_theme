@@ -108,7 +108,10 @@ class LoginCubit extends Cubit<LoginState> {
 
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void validatePhoneNumber(String phoneNumber) {
-    final String digits = PhoneFieldHelper.digitsOnly(phoneNumber);
+    final String digits = PhoneFieldHelper.digitsOnly(
+      phoneNumber,
+      state.selectedCountry.countryCode,
+    );
     final bool valid = PhoneFieldHelper.isValid(
       digits,
       state.selectedCountry.countryCode,
