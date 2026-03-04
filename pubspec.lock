@@ -663,6 +663,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.0"
+  external_app_launcher:
+    dependency: "direct main"
+    description:
+      name: external_app_launcher
+      sha256: "5657341c5aa7bf7383efdf3e68db80cb3019e80afa9f1df3250c14818e844857"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.0.3"
   fake_async:
     dependency: transitive
     description:
@@ -1307,6 +1315,14 @@ packages:
       url: "https://github.com/AHED200/google_maps_place_picker_mb.git"
     source: git
     version: "3.1.2"
+  google_maps_url_extractor:
+    dependency: "direct main"
+    description:
+      name: google_maps_url_extractor
+      sha256: "1307b15334a5f536873b94eb4e2f3f8c6f37a6c75f8ef803253ac4dbc0d424c7"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.1"
   gradient_borders:
     dependency: "direct main"
     description:
@@ -1411,6 +1427,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.1"
+  iconsax_plus:
+    dependency: "direct main"
+    description:
+      name: iconsax_plus
+      sha256: e9e51b0652a1d3ceea5fedbfc2c1bb4ad432c2ceb7be7de2e30caf085678933c
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   image:
     dependency: transitive
     description:

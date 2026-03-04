@@ -125,6 +125,8 @@ dependencies:
   banner_widget:
     path: ../tp_flutter_packages/packages/widgets/banner_widget
   fluentui_system_icons: ^1.1.273
+  iconsax_plus: ^1.0.0
+  external_app_launcher: ^4.0.3
 
   # Networking Libraries
   dio: ^5.7.0
@@ -148,6 +150,7 @@ dependencies:
     path: ../flutter-terminal-sdk
   mixpanel_flutter: ^2.4.4
   posthog_flutter: ^5.6.0
+  google_maps_url_extractor: ^2.0.1
 
   # Core
   three_poles_core_app:
