@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -30,7 +30,6 @@ import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
-import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
@@ -69,7 +68,7 @@ class _LoginViewState extends State<LoginView> {
           }
           await AuthHelper.startAuthProcess(
             context: context,
-            phoneNumber: _phoneNumberController.text,
+            phoneNumber: state.phoneNumber ?? '',
             isPasswordExist: isUserHasPassword ?? false,
             authSettings: authSettings,
             onCancel: (_) =>
@@ -107,7 +106,7 @@ class _LoginViewState extends State<LoginView> {
                         OtpRoute(
                           verificationPurpose: VerificationPurpose.login,
                           dialCode: state.selectedCountry.phoneCode,
-                          phoneNumber: _phoneNumberController.text,
+                          phoneNumber: state.phoneNumber ?? '',
                           otp: data['otp'] ?? data['code'] ?? '',
                           objectId: data['object_id'] ?? '',
                         ),
@@ -207,9 +206,6 @@ class _LoginViewState extends State<LoginView> {
                         previous.selectedCountry != current.selectedCountry ||
                         previous.phoneNumber != current.phoneNumber,
                     builder: (BuildContext context, LoginState state) {
-                      final intl_countries.Country? selectedCountrySettings =
-                          state.selectedCountry.intlCountry;
-
                       return Directionality(
                         textDirection: TextDirection.ltr,
                         child: Form(
@@ -218,13 +214,10 @@ class _LoginViewState extends State<LoginView> {
                             controller: _phoneNumberController,
                             enabled: !state.loginStatus.isLoading,
                             keyboardType: TextInputType.phone,
-                            maxLength: selectedCountrySettings?.maxLength ?? 0,
-                            inputFormatters: <TextInputFormatter>[
-                              ...kPhoneNumberFormatter,
-                              PhonePasteFormatter(
-                                dialCode: state.selectedCountry.phoneCode,
-                              ),
-                            ],
+                            maxLength: PhoneFieldHelper.maxLength,
+                            inputFormatters: PhoneFieldHelper.getFormatters(
+                              state.selectedCountry.countryCode,
+                            ),
                             labelWidget: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
@@ -314,11 +307,10 @@ class _LoginViewState extends State<LoginView> {
                                 .validatePhoneNumber(value),
                             onEditingComplete: () => login(context, state),
                             validator: (String? value) =>
-                                FormValidator.phoneNumber(
+                                PhoneFieldHelper.validate(
                                   value: value,
-                                  length:
-                                      selectedCountrySettings?.maxLength ?? 0,
-                                  message: LocaleKeys
+                                  isoCode: state.selectedCountry.countryCode,
+                                  errorMessage: LocaleKeys
                                       .you_must_enter_the_phone_number_correctly
                                       .tr(),
                                 ),
@@ -352,9 +344,9 @@ class _LoginViewState extends State<LoginView> {
                         style: kElevatedOutlinedButtonTheme,
                         onPressed: state.loginStatus.isLoading
                             ? null
-                            : () => AutoRouter.of(context).push(
-                                OnboardingRoute(isCompleteAccount: false),
-                              ),
+                            : () => AutoRouter.of(
+                                context,
+                              ).push(OnboardingRoute(isCompleteAccount: false)),
                         child: Text(LocaleKeys.create_new_salon_account.tr()),
                       ),
                 ),

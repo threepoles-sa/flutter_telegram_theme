@@ -23,6 +23,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/modules/public_registration/cubit/public_registration_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
@@ -37,7 +38,6 @@ import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
-import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
@@ -129,10 +129,7 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
     );
   }
 
-  Future<void> _importFromContacts(
-    BuildContext context,
-    int phoneLength,
-  ) async {
+  Future<void> _importFromContacts(BuildContext context, String isoCode) async {
     try {
       await AppPermissionHelper.requestPermission(
         appPermission: AppPermission.contacts,
@@ -196,10 +193,11 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
                 .replaceAll(RegExp(r'[^\d+]'), '')
                 .replaceAll('+', '');
 
-            String phone = fullPhoneNumber;
-            if (phoneLength > 0 && phone.length > phoneLength) {
-              phone = phone.substring(phone.length - phoneLength);
-            }
+            // Default: extract NSN using the currently selected country
+            String phone = PhoneFieldHelper.extractNsn(
+              fullPhoneNumber,
+              isoCode,
+            );
 
             final intl_countries.Country? selectedCountry = intl_countries
                 .countries
@@ -213,11 +211,10 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
                 selectedCountry.dialCode,
               );
               if (parsedCountry != null) {
-                final int maxLength = parsedCountry.intlCountry?.maxLength ?? 0;
-                phone = fullPhoneNumber;
-                if (maxLength > 0 && phone.length > maxLength) {
-                  phone = phone.substring(phone.length - maxLength);
-                }
+                phone = PhoneFieldHelper.extractNsn(
+                  fullPhoneNumber,
+                  parsedCountry.countryCode,
+                );
                 if (context.mounted) {
                   context.read<PublicRegistrationCubit>().setSelectedCountry(
                     parsedCountry,
@@ -269,7 +266,7 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
           user: User(
             name: _nameController.text.trim(),
             dialCode: state.selectedCountry.phoneCode,
-            phoneNumber: _phoneController.text.trim(),
+            phoneNumber: state.phoneNumber ?? '',
             aveTime: '',
             nationality: state.national,
             roles: state.selectedRoles,
@@ -374,7 +371,7 @@ class _FormBody extends StatelessWidget {
   final bool isRtl;
   final TextTheme textTheme;
   final void Function(BuildContext) onOpenCountryPicker;
-  final Future<void> Function(BuildContext, int) onImportFromContacts;
+  final Future<void> Function(BuildContext, String) onImportFromContacts;
   final Future<void> Function(BuildContext, PublicRegistrationState) onSubmit;
   final void Function(PlatformFile) onImagePicked;
 
@@ -587,8 +584,6 @@ class _FormBody extends StatelessWidget {
                             p.selectedCountry != c.selectedCountry ||
                             p.currentFocusNode != c.currentFocusNode,
                     builder: (BuildContext ctx, PublicRegistrationState state) {
-                      final intl_countries.Country? countrySettings =
-                          state.selectedCountry.intlCountry;
                       return Directionality(
                         textDirection: TextDirection.ltr,
                         child: BorderlessTextField(
@@ -601,14 +596,11 @@ class _FormBody extends StatelessWidget {
                             onOpenCountryPicker(ctx);
                           },
                           keyboardType: TextInputType.phone,
-                          maxLength: countrySettings?.maxLength ?? 0,
+                          maxLength: PhoneFieldHelper.maxLength,
                           autoHideSuffix: true,
-                          inputFormatters: <TextInputFormatter>[
-                            ...kPhoneNumberFormatter,
-                            PhonePasteFormatter(
-                              dialCode: state.selectedCountry.phoneCode,
-                            ),
-                          ],
+                          inputFormatters: PhoneFieldHelper.getFormatters(
+                            state.selectedCountry.countryCode,
+                          ),
                           isFocused: state.currentFocusNode == 'phone',
                           errorText: LocaleKeys
                               .you_must_enter_the_phone_number_correctly
@@ -706,10 +698,10 @@ class _FormBody extends StatelessWidget {
                               .read<PublicRegistrationCubit>()
                               .setPhoneNumber(v),
                           validator: (String? value) =>
-                              FormValidator.phoneNumber(
+                              PhoneFieldHelper.validate(
                                 value: value,
-                                length: countrySettings?.maxLength ?? 0,
-                                message: LocaleKeys
+                                isoCode: state.selectedCountry.countryCode,
+                                errorMessage: LocaleKeys
                                     .you_must_enter_the_phone_number_correctly
                                     .tr(),
                               ),
@@ -846,8 +838,6 @@ class _FormBody extends StatelessWidget {
           top: false,
           child: BlocBuilder<PublicRegistrationCubit, PublicRegistrationState>(
             builder: (BuildContext ctx, PublicRegistrationState state) {
-              final intl_countries.Country? countrySettings =
-                  state.selectedCountry.intlCountry;
               return Row(
                 spacing: 16,
                 children: <Widget>[
@@ -874,7 +864,7 @@ class _FormBody extends StatelessWidget {
                             ? null
                             : () => onImportFromContacts(
                                 ctx,
-                                countrySettings?.maxLength ?? 0,
+                                state.selectedCountry.countryCode,
                               ),
                       ),
                     ),
