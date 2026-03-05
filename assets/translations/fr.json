@@ -1696,6 +1696,7 @@
     "activate_subscription": "Activate subscription",
     "packages": "Eid campaign packages",
     "you_must_select_a_package": "Vous devez sélectionner un forfait",
+    "you_have_already_subscribed_to_this_package": "Vous êtes déjà abonné à ce forfait",
     "package_on_us": "Forfait de l'Aïd — offert",
     "package_half_on_us": "Forfait de l'Aïd — moitié offert",
     "package_savings": "Forfait économies de l'Aïd",

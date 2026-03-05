@@ -1694,6 +1694,7 @@
     "activate_subscription": "Activate subscription",
     "packages": "Eid campaign packages",
     "you_must_select_a_package": "Kinahanglan nimo pilion ang usa ka package",
+    "you_have_already_subscribed_to_this_package": "Naka-subscribe ka na niining pakete",
     "package_on_us": "Libre nga pakete sa Eid",
     "package_half_on_us": "Kinatunga nga libre nga pakete sa Eid",
     "package_savings": "Pakete sa pagtipid sa Eid",

@@ -1696,6 +1696,7 @@
     "activate_subscription": "Activate subscription",
     "packages": "Eid campaign packages",
     "you_must_select_a_package": "Bir paket seçmelisiniz",
+    "you_have_already_subscribed_to_this_package": "Bu pakete zaten abone oldunuz",
     "package_on_us": "Bayram Paketi — Bizden",
     "package_half_on_us": "Bayram Paketi — Yarısı Bizden",
     "package_savings": "Bayram Tasarruf Paketi",

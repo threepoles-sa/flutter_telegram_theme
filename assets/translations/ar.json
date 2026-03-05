@@ -1754,6 +1754,7 @@
     "activate_subscription": "تفعيل الإشتراك",
     "packages": "باقات حملة العيد",
     "you_must_select_a_package": "يجب عليك اختيار باقة",
+    "you_have_already_subscribed_to_this_package": "لقد قمت بالفعل بالاشتراك في هذه الباقة",
     "package_on_us": "باقة العيد علينا",
     "package_half_on_us": "باقة نصها علينا",
     "package_savings": "باقة توفير العيد",

@@ -212,8 +212,11 @@ class _CampaignViewState extends State<CampaignView> {
                   if (!context.mounted) {
                     return;
                   }
-                  if (err != null) {
-                    CustomSnackBar.error(context, message: err);
+                  if (err.isBlank) {
+                    CustomSnackBar.error(
+                      context,
+                      message: err ?? LocaleKeys.error_happened.tr(),
+                    );
                   } else {
                     CustomSnackBar.successful(
                       context,
@@ -253,6 +256,13 @@ class _CampaignViewState extends State<CampaignView> {
           CustomSnackBar.warning(
             context,
             message: LocaleKeys.campaign_you_must_select_a_package.tr(),
+          );
+        } else if (currentCatId == profile?.selectedCategory?.id) {
+          CustomSnackBar.warning(
+            context,
+            message: LocaleKeys
+                .campaign_you_have_already_subscribed_to_this_package
+                .tr(),
           );
         } else {
           context.appRouter.maybePop(currentCatId);

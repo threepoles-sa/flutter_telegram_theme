@@ -1756,6 +1756,7 @@
     "activate_subscription": "Activate subscription",
     "packages": "Eid campaign packages",
     "you_must_select_a_package": "You must select a package",
+    "you_have_already_subscribed_to_this_package": "You have already subscribed to this package",
     "package_on_us": "Eid package — on us",
     "package_half_on_us": "Eid package — half on us",
     "package_savings": "Eid savings package",
