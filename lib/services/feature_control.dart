@@ -214,6 +214,11 @@ class Features {
   /// Promotional URL for the campaign (string).
   static String? campaignPromotionalUrl() =>
       remote.getFeatureString('campaign_promotional_url');
+
+  /// URL for salons Eid campaign (string). This feature is used by the
+  /// campaign module when constructing Eid-specific links.
+  static String? salonsEidCampaignUrl() =>
+      remote.getFeatureString('salons_eid_campaign_url');
 }
 
 extension FeatureControlExtension on FeatureControl {
@@ -240,4 +245,8 @@ extension FeatureControlExtension on FeatureControl {
   /// Campaign promotional link (if provided)
   String? get campaignPromotionalUrl =>
       getFeatureString('campaign_promotional_url');
+
+  /// Salons Eid campaign URL (string) from remote config.
+  String? get salonsEidCampaignUrl =>
+      getFeatureString('salons_eid_campaign_url');
 }

@@ -12,11 +12,20 @@ class CampaignTypeCard extends StatelessWidget {
   final String currency;
   final bool isSelected;
 
+  /// Optional custom border for the card. If null, a default based on
+  /// `isSelected` is used.
+  final Border? border;
+
+  /// Optional custom border radius. Defaults to `kDefaultRadius`.
+  final BorderRadius? borderRadius;
+
   const CampaignTypeCard({
     required this.type,
     required this.currency,
     required this.isSmall,
     this.isSelected = false,
+    this.border,
+    this.borderRadius,
     super.key,
   });
 
@@ -107,15 +116,12 @@ class CampaignTypeCard extends StatelessWidget {
             Expanded(
               child: RichText(
                 text: TextSpan(
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: kBlackColor,
-                  ),
+                  style: textTheme.bodyMedium?.copyWith(color: kBlackColor),
                   children: <InlineSpan>[
                     TextSpan(text: LocaleKeys.campaign_publish_video.tr()),
                     const WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
                       child: Padding(
-                        padding: EdgeInsets.only(left: 4.0),
+                        padding: EdgeInsetsDirectional.only(start: 4.0),
                         child: SubscriptionBadge(
                           hasSubscription: true,
                           iconSize: 8,
@@ -145,11 +151,13 @@ class CampaignTypeCard extends StatelessWidget {
       curve: Curves.easeInOut,
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
-        borderRadius: kDefaultRadius,
-        border: Border.all(
-          color: isSelected ? kPrimaryColor : kBlackColor700,
-          width: isSelected ? 2 : 1,
-        ),
+        borderRadius: borderRadius ?? kDefaultRadius,
+        border:
+            border ??
+            Border.all(
+              color: isSelected ? kPrimaryColor : kBlackColor700,
+              width: isSelected ? 2 : 1,
+            ),
         color: isSelected
             ? kPrimaryColor.withValues(alpha: 0.05)
             : Colors.transparent,

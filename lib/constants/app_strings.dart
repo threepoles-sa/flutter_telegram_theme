@@ -95,11 +95,15 @@ final class AppStrings {
   static const String notificationsIcon =
       'assets/images/icons/notifications.svg';
   static const String calendarIcon = 'assets/images/icons/calendar.svg';
-  static const String tiktokLogoIcon = 'assets/images/icons/streamline-logos_tiktok-logo-block.svg';
+  static const String tiktokLogoIcon =
+      'assets/images/icons/streamline-logos_tiktok-logo-block.svg';
   static const String eidCampaignIcon = 'assets/images/eid_campaign.png';
-  static const String eidCampaignBanner = 'assets/images/eid_campaign_banner.png';
-  static const String eidEnabledCampaignBanner = 'assets/images/eid_enabled_campaign_banner.png';
-  static const String eidCampaignPlaceholder = 'assets/images/eid_campaign_placeholder.svg';
+  static const String eidCampaignBanner =
+      'assets/images/eid_campaign_banner.png';
+  static const String eidEnabledCampaignBanner =
+      'assets/images/eid_enabled_campaign_banner.png';
+  static const String eidCampaignPlaceholder =
+      'assets/images/eid_campaign_placeholder.svg';
 
   // Added icons
   static const String groupIcon = 'assets/images/icons/group.svg';
@@ -112,6 +116,8 @@ final class AppStrings {
       'assets/images/icons/terms_conditions.svg';
   static const String carbonHazeNightIcon =
       'assets/images/icons/carbon_haze-night.svg';
+  static const String rearrangeIcon =
+      'assets/images/icons/rearrange-svgrepo-com.svg';
 
   // New icons
   static const String reportProblemIcon =

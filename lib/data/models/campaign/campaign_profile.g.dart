@@ -178,3 +178,19 @@ const _$CampaignTypeEnumMap = {
   CampaignType.standard: 50,
   CampaignType.basic: 25,
 };
+
+_CampaignMediaRequest _$CampaignMediaRequestFromJson(
+  Map<String, dynamic> json,
+) => _CampaignMediaRequest(
+  id: _stringFromDynamic(json['id']),
+  note: json['note'] as String?,
+  mediaUrl: json['media_url'] as String?,
+);
+
+Map<String, dynamic> _$CampaignMediaRequestToJson(
+  _CampaignMediaRequest instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'note': instance.note,
+  'media_url': instance.mediaUrl,
+};

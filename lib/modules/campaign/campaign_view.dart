@@ -31,7 +31,9 @@ import 'package:salon_template/modules/campaign/widgets/gradient_linear_progress
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/summary_stats_card.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
@@ -49,12 +51,13 @@ class CampaignView extends StatefulWidget {
 }
 
 class _CampaignViewState extends State<CampaignView> {
+  final GlobalKey _typeSelectionKey = GlobalKey();
   final EasyRefreshController _easyRefreshController = EasyRefreshController();
   final AppServices appServices = GetIt.I<AppServices>();
   final String currency =
       GetIt.I<UserSettingsCubit>().state.salonSettings?.currency.code ?? '';
-  final bool isManagingCampaignsEnabled =
-      FeatureControl.instance.isCampaignEnabled;
+  final FeatureControl featureControl = FeatureControl.instance;
+  late final bool isManagingCampaignsEnabled = featureControl.isCampaignEnabled;
 
   @override
   void dispose() {
@@ -71,7 +74,7 @@ class _CampaignViewState extends State<CampaignView> {
       title: LocaleKeys.campaign_cancel.tr(),
       widget: (BuildContext sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
           // Warning image.
           const Spacer(),
@@ -170,7 +173,8 @@ class _CampaignViewState extends State<CampaignView> {
         cubit.state.selectedCategoryId ?? profile?.selectedCategory?.id;
 
     final List<CampaignCategory> categories =
-        cubit.state.availableCampaigns?.first.categories ?? <CampaignCategory>[];
+        cubit.state.availableCampaigns?.first.categories ??
+        <CampaignCategory>[];
 
     final dynamic result = await CustomBottomSheet.show(
       context,
@@ -190,35 +194,32 @@ class _CampaignViewState extends State<CampaignView> {
       widget: (BuildContext sheetContext) => StatefulBuilder(
         builder:
             (BuildContext context, void Function(void Function()) setState) =>
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      spacing: 12,
-                      mainAxisSize: MainAxisSize.min,
-                      children: categories
-                          .map(
-                            (CampaignCategory cat) => InkWell(
-                              onTap: () {
-                                setState(() => currentCatId = cat.id);
-                              },
-                              child: CampaignTypeCard(
-                                isSmall: false,
-                                // convert percent to type for styling
-                                type: CampaignType.values.firstWhere(
-                                  (CampaignType t) =>
-                                      t.discountPercentage ==
-                                      cat.discountPercent?.toInt(),
-                                  orElse: () => CampaignType.basic,
-                                ),
-                                currency: currency,
-                                isSelected: cat.id == currentCatId,
+                SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    spacing: 12,
+                    mainAxisSize: MainAxisSize.min,
+                    children: categories
+                        .map(
+                          (CampaignCategory cat) => InkWell(
+                            onTap: () {
+                              setState(() => currentCatId = cat.id);
+                            },
+                            child: CampaignTypeCard(
+                              isSmall: false,
+                              // convert percent to type for styling
+                              type: CampaignType.values.firstWhere(
+                                (CampaignType t) =>
+                                    t.discountPercentage ==
+                                    cat.discountPercent?.toInt(),
+                                orElse: () => CampaignType.basic,
                               ),
+                              currency: currency,
+                              isSelected: cat.id == currentCatId,
                             ),
-                          )
-                          .toList(),
-                    ),
+                          ),
+                        )
+                        .toList(),
                   ),
                 ),
       ),
@@ -406,6 +407,34 @@ class _CampaignViewState extends State<CampaignView> {
     final ColorScheme colorScheme = theme.colorScheme;
     final TextTheme textTheme = theme.textTheme;
 
+    // compute radii for selected card and change button
+    final BorderRadius cardRadius = context.isRtl
+        ? const BorderRadius.only(
+            topLeft: Radius.circular(0),
+            bottomLeft: Radius.circular(0),
+            topRight: Radius.circular(16),
+            bottomRight: Radius.circular(16),
+          )
+        : const BorderRadius.only(
+            topLeft: Radius.circular(16),
+            bottomLeft: Radius.circular(16),
+            topRight: Radius.circular(0),
+            bottomRight: Radius.circular(0),
+          );
+    final BorderRadius buttonRadius = context.isRtl
+        ? const BorderRadius.only(
+            topLeft: Radius.circular(16),
+            bottomLeft: Radius.circular(16),
+            topRight: Radius.circular(0),
+            bottomRight: Radius.circular(0),
+          )
+        : const BorderRadius.only(
+            topLeft: Radius.circular(0),
+            bottomLeft: Radius.circular(0),
+            topRight: Radius.circular(16),
+            bottomRight: Radius.circular(16),
+          );
+
     return MultiBlocProvider(
       providers: <SingleChildWidget>[
         BlocProvider<CampaignCubit>(
@@ -528,197 +557,126 @@ class _CampaignViewState extends State<CampaignView> {
 
                                       _buildProgressBar(textTheme, colorScheme),
 
-                                      // Campaign statistics
-                                      BlocBuilder<CampaignCubit, CampaignState>(
-                                        buildWhen:
-                                            (
-                                              CampaignState previous,
-                                              CampaignState current,
-                                            ) =>
-                                                previous.statsStatus !=
-                                                    current.statsStatus ||
-                                                previous.stats != current.stats,
-                                        builder: (BuildContext context, CampaignState state) {
-                                          final CampaignStats? stats =
-                                              state.stats;
-
-                                          if (state.statsStatus.isLoading &&
-                                              stats == null) {
-                                            return Skeletonizer(
-                                              enabled: true,
-                                              child: Column(
-                                                spacing: 10,
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: <Widget>[
-                                                  Container(
-                                                    width: 120,
-                                                    height: 22,
-                                                    color: Colors.white,
-                                                  ),
-                                                  const SummaryStatsCard(
-                                                    children: <SummaryStatTile>[
-                                                      SummaryStatTile(
-                                                        iconWidget: SizedBox(
-                                                          width: 18,
-                                                          height: 18,
-                                                        ),
-                                                        value: '00000',
-                                                        label: '...',
-                                                      ),
-                                                      SummaryStatTile(
-                                                        iconWidget: SizedBox(
-                                                          width: 18,
-                                                          height: 18,
-                                                        ),
-                                                        value: '00000',
-                                                        label: '...',
-                                                      ),
-                                                      SummaryStatTile(
-                                                        iconWidget: SizedBox(
-                                                          width: 18,
-                                                          height: 18,
-                                                        ),
-                                                        value: '00000',
-                                                        label: '...',
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
+                                      // Campaign salons
+                                      PatternGrid(
+                                        children: <Widget>[
+                                          PatternGridTile(
+                                            border: Border.all(
+                                              color: colorScheme.tertiary,
+                                            ),
+                                            iconWidget: Center(
+                                              child: SvgPicture.asset(
+                                                AppStrings.mapBeautySalonIcon,
+                                                width: 18,
+                                                height: 18,
                                               ),
-                                            );
-                                          }
-
-                                          return stats == null
-                                              ? kEmptyWidget
-                                              : Column(
-                                                  spacing: 10,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: <Widget>[
-                                                    Text(
-                                                      LocaleKeys.statistics
-                                                          .tr(),
-                                                      style: const TextStyle(
-                                                        fontSize: 25,
-                                                      ),
+                                            ),
+                                            title: LocaleKeys
+                                                .campaign_eid_page_description
+                                                .tr(),
+                                            onTap: () {
+                                              try {
+                                                final String?
+                                                salonsEidCampaignUrl =
+                                                    featureControl
+                                                        .salonsEidCampaignUrl;
+                                                if (salonsEidCampaignUrl !=
+                                                    null) {
+                                                  launchUrl(
+                                                    Uri.parse(
+                                                      salonsEidCampaignUrl,
                                                     ),
-                                                    SummaryStatsCard(
-                                                      moreButton: TextButton(
-                                                        onPressed: () => context
-                                                            .appRouter
-                                                            .navigate(
-                                                              const ReportsRoute(),
-                                                            ),
-                                                        style: TextButton.styleFrom(
-                                                          padding:
-                                                              EdgeInsets.zero,
-                                                          minimumSize:
-                                                              const Size(0, 60),
-                                                          tapTargetSize:
-                                                              MaterialTapTargetSize
-                                                                  .shrinkWrap,
-                                                          foregroundColor:
-                                                              colorScheme
-                                                                  .onSurface,
-                                                        ),
-                                                        child: Row(
-                                                          mainAxisSize:
-                                                              MainAxisSize.min,
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          children: <Widget>[
-                                                            Text(
-                                                              LocaleKeys
-                                                                  .more_reports
-                                                                  .tr(),
-                                                              style: theme
-                                                                  .textTheme
-                                                                  .bodyMedium,
-                                                            ),
+                                                    mode: LaunchMode
+                                                        .externalApplication,
+                                                  );
+                                                }
+                                              } catch (e) {
+                                                logger.e(
+                                                  'Error launching salons Eid campaign URL',
+                                                  error: e,
+                                                );
+                                                Sentry.captureException(
+                                                  'Error launching salons Eid campaign URL\n$e',
+                                                );
+                                              }
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                      kGap20,
 
-                                                            const Icon(
-                                                              Icons
-                                                                  .chevron_right,
-                                                              size: 20,
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                      children: <SummaryStatTile>[
-                                                        SummaryStatTile(
-                                                          iconWidget:
-                                                              SvgPicture.asset(
-                                                                AppStrings
-                                                                    .peopleIcon,
-                                                                width: 18,
-                                                                height: 18,
-                                                                colorFilter:
-                                                                    const ColorFilter.mode(
-                                                                      Colors
-                                                                          .black,
-                                                                      BlendMode
-                                                                          .srcIn,
-                                                                    ),
-                                                              ),
-                                                          value: stats
-                                                              .visitsCount
-                                                              .toString(),
-                                                          label: LocaleKeys
-                                                              .campaign_visits_count
-                                                              .tr(),
-                                                        ),
-                                                        SummaryStatTile(
-                                                          iconWidget: SvgPicture.asset(
-                                                            AppStrings
-                                                                .calendarIcon,
-                                                            width: 18,
-                                                            height: 18,
-                                                            colorFilter:
-                                                                const ColorFilter.mode(
-                                                                  Colors.black,
-                                                                  BlendMode
-                                                                      .srcIn,
-                                                                ),
-                                                          ),
-                                                          value: stats
-                                                              .bookingsCount
-                                                              .toString(),
-                                                          label: LocaleKeys
-                                                              .campaign_bookings_count
-                                                              .tr(),
-                                                        ),
-                                                        SummaryStatTile(
-                                                          iconWidget:
-                                                              SvgPicture.asset(
-                                                                AppStrings
-                                                                    .sarIcon,
-                                                                width: 18,
-                                                                height: 18,
-                                                                colorFilter:
-                                                                    const ColorFilter.mode(
-                                                                      Colors
-                                                                          .black,
-                                                                      BlendMode
-                                                                          .srcIn,
-                                                                    ),
-                                                              ),
-                                                          value: stats
-                                                              .revenueTotal
-                                                              .toString(),
-                                                          label: LocaleKeys
-                                                              .campaign_revenue_total
-                                                              .tr(),
-                                                        ),
-                                                      ],
+                                      // show selected campaign type and allow changing it
+                                      Text(
+                                        LocaleKeys
+                                            .campaign_discount_type_participating
+                                            .tr(),
+                                        style: const TextStyle(fontSize: 25),
+                                      ),
+                                      kGap10,
+
+                                      IntrinsicHeight(
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: <Widget>[
+                                            Expanded(
+                                              child: CampaignTypeCard(
+                                                type: profile.type,
+                                                currency: currency,
+                                                isSmall: false,
+                                                borderRadius: cardRadius,
+                                              ),
+                                            ),
+                                            GestureDetector(
+                                              onTap: () =>
+                                                  _onChangeType(context),
+                                              child: Container(
+                                                height: double.infinity,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 6,
+                                                    ),
+                                                constraints:
+                                                    const BoxConstraints(
+                                                      minWidth: 100,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  border: Border.all(
+                                                    color: colorScheme.tertiary,
+                                                    width: 1,
+                                                  ),
+                                                  borderRadius: buttonRadius,
+                                                ),
+                                                child: Column(
+                                                  spacing: 8,
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.center,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: <Widget>[
+                                                    SvgPicture.asset(
+                                                      AppStrings.rearrangeIcon,
+                                                      width: 22,
+                                                      height: 22,
+                                                    ),
+                                                    Text(
+                                                      LocaleKeys
+                                                          .campaign_change_discount_type
+                                                          .tr(),
+                                                      style:
+                                                          textTheme.bodyLarge,
                                                     ),
                                                   ],
-                                                );
-                                        },
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                      kGap30,
-
+                                      kGap20,
+                                      
                                       // Campaign promotional URL
                                       BlocSelector<
                                         CampaignCubit,
@@ -942,29 +900,258 @@ class _CampaignViewState extends State<CampaignView> {
                                       ),
                                       kGap20,
 
-                                      // Campaign note
+                                      // Campaign statistics
+                                      BlocBuilder<CampaignCubit, CampaignState>(
+                                        buildWhen:
+                                            (
+                                              CampaignState previous,
+                                              CampaignState current,
+                                            ) =>
+                                                previous.statsStatus !=
+                                                    current.statsStatus ||
+                                                previous.stats != current.stats,
+                                        builder: (BuildContext context, CampaignState state) {
+                                          final CampaignStats? stats =
+                                              state.stats;
+
+                                          if (state.statsStatus.isLoading &&
+                                              stats == null) {
+                                            return Skeletonizer(
+                                              enabled: true,
+                                              child: Column(
+                                                spacing: 10,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: <Widget>[
+                                                  Container(
+                                                    width: 120,
+                                                    height: 22,
+                                                    color: Colors.white,
+                                                  ),
+                                                  const SummaryStatsCard(
+                                                    children: <SummaryStatTile>[
+                                                      SummaryStatTile(
+                                                        iconWidget: SizedBox(
+                                                          width: 18,
+                                                          height: 18,
+                                                        ),
+                                                        value: '00000',
+                                                        label: '...',
+                                                      ),
+                                                      SummaryStatTile(
+                                                        iconWidget: SizedBox(
+                                                          width: 18,
+                                                          height: 18,
+                                                        ),
+                                                        value: '00000',
+                                                        label: '...',
+                                                      ),
+                                                      SummaryStatTile(
+                                                        iconWidget: SizedBox(
+                                                          width: 18,
+                                                          height: 18,
+                                                        ),
+                                                        value: '00000',
+                                                        label: '...',
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+
+                                          return stats == null
+                                              ? kEmptyWidget
+                                              : Column(
+                                                  spacing: 10,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: <Widget>[
+                                                    Text(
+                                                      LocaleKeys.statistics
+                                                          .tr(),
+                                                      style: const TextStyle(
+                                                        fontSize: 25,
+                                                      ),
+                                                    ),
+                                                    SummaryStatsCard(
+                                                      moreButton: TextButton(
+                                                        onPressed: () => context
+                                                            .appRouter
+                                                            .navigate(
+                                                              const ReportsRoute(),
+                                                            ),
+                                                        style: TextButton.styleFrom(
+                                                          padding:
+                                                              EdgeInsets.zero,
+                                                          minimumSize:
+                                                              const Size(0, 60),
+                                                          tapTargetSize:
+                                                              MaterialTapTargetSize
+                                                                  .shrinkWrap,
+                                                          foregroundColor:
+                                                              colorScheme
+                                                                  .onSurface,
+                                                        ),
+                                                        child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          children: <Widget>[
+                                                            Text(
+                                                              LocaleKeys
+                                                                  .more_reports
+                                                                  .tr(),
+                                                              style: theme
+                                                                  .textTheme
+                                                                  .bodyMedium,
+                                                            ),
+
+                                                            const Icon(
+                                                              Icons
+                                                                  .chevron_right,
+                                                              size: 20,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      children: <SummaryStatTile>[
+                                                        SummaryStatTile(
+                                                          iconWidget:
+                                                              SvgPicture.asset(
+                                                                AppStrings
+                                                                    .peopleIcon,
+                                                                width: 18,
+                                                                height: 18,
+                                                                colorFilter:
+                                                                    const ColorFilter.mode(
+                                                                      Colors
+                                                                          .black,
+                                                                      BlendMode
+                                                                          .srcIn,
+                                                                    ),
+                                                              ),
+                                                          value: stats
+                                                              .visitsCount
+                                                              .toString(),
+                                                          label: LocaleKeys
+                                                              .campaign_visits_count
+                                                              .tr(),
+                                                        ),
+                                                        SummaryStatTile(
+                                                          iconWidget: SvgPicture.asset(
+                                                            AppStrings
+                                                                .calendarIcon,
+                                                            width: 18,
+                                                            height: 18,
+                                                            colorFilter:
+                                                                const ColorFilter.mode(
+                                                                  Colors.black,
+                                                                  BlendMode
+                                                                      .srcIn,
+                                                                ),
+                                                          ),
+                                                          value: stats
+                                                              .bookingsCount
+                                                              .toString(),
+                                                          label: LocaleKeys
+                                                              .campaign_bookings_count
+                                                              .tr(),
+                                                        ),
+                                                        SummaryStatTile(
+                                                          iconWidget:
+                                                              SvgPicture.asset(
+                                                                AppStrings
+                                                                    .sarIcon,
+                                                                width: 18,
+                                                                height: 18,
+                                                                colorFilter:
+                                                                    const ColorFilter.mode(
+                                                                      Colors
+                                                                          .black,
+                                                                      BlendMode
+                                                                          .srcIn,
+                                                                    ),
+                                                              ),
+                                                          value: stats
+                                                              .revenueTotal
+                                                              .toString(),
+                                                          label: LocaleKeys
+                                                              .campaign_revenue_total
+                                                              .tr(),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                );
+                                        },
+                                      ),
+                                      kGap30,
+
+                                      // // Campaign note
+                                      // Center(
+                                      //   child: RichText(
+                                      //     softWrap: true,
+                                      //     textAlign: TextAlign.center,
+                                      //     text: TextSpan(
+                                      //       // style: const TextStyle(fontSize: 16),
+                                      //       // text: LocaleKeys.campaign_discount.tr(),
+                                      //       children: <TextSpan>[
+                                      //         TextSpan(
+                                      //           text:
+                                      //               '${LocaleKeys.campaign_note.tr()}: ',
+                                      //           style: textTheme.bodyLarge
+                                      //               ?.copyWith(
+                                      //                 fontWeight:
+                                      //                     FontWeight.w500,
+                                      //               ),
+                                      //         ),
+                                      //         TextSpan(
+                                      //           text: LocaleKeys
+                                      //               .campaign_discount_once
+                                      //               .tr(),
+                                      //           style: textTheme.bodyLarge,
+                                      //         ),
+                                      //       ],
+                                      //     ),
+                                      //   ),
+                                      // ),
+                                      kGap20,
+
+                                      // Cancel campaign
                                       Center(
-                                        child: RichText(
-                                          softWrap: true,
-                                          textAlign: TextAlign.center,
-                                          text: TextSpan(
-                                            // style: const TextStyle(fontSize: 16),
-                                            // text: LocaleKeys.campaign_discount.tr(),
-                                            children: <TextSpan>[
-                                              TextSpan(
-                                                text:
-                                                    '${LocaleKeys.campaign_note.tr()}: ',
+                                        child: TextButton(
+                                          onPressed: () async {
+                                            if (state.cancelStatus.isLoading ||
+                                                state
+                                                    .changeTypeStatus
+                                                    .isLoading) {
+                                              return;
+                                            }
+                                            _onCancel(context);
+                                          },
+                                          child: Row(
+                                            spacing: 6,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: <Widget>[
+                                              const Icon(
+                                                Icons.logout,
+                                                size: 20,
+                                                color: kRedColor,
+                                              ),
+                                              Text(
+                                                LocaleKeys.campaign_withdraw
+                                                    .tr(),
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w500,
+                                                      color: kRedColor,
                                                     ),
-                                              ),
-                                              TextSpan(
-                                                text: LocaleKeys
-                                                    .campaign_discount_once
-                                                    .tr(),
-                                                style: textTheme.bodyLarge,
                                               ),
                                             ],
                                           ),
@@ -1001,6 +1188,7 @@ class _CampaignViewState extends State<CampaignView> {
                                       Text(
                                         LocaleKeys.campaign_choose_discount_type
                                             .tr(),
+                                        key: _typeSelectionKey,
                                         style: const TextStyle(fontSize: 25),
                                       ),
                                       kGap10,
@@ -1032,8 +1220,8 @@ class _CampaignViewState extends State<CampaignView> {
                                                       Expanded(
                                                         child: CampaignTypeCard(
                                                           isSmall: true,
-                                                          type:
-                                                              CampaignType.basic,
+                                                          type: CampaignType
+                                                              .basic,
                                                           currency: currency,
                                                           isSelected: false,
                                                         ),
@@ -1070,8 +1258,10 @@ class _CampaignViewState extends State<CampaignView> {
                                                   ?.toList() ??
                                               <CampaignCategory>[];
                                           if (categories.isEmpty) {
-                                            return const Text(
-                                              'No packages available',
+                                            return Text(
+                                              LocaleKeys
+                                                  .campaign_no_packages_available
+                                                  .tr(),
                                             );
                                           }
 

@@ -173,3 +173,19 @@ abstract class CampaignProfile with _$CampaignProfile {
     });
   }
 }
+
+// -----------------------------------------------------------------------------
+// Additional campaign-related models
+// -----------------------------------------------------------------------------
+
+@freezed
+abstract class CampaignMediaRequest with _$CampaignMediaRequest {
+  const factory CampaignMediaRequest({
+    @JsonKey(fromJson: _stringFromDynamic) required String id,
+    String? note,
+    @JsonKey(name: 'media_url') String? mediaUrl,
+  }) = _CampaignMediaRequest;
+
+  factory CampaignMediaRequest.fromJson(Map<String, dynamic> json) =>
+      _$CampaignMediaRequestFromJson(json);
+}

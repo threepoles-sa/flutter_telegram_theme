@@ -1764,9 +1764,12 @@
     "priority": "أولوية الظهور في الصفحات",
     "subscribe": "اشتراك",
     "withdraw": "الإنسحاب من الحملة",
+    "campaign_no_packages_available": "لا توجد باقات متاحة",
     "change_type": "تغيير النوع",
     "eid_page_description": "صفحة حملة العيد علينا",
     "eid_initiative_description": "هي مبادرة موسمية لزيادة الحجوزات وتعزيز ظهور الصالونات داخل التطبيق خلال فترة العيد تتضمن الحملة خصومات متفاوتة (100%، 50%، 25%) بهدف جذب عملاء جدد ورفع معدل الإقبال في موسم الذروة.",
-    "choose_discount_type": "اختر نوع الخصم للمشاركة به"
+    "choose_discount_type": "اختر نوع الخصم للمشاركة به",
+    "discount_type_participating": "نوع الخصم المشاركة به",
+    "change_discount_type": "تغيير"
   }
 }

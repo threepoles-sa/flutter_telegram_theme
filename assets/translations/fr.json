@@ -1700,15 +1700,18 @@
     "package_half_on_us": "Forfait de l'Aïd — moitié offert",
     "package_savings": "Forfait économies de l'Aïd",
     "maximum": "Maximum",
-    "discount": "Discount",
-    "free_months": "{} months free subscription",
-    "publish_video": "Publish a promotional video for your salon",
-    "priority": "Priority appearance on pages",
-    "subscribe": "Subscribe",
-    "withdraw": "Withdraw from campaign",
-    "change_type": "Change type",
-    "eid_page_description": "Eid campaign page on us",
-    "eid_initiative_description": "This is a seasonal initiative to increase bookings and boost salon visibility within the app during Eid. The campaign includes varying discounts (100%, 50%, 25%) aimed at attracting new customers and raising turnout during peak season.",
-    "choose_discount_type": "Choose discount type to participate"
+    "discount": "Remise",
+    "free_months": "{} mois d'abonnement gratuit",
+    "publish_video": "Publier une vidéo promotionnelle pour votre salon",
+    "priority": "Priorité d'apparition sur les pages",
+    "subscribe": "S'abonner",
+    "withdraw": "Se retirer de la campagne",
+    "campaign_no_packages_available": "Aucun paquet disponible",
+    "change_type": "Changer le type",
+    "eid_page_description": "Page de la campagne de l'Aïd à notre charge",
+    "eid_initiative_description": "Il s'agit d'une initiative saisonnière visant à augmenter les réservations et à améliorer la visibilité des salons dans l'application pendant l'Aïd. La campagne comprend des remises variables (100 %, 50 %, 25 %) visant à attirer de nouveaux clients et à augmenter la fréquentation pendant la haute saison.",
+    "choose_discount_type": "Choisissez le type de remise pour participer",
+    "discount_type_participating": "Type de remise participant",
+    "change_discount_type": "Changer"
   }
 }

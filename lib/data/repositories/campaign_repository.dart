@@ -14,15 +14,15 @@ class CampaignRepository extends AbstractRepository {
   });
 
   Future<Either<ApiException, CampaignProfile>> getProfile() async {
-    // // DEBUG: return dummy data for testing (remove this block to hit network)
-    // return Right<ApiException, CampaignProfile>(
-    //   CampaignProfile(
-    //     enabled: true,
-    //     type: CampaignType.basic,
-    //     remainingTime: const Duration(hours: 2),
-    //     totalDuration: const Duration(hours: 24),
-    //   ),
-    // );
+    // DEBUG: return dummy data for testing (remove this block to hit network)
+    return Right<ApiException, CampaignProfile>(
+      CampaignProfile(
+        enabled: true,
+        type: CampaignType.basic,
+        remainingTime: const Duration(hours: 2),
+        totalDuration: const Duration(hours: 24),
+      ),
+    );
 
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();

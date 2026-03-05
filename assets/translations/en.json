@@ -1766,9 +1766,12 @@
     "priority": "Priority appearance on pages",
     "subscribe": "Subscribe",
     "withdraw": "Withdraw from campaign",
+    "campaign_no_packages_available": "No packages available",
     "change_type": "Change type",
     "eid_page_description": "Eid campaign page on us",
     "eid_initiative_description": "This is a seasonal initiative to increase bookings and boost salon visibility within the app during Eid. The campaign includes varying discounts (100%, 50%, 25%) aimed at attracting new customers and raising turnout during peak season.",
-    "choose_discount_type": "Choose discount type to participate"
+    "choose_discount_type": "Choose discount type to participate",
+    "discount_type_participating": "Discount type participating in",
+    "change_discount_type": "Change"
   }
 }
