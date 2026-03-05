@@ -5,10 +5,12 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cross_file/cross_file.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -35,6 +37,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -46,11 +49,18 @@ class CampaignView extends StatefulWidget {
 }
 
 class _CampaignViewState extends State<CampaignView> {
+  final EasyRefreshController _easyRefreshController = EasyRefreshController();
   final AppServices appServices = GetIt.I<AppServices>();
   final String currency =
       GetIt.I<UserSettingsCubit>().state.salonSettings?.currency.code ?? '';
   final bool isManagingCampaignsEnabled =
       FeatureControl.instance.isCampaignEnabled;
+
+  @override
+  void dispose() {
+    _easyRefreshController.dispose();
+    super.dispose();
+  }
 
   Future<void> _onCancel(BuildContext context) async {
     final TextTheme textTheme = context.textTheme;
@@ -216,18 +226,14 @@ class _CampaignViewState extends State<CampaignView> {
     final String? choiceCat = result as String?;
 
     if (choiceCat != null && choiceCat != profile?.selectedCategory?.id) {
-      await cubit.changeCampaignCategory(choiceCat);
-      final CampaignState newState = cubit.state;
-      if (newState.changeTypeStatus == RequestStatus.success) {
+      final String? err = await cubit.changeCampaignCategory(choiceCat);
+      if (err == null) {
         CustomSnackBar.successful(
           context,
           message: LocaleKeys.campaign_change.tr(),
         );
-      } else if (newState.changeTypeStatus == RequestStatus.failure) {
-        CustomSnackBar.error(
-          context,
-          message: newState.errorMessage ?? LocaleKeys.error.tr(),
-        );
+      } else {
+        CustomSnackBar.error(context, message: err);
       }
     }
   }
@@ -254,7 +260,7 @@ class _CampaignViewState extends State<CampaignView> {
           // compute durations preferring availableCampaigns if timestamps exist
           Duration totalDur = Duration.zero;
           Duration remaining = Duration.zero;
-          if ( avail.startsAt != null && avail.endsAt != null) {
+          if (avail.startsAt != null && avail.endsAt != null) {
             final DateTime now = DateTime.now();
             totalDur = avail.endsAt!.difference(avail.startsAt!);
             remaining = avail.endsAt!.difference(now);
@@ -323,6 +329,77 @@ class _CampaignViewState extends State<CampaignView> {
     ],
   );
 
+  List<Widget> _buildLoadingSkeleton() => <Widget>[
+    Skeletonizer(
+      enabled: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // Banner placeholder
+          ClipRRect(
+            borderRadius: kDefaultRadius,
+            child: Container(
+              width: double.infinity,
+              height: 140,
+              color: Colors.white,
+            ),
+          ),
+          kGap10,
+          // Description text placeholders
+          Container(width: double.infinity, height: 16, color: Colors.white),
+          kGap5,
+          Container(width: 200, height: 16, color: Colors.white),
+          kGap20,
+          // Progress duration title
+          Container(width: 120, height: 22, color: Colors.white),
+          kGap8,
+          // Progress bar
+          Container(
+            width: double.infinity,
+            height: 12,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(6),
+            ),
+          ),
+          kGap20,
+          // "Choose discount type" title
+          Container(width: 160, height: 22, color: Colors.white),
+          kGap10,
+          // Campaign card placeholders: 25 and 50 side by side
+          CampaignTypeCard(
+            isSmall: false,
+            type: CampaignType.premium,
+            currency: currency,
+            isSelected: false,
+          ),
+          const Gap(12),
+          Row(
+            spacing: 12,
+            children: <Widget>[
+              Flexible(
+                child: CampaignTypeCard(
+                  isSmall: true,
+                  type: CampaignType.basic,
+                  currency: currency,
+                  isSelected: false,
+                ),
+              ),
+              Flexible(
+                child: CampaignTypeCard(
+                  isSmall: true,
+                  type: CampaignType.standard,
+                  currency: currency,
+                  isSelected: false,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = context.appTheme;
@@ -343,7 +420,7 @@ class _CampaignViewState extends State<CampaignView> {
               salonId: appServices.salon?.id ?? '',
               userId: appServices.user?.id ?? '',
             );
-            return CampaignCubit(repo, statsRepo)..loadProfile();
+            return CampaignCubit(repo, statsRepo)..reloadModule();
           },
         ),
         BlocProvider<UserSettingsCubit>.value(
@@ -351,90 +428,7 @@ class _CampaignViewState extends State<CampaignView> {
         ),
       ],
       child: Scaffold(
-        extendBody: true,
         appBar: AppBar(title: Text(LocaleKeys.campaign_eid_title.tr())),
-        bottomNavigationBar: BlocBuilder<CampaignCubit, CampaignState>(
-          buildWhen: (CampaignState previous, CampaignState current) =>
-              previous.status != current.status ||
-              previous.profile != current.profile ||
-              previous.selectedCategoryId != current.selectedCategoryId ||
-              previous.cancelStatus != current.cancelStatus ||
-              previous.changeTypeStatus != current.changeTypeStatus,
-          builder: (BuildContext context, CampaignState state) {
-            final CampaignProfile? profile = state.profile;
-            final bool hasProfile = profile != null && profile.enabled;
-
-            // if (profile == null || !isManagingCampaignsEnabled) {
-            //   return kEmptyWidget;
-            // }
-
-            return SafeArea(
-              minimum: const EdgeInsets.symmetric(horizontal: 16),
-              child: hasProfile
-                  ? Row(
-                      spacing: 14,
-                      children: <Widget>[
-                        Expanded(
-                          child: IndicatorButton(
-                            onPressed: () async {
-                              if (state.cancelStatus.isLoading ||
-                                  state.changeTypeStatus.isLoading) {
-                                return;
-                              }
-                              _onCancel(context);
-                            },
-                            outlined: true,
-                            isLoading: state.cancelStatus.isLoading,
-                            text: LocaleKeys.campaign_cancel.tr(),
-                          ),
-                        ),
-
-                        Expanded(
-                          child: IndicatorButton(
-                            isEnabled: profile?.type != CampaignType.premium,
-                            onPressed: () async {
-                              if (state.changeTypeStatus.isLoading ||
-                                  state.cancelStatus.isLoading) {
-                                return;
-                              }
-                              await _onChangeType(context);
-                            },
-                            isLoading:
-                                state.changeTypeStatus == RequestStatus.loading,
-                            text: LocaleKeys.campaign_change.tr(),
-                          ),
-                        ),
-                      ],
-                    )
-                  : IndicatorButton(
-                      isEnabled: profile?.type != CampaignType.premium,
-                      onPressed: () async {
-                        if (state.selectedCategoryId.isBlank) {
-                          CustomSnackBar.warning(
-                            context,
-                            message: LocaleKeys
-                                .campaign_you_must_select_a_package
-                                .tr(),
-                          );
-                          return;
-                        }
-                        if (state.changeTypeStatus.isLoading ||
-                            state.cancelStatus.isLoading) {
-                          return;
-                        }
-                        await context
-                            .read<CampaignCubit>()
-                            .changeCampaignCategory(
-                              state.selectedCategoryId ?? '',
-                            );
-                      },
-                      isLoading:
-                          state.changeTypeStatus == RequestStatus.loading,
-                      text: LocaleKeys.campaign_subscribe.tr(),
-                    ),
-            );
-          },
-        ),
         body: BlocBuilder<CampaignCubit, CampaignState>(
           buildWhen: (CampaignState previous, CampaignState current) =>
               previous.status != current.status ||
@@ -444,425 +438,840 @@ class _CampaignViewState extends State<CampaignView> {
             final CampaignProfile? profile = state.profile;
             final bool hasProfile = profile != null && profile.enabled;
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 32, 16, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: hasProfile
-                    ? <Widget>[
-                        // Text(
-                        //   '${LocaleKeys.campaign_eid_subtitle.tr()} 🎉',
-                        //   style: context.textTheme.titleMedium,
-                        // ),
-                        // Text(
-                        //   LocaleKeys.campaign_eid_description.tr(),
-                        //   style: context.textTheme.bodyLarge,
-                        // ),
-                        // kGap20,
-                        // Campaign image
-                        ClipRRect(
-                          borderRadius: kDefaultRadius,
-                          child: Image.asset(
-                            AppStrings.eidEnabledCampaignBanner,
-                            width: double.infinity,
-                            height: 140,
-                            fit: BoxFit.cover,
+            final bool isInitialLoading =
+                state.status.isLoading && profile == null;
+
+            return Column(
+              children: [
+                Expanded(
+                  child: EasyRefresh.builder(
+                    controller: _easyRefreshController,
+                    resetAfterRefresh: true,
+                    callRefreshOverOffset: 40,
+                    onRefresh: () async {
+                      final CampaignCubit cubit = context.read<CampaignCubit>();
+                      final List<String?> errors =
+                          await Future.wait(<Future<String?>>[
+                            cubit.loadProfile(),
+                            cubit.loadStats(),
+                            cubit.loadAvailableCampaigns(),
+                          ]);
+                      for (final String? err in errors) {
+                        if (err != null) {
+                          CustomSnackBar.error(context, message: err);
+                        }
+                      }
+                      return IndicatorResult.success;
+                    },
+                    header: ClassicHeader(
+                      position: IndicatorPosition.locator,
+                      showMessage: false,
+                      safeArea: true,
+                      clamping: false,
+                      spacing: 0,
+                      triggerOffset: 40,
+                      textBuilder:
+                          (
+                            BuildContext context,
+                            IndicatorState state,
+                            String text,
+                          ) => Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              text,
+                              style: textTheme.titleMedium?.copyWith(
+                                color: kDarkWhiteColor500,
+                              ),
+                            ),
                           ),
-                        ),
-                        kGap10,
-
-                        _buildProgressBar(textTheme, colorScheme),
-
-                        // Campaign statistics
-                        BlocBuilder<CampaignCubit, CampaignState>(
-                          buildWhen:
-                              (CampaignState previous, CampaignState current) =>
-                                  previous.statsStatus != current.statsStatus ||
-                                  previous.stats != current.stats,
-                          builder: (BuildContext context, CampaignState state) {
-                            final CampaignStats? stats = state.stats;
-
-                            return stats == null
-                                ? kEmptyWidget
-                                : Column(
-                                    spacing: 10,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        LocaleKeys.statistics.tr(),
-                                        style: const TextStyle(fontSize: 25),
+                      dragText: LocaleKeys.pull_to_refresh.tr(),
+                      armedText: LocaleKeys.drop_to_refresh.tr(),
+                      readyText: LocaleKeys.refreshing.tr(),
+                      processingText: LocaleKeys.refreshing.tr(),
+                      processedText: LocaleKeys.refreshed_successfully.tr(),
+                      failedText: LocaleKeys.failed_refreshed.tr(),
+                    ),
+                    childBuilder: (BuildContext context, ScrollPhysics physics) => CustomScrollView(
+                      physics: physics,
+                      slivers: <Widget>[
+                        const SliverGap(10),
+                        const HeaderLocator.sliver(),
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 32, 16, 30),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: isInitialLoading
+                                  ? _buildLoadingSkeleton()
+                                  : hasProfile
+                                  ? <Widget>[
+                                      // Text(
+                                      //   '${LocaleKeys.campaign_eid_subtitle.tr()} 🎉',
+                                      //   style: context.textTheme.titleMedium,
+                                      // ),
+                                      // Text(
+                                      //   LocaleKeys.campaign_eid_description.tr(),
+                                      //   style: context.textTheme.bodyLarge,
+                                      // ),
+                                      // kGap20,
+                                      // Campaign image
+                                      ClipRRect(
+                                        borderRadius: kDefaultRadius,
+                                        child: Image.asset(
+                                          AppStrings.eidEnabledCampaignBanner,
+                                          width: double.infinity,
+                                          height: 140,
+                                          fit: BoxFit.cover,
+                                        ),
                                       ),
-                                      SummaryStatsCard(
-                                        moreButton: TextButton(
-                                          onPressed: () => context.appRouter
-                                              .navigate(const ReportsRoute()),
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                            minimumSize: const Size(0, 60),
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                            foregroundColor:
-                                                colorScheme.onSurface,
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: <Widget>[
-                                              Text(
-                                                LocaleKeys.more_reports.tr(),
-                                                style:
-                                                    theme.textTheme.bodyMedium,
-                                              ),
+                                      kGap10,
 
-                                              const Icon(
-                                                Icons.chevron_right,
-                                                size: 20,
+                                      _buildProgressBar(textTheme, colorScheme),
+
+                                      // Campaign statistics
+                                      BlocBuilder<CampaignCubit, CampaignState>(
+                                        buildWhen:
+                                            (
+                                              CampaignState previous,
+                                              CampaignState current,
+                                            ) =>
+                                                previous.statsStatus !=
+                                                    current.statsStatus ||
+                                                previous.stats != current.stats,
+                                        builder: (BuildContext context, CampaignState state) {
+                                          final CampaignStats? stats =
+                                              state.stats;
+
+                                          if (state.statsStatus.isLoading &&
+                                              stats == null) {
+                                            return Skeletonizer(
+                                              enabled: true,
+                                              child: Column(
+                                                spacing: 10,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: <Widget>[
+                                                  Container(
+                                                    width: 120,
+                                                    height: 22,
+                                                    color: Colors.white,
+                                                  ),
+                                                  const SummaryStatsCard(
+                                                    children: <SummaryStatTile>[
+                                                      SummaryStatTile(
+                                                        iconWidget: SizedBox(
+                                                          width: 18,
+                                                          height: 18,
+                                                        ),
+                                                        value: '00000',
+                                                        label: '...',
+                                                      ),
+                                                      SummaryStatTile(
+                                                        iconWidget: SizedBox(
+                                                          width: 18,
+                                                          height: 18,
+                                                        ),
+                                                        value: '00000',
+                                                        label: '...',
+                                                      ),
+                                                      SummaryStatTile(
+                                                        iconWidget: SizedBox(
+                                                          width: 18,
+                                                          height: 18,
+                                                        ),
+                                                        value: '00000',
+                                                        label: '...',
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+
+                                          return stats == null
+                                              ? kEmptyWidget
+                                              : Column(
+                                                  spacing: 10,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: <Widget>[
+                                                    Text(
+                                                      LocaleKeys.statistics
+                                                          .tr(),
+                                                      style: const TextStyle(
+                                                        fontSize: 25,
+                                                      ),
+                                                    ),
+                                                    SummaryStatsCard(
+                                                      moreButton: TextButton(
+                                                        onPressed: () => context
+                                                            .appRouter
+                                                            .navigate(
+                                                              const ReportsRoute(),
+                                                            ),
+                                                        style: TextButton.styleFrom(
+                                                          padding:
+                                                              EdgeInsets.zero,
+                                                          minimumSize:
+                                                              const Size(0, 60),
+                                                          tapTargetSize:
+                                                              MaterialTapTargetSize
+                                                                  .shrinkWrap,
+                                                          foregroundColor:
+                                                              colorScheme
+                                                                  .onSurface,
+                                                        ),
+                                                        child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          children: <Widget>[
+                                                            Text(
+                                                              LocaleKeys
+                                                                  .more_reports
+                                                                  .tr(),
+                                                              style: theme
+                                                                  .textTheme
+                                                                  .bodyMedium,
+                                                            ),
+
+                                                            const Icon(
+                                                              Icons
+                                                                  .chevron_right,
+                                                              size: 20,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      children: <SummaryStatTile>[
+                                                        SummaryStatTile(
+                                                          iconWidget:
+                                                              SvgPicture.asset(
+                                                                AppStrings
+                                                                    .peopleIcon,
+                                                                width: 18,
+                                                                height: 18,
+                                                                colorFilter:
+                                                                    const ColorFilter.mode(
+                                                                      Colors
+                                                                          .black,
+                                                                      BlendMode
+                                                                          .srcIn,
+                                                                    ),
+                                                              ),
+                                                          value: stats
+                                                              .visitsCount
+                                                              .toString(),
+                                                          label: LocaleKeys
+                                                              .campaign_visits_count
+                                                              .tr(),
+                                                        ),
+                                                        SummaryStatTile(
+                                                          iconWidget: SvgPicture.asset(
+                                                            AppStrings
+                                                                .calendarIcon,
+                                                            width: 18,
+                                                            height: 18,
+                                                            colorFilter:
+                                                                const ColorFilter.mode(
+                                                                  Colors.black,
+                                                                  BlendMode
+                                                                      .srcIn,
+                                                                ),
+                                                          ),
+                                                          value: stats
+                                                              .bookingsCount
+                                                              .toString(),
+                                                          label: LocaleKeys
+                                                              .campaign_bookings_count
+                                                              .tr(),
+                                                        ),
+                                                        SummaryStatTile(
+                                                          iconWidget:
+                                                              SvgPicture.asset(
+                                                                AppStrings
+                                                                    .sarIcon,
+                                                                width: 18,
+                                                                height: 18,
+                                                                colorFilter:
+                                                                    const ColorFilter.mode(
+                                                                      Colors
+                                                                          .black,
+                                                                      BlendMode
+                                                                          .srcIn,
+                                                                    ),
+                                                              ),
+                                                          value: stats
+                                                              .revenueTotal
+                                                              .toString(),
+                                                          label: LocaleKeys
+                                                              .campaign_revenue_total
+                                                              .tr(),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                );
+                                        },
+                                      ),
+                                      kGap30,
+
+                                      // Campaign promotional URL
+                                      BlocSelector<
+                                        CampaignCubit,
+                                        CampaignState,
+                                        String?
+                                      >(
+                                        selector: (CampaignState state) =>
+                                            state.promotionalUrl,
+                                        builder:
+                                            (
+                                              BuildContext context,
+                                              String? url,
+                                            ) => url == null
+                                            ? kEmptyWidget
+                                            : InkWell(
+                                                onTap: () async {
+                                                  try {
+                                                    await launchUrl(
+                                                      Uri.parse(url),
+                                                      mode: LaunchMode
+                                                          .externalApplication,
+                                                    );
+                                                  } catch (_) {}
+                                                },
+                                                child: Card(
+                                                  margin: EdgeInsets.zero,
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          16,
+                                                        ),
+                                                    child: Row(
+                                                      spacing: 16,
+                                                      children: <Widget>[
+                                                        BlocSelector<
+                                                          CampaignCubit,
+                                                          CampaignState,
+                                                          XFile?
+                                                        >(
+                                                          selector:
+                                                              (
+                                                                CampaignState s,
+                                                              ) => s.thumbnail,
+                                                          builder:
+                                                              (
+                                                                BuildContext
+                                                                ctx,
+                                                                XFile?
+                                                                thumbFile,
+                                                              ) {
+                                                                if (thumbFile !=
+                                                                    null) {
+                                                                  final String
+                                                                  p = thumbFile
+                                                                      .path;
+                                                                  Widget
+                                                                  imageWidget;
+                                                                  if (p
+                                                                      .startsWith(
+                                                                        'http',
+                                                                      )) {
+                                                                    imageWidget = CachedNetworkImage(
+                                                                      imageUrl:
+                                                                          p,
+                                                                      width: 64,
+                                                                      height:
+                                                                          64,
+                                                                      fit: BoxFit
+                                                                          .cover,
+                                                                      placeholder:
+                                                                          (
+                                                                            BuildContext
+                                                                            context,
+                                                                            String
+                                                                            url,
+                                                                          ) => const SizedBox(
+                                                                            width:
+                                                                                64,
+                                                                            height:
+                                                                                64,
+                                                                            child: Center(
+                                                                              child: CircularProgressIndicator(
+                                                                                strokeWidth: 2,
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                      errorWidget:
+                                                                          (
+                                                                            BuildContext
+                                                                            context,
+                                                                            String
+                                                                            url,
+                                                                            Object
+                                                                            error,
+                                                                          ) => const Icon(
+                                                                            Icons.error,
+                                                                            size:
+                                                                                64,
+                                                                          ),
+                                                                    );
+                                                                  } else {
+                                                                    imageWidget = Image.file(
+                                                                      File(p),
+                                                                      width: 64,
+                                                                      height:
+                                                                          64,
+                                                                      fit: BoxFit
+                                                                          .cover,
+                                                                    );
+                                                                  }
+                                                                  return Stack(
+                                                                    children: <Widget>[
+                                                                      Opacity(
+                                                                        opacity:
+                                                                            0.8,
+                                                                        child: ClipRRect(
+                                                                          borderRadius:
+                                                                              kDefaultRadius,
+                                                                          child:
+                                                                              imageWidget,
+                                                                        ),
+                                                                      ),
+                                                                      Positioned.fill(
+                                                                        child: Align(
+                                                                          alignment:
+                                                                              Alignment.center,
+                                                                          child: SvgPicture.asset(
+                                                                            AppStrings.tiktokLogoIcon,
+                                                                            width:
+                                                                                24,
+                                                                            height:
+                                                                                24,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  );
+                                                                }
+                                                                // show skeleton while loading or on failure
+                                                                return const Skeletonizer(
+                                                                  enabled: true,
+                                                                  child: Skeleton.shade(
+                                                                    child: SizedBox(
+                                                                      width: 64,
+                                                                      height:
+                                                                          64,
+                                                                    ),
+                                                                  ),
+                                                                );
+                                                              },
+                                                        ),
+
+                                                        // Title
+                                                        Expanded(
+                                                          child: Column(
+                                                            spacing: 2,
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
+                                                            children: <Widget>[
+                                                              Text(
+                                                                '${LocaleKeys.campaign_promo_video.tr()} 🎉',
+                                                                style: textTheme
+                                                                    .bodyLarge
+                                                                    ?.copyWith(
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .bold,
+                                                                    ),
+                                                                softWrap: true,
+                                                              ),
+                                                              Text(
+                                                                LocaleKeys
+                                                                    .campaign_watch_on_tiktok
+                                                                    .tr(),
+                                                                style: textTheme
+                                                                    .bodyMedium,
+                                                                softWrap: true,
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+
+                                                        // Icon
+                                                        Container(
+                                                          padding:
+                                                              const EdgeInsets.all(
+                                                                2,
+                                                              ),
+                                                          transform:
+                                                              Matrix4.rotationZ(
+                                                                (context.isRtl
+                                                                        ? 1
+                                                                        : -1) *
+                                                                    math.pi /
+                                                                    4,
+                                                              ),
+                                                          transformAlignment:
+                                                              Alignment.center,
+                                                          decoration: BoxDecoration(
+                                                            border: Border.all(
+                                                              color: colorScheme
+                                                                  .tertiary,
+                                                              width: 2,
+                                                            ),
+                                                            shape:
+                                                                BoxShape.circle,
+                                                          ),
+                                                          child: Icon(
+                                                            Icons.arrow_forward,
+                                                            size: 18,
+                                                            color: colorScheme
+                                                                .tertiary,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                      ),
+                                      kGap20,
+
+                                      // Campaign note
+                                      Center(
+                                        child: RichText(
+                                          softWrap: true,
+                                          textAlign: TextAlign.center,
+                                          text: TextSpan(
+                                            // style: const TextStyle(fontSize: 16),
+                                            // text: LocaleKeys.campaign_discount.tr(),
+                                            children: <TextSpan>[
+                                              TextSpan(
+                                                text:
+                                                    '${LocaleKeys.campaign_note.tr()}: ',
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                              ),
+                                              TextSpan(
+                                                text: LocaleKeys
+                                                    .campaign_discount_once
+                                                    .tr(),
+                                                style: textTheme.bodyLarge,
                                               ),
                                             ],
                                           ),
                                         ),
-                                        children: <SummaryStatTile>[
-                                          SummaryStatTile(
-                                            iconWidget: SvgPicture.asset(
-                                              AppStrings.peopleIcon,
-                                              width: 18,
-                                              height: 18,
-                                              colorFilter:
-                                                  const ColorFilter.mode(
-                                                    Colors.black,
-                                                    BlendMode.srcIn,
+                                      ),
+                                    ]
+                                  : <Widget>[
+                                      // Campaign image
+                                      ClipRRect(
+                                        borderRadius: kDefaultRadius,
+                                        child: Image.asset(
+                                          AppStrings.eidCampaignBanner,
+                                          width: double.infinity,
+                                          height: 140,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                      kGap10,
+
+                                      // Description
+                                      Text(
+                                        LocaleKeys
+                                            .campaign_eid_initiative_description
+                                            .tr(),
+                                        style: context.textTheme.bodyLarge,
+                                      ),
+                                      kGap10,
+
+                                      // Progress bar with remaining time
+                                      _buildProgressBar(textTheme, colorScheme),
+                                      kGap10,
+
+                                      // Select campaign type
+                                      Text(
+                                        LocaleKeys.campaign_choose_discount_type
+                                            .tr(),
+                                        style: const TextStyle(fontSize: 25),
+                                      ),
+                                      kGap10,
+
+                                      // Campaign category options driven by available campaigns
+                                      BlocBuilder<CampaignCubit, CampaignState>(
+                                        buildWhen:
+                                            (
+                                              CampaignState p,
+                                              CampaignState c,
+                                            ) =>
+                                                p.availableStatus !=
+                                                    c.availableStatus ||
+                                                p.availableCampaigns !=
+                                                    c.availableCampaigns ||
+                                                p.selectedCategoryId !=
+                                                    c.selectedCategoryId,
+                                        builder: (BuildContext context, CampaignState state) {
+                                          if (state.availableStatus.isLoading) {
+                                            // skeleton: 25% & 50% in row, premium below
+                                            return Skeletonizer(
+                                              enabled: true,
+                                              child: Column(
+                                                spacing: 12,
+                                                children: <Widget>[
+                                                  Row(
+                                                    spacing: 12,
+                                                    children: <Widget>[
+                                                      Expanded(
+                                                        child: CampaignTypeCard(
+                                                          isSmall: true,
+                                                          type:
+                                                              CampaignType.basic,
+                                                          currency: currency,
+                                                          isSelected: false,
+                                                        ),
+                                                      ),
+                                                      Expanded(
+                                                        child: CampaignTypeCard(
+                                                          isSmall: true,
+                                                          type: CampaignType
+                                                              .standard,
+                                                          currency: currency,
+                                                          isSelected: false,
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
-                                            ),
-                                            value: stats.visitsCount.toString(),
-                                            label: LocaleKeys
-                                                .campaign_visits_count
-                                                .tr(),
-                                          ),
-                                          SummaryStatTile(
-                                            iconWidget: SvgPicture.asset(
-                                              AppStrings.calendarIcon,
-                                              width: 18,
-                                              height: 18,
-                                              colorFilter:
-                                                  const ColorFilter.mode(
-                                                    Colors.black,
-                                                    BlendMode.srcIn,
+                                                  kGap10,
+                                                  CampaignTypeCard(
+                                                    isSmall: false,
+                                                    type: CampaignType.premium,
+                                                    currency: currency,
+                                                    isSelected: false,
                                                   ),
-                                            ),
-                                            value: stats.bookingsCount
-                                                .toString(),
-                                            label: LocaleKeys
-                                                .campaign_bookings_count
-                                                .tr(),
-                                          ),
-                                          SummaryStatTile(
-                                            iconWidget: SvgPicture.asset(
-                                              AppStrings.sarIcon,
-                                              width: 18,
-                                              height: 18,
-                                              colorFilter:
-                                                  const ColorFilter.mode(
-                                                    Colors.black,
-                                                    BlendMode.srcIn,
-                                                  ),
-                                            ),
-                                            value: stats.revenueTotal
-                                                .toString(),
-                                            label: LocaleKeys
-                                                .campaign_revenue_total
-                                                .tr(),
-                                          ),
-                                        ],
+                                                ],
+                                              ),
+                                            );
+                                          }
+
+                                          final List<CampaignCategory>
+                                          categories =
+                                              state
+                                                  .availableCampaigns
+                                                  ?.firstOrNull
+                                                  ?.categories
+                                                  ?.toList() ??
+                                              <CampaignCategory>[];
+                                          if (categories.isEmpty) {
+                                            return const Text(
+                                              'No packages available',
+                                            );
+                                          }
+
+                                          // separate small (25%,50%) cards into a row
+                                          final List<CampaignCategory>
+                                          smallCats = categories.where((
+                                            CampaignCategory c,
+                                          ) {
+                                            final int? pct = c.discountPercent
+                                                ?.toInt();
+                                            return pct == 25 || pct == 50;
+                                          }).toList();
+                                          final List<CampaignCategory>
+                                          largeCats = categories.where((
+                                            CampaignCategory c,
+                                          ) {
+                                            final int? pct = c.discountPercent
+                                                ?.toInt();
+                                            return pct == 100;
+                                          }).toList();
+
+                                          final List<Widget> catWidgets =
+                                              <Widget>[];
+
+                                          for (final CampaignCategory cat
+                                              in largeCats) {
+                                            final bool selected =
+                                                state.selectedCategoryId ==
+                                                cat.id;
+                                            catWidgets.add(
+                                              GestureDetector(
+                                                onTap: () {
+                                                  HapticFeedback.lightImpact();
+                                                  context
+                                                      .read<CampaignCubit>()
+                                                      .selectCategory(cat.id);
+                                                },
+                                                child: CampaignTypeCard(
+                                                  isSmall: false,
+                                                  type: CampaignType.premium,
+                                                  currency: currency,
+                                                  isSelected: selected,
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                          if (smallCats.isNotEmpty) {
+                                            catWidgets.add(
+                                              Row(
+                                                spacing: 12,
+                                                children: smallCats.map((
+                                                  CampaignCategory cat,
+                                                ) {
+                                                  CampaignType type =
+                                                      CampaignType.basic;
+                                                  final int? pct = cat
+                                                      .discountPercent
+                                                      ?.toInt();
+                                                  if (pct == 25) {
+                                                    type = CampaignType.basic;
+                                                  } else if (pct == 50) {
+                                                    type =
+                                                        CampaignType.standard;
+                                                  }
+                                                  final bool selected =
+                                                      state
+                                                          .selectedCategoryId ==
+                                                      cat.id;
+                                                  return Flexible(
+                                                    child: GestureDetector(
+                                                      onTap: () {
+                                                        HapticFeedback.lightImpact();
+                                                        context
+                                                            .read<
+                                                              CampaignCubit
+                                                            >()
+                                                            .selectCategory(
+                                                              cat.id,
+                                                            );
+                                                      },
+                                                      child: CampaignTypeCard(
+                                                        isSmall: true,
+                                                        type: type,
+                                                        currency: currency,
+                                                        isSelected: selected,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }).toList(),
+                                              ),
+                                            );
+                                            catWidgets.add(kGap10);
+                                          }
+
+                                          return Column(
+                                            spacing: 12,
+                                            children: catWidgets,
+                                          );
+                                        },
                                       ),
                                     ],
-                                  );
-                          },
-                        ),
-                        kGap30,
-
-                        // Campaign promotional URL
-                        BlocSelector<CampaignCubit, CampaignState, String?>(
-                          selector: (CampaignState state) =>
-                              state.promotionalUrl,
-                          builder: (BuildContext context, String? url) =>
-                              url == null
-                              ? kEmptyWidget
-                              : InkWell(
-                                  onTap: () async {
-                                    try {
-                                      await launchUrl(
-                                        Uri.parse(url),
-                                        mode: LaunchMode.externalApplication,
-                                      );
-                                    } catch (_) {}
-                                  },
-                                  child: Card(
-                                    margin: EdgeInsets.zero,
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: Row(
-                                        spacing: 16,
-                                        children: <Widget>[
-                                          BlocSelector<
-                                            CampaignCubit,
-                                            CampaignState,
-                                            XFile?
-                                          >(
-                                            selector: (CampaignState s) =>
-                                                s.thumbnail,
-                                            builder: (BuildContext ctx, XFile? thumbFile) {
-                                              if (thumbFile != null) {
-                                                final String p = thumbFile.path;
-                                                Widget imageWidget;
-                                                if (p.startsWith('http')) {
-                                                  imageWidget = CachedNetworkImage(
-                                                    imageUrl: p,
-                                                    width: 64,
-                                                    height: 64,
-                                                    fit: BoxFit.cover,
-                                                    placeholder:
-                                                        (
-                                                          BuildContext context,
-                                                          String url,
-                                                        ) => const SizedBox(
-                                                          width: 64,
-                                                          height: 64,
-                                                          child: Center(
-                                                            child:
-                                                                CircularProgressIndicator(
-                                                                  strokeWidth:
-                                                                      2,
-                                                                ),
-                                                          ),
-                                                        ),
-                                                    errorWidget:
-                                                        (
-                                                          BuildContext context,
-                                                          String url,
-                                                          Object error,
-                                                        ) => const Icon(
-                                                          Icons.error,
-                                                          size: 64,
-                                                        ),
-                                                  );
-                                                } else {
-                                                  imageWidget = Image.file(
-                                                    File(p),
-                                                    width: 64,
-                                                    height: 64,
-                                                    fit: BoxFit.cover,
-                                                  );
-                                                }
-                                                return Stack(
-                                                  children: <Widget>[
-                                                    Opacity(
-                                                      opacity: 0.8,
-                                                      child: ClipRRect(
-                                                        borderRadius:
-                                                            kDefaultRadius,
-                                                        child: imageWidget,
-                                                      ),
-                                                    ),
-                                                    Positioned.fill(
-                                                      child: Align(
-                                                        alignment:
-                                                            Alignment.center,
-                                                        child: SvgPicture.asset(
-                                                          AppStrings
-                                                              .tiktokLogoIcon,
-                                                          width: 24,
-                                                          height: 24,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                );
-                                              }
-                                              // show skeleton while loading or on failure
-                                              return const Skeletonizer(
-                                                enabled: true,
-                                                child: Skeleton.shade(
-                                                  child: SizedBox(
-                                                    width: 64,
-                                                    height: 64,
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          ),
-
-                                          // Title
-                                          Expanded(
-                                            child: Column(
-                                              spacing: 2,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: <Widget>[
-                                                Text(
-                                                  '${LocaleKeys.campaign_promo_video.tr()} 🎉',
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                      ),
-                                                  softWrap: true,
-                                                ),
-                                                Text(
-                                                  LocaleKeys
-                                                      .campaign_watch_on_tiktok
-                                                      .tr(),
-                                                  style: textTheme.bodyMedium,
-                                                  softWrap: true,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-
-                                          // Icon
-                                          Container(
-                                            padding: const EdgeInsets.all(2),
-                                            transform: Matrix4.rotationZ(
-                                              (context.isRtl ? 1 : -1) *
-                                                  math.pi /
-                                                  4,
-                                            ),
-                                            transformAlignment:
-                                                Alignment.center,
-                                            decoration: BoxDecoration(
-                                              border: Border.all(
-                                                color: colorScheme.tertiary,
-                                                width: 2,
-                                              ),
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: Icon(
-                                              Icons.arrow_forward,
-                                              size: 18,
-                                              color: colorScheme.tertiary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                        ),
-                        kGap20,
-
-                        // Campaign note
-                        Center(
-                          child: RichText(
-                            softWrap: true,
-                            textAlign: TextAlign.center,
-                            text: TextSpan(
-                              // style: const TextStyle(fontSize: 16),
-                              // text: LocaleKeys.campaign_discount.tr(),
-                              children: <TextSpan>[
-                                TextSpan(
-                                  text: '${LocaleKeys.campaign_note.tr()}: ',
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: LocaleKeys.campaign_discount_once.tr(),
-                                  style: textTheme.bodyLarge,
-                                ),
-                              ],
                             ),
                           ),
                         ),
-                      ]
-                    : <Widget>[
-                        // Campaign image
-                        ClipRRect(
-                          borderRadius: kDefaultRadius,
-                          child: Image.asset(
-                            AppStrings.eidCampaignBanner,
-                            width: double.infinity,
-                            height: 140,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        kGap10,
-
-                        // Description
-                        Text(
-                          LocaleKeys.campaign_eid_initiative_description.tr(),
-                          style: context.textTheme.bodyLarge,
-                        ),
-                        kGap10,
-
-                        // Progress bar with remaining time
-                        _buildProgressBar(textTheme, colorScheme),
-                        kGap10,
-
-                        // Select campaign type
-                        Text(
-                          LocaleKeys.campaign_choose_discount_type.tr(),
-                          style: const TextStyle(fontSize: 25),
-                        ),
-                        kGap10,
-
-                        // Campaign category options driven by available campaigns
-                        BlocBuilder<CampaignCubit, CampaignState>(
-                          buildWhen: (CampaignState p, CampaignState c) =>
-                              p.availableStatus != c.availableStatus ||
-                              p.availableCampaigns != c.availableCampaigns ||
-                              p.selectedCategoryId != c.selectedCategoryId,
-                          builder: (BuildContext context, CampaignState state) {
-                            if (state.availableStatus.isLoading) {
-                              return const Center(
-                                child: CircularProgressIndicator(),
-                              );
-                            }
-                            final List<CampaignCategory> categories =
-                                state.availableCampaigns?.firstOrNull?.categories
-                                    ?.toList() ??
-                                <CampaignCategory>[];
-                            if (categories.isEmpty) {
-                              return const Text('No packages available');
-                            }
-
-                            return Column(
-                              spacing: 12,
-                              children: categories.map((CampaignCategory cat) {
-                                // map discount percent to enum for styling
-                                CampaignType type = CampaignType.basic;
-                                final int? pct = cat.discountPercent?.toInt();
-                                if (pct == 100) {
-                                  type = CampaignType.premium;
-                                } else if (pct == 50) {
-                                  type = CampaignType.standard;
-                                } else if (pct == 25) {
-                                  type = CampaignType.basic;
-                                }
-
-                                final bool selected =
-                                    state.selectedCategoryId == cat.id;
-
-                                return GestureDetector(
-                                  onTap: () {
-                                    HapticFeedback.lightImpact();
-                                    context
-                                        .read<CampaignCubit>()
-                                        .selectCategory(cat.id);
-                                  },
-                                  child: CampaignTypeCard(
-                                    isSmall: false,
-                                    type: type,
-                                    currency: currency,
-                                    isSelected: selected,
-                                  ),
-                                );
-                              }).toList(),
-                            );
-                          },
-                        ),
                       ],
-              ),
+                    ),
+                  ),
+                ),
+
+                BlocBuilder<CampaignCubit, CampaignState>(
+                  buildWhen: (CampaignState previous, CampaignState current) =>
+                      previous.status != current.status ||
+                      previous.profile != current.profile ||
+                      previous.selectedCategoryId !=
+                          current.selectedCategoryId ||
+                      previous.cancelStatus != current.cancelStatus ||
+                      previous.changeTypeStatus != current.changeTypeStatus,
+                  builder: (BuildContext context, CampaignState state) {
+                    final CampaignProfile? profile = state.profile;
+                    final bool hasProfile = profile != null && profile.enabled;
+
+                    // if (profile == null || !isManagingCampaignsEnabled) {
+                    //   return kEmptyWidget;
+                    // }
+
+                    return SafeArea(
+                      minimum: const EdgeInsets.symmetric(horizontal: 16),
+                      child: hasProfile
+                          ? Row(
+                              spacing: 14,
+                              children: <Widget>[
+                                Expanded(
+                                  child: IndicatorButton(
+                                    onPressed: () async {
+                                      if (state.cancelStatus.isLoading ||
+                                          state.changeTypeStatus.isLoading) {
+                                        return;
+                                      }
+                                      _onCancel(context);
+                                    },
+                                    outlined: true,
+                                    isLoading: state.cancelStatus.isLoading,
+                                    text: LocaleKeys.campaign_cancel.tr(),
+                                  ),
+                                ),
+
+                                Expanded(
+                                  child: IndicatorButton(
+                                    isEnabled:
+                                        profile?.type != CampaignType.premium,
+                                    onPressed: () async {
+                                      if (state.changeTypeStatus.isLoading ||
+                                          state.cancelStatus.isLoading) {
+                                        return;
+                                      }
+                                      await _onChangeType(context);
+                                    },
+                                    isLoading:
+                                        state.changeTypeStatus ==
+                                        RequestStatus.loading,
+                                    text: LocaleKeys.campaign_change.tr(),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : IndicatorButton(
+                              isEnabled: profile?.type != CampaignType.premium,
+                              onPressed: () async {
+                                if (state.selectedCategoryId.isBlank) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys
+                                        .campaign_you_must_select_a_package
+                                        .tr(),
+                                  );
+                                  return;
+                                }
+                                if (state.changeTypeStatus.isLoading ||
+                                    state.cancelStatus.isLoading) {
+                                  return;
+                                }
+                                logger.i(
+                                  'Subscribing to campaign with category id: ${state.selectedCategoryId}',
+                                );
+                                final String? err = await context
+                                    .read<CampaignCubit>()
+                                    .changeCampaignCategory(
+                                      state.selectedCategoryId ?? '',
+                                    );
+                                if (err != null) {
+                                  CustomSnackBar.error(context, message: err);
+                                }
+                              },
+                              isLoading: state.changeTypeStatus.isLoading,
+                              text: LocaleKeys.campaign_subscribe.tr(),
+                            ),
+                    );
+                  },
+                ),
+              ],
             );
           },
         ),

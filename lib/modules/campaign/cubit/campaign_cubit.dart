@@ -31,27 +31,35 @@ class CampaignCubit extends Cubit<CampaignState> {
   CampaignCubit(this._repository, this._reportRepository)
     : super(const CampaignState());
 
-  Future<void> loadProfile() async {
+  /// Load profile; returns error message on failure.
+  Future<String?> loadProfile() async {
     emit(state.copyWith(status: RequestStatus.loading));
     final Either<ApiException, CampaignProfile> result = await _repository
         .getProfile();
+    String? error;
     result.fold(
-      (ApiException e) => emit(
-        state.copyWith(
-          status: RequestStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      ),
-      (CampaignProfile profile) => _setProfileAndStartTimer(
-        status: RequestStatus.success,
-        profile: profile,
-      ),
+      (ApiException e) {
+        error = e.message.toString();
+        emit(
+          state.copyWith(status: RequestStatus.failure, errorMessage: error),
+        );
+      },
+      (CampaignProfile profile) {
+        _setProfileAndStartTimer(
+          status: RequestStatus.success,
+          profile: profile,
+        );
+      },
     );
-    // fire stats load regardless
-    unawaited(loadStats());
-    // fire available campaigns load regardless
-    unawaited(loadAvailableCampaigns());
+    return error;
   }
+
+  /// Reload all data and return any error messages (null entries indicate success).
+  Future<List<String?>> reloadModule() async => Future.wait(<Future<String?>>[
+      loadProfile(),
+      loadStats(),
+      loadAvailableCampaigns(),
+    ]);
 
   /// track the currently chosen campaign category id (nullable)
   void selectCategory(String? categoryId) {
@@ -84,43 +92,54 @@ class CampaignCubit extends Cubit<CampaignState> {
   }
 
   /// Change campaign type
-  Future<void> changeCampaignCategory(String categoryId) async {
-    if (state.profile == null) return;
+  /// Change campaign type.  Returns error message on failure, null on success.
+  Future<String?> changeCampaignCategory(String categoryId) async {
     emit(state.copyWith(changeTypeStatus: RequestStatus.loading));
     final Either<ApiException, CampaignProfile> result = await _repository
         .changeCampaignCategory(categoryId);
+    String? error;
     result.fold(
-      (ApiException e) => emit(
-        state.copyWith(
-          changeTypeStatus: RequestStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      ),
-      (CampaignProfile updated) => _setProfileAndStartTimer(
-        changeTypeStatus: RequestStatus.success,
-        profile: updated,
-      ),
+      (ApiException e) {
+        error = e.message.toString();
+        emit(
+          state.copyWith(
+            changeTypeStatus: RequestStatus.failure,
+            errorMessage: error,
+          ),
+        );
+      },
+      (CampaignProfile updated) {
+        _setProfileAndStartTimer(
+          changeTypeStatus: RequestStatus.success,
+          profile: updated,
+        );
+      },
     );
+    return error;
   }
 
   /// Subscribe to campaign (enable and set category)
-  Future<void> subscribeCampaign(String categoryId) async {
-    // we reuse status for subscription toggles
+  /// returns error message on failure
+  Future<String?> subscribeCampaign(String categoryId) async {
     emit(state.copyWith(status: RequestStatus.loading));
     final Either<ApiException, CampaignProfile> result = await _repository
         .changeCampaignCategory(categoryId);
+    String? error;
     result.fold(
-      (ApiException e) => emit(
-        state.copyWith(
-          status: RequestStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      ),
-      (CampaignProfile updated) => _setProfileAndStartTimer(
-        status: RequestStatus.success,
-        profile: updated,
-      ),
+      (ApiException e) {
+        error = e.message.toString();
+        emit(
+          state.copyWith(status: RequestStatus.failure, errorMessage: error),
+        );
+      },
+      (CampaignProfile updated) {
+        _setProfileAndStartTimer(
+          status: RequestStatus.success,
+          profile: updated,
+        );
+      },
     );
+    return error;
   }
 
   void _setProfileAndStartTimer({
@@ -179,35 +198,44 @@ class CampaignCubit extends Cubit<CampaignState> {
     }
   }
 
-  Future<void> loadStats() async {
+  Future<String?> loadStats() async {
     emit(state.copyWith(statsStatus: RequestStatus.loading));
     final Either<ApiException, CampaignStats> result = await _reportRepository
         .getCampaignStats();
+    String? error;
     result.fold(
-      (ApiException e) => emit(
-        state.copyWith(
-          statsStatus: RequestStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      ),
+      (ApiException e) {
+        error = e.message.toString();
+        emit(
+          state.copyWith(
+            statsStatus: RequestStatus.failure,
+            errorMessage: error,
+          ),
+        );
+      },
       (CampaignStats stats) => emit(
         state.copyWith(statsStatus: RequestStatus.success, stats: stats),
       ),
     );
+    return error;
   }
 
   /// fetch all campaigns the salon can choose from
-  Future<void> loadAvailableCampaigns() async {
+  Future<String?> loadAvailableCampaigns() async {
     emit(state.copyWith(availableStatus: RequestStatus.loading));
     final Either<ApiException, List<AvailableCampaign>> result =
         await _repository.getAvailableCampaigns();
+    String? error;
     result.fold(
-      (ApiException e) => emit(
-        state.copyWith(
-          availableStatus: RequestStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      ),
+      (ApiException e) {
+        error = e.message.toString();
+        emit(
+          state.copyWith(
+            availableStatus: RequestStatus.failure,
+            errorMessage: error,
+          ),
+        );
+      },
       (List<AvailableCampaign> list) => emit(
         state.copyWith(
           availableStatus: RequestStatus.success,
@@ -215,6 +243,7 @@ class CampaignCubit extends Cubit<CampaignState> {
         ),
       ),
     );
+    return error;
   }
 
   /// Attempts to fetch a thumbnail image for the given URL using a

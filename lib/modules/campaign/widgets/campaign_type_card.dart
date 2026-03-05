@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/widgets/subscription_badge.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 class CampaignTypeCard extends StatelessWidget {
@@ -77,7 +78,7 @@ class CampaignTypeCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Icon(Icons.check, size: 16, color: colorScheme.tertiary),
-            Flexible(
+            Expanded(
               child: Text(
                 LocaleKeys.campaign_free_months.tr(args: <String>['3']),
               ),
@@ -92,17 +93,41 @@ class CampaignTypeCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Icon(Icons.check, size: 16, color: colorScheme.tertiary),
-              Flexible(child: Text(LocaleKeys.campaign_publish_video.tr())),
+              Expanded(child: Text(LocaleKeys.campaign_priority.tr())),
             ],
           ),
+
         Row(
+          mainAxisSize: MainAxisSize.max,
           spacing: 4,
           mainAxisAlignment: mainAxisAlignment,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Icon(Icons.check, size: 16, color: colorScheme.tertiary),
-            Flexible(child: Text(LocaleKeys.campaign_priority.tr())),
-            
+            Expanded(
+              child: RichText(
+                text: TextSpan(
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: kBlackColor,
+                  ),
+                  children: <InlineSpan>[
+                    TextSpan(text: LocaleKeys.campaign_publish_video.tr()),
+                    const WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 4.0),
+                        child: SubscriptionBadge(
+                          hasSubscription: true,
+                          iconSize: 8,
+                          borderWidth: 1,
+                          outerPadding: 2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ],
