@@ -15,6 +15,9 @@ class CampaignState extends Equatable {
   final RequestStatus availableStatus;
   final List<AvailableCampaign>? availableCampaigns;
   final String? errorMessage;
+  final CampaignMediaRequest? mediaRequest;
+  final RequestStatus mediaRequestStatus;
+  final RequestStatus submitMediaRequestStatus;
 
   const CampaignState({
     this.profile,
@@ -31,6 +34,9 @@ class CampaignState extends Equatable {
     this.availableStatus = RequestStatus.initial,
     this.availableCampaigns,
     this.errorMessage,
+    this.mediaRequest,
+    this.mediaRequestStatus = RequestStatus.initial,
+    this.submitMediaRequestStatus = RequestStatus.initial,
   });
 
   CampaignState copyWith({
@@ -48,6 +54,10 @@ class CampaignState extends Equatable {
     String? errorMessage,
     RequestStatus? cancelStatus,
     RequestStatus? changeTypeStatus,
+    CampaignMediaRequest? mediaRequest,
+    bool clearMediaRequest = false,
+    RequestStatus? mediaRequestStatus,
+    RequestStatus? submitMediaRequestStatus,
   }) => CampaignState(
     profile: profile ?? this.profile,
     selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
@@ -65,6 +75,12 @@ class CampaignState extends Equatable {
     errorMessage: errorMessage ?? this.errorMessage,
     cancelStatus: cancelStatus ?? this.cancelStatus,
     changeTypeStatus: changeTypeStatus ?? this.changeTypeStatus,
+    mediaRequest: clearMediaRequest
+        ? null
+        : (mediaRequest ?? this.mediaRequest),
+    mediaRequestStatus: mediaRequestStatus ?? this.mediaRequestStatus,
+    submitMediaRequestStatus:
+        submitMediaRequestStatus ?? this.submitMediaRequestStatus,
   );
 
   @override
@@ -83,5 +99,8 @@ class CampaignState extends Equatable {
     errorMessage,
     cancelStatus,
     changeTypeStatus,
+    mediaRequest,
+    mediaRequestStatus,
+    submitMediaRequestStatus,
   ];
 }

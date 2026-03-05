@@ -2035,5 +2035,12 @@ abstract class LocaleKeys {
   static const campaign_change_discount_type = 'campaign.change_discount_type';
   static const campaign_no_packages_available =
       'campaign.no_packages_available';
+  static const campaign_request_promo_video = 'campaign.request_promo_video';
+  static const campaign_request_promo_video_hint =
+      'campaign.request_promo_video_hint';
+  static const campaign_request_submitted_success =
+      'campaign.request_submitted_success';
+  static const campaign_create_request = 'campaign.create_request';
+  static const campaign_your_promo_clip = 'campaign.your_promo_clip';
   static const campaign = 'campaign';
 }

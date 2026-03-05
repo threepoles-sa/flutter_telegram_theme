@@ -1710,6 +1710,11 @@
     "eid_initiative_description": "Kini usa ka tinabangay nga inisyatibo aron madugangan ang booking ug mapalambo ang visibility sa salon sa app sa panahon sa Eid. Ang kampanya naglakip sa nagkalain-laing diskwento (100%, 50%, 25%) nga gitumong sa pagdani sa bag-ong mga kustomer ug pagtaas sa turnout sa taas nga panahon.",
     "choose_discount_type": "Pili-a ang matang sa diskwento aron moapil",
     "discount_type_participating": "Matang sa diskwento nga apilan",
-    "change_discount_type": "Usba"
+    "change_discount_type": "Usba",
+    "request_promo_video": "Mangayo og promotional nga video",
+    "request_promo_video_hint": "Sultihi kami kon unsay gusto nimo sa imong promotional nga video alang sa kampanya...",
+    "request_submitted_success": "Ang imong hangyo gipadala na",
+    "create_request": "Paghimo og Hangyo",
+    "your_promo_clip": "Imong promotional clip alang sa Eid campaign 🎉"
   }
 }

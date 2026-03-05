@@ -1712,6 +1712,11 @@
     "eid_initiative_description": "Il s'agit d'une initiative saisonnière visant à augmenter les réservations et à améliorer la visibilité des salons dans l'application pendant l'Aïd. La campagne comprend des remises variables (100 %, 50 %, 25 %) visant à attirer de nouveaux clients et à augmenter la fréquentation pendant la haute saison.",
     "choose_discount_type": "Choisissez le type de remise pour participer",
     "discount_type_participating": "Type de remise participant",
-    "change_discount_type": "Changer"
+    "change_discount_type": "Changer",
+    "request_promo_video": "Demander une vidéo promotionnelle",
+    "request_promo_video_hint": "Dites-nous ce que vous souhaitez dans votre vidéo promotionnelle pour la campagne...",
+    "request_submitted_success": "Votre demande a été soumise avec succès",
+    "create_request": "Créer une demande",
+    "your_promo_clip": "Votre clip promotionnel pour la campagne de l'Aïd 🎉"
   }
 }

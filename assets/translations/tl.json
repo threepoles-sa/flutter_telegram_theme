@@ -1712,6 +1712,11 @@
     "eid_initiative_description": "Ito ay isang panandaliang inisyatibo upang madagdagan ang mga booking at mapalakas ang visibility ng salon sa app habang Eid. Kasama sa kampanya ang iba't ibang diskwento (100%, 50%, 25%) na naglalayong makaakit ng mga bagong customer at tumaas ang turnout sa panahon ng rurok.",
     "choose_discount_type": "Pumili ng uri ng diskwento para lumahok",
     "discount_type_participating": "Uri ng diskwento na sinalihan",
-    "change_discount_type": "Baguhin"
+    "change_discount_type": "Baguhin",
+    "request_promo_video": "Humiling ng promotional na video",
+    "request_promo_video_hint": "Sabihin sa amin ang gusto mo sa iyong promotional na video para sa kampanya...",
+    "request_submitted_success": "Matagumpay na naisumite ang iyong kahilingan",
+    "create_request": "Lumikha ng Kahilingan",
+    "your_promo_clip": "Ang iyong promotional clip para sa Eid campaign 🎉"
   }
 }

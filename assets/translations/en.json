@@ -1772,6 +1772,11 @@
     "eid_initiative_description": "This is a seasonal initiative to increase bookings and boost salon visibility within the app during Eid. The campaign includes varying discounts (100%, 50%, 25%) aimed at attracting new customers and raising turnout during peak season.",
     "choose_discount_type": "Choose discount type to participate",
     "discount_type_participating": "Discount type participating in",
-    "change_discount_type": "Change"
+    "change_discount_type": "Change",
+    "request_promo_video": "Request Promotional Video",
+    "request_promo_video_hint": "Tell us what you'd like in your promotional video for the campaign...",
+    "request_submitted_success": "Your request has been submitted successfully",
+    "create_request": "Create Request",
+    "your_promo_clip": "Your promotional clip for Eid campaign 🎉"
   }
 }

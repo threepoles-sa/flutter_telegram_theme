@@ -1712,6 +1712,11 @@
     "eid_initiative_description": "Bu, Eid sırasında rezervasyonları artırmak ve uygulama içindeki salon görünürlüğünü artırmak için mevsimlik bir girişimdir. Kampanya, yeni müşteriler çekmeyi ve yoğun sezonda katılımı artırmayı amaçlayan değişen indirimler (100%, 50%, 25%) içerir.",
     "choose_discount_type": "Katılmak için indirim türünü seçin",
     "discount_type_participating": "Katılınan indirim türü",
-    "change_discount_type": "Değiştir"
+    "change_discount_type": "Değiştir",
+    "request_promo_video": "Tanıtım videosu talep et",
+    "request_promo_video_hint": "Kampanya için tanıtım videonuzda ne istediğinizi bize söyleyin...",
+    "request_submitted_success": "Talebiniz başarıyla gönderildi",
+    "create_request": "Talep Oluştur",
+    "your_promo_clip": "Kurban Bayramı kampanyası için tanıtım klibiniz 🎉"
   }
 }

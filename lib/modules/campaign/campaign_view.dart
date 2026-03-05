@@ -166,6 +166,73 @@ class _CampaignViewState extends State<CampaignView> {
     );
   }
 
+  Future<void> _onRequestPromoVideo(BuildContext context) async {
+    final CampaignCubit cubit = context.read<CampaignCubit>();
+    final TextEditingController controller = TextEditingController();
+
+    await CustomBottomSheet.show(
+      context,
+      height: 420,
+      title: LocaleKeys.campaign_request_promo_video.tr(),
+      widget: (BuildContext sheetContext) => BlocProvider<CampaignCubit>.value(
+        value: cubit,
+        child: BlocBuilder<CampaignCubit, CampaignState>(
+          builder: (BuildContext context, CampaignState state) => Column(
+            spacing: 16,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              TextField(
+                controller: controller,
+                maxLines: 5,
+                textInputAction: TextInputAction.newline,
+                decoration: InputDecoration(
+                  hintText: LocaleKeys.campaign_request_promo_video_hint.tr(),
+                  border: const OutlineInputBorder(
+                    borderRadius: kDefaultRadius,
+                  ),
+                ),
+              ),
+              const Spacer(),
+
+              IndicatorButton(
+                text: LocaleKeys.submit_request.tr(),
+                onLoadingText: LocaleKeys.submit_request.tr(),
+                isLoading: state.submitMediaRequestStatus.isLoading,
+                onPressed: () async {
+                  if (state.submitMediaRequestStatus.isLoading) {
+                    return;
+                  }
+                  final String note = controller.text.trim();
+                  if (note.isEmpty) {
+                    return;
+                  }
+                  final String? err = await context
+                      .read<CampaignCubit>()
+                      .submitMediaRequest(note);
+                  if (!context.mounted) {
+                    return;
+                  }
+                  if (err != null) {
+                    CustomSnackBar.error(context, message: err);
+                  } else {
+                    CustomSnackBar.successful(
+                      context,
+                      message: LocaleKeys.campaign_request_submitted_success
+                          .tr(),
+                    );
+                    sheetContext.appRouter.maybePop();
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    controller.dispose();
+  }
+
   Future<void> _onChangeType(BuildContext context) async {
     final CampaignCubit cubit = context.read<CampaignCubit>();
     final CampaignProfile? profile = cubit.state.profile;
@@ -676,227 +743,290 @@ class _CampaignViewState extends State<CampaignView> {
                                         ),
                                       ),
                                       kGap20,
-                                      
-                                      // Campaign promotional URL
-                                      BlocSelector<
-                                        CampaignCubit,
-                                        CampaignState,
-                                        String?
-                                      >(
-                                        selector: (CampaignState state) =>
-                                            state.promotionalUrl,
-                                        builder:
+
+                                      // Campaign media / promotional URL
+                                      BlocBuilder<CampaignCubit, CampaignState>(
+                                        buildWhen:
                                             (
-                                              BuildContext context,
-                                              String? url,
-                                            ) => url == null
-                                            ? kEmptyWidget
-                                            : InkWell(
-                                                onTap: () async {
-                                                  try {
-                                                    await launchUrl(
-                                                      Uri.parse(url),
-                                                      mode: LaunchMode
-                                                          .externalApplication,
-                                                    );
-                                                  } catch (_) {}
-                                                },
-                                                child: Card(
-                                                  margin: EdgeInsets.zero,
-                                                  child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                          16,
-                                                        ),
-                                                    child: Row(
-                                                      spacing: 16,
-                                                      children: <Widget>[
-                                                        BlocSelector<
-                                                          CampaignCubit,
-                                                          CampaignState,
-                                                          XFile?
-                                                        >(
-                                                          selector:
-                                                              (
-                                                                CampaignState s,
-                                                              ) => s.thumbnail,
-                                                          builder:
-                                                              (
-                                                                BuildContext
-                                                                ctx,
-                                                                XFile?
-                                                                thumbFile,
-                                                              ) {
-                                                                if (thumbFile !=
-                                                                    null) {
-                                                                  final String
-                                                                  p = thumbFile
-                                                                      .path;
-                                                                  Widget
-                                                                  imageWidget;
-                                                                  if (p
-                                                                      .startsWith(
-                                                                        'http',
-                                                                      )) {
-                                                                    imageWidget = CachedNetworkImage(
-                                                                      imageUrl:
-                                                                          p,
-                                                                      width: 64,
-                                                                      height:
-                                                                          64,
-                                                                      fit: BoxFit
-                                                                          .cover,
-                                                                      placeholder:
-                                                                          (
-                                                                            BuildContext
-                                                                            context,
-                                                                            String
-                                                                            url,
-                                                                          ) => const SizedBox(
-                                                                            width:
-                                                                                64,
-                                                                            height:
-                                                                                64,
-                                                                            child: Center(
-                                                                              child: CircularProgressIndicator(
-                                                                                strokeWidth: 2,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                      errorWidget:
-                                                                          (
-                                                                            BuildContext
-                                                                            context,
-                                                                            String
-                                                                            url,
-                                                                            Object
-                                                                            error,
-                                                                          ) => const Icon(
-                                                                            Icons.error,
-                                                                            size:
-                                                                                64,
-                                                                          ),
-                                                                    );
-                                                                  } else {
-                                                                    imageWidget = Image.file(
-                                                                      File(p),
-                                                                      width: 64,
-                                                                      height:
-                                                                          64,
-                                                                      fit: BoxFit
-                                                                          .cover,
-                                                                    );
-                                                                  }
-                                                                  return Stack(
-                                                                    children: <Widget>[
-                                                                      Opacity(
-                                                                        opacity:
-                                                                            0.8,
-                                                                        child: ClipRRect(
-                                                                          borderRadius:
-                                                                              kDefaultRadius,
-                                                                          child:
-                                                                              imageWidget,
-                                                                        ),
-                                                                      ),
-                                                                      Positioned.fill(
-                                                                        child: Align(
-                                                                          alignment:
-                                                                              Alignment.center,
-                                                                          child: SvgPicture.asset(
-                                                                            AppStrings.tiktokLogoIcon,
-                                                                            width:
-                                                                                24,
-                                                                            height:
-                                                                                24,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  );
-                                                                }
-                                                                // show skeleton while loading or on failure
-                                                                return const Skeletonizer(
-                                                                  enabled: true,
-                                                                  child: Skeleton.shade(
-                                                                    child: SizedBox(
-                                                                      width: 64,
-                                                                      height:
-                                                                          64,
-                                                                    ),
-                                                                  ),
-                                                                );
-                                                              },
-                                                        ),
+                                              CampaignState prev,
+                                              CampaignState curr,
+                                            ) =>
+                                                prev.mediaRequest !=
+                                                    curr.mediaRequest ||
+                                                prev.mediaRequestStatus !=
+                                                    curr.mediaRequestStatus ||
+                                                prev.thumbnail !=
+                                                    curr.thumbnail ||
+                                                prev.thumbnailStatus !=
+                                                    curr.thumbnailStatus,
+                                        builder: (BuildContext context, CampaignState state) {
+                                          final String? mediaUrl =
+                                              state.mediaRequest?.mediaUrl;
 
-                                                        // Title
-                                                        Expanded(
-                                                          child: Column(
-                                                            spacing: 2,
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .start,
-                                                            children: <Widget>[
-                                                              Text(
-                                                                '${LocaleKeys.campaign_promo_video.tr()} 🎉',
-                                                                style: textTheme
-                                                                    .bodyLarge
-                                                                    ?.copyWith(
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .bold,
-                                                                    ),
-                                                                softWrap: true,
-                                                              ),
-                                                              Text(
-                                                                LocaleKeys
-                                                                    .campaign_watch_on_tiktok
-                                                                    .tr(),
-                                                                style: textTheme
-                                                                    .bodyMedium,
-                                                                softWrap: true,
-                                                              ),
-                                                            ],
+                                          return mediaUrl.isBlank
+                                              ? InkWell(
+                                                  onTap: () =>
+                                                      _onRequestPromoVideo(
+                                                        context,
+                                                      ),
+                                                  child: Card(
+                                                    margin: EdgeInsets.zero,
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                            16,
                                                           ),
-                                                        ),
+                                                      child: Row(
+                                                        spacing: 16,
+                                                        children: <Widget>[
+                                                          SvgPicture.asset(
+                                                            AppStrings
+                                                                .tiktokLogoIcon,
+                                                            width: 34,
+                                                            height: 34,
+                                                          ),
 
-                                                        // Icon
-                                                        Container(
-                                                          padding:
-                                                              const EdgeInsets.all(
-                                                                2,
-                                                              ),
-                                                          transform:
-                                                              Matrix4.rotationZ(
-                                                                (context.isRtl
-                                                                        ? 1
-                                                                        : -1) *
-                                                                    math.pi /
-                                                                    4,
-                                                              ),
-                                                          transformAlignment:
-                                                              Alignment.center,
-                                                          decoration: BoxDecoration(
-                                                            border: Border.all(
-                                                              color: colorScheme
-                                                                  .tertiary,
-                                                              width: 2,
+                                                          // Title
+                                                          Expanded(
+                                                            child: Text(
+                                                              LocaleKeys
+                                                                  .campaign_your_promo_clip
+                                                                  .tr(),
+                                                              style: textTheme
+                                                                  .bodyLarge,
+                                                              softWrap: true,
                                                             ),
-                                                            shape:
-                                                                BoxShape.circle,
                                                           ),
-                                                          child: Icon(
-                                                            Icons.arrow_forward,
-                                                            size: 18,
-                                                            color: colorScheme
-                                                                .tertiary,
+
+                                                          Text(
+                                                            LocaleKeys
+                                                                .campaign_create_request
+                                                                .tr(),
+                                                            style: textTheme
+                                                                .bodyLarge
+                                                                ?.copyWith(
+                                                                  color: colorScheme
+                                                                      .tertiary,
+                                                                ),
+                                                            softWrap: true,
                                                           ),
-                                                        ),
-                                                      ],
+                                                        ],
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ),
+                                                )
+                                              : InkWell(
+                                                  onTap: () async {
+                                                    try {
+                                                      await launchUrl(
+                                                        Uri.parse(
+                                                          mediaUrl ?? '',
+                                                        ),
+                                                        mode: LaunchMode
+                                                            .externalApplication,
+                                                      );
+                                                    } catch (_) {}
+                                                  },
+                                                  child: Card(
+                                                    margin: EdgeInsets.zero,
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                            16,
+                                                          ),
+                                                      child: Row(
+                                                        spacing: 16,
+                                                        children: <Widget>[
+                                                          BlocSelector<
+                                                            CampaignCubit,
+                                                            CampaignState,
+                                                            XFile?
+                                                          >(
+                                                            selector:
+                                                                (
+                                                                  CampaignState
+                                                                  s,
+                                                                ) =>
+                                                                    s.thumbnail,
+                                                            builder:
+                                                                (
+                                                                  BuildContext
+                                                                  ctx,
+                                                                  XFile?
+                                                                  thumbFile,
+                                                                ) {
+                                                                  if (thumbFile !=
+                                                                      null) {
+                                                                    final String
+                                                                    p = thumbFile
+                                                                        .path;
+                                                                    Widget
+                                                                    imageWidget;
+                                                                    if (p.startsWith(
+                                                                      'http',
+                                                                    )) {
+                                                                      imageWidget = CachedNetworkImage(
+                                                                        imageUrl:
+                                                                            p,
+                                                                        width:
+                                                                            64,
+                                                                        height:
+                                                                            64,
+                                                                        fit: BoxFit
+                                                                            .cover,
+                                                                        placeholder:
+                                                                            (
+                                                                              BuildContext
+                                                                              context,
+                                                                              String
+                                                                              url,
+                                                                            ) => const SizedBox(
+                                                                              width: 64,
+                                                                              height: 64,
+                                                                              child: Center(
+                                                                                child: CircularProgressIndicator(
+                                                                                  strokeWidth: 2,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                        errorWidget:
+                                                                            (
+                                                                              BuildContext
+                                                                              context,
+                                                                              String
+                                                                              url,
+                                                                              Object
+                                                                              error,
+                                                                            ) => const Icon(
+                                                                              Icons.error,
+                                                                              size: 64,
+                                                                            ),
+                                                                      );
+                                                                    } else {
+                                                                      imageWidget = Image.file(
+                                                                        File(p),
+                                                                        width:
+                                                                            64,
+                                                                        height:
+                                                                            64,
+                                                                        fit: BoxFit
+                                                                            .cover,
+                                                                      );
+                                                                    }
+                                                                    return Stack(
+                                                                      children: <Widget>[
+                                                                        Opacity(
+                                                                          opacity:
+                                                                              0.8,
+                                                                          child: ClipRRect(
+                                                                            borderRadius:
+                                                                                kDefaultRadius,
+                                                                            child:
+                                                                                imageWidget,
+                                                                          ),
+                                                                        ),
+                                                                        Positioned.fill(
+                                                                          child: Align(
+                                                                            alignment:
+                                                                                Alignment.center,
+                                                                            child: SvgPicture.asset(
+                                                                              AppStrings.tiktokLogoIcon,
+                                                                              width: 24,
+                                                                              height: 24,
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    );
+                                                                  }
+                                                                  // show skeleton while loading or on failure
+                                                                  return const Skeletonizer(
+                                                                    enabled:
+                                                                        true,
+                                                                    child: Skeleton.shade(
+                                                                      child: SizedBox(
+                                                                        width:
+                                                                            64,
+                                                                        height:
+                                                                            64,
+                                                                      ),
+                                                                    ),
+                                                                  );
+                                                                },
+                                                          ),
+
+                                                          // Title
+                                                          Expanded(
+                                                            child: Column(
+                                                              spacing: 2,
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: <Widget>[
+                                                                Text(
+                                                                  '${LocaleKeys.campaign_promo_video.tr()} 🎉',
+                                                                  style: textTheme
+                                                                      .bodyLarge
+                                                                      ?.copyWith(
+                                                                        fontWeight:
+                                                                            FontWeight.bold,
+                                                                      ),
+                                                                  softWrap:
+                                                                      true,
+                                                                ),
+                                                                Text(
+                                                                  LocaleKeys
+                                                                      .campaign_watch_on_tiktok
+                                                                      .tr(),
+                                                                  style: textTheme
+                                                                      .bodyMedium,
+                                                                  softWrap:
+                                                                      true,
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+
+                                                          // Icon
+                                                          Container(
+                                                            padding:
+                                                                const EdgeInsets.all(
+                                                                  2,
+                                                                ),
+                                                            transform:
+                                                                Matrix4.rotationZ(
+                                                                  (context.isRtl
+                                                                          ? 1
+                                                                          : -1) *
+                                                                      math.pi /
+                                                                      4,
+                                                                ),
+                                                            transformAlignment:
+                                                                Alignment
+                                                                    .center,
+                                                            decoration: BoxDecoration(
+                                                              border: Border.all(
+                                                                color: colorScheme
+                                                                    .tertiary,
+                                                                width: 2,
+                                                              ),
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                            ),
+                                                            child: Icon(
+                                                              Icons
+                                                                  .arrow_forward,
+                                                              size: 18,
+                                                              color: colorScheme
+                                                                  .tertiary,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                        },
                                       ),
                                       kGap20,
 
@@ -1390,42 +1520,19 @@ class _CampaignViewState extends State<CampaignView> {
                     return SafeArea(
                       minimum: const EdgeInsets.symmetric(horizontal: 16),
                       child: hasProfile
-                          ? Row(
-                              spacing: 14,
-                              children: <Widget>[
-                                Expanded(
-                                  child: IndicatorButton(
-                                    onPressed: () async {
-                                      if (state.cancelStatus.isLoading ||
-                                          state.changeTypeStatus.isLoading) {
-                                        return;
-                                      }
-                                      _onCancel(context);
-                                    },
-                                    outlined: true,
-                                    isLoading: state.cancelStatus.isLoading,
-                                    text: LocaleKeys.campaign_cancel.tr(),
-                                  ),
-                                ),
-
-                                Expanded(
-                                  child: IndicatorButton(
-                                    isEnabled:
-                                        profile?.type != CampaignType.premium,
-                                    onPressed: () async {
-                                      if (state.changeTypeStatus.isLoading ||
-                                          state.cancelStatus.isLoading) {
-                                        return;
-                                      }
-                                      await _onChangeType(context);
-                                    },
-                                    isLoading:
-                                        state.changeTypeStatus ==
-                                        RequestStatus.loading,
-                                    text: LocaleKeys.campaign_change.tr(),
-                                  ),
-                                ),
-                              ],
+                          ? IndicatorButton(
+                              isEnabled: profile?.type != CampaignType.premium,
+                              onPressed: () async {
+                                if (state.changeTypeStatus.isLoading ||
+                                    state.cancelStatus.isLoading) {
+                                  return;
+                                }
+                                await _onChangeType(context);
+                              },
+                              isLoading:
+                                  state.changeTypeStatus ==
+                                  RequestStatus.loading,
+                              text: LocaleKeys.campaign_change.tr(),
                             )
                           : IndicatorButton(
                               isEnabled: profile?.type != CampaignType.premium,

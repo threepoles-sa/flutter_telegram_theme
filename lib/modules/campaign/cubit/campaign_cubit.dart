@@ -59,6 +59,7 @@ class CampaignCubit extends Cubit<CampaignState> {
     loadProfile(),
     loadStats(),
     loadAvailableCampaigns(),
+    loadMediaRequest(),
   ]);
 
   /// track the currently chosen campaign category id (nullable)
@@ -196,6 +197,77 @@ class CampaignCubit extends Cubit<CampaignState> {
         }
       });
     }
+  }
+
+  /// Fetch the existing promotional media request for the enrolled campaign.
+  Future<String?> loadMediaRequest() async {
+    emit(state.copyWith(mediaRequestStatus: RequestStatus.loading));
+    final Either<ApiException, CampaignMediaRequest?> result = await _repository
+        .getMediaRequest();
+    String? error;
+    result.fold(
+      (ApiException e) {
+        error = e.message.toString();
+        emit(
+          state.copyWith(
+            mediaRequestStatus: RequestStatus.failure,
+            errorMessage: error,
+          ),
+        );
+      },
+      (CampaignMediaRequest? req) {
+        emit(
+          state.copyWith(
+            mediaRequest: req,
+            clearMediaRequest: req == null,
+            mediaRequestStatus: RequestStatus.success,
+          ),
+        );
+        // If the media request has a URL, load thumbnail for it
+        final String? mediaUrl = req?.mediaUrl;
+        if (mediaUrl != null &&
+            !kIsWeb &&
+            (Platform.isAndroid || Platform.isIOS)) {
+          loadThumbnail(mediaUrl);
+        }
+      },
+    );
+    return error;
+  }
+
+  /// Submit a new promotional media request with the provided note.
+  Future<String?> submitMediaRequest(String note) async {
+    emit(state.copyWith(submitMediaRequestStatus: RequestStatus.loading));
+    final Either<ApiException, CampaignMediaRequest> result = await _repository
+        .createMediaRequest(note);
+    String? error;
+    result.fold(
+      (ApiException e) {
+        error = e.message.toString();
+        emit(
+          state.copyWith(
+            submitMediaRequestStatus: RequestStatus.failure,
+            errorMessage: error,
+          ),
+        );
+      },
+      (CampaignMediaRequest req) {
+        emit(
+          state.copyWith(
+            mediaRequest: req,
+            submitMediaRequestStatus: RequestStatus.success,
+            mediaRequestStatus: RequestStatus.success,
+          ),
+        );
+        final String? mediaUrl = req.mediaUrl;
+        if (mediaUrl != null &&
+            !kIsWeb &&
+            (Platform.isAndroid || Platform.isIOS)) {
+          loadThumbnail(mediaUrl);
+        }
+      },
+    );
+    return error;
   }
 
   Future<String?> loadStats() async {

@@ -233,6 +233,106 @@ class CampaignRepository extends AbstractRepository {
     }
   }
 
+  /// Fetch the current promotional media request for the enrolled campaign.
+  /// Returns null on 404 (no request yet).
+  Future<Either<ApiException, CampaignMediaRequest?>> getMediaRequest() async {
+    final String endpoint = '${Endpoints.campaign}/media-request';
+    try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return Left<ApiException, CampaignMediaRequest?>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.there_is_no_internet_connection.tr(),
+          ),
+        );
+      }
+
+      final Response<dynamic> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+      );
+
+      if (response.statusCode == 404 || response.data == null) {
+        return const Right<ApiException, CampaignMediaRequest?>(null);
+      }
+
+      if (response.isSuccessful) {
+        final Map<String, dynamic> payload =
+            response.data['data'] as Map<String, dynamic>? ??
+            response.data as Map<String, dynamic>;
+        final CampaignMediaRequest req = CampaignMediaRequest.fromJson(payload);
+        return Right<ApiException, CampaignMediaRequest?>(req);
+      } else {
+        return Left<ApiException, CampaignMediaRequest?>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.error_happened.tr(),
+          ),
+        );
+      }
+    } on ApiException catch (e, s) {
+      logger.e('Error in getMediaRequest:', error: e, stackTrace: s);
+      return Left<ApiException, CampaignMediaRequest?>(e);
+    } catch (e, s) {
+      logger.e('Error in getMediaRequest:', error: e, stackTrace: s);
+      return Left<ApiException, CampaignMediaRequest?>(
+        UnknownException(
+          url: endpoint,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
+
+  /// Submit a promotional media request with a note.
+  Future<Either<ApiException, CampaignMediaRequest>> createMediaRequest(
+    String note,
+  ) async {
+    final String endpoint = '${Endpoints.campaign}/media-request';
+    try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return Left<ApiException, CampaignMediaRequest>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.there_is_no_internet_connection.tr(),
+          ),
+        );
+      }
+
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: <String, String>{'note': note},
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        final Map<String, dynamic> payload =
+            response.data['data'] as Map<String, dynamic>? ??
+            response.data as Map<String, dynamic>;
+        final CampaignMediaRequest req = CampaignMediaRequest.fromJson(payload);
+        return Right<ApiException, CampaignMediaRequest>(req);
+      } else {
+        return Left<ApiException, CampaignMediaRequest>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.error_happened.tr(),
+          ),
+        );
+      }
+    } on ApiException catch (e, s) {
+      logger.e('Error in createMediaRequest:', error: e, stackTrace: s);
+      return Left<ApiException, CampaignMediaRequest>(e);
+    } catch (e, s) {
+      logger.e('Error in createMediaRequest:', error: e, stackTrace: s);
+      return Left<ApiException, CampaignMediaRequest>(
+        UnknownException(
+          url: endpoint,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
+
   /// Change selected campaign category (by id) on server
   Future<Either<ApiException, CampaignProfile>> changeCampaignCategory(
     String categoryId,

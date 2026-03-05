@@ -1770,6 +1770,11 @@
     "eid_initiative_description": "هي مبادرة موسمية لزيادة الحجوزات وتعزيز ظهور الصالونات داخل التطبيق خلال فترة العيد تتضمن الحملة خصومات متفاوتة (100%، 50%، 25%) بهدف جذب عملاء جدد ورفع معدل الإقبال في موسم الذروة.",
     "choose_discount_type": "اختر نوع الخصم للمشاركة به",
     "discount_type_participating": "نوع الخصم المشاركة به",
-    "change_discount_type": "تغيير"
+    "change_discount_type": "تغيير",
+    "request_promo_video": "طلب فيديو ترويجي",
+    "request_promo_video_hint": "أخبرنا بما تريده في الفيديو الترويجي للحملة...",
+    "request_submitted_success": "تم إرسال طلبك بنجاح",
+    "create_request": "إنشاء طلب",
+    "your_promo_clip": "مقطعك الترويجي لحملة العيد 🎉"
   }
 }
