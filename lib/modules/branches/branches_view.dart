@@ -82,6 +82,73 @@ class _BranchesViewState extends State<BranchesView> {
     super.dispose();
   }
 
+  Future<void> _onLogout(BuildContext context) async {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool isSwitchUserEnable =
+        _appServices.authSettings?.isSwitchUserEnable ?? false;
+    final StackRouter router = context.router;
+    await CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.logout_confirmation_title.tr(),
+      height: 220,
+      widget: (BuildContext sheetContext) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Text(
+            LocaleKeys.logout_confirmation_message.tr(),
+            style: textTheme.titleLarge,
+            softWrap: true,
+            maxLines: 4,
+          ),
+          SafeArea(
+            top: false,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: <Widget>[
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: kRedColor,
+                      foregroundColor: kWhiteColor,
+                      side: BorderSide.none,
+                    ),
+                    onPressed: () async {
+                      router.root.maybePop();
+                      try {
+                        await _appServices.signOut(
+                          isLogoutPermanently: !isSwitchUserEnable,
+                        );
+                      } finally {
+                        if (isSwitchUserEnable) {
+                          await router.root.replaceAll(<PageRouteInfo<dynamic>>[
+                            const SwitchAccountRoute(),
+                          ]);
+                        } else {
+                          await router.root.replaceAll(<PageRouteInfo<dynamic>>[
+                            OnboardingRoute(isLoginMode: true),
+                          ]);
+                        }
+                      }
+                    },
+                    child: Text(LocaleKeys.sign_out.tr()),
+                  ),
+                ),
+                const Gap(12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(sheetContext).maybePop(),
+                    child: Text(LocaleKeys.cancel.tr()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showInvitationToast({
     required BuildContext context,
     required String title,
@@ -197,7 +264,14 @@ class _BranchesViewState extends State<BranchesView> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.your_salons.tr()),
-          leading: NavigationHelper.buildBackButton(context),
+          leading: context.appRouter.canPop()
+              ? NavigationHelper.buildBackButton(context)
+              : IconButton(
+                  icon: const Icon(Icons.logout_outlined),
+                  color: kRedColor,
+                  onPressed: () => _onLogout(context),
+                  tooltip: LocaleKeys.sign_out.tr(),
+                ),
         ),
         body: BlocProvider<BranchesCubit>(
           create: (BuildContext context) => BranchesCubit(
