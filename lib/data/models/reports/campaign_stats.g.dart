@@ -8,14 +8,14 @@ part of 'campaign_stats.dart';
 
 _CampaignStats _$CampaignStatsFromJson(Map<String, dynamic> json) =>
     _CampaignStats(
-      visitsCount: (json['visitsCount'] as num).toInt(),
-      bookingsCount: (json['bookingsCount'] as num).toInt(),
-      revenueTotal: (json['revenueTotal'] as num).toDouble(),
+      visitsCount: (json['customer_visits'] as num).toInt(),
+      bookingsCount: (json['campaign_orders_count'] as num).toInt(),
+      revenueTotal: (json['campaign_orders_total_amount'] as num).toDouble(),
     );
 
 Map<String, dynamic> _$CampaignStatsToJson(_CampaignStats instance) =>
     <String, dynamic>{
-      'visitsCount': instance.visitsCount,
-      'bookingsCount': instance.bookingsCount,
-      'revenueTotal': instance.revenueTotal,
+      'customer_visits': instance.visitsCount,
+      'campaign_orders_count': instance.bookingsCount,
+      'campaign_orders_total_amount': instance.revenueTotal,
     };

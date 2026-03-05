@@ -239,27 +239,21 @@ class ReportRepository extends AbstractRepository {
   }
 
   /// Fetch campaign statistics such as visits, bookings and total revenue.
-  Future<Either<ApiException, CampaignStats>> getCampaignStats() async {
+  Future<Either<ApiException, CampaignStats>> getCampaignStats({String campaignId = '1'}) async {
+    final String endpoint = Endpoints.campaignStats(campaignId: campaignId);
     try {
-      return const Right(
-        CampaignStats(
-          visitsCount: 100,
-          bookingsCount: 2000,
-          revenueTotal: 44555,
-        ),
-      );
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
         // offline case: no cache for campaign stats yet
         return Left<ApiException, CampaignStats>(
           UnknownException(
-            url: Endpoints.campaignStats,
+            url: endpoint,
             message: LocaleKeys.there_is_no_internet_connection.tr(),
           ),
         );
       }
       final Response<dynamic> response = await apiBaseHelper.get(
-        endpoint: Endpoints.campaignStats,
+        endpoint: endpoint,
       );
 
       if (response.isSuccessful && response.data != null) {
@@ -267,19 +261,13 @@ class ReportRepository extends AbstractRepository {
             response.data['data'] as Map<String, dynamic>? ??
             response.data as Map<String, dynamic>;
 
-        final CampaignStats stats = CampaignStats(
-          visitsCount:
-              int.tryParse(data['visits_count']?.toString() ?? '0') ?? 0,
-          bookingsCount:
-              int.tryParse(data['bookings_count']?.toString() ?? '0') ?? 0,
-          revenueTotal:
-              double.tryParse(data['total_revenue']?.toString() ?? '0') ?? 0.0,
-        );
+        // map using freezed-generated constructor that handles new JSON keys
+        final CampaignStats stats = CampaignStats.fromJson(data);
         return Right<ApiException, CampaignStats>(stats);
       } else {
         return Left<ApiException, CampaignStats>(
           UnknownException(
-            url: Endpoints.campaignStats,
+            url: endpoint,
             message: LocaleKeys.error_happened.tr(),
           ),
         );
@@ -291,7 +279,7 @@ class ReportRepository extends AbstractRepository {
       logger.e('Error in getCampaignStats: ', error: e, stackTrace: s);
       return Left<ApiException, CampaignStats>(
         UnknownException(
-          url: Endpoints.campaignStats,
+          url: endpoint,
           message: LocaleKeys.error_happened.tr(),
         ),
       );

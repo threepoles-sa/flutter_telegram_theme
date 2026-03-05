@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CampaignStats {
 
- int get visitsCount; int get bookingsCount; double get revenueTotal;
+@JsonKey(name: 'customer_visits') int get visitsCount;@JsonKey(name: 'campaign_orders_count') int get bookingsCount;@JsonKey(name: 'campaign_orders_total_amount') double get revenueTotal;
 /// Create a copy of CampaignStats
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $CampaignStatsCopyWith<$Res>  {
   factory $CampaignStatsCopyWith(CampaignStats value, $Res Function(CampaignStats) _then) = _$CampaignStatsCopyWithImpl;
 @useResult
 $Res call({
- int visitsCount, int bookingsCount, double revenueTotal
+@JsonKey(name: 'customer_visits') int visitsCount,@JsonKey(name: 'campaign_orders_count') int bookingsCount,@JsonKey(name: 'campaign_orders_total_amount') double revenueTotal
 });
 
 
@@ -155,7 +155,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int visitsCount,  int bookingsCount,  double revenueTotal)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'customer_visits')  int visitsCount, @JsonKey(name: 'campaign_orders_count')  int bookingsCount, @JsonKey(name: 'campaign_orders_total_amount')  double revenueTotal)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CampaignStats() when $default != null:
 return $default(_that.visitsCount,_that.bookingsCount,_that.revenueTotal);case _:
@@ -176,7 +176,7 @@ return $default(_that.visitsCount,_that.bookingsCount,_that.revenueTotal);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int visitsCount,  int bookingsCount,  double revenueTotal)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'customer_visits')  int visitsCount, @JsonKey(name: 'campaign_orders_count')  int bookingsCount, @JsonKey(name: 'campaign_orders_total_amount')  double revenueTotal)  $default,) {final _that = this;
 switch (_that) {
 case _CampaignStats():
 return $default(_that.visitsCount,_that.bookingsCount,_that.revenueTotal);case _:
@@ -196,7 +196,7 @@ return $default(_that.visitsCount,_that.bookingsCount,_that.revenueTotal);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int visitsCount,  int bookingsCount,  double revenueTotal)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'customer_visits')  int visitsCount, @JsonKey(name: 'campaign_orders_count')  int bookingsCount, @JsonKey(name: 'campaign_orders_total_amount')  double revenueTotal)?  $default,) {final _that = this;
 switch (_that) {
 case _CampaignStats() when $default != null:
 return $default(_that.visitsCount,_that.bookingsCount,_that.revenueTotal);case _:
@@ -211,12 +211,12 @@ return $default(_that.visitsCount,_that.bookingsCount,_that.revenueTotal);case _
 @JsonSerializable()
 
 class _CampaignStats implements CampaignStats {
-  const _CampaignStats({required this.visitsCount, required this.bookingsCount, required this.revenueTotal});
+  const _CampaignStats({@JsonKey(name: 'customer_visits') required this.visitsCount, @JsonKey(name: 'campaign_orders_count') required this.bookingsCount, @JsonKey(name: 'campaign_orders_total_amount') required this.revenueTotal});
   factory _CampaignStats.fromJson(Map<String, dynamic> json) => _$CampaignStatsFromJson(json);
 
-@override final  int visitsCount;
-@override final  int bookingsCount;
-@override final  double revenueTotal;
+@override@JsonKey(name: 'customer_visits') final  int visitsCount;
+@override@JsonKey(name: 'campaign_orders_count') final  int bookingsCount;
+@override@JsonKey(name: 'campaign_orders_total_amount') final  double revenueTotal;
 
 /// Create a copy of CampaignStats
 /// with the given fields replaced by the non-null parameter values.
@@ -251,7 +251,7 @@ abstract mixin class _$CampaignStatsCopyWith<$Res> implements $CampaignStatsCopy
   factory _$CampaignStatsCopyWith(_CampaignStats value, $Res Function(_CampaignStats) _then) = __$CampaignStatsCopyWithImpl;
 @override @useResult
 $Res call({
- int visitsCount, int bookingsCount, double revenueTotal
+@JsonKey(name: 'customer_visits') int visitsCount,@JsonKey(name: 'campaign_orders_count') int bookingsCount,@JsonKey(name: 'campaign_orders_total_amount') double revenueTotal
 });
 
 

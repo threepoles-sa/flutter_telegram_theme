@@ -121,8 +121,8 @@ final class Endpoints {
       '$financialReport/financialManagement/orders/charts';
   static const String usersGeneralReports =
       '$financialReport/financialManagement/topSpecialists';
-  static const String campaignStats =
-      '$financialReport/financialManagement/campaignStats';
+  static String campaignStats({String campaignId = '1'}) =>
+      '/salons/campaigns/$campaignId/statistics';
   static const String campaign = '/salons/campaigns';
 
   static const String termsPage = '/sections/pages/terms';
