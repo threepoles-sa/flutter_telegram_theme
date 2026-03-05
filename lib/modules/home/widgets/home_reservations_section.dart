@@ -198,7 +198,7 @@ class _QuickBookingSheetState extends State<_QuickBookingSheet> {
               if (GetIt.I.isRegistered<EventSender>()) {
                 GetIt.I<EventSender>().addEvent(
                   AnalyticsEvent(
-                    ShareekEventTags.instance.confirmNewAppointmentFailure,
+                    ShareekEventTags.instance.quickScheduleNewAppointmentFailure,
                     properties: <String, dynamic>{
                       'failure_reason': l.message,
                       'response_code': l.statusCode?.toString() ?? '',
@@ -214,7 +214,7 @@ class _QuickBookingSheetState extends State<_QuickBookingSheet> {
               if (GetIt.I.isRegistered<EventSender>()) {
                 GetIt.I<EventSender>().addEvent(
                   AnalyticsEvent(
-                    ShareekEventTags.instance.confirmNewAppointmentSuccessfull,
+                    ShareekEventTags.instance.quickScheduleNewAppointmentSuccessfull,
                   ),
                 );
               }
