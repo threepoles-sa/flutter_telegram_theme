@@ -262,20 +262,23 @@ class _BranchesViewState extends State<BranchesView> {
     final Salon currentSalon = _appServices.salon ?? kNullSalon;
     final String userId = _appServices.user?.id ?? '';
     final String salonId = currentSalon.id ?? '';
+    final bool canPop = context.appRouter.canPop();
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.your_salons.tr()),
-          leading: context.appRouter.canPop()
-              ? NavigationHelper.buildBackButton(context)
-              : IconButton(
-                  icon: const Icon(Icons.logout_outlined),
-                  color: kRedColor,
-                  onPressed: () => _onLogout(context),
-                  tooltip: LocaleKeys.sign_out.tr(),
-                ),
+          leading: canPop ? NavigationHelper.buildBackButton(context) : null,
+          actions: <Widget>[
+            if (!canPop)
+              IconButton(
+                icon: const Icon(Icons.logout_outlined),
+                color: kRedColor,
+                onPressed: () => _onLogout(context),
+                tooltip: LocaleKeys.sign_out.tr(),
+              ),
+          ],
         ),
         body: BlocProvider<BranchesCubit>(
           create: (BuildContext context) => BranchesCubit(
