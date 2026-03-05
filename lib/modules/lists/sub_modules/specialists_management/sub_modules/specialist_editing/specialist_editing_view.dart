@@ -31,6 +31,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/role_editing/role_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
@@ -55,7 +56,6 @@ import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
-import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -140,7 +140,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
     super.dispose();
   }
 
-  Future<void> importFromContacts(BuildContext context, int phoneLength) async {
+  Future<void> importFromContacts(BuildContext context, String isoCode) async {
     try {
       await AppPermissionHelper.requestPermission(
         appPermission: AppPermission.contacts,
@@ -204,12 +204,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                   .replaceAll(RegExp(r'[^\d+]'), '')
                   .replaceAll('+', '');
 
-              String phone = fullPhoneNumber.toString();
-              // Truncate or extract last N digits if needed
-              if (phoneLength > 0 && phone.length > phoneLength) {
-                phone = phone.substring(phone.length - phoneLength);
-              }
+              // Default: extract NSN using the currently selected country
+              String phone = PhoneFieldHelper.extractNsn(
+                fullPhoneNumber,
+                isoCode,
+              );
 
+              // Truncate or extract last N digits if needed
               final intl_countries.Country? selectedCountry = intl_countries
                   .countries
                   .firstWhereOrNull(
@@ -222,16 +223,11 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                   selectedCountry.dialCode,
                 );
 
-                // Truncate or extract last N digits if needed
-                // Extract the phone length from the selected country
-                final int phoneLength =
-                    parsedCountry?.intlCountry?.maxLength ?? 0;
-                phone = fullPhoneNumber.toString();
-                if (phoneLength > 0 && phone.length > phoneLength) {
-                  phone = phone.substring(phone.length - phoneLength);
-                }
-
                 if (parsedCountry != null) {
+                  phone = PhoneFieldHelper.extractNsn(
+                    fullPhoneNumber,
+                    parsedCountry.countryCode,
+                  );
                   context.read<SpecialistEditingCubit>().setSelectedCountry(
                     parsedCountry,
                   );
@@ -868,19 +864,14 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                             },
                                             keyboardType: TextInputType.phone,
                                             maxLength:
-                                                selectedCountrySettings
-                                                    ?.maxLength ??
-                                                0,
+                                                PhoneFieldHelper.maxLength,
                                             autoHideSuffix: true,
                                             inputFormatters:
-                                                <TextInputFormatter>[
-                                                  ...kPhoneNumberFormatter,
-                                                  PhonePasteFormatter(
-                                                    dialCode: state
-                                                        .selectedCountry
-                                                        .phoneCode,
-                                                  ),
-                                                ],
+                                                PhoneFieldHelper.getFormatters(
+                                                  state
+                                                      .selectedCountry
+                                                      .countryCode,
+                                                ),
                                             isFocused:
                                                 state.currentFocusNode ==
                                                 'phone',
@@ -1099,13 +1090,12 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                 .read<SpecialistEditingCubit>()
                                                 .setPhoneNumber(value),
                                             validator: (String? value) =>
-                                                FormValidator.phoneNumber(
+                                                PhoneFieldHelper.validate(
                                                   value: value,
-                                                  length:
-                                                      selectedCountrySettings
-                                                          ?.maxLength ??
-                                                      0,
-                                                  message: LocaleKeys
+                                                  isoCode: state
+                                                      .selectedCountry
+                                                      .countryCode,
+                                                  errorMessage: LocaleKeys
                                                       .you_must_enter_the_phone_number_correctly
                                                       .tr(),
                                                 ),
@@ -1623,9 +1613,6 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 BuildContext context,
                                 SpecialistEditingState state,
                               ) {
-                                final intl_countries.Country?
-                                selectedCountrySettings =
-                                    state.selectedCountry.intlCountry;
                                 return Row(
                                   spacing: 16,
                                   children: <Widget>[
@@ -1659,9 +1646,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                               ? null
                                               : () async => importFromContacts(
                                                   context,
-                                                  selectedCountrySettings
-                                                          ?.maxLength ??
-                                                      0,
+                                                  state
+                                                      .selectedCountry
+                                                      .countryCode,
                                                 ),
                                         ),
                                       ),
@@ -1728,7 +1715,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               specialist: widget.specialist!.copyWith(
                 name: nameController.text,
                 dialCode: state.selectedCountry.phoneCode,
-                phoneNumber: phoneController.text,
+                phoneNumber: state.phoneNumber ?? '',
                 aveTime: serviceTimeController.text,
                 nationality: state.national,
                 email: emailController.text,
@@ -1773,7 +1760,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               specialist: User(
                 name: nameController.text,
                 dialCode: state.selectedCountry.phoneCode,
-                phoneNumber: phoneController.text,
+                phoneNumber: state.phoneNumber ?? '',
                 aveTime: serviceTimeController.text,
                 nationality: state.national,
                 roles: state.selectedRoles,

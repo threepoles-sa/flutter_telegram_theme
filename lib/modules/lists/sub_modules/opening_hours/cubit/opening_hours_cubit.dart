@@ -5,12 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/google_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart'
     as LocalDateTimeUtils;
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -55,6 +58,13 @@ class _PendingSalonForceUpdateData {
 }
 
 class OpeningHoursCubit extends Cubit<OpeningHoursState> {
+  final Dio _dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(minutes: 2), // Connection timeout
+      receiveTimeout: const Duration(minutes: 2), // Receiving timeout
+      sendTimeout: const Duration(minutes: 2), // Sending timeout
+    ),
+  );
   static const String _localShiftIdPrefix = 'local_shift_';
 
   String _generateLocalShiftId() {
@@ -483,9 +493,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   /// - [Placemark] address
   /// - [PlaceGeometry] placeGeometry
   void updateWorkHors({
-    required Placemark address,
-    required PlaceGeometry placeGeometry,
     required List<WeekDay> weekDays,
+    Placemark? address,
+    PlaceGeometry? placeGeometry,
   }) => emit(
     state.copyWith(
       address: address,

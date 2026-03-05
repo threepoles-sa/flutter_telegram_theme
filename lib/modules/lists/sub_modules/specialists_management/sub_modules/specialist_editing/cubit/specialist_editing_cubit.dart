@@ -13,6 +13,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
@@ -111,22 +112,21 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
 
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void setPhoneNumber(String? phoneNumber) {
-    final int phoneNumberLength =
-        state.selectedCountry.intlCountry?.maxLength ?? 0;
-
-    final String? input = phoneNumber?.trim(); // Trim input
-    if (input == null || input.length != phoneNumberLength) {
-      emit(
-        state.copyWith(
-          phoneNumber: input,
-          requestStatus: RequestStatus.initial,
-        ),
-      );
-    } else {
-      emit(
-        state.copyWith(phoneNumber: input, requestStatus: RequestStatus.ready),
-      );
-    }
+    final String? input = phoneNumber?.trim();
+    final String digits = PhoneFieldHelper.digitsOnly(
+      input ?? '',
+      state.selectedCountry.countryCode,
+    );
+    final bool valid = PhoneFieldHelper.isValid(
+      digits,
+      state.selectedCountry.countryCode,
+    );
+    emit(
+      state.copyWith(
+        phoneNumber: digits,
+        requestStatus: valid ? RequestStatus.ready : RequestStatus.initial,
+      ),
+    );
   }
 
   /// Validate average service time

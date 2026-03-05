@@ -9,6 +9,7 @@ import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/product.dart';
@@ -163,7 +164,10 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       selectedSupplier: Supplier(
         name: state.selectedSupplier?.name ?? '',
         dialCode: state.selectedCountry.phoneCode,
-        phoneNumber: (phoneNumber ?? '').trim(),
+        phoneNumber: PhoneFieldHelper.digitsOnly(
+          phoneNumber ?? '',
+          state.selectedCountry.countryCode,
+        ),
       ),
     ),
   );
