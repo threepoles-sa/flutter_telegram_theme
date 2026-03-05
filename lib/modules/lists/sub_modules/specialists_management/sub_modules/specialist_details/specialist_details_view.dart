@@ -11,6 +11,8 @@ import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -90,6 +92,18 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
     super.initState();
     salon = appServices.salon ?? kNullSalon;
     currentUser = appServices.user ?? kNullUser;
+  }
+
+  Future<void> _onRefreshContracts() async {
+    if (mounted) {
+      await context.read<SpecialistDetailsCubit>().getContracts();
+    }
+  }
+
+  Future<void> _onRefreshIncentives() async {
+    if (mounted) {
+      await context.read<SpecialistDetailsCubit>().getIncentives();
+    }
   }
 
   void _showDeleteIncentiveConfirmation({
@@ -552,6 +566,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                           specialist:
                                                               updatedUser,
                                                         );
+                                                    GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[StaleKey.specialists, StaleKey.home, StaleKey.reservationManagement, StaleKey.purchasesManagement]);
                                                     widget.onSpecialistUpdated
                                                         ?.call(updatedUser);
                                                   },
@@ -760,10 +775,6 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                             ),
                           ),
 
-                        if (flavor.isNotProduction &&
-                            state.specialist.roles.contains(
-                              UserRole.specialist,
-                            ))
                           kVerticalSpace,
 
                         // Current contract
@@ -824,14 +835,15 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                         latestContract,
                                                     user:
                                                         detailsState.specialist,
-                                                    onContractAdded:
-                                                        (Contract contract) {
-                                                          context.showSuccessSnackBar(
-                                                            message: LocaleKeys
-                                                                .updated_successfully
-                                                                .tr(),
-                                                          );
-                                                        },
+                                                    onContractAdded: (Contract contract) {
+                                                      GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[StaleKey.contracts, StaleKey.home]);
+                                                      _onRefreshContracts();
+                                                      context.showSuccessSnackBar(
+                                                        message: LocaleKeys
+                                                            .updated_successfully
+                                                            .tr(),
+                                                      );
+                                                    },
                                                   ),
                                                 );
                                               },
@@ -996,7 +1008,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                         .id ??
                                                     '',
                                               ),
-                                            );
+                                            ).then((dynamic _) {
+                                              GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[StaleKey.incentives, StaleKey.home]);
+                                              _onRefreshIncentives();
+                                            });
                                           },
                                         ),
                                       _LinkAction(

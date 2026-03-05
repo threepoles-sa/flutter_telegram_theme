@@ -101,6 +101,7 @@
   "remove": "Kaldır",
   "service": "Hizmet",
   "services": "Hizmetler",
+  "edit_services": "Hizmetleri düzenle",
   "salon": "Salon",
   "as_salon": "Salon ile aynı",
   "salons": "Salonlar",
@@ -292,6 +293,8 @@
   "app_language": "Uygulama dili",
   "change_app_language": "Uygulama dilini değiştir",
   "choose_branch": "Şube seç",
+  "get_trial": "Deneme al",
+  "try_plus": "Plus'ı Deneyin",
   "change_branch": "Şubeyi değiştir",
   "change_salon": "Salonu değiştir",
   "switch_salon": "Salonu değiştir",
@@ -1310,6 +1313,7 @@
   "month": "Ay",
   "months_single": "Ay",
   "get_the_feature": "Özelliği edinin",
+  "get_plus": "Plus Al",
   "premium_benefits_header": "Abone olduğunuzda ne elde edeceksiniz:",
   "premium_sheet_description": "Abone olduğunuzda bu özelliği edinebilirsiniz",
   "salon_profile_completed_successfully": "Salon profiliniz başarıyla tamamlandı",
@@ -1539,7 +1543,7 @@
       "requesting": "İstek gönderiliyor...",
       "requested": "İstendi",
       "unavailable": "Deneme kullanılamıyor",
-      "success_message": "Deneme başarıyla istendi",
+      "success_message": "Deneme başarıyla etkinleştirildi",
       "failure_message": "Deneme isteği başarısız oldu"
     },
     "premium_gift": {
@@ -1665,5 +1669,10 @@
   "gallery": {
     "order": "Sırala",
     "order_images": "Resimleri Sırala"
-  }
+  },
+  "preview_changes": "Değişiklikleri önizle",
+  "edit_services_and_packages": "Hizmetleri ve paketleri düzenle",
+  "edit_all": "Tümünü Düzenle",
+  "bulk_edit": "Toplu Düzenleme",
+  "bulk_edit_services_and_packages": "Hizmet ve paketleri toplu düzenle"
 }

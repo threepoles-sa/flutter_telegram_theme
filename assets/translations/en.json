@@ -96,6 +96,7 @@
   "remove": "Remove",
   "service": "Service",
   "services": "Services",
+  "edit_services": "Edit services",
   "salon": "Salon",
   "as_salon": "As salon",
   "salons": "Salons",
@@ -290,6 +291,8 @@
   "app_language": "App language",
   "change_app_language": "Change app language",
   "choose_branch": "Choose branch",
+  "get_trial": "Get trial",
+  "try_plus": "Try Plus",
   "change_branch": "Change branch",
   "change_salon": "Change salon",
   "switch_salon": "Switch salon",
@@ -1311,6 +1314,7 @@
   "month": "Month",
   "months_single": "Months",
   "get_the_feature": "Get the feature",
+  "get_plus": "Get Plus",
   "premium_benefits_header": "What you'll get when you subscribe:",
   "premium_sheet_description": "You can get this feature when you subscribe",
   "salon_profile_completed_successfully": "Your salon profile is completed successfully",
@@ -1715,7 +1719,7 @@
       "requesting": "Requesting...",
       "requested": "Requested",
       "unavailable": "Trial is not available",
-      "success_message": "Trial requested successfully",
+      "success_message": "Trial activated successfully",
       "failure_message": "Failed to request trial"
     },
     "premium_gift": {
@@ -1727,5 +1731,10 @@
       "activate": "Activate gift"
     }
   },
-  "plus_features": "Shareek Plus benefits"
+  "plus_features": "Shareek Plus benefits",
+  "preview_changes": "Preview changes",
+  "edit_services_and_packages": "Edit services & packages",
+  "edit_all": "Edit All",
+  "bulk_edit": "Bulk Edit",
+  "bulk_edit_services_and_packages": "Bulk edit services & packages"
 }

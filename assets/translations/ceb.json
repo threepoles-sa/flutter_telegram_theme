@@ -101,6 +101,7 @@
   "remove": "Tanggala",
   "service": "Serbisyo",
   "services": "Mga Serbisyo",
+  "edit_services": "I-edit ang mga serbisyo",
   "salon": "Salon",
   "as_salon": "Sama sa salon",
   "salons": "Mga Salon",
@@ -292,6 +293,8 @@
   "app_language": "Lengguwahe sa app",
   "change_app_language": "Usba ang lengguwahe sa app",
   "choose_branch": "Pilia ang sanga",
+  "get_trial": "Kuhaa ang pagsulay",
+  "try_plus": "Sulayi ang Plus",
   "change_branch": "Usba ang sanga",
   "change_salon": "Usba ang salon",
   "switch_salon": "Usba ang salon",
@@ -1308,6 +1311,7 @@
   "month": "Bulan",
   "months_single": "Mga Bulan",
   "get_the_feature": "Kuhaa ang feature",
+  "get_plus": "Kuhaa ang Plus",
   "premium_benefits_header": "Unsa'y imong makuha kung mag-subscribe ka:",
   "premium_sheet_description": "Makuha nimo kini nga feature kung mag-subscribe ka",
   "salon_profile_completed_successfully": "Malampuson nga nakompleto ang imong profile sa salon",
@@ -1537,7 +1541,7 @@
       "requesting": "Nag-request...",
       "requested": "Gire-request",
       "unavailable": "Walay magamit nga pagsulay",
-      "success_message": "Malampuson nga na-request ang pagsulay",
+      "success_message": "Malampuson nga na-aktibar ang pagsulay",
       "failure_message": "Napakyas ang pag-request sa pagsulay"
     },
     "premium_gift": {
@@ -1663,5 +1667,10 @@
   "gallery": {
     "order": "Han-ay",
     "order_images": "Han-ay ang mga imahe"
-  }
+  },
+  "preview_changes": "Tan-awa ang mga kausaban",
+  "edit_services_and_packages": "Pag-edit sa mga serbisyo ug pakete",
+  "edit_all": "I-edit ang Tanan",
+  "bulk_edit": "Bulk Edit",
+  "bulk_edit_services_and_packages": "Daghang pag-edit sa mga serbisyo ug package"
 }

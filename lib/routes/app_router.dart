@@ -13,6 +13,7 @@ import 'package:salon_template/modules/base_view/base_view.dart';
 import 'package:salon_template/modules/branches/branches_base_view.dart';
 import 'package:salon_template/modules/join_salon/join_salon_view.dart';
 import 'package:salon_template/modules/branches/branches_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_bulk_editing/services_bulk_editing_view.dart';
 import 'package:salon_template/modules/public_registration/public_registration_view.dart';
 import 'package:salon_template/modules/create_post/create_post_view.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
@@ -391,6 +392,10 @@ class AppRouter extends RootStackRouter {
         AutoRoute(
           page: ServicesPackageEditingRoute.page,
           path: DeepLinks.servicesPackageEditing,
+          guards: <AutoRouteGuard>[SubscriptionGuard()],
+        ),
+        AutoRoute(
+          page: ServicesBulkEditingRoute.page,
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
         AutoRoute(page: OpeningHoursRoute.page, path: DeepLinks.openingHours),

@@ -2540,6 +2540,96 @@ class ServiceEditingRouteArgs {
 }
 
 /// generated route for
+/// [ServicesBulkEditingView]
+class ServicesBulkEditingRoute
+    extends PageRouteInfo<ServicesBulkEditingRouteArgs> {
+  ServicesBulkEditingRoute({
+    required String currency,
+    VoidCallback? onSubmitted,
+    List<Service>? initialServices,
+    List<ServicesPackage>? initialPackages,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ServicesBulkEditingRoute.name,
+         args: ServicesBulkEditingRouteArgs(
+           currency: currency,
+           onSubmitted: onSubmitted,
+           initialServices: initialServices,
+           initialPackages: initialPackages,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'ServicesBulkEditingRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ServicesBulkEditingRouteArgs>();
+      return ServicesBulkEditingView(
+        currency: args.currency,
+        onSubmitted: args.onSubmitted,
+        initialServices: args.initialServices,
+        initialPackages: args.initialPackages,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class ServicesBulkEditingRouteArgs {
+  const ServicesBulkEditingRouteArgs({
+    required this.currency,
+    this.onSubmitted,
+    this.initialServices,
+    this.initialPackages,
+    this.key,
+  });
+
+  final String currency;
+
+  final VoidCallback? onSubmitted;
+
+  final List<Service>? initialServices;
+
+  final List<ServicesPackage>? initialPackages;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ServicesBulkEditingRouteArgs{currency: $currency, onSubmitted: $onSubmitted, initialServices: $initialServices, initialPackages: $initialPackages, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ServicesBulkEditingRouteArgs) return false;
+    return currency == other.currency &&
+        onSubmitted == other.onSubmitted &&
+        const ListEquality<Service>().equals(
+          initialServices,
+          other.initialServices,
+        ) &&
+        const ListEquality<ServicesPackage>().equals(
+          initialPackages,
+          other.initialPackages,
+        ) &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      currency.hashCode ^
+      onSubmitted.hashCode ^
+      const ListEquality<Service>().hash(initialServices) ^
+      const ListEquality<ServicesPackage>().hash(initialPackages) ^
+      key.hashCode;
+}
+
+/// generated route for
 /// [ServicesManagementView]
 class ServicesManagementRoute
     extends PageRouteInfo<ServicesManagementRouteArgs> {

@@ -101,6 +101,7 @@
   "remove": "Supprimer",
   "service": "Service",
   "services": "Services",
+  "edit_services": "Modifier les services",
   "salon": "Salon",
   "as_salon": "Comme le salon",
   "salons": "Salons",
@@ -292,6 +293,8 @@
   "app_language": "Langue de l'application",
   "change_app_language": "Changer la langue de l'application",
   "choose_branch": "Choisir une succursale",
+  "get_trial": "Obtenir un essai",
+  "try_plus": "Essayez Plus",
   "change_branch": "Changer de succursale",
   "change_salon": "Changer de salon",
   "switch_salon": "Changer de salon",
@@ -1310,6 +1313,7 @@
   "month": "Mois",
   "months_single": "Mois",
   "get_the_feature": "Obtenir la fonctionnalité",
+  "get_plus": "Obtenir Plus",
   "premium_benefits_header": "Ce que vous obtiendrez en vous abonnant :",
   "premium_sheet_description": "Vous pouvez obtenir cette fonctionnalité en vous abonnant",
   "salon_profile_completed_successfully": "Le profil de votre salon est complété avec succès",
@@ -1539,7 +1543,7 @@
       "requesting": "Demande en cours...",
       "requested": "Demandé",
       "unavailable": "L'essai n'est pas disponible",
-      "success_message": "Essai demandé avec succès",
+      "success_message": "Essai activé avec succès",
       "failure_message": "Échec de la demande d'essai"
     },
     "premium_gift": {
@@ -1665,5 +1669,10 @@
   "gallery": {
     "order": "Trier",
     "order_images": "Trier les images"
-  }
+  },
+  "preview_changes": "Aperçu des modifications",
+  "edit_services_and_packages": "Modifier services et forfaits",
+  "edit_all": "Tout modifier",
+  "bulk_edit": "Modification en masse",
+  "bulk_edit_services_and_packages": "Modification groupée des services et forfaits"
 }

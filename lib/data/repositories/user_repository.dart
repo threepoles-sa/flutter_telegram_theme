@@ -356,7 +356,9 @@ class UserRepository extends AbstractRepository {
   ///
   /// Returns the current user & salon data.
   ///
-  Future<Either<ApiException, Tuple2<Salon?, User>>> getCurrentUser() async {
+  Future<Either<ApiException, Tuple2<Salon?, User>>> getCurrentUser({
+    String? salonId,
+  }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
@@ -365,6 +367,7 @@ class UserRepository extends AbstractRepository {
       } else {
         final Response<Map<String, dynamic>> result = await apiBaseHelper.get(
           endpoint: Endpoints.me,
+          headers: salonId != null ? {'X-Salon-Id': salonId} : null ,
         );
 
         logger.i('Get current user response: ${result.data}');

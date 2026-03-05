@@ -7,7 +7,8 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
-import 'package:salon_template/services/callback_manager.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -22,8 +23,6 @@ part 'financial_history_state.dart';
 class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
   final UserRepository _userRepository;
   final String? _userId;
-
-  final CallbackManager _callbackManager = GetIt.I<CallbackManager>();
 
   FinancialHistoryCubit(
     this._userRepository,
@@ -43,35 +42,6 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
     if (tabController != null) {
       attachTabController(tabController);
     }
-
-    // Register global callbacks
-    _callbackManager.registerContractAddedCallback(_handleContractAdded);
-    _callbackManager.registerIncentiveAddedCallback(_handleIncentiveAdded);
-    _callbackManager.registerContractUpdatedCallback(_handleContractUpdated);
-  }
-
-  void _handleContractAdded(Contract? contract) {
-    if (isClosed) {
-      return;
-    }
-    // Refresh data when any contract is added
-    initData();
-  }
-
-  void _handleIncentiveAdded(Incentive? incentive) {
-    if (isClosed) {
-      return;
-    }
-    // Refresh data when an incentive is added
-    initData();
-  }
-
-  void _handleContractUpdated(Contract? contract) {
-    if (isClosed) {
-      return;
-    }
-    // Refresh data when any contract is updated (including deactivation)
-    initData();
   }
 
   TabController? _tabController;
@@ -107,11 +77,6 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
 
   @override
   Future<void> close() async {
-    // Unregister callbacks
-    _callbackManager.unregisterContractAddedCallback(_handleContractAdded);
-    _callbackManager.unregisterIncentiveAddedCallback(_handleIncentiveAdded);
-    _callbackManager.unregisterContractUpdatedCallback(_handleContractUpdated);
-
     if (_tabController != null) {
       try {
         _tabController?.animation!.removeListener(_onTabChanged);
@@ -373,6 +338,8 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
                     ),
                   ),
                 );
+                
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[StaleKey.incentives, StaleKey.home]);
                 return Right<String, Incentive>(updatedIncentive);
               },
             ),
@@ -437,9 +404,9 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
       ),
     );
 
-    // Notify listeners about updated contract
-    _callbackManager.notifyContractUpdated(contract.copyWith(isActive: false));
+    GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[StaleKey.contracts, StaleKey.home]);
 
     return null;
   }
 }
+

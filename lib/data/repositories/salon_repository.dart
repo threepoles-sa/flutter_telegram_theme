@@ -7,8 +7,12 @@ import 'package:salon_template/data/data_sources/local_salon_data_source.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/invitations/invitation_request.dart';
 import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
 import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
@@ -347,6 +351,7 @@ class SalonRepository extends AbstractRepository {
   /// Get organizations list including their salons/branches.
   ///
   /// - [name] is an optional query parameter to filter organizations by name.
+  /// - [retrieveWithSubscriptions] if true, includes subscription data for each salon.
   ///
   /// This calls the `/users/salons` endpoint, which returns a top-level
   /// `organizations` array of objects shaped like
@@ -355,6 +360,7 @@ class SalonRepository extends AbstractRepository {
   /// empty list when none are present.
   Future<Either<ApiException, List<Organization>>> getOrganizations({
     String? name,
+    bool retrieveWithSubscriptions = false,
   }) async {
     final String orgEndpoint = '${Endpoints.users}/salons';
 
@@ -369,7 +375,7 @@ class SalonRepository extends AbstractRepository {
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (orgResponse['organizations'] is List) {
-        final List<Organization> organizations = <Organization>[];
+        List<Organization> organizations = <Organization>[];
 
         for (final dynamic rawItem in orgResponse['organizations'] as List) {
           try {
@@ -419,6 +425,65 @@ class SalonRepository extends AbstractRepository {
           } catch (_) {
             // ignore and continue
           }
+        }
+
+        if (retrieveWithSubscriptions) {
+          final UserRepository userRepository = UserRepository(
+            apiBaseHelper: apiBaseHelper,
+            salonId: salonId,
+            userId: userId,
+          );
+
+          // Run sequentially to avoid request-header override conflicts
+          // across concurrent /auth/me calls with different X-Salon-Id values.
+          final List<Organization> updatedOrganizations = <Organization>[];
+          for (final Organization org in organizations) {
+            try {
+              final String? firstSalonId = org.salons.isNotEmpty
+                  ? org.salons.first.id
+                  : null;
+
+              final Either<ApiException, Tuple2<Salon?, User>> auth =
+                  await userRepository.getCurrentUser(salonId: firstSalonId);
+              final Organization updatedOrg = auth.fold(
+                (ApiException error) {
+                  logger.e(
+                    'Failed to fetch subscription for salon',
+                    error: error,
+                  );
+                  return org;
+                },
+                (Tuple2<Salon?, User> result) {
+                  final SubscriptionRecord? record =
+                      result.value1?.subscription;
+                  logger.i(
+                    'Fetched active subscription for salon $firstSalonId, status: ${record?.isActive}',
+                  );
+
+                  if (record == null) {
+                    return org;
+                  }
+
+                  return org.copyWith(
+                    subscription: record,
+                    salons: org.salons
+                        .map((Salon s) => s.copyWith(subscription: record))
+                        .toList(),
+                  );
+                },
+              );
+              updatedOrganizations.add(updatedOrg);
+            } catch (error, stackTrace) {
+              logger.e(
+                'Error fetching subscription for salon',
+                error: error,
+                stackTrace: stackTrace,
+              );
+              updatedOrganizations.add(org);
+            }
+          }
+
+          organizations = updatedOrganizations;
         }
 
         return Right<ApiException, List<Organization>>(organizations);

@@ -201,8 +201,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                 child: Text(LocaleKeys.opening_hours.tr()),
               ),
               leading: NavigationHelper.buildBackButton(context),
-              // TODO: Enable specialists working hours
-              bottom: isUserAdmin && flavor.isNotProduction
+              bottom: isUserAdmin
                   ? UnderlineTabs(
                       controller: _tabController,
                       fillWidth: true,
@@ -223,8 +222,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                   // Main content
                   Expanded(
                     child:
-                        // TODO: Enable specialists working hours
-                        isUserAdmin && flavor.isNotProduction
+                        isUserAdmin
                         ? TabBarView(
                             controller: _tabController,
                             children: <Widget>[

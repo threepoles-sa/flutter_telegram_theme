@@ -29,9 +29,11 @@ class _ClientFormState extends State<ClientForm> {
 
   @override
   void dispose() {
-    // Use the saved reference instead of accessing context
-    _newReservationCubit.setClientName('');
-    _newReservationCubit.setClientPhoneNumber('');
+    // Do NOT clear client data here. The form widget can be recycled out of
+    // view by ScrollablePositionedList while the user is still editing, so
+    // wiping state.client on dispose would silently detach any existing
+    // customer from the reservation on save.
+    // Clearing is handled intentionally by cubit.resetForm() for cashier mode.
     super.dispose();
   }
 

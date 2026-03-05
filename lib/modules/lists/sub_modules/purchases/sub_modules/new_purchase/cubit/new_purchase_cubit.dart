@@ -18,6 +18,8 @@ import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
 
 part 'new_purchase_state.dart';
 
@@ -306,6 +308,12 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
             },
             (Purchase value) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
+              if (GetIt.I.isRegistered<RefreshManager>()) {
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                  StaleKey.home,
+                  StaleKey.purchasesManagement,
+                ]);
+              }
               return Right<ApiException, Purchase>(value);
             },
           ),

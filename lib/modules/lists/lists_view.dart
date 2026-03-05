@@ -17,6 +17,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -43,6 +44,7 @@ import 'package:salon_template/widgets/language_selector_widget.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
 import 'package:salon_template/widgets/role_chips.dart';
+import 'package:salon_template/widgets/subscription_badge.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
@@ -56,6 +58,8 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -63,6 +67,7 @@ import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 
 @RoutePage()
 class ListsView extends StatelessWidget {
@@ -537,6 +542,8 @@ class ListsView extends StatelessWidget {
                   final Salon salon = state.salon;
                   final SubscriptionRecord? subscriptionRecord =
                       salon.subscription;
+                  final bool hasSubscription =
+                      subscriptionRecord != null && subscriptionRecord.isActive;
 
                   return ListView(
                     padding: const EdgeInsets.only(top: 20, bottom: 60),
@@ -546,27 +553,46 @@ class ListsView extends StatelessWidget {
                       CustomListTile(
                         backgroundColor: kWhiteColor.withAlpha(100),
                         selectable: false,
-                        leadingHeight: 100,
                         margin: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 8,
                         ),
-                        image: user.imgUrl.isBlank
-                            ? kPersonPlaceholder.image
-                            : CachedNetworkImageProvider(user.imgUrl ?? ''),
+                        leading: Align(
+                          alignment: Alignment.topCenter,
+                          child: Avatar(
+                            size: 60,
+                            imageUrl: user.imgUrl,
+                            name: user.name,
+                            border: hasSubscription
+                                ? Border.all(color: kOrangeColor200, width: 3)
+                                : null,
+                          ),
+                        ),
                         title: Expanded(
                           child: Row(
                             spacing: 12,
                             children: <Widget>[
+                              // Name and subscription badge
                               Expanded(
-                                child: Text(
-                                  user.name,
-                                  softWrap: true,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                                child: Row(
+                                  spacing: 12,
+                                  children: <Widget>[
+                                    Flexible(
+                                      child: Text(
+                                        user.name,
+                                        softWrap: true,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.titleLarge?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                    SubscriptionBadge(
+                                      hasSubscription: hasSubscription,
+                                      canGetTrial: state.canGetTrial,
+                                    ),
+                                  ],
                                 ),
                               ),
 
@@ -645,7 +671,12 @@ class ListsView extends StatelessWidget {
                                   )
                                 : kEmptyWidget,
 
-                            Text('${LocaleKeys.salon.tr()}: ${salon.name}'),
+                            Skeletonizer(
+                              enabled: state.userDataRequestStatus.isLoading,
+                              child: Text(
+                                '${LocaleKeys.salon.tr()}: ${salon.name}',
+                              ),
+                            ),
                             // User role
                             // Role display — reactive if AvailableRolesCubit is registered
                             RoleChips(roles: user.roles),
@@ -823,6 +854,17 @@ class ListsView extends StatelessWidget {
                                 ),
                               ),
                           ],
+                        ).refreshOn(
+                          key: StaleKey.settings,
+                          onRefresh: () async {
+                            if (!context.mounted) {
+                              return;
+                            }
+                            await context.read<ListsCubit>().refreshUserData();
+                            if (context.mounted) {
+                              context.read<ListsCubit>().init();
+                            }
+                          },
                         ),
                       ),
 
@@ -1143,7 +1185,7 @@ class ListsView extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 16),
                         child: Column(
                           spacing: 16,
-                          children: [
+                          children: <Widget>[
                             if (PermissionHelper.hasPermission(
                               PermissionKey.viewPosDevices,
                             ))

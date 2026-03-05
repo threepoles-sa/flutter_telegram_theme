@@ -20,6 +20,8 @@ import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/role_chips.dart';
@@ -60,6 +62,10 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
   late User currentUser;
   late Salon salon;
   final ScrollController scrollController = ScrollController();
+  final EasyRefreshController refreshController = EasyRefreshController(
+    controlFinishRefresh: false,
+    controlFinishLoad: false,
+  );
 
   @override
   void initState() {
@@ -71,6 +77,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
   @override
   void dispose() {
     scrollController.dispose();
+    refreshController.dispose();
     super.dispose();
   }
 
@@ -170,6 +177,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                             (ScrollPhysics? physics) =>
                                                 const BouncingScrollBehavior(),
                                         scrollController: scrollController,
+                                        controller: refreshController,
                                         onRefresh: () async => context
                                             .read<SpecialistsManagementCubit>()
                                             .getAllSpecialists(),
@@ -609,6 +617,9 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                 ],
                                               ),
                                             ),
+                                      ).refreshOn(
+                                        key: StaleKey.specialists,
+                                        onRefresh: () => refreshController.callRefresh(),
                                       ),
                                 ),
                           ),

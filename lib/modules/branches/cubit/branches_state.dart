@@ -23,6 +23,7 @@ class BranchesState extends Equatable {
 
   /// The fetched invitation response that is currently being processed (e.g. user just accepted/declined an invite and we're waiting for API response). This is used to show a loading state on the specific invitation card in the UI.
   final InvitationRequest? pendingInvitationResponse;
+  final Map<String, bool> trialAvailabilityByOrganizationId;
 
   const BranchesState({
     this.status = RequestStatus.initial,
@@ -41,6 +42,7 @@ class BranchesState extends Equatable {
     this.isAcceptingInvitation = false,
     this.isRejectingInvitation = false,
     this.pendingInvitationResponse,
+    this.trialAvailabilityByOrganizationId = const <String, bool>{},
   });
 
   BranchesState copyWith({
@@ -62,6 +64,7 @@ class BranchesState extends Equatable {
     bool? isAcceptingInvitation,
     bool? isRejectingInvitation,
     InvitationRequest? pendingInvitationResponse,
+    Map<String, bool>? trialAvailabilityByOrganizationId,
   }) => BranchesState(
     status: status ?? this.status,
     searchRequestStatus: searchRequestStatus ?? this.searchRequestStatus,
@@ -83,6 +86,9 @@ class BranchesState extends Equatable {
     isRejectingInvitation: isRejectingInvitation ?? this.isRejectingInvitation,
     pendingInvitationResponse:
         pendingInvitationResponse ?? this.pendingInvitationResponse,
+    trialAvailabilityByOrganizationId:
+        trialAvailabilityByOrganizationId ??
+        this.trialAvailabilityByOrganizationId,
   );
 
   @override
@@ -103,5 +109,6 @@ class BranchesState extends Equatable {
     isAcceptingInvitation,
     isRejectingInvitation,
     pendingInvitationResponse,
+    trialAvailabilityByOrganizationId,
   ];
 }

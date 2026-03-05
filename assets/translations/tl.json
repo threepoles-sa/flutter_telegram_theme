@@ -101,6 +101,7 @@
   "remove": "Alisin",
   "service": "Serbisyo",
   "services": "Mga Serbisyo",
+  "edit_services": "I-edit ang mga serbisyo",
   "salon": "Salon",
   "as_salon": "Tulad ng salon",
   "salons": "Mga Salon",
@@ -292,6 +293,8 @@
   "app_language": "Wika ng app",
   "change_app_language": "Baguhin ang wika ng app",
   "choose_branch": "Pumili ng sangay",
+  "get_trial": "Kumuha ng pagsubok",
+  "try_plus": "Subukan ang Plus",
   "change_branch": "Palitan ang sangay",
   "change_salon": "Palitan ang salon",
   "switch_salon": "Lumipat ng salon",
@@ -1310,6 +1313,7 @@
   "month": "Buwan",
   "months_single": "Mga Buwan",
   "get_the_feature": "Kunin ang feature",
+  "get_plus": "Kunin ang Plus",
   "premium_benefits_header": "Ano ang makukuha mo kapag nag-subscribe ka:",
   "premium_sheet_description": "Maaari mong makuha ang feature na ito kapag nag-subscribe ka",
   "salon_profile_completed_successfully": "Matagumpay na nakumpleto ang profile ng iyong salon",
@@ -1539,7 +1543,7 @@
       "requesting": "Nire-request...",
       "requested": "Na-request",
       "unavailable": "Hindi available ang pagsubok",
-      "success_message": "Matagumpay na na-request ang pagsubok",
+      "success_message": "Matagumpay na na-activate ang pagsubok",
       "failure_message": "Nabigo ang pag-request ng pagsubok"
     },
     "premium_gift": {
@@ -1665,5 +1669,10 @@
   "gallery": {
     "order": "Ayusin",
     "order_images": "Ayusin ang mga Larawan"
-  }
+  },
+  "preview_changes": "I-preview ang mga pagbabago",
+  "edit_services_and_packages": "I-edit ang mga serbisyo at pakete",
+  "edit_all": "I-edit Lahat",
+  "bulk_edit": "Bulk Edit",
+  "bulk_edit_services_and_packages": "Maramihang pag-edit ng mga serbisyo at package"
 }

@@ -101,6 +101,7 @@
   "remove": "ہٹائیں",
   "service": "سروس",
   "services": "سروسز",
+  "edit_services": "سروسز میں ترمیم کریں",
   "salon": "سیلون",
   "as_salon": "سیلون کی طرح",
   "salons": "سیلونز",
@@ -292,6 +293,8 @@
   "app_language": "ایپ کی زبان",
   "change_app_language": "ایپ کی زبان تبدیل کریں",
   "choose_branch": "برانچ کا انتخاب کریں",
+  "get_trial": "آزمائشی حاصل کریں",
+  "try_plus": "پلس آزمائیں",
   "change_branch": "شاخ تبدیل کریں",
   "change_salon": "سیلون تبدیل کریں",
   "switch_salon": "سیلون تبدیل کریں",
@@ -1309,6 +1312,7 @@
   "month": "مہینہ",
   "months_single": "مہینے",
   "get_the_feature": "خصوصیت حاصل کریں",
+  "get_plus": "پلس حاصل کریں",
   "premium_benefits_header": "سبسکرائب کرنے پر آپ کو کیا ملے گا:",
   "premium_sheet_description": "سبسکرائب کرنے پر آپ یہ خصوصیت حاصل کر سکتے ہیں",
   "salon_profile_completed_successfully": "آپ کا سیلون پروفائل کامیابی سے مکمل ہو گیا ہے",
@@ -1538,7 +1542,7 @@
       "requesting": "درخواست کی جا رہی ہے...",
       "requested": "درخواست بھیجی گئی",
       "unavailable": "آزمائش دستیاب نہیں ہے",
-      "success_message": "آزمائش کامیابی سے درخواست کی گئی",
+      "success_message": "آزمائشی مدت کامیابی سے فعال ہوگئی",
       "failure_message": "آزمائش کی درخواست ناکام رہی"
     },
     "premium_gift": {
@@ -1664,5 +1668,10 @@
   "gallery": {
     "order": "ترتیب",
     "order_images": "تصاویر ترتیب دیں"
-  }
+  },
+  "preview_changes": "تبدیلیوں کا جائزہ",
+  "edit_services_and_packages": "خدمات اور پیکیجز کو ایڈٹ کریں",
+  "edit_all": "سب ایڈٹ کریں",
+  "bulk_edit": "بلک ایڈٹ",
+  "bulk_edit_services_and_packages": "سروسز اور پیکیجز میں اجتماعی ترمیم"
 }
