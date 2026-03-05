@@ -8,7 +8,6 @@ import 'package:salon_template/global.dart';
 /// to provide country-aware formatting and strict validation for all phone
 /// number fields in the app.
 class PhoneFieldHelper {
-  static final bool _isValidationEnabled = flavor.isProduction;
   PhoneFieldHelper._();
 
   /// Maximum character length for a phone number [TextField].
@@ -40,7 +39,7 @@ class PhoneFieldHelper {
     required String errorMessage,
   }) {
     // skip checks in non-production flavors so QA can type whatever they like
-    if (!_isValidationEnabled) return null;
+    if (!flavor.isProduction) return null;
 
     return isValid(digitsOnly(value ?? '', isoCode), isoCode)
         ? null
@@ -53,7 +52,7 @@ class PhoneFieldHelper {
   /// of any formatting characters).
   static bool isValid(String digits, String isoCode) {
     // in dev/staging we bypass strict checks for easier testing
-    if (!_isValidationEnabled) return true;
+    if (!flavor.isProduction) return true;
 
     // (optional) debug logging could be added here if needed
     if (digits.isEmpty) return false;
