@@ -49,29 +49,13 @@ class CampaignCubit extends Cubit<CampaignState> {
     );
     // fire stats load regardless
     unawaited(loadStats());
+    // fire available campaigns load regardless
+    unawaited(loadAvailableCampaigns());
   }
 
-  /// track the currently chosen campaign type (nullable)
-  void selectCampaignType(CampaignType? type) {
-    emit(state.copyWith(selectedType: type));
-  }
-
-  Future<void> updateProfile(CampaignProfile profile) async {
-    emit(state.copyWith(status: RequestStatus.loading));
-    final Either<ApiException, CampaignProfile> result = await _repository
-        .updateProfile(profile);
-    result.fold(
-      (ApiException e) => emit(
-        state.copyWith(
-          status: RequestStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      ),
-      (CampaignProfile updated) => _setProfileAndStartTimer(
-        status: RequestStatus.success,
-        profile: updated,
-      ),
-    );
+  /// track the currently chosen campaign category id (nullable)
+  void selectCategory(String? categoryId) {
+    emit(state.copyWith(selectedCategoryId: categoryId));
   }
 
   /// Cancel (disable) the campaign.
@@ -83,7 +67,7 @@ class CampaignCubit extends Cubit<CampaignState> {
     }
     emit(state.copyWith(cancelStatus: RequestStatus.loading));
     final Either<ApiException, CampaignProfile> result = await _repository
-        .cancelCampaign();
+        .cancelCampaign(state.profile?.campaignSalonId ?? '');
     result.fold(
       (ApiException e) => emit(
         state.copyWith(
@@ -100,11 +84,11 @@ class CampaignCubit extends Cubit<CampaignState> {
   }
 
   /// Change campaign type
-  Future<void> changeCampaignType(CampaignType type) async {
+  Future<void> changeCampaignCategory(String categoryId) async {
     if (state.profile == null) return;
     emit(state.copyWith(changeTypeStatus: RequestStatus.loading));
     final Either<ApiException, CampaignProfile> result = await _repository
-        .changeCampaignType(type);
+        .changeCampaignCategory(categoryId);
     result.fold(
       (ApiException e) => emit(
         state.copyWith(
@@ -119,12 +103,12 @@ class CampaignCubit extends Cubit<CampaignState> {
     );
   }
 
-  /// Subscribe to campaign (enable and set type)
-  Future<void> subscribeCampaign(CampaignType type) async {
+  /// Subscribe to campaign (enable and set category)
+  Future<void> subscribeCampaign(String categoryId) async {
     // we reuse status for subscription toggles
     emit(state.copyWith(status: RequestStatus.loading));
     final Either<ApiException, CampaignProfile> result = await _repository
-        .subscribeCampaign(type);
+        .changeCampaignCategory(categoryId);
     result.fold(
       (ApiException e) => emit(
         state.copyWith(
@@ -155,6 +139,7 @@ class CampaignCubit extends Cubit<CampaignState> {
         cancelStatus: cancelStatus ?? state.cancelStatus,
         changeTypeStatus: changeTypeStatus ?? state.changeTypeStatus,
         profile: profile,
+        selectedCategoryId: profile.selectedCategory?.id,
         promotionalUrl: Features.campaignPromotionalUrl(),
       ),
     );
@@ -207,6 +192,27 @@ class CampaignCubit extends Cubit<CampaignState> {
       ),
       (CampaignStats stats) => emit(
         state.copyWith(statsStatus: RequestStatus.success, stats: stats),
+      ),
+    );
+  }
+
+  /// fetch all campaigns the salon can choose from
+  Future<void> loadAvailableCampaigns() async {
+    emit(state.copyWith(availableStatus: RequestStatus.loading));
+    final Either<ApiException, List<AvailableCampaign>> result =
+        await _repository.getAvailableCampaigns();
+    result.fold(
+      (ApiException e) => emit(
+        state.copyWith(
+          availableStatus: RequestStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      ),
+      (List<AvailableCampaign> list) => emit(
+        state.copyWith(
+          availableStatus: RequestStatus.success,
+          availableCampaigns: list,
+        ),
       ),
     );
   }

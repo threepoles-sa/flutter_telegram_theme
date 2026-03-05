@@ -123,8 +123,7 @@ final class Endpoints {
       '$financialReport/financialManagement/topSpecialists';
   static const String campaignStats =
       '$financialReport/financialManagement/campaignStats';
-  static const String campaignProfile =
-      '$financialReport/financialManagement/campaignProfile';
+  static const String campaign = '/salons/campaigns';
 
   static const String termsPage = '/sections/pages/terms';
   static const String whatsNew = '/sections/pages/whats_new';

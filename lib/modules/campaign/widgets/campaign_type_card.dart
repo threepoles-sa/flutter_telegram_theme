@@ -31,6 +31,8 @@ class CampaignTypeCard extends StatelessWidget {
   // }
 
   Widget packageTitle(TextTheme textTheme, ColorScheme colorScheme) => Column(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
     crossAxisAlignment: CrossAxisAlignment.center,
     children: <Widget>[
       RichText(
@@ -66,36 +68,43 @@ class CampaignTypeCard extends StatelessWidget {
     MainAxisAlignment mainAxisAlignment,
   ) => Center(
     child: Column(
-      spacing: 4,
+      spacing: 6,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Row(
           spacing: 4,
           mainAxisAlignment: mainAxisAlignment,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Icon(Icons.check, size: 16, color: colorScheme.tertiary),
-            Text(LocaleKeys.campaign_free_months.tr(args: <String>['3'])),
+            Flexible(
+              child: Text(
+                LocaleKeys.campaign_free_months.tr(args: <String>['3']),
+              ),
+            ),
           ],
         ),
 
-        if (type == CampaignType.premium) ...<Widget>[
+        if (type == CampaignType.premium)
           Row(
             spacing: 4,
             mainAxisAlignment: mainAxisAlignment,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Icon(Icons.check, size: 16, color: colorScheme.tertiary),
-              Text(LocaleKeys.campaign_publish_video.tr()),
+              Flexible(child: Text(LocaleKeys.campaign_publish_video.tr())),
             ],
           ),
-          Row(
-            spacing: 4,
-            mainAxisAlignment: mainAxisAlignment,
-            children: <Widget>[
-              Icon(Icons.check, size: 16, color: colorScheme.tertiary),
-              Text(LocaleKeys.campaign_priority.tr()),
-            ],
-          ),
-        ],
+        Row(
+          spacing: 4,
+          mainAxisAlignment: mainAxisAlignment,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Icon(Icons.check, size: 16, color: colorScheme.tertiary),
+            Flexible(child: Text(LocaleKeys.campaign_priority.tr())),
+            
+          ],
+        ),
       ],
     ),
   );

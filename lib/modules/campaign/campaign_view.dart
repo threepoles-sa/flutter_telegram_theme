@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cross_file/cross_file.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,16 +28,14 @@ import 'package:salon_template/modules/campaign/widgets/campaign_type_card.dart'
 import 'package:salon_template/modules/campaign/widgets/gradient_linear_progress.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
-import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/summary_stats_card.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:cross_file/cross_file.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 @RoutePage()
 class CampaignView extends StatefulWidget {
@@ -156,7 +156,11 @@ class _CampaignViewState extends State<CampaignView> {
   Future<void> _onChangeType(BuildContext context) async {
     final CampaignCubit cubit = context.read<CampaignCubit>();
     final CampaignProfile? profile = cubit.state.profile;
-    CampaignType? currentType = profile?.type;
+    String? currentCatId =
+        cubit.state.selectedCategoryId ?? profile?.selectedCategory?.id;
+
+    final List<CampaignCategory> categories =
+        cubit.state.availableCampaigns?.first.categories ?? [];
 
     final dynamic result = await CustomBottomSheet.show(
       context,
@@ -164,13 +168,13 @@ class _CampaignViewState extends State<CampaignView> {
       title: LocaleKeys.campaign_packages.tr(),
       confirmText: LocaleKeys.campaign_subscribe.tr(),
       onConfirm: (BuildContext context) {
-        if (currentType == null) {
+        if (currentCatId == null) {
           CustomSnackBar.warning(
             context,
             message: LocaleKeys.campaign_you_must_select_a_package.tr(),
           );
         } else {
-          context.appRouter.maybePop(currentType);
+          context.appRouter.maybePop(currentCatId);
         }
       },
       widget: (BuildContext sheetContext) => StatefulBuilder(
@@ -183,17 +187,23 @@ class _CampaignViewState extends State<CampaignView> {
                     child: Column(
                       spacing: 12,
                       mainAxisSize: MainAxisSize.min,
-                      children: CampaignType.values
+                      children: categories
                           .map(
-                            (CampaignType t) => InkWell(
+                            (CampaignCategory cat) => InkWell(
                               onTap: () {
-                                setState(() => currentType = t);
+                                setState(() => currentCatId = cat.id);
                               },
                               child: CampaignTypeCard(
                                 isSmall: false,
-                                type: t,
+                                // convert percent to type for styling
+                                type: CampaignType.values.firstWhere(
+                                  (t) =>
+                                      t.discountPercentage ==
+                                      cat.discountPercent?.toInt(),
+                                  orElse: () => CampaignType.basic,
+                                ),
                                 currency: currency,
-                                isSelected: t == currentType,
+                                isSelected: cat.id == currentCatId,
                               ),
                             ),
                           )
@@ -203,10 +213,10 @@ class _CampaignViewState extends State<CampaignView> {
                 ),
       ),
     );
-    final CampaignType? choice = result as CampaignType?;
+    final String? choiceCat = result as String?;
 
-    if (choice != null && choice != profile?.type) {
-      await cubit.changeCampaignType(choice);
+    if (choiceCat != null && choiceCat != profile?.selectedCategory?.id) {
+      await cubit.changeCampaignCategory(choiceCat);
       final CampaignState newState = cubit.state;
       if (newState.changeTypeStatus == RequestStatus.success) {
         CustomSnackBar.successful(
@@ -230,14 +240,27 @@ class _CampaignViewState extends State<CampaignView> {
       // Campaign remaining time
       BlocBuilder<CampaignCubit, CampaignState>(
         buildWhen: (CampaignState previous, CampaignState current) =>
-            previous.profile != current.profile ||
+            previous.availableCampaigns != current.availableCampaigns ||
             previous.remainingTime != current.remainingTime,
         builder: (BuildContext context, CampaignState state) {
-          final CampaignProfile? profile = state.profile;
-          if (profile == null) {
+          final AvailableCampaign? avail =
+              state.availableCampaigns?.isNotEmpty == true
+              ? state.availableCampaigns!.first
+              : null;
+          if (avail == null) {
             return kEmptyWidget;
           }
-          final Duration? remaining = state.remainingTime;
+
+          // compute durations preferring availableCampaigns if timestamps exist
+          Duration totalDur = Duration.zero;
+          Duration remaining = Duration.zero;
+          if ( avail.startsAt != null && avail.endsAt != null) {
+            final DateTime now = DateTime.now();
+            totalDur = avail.endsAt!.difference(avail.startsAt!);
+            remaining = avail.endsAt!.difference(now);
+            if (remaining.isNegative) remaining = Duration.zero;
+          }
+
           String formatDuration(Duration d) {
             final int days = d.inDays;
             final int hours = d.inHours.remainder(24);
@@ -253,13 +276,11 @@ class _CampaignViewState extends State<CampaignView> {
             }
           }
 
-          final double progress = remaining != null
-              ? 1 - remaining.inSeconds / profile.totalDuration.inSeconds
-              : 0.2;
+          final double progress = totalDur.inSeconds > 0
+              ? 1 - remaining.inSeconds / totalDur.inSeconds
+              : 0.0;
 
-          final String formattedDuration = remaining != null
-              ? formatDuration(remaining)
-              : '';
+          final String formattedDuration = formatDuration(remaining);
 
           return Column(
             spacing: 6,
@@ -336,10 +357,12 @@ class _CampaignViewState extends State<CampaignView> {
           buildWhen: (CampaignState previous, CampaignState current) =>
               previous.status != current.status ||
               previous.profile != current.profile ||
+              previous.selectedCategoryId != current.selectedCategoryId ||
               previous.cancelStatus != current.cancelStatus ||
               previous.changeTypeStatus != current.changeTypeStatus,
           builder: (BuildContext context, CampaignState state) {
             final CampaignProfile? profile = state.profile;
+            final bool hasProfile = profile != null && profile.enabled;
 
             // if (profile == null || !isManagingCampaignsEnabled) {
             //   return kEmptyWidget;
@@ -347,41 +370,68 @@ class _CampaignViewState extends State<CampaignView> {
 
             return SafeArea(
               minimum: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                spacing: 14,
-                children: <Widget>[
-                  Expanded(
-                    child: IndicatorButton(
-                      onPressed: () async {
-                        if (state.cancelStatus.isLoading ||
-                            state.changeTypeStatus.isLoading) {
-                          return;
-                        }
-                        _onCancel(context);
-                      },
-                      outlined: true,
-                      isLoading: state.cancelStatus.isLoading,
-                      text: LocaleKeys.campaign_cancel.tr(),
-                    ),
-                  ),
+              child: hasProfile
+                  ? Row(
+                      spacing: 14,
+                      children: <Widget>[
+                        Expanded(
+                          child: IndicatorButton(
+                            onPressed: () async {
+                              if (state.cancelStatus.isLoading ||
+                                  state.changeTypeStatus.isLoading) {
+                                return;
+                              }
+                              _onCancel(context);
+                            },
+                            outlined: true,
+                            isLoading: state.cancelStatus.isLoading,
+                            text: LocaleKeys.campaign_cancel.tr(),
+                          ),
+                        ),
 
-                  Expanded(
-                    child: IndicatorButton(
+                        Expanded(
+                          child: IndicatorButton(
+                            isEnabled: profile?.type != CampaignType.premium,
+                            onPressed: () async {
+                              if (state.changeTypeStatus.isLoading ||
+                                  state.cancelStatus.isLoading) {
+                                return;
+                              }
+                              await _onChangeType(context);
+                            },
+                            isLoading:
+                                state.changeTypeStatus == RequestStatus.loading,
+                            text: LocaleKeys.campaign_change.tr(),
+                          ),
+                        ),
+                      ],
+                    )
+                  : IndicatorButton(
                       isEnabled: profile?.type != CampaignType.premium,
                       onPressed: () async {
+                        if (state.selectedCategoryId.isBlank) {
+                          CustomSnackBar.warning(
+                            context,
+                            message: LocaleKeys
+                                .campaign_you_must_select_a_package
+                                .tr(),
+                          );
+                          return;
+                        }
                         if (state.changeTypeStatus.isLoading ||
                             state.cancelStatus.isLoading) {
                           return;
                         }
-                        await _onChangeType(context);
+                        await context
+                            .read<CampaignCubit>()
+                            .changeCampaignCategory(
+                              state.selectedCategoryId ?? '',
+                            );
                       },
                       isLoading:
                           state.changeTypeStatus == RequestStatus.loading,
-                      text: LocaleKeys.campaign_change.tr(),
+                      text: LocaleKeys.campaign_subscribe.tr(),
                     ),
-                  ),
-                ],
-              ),
             );
           },
         ),
@@ -400,15 +450,26 @@ class _CampaignViewState extends State<CampaignView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: hasProfile
                     ? <Widget>[
-                        Text(
-                          '${LocaleKeys.campaign_eid_subtitle.tr()} 🎉',
-                          style: context.textTheme.titleMedium,
+                        // Text(
+                        //   '${LocaleKeys.campaign_eid_subtitle.tr()} 🎉',
+                        //   style: context.textTheme.titleMedium,
+                        // ),
+                        // Text(
+                        //   LocaleKeys.campaign_eid_description.tr(),
+                        //   style: context.textTheme.bodyLarge,
+                        // ),
+                        // kGap20,
+                        // Campaign image
+                        ClipRRect(
+                          borderRadius: kDefaultRadius,
+                          child: Image.asset(
+                            AppStrings.eidEnabledCampaignBanner,
+                            width: double.infinity,
+                            height: 140,
+                            fit: BoxFit.cover,
+                          ),
                         ),
-                        Text(
-                          LocaleKeys.campaign_eid_description.tr(),
-                          style: context.textTheme.bodyLarge,
-                        ),
-                        kGap20,
+                        kGap10,
 
                         _buildProgressBar(textTheme, colorScheme),
 
@@ -745,86 +806,60 @@ class _CampaignViewState extends State<CampaignView> {
                         ),
                         kGap10,
 
-                        // Campaign type options
-                        // 100% discount
-                        // 50% discount | 25% discount
-                        BlocSelector<
-                          CampaignCubit,
-                          CampaignState,
-                          CampaignType?
-                        >(
-                          selector: (CampaignState state) => state.selectedType,
-                          builder:
-                              (
-                                BuildContext context,
-                                CampaignType? state,
-                              ) => Column(
-                                spacing: 12,
-                                children: <Widget>[
-                                  // 100% discount
-                                  GestureDetector(
-                                    onTap: () {
-                                      HapticFeedback.lightImpact();
-                                      context
-                                          .read<CampaignCubit>()
-                                          .selectCampaignType(
-                                            CampaignType.premium,
-                                          );
-                                    },
-                                    child: CampaignTypeCard(
-                                      isSmall: false,
-                                      type: CampaignType.premium,
-                                      currency: currency,
-                                      isSelected: state == CampaignType.premium,
-                                    ),
-                                  ),
+                        // Campaign category options driven by available campaigns
+                        BlocBuilder<CampaignCubit, CampaignState>(
+                          buildWhen: (CampaignState p, CampaignState c) =>
+                              p.availableStatus != c.availableStatus ||
+                              p.availableCampaigns != c.availableCampaigns ||
+                              p.selectedCategoryId != c.selectedCategoryId,
+                          builder: (BuildContext context, CampaignState state) {
+                            if (state.availableStatus.isLoading) {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
+                            final List<CampaignCategory> categories =
+                                state.availableCampaigns?.firstOrNull?.categories
+                                    ?.toList() ??
+                                <CampaignCategory>[];
+                            if (categories.isEmpty) {
+                              return const Text('No packages available');
+                            }
 
-                                  // 50% and 25% discount
-                                  Row(
-                                    spacing: 12,
-                                    children: <Widget>[
-                                      Expanded(
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            HapticFeedback.lightImpact();
-                                            context
-                                                .read<CampaignCubit>()
-                                                .selectCampaignType(
-                                                  CampaignType.standard,
-                                                );
-                                          },
-                                          child: CampaignTypeCard(
-                                            isSmall: true,
-                                            type: CampaignType.standard,
-                                            currency: currency,
-                                            isSelected:
-                                                state == CampaignType.standard,
-                                          ),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            HapticFeedback.lightImpact();
-                                            context
-                                                .read<CampaignCubit>()
-                                                .selectCampaignType(
-                                                  CampaignType.basic,
-                                                );
-                                          },
-                                          child: CampaignTypeCard(
-                                            isSmall: true,
-                                            type: CampaignType.basic,
-                                            currency: currency,
-                                            isSelected:
-                                                state == CampaignType.basic,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                            return Column(
+                              spacing: 12,
+                              children: categories.map((CampaignCategory cat) {
+                                // map discount percent to enum for styling
+                                CampaignType type = CampaignType.basic;
+                                final int? pct = cat.discountPercent?.toInt();
+                                if (pct == 100) {
+                                  type = CampaignType.premium;
+                                } else if (pct == 50) {
+                                  type = CampaignType.standard;
+                                } else if (pct == 25) {
+                                  type = CampaignType.basic;
+                                }
+
+                                final bool selected =
+                                    state.selectedCategoryId == cat.id;
+
+                                return GestureDetector(
+                                  onTap: () {
+                                    HapticFeedback.lightImpact();
+                                    context
+                                        .read<CampaignCubit>()
+                                        .selectCategory(cat.id);
+                                  },
+                                  child: CampaignTypeCard(
+                                    isSmall: false,
+                                    type: type,
+                                    currency: currency,
+                                    isSelected: selected,
                                   ),
-                                ],
-                              ),
+                                );
+                              }).toList(),
+                            );
+                          },
                         ),
                       ],
               ),

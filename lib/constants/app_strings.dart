@@ -98,6 +98,7 @@ final class AppStrings {
   static const String tiktokLogoIcon = 'assets/images/icons/streamline-logos_tiktok-logo-block.svg';
   static const String eidCampaignIcon = 'assets/images/eid_campaign.png';
   static const String eidCampaignBanner = 'assets/images/eid_campaign_banner.png';
+  static const String eidEnabledCampaignBanner = 'assets/images/eid_enabled_campaign_banner.png';
   static const String eidCampaignPlaceholder = 'assets/images/eid_campaign_placeholder.svg';
 
   // Added icons

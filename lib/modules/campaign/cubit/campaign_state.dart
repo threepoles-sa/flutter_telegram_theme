@@ -2,7 +2,7 @@ part of 'campaign_cubit.dart';
 
 class CampaignState extends Equatable {
   final CampaignProfile? profile;
-  final CampaignType? selectedType;
+  final String? selectedCategoryId;
   final Duration? remainingTime;
   final CampaignStats? stats;
   final String? promotionalUrl;
@@ -12,11 +12,13 @@ class CampaignState extends Equatable {
   final RequestStatus cancelStatus;
   final RequestStatus changeTypeStatus;
   final RequestStatus statsStatus;
+  final RequestStatus availableStatus;
+  final List<AvailableCampaign>? availableCampaigns;
   final String? errorMessage;
 
   const CampaignState({
     this.profile,
-    this.selectedType,
+    this.selectedCategoryId,
     this.remainingTime,
     this.stats,
     this.promotionalUrl,
@@ -26,12 +28,14 @@ class CampaignState extends Equatable {
     this.cancelStatus = RequestStatus.initial,
     this.changeTypeStatus = RequestStatus.initial,
     this.statsStatus = RequestStatus.initial,
+    this.availableStatus = RequestStatus.initial,
+    this.availableCampaigns,
     this.errorMessage,
   });
 
   CampaignState copyWith({
     CampaignProfile? profile,
-    CampaignType? selectedType,
+    String? selectedCategoryId,
     RequestStatus? status,
     Duration? remainingTime,
     CampaignStats? stats,
@@ -39,12 +43,14 @@ class CampaignState extends Equatable {
     XFile? thumbnail,
     RequestStatus? thumbnailStatus,
     RequestStatus? statsStatus,
+    RequestStatus? availableStatus,
+    List<AvailableCampaign>? availableCampaigns,
     String? errorMessage,
     RequestStatus? cancelStatus,
     RequestStatus? changeTypeStatus,
   }) => CampaignState(
     profile: profile ?? this.profile,
-    selectedType: selectedType ?? this.selectedType,
+    selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
     // prefer explicit remainingTime, otherwise derive from provided profile if any
     remainingTime:
         remainingTime ?? profile?.remainingTime ?? this.remainingTime,
@@ -54,6 +60,8 @@ class CampaignState extends Equatable {
     thumbnailStatus: thumbnailStatus ?? this.thumbnailStatus,
     status: status ?? this.status,
     statsStatus: statsStatus ?? this.statsStatus,
+    availableStatus: availableStatus ?? this.availableStatus,
+    availableCampaigns: availableCampaigns ?? this.availableCampaigns,
     errorMessage: errorMessage ?? this.errorMessage,
     cancelStatus: cancelStatus ?? this.cancelStatus,
     changeTypeStatus: changeTypeStatus ?? this.changeTypeStatus,
@@ -62,7 +70,7 @@ class CampaignState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     profile,
-    selectedType,
+    selectedCategoryId,
     remainingTime,
     stats,
     promotionalUrl,
@@ -70,6 +78,8 @@ class CampaignState extends Equatable {
     thumbnailStatus,
     status,
     statsStatus,
+    availableStatus,
+    availableCampaigns,
     errorMessage,
     cancelStatus,
     changeTypeStatus,
