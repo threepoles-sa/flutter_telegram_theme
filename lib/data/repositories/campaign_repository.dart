@@ -96,10 +96,11 @@ class CampaignRepository extends AbstractRepository {
         final List<dynamic> list =
             response.data['data'] as List<dynamic>? ?? <dynamic>[];
         final List<AvailableCampaign> campaigns = list
-            .map((e) => AvailableCampaign.fromJson(e as Map<String, dynamic>).copyWith(
-              endsAt: DateTime.now().add(const Duration(hours: 24)),
-
-            ))
+            .map(
+              (e) => AvailableCampaign.fromJson(
+                e as Map<String, dynamic>,
+              ).copyWith(endsAt: DateTime.now().add(const Duration(hours: 24))),
+            )
             .toList();
         return Right<ApiException, List<AvailableCampaign>>(campaigns);
       } else {
@@ -168,6 +169,61 @@ class CampaignRepository extends AbstractRepository {
       return Left<ApiException, CampaignProfile>(e);
     } catch (e, s) {
       logger.e('Error in cancelCampaign: ', error: e, stackTrace: s);
+      return Left<ApiException, CampaignProfile>(
+        UnknownException(
+          url: endpoint,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
+
+  /// Subscribe to a specific campaign category (by id).
+  /// This is a dedicated endpoint to enable and select a category.
+  Future<Either<ApiException, CampaignProfile>> subscribeToCategory(
+    String categoryId,
+  ) async {
+    final String endpoint = '${Endpoints.campaign}/subscribe';
+
+    try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return Left<ApiException, CampaignProfile>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.there_is_no_internet_connection.tr(),
+          ),
+        );
+      }
+
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: <String, String>{'campaign_category_id': categoryId},
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        final Map<String, dynamic> payload =
+            response.data['data'] as Map<String, dynamic>? ??
+            response.data as Map<String, dynamic>;
+        final Map<String, dynamic>? campaignJson =
+            payload['campaign'] as Map<String, dynamic>?;
+        final Map<String, dynamic> data = campaignJson ?? payload;
+
+        final CampaignProfile updated = CampaignProfile.fromApiJson(data);
+        return Right<ApiException, CampaignProfile>(updated);
+      } else {
+        return Left<ApiException, CampaignProfile>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.error_happened.tr(),
+          ),
+        );
+      }
+    } on ApiException catch (e, s) {
+      logger.e('Error in subscribeToCategory:', error: e, stackTrace: s);
+      return Left<ApiException, CampaignProfile>(e);
+    } catch (e, s) {
+      logger.e('Error in subscribeToCategory: ', error: e, stackTrace: s);
       return Left<ApiException, CampaignProfile>(
         UnknownException(
           url: endpoint,

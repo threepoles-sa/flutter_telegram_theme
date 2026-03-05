@@ -170,7 +170,7 @@ class _CampaignViewState extends State<CampaignView> {
         cubit.state.selectedCategoryId ?? profile?.selectedCategory?.id;
 
     final List<CampaignCategory> categories =
-        cubit.state.availableCampaigns?.first.categories ?? [];
+        cubit.state.availableCampaigns?.first.categories ?? <CampaignCategory>[];
 
     final dynamic result = await CustomBottomSheet.show(
       context,
@@ -207,7 +207,7 @@ class _CampaignViewState extends State<CampaignView> {
                                 isSmall: false,
                                 // convert percent to type for styling
                                 type: CampaignType.values.firstWhere(
-                                  (t) =>
+                                  (CampaignType t) =>
                                       t.discountPercentage ==
                                       cat.discountPercent?.toInt(),
                                   orElse: () => CampaignType.basic,
@@ -442,7 +442,7 @@ class _CampaignViewState extends State<CampaignView> {
                 state.status.isLoading && profile == null;
 
             return Column(
-              children: [
+              children: <Widget>[
                 Expanded(
                   child: EasyRefresh.builder(
                     controller: _easyRefreshController,
@@ -1258,7 +1258,7 @@ class _CampaignViewState extends State<CampaignView> {
                                 );
                                 final String? err = await context
                                     .read<CampaignCubit>()
-                                    .changeCampaignCategory(
+                                    .subscribeCampaign(
                                       state.selectedCategoryId ?? '',
                                     );
                                 if (err != null) {

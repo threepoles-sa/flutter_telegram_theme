@@ -56,10 +56,10 @@ class CampaignCubit extends Cubit<CampaignState> {
 
   /// Reload all data and return any error messages (null entries indicate success).
   Future<List<String?>> reloadModule() async => Future.wait(<Future<String?>>[
-      loadProfile(),
-      loadStats(),
-      loadAvailableCampaigns(),
-    ]);
+    loadProfile(),
+    loadStats(),
+    loadAvailableCampaigns(),
+  ]);
 
   /// track the currently chosen campaign category id (nullable)
   void selectCategory(String? categoryId) {
@@ -123,7 +123,7 @@ class CampaignCubit extends Cubit<CampaignState> {
   Future<String?> subscribeCampaign(String categoryId) async {
     emit(state.copyWith(status: RequestStatus.loading));
     final Either<ApiException, CampaignProfile> result = await _repository
-        .changeCampaignCategory(categoryId);
+        .subscribeToCategory(categoryId);
     String? error;
     result.fold(
       (ApiException e) {
