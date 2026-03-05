@@ -14,7 +14,7 @@ import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/s
 import 'package:salon_template/widgets/supplier_card.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
 
 class SupplierManagementView extends StatefulWidget {

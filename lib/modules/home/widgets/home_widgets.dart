@@ -1,5 +1,6 @@
 export 'home_profile_completion_card.dart';
 export 'home_promo_carousel.dart';
+export 'home_quick_access_section.dart';
 export 'home_monthly_reports_section.dart';
 export 'home_premium_section.dart';
 export 'home_reservations_section.dart';

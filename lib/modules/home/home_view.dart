@@ -299,6 +299,9 @@ class _HomeViewState extends State<HomeView>
                               ),
                   ),
 
+                  const HomeQuickAccessSection(),
+                  const Gap(16),
+
                   const HomeSummarySection(),
                   const Gap(16),
 
