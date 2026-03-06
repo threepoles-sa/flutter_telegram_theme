@@ -650,20 +650,24 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                                         }
                                                         return count;
                                                       }(),
-                                                      onTap: () => FinancialHistoryFiltersSheet.show(
+                                                      onTap: () => PremiumHelper.wrapMethodWithPremium(
                                                         context: context,
-                                                        initialDateRange:
-                                                            state.dateRange,
-                                                        initialUserId:
-                                                            state
-                                                                .selectedUserId ??
-                                                            widget.specialistId,
-                                                        specialists:
-                                                            state.specialists,
-                                                        showUsersFilter:
-                                                            isAdmin,
-                                                        onApply:
-                                                            applyFinancialHistoryFilters,
+                                                        () => FinancialHistoryFiltersSheet.show(
+                                                            context: context,
+                                                            initialDateRange:
+                                                                state.dateRange,
+                                                            initialUserId:
+                                                                state
+                                                                    .selectedUserId ??
+                                                                widget
+                                                                    .specialistId,
+                                                            specialists: state
+                                                                .specialists,
+                                                            showUsersFilter:
+                                                                isAdmin,
+                                                            onApply:
+                                                                applyFinancialHistoryFilters,
+                                                          ),
                                                       ),
                                                     ),
                                                   ),
@@ -863,7 +867,10 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
         .toList();
 
     if (activeSpecialists.isEmpty) {
-      CustomSnackBar.error(context, message: LocaleKeys.you_have_no_active_team_members.tr());
+      CustomSnackBar.error(
+        context,
+        message: LocaleKeys.you_have_no_active_team_members.tr(),
+      );
       return;
     }
 
