@@ -341,6 +341,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             );
             GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
               StaleKey.specialists,
+              StaleKey.contracts,
               StaleKey.home,
               StaleKey.reservationManagement,
               StaleKey.purchasesManagement,
@@ -373,6 +374,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             result = Right<ApiException, User>(updated);
             GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
               StaleKey.specialists,
+              StaleKey.contracts,
               StaleKey.home,
               StaleKey.reservationManagement,
               StaleKey.purchasesManagement,
@@ -442,6 +444,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                 // Notify global listeners about the new specialist
                 GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
                   StaleKey.specialists,
+                  StaleKey.contracts,
                   StaleKey.home,
                   StaleKey.reservationManagement,
                   StaleKey.purchasesManagement,

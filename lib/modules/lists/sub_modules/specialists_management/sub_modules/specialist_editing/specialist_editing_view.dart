@@ -1280,7 +1280,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                         specialistForRolePicker,
                                                     preselectedRoles:
                                                         state.selectedRoles,
-                                                    pickOnly: !widget.isEditing,
+                                                    pickOnly: true,
+                                                    showAppBar: true,
                                                     onRoleUpdated:
                                                         (
                                                           User updatedUser,

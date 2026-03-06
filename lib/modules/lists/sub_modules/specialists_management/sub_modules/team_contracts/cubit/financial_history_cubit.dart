@@ -122,7 +122,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
       // Fetch specialists first if needed
       if (canViewTeam) {
         await _userRepository
-            .getFilteredUsers(excludeOwnerUser: true)
+            .getFilteredUsers()
             .then(
               (Either<ApiException, List<User>> value) => value.fold(
                 (ApiException error) {

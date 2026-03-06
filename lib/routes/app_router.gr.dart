@@ -2338,6 +2338,7 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
     List<UserRole>? preselectedRoles,
     void Function(User)? onRoleUpdated,
     bool pickOnly = false,
+    bool showAppBar = false,
     List<PageRouteInfo>? children,
   }) : super(
          RoleEditingRoute.name,
@@ -2347,6 +2348,7 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
            preselectedRoles: preselectedRoles,
            onRoleUpdated: onRoleUpdated,
            pickOnly: pickOnly,
+           showAppBar: showAppBar,
          ),
          initialChildren: children,
        );
@@ -2365,6 +2367,7 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
         preselectedRoles: args.preselectedRoles,
         onRoleUpdated: args.onRoleUpdated,
         pickOnly: args.pickOnly,
+        showAppBar: args.showAppBar,
       );
     },
   );
@@ -2377,6 +2380,7 @@ class RoleEditingRouteArgs {
     this.preselectedRoles,
     this.onRoleUpdated,
     this.pickOnly = false,
+    this.showAppBar = false,
   });
 
   final Key? key;
@@ -2389,9 +2393,11 @@ class RoleEditingRouteArgs {
 
   final bool pickOnly;
 
+  final bool showAppBar;
+
   @override
   String toString() {
-    return 'RoleEditingRouteArgs{key: $key, specialist: $specialist, preselectedRoles: $preselectedRoles, onRoleUpdated: $onRoleUpdated, pickOnly: $pickOnly}';
+    return 'RoleEditingRouteArgs{key: $key, specialist: $specialist, preselectedRoles: $preselectedRoles, onRoleUpdated: $onRoleUpdated, pickOnly: $pickOnly, showAppBar: $showAppBar}';
   }
 
   @override
@@ -2404,7 +2410,8 @@ class RoleEditingRouteArgs {
           preselectedRoles,
           other.preselectedRoles,
         ) &&
-        pickOnly == other.pickOnly;
+        pickOnly == other.pickOnly &&
+        showAppBar == other.showAppBar;
   }
 
   @override
@@ -2412,7 +2419,8 @@ class RoleEditingRouteArgs {
       key.hashCode ^
       specialist.hashCode ^
       const ListEquality<UserRole>().hash(preselectedRoles) ^
-      pickOnly.hashCode;
+      pickOnly.hashCode ^
+      showAppBar.hashCode;
 }
 
 /// generated route for

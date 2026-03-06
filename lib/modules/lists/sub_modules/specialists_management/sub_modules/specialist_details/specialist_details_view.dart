@@ -574,6 +574,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                     >[
                                                       StaleKey.specialists,
                                                       StaleKey.home,
+                                                      StaleKey.contracts,
                                                       StaleKey
                                                           .reservationManagement,
                                                       StaleKey
