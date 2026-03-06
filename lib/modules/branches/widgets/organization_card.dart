@@ -232,7 +232,7 @@ class _OrganizationRow extends StatelessWidget {
                 alignment: WrapAlignment.start,
                 
                 children: <Widget>[
-                  Skeleton.shade(
+                  Skeleton.leaf(
                     child: Text(
                       salon?.name ?? '',
                       textAlign: TextAlign.start,
@@ -253,7 +253,7 @@ class _OrganizationRow extends StatelessWidget {
 
               // Salon address
               if (address.isNotEmpty)
-                Skeleton.shade(
+                Skeleton.leaf(
                   child: Text(
                     address,
                     textAlign: TextAlign.start,

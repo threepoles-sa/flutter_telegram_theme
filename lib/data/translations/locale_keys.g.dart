@@ -733,6 +733,7 @@ abstract class  LocaleKeys {
   static const new_word = 'new_word';
   static const the_pay = 'the_pay';
   static const select_specialist = 'select_specialist';
+  static const you_have_no_active_team_members = 'you_have_no_active_team_members';
   static const select_service_and_package = 'select_service_and_package';
   static const customer_data = 'customer_data';
   static const search_by_service_or_package_name = 'search_by_service_or_package_name';

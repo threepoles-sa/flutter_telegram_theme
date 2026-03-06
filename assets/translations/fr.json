@@ -729,6 +729,7 @@
   "new_word": "Nouveau",
   "the_pay": "Payer",
   "select_specialist": "Sélectionner un spécialiste",
+  "you_have_no_active_team_members": "Vous n'avez aucun membre d'équipe actif",
   "select_service_and_package": "Sélectionner service/forfait",
   "customer_data": "Données du client",
   "search_by_service_or_package_name": "Rechercher par nom de service ou de forfait",
