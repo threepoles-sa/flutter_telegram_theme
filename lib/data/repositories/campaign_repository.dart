@@ -14,16 +14,6 @@ class CampaignRepository extends AbstractRepository {
   });
 
   Future<Either<ApiException, CampaignProfile>> getProfile() async {
-    // DEBUG: return dummy data for testing (remove this block to hit network)
-    return Right<ApiException, CampaignProfile>(
-      CampaignProfile(
-        enabled: true,
-        type: CampaignType.basic,
-        remainingTime: const Duration(hours: 2),
-        totalDuration: const Duration(hours: 24),
-      ),
-    );
-
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
@@ -44,9 +34,12 @@ class CampaignRepository extends AbstractRepository {
             response.data['data'] as Map<String, dynamic>? ??
             response.data as Map<String, dynamic>;
 
-        // new API wraps campaign inside 'campaign' key
-        final Map<String, dynamic>? campaignJson =
+        // API historically returned campaign under `campaign`.  newer
+        // versions (and the sample payload above) embed the profile
+        // inside `campaign_salon`; handle both transparently.
+        Map<String, dynamic>? campaignJson =
             payload['campaign'] as Map<String, dynamic>?;
+        campaignJson ??= payload['campaign_salon'] as Map<String, dynamic>?;
         final Map<String, dynamic> data = campaignJson ?? payload;
 
         final CampaignProfile profile = CampaignProfile.fromApiJson(data);
@@ -180,10 +173,11 @@ class CampaignRepository extends AbstractRepository {
 
   /// Subscribe to a specific campaign category (by id).
   /// This is a dedicated endpoint to enable and select a category.
-  Future<Either<ApiException, CampaignProfile>> subscribeToCategory(
-    String categoryId,
-  ) async {
-    final String endpoint = '${Endpoints.campaign}/subscribe';
+  Future<Either<ApiException, CampaignProfile>> subscribeToCategory({
+    required String campaignId,
+    required String categoryId,
+  }) async {
+    final String endpoint = '${Endpoints.campaign}/join';
 
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
@@ -198,7 +192,10 @@ class CampaignRepository extends AbstractRepository {
 
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
-        body: <String, String>{'campaign_category_id': categoryId},
+        body: <String, String>{
+          'campaign_id': campaignId,
+          'campaign_category_id': categoryId,
+        },
       );
 
       if (response.isSuccessful && response.data != null) {

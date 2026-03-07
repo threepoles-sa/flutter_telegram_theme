@@ -1718,6 +1718,11 @@
     "request_promo_video_hint": "Sabihin sa amin ang gusto mo sa iyong promotional na video para sa kampanya...",
     "request_submitted_success": "Matagumpay na naisumite ang iyong kahilingan",
     "create_request": "Lumikha ng Kahilingan",
-    "your_promo_clip": "Ang iyong promotional clip para sa Eid campaign 🎉"
+    "your_promo_clip": "Ang iyong promotional clip para sa Eid campaign 🎉",
+    "location_required_title": "Itakda ang Lokasyon",
+    "location_required_message": "Mangyaring pumili ng lungsod at kapitbahayan para mag-subscribe sa kampanya.",
+    "select_city": "Pumili ng Lungsod",
+    "select_neighborhood": "Pumili ng Kapitbahayan",
+    "update_location": "I-update ang Lokasyon"
   }
 }

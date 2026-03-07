@@ -128,9 +128,14 @@ abstract class CampaignProfile with _$CampaignProfile {
   /// This mirrors the previous custom converter logic but leaves the
   /// generated `fromJson` intact so that code generation works normally.
   factory CampaignProfile.fromApiJson(Map<String, dynamic> json) {
-    // if payload contains nested "campaign", unwrap it
+    // if payload contains nested "campaign" or the newer "campaign_salon"
+    // object, unwrap whichever is present.  This supports the response from
+    // `/campaign/join` which returns the join record under
+    // `campaign_salon` rather than the campaign itself.
     final Map<String, dynamic> data =
-        (json['campaign'] as Map<String, dynamic>?) ?? json;
+        (json['campaign'] as Map<String, dynamic>?) ??
+        (json['campaign_salon'] as Map<String, dynamic>?) ??
+        json;
 
     // compute convenience values
     final bool enabled = (data['status'] as String?)?.toLowerCase() == 'active';
@@ -164,10 +169,17 @@ abstract class CampaignProfile with _$CampaignProfile {
       } catch (_) {}
     }
 
+    // When feeding the partially-normalized map into the generated
+    // deserializer we must ensure that enum values are represented as the
+    // same primitive type expected by _$CampaignProfileFromJson.  The
+    // generated helper only knows how to decode the numeric values defined
+    // in _$CampaignTypeEnumMap, so passing the enum instance itself would
+    // cause a runtime error (see crash trace in issue).  Convert using the
+    // map here.
     return _$CampaignProfileFromJson({
       ...data,
       'enabled': enabled,
-      'type': type,
+      'type': _$CampaignTypeEnumMap[type],
       'remainingTime': remainingTime.inMicroseconds,
       'totalDuration': totalDuration.inMicroseconds,
     });

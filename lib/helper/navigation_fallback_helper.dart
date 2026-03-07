@@ -122,14 +122,14 @@ class NavigationFallbackHelper {
         // SALON SETTINGS CHILDREN
         // These are accessed from within SalonSettings.
         // ══════════════════════════════════════════════════════════
-        'ServicesManagement': () => const SalonSettingsRoute(),
-        'OpeningHours': () => const SalonSettingsRoute(),
-        'SalonPath': () => const SalonSettingsRoute(),
-        'PosManagement': () => const SalonSettingsRoute(),
-        'Subscriptions': () => const SalonSettingsRoute(),
-        'SubscriptionCheckout': () => const SubscriptionsRoute(),
-        'PaymentResult': () => const SubscriptionsRoute(),
-        'Appearance': () => const SalonSettingsRoute(),
+        'ServicesManagement': () =>  SalonSettingsRoute(),
+        'OpeningHours': () =>  SalonSettingsRoute(),
+        'SalonPath': () =>  SalonSettingsRoute(),
+        'PosManagement': () =>  SalonSettingsRoute(),
+        'Subscriptions': () =>  SalonSettingsRoute(),
+        'SubscriptionCheckout': () =>  const SubscriptionsRoute(),
+        'PaymentResult': () =>  const SubscriptionsRoute(),
+        'Appearance': () =>  SalonSettingsRoute(),
 
         // ══════════════════════════════════════════════════════════
         // SPECIALISTS MANAGEMENT CHILDREN

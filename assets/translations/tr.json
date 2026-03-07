@@ -1718,6 +1718,11 @@
     "request_promo_video_hint": "Kampanya için tanıtım videonuzda ne istediğinizi bize söyleyin...",
     "request_submitted_success": "Talebiniz başarıyla gönderildi",
     "create_request": "Talep Oluştur",
-    "your_promo_clip": "Kurban Bayramı kampanyası için tanıtım klibiniz 🎉"
+    "your_promo_clip": "Kurban Bayramı kampanyası için tanıtım klibiniz 🎉",
+    "location_required_title": "Konum Belirle",
+    "location_required_message": "Kampanyaya abone olmak için şehir ve mahalle seçiniz.",
+    "select_city": "Şehir Seçin",
+    "select_neighborhood": "Mahalle Seçin",
+    "update_location": "Konumu Güncelle"
   }
 }

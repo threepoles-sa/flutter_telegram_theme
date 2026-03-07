@@ -31,6 +31,7 @@ import 'package:salon_template/modules/campaign/widgets/gradient_linear_progress
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/location_selection_sheet.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/summary_stats_card.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -398,7 +399,7 @@ class _CampaignViewState extends State<CampaignView> {
               ),
 
               // Progress bar
-              if (remaining != null) GradientLinearProgress(progress: progress),
+              GradientLinearProgress(progress: progress),
             ],
           );
         },
@@ -545,7 +546,9 @@ class _CampaignViewState extends State<CampaignView> {
             final bool hasProfile = profile != null && profile.enabled;
 
             final bool isInitialLoading =
-                state.status.isLoading && profile == null;
+                state.status.isLoading &&
+                profile == null &&
+                state.availableCampaigns == null;
 
             return Column(
               children: <Widget>[
@@ -1324,6 +1327,54 @@ class _CampaignViewState extends State<CampaignView> {
                                       _buildProgressBar(textTheme, colorScheme),
                                       kGap10,
 
+                                      // Campaign salons
+                                      PatternGrid(
+                                        children: <Widget>[
+                                          PatternGridTile(
+                                            border: Border.all(
+                                              color: colorScheme.tertiary,
+                                            ),
+                                            iconWidget: Center(
+                                              child: SvgPicture.asset(
+                                                AppStrings.mapBeautySalonIcon,
+                                                width: 18,
+                                                height: 18,
+                                              ),
+                                            ),
+                                            title: LocaleKeys
+                                                .campaign_eid_page_description
+                                                .tr(),
+                                            onTap: () {
+                                              try {
+                                                final String?
+                                                salonsEidCampaignUrl =
+                                                    featureControl
+                                                        .salonsEidCampaignUrl;
+                                                if (salonsEidCampaignUrl !=
+                                                    null) {
+                                                  launchUrl(
+                                                    Uri.parse(
+                                                      salonsEidCampaignUrl,
+                                                    ),
+                                                    mode: LaunchMode
+                                                        .externalApplication,
+                                                  );
+                                                }
+                                              } catch (e) {
+                                                logger.e(
+                                                  'Error launching salons Eid campaign URL',
+                                                  error: e,
+                                                );
+                                                Sentry.captureException(
+                                                  'Error launching salons Eid campaign URL\n$e',
+                                                );
+                                              }
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                      kGap20,
+
                                       // Select campaign type
                                       Text(
                                         LocaleKeys.campaign_choose_discount_type
@@ -1531,7 +1582,7 @@ class _CampaignViewState extends State<CampaignView> {
                       minimum: const EdgeInsets.symmetric(horizontal: 16),
                       child: hasProfile
                           ? IndicatorButton(
-                              isEnabled: profile?.type != CampaignType.premium,
+                              isEnabled: profile.type != CampaignType.premium,
                               onPressed: () async {
                                 if (state.changeTypeStatus.isLoading ||
                                     state.cancelStatus.isLoading) {
@@ -1568,11 +1619,19 @@ class _CampaignViewState extends State<CampaignView> {
                                     .subscribeCampaign(
                                       state.selectedCategoryId ?? '',
                                     );
-                                if (err != null) {
+                                if (!context.mounted) return;
+                                final CampaignCubit cubit = context
+                                    .read<CampaignCubit>();
+                                if (cubit.state.requiresLocationSetup) {
+                                  cubit.clearRequiresLocationSetup();
+                                  await LocationSelectionSheet.show(context);
+                                } else if (err != null) {
                                   CustomSnackBar.error(context, message: err);
                                 }
                               },
-                              isLoading: state.changeTypeStatus.isLoading,
+                              isLoading:
+                                  state.changeTypeStatus.isLoading ||
+                                  state.status.isLoading,
                               text: LocaleKeys.campaign_subscribe.tr(),
                             ),
                     );

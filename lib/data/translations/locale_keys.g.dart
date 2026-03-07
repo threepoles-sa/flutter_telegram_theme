@@ -2044,5 +2044,12 @@ abstract class LocaleKeys {
       'campaign.request_submitted_success';
   static const campaign_create_request = 'campaign.create_request';
   static const campaign_your_promo_clip = 'campaign.your_promo_clip';
+  static const campaign_location_required_title =
+      'campaign.location_required_title';
+  static const campaign_location_required_message =
+      'campaign.location_required_message';
+  static const campaign_select_city = 'campaign.select_city';
+  static const campaign_select_neighborhood = 'campaign.select_neighborhood';
+  static const campaign_update_location = 'campaign.update_location';
   static const campaign = 'campaign';
 }

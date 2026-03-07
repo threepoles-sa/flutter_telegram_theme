@@ -239,8 +239,8 @@ class ReportRepository extends AbstractRepository {
   }
 
   /// Fetch campaign statistics such as visits, bookings and total revenue.
-  Future<Either<ApiException, CampaignStats>> getCampaignStats({String campaignId = '1'}) async {
-    final String endpoint = Endpoints.campaignStats(campaignId: campaignId);
+  Future<Either<ApiException, CampaignStats>> getCampaignStats(String campaignId) async {
+    final String endpoint = Endpoints.campaignStats(campaignId);
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {

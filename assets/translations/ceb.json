@@ -1716,6 +1716,11 @@
     "request_promo_video_hint": "Sultihi kami kon unsay gusto nimo sa imong promotional nga video alang sa kampanya...",
     "request_submitted_success": "Ang imong hangyo gipadala na",
     "create_request": "Paghimo og Hangyo",
-    "your_promo_clip": "Imong promotional clip alang sa Eid campaign 🎉"
+    "your_promo_clip": "Imong promotional clip alang sa Eid campaign 🎉",
+    "location_required_title": "I-set ang Lokasyon",
+    "location_required_message": "Palihug pilia ang lungsod ug sirok aron mag-subscribe sa kampanya.",
+    "select_city": "Pili og Lungsod",
+    "select_neighborhood": "Pili og Sirok",
+    "update_location": "I-update ang Lokasyon"
   }
 }

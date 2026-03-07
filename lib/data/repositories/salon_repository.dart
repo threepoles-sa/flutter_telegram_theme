@@ -3,10 +3,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:salon_template/constants/endpoints.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/data_sources/local_salon_data_source.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/invitations/invitation_request.dart';
 import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
+import 'package:salon_template/data/models/location/salon_city.dart';
+import 'package:salon_template/data/models/location/salon_neighborhood.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
@@ -29,6 +32,7 @@ import 'package:sharik_app_core/utilities/date_time_utils.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:world_countries/world_countries.dart';
@@ -644,6 +648,222 @@ class SalonRepository extends AbstractRepository {
           message: error.toString(),
           url: Endpoints.approveSalonRequest(salonId),
         ),
+      );
+    }
+  }
+
+  /// Fetch the list of available cities, optionally filtered by [countryCode].
+  Future<Either<ApiException, QueryList<SalonCity>>> getCities({
+    String? countryCode,
+    String? query,
+    QueryList<SalonCity>? oldQueryList,
+  }) async {
+    QueryList<SalonCity> newQueryList =
+        oldQueryList ?? const QueryList<SalonCity>(data: <SalonCity>[]);
+
+    final String normalizedQuery = query?.trim().toLowerCase() ?? '';
+
+    if (countryCode == 'DUMMY') {
+      await Future.delayed(const Duration(milliseconds: 450));
+
+      final List<SalonCity> dummyCities = <SalonCity>[
+        const SalonCity(id: '1', name: 'Riyadh', nameAr: 'الرياض'),
+        const SalonCity(id: '2', name: 'Jeddah', nameAr: 'جدة'),
+        const SalonCity(id: '3', name: 'Dammam', nameAr: 'الدمام'),
+        const SalonCity(id: '4', name: 'Makkah', nameAr: 'مكة'),
+        const SalonCity(id: '5', name: 'Madinah', nameAr: 'المدينة'),
+        const SalonCity(id: '6', name: 'Khobar', nameAr: 'الخبر'),
+        const SalonCity(id: '7', name: 'Abha', nameAr: 'أبها'),
+        const SalonCity(id: '8', name: 'Taif', nameAr: 'الطائف'),
+      ];
+
+      final List<SalonCity> filteredCities = normalizedQuery.isEmpty
+          ? dummyCities
+          : dummyCities.where((SalonCity city) => city.name.toLowerCase().contains(normalizedQuery) ||
+                  (city.nameAr?.contains(query?.trim() ?? '') ?? false)).toList();
+
+      final int currentPage = (oldQueryList?.currentPage ?? 0) + 1;
+      final int totalPages = filteredCities.isEmpty
+          ? 0
+          : (filteredCities.length / kPerPage).ceil();
+      final int startIndex = (currentPage - 1) * kPerPage;
+      final int endIndex = startIndex + kPerPage > filteredCities.length
+          ? filteredCities.length
+          : startIndex + kPerPage;
+
+      if (startIndex >= filteredCities.length) {
+        return Right<ApiException, QueryList<SalonCity>>(newQueryList);
+      }
+
+      newQueryList = QueryList<SalonCity>(
+        data: <SalonCity>[
+          ...newQueryList.data,
+          ...filteredCities.sublist(startIndex, endIndex),
+        ],
+        currentPage: currentPage,
+        lastPage: totalPages,
+      );
+
+      return Right<ApiException, QueryList<SalonCity>>(newQueryList);
+    }
+
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: Endpoints.cities,
+            queryParameters: <String, dynamic>{
+              if (countryCode != null) 'country_code': countryCode,
+              if (query?.trim().isNotEmpty ?? false) 'query': query?.trim(),
+              'page': (oldQueryList?.currentPage ?? 0) + 1,
+              'per_page': kPerPage,
+            },
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      if (response['data'] != null) {
+        newQueryList = oldQueryList == null
+            ? QueryList<SalonCity>.fromResponse(
+                response,
+                (Map<String, dynamic> json) => SalonCity.fromJson(json),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (Map<String, dynamic> json) =>
+                    SalonCity.fromJson(json),
+              );
+      }
+
+      return Right<ApiException, QueryList<SalonCity>>(newQueryList);
+    } on ApiException catch (error) {
+      return Left<ApiException, QueryList<SalonCity>>(error);
+    } catch (error) {
+      return Left<ApiException, QueryList<SalonCity>>(
+        UnknownException(message: error.toString(), url: Endpoints.cities),
+      );
+    }
+  }
+
+  /// Fetch the list of neighborhoods that belong to [cityId].
+  Future<Either<ApiException, QueryList<SalonNeighborhood>>> getNeighborhoods(
+    String cityId, {
+    String? query,
+    QueryList<SalonNeighborhood>? oldQueryList,
+  }) async {
+    QueryList<SalonNeighborhood> newQueryList =
+        oldQueryList ??
+        const QueryList<SalonNeighborhood>(data: <SalonNeighborhood>[]);
+
+    final String normalizedQuery = query?.trim().toLowerCase() ?? '';
+
+    if (cityId == 'DUMMY') {
+      await Future.delayed(const Duration(milliseconds: 450));
+
+      final List<SalonNeighborhood> dummyNeighborhoods = <SalonNeighborhood>[
+        const SalonNeighborhood(
+          id: '11',
+          cityId: '1',
+          name: 'Olaya',
+          nameAr: 'العليا',
+        ),
+        const SalonNeighborhood(
+          id: '12',
+          cityId: '1',
+          name: 'Salahuddin',
+          nameAr: 'صلاح الدين',
+        ),
+        const SalonNeighborhood(
+          id: '13',
+          cityId: '1',
+          name: 'Al Salam',
+          nameAr: 'السلام',
+        ),
+        const SalonNeighborhood(
+          id: '21',
+          cityId: '2',
+          name: 'Al Rawdah',
+          nameAr: 'الروضة',
+        ),
+        const SalonNeighborhood(
+          id: '22',
+          cityId: '2',
+          name: 'Al Zahraa',
+          nameAr: 'الزهراء',
+        ),
+        const SalonNeighborhood(
+          id: '31',
+          cityId: '3',
+          name: 'Al Faisaliyah',
+          nameAr: 'الفيصلية',
+        ),
+      ].where((SalonNeighborhood item) => item.cityId == cityId).toList();
+
+      final List<SalonNeighborhood> filteredNeighborhoods =
+          normalizedQuery.isEmpty
+          ? dummyNeighborhoods
+          : dummyNeighborhoods.where((SalonNeighborhood neighborhood) {
+              return neighborhood.name.toLowerCase().contains(
+                    normalizedQuery,
+                  ) ||
+                  (neighborhood.nameAr?.contains(query?.trim() ?? '') ?? false);
+            }).toList();
+
+      final int currentPage = (oldQueryList?.currentPage ?? 0) + 1;
+      final int totalPages = filteredNeighborhoods.isEmpty
+          ? 0
+          : (filteredNeighborhoods.length / kPerPage).ceil();
+      final int startIndex = (currentPage - 1) * kPerPage;
+      final int endIndex = startIndex + kPerPage > filteredNeighborhoods.length
+          ? filteredNeighborhoods.length
+          : startIndex + kPerPage;
+
+      if (startIndex >= filteredNeighborhoods.length) {
+        return Right<ApiException, QueryList<SalonNeighborhood>>(newQueryList);
+      }
+
+      newQueryList = QueryList<SalonNeighborhood>(
+        data: <SalonNeighborhood>[
+          ...newQueryList.data,
+          ...filteredNeighborhoods.sublist(startIndex, endIndex),
+        ],
+        currentPage: currentPage,
+        lastPage: totalPages,
+      );
+
+      return Right<ApiException, QueryList<SalonNeighborhood>>(newQueryList);
+    }
+
+    final String endpoint = Endpoints.neighborhoodsByCity(cityId);
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: endpoint,
+            queryParameters: <String, dynamic>{
+              if (query?.trim().isNotEmpty ?? false) 'query': query?.trim(),
+              'page': (oldQueryList?.currentPage ?? 0) + 1,
+              'per_page': kPerPage,
+            },
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      if (response['data'] != null) {
+        newQueryList = oldQueryList == null
+            ? QueryList<SalonNeighborhood>.fromResponse(
+                response,
+                (Map<String, dynamic> json) => SalonNeighborhood.fromJson(json),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (Map<String, dynamic> json) =>
+                    SalonNeighborhood.fromJson(json),
+              );
+      }
+
+      return Right<ApiException, QueryList<SalonNeighborhood>>(newQueryList);
+    } on ApiException catch (error) {
+      return Left<ApiException, QueryList<SalonNeighborhood>>(error);
+    } catch (error) {
+      return Left<ApiException, QueryList<SalonNeighborhood>>(
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }

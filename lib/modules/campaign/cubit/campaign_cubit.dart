@@ -1,8 +1,11 @@
 import 'dart:async';
-
-import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:convert';
+import 'dart:io' show Platform;
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart' show kIsWeb; // for platform detection
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_thumbnail_video/index.dart';
 import 'package:get_thumbnail_video/video_thumbnail.dart';
 import 'package:http/http.dart' as http;
@@ -13,13 +16,10 @@ import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
-import 'package:three_poles_core_app/data.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/services/feature_control.dart';
+import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:cross_file/cross_file.dart';
-
-import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart' show kIsWeb; // for platform detection
 
 part 'campaign_state.dart';
 
@@ -49,6 +49,7 @@ class CampaignCubit extends Cubit<CampaignState> {
           status: RequestStatus.success,
           profile: profile,
         );
+        loadStats();
       },
     );
     return error;
@@ -57,7 +58,6 @@ class CampaignCubit extends Cubit<CampaignState> {
   /// Reload all data and return any error messages (null entries indicate success).
   Future<List<String?>> reloadModule() async => Future.wait(<Future<String?>>[
     loadProfile(),
-    loadStats(),
     loadAvailableCampaigns(),
     loadMediaRequest(),
   ]);
@@ -65,6 +65,11 @@ class CampaignCubit extends Cubit<CampaignState> {
   /// track the currently chosen campaign category id (nullable)
   void selectCategory(String? categoryId) {
     emit(state.copyWith(selectedCategoryId: categoryId));
+  }
+
+  /// Clears the [requiresLocationSetup] flag after the view has handled it.
+  void clearRequiresLocationSetup() {
+    emit(state.copyWith(requiresLocationSetup: false));
   }
 
   /// Cancel (disable) the campaign.
@@ -120,18 +125,72 @@ class CampaignCubit extends Cubit<CampaignState> {
   }
 
   /// Subscribe to campaign (enable and set category)
-  /// returns error message on failure
+  /// returns error message on failure, or null on success.
+  /// Emits [requiresLocationSetup] = true when the API responds with 409
+  /// (no location registered), so the view can guide the user to set location.
+  /// Subscribe to the currently active campaign, selecting the provided
+  /// category.  The underlying API requires both the campaign and category
+  /// ids, so the cubit resolves the campaign id from its stored
+  /// [availableCampaigns] list; the view doesn't need to know about that.
+  ///
+  /// Returns an error message on failure, or null on success.  If the API
+  /// responds with 409 the state will emit [requiresLocationSetup]=true.
   Future<String?> subscribeCampaign(String categoryId) async {
     emit(state.copyWith(status: RequestStatus.loading));
-    final Either<ApiException, CampaignProfile> result = await _repository
-        .subscribeToCategory(categoryId);
-    String? error;
-    result.fold(
-      (ApiException e) {
-        error = e.message.toString();
+
+    // Determine campaign id from available campaigns in state.  Use empty
+    // string if none are present; API will treat that as an error if it
+    // truly matters.
+    String campaignId = state.availableCampaigns?.firstOrNull?.id ?? '';
+
+    if (campaignId.isEmpty) {
+      // Reload available campaigns to ensure we have the latest data; maybe one has
+      // become available since last load.  If it still comes back empty, then
+      await loadAvailableCampaigns();
+
+      if (state.availableCampaigns == null ||
+          state.availableCampaigns!.isEmpty) {
+        final String error = LocaleKeys.campaign_no_campaigns_available.tr();
         emit(
           state.copyWith(status: RequestStatus.failure, errorMessage: error),
         );
+        return error;
+      } else {
+        // Successfully loaded campaigns, so try to find campaign id again
+        campaignId = state.availableCampaigns!.firstOrNull?.id ?? '';
+
+        if (campaignId.isEmpty) {
+          final String error = LocaleKeys.campaign_no_campaigns_available.tr();
+          emit(
+            state.copyWith(status: RequestStatus.failure, errorMessage: error),
+          );
+          return error;
+        }
+      }
+    }
+
+    final Either<ApiException, CampaignProfile> result = await _repository
+        .subscribeToCategory(campaignId: campaignId, categoryId: categoryId);
+    String? error;
+    result.fold(
+      (ApiException e) {
+        if (e.statusNumber == 409) {
+          emit(
+            state.copyWith(
+              status: RequestStatus.failure,
+              requiresLocationSetup: true,
+            ),
+          );
+        } else {
+          error = e.message.toString();
+          emit(
+            state.copyWith(
+              status: RequestStatus.failure,
+              errorMessage: error,
+              requiresLocationSetup: false,
+            ),
+          );
+        }
       },
       (CampaignProfile updated) {
         _setProfileAndStartTimer(
@@ -161,6 +220,7 @@ class CampaignCubit extends Cubit<CampaignState> {
         profile: profile,
         selectedCategoryId: profile.selectedCategory?.id,
         promotionalUrl: Features.campaignPromotionalUrl(),
+        requiresLocationSetup: false,
       ),
     );
 
@@ -272,8 +332,14 @@ class CampaignCubit extends Cubit<CampaignState> {
 
   Future<String?> loadStats() async {
     emit(state.copyWith(statsStatus: RequestStatus.loading));
+
+    // try to use campaign id from the loaded profile; if missing we still
+    // call with a fallback of '0' which the server can ignore or treat as
+    // no-stats.  This mirrors the previous behaviour that passed nothing.
+    final String campaignId = state.profile?.id?.toString() ?? '0';
+
     final Either<ApiException, CampaignStats> result = await _reportRepository
-        .getCampaignStats();
+        .getCampaignStats(campaignId);
     String? error;
     result.fold(
       (ApiException e) {

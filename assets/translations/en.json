@@ -1778,6 +1778,11 @@
     "request_promo_video_hint": "Tell us what you'd like in your promotional video for the campaign...",
     "request_submitted_success": "Your request has been submitted successfully",
     "create_request": "Create Request",
-    "your_promo_clip": "Your promotional clip for Eid campaign 🎉"
+    "your_promo_clip": "Your promotional clip for Eid campaign 🎉",
+    "location_required_title": "Set Location",
+    "location_required_message": "Please select a city and neighborhood to subscribe to the campaign.",
+    "select_city": "Select City",
+    "select_neighborhood": "Select Neighborhood",
+    "update_location": "Update Location"
   }
 }

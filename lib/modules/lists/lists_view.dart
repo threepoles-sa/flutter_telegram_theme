@@ -1048,9 +1048,8 @@ class ListsView extends StatelessWidget {
                                 PatternGridTile(
                                   icon: Icons.settings_rounded,
                                   title: LocaleKeys.salon_settings.tr(),
-                                  onTap: () => appRouter.push(
-                                    const SalonSettingsRoute(),
-                                  ),
+                                  onTap: () =>
+                                      appRouter.push(SalonSettingsRoute()),
                                 ),
 
                               if (canViewServices)
@@ -1165,12 +1164,11 @@ class ListsView extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 16),
                         child: Column(
                           spacing: 16,
-                          children: [
-                            // TODO: Uncomment when campaign feature is ready and permission is added
-                            // if (PermissionHelper.hasPermission(
-                            //   PermissionKey.manageCampaigns,
-                            // ))
-                            if (FeatureControl.instance.isCampaignEnabled)
+                          children: <Widget>[
+                            if (PermissionHelper.hasPermission(
+                                  PermissionKey.manageCampaigns,
+                                ) &&
+                                FeatureControl.instance.isCampaignEnabled)
                               FeatureCard(
                                 title: LocaleKeys.campaign_eid_title.tr(),
                                 badgeLabel: LocaleKeys.setup_now.tr(),

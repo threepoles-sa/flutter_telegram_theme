@@ -69,9 +69,23 @@ class ReportsCubit extends Cubit<ReportsState> {
       ),
     );
 
-    final Either<ApiException, FinancialSummary> result =
-        await _reportRepository.getFinancialSummary();
+    // run profile and summary requests in parallel to reduce latency
+    final Future<Either<ApiException, FinancialSummary>> futureSummary =
+        _reportRepository.getFinancialSummary();
+    final Future<Either<ApiException, CampaignProfile>> futureProfile =
+        _campaignRepository.getProfile();
 
+    final List<dynamic> results = await Future.wait<dynamic>([
+      futureSummary,
+      futureProfile,
+    ]);
+
+    final Either<ApiException, FinancialSummary> result =
+        results[0] as Either<ApiException, FinancialSummary>;
+    final Either<ApiException, CampaignProfile> profileResult =
+        results[1] as Either<ApiException, CampaignProfile>;
+
+    // update UI with fetched summary immediately
     emit(
       state.copyWith(
         financialSummaryStatus: result.isLeft()
@@ -85,21 +99,23 @@ class ReportsCubit extends Cubit<ReportsState> {
       ),
     );
 
-    // also load campaign statistics (no need to block caller)
-    final Either<ApiException, CampaignStats> campResult =
-        await _reportRepository.getCampaignStats();
-    emit(
-      state.copyWith(
-        campaignStatsStatus: campResult.isLeft()
-            ? RequestStatus.failure
-            : RequestStatus.success,
-        campaignStats: campResult.fold((_) => null, (CampaignStats s) => s),
-      ),
+    // derive campaign id and fire off stats independently (don't await)
+    final String campaignId = profileResult.fold(
+      (_) => '0',
+      (CampaignProfile p) => p.id?.toString() ?? '0',
     );
+    _reportRepository.getCampaignStats(campaignId).then((campResult) {
+      emit(
+        state.copyWith(
+          campaignStatsStatus: campResult.isLeft()
+              ? RequestStatus.failure
+              : RequestStatus.success,
+          campaignStats: campResult.fold((_) => null, (CampaignStats s) => s),
+        ),
+      );
+    });
 
-    // fetch campaign profile to obtain remaining time (default zero on error)
-    final Either<ApiException, CampaignProfile> profileResult =
-        await _campaignRepository.getProfile();
+    // compute remaining time from profile (already fetched)
     final Duration remaining = profileResult.fold(
       (_) => Duration.zero,
       (CampaignProfile p) => p.remainingTime,

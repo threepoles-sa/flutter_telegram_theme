@@ -296,7 +296,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
         permissionCheck: () =>
             PermissionHelper.hasPermission(PermissionKey.viewSalonSettings),
         navigate: (BuildContext ctx) =>
-            ctx.appRouter.navigate(const SalonSettingsRoute()),
+            ctx.appRouter.navigate(SalonSettingsRoute()),
       ),
       ServicesManagementRoute.name: _RouteDefinition(
         icon: Icons.spa_outlined,

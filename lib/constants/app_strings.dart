@@ -97,13 +97,13 @@ final class AppStrings {
   static const String calendarIcon = 'assets/images/icons/calendar.svg';
   static const String tiktokLogoIcon =
       'assets/images/icons/streamline-logos_tiktok-logo-block.svg';
-  static const String eidCampaignIcon = 'assets/images/eid_campaign.png';
+  static const String eidCampaignIcon = 'assets/images/eid/eid_campaign.png';
   static const String eidCampaignBanner =
-      'assets/images/eid_campaign_banner.png';
+      'assets/images/eid/eid_campaign_banner.png';
   static const String eidEnabledCampaignBanner =
-      'assets/images/eid_enabled_campaign_banner.png';
+      'assets/images/eid/eid_enabled_campaign_banner.png';
   static const String eidCampaignPlaceholder =
-      'assets/images/eid_campaign_placeholder.svg';
+      'assets/images/eid/eid_campaign_placeholder.svg';
 
   // Added icons
   static const String groupIcon = 'assets/images/icons/group.svg';

@@ -17,6 +17,7 @@ import 'package:salon_template/helper/dialog_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/location_selection_sheet.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -30,7 +31,11 @@ import 'package:three_poles_core_app/widgets/custom_rect_tween.dart';
 /// commercial register). Uses its own `AccountInformationCubit` instance so
 /// it doesn't interfere with the personal-account form.
 class SalonDataCard extends StatefulWidget {
-  const SalonDataCard({super.key});
+  const SalonDataCard({super.key, this.highlightLocation = false});
+
+  /// When `true`, the city and neighborhood fields are visually highlighted
+  /// to draw the user's attention (e.g., after a 409 campaign-subscription error).
+  final bool highlightLocation;
 
   @override
   State<SalonDataCard> createState() => SalonDataCardState();
@@ -159,6 +164,15 @@ class SalonDataCardState extends State<SalonDataCard> {
                     const Padding(
                       padding: itemPadding,
                       child: _SalonLocationPicker(),
+                    ),
+
+                  // ── 4b. City / Neighborhood pickers ────────────────────
+                  if (!kIsWeb)
+                    Padding(
+                      padding: itemPadding,
+                      child: _SalonCityNeighborhoodSection(
+                        highlightLocation: widget.highlightLocation,
+                      ),
                     ),
 
                   // ── 5. Commercial register ──────────────────────────────
@@ -612,4 +626,174 @@ class _CommercialRegisterDialog extends StatelessWidget {
       ),
     ],
   );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// City / Neighbourhood pickers
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Displays city and neighbourhood info tiles. When [highlightLocation] is
+/// `true` the section pulses with an orange border and background to draw the
+/// user's attention (e.g. after a 409 campaign-subscription error).
+class _SalonCityNeighborhoodSection extends StatefulWidget {
+  const _SalonCityNeighborhoodSection({required this.highlightLocation});
+
+  final bool highlightLocation;
+
+  @override
+  State<_SalonCityNeighborhoodSection> createState() =>
+      _SalonCityNeighborhoodSectionState();
+}
+
+class _SalonCityNeighborhoodSectionState
+    extends State<_SalonCityNeighborhoodSection>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulseController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+  late final Animation<double> _pulseOpacity = Tween<double>(
+    begin: 0.35,
+    end: 1.0,
+  ).animate(CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.highlightLocation) {
+      _pulseController.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void didUpdateWidget(_SalonCityNeighborhoodSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.highlightLocation && !oldWidget.highlightLocation) {
+      _pulseController.repeat(reverse: true);
+    } else if (!widget.highlightLocation) {
+      _pulseController
+        ..stop()
+        ..reset();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openSheet(BuildContext context) async {
+    final bool? updated = await LocationSelectionSheet.show(context);
+    if (updated == true && context.mounted) {
+      await context.read<AccountInformationCubit>().init();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<AccountInformationCubit, AccountInformationState>(
+        buildWhen: (AccountInformationState p, AccountInformationState c) =>
+            p.salon?.placeGeometry != c.salon?.placeGeometry,
+        builder: (BuildContext context, AccountInformationState state) {
+          final String languageCode = Localizations.localeOf(
+            context,
+          ).languageCode;
+          final PlaceGeometry? pg = state.salon?.placeGeometry;
+          final String? cityCode = pg?.cityCode;
+          final String? neighborhood = languageCode == 'ar'
+              ? pg?.addressAr
+              : pg?.address;
+
+          final Widget content = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (widget.highlightLocation)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    LocaleKeys.campaign_location_required_message.tr(),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: kOrangeColor),
+                  ),
+                ),
+              InkWell(
+                borderRadius: kDefaultRadius,
+                onTap: () => _openSheet(context),
+                child: _LocationInfoTile(
+                  icon: Icons.location_city_outlined,
+                  label: LocaleKeys.campaign_select_city.tr(),
+                  value: cityCode,
+                ),
+              ),
+              const Divider(height: 1),
+              InkWell(
+                borderRadius: kDefaultRadius,
+                onTap: () => _openSheet(context),
+                child: _LocationInfoTile(
+                  icon: Icons.home_outlined,
+                  label: LocaleKeys.campaign_select_neighborhood.tr(),
+                  value: neighborhood,
+                ),
+              ),
+            ],
+          );
+
+          if (!widget.highlightLocation) return content;
+
+          return AnimatedBuilder(
+            animation: _pulseOpacity,
+            child: content,
+            builder: (BuildContext ctx, Widget? child) => Container(
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: kOrangeColor.withOpacity(_pulseOpacity.value),
+                  width: 2,
+                ),
+                borderRadius: kDefaultRadius,
+                color: kOrangeColor100,
+              ),
+              padding: const EdgeInsets.all(10),
+              child: child,
+            ),
+          );
+        },
+      );
+}
+
+class _LocationInfoTile extends StatelessWidget {
+  const _LocationInfoTile({
+    required this.icon,
+    required this.label,
+    this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool hasValue = value?.isNotEmpty == true;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      child: Row(
+        children: <Widget>[
+          Icon(icon, size: 20, color: kDarkWhiteColor500),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              hasValue ? value! : label,
+              style: textTheme.bodyLarge?.copyWith(
+                color: hasValue ? null : kDarkWhiteColor400,
+              ),
+            ),
+          ),
+          const Icon(Icons.chevron_right, size: 18, color: kDarkWhiteColor400),
+        ],
+      ),
+    );
+  }
 }

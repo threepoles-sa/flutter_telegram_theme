@@ -18,6 +18,7 @@ class CampaignState extends Equatable {
   final CampaignMediaRequest? mediaRequest;
   final RequestStatus mediaRequestStatus;
   final RequestStatus submitMediaRequestStatus;
+  final bool requiresLocationSetup;
 
   const CampaignState({
     this.profile,
@@ -37,6 +38,7 @@ class CampaignState extends Equatable {
     this.mediaRequest,
     this.mediaRequestStatus = RequestStatus.initial,
     this.submitMediaRequestStatus = RequestStatus.initial,
+    this.requiresLocationSetup = false,
   });
 
   CampaignState copyWith({
@@ -58,6 +60,7 @@ class CampaignState extends Equatable {
     bool clearMediaRequest = false,
     RequestStatus? mediaRequestStatus,
     RequestStatus? submitMediaRequestStatus,
+    bool? requiresLocationSetup,
   }) => CampaignState(
     profile: profile ?? this.profile,
     selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
@@ -81,6 +84,7 @@ class CampaignState extends Equatable {
     mediaRequestStatus: mediaRequestStatus ?? this.mediaRequestStatus,
     submitMediaRequestStatus:
         submitMediaRequestStatus ?? this.submitMediaRequestStatus,
+    requiresLocationSetup: requiresLocationSetup ?? this.requiresLocationSetup,
   );
 
   @override
@@ -102,5 +106,6 @@ class CampaignState extends Equatable {
     mediaRequest,
     mediaRequestStatus,
     submitMediaRequestStatus,
+    requiresLocationSetup,
   ];
 }

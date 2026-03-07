@@ -1717,6 +1717,11 @@
     "request_promo_video_hint": "ہمیں بتائیں کہ آپ مہم کے لیے اپنے پروموشنل ویڈیو میں کیا چاہتے ہیں...",
     "request_submitted_success": "آپ کی درخواست کامیابی سے جمع ہو گئی",
     "create_request": "درخواست بنائیں",
-    "your_promo_clip": "آپ کا پرومو کلپ عید مہم کے لیے 🎉"
+    "your_promo_clip": "آپ کا پرومو کلپ عید مہم کے لیے 🎉",
+    "location_required_title": "مقام سیٹ کریں",
+    "location_required_message": "مہم میں سبسکرائب کرنے کے لیے شہر اور محلہ منتخب کریں۔",
+    "select_city": "شہر منتخب کریں",
+    "select_neighborhood": "محلہ منتخب کریں",
+    "update_location": "مقام کو اپ ڈیٹ کریں"
   }
 }

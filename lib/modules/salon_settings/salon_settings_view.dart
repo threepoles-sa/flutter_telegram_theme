@@ -41,7 +41,9 @@ import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class SalonSettingsView extends StatefulWidget {
-  const SalonSettingsView({super.key});
+  const SalonSettingsView({super.key, this.highlightLocation = false});
+
+  final bool highlightLocation;
 
   @override
   State<SalonSettingsView> createState() => _SalonSettingsViewState();
@@ -325,7 +327,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                     padding: const EdgeInsets.only(top: 30, bottom: 120),
                     children: <Widget>[
                       // Salon identity (name, logo, location, commercial register)
-                      SalonDataCard(key: _salonDataCardKey),
+                      SalonDataCard(
+                        key: _salonDataCardKey,
+                        highlightLocation: widget.highlightLocation,
+                      ),
                       const SizedBox(height: 16),
 
                       // Salon settings list

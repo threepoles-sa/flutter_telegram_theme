@@ -1718,6 +1718,11 @@
     "request_promo_video_hint": "Dites-nous ce que vous souhaitez dans votre vidéo promotionnelle pour la campagne...",
     "request_submitted_success": "Votre demande a été soumise avec succès",
     "create_request": "Créer une demande",
-    "your_promo_clip": "Votre clip promotionnel pour la campagne de l'Aïd 🎉"
+    "your_promo_clip": "Votre clip promotionnel pour la campagne de l'Aïd 🎉",
+    "location_required_title": "Définir l'emplacement",
+    "location_required_message": "Veuillez sélectionner une ville et un quartier pour vous abonner à la campagne.",
+    "select_city": "Sélectionner la ville",
+    "select_neighborhood": "Sélectionner le quartier",
+    "update_location": "Mettre à jour l'emplacement"
   }
 }

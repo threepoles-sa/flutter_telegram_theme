@@ -1776,6 +1776,11 @@
     "request_promo_video_hint": "أخبرنا بما تريده في الفيديو الترويجي للحملة...",
     "request_submitted_success": "تم إرسال طلبك بنجاح",
     "create_request": "إنشاء طلب",
-    "your_promo_clip": "مقطعك الترويجي لحملة العيد 🎉"
+    "your_promo_clip": "مقطعك الترويجي لحملة العيد 🎉",
+    "location_required_title": "تعيين الموقع",
+    "location_required_message": "الرجاء تحديد المدينة والحي للاشتراك في الحملة.",
+    "select_city": "اختر المدينة",
+    "select_neighborhood": "اختر الحي",
+    "update_location": "تحديث الموقع"
   }
 }

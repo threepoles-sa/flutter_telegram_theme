@@ -2449,18 +2449,61 @@ class SalonPathRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [SalonSettingsView]
-class SalonSettingsRoute extends PageRouteInfo<void> {
-  const SalonSettingsRoute({List<PageRouteInfo>? children})
-    : super(SalonSettingsRoute.name, initialChildren: children);
+class SalonSettingsRoute extends PageRouteInfo<SalonSettingsRouteArgs> {
+  SalonSettingsRoute({
+    Key? key,
+    bool highlightLocation = false,
+    List<PageRouteInfo>? children,
+  }) : super(
+         SalonSettingsRoute.name,
+         args: SalonSettingsRouteArgs(
+           key: key,
+           highlightLocation: highlightLocation,
+         ),
+         rawQueryParams: <String, dynamic>{
+           'highlight_location': highlightLocation,
+         },
+         initialChildren: children,
+       );
 
   static const String name = 'SalonSettingsRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const SalonSettingsView();
+      final queryParams = data.queryParams;
+      final args = data.argsAs<SalonSettingsRouteArgs>(
+        orElse: () => SalonSettingsRouteArgs(
+          highlightLocation: queryParams.optBool('highlight_location') ?? false,
+        ),
+      );
+      return SalonSettingsView(
+        key: args.key,
+        highlightLocation: args.highlightLocation,
+      );
     },
   );
+}
+
+class SalonSettingsRouteArgs {
+  const SalonSettingsRouteArgs({this.key, this.highlightLocation = false});
+
+  final Key? key;
+  final bool highlightLocation;
+
+  @override
+  String toString() =>
+      'SalonSettingsRouteArgs{key: $key, highlightLocation: $highlightLocation}';
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SalonSettingsRouteArgs) return false;
+    return key == other.key && highlightLocation == other.highlightLocation;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ highlightLocation.hashCode;
 }
 
 /// generated route for
