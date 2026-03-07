@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:country_picker/country_picker.dart';
 import 'package:cross_file/cross_file.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
@@ -11,10 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -26,33 +23,35 @@ import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/campaign/cubit/campaign_cubit.dart';
 import 'package:salon_template/modules/campaign/widgets/campaign_type_card.dart';
 import 'package:salon_template/modules/campaign/widgets/gradient_linear_progress.dart';
+import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
-import 'package:salon_template/widgets/feature_toggle_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/location_selection_sheet.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/summary_stats_card.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
-import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
-import 'package:three_poles_core_app/services/country_preferences_service.dart';
-import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+class _PromoHighlightsSelection {
+  const _PromoHighlightsSelection({required this.services});
+
+  final List<Service> services;
+}
 
 @RoutePage()
 class CampaignView extends StatefulWidget {
@@ -75,6 +74,164 @@ class _CampaignViewState extends State<CampaignView> {
   void dispose() {
     _easyRefreshController.dispose();
     super.dispose();
+  }
+
+  Future<_PromoHighlightsSelection?> _pickPromoHighlights(
+    BuildContext context, {
+    required List<Service> initialServices,
+  }) async {
+    final CampaignCubit cubit = context.read<CampaignCubit>();
+
+    // start loading if we haven't fetched options yet; fire-and-forget so the
+    // sheet can open immediately and react to changes via BlocBuilder.
+    if (cubit.state.highlightsStatus == RequestStatus.initial) {
+      cubit.loadHighlightOptions();
+    }
+
+    final TextEditingController searchController = TextEditingController();
+    String searchQuery = '';
+    final List<Service> selectedServices = List<Service>.from(initialServices);
+
+    final dynamic result = await CustomBottomSheet.show(
+      context,
+      height: context.mediaQuery.size.height * 0.82,
+      title: LocaleKeys.salon_highlight_services.tr(),
+      confirmText: LocaleKeys.confirm.tr(),
+      onConfirm: (BuildContext sheetContext) {
+        sheetContext.appRouter.maybePop(
+          _PromoHighlightsSelection(
+            services: List<Service>.unmodifiable(selectedServices),
+          ),
+        );
+      },
+      widget: (BuildContext sheetContext) => BlocProvider<CampaignCubit>.value(
+        value: cubit,
+        child: StatefulBuilder(
+          builder:
+              (
+                BuildContext ctx,
+                void Function(void Function()) setState,
+              ) => BlocBuilder<CampaignCubit, CampaignState>(
+                buildWhen: (CampaignState previous, CampaignState current) =>
+                    previous.availableServices != current.availableServices ||
+                    previous.highlightsStatus != current.highlightsStatus ||
+                    previous.highlightsErrorMessage !=
+                        current.highlightsErrorMessage,
+                builder: (BuildContext _, CampaignState state) {
+                  final List<Service> availableServices =
+                      state.availableServices ?? const <Service>[];
+
+                  final String normalizedQuery = searchQuery
+                      .trim()
+                      .toLowerCase();
+                  final List<Service> filteredServices = availableServices
+                      .where(
+                        (Service service) =>
+                            normalizedQuery.isEmpty ||
+                            service.name.toLowerCase().contains(
+                              normalizedQuery,
+                            ),
+                      )
+                      .toList();
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      BorderlessTextField(
+                        controller: searchController,
+                        labelWidget: Text(
+                          LocaleKeys.search_by_service_or_package_name.tr(),
+                          style: context.textTheme.bodyLarge?.copyWith(
+                            color: kDarkWhiteColor400,
+                          ),
+                        ),
+                        onChanged: (String value) {
+                          setState(() {
+                            searchQuery = value;
+                          });
+                        },
+                        suffixWidget: searchQuery.isNotEmpty
+                            ? IconButton(
+                                onPressed: () {
+                                  searchController.clear();
+                                  setState(() {
+                                    searchQuery = '';
+                                  });
+                                },
+                                icon: const Icon(Icons.close),
+                              )
+                            : const Icon(Icons.search, color: kBlackColor),
+                      ),
+                      const SizedBox(height: 16),
+                      if (state.highlightsStatus.isLoading)
+                        const LinearProgressIndicator(),
+                      if (state.highlightsErrorMessage != null &&
+                          availableServices.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            state.highlightsErrorMessage!,
+                            style: context.textTheme.bodyMedium?.copyWith(
+                              color: kRedColor,
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: filteredServices.isEmpty
+                            ? Center(
+                                child: Text(
+                                  LocaleKeys.no_services_found.tr(),
+                                  style: context.textTheme.bodyMedium,
+                                ),
+                              )
+                            : ListView.builder(
+                                physics: const BouncingScrollPhysics(),
+                                itemCount: filteredServices.length,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final Service service =
+                                      filteredServices[index];
+                                  final bool isSelected = selectedServices.any(
+                                    (Service selected) =>
+                                        selected.id == service.id,
+                                  );
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                    ),
+                                    child: ServiceListTile(
+                                      currency: currency,
+                                      service: service,
+                                      isSelected: isSelected,
+                                      shape: isSelected
+                                          ? kSelectedCardShapeBorder
+                                          : kUnSelectedCardShapeBorder,
+                                      onTap: () {
+                                        setState(() {
+                                          if (isSelected) {
+                                            selectedServices.removeWhere(
+                                              (Service selected) =>
+                                                  selected.id == service.id,
+                                            );
+                                          } else {
+                                            selectedServices.add(service);
+                                          }
+                                        });
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+        ),
+      ),
+    );
+
+    searchController.dispose();
+    return result as _PromoHighlightsSelection?;
   }
 
   Future<void> _onCancel(BuildContext context) async {
@@ -181,16 +338,13 @@ class _CampaignViewState extends State<CampaignView> {
   Future<void> _onRequestPromoVideo(BuildContext context) async {
     final CampaignCubit cubit = context.read<CampaignCubit>();
     final TextEditingController controller = TextEditingController();
+    List<Service> selectedServices = <Service>[];
 
-    // contact preferences and owner phone
-    bool preferCall = false;
-    final User? user = appServices.user;
-    Country selectedCountry =
-        CountryParser.tryParsePhoneCode(user?.dialCode ?? '') ??
-        CountryHelper.getInitialPhoneCountry();
-    final TextEditingController phoneController = TextEditingController(
-      text: user?.phoneNumber ?? '',
-    );
+    // start loading in background if we haven't fetched options yet; the
+    // sheet will react via BlocBuilder so we don't need to await here.
+    if (cubit.state.highlightsStatus == RequestStatus.initial) {
+      cubit.loadHighlightOptions();
+    }
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -206,14 +360,25 @@ class _CampaignViewState extends State<CampaignView> {
                 BuildContext ctx,
                 void Function(void Function()) setState,
               ) => BlocBuilder<CampaignCubit, CampaignState>(
+                buildWhen: (CampaignState previous, CampaignState current) =>
+                    previous.submitMediaRequestStatus !=
+                        current.submitMediaRequestStatus ||
+                    previous.availableServices != current.availableServices ||
+                    previous.availableServicesPackages !=
+                        current.availableServicesPackages ||
+                    previous.highlightsStatus != current.highlightsStatus ||
+                    previous.highlightsErrorMessage !=
+                        current.highlightsErrorMessage,
                 builder: (BuildContext context, CampaignState state) {
-                  final intl_countries.Country? selectedCountrySettings =
-                      selectedCountry.intlCountry;
+                  final List<Service> availableServices =
+                      state.availableServices ?? const <Service>[];
+                  // packages no longer relevant for highlights
+                  final bool canPickHighlights = availableServices.isNotEmpty;
 
                   return Form(
                     key: formKey,
                     child: Column(
-                      children: [
+                      children: <Widget>[
                         Expanded(
                           child: SingleChildScrollView(
                             physics: const BouncingScrollPhysics(),
@@ -221,117 +386,76 @@ class _CampaignViewState extends State<CampaignView> {
                               spacing: 16,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: <Widget>[
-                                // contact preference
-                                Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: BorderlessTextField(
-                                    controller: phoneController,
-                                    keyboardType: TextInputType.phone,
-                                    maxLength:
-                                        selectedCountrySettings?.maxLength ?? 0,
-                                    inputFormatters: <TextInputFormatter>[
-                                      ...kPhoneNumberFormatter,
-                                      PhonePasteFormatter(
-                                        dialCode: selectedCountry.phoneCode,
-                                      ),
-                                    ],
-                                    hintText: '123456789',
-                                    labelWidget: Text(
-                                      LocaleKeys.phone_number.tr(),
+                                Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  spacing: 12,
+                                  children: <Widget>[
+                                    Text(
+                                      LocaleKeys.salon_highlight_services.tr(),
                                       style: context.textTheme.bodyLarge
                                           ?.copyWith(color: kBlackColor900),
                                     ),
-                                    prefixWidget: Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        0,
-                                        8,
-                                        8,
-                                        8,
+                                    OutlinedButton.icon(
+                                      onPressed:
+                                          state.highlightsStatus.isLoading
+                                          ? null
+                                          : !canPickHighlights
+                                          ? null
+                                          : () async {
+                                              final _PromoHighlightsSelection?
+                                              selection =
+                                                  await _pickPromoHighlights(
+                                                    context,
+                                                    initialServices:
+                                                        selectedServices,
+                                                  );
+                                              if (selection == null) {
+                                                return;
+                                              }
+                                              setState(() {
+                                                selectedServices =
+                                                    selection.services;
+                                                // packages remain unchanged since sheet no longer returns them
+                                              });
+                                            },
+                                      icon: const Icon(
+                                        Icons
+                                            .playlist_add_check_circle_outlined,
                                       ),
-                                      child: IntrinsicHeight(
-                                        child: Row(
-                                          spacing: 6,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: <Widget>[
-                                            DialPicker(
-                                              listenable:
-                                                  CountryPreferencesService
-                                                      .instance,
-                                              favoriteCountries:
-                                                  CountryPreferencesService
-                                                      .instance
-                                                      .favoriteCountries,
-                                              selectedCountry: selectedCountry,
-                                              onSelectCountry:
-                                                  (Country country) {
-                                                    setState(
-                                                      () => selectedCountry =
-                                                          country,
-                                                    );
-                                                    CountryPreferencesService
-                                                        .instance
-                                                        .moveToTop(
-                                                          country.countryCode,
-                                                        );
-                                                  },
+                                      label: Text(
+                                        selectedServices.isEmpty
+                                            ? LocaleKeys
+                                                  .select_service_and_package
+                                                  .tr()
+                                            : LocaleKeys.edit.tr(),
+                                      ),
+                                    ),
+                                    if (state.highlightsErrorMessage != null &&
+                                        !canPickHighlights)
+                                      Text(
+                                        state.highlightsErrorMessage!,
+                                        style: context.textTheme.bodyMedium
+                                            ?.copyWith(color: kRedColor),
+                                      ),
+                                    if (state.highlightsStatus.isLoading)
+                                      const LinearProgressIndicator(),
+                                    if (selectedServices.isNotEmpty)
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 8,
+                                        children: <Widget>[
+                                          ...selectedServices.map(
+                                            (Service service) => Chip(
+                                              avatar: const Icon(
+                                                Icons.content_cut_rounded,
+                                                size: 16,
+                                              ),
+                                              label: Text(service.name),
                                             ),
-                                            const VerticalDivider(
-                                              width: 3,
-                                              endIndent: 2,
-                                              indent: 2,
-                                              color: kBlackColor,
-                                            ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                  ),
-                                ),
-                                Row(
-                                  spacing: 16,
-                                  children: <Widget>[
-                                    Expanded(
-                                      child: FeatureToggleCard(
-                                        isContextEnabled: true,
-                                        availabilityNotifier:
-                                            ValueNotifier<bool>(true),
-                                        compact: true,
-                                        value: preferCall,
-                                        isLoading: false,
-                                        icon: const Icon(Icons.call, size: 14),
-                                        onTap: () =>
-                                            setState(() => preferCall = true),
-                                        onChanged: (bool _) {},
-                                        titleWidget: Text(
-                                          LocaleKeys.campaign_call.tr(),
-                                          style: context.textTheme.titleMedium,
-                                        ),
-                                        toggleWidget: kEmptyWidget,
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: FeatureToggleCard(
-                                        isContextEnabled: true,
-                                        availabilityNotifier:
-                                            ValueNotifier<bool>(true),
-                                        compact: true,
-                                        value: !preferCall,
-                                        icon: const Icon(
-                                          FontAwesomeIcons.whatsapp,
-                                          size: 14,
-                                        ),
-                                        isLoading: false,
-                                        onTap: () =>
-                                            setState(() => preferCall = false),
-                                        onChanged: (bool _) {},
-                                        titleWidget: Text(
-                                          LocaleKeys.campaign_whatsapp.tr(),
-                                          style: context.textTheme.titleMedium,
-                                        ),
-                                        toggleWidget: kEmptyWidget,
-                                      ),
-                                    ),
                                   ],
                                 ),
 
@@ -340,11 +464,9 @@ class _CampaignViewState extends State<CampaignView> {
                                   minLines: 3,
                                   maxLines: 5,
                                   textInputAction: TextInputAction.newline,
-                                  hintText: LocaleKeys
-                                      .campaign_request_promo_video_hint
-                                      .tr(),
                                   labelWidget: Text(
-                                    LocaleKeys.campaign_add_note_optional.tr(),
+                                    LocaleKeys.salon_short_description_hint
+                                        .tr(),
                                     style: context.textTheme.bodyLarge
                                         ?.copyWith(color: kDarkWhiteColor400),
                                   ),
@@ -362,8 +484,9 @@ class _CampaignViewState extends State<CampaignView> {
                         ),
 
                         IndicatorButton(
-                          text: LocaleKeys.submit_request.tr(),
-                          onLoadingText: LocaleKeys.submit_request.tr(),
+                          text: LocaleKeys.campaign_request_promo_video.tr(),
+                          onLoadingText: LocaleKeys.campaign_request_promo_video
+                              .tr(),
                           isLoading: state.submitMediaRequestStatus.isLoading,
                           onPressed: () async {
                             if (state.submitMediaRequestStatus.isLoading) {
@@ -373,31 +496,18 @@ class _CampaignViewState extends State<CampaignView> {
                               return;
                             }
                             final String note = controller.text.trim();
-                            final String phoneNumber = phoneController.text
-                                .trim();
                             final String? err = await context
                                 .read<CampaignCubit>()
                                 .submitMediaRequest(
                                   note,
-                                  dialCode: phoneNumber.isEmpty
-                                      ? null
-                                      : selectedCountry.phoneCode,
-                                  phoneNumber: phoneNumber.isEmpty
-                                      ? null
-                                      : phoneNumber,
-                                  preferredContactMethod: preferCall
-                                      ? 'phone'
-                                      : 'whatsapp',
+                                  services: selectedServices,
                                 );
-                                
+
                             if (!context.mounted) {
                               return;
                             }
                             if (err != null) {
-                              CustomSnackBar.error(
-                                context,
-                                message: err ?? LocaleKeys.error_happened.tr(),
-                              );
+                              CustomSnackBar.error(context, message: err);
                             } else {
                               CustomSnackBar.successful(
                                 context,
@@ -416,14 +526,13 @@ class _CampaignViewState extends State<CampaignView> {
               ),
         ),
       ),
-    ).then(
-      (_) => Future.delayed(const Duration(seconds: 2), () {
-        try {
+    ).then((dynamic value) {
+      try {
+        Future.delayed(const Duration(seconds: 2), () {
           controller.dispose();
-          phoneController.dispose();
-        } catch (e) {}
-      }),
-    );
+        });
+      } catch (e) {}
+    });
   }
 
   Future<void> _onChangeType(BuildContext context) async {
@@ -475,12 +584,7 @@ class _CampaignViewState extends State<CampaignView> {
                             child: CampaignTypeCard(
                               isSmall: false,
                               // convert percent to type for styling
-                              type: CampaignType.values.firstWhere(
-                                (CampaignType t) =>
-                                    t.discountPercentage ==
-                                    cat.discountPercent?.toInt(),
-                                orElse: () => CampaignType.basic,
-                              ),
+                              type: cat.type,
                               currency: currency,
                               isSelected: cat.id == currentCatId,
                             ),
@@ -560,31 +664,38 @@ class _CampaignViewState extends State<CampaignView> {
             spacing: 6,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                LocaleKeys.campaign_duration.tr(),
-                style: const TextStyle(fontSize: 25),
-              ),
-
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: RichText(
-                  text: TextSpan(
-                    children: <TextSpan>[
-                      TextSpan(
-                        text: '${LocaleKeys.campaign_time_left.tr()} ',
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: kDarkWhiteColor400,
-                        ),
-                      ),
-                      TextSpan(
-                        text: formattedDuration,
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: colorScheme.tertiary,
-                        ),
-                      ),
-                    ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 6,
+                children: <Widget>[
+                  Text(
+                    LocaleKeys.campaign_duration.tr(),
+                    style: const TextStyle(fontSize: 25),
                   ),
-                ),
+
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: RichText(
+                      text: TextSpan(
+                        children: <TextSpan>[
+                          TextSpan(
+                            text: '${LocaleKeys.campaign_time_left.tr()} ',
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: kDarkWhiteColor400,
+                            ),
+                          ),
+                          TextSpan(
+                            text: formattedDuration,
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: colorScheme.tertiary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
 
               // Progress bar
@@ -613,14 +724,18 @@ class _CampaignViewState extends State<CampaignView> {
             ),
           ),
           kGap10,
+
           // Description text placeholders
           Container(width: double.infinity, height: 16, color: Colors.white),
           kGap5,
+
           Container(width: 200, height: 16, color: Colors.white),
           kGap20,
+
           // Progress duration title
           Container(width: 120, height: 22, color: Colors.white),
           kGap8,
+
           // Progress bar
           Container(
             width: double.infinity,
@@ -631,9 +746,11 @@ class _CampaignViewState extends State<CampaignView> {
             ),
           ),
           kGap20,
+
           // "Choose discount type" title
           Container(width: 160, height: 22, color: Colors.white),
           kGap10,
+
           // Campaign card placeholders: 25 and 50 side by side
           CampaignTypeCard(
             isSmall: false,
@@ -642,6 +759,7 @@ class _CampaignViewState extends State<CampaignView> {
             isSelected: false,
           ),
           const Gap(12),
+
           Row(
             spacing: 12,
             children: <Widget>[
@@ -716,7 +834,17 @@ class _CampaignViewState extends State<CampaignView> {
               salonId: appServices.salon?.id ?? '',
               userId: appServices.user?.id ?? '',
             );
-            return CampaignCubit(repo, statsRepo)..reloadModule();
+            final ServicesRepository servicesRepo = ServicesRepository(
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              salonId: appServices.salon?.id ?? '',
+              userId: appServices.user?.id ?? '',
+            );
+            return CampaignCubit(
+              repo,
+              statsRepo,
+              servicesRepo,
+              GetIt.I<UserSettingsCubit>(),
+            )..reloadModule();
           },
         ),
         BlocProvider<UserSettingsCubit>.value(
@@ -796,7 +924,7 @@ class _CampaignViewState extends State<CampaignView> {
                         const HeaderLocator.sliver(),
                         SliverToBoxAdapter(
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 32, 16, 30),
+                            padding: const EdgeInsets.fromLTRB(16, 32, 16, 30),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: isInitialLoading
@@ -962,15 +1090,29 @@ class _CampaignViewState extends State<CampaignView> {
                                                 prev.thumbnailStatus !=
                                                     curr.thumbnailStatus,
                                         builder: (BuildContext context, CampaignState state) {
+                                          final CampaignMediaRequest?
+                                          mediaRequest = state.mediaRequest;
                                           final String? mediaUrl =
-                                              state.mediaRequest?.mediaUrl;
+                                              mediaRequest?.mediaUrl;
+                                          final bool isAbleToRequest =
+                                              mediaRequest == null ||
+                                              mediaRequest.status == null ||
+                                              mediaRequest.status ==
+                                                  CampaignMediaRequestStatus
+                                                      .unknown;
+
+                                          logger.i(
+                                            'Media request status: ${mediaRequest}, media URL: $mediaUrl',
+                                          );
 
                                           return mediaUrl.isBlank
                                               ? InkWell(
-                                                  onTap: () =>
-                                                      _onRequestPromoVideo(
-                                                        context,
-                                                      ),
+                                                  onTap: isAbleToRequest
+                                                      ? () =>
+                                                            _onRequestPromoVideo(
+                                                              context,
+                                                            )
+                                                      : null,
                                                   child: Card(
                                                     margin: EdgeInsets.zero,
                                                     child: Padding(
@@ -1001,9 +1143,13 @@ class _CampaignViewState extends State<CampaignView> {
                                                           ),
 
                                                           Text(
-                                                            LocaleKeys
-                                                                .campaign_create_request
-                                                                .tr(),
+                                                            isAbleToRequest
+                                                                ? LocaleKeys
+                                                                      .campaign_create_request
+                                                                      .tr()
+                                                                : LocaleKeys
+                                                                      .campaign_request_pending
+                                                                      .tr(),
                                                             style: textTheme
                                                                 .bodyLarge
                                                                 ?.copyWith(
@@ -1501,14 +1647,19 @@ class _CampaignViewState extends State<CampaignView> {
                                           fit: BoxFit.cover,
                                         ),
                                       ),
-                                      kGap10,
+                                      kGap5,
 
                                       // Description
-                                      Text(
-                                        LocaleKeys
-                                            .campaign_eid_initiative_description
-                                            .tr(),
-                                        style: context.textTheme.bodyLarge,
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8.0,
+                                        ),
+                                        child: Text(
+                                          LocaleKeys
+                                              .campaign_eid_initiative_description
+                                              .tr(),
+                                          style: context.textTheme.bodyMedium,
+                                        ),
                                       ),
                                       kGap10,
 
@@ -1650,17 +1801,17 @@ class _CampaignViewState extends State<CampaignView> {
                                           smallCats = categories.where((
                                             CampaignCategory c,
                                           ) {
-                                            final int? pct = c.discountPercent
-                                                ?.toInt();
-                                            return pct == 25 || pct == 50;
+                                            // category type is already available
+                                            final CampaignType t = c.type;
+                                            return t == CampaignType.basic ||
+                                                t == CampaignType.standard;
                                           }).toList();
                                           final List<CampaignCategory>
                                           largeCats = categories.where((
                                             CampaignCategory c,
                                           ) {
-                                            final int? pct = c.discountPercent
-                                                ?.toInt();
-                                            return pct == 100;
+                                            final CampaignType t = c.type;
+                                            return t == CampaignType.premium;
                                           }).toList();
 
                                           final List<Widget> catWidgets =
@@ -1695,17 +1846,8 @@ class _CampaignViewState extends State<CampaignView> {
                                                 children: smallCats.map((
                                                   CampaignCategory cat,
                                                 ) {
-                                                  CampaignType type =
-                                                      CampaignType.basic;
-                                                  final int? pct = cat
-                                                      .discountPercent
-                                                      ?.toInt();
-                                                  if (pct == 25) {
-                                                    type = CampaignType.basic;
-                                                  } else if (pct == 50) {
-                                                    type =
-                                                        CampaignType.standard;
-                                                  }
+                                                  final CampaignType type =
+                                                      cat.type;
                                                   final bool selected =
                                                       state
                                                           .selectedCategoryId ==
@@ -1763,27 +1905,10 @@ class _CampaignViewState extends State<CampaignView> {
                     final CampaignProfile? profile = state.profile;
                     final bool hasProfile = profile != null && profile.enabled;
 
-                    // if (profile == null || !isManagingCampaignsEnabled) {
-                    //   return kEmptyWidget;
-                    // }
-
                     return SafeArea(
                       minimum: const EdgeInsets.symmetric(horizontal: 16),
                       child: hasProfile
-                          ? IndicatorButton(
-                              isEnabled: profile.type != CampaignType.premium,
-                              onPressed: () async {
-                                if (state.changeTypeStatus.isLoading ||
-                                    state.cancelStatus.isLoading) {
-                                  return;
-                                }
-                                await _onChangeType(context);
-                              },
-                              isLoading:
-                                  state.changeTypeStatus ==
-                                  RequestStatus.loading,
-                              text: LocaleKeys.campaign_change.tr(),
-                            )
+                          ? kEmptyWidget
                           : IndicatorButton(
                               isEnabled: profile?.type != CampaignType.premium,
                               onPressed: () async {
@@ -1813,7 +1938,27 @@ class _CampaignViewState extends State<CampaignView> {
                                     .read<CampaignCubit>();
                                 if (cubit.state.requiresLocationSetup) {
                                   cubit.clearRequiresLocationSetup();
-                                  await LocationSelectionSheet.show(context);
+                                  final LocationSelectionResult? location =
+                                      await LocationSelectionSheet.pick(
+                                        context,
+                                      );
+                                  if (!context.mounted) return;
+                                  if (location != null) {
+                                    final String? retryErr = await context
+                                        .read<CampaignCubit>()
+                                        .subscribeCampaign(
+                                          state.selectedCategoryId ?? '',
+                                          cityId: location.city.id,
+                                          districtId: location.neighborhood.id,
+                                        );
+                                    if (!context.mounted) return;
+                                    if (retryErr != null) {
+                                      CustomSnackBar.error(
+                                        context,
+                                        message: retryErr,
+                                      );
+                                    }
+                                  }
                                 } else if (err != null) {
                                   CustomSnackBar.error(context, message: err);
                                 }

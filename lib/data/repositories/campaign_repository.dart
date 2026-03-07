@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:sharik_app_core/data/models/service.dart';
 import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -176,6 +179,8 @@ class CampaignRepository extends AbstractRepository {
   Future<Either<ApiException, CampaignProfile>> subscribeToCategory({
     required String campaignId,
     required String categoryId,
+    String? cityId,
+    String? districtId,
   }) async {
     final String endpoint = '${Endpoints.campaign}/join';
 
@@ -195,6 +200,8 @@ class CampaignRepository extends AbstractRepository {
         body: <String, String>{
           'campaign_id': campaignId,
           'campaign_category_id': categoryId,
+          if (cityId != null) 'city_id': cityId,
+          if (districtId != null) 'district_id': districtId,
         },
       );
 
@@ -249,7 +256,10 @@ class CampaignRepository extends AbstractRepository {
         endpoint: endpoint,
       );
 
-      if (response.statusCode == 404 || response.data == null) {
+      if (response.statusCode == 404 ||
+          response.data == null ||
+          (response.data is Map<String, dynamic> &&
+              response.data['data'] == null)) {
         return const Right<ApiException, CampaignMediaRequest?>(null);
       }
 
@@ -289,8 +299,11 @@ class CampaignRepository extends AbstractRepository {
   /// - [phoneNumber]: Optional phone number for contact.
   /// - [email]: Optional email address for contact.
   /// - [preferredContactMethod]: Optional preferred contact method (e.g. "phone" or "whatsapp").
+  /// - [serviceIds]: Optional salon service ids to highlight in the promo.
+  /// - [packageIds]: Optional package ids to highlight in the promo.
   Future<Either<ApiException, CampaignMediaRequest>> createMediaRequest({
     required String note,
+    required List<Service> services,
     String? dialCode,
     String? phoneNumber,
     String? email,
@@ -310,14 +323,25 @@ class CampaignRepository extends AbstractRepository {
 
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
-        body: <String, String>{
+        body: jsonEncode(<String, dynamic>{
           'notes': note,
           if (dialCode != null) 'dial_code': dialCode,
           if (phoneNumber != null) 'phone_number': phoneNumber,
           if (email != null) 'email': email,
           if (preferredContactMethod != null)
             'preferred_contact_method': preferredContactMethod,
-        },
+          if (services.isNotEmpty)
+            'services': services
+                .map(
+                  (Service s) => <String, Object>{
+                    'service_id': s.id,
+                    'custom_service_name': s.name,
+                    'sort_order': services.indexOf(s),
+                  },
+                )
+                .toList(),
+          // if (packageIds.isNotEmpty) 'packageIds': packageIds,
+        }),
       );
 
       if (response.isSuccessful && response.data != null) {

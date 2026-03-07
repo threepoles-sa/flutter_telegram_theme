@@ -1252,7 +1252,13 @@ $CampaignCategoryCopyWith<$Res>? get selectedCategory {
 /// @nodoc
 mixin _$CampaignMediaRequest {
 
-@JsonKey(fromJson: _stringFromDynamic) String get id; String? get note;@JsonKey(name: 'media_url') String? get mediaUrl;
+@JsonKey(fromJson: _stringFromDynamic) String get id;// basic identifiers
+@JsonKey(name: 'salon_id', fromJson: _stringFromDynamic) String? get salonId;@JsonKey(name: 'campaign_id', fromJson: _stringFromDynamic) String? get campaignId;@JsonKey(name: 'campaign_category_id', fromJson: _stringFromDynamic) String? get campaignCategoryId;// user editable fields
+ String? get title; String? get description;@JsonKey(name: 'preferred_contact') String? get preferredContact;@JsonKey(name: 'mobile_country_code') String? get mobileCountryCode;@JsonKey(name: 'mobile_number') String? get mobileNumber; String? get email;// note field is named "notes" in the API
+@JsonKey(name: 'notes') String? get note;// status/promo URL
+@JsonKey(name: 'status', unknownEnumValue: CampaignMediaRequestStatus.unknown) CampaignMediaRequestStatus? get status;@JsonKey(name: 'promo_video_url') String? get mediaUrl;// timestamps
+@JsonKey(name: 'created_at') DateTime? get createdAt;@JsonKey(name: 'updated_at') DateTime? get updatedAt;// related services included with the request
+ List<CampaignMediaRequestService>? get services;
 /// Create a copy of CampaignMediaRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1265,16 +1271,16 @@ $CampaignMediaRequestCopyWith<CampaignMediaRequest> get copyWith => _$CampaignMe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CampaignMediaRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.note, note) || other.note == note)&&(identical(other.mediaUrl, mediaUrl) || other.mediaUrl == mediaUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CampaignMediaRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.salonId, salonId) || other.salonId == salonId)&&(identical(other.campaignId, campaignId) || other.campaignId == campaignId)&&(identical(other.campaignCategoryId, campaignCategoryId) || other.campaignCategoryId == campaignCategoryId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.preferredContact, preferredContact) || other.preferredContact == preferredContact)&&(identical(other.mobileCountryCode, mobileCountryCode) || other.mobileCountryCode == mobileCountryCode)&&(identical(other.mobileNumber, mobileNumber) || other.mobileNumber == mobileNumber)&&(identical(other.email, email) || other.email == email)&&(identical(other.note, note) || other.note == note)&&(identical(other.status, status) || other.status == status)&&(identical(other.mediaUrl, mediaUrl) || other.mediaUrl == mediaUrl)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.services, services));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,note,mediaUrl);
+int get hashCode => Object.hash(runtimeType,id,salonId,campaignId,campaignCategoryId,title,description,preferredContact,mobileCountryCode,mobileNumber,email,note,status,mediaUrl,createdAt,updatedAt,const DeepCollectionEquality().hash(services));
 
 @override
 String toString() {
-  return 'CampaignMediaRequest(id: $id, note: $note, mediaUrl: $mediaUrl)';
+  return 'CampaignMediaRequest(id: $id, salonId: $salonId, campaignId: $campaignId, campaignCategoryId: $campaignCategoryId, title: $title, description: $description, preferredContact: $preferredContact, mobileCountryCode: $mobileCountryCode, mobileNumber: $mobileNumber, email: $email, note: $note, status: $status, mediaUrl: $mediaUrl, createdAt: $createdAt, updatedAt: $updatedAt, services: $services)';
 }
 
 
@@ -1285,7 +1291,7 @@ abstract mixin class $CampaignMediaRequestCopyWith<$Res>  {
   factory $CampaignMediaRequestCopyWith(CampaignMediaRequest value, $Res Function(CampaignMediaRequest) _then) = _$CampaignMediaRequestCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(fromJson: _stringFromDynamic) String id, String? note,@JsonKey(name: 'media_url') String? mediaUrl
+@JsonKey(fromJson: _stringFromDynamic) String id,@JsonKey(name: 'salon_id', fromJson: _stringFromDynamic) String? salonId,@JsonKey(name: 'campaign_id', fromJson: _stringFromDynamic) String? campaignId,@JsonKey(name: 'campaign_category_id', fromJson: _stringFromDynamic) String? campaignCategoryId, String? title, String? description,@JsonKey(name: 'preferred_contact') String? preferredContact,@JsonKey(name: 'mobile_country_code') String? mobileCountryCode,@JsonKey(name: 'mobile_number') String? mobileNumber, String? email,@JsonKey(name: 'notes') String? note,@JsonKey(name: 'status', unknownEnumValue: CampaignMediaRequestStatus.unknown) CampaignMediaRequestStatus? status,@JsonKey(name: 'promo_video_url') String? mediaUrl,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt, List<CampaignMediaRequestService>? services
 });
 
 
@@ -1302,12 +1308,25 @@ class _$CampaignMediaRequestCopyWithImpl<$Res>
 
 /// Create a copy of CampaignMediaRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? note = freezed,Object? mediaUrl = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? salonId = freezed,Object? campaignId = freezed,Object? campaignCategoryId = freezed,Object? title = freezed,Object? description = freezed,Object? preferredContact = freezed,Object? mobileCountryCode = freezed,Object? mobileNumber = freezed,Object? email = freezed,Object? note = freezed,Object? status = freezed,Object? mediaUrl = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? services = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,mediaUrl: freezed == mediaUrl ? _self.mediaUrl : mediaUrl // ignore: cast_nullable_to_non_nullable
-as String?,
+as String,salonId: freezed == salonId ? _self.salonId : salonId // ignore: cast_nullable_to_non_nullable
+as String?,campaignId: freezed == campaignId ? _self.campaignId : campaignId // ignore: cast_nullable_to_non_nullable
+as String?,campaignCategoryId: freezed == campaignCategoryId ? _self.campaignCategoryId : campaignCategoryId // ignore: cast_nullable_to_non_nullable
+as String?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,preferredContact: freezed == preferredContact ? _self.preferredContact : preferredContact // ignore: cast_nullable_to_non_nullable
+as String?,mobileCountryCode: freezed == mobileCountryCode ? _self.mobileCountryCode : mobileCountryCode // ignore: cast_nullable_to_non_nullable
+as String?,mobileNumber: freezed == mobileNumber ? _self.mobileNumber : mobileNumber // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as CampaignMediaRequestStatus?,mediaUrl: freezed == mediaUrl ? _self.mediaUrl : mediaUrl // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,services: freezed == services ? _self.services : services // ignore: cast_nullable_to_non_nullable
+as List<CampaignMediaRequestService>?,
   ));
 }
 
@@ -1392,10 +1411,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _stringFromDynamic)  String id,  String? note, @JsonKey(name: 'media_url')  String? mediaUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _stringFromDynamic)  String id, @JsonKey(name: 'salon_id', fromJson: _stringFromDynamic)  String? salonId, @JsonKey(name: 'campaign_id', fromJson: _stringFromDynamic)  String? campaignId, @JsonKey(name: 'campaign_category_id', fromJson: _stringFromDynamic)  String? campaignCategoryId,  String? title,  String? description, @JsonKey(name: 'preferred_contact')  String? preferredContact, @JsonKey(name: 'mobile_country_code')  String? mobileCountryCode, @JsonKey(name: 'mobile_number')  String? mobileNumber,  String? email, @JsonKey(name: 'notes')  String? note, @JsonKey(name: 'status', unknownEnumValue: CampaignMediaRequestStatus.unknown)  CampaignMediaRequestStatus? status, @JsonKey(name: 'promo_video_url')  String? mediaUrl, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt,  List<CampaignMediaRequestService>? services)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CampaignMediaRequest() when $default != null:
-return $default(_that.id,_that.note,_that.mediaUrl);case _:
+return $default(_that.id,_that.salonId,_that.campaignId,_that.campaignCategoryId,_that.title,_that.description,_that.preferredContact,_that.mobileCountryCode,_that.mobileNumber,_that.email,_that.note,_that.status,_that.mediaUrl,_that.createdAt,_that.updatedAt,_that.services);case _:
   return orElse();
 
 }
@@ -1413,10 +1432,10 @@ return $default(_that.id,_that.note,_that.mediaUrl);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _stringFromDynamic)  String id,  String? note, @JsonKey(name: 'media_url')  String? mediaUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _stringFromDynamic)  String id, @JsonKey(name: 'salon_id', fromJson: _stringFromDynamic)  String? salonId, @JsonKey(name: 'campaign_id', fromJson: _stringFromDynamic)  String? campaignId, @JsonKey(name: 'campaign_category_id', fromJson: _stringFromDynamic)  String? campaignCategoryId,  String? title,  String? description, @JsonKey(name: 'preferred_contact')  String? preferredContact, @JsonKey(name: 'mobile_country_code')  String? mobileCountryCode, @JsonKey(name: 'mobile_number')  String? mobileNumber,  String? email, @JsonKey(name: 'notes')  String? note, @JsonKey(name: 'status', unknownEnumValue: CampaignMediaRequestStatus.unknown)  CampaignMediaRequestStatus? status, @JsonKey(name: 'promo_video_url')  String? mediaUrl, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt,  List<CampaignMediaRequestService>? services)  $default,) {final _that = this;
 switch (_that) {
 case _CampaignMediaRequest():
-return $default(_that.id,_that.note,_that.mediaUrl);case _:
+return $default(_that.id,_that.salonId,_that.campaignId,_that.campaignCategoryId,_that.title,_that.description,_that.preferredContact,_that.mobileCountryCode,_that.mobileNumber,_that.email,_that.note,_that.status,_that.mediaUrl,_that.createdAt,_that.updatedAt,_that.services);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1433,10 +1452,10 @@ return $default(_that.id,_that.note,_that.mediaUrl);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: _stringFromDynamic)  String id,  String? note, @JsonKey(name: 'media_url')  String? mediaUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: _stringFromDynamic)  String id, @JsonKey(name: 'salon_id', fromJson: _stringFromDynamic)  String? salonId, @JsonKey(name: 'campaign_id', fromJson: _stringFromDynamic)  String? campaignId, @JsonKey(name: 'campaign_category_id', fromJson: _stringFromDynamic)  String? campaignCategoryId,  String? title,  String? description, @JsonKey(name: 'preferred_contact')  String? preferredContact, @JsonKey(name: 'mobile_country_code')  String? mobileCountryCode, @JsonKey(name: 'mobile_number')  String? mobileNumber,  String? email, @JsonKey(name: 'notes')  String? note, @JsonKey(name: 'status', unknownEnumValue: CampaignMediaRequestStatus.unknown)  CampaignMediaRequestStatus? status, @JsonKey(name: 'promo_video_url')  String? mediaUrl, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt,  List<CampaignMediaRequestService>? services)?  $default,) {final _that = this;
 switch (_that) {
 case _CampaignMediaRequest() when $default != null:
-return $default(_that.id,_that.note,_that.mediaUrl);case _:
+return $default(_that.id,_that.salonId,_that.campaignId,_that.campaignCategoryId,_that.title,_that.description,_that.preferredContact,_that.mobileCountryCode,_that.mobileNumber,_that.email,_that.note,_that.status,_that.mediaUrl,_that.createdAt,_that.updatedAt,_that.services);case _:
   return null;
 
 }
@@ -1448,12 +1467,40 @@ return $default(_that.id,_that.note,_that.mediaUrl);case _:
 @JsonSerializable()
 
 class _CampaignMediaRequest implements CampaignMediaRequest {
-  const _CampaignMediaRequest({@JsonKey(fromJson: _stringFromDynamic) required this.id, this.note, @JsonKey(name: 'media_url') this.mediaUrl});
+  const _CampaignMediaRequest({@JsonKey(fromJson: _stringFromDynamic) required this.id, @JsonKey(name: 'salon_id', fromJson: _stringFromDynamic) this.salonId, @JsonKey(name: 'campaign_id', fromJson: _stringFromDynamic) this.campaignId, @JsonKey(name: 'campaign_category_id', fromJson: _stringFromDynamic) this.campaignCategoryId, this.title, this.description, @JsonKey(name: 'preferred_contact') this.preferredContact, @JsonKey(name: 'mobile_country_code') this.mobileCountryCode, @JsonKey(name: 'mobile_number') this.mobileNumber, this.email, @JsonKey(name: 'notes') this.note, @JsonKey(name: 'status', unknownEnumValue: CampaignMediaRequestStatus.unknown) this.status, @JsonKey(name: 'promo_video_url') this.mediaUrl, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt, final  List<CampaignMediaRequestService>? services}): _services = services;
   factory _CampaignMediaRequest.fromJson(Map<String, dynamic> json) => _$CampaignMediaRequestFromJson(json);
 
 @override@JsonKey(fromJson: _stringFromDynamic) final  String id;
-@override final  String? note;
-@override@JsonKey(name: 'media_url') final  String? mediaUrl;
+// basic identifiers
+@override@JsonKey(name: 'salon_id', fromJson: _stringFromDynamic) final  String? salonId;
+@override@JsonKey(name: 'campaign_id', fromJson: _stringFromDynamic) final  String? campaignId;
+@override@JsonKey(name: 'campaign_category_id', fromJson: _stringFromDynamic) final  String? campaignCategoryId;
+// user editable fields
+@override final  String? title;
+@override final  String? description;
+@override@JsonKey(name: 'preferred_contact') final  String? preferredContact;
+@override@JsonKey(name: 'mobile_country_code') final  String? mobileCountryCode;
+@override@JsonKey(name: 'mobile_number') final  String? mobileNumber;
+@override final  String? email;
+// note field is named "notes" in the API
+@override@JsonKey(name: 'notes') final  String? note;
+// status/promo URL
+@override@JsonKey(name: 'status', unknownEnumValue: CampaignMediaRequestStatus.unknown) final  CampaignMediaRequestStatus? status;
+@override@JsonKey(name: 'promo_video_url') final  String? mediaUrl;
+// timestamps
+@override@JsonKey(name: 'created_at') final  DateTime? createdAt;
+@override@JsonKey(name: 'updated_at') final  DateTime? updatedAt;
+// related services included with the request
+ final  List<CampaignMediaRequestService>? _services;
+// related services included with the request
+@override List<CampaignMediaRequestService>? get services {
+  final value = _services;
+  if (value == null) return null;
+  if (_services is EqualUnmodifiableListView) return _services;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of CampaignMediaRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -1468,16 +1515,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CampaignMediaRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.note, note) || other.note == note)&&(identical(other.mediaUrl, mediaUrl) || other.mediaUrl == mediaUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CampaignMediaRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.salonId, salonId) || other.salonId == salonId)&&(identical(other.campaignId, campaignId) || other.campaignId == campaignId)&&(identical(other.campaignCategoryId, campaignCategoryId) || other.campaignCategoryId == campaignCategoryId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.preferredContact, preferredContact) || other.preferredContact == preferredContact)&&(identical(other.mobileCountryCode, mobileCountryCode) || other.mobileCountryCode == mobileCountryCode)&&(identical(other.mobileNumber, mobileNumber) || other.mobileNumber == mobileNumber)&&(identical(other.email, email) || other.email == email)&&(identical(other.note, note) || other.note == note)&&(identical(other.status, status) || other.status == status)&&(identical(other.mediaUrl, mediaUrl) || other.mediaUrl == mediaUrl)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other._services, _services));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,note,mediaUrl);
+int get hashCode => Object.hash(runtimeType,id,salonId,campaignId,campaignCategoryId,title,description,preferredContact,mobileCountryCode,mobileNumber,email,note,status,mediaUrl,createdAt,updatedAt,const DeepCollectionEquality().hash(_services));
 
 @override
 String toString() {
-  return 'CampaignMediaRequest(id: $id, note: $note, mediaUrl: $mediaUrl)';
+  return 'CampaignMediaRequest(id: $id, salonId: $salonId, campaignId: $campaignId, campaignCategoryId: $campaignCategoryId, title: $title, description: $description, preferredContact: $preferredContact, mobileCountryCode: $mobileCountryCode, mobileNumber: $mobileNumber, email: $email, note: $note, status: $status, mediaUrl: $mediaUrl, createdAt: $createdAt, updatedAt: $updatedAt, services: $services)';
 }
 
 
@@ -1488,7 +1535,7 @@ abstract mixin class _$CampaignMediaRequestCopyWith<$Res> implements $CampaignMe
   factory _$CampaignMediaRequestCopyWith(_CampaignMediaRequest value, $Res Function(_CampaignMediaRequest) _then) = __$CampaignMediaRequestCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(fromJson: _stringFromDynamic) String id, String? note,@JsonKey(name: 'media_url') String? mediaUrl
+@JsonKey(fromJson: _stringFromDynamic) String id,@JsonKey(name: 'salon_id', fromJson: _stringFromDynamic) String? salonId,@JsonKey(name: 'campaign_id', fromJson: _stringFromDynamic) String? campaignId,@JsonKey(name: 'campaign_category_id', fromJson: _stringFromDynamic) String? campaignCategoryId, String? title, String? description,@JsonKey(name: 'preferred_contact') String? preferredContact,@JsonKey(name: 'mobile_country_code') String? mobileCountryCode,@JsonKey(name: 'mobile_number') String? mobileNumber, String? email,@JsonKey(name: 'notes') String? note,@JsonKey(name: 'status', unknownEnumValue: CampaignMediaRequestStatus.unknown) CampaignMediaRequestStatus? status,@JsonKey(name: 'promo_video_url') String? mediaUrl,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt, List<CampaignMediaRequestService>? services
 });
 
 
@@ -1505,12 +1552,317 @@ class __$CampaignMediaRequestCopyWithImpl<$Res>
 
 /// Create a copy of CampaignMediaRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? note = freezed,Object? mediaUrl = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? salonId = freezed,Object? campaignId = freezed,Object? campaignCategoryId = freezed,Object? title = freezed,Object? description = freezed,Object? preferredContact = freezed,Object? mobileCountryCode = freezed,Object? mobileNumber = freezed,Object? email = freezed,Object? note = freezed,Object? status = freezed,Object? mediaUrl = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? services = freezed,}) {
   return _then(_CampaignMediaRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,mediaUrl: freezed == mediaUrl ? _self.mediaUrl : mediaUrl // ignore: cast_nullable_to_non_nullable
-as String?,
+as String,salonId: freezed == salonId ? _self.salonId : salonId // ignore: cast_nullable_to_non_nullable
+as String?,campaignId: freezed == campaignId ? _self.campaignId : campaignId // ignore: cast_nullable_to_non_nullable
+as String?,campaignCategoryId: freezed == campaignCategoryId ? _self.campaignCategoryId : campaignCategoryId // ignore: cast_nullable_to_non_nullable
+as String?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,preferredContact: freezed == preferredContact ? _self.preferredContact : preferredContact // ignore: cast_nullable_to_non_nullable
+as String?,mobileCountryCode: freezed == mobileCountryCode ? _self.mobileCountryCode : mobileCountryCode // ignore: cast_nullable_to_non_nullable
+as String?,mobileNumber: freezed == mobileNumber ? _self.mobileNumber : mobileNumber // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as CampaignMediaRequestStatus?,mediaUrl: freezed == mediaUrl ? _self.mediaUrl : mediaUrl // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,services: freezed == services ? _self._services : services // ignore: cast_nullable_to_non_nullable
+as List<CampaignMediaRequestService>?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$CampaignMediaRequestService {
+
+@JsonKey(fromJson: _stringFromDynamic) String get id;@JsonKey(name: 'promo_video_request_id', fromJson: _stringFromDynamic) String? get requestId;@JsonKey(name: 'service_id', fromJson: _stringFromDynamic) String? get serviceId; Map<String, dynamic>? get service;@JsonKey(name: 'custom_service_name') String? get customServiceName;@JsonKey(name: 'sort_order') int? get sortOrder;@JsonKey(name: 'created_at') DateTime? get createdAt;@JsonKey(name: 'updated_at') DateTime? get updatedAt;
+/// Create a copy of CampaignMediaRequestService
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CampaignMediaRequestServiceCopyWith<CampaignMediaRequestService> get copyWith => _$CampaignMediaRequestServiceCopyWithImpl<CampaignMediaRequestService>(this as CampaignMediaRequestService, _$identity);
+
+  /// Serializes this CampaignMediaRequestService to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CampaignMediaRequestService&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.serviceId, serviceId) || other.serviceId == serviceId)&&const DeepCollectionEquality().equals(other.service, service)&&(identical(other.customServiceName, customServiceName) || other.customServiceName == customServiceName)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,requestId,serviceId,const DeepCollectionEquality().hash(service),customServiceName,sortOrder,createdAt,updatedAt);
+
+@override
+String toString() {
+  return 'CampaignMediaRequestService(id: $id, requestId: $requestId, serviceId: $serviceId, service: $service, customServiceName: $customServiceName, sortOrder: $sortOrder, createdAt: $createdAt, updatedAt: $updatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CampaignMediaRequestServiceCopyWith<$Res>  {
+  factory $CampaignMediaRequestServiceCopyWith(CampaignMediaRequestService value, $Res Function(CampaignMediaRequestService) _then) = _$CampaignMediaRequestServiceCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(fromJson: _stringFromDynamic) String id,@JsonKey(name: 'promo_video_request_id', fromJson: _stringFromDynamic) String? requestId,@JsonKey(name: 'service_id', fromJson: _stringFromDynamic) String? serviceId, Map<String, dynamic>? service,@JsonKey(name: 'custom_service_name') String? customServiceName,@JsonKey(name: 'sort_order') int? sortOrder,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$CampaignMediaRequestServiceCopyWithImpl<$Res>
+    implements $CampaignMediaRequestServiceCopyWith<$Res> {
+  _$CampaignMediaRequestServiceCopyWithImpl(this._self, this._then);
+
+  final CampaignMediaRequestService _self;
+  final $Res Function(CampaignMediaRequestService) _then;
+
+/// Create a copy of CampaignMediaRequestService
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? requestId = freezed,Object? serviceId = freezed,Object? service = freezed,Object? customServiceName = freezed,Object? sortOrder = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,requestId: freezed == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
+as String?,serviceId: freezed == serviceId ? _self.serviceId : serviceId // ignore: cast_nullable_to_non_nullable
+as String?,service: freezed == service ? _self.service : service // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,customServiceName: freezed == customServiceName ? _self.customServiceName : customServiceName // ignore: cast_nullable_to_non_nullable
+as String?,sortOrder: freezed == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as int?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CampaignMediaRequestService].
+extension CampaignMediaRequestServicePatterns on CampaignMediaRequestService {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CampaignMediaRequestService value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CampaignMediaRequestService() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CampaignMediaRequestService value)  $default,){
+final _that = this;
+switch (_that) {
+case _CampaignMediaRequestService():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CampaignMediaRequestService value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CampaignMediaRequestService() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _stringFromDynamic)  String id, @JsonKey(name: 'promo_video_request_id', fromJson: _stringFromDynamic)  String? requestId, @JsonKey(name: 'service_id', fromJson: _stringFromDynamic)  String? serviceId,  Map<String, dynamic>? service, @JsonKey(name: 'custom_service_name')  String? customServiceName, @JsonKey(name: 'sort_order')  int? sortOrder, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CampaignMediaRequestService() when $default != null:
+return $default(_that.id,_that.requestId,_that.serviceId,_that.service,_that.customServiceName,_that.sortOrder,_that.createdAt,_that.updatedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _stringFromDynamic)  String id, @JsonKey(name: 'promo_video_request_id', fromJson: _stringFromDynamic)  String? requestId, @JsonKey(name: 'service_id', fromJson: _stringFromDynamic)  String? serviceId,  Map<String, dynamic>? service, @JsonKey(name: 'custom_service_name')  String? customServiceName, @JsonKey(name: 'sort_order')  int? sortOrder, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)  $default,) {final _that = this;
+switch (_that) {
+case _CampaignMediaRequestService():
+return $default(_that.id,_that.requestId,_that.serviceId,_that.service,_that.customServiceName,_that.sortOrder,_that.createdAt,_that.updatedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: _stringFromDynamic)  String id, @JsonKey(name: 'promo_video_request_id', fromJson: _stringFromDynamic)  String? requestId, @JsonKey(name: 'service_id', fromJson: _stringFromDynamic)  String? serviceId,  Map<String, dynamic>? service, @JsonKey(name: 'custom_service_name')  String? customServiceName, @JsonKey(name: 'sort_order')  int? sortOrder, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _CampaignMediaRequestService() when $default != null:
+return $default(_that.id,_that.requestId,_that.serviceId,_that.service,_that.customServiceName,_that.sortOrder,_that.createdAt,_that.updatedAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CampaignMediaRequestService implements CampaignMediaRequestService {
+  const _CampaignMediaRequestService({@JsonKey(fromJson: _stringFromDynamic) required this.id, @JsonKey(name: 'promo_video_request_id', fromJson: _stringFromDynamic) this.requestId, @JsonKey(name: 'service_id', fromJson: _stringFromDynamic) this.serviceId, final  Map<String, dynamic>? service, @JsonKey(name: 'custom_service_name') this.customServiceName, @JsonKey(name: 'sort_order') this.sortOrder, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt}): _service = service;
+  factory _CampaignMediaRequestService.fromJson(Map<String, dynamic> json) => _$CampaignMediaRequestServiceFromJson(json);
+
+@override@JsonKey(fromJson: _stringFromDynamic) final  String id;
+@override@JsonKey(name: 'promo_video_request_id', fromJson: _stringFromDynamic) final  String? requestId;
+@override@JsonKey(name: 'service_id', fromJson: _stringFromDynamic) final  String? serviceId;
+ final  Map<String, dynamic>? _service;
+@override Map<String, dynamic>? get service {
+  final value = _service;
+  if (value == null) return null;
+  if (_service is EqualUnmodifiableMapView) return _service;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
+@override@JsonKey(name: 'custom_service_name') final  String? customServiceName;
+@override@JsonKey(name: 'sort_order') final  int? sortOrder;
+@override@JsonKey(name: 'created_at') final  DateTime? createdAt;
+@override@JsonKey(name: 'updated_at') final  DateTime? updatedAt;
+
+/// Create a copy of CampaignMediaRequestService
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CampaignMediaRequestServiceCopyWith<_CampaignMediaRequestService> get copyWith => __$CampaignMediaRequestServiceCopyWithImpl<_CampaignMediaRequestService>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CampaignMediaRequestServiceToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CampaignMediaRequestService&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.serviceId, serviceId) || other.serviceId == serviceId)&&const DeepCollectionEquality().equals(other._service, _service)&&(identical(other.customServiceName, customServiceName) || other.customServiceName == customServiceName)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,requestId,serviceId,const DeepCollectionEquality().hash(_service),customServiceName,sortOrder,createdAt,updatedAt);
+
+@override
+String toString() {
+  return 'CampaignMediaRequestService(id: $id, requestId: $requestId, serviceId: $serviceId, service: $service, customServiceName: $customServiceName, sortOrder: $sortOrder, createdAt: $createdAt, updatedAt: $updatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CampaignMediaRequestServiceCopyWith<$Res> implements $CampaignMediaRequestServiceCopyWith<$Res> {
+  factory _$CampaignMediaRequestServiceCopyWith(_CampaignMediaRequestService value, $Res Function(_CampaignMediaRequestService) _then) = __$CampaignMediaRequestServiceCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(fromJson: _stringFromDynamic) String id,@JsonKey(name: 'promo_video_request_id', fromJson: _stringFromDynamic) String? requestId,@JsonKey(name: 'service_id', fromJson: _stringFromDynamic) String? serviceId, Map<String, dynamic>? service,@JsonKey(name: 'custom_service_name') String? customServiceName,@JsonKey(name: 'sort_order') int? sortOrder,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$CampaignMediaRequestServiceCopyWithImpl<$Res>
+    implements _$CampaignMediaRequestServiceCopyWith<$Res> {
+  __$CampaignMediaRequestServiceCopyWithImpl(this._self, this._then);
+
+  final _CampaignMediaRequestService _self;
+  final $Res Function(_CampaignMediaRequestService) _then;
+
+/// Create a copy of CampaignMediaRequestService
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? requestId = freezed,Object? serviceId = freezed,Object? service = freezed,Object? customServiceName = freezed,Object? sortOrder = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
+  return _then(_CampaignMediaRequestService(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,requestId: freezed == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
+as String?,serviceId: freezed == serviceId ? _self.serviceId : serviceId // ignore: cast_nullable_to_non_nullable
+as String?,service: freezed == service ? _self._service : service // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,customServiceName: freezed == customServiceName ? _self.customServiceName : customServiceName // ignore: cast_nullable_to_non_nullable
+as String?,sortOrder: freezed == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as int?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

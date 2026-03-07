@@ -186,18 +186,106 @@ abstract class CampaignProfile with _$CampaignProfile {
   }
 }
 
+// Extension helpers
+
+extension CampaignCategoryX on CampaignCategory {
+  /// Derive a campaign type from the discount percentage.
+  ///
+  /// This mirrors the logic previously sprinkled around the UI and
+  /// centralises it here so callers can simply read `cat.type`.
+  CampaignType get type {
+    final int? pct = discountPercent?.toInt();
+    if (pct == 100) return CampaignType.premium;
+    if (pct == 50) return CampaignType.standard;
+    return CampaignType.basic;
+  }
+}
+
 // -----------------------------------------------------------------------------
 // Additional campaign-related models
 // -----------------------------------------------------------------------------
+
+/// Possible states for a promo/media request returned by the server.
+///
+/// The API typically uses simple string values such as "pending",
+/// "approved", or "rejected"; any unexpected value is mapped to
+/// [unknown] to avoid runtime crashes.
+@JsonEnum(alwaysCreate: true)
+enum CampaignMediaRequestStatus {
+  @JsonValue('pending')
+  pending,
+
+  @JsonValue('completed')
+  approved,
+
+  @JsonValue('rejected')
+  rejected,
+
+  /// Fallback value used when an unrecognised status string is
+  /// encountered.  The field is marked with [unknownEnumValue]
+  /// below to ensure `json_serializable` decodes safely.
+  @JsonValue('unknown')
+  unknown,
+}
 
 @freezed
 abstract class CampaignMediaRequest with _$CampaignMediaRequest {
   const factory CampaignMediaRequest({
     @JsonKey(fromJson: _stringFromDynamic) required String id,
-    String? note,
-    @JsonKey(name: 'media_url') String? mediaUrl,
+
+    // basic identifiers
+    @JsonKey(name: 'salon_id', fromJson: _stringFromDynamic) String? salonId,
+    @JsonKey(name: 'campaign_id', fromJson: _stringFromDynamic)
+    String? campaignId,
+    @JsonKey(name: 'campaign_category_id', fromJson: _stringFromDynamic)
+    String? campaignCategoryId,
+
+    // user editable fields
+    String? title,
+    String? description,
+    @JsonKey(name: 'preferred_contact') String? preferredContact,
+    @JsonKey(name: 'mobile_country_code') String? mobileCountryCode,
+    @JsonKey(name: 'mobile_number') String? mobileNumber,
+    String? email,
+
+    // note field is named "notes" in the API
+    @JsonKey(name: 'notes') String? note,
+
+    // status/promo URL
+    @JsonKey(
+      name: 'status',
+      unknownEnumValue: CampaignMediaRequestStatus.unknown,
+    )
+    CampaignMediaRequestStatus? status,
+    @JsonKey(name: 'promo_video_url') String? mediaUrl,
+
+    // timestamps
+    @JsonKey(name: 'created_at') DateTime? createdAt,
+    @JsonKey(name: 'updated_at') DateTime? updatedAt,
+
+    // related services included with the request
+    List<CampaignMediaRequestService>? services,
   }) = _CampaignMediaRequest;
 
   factory CampaignMediaRequest.fromJson(Map<String, dynamic> json) =>
       _$CampaignMediaRequestFromJson(json);
+}
+
+@freezed
+abstract class CampaignMediaRequestService with _$CampaignMediaRequestService {
+  const factory CampaignMediaRequestService({
+    @JsonKey(fromJson: _stringFromDynamic) required String id,
+    @JsonKey(name: 'promo_video_request_id', fromJson: _stringFromDynamic)
+    String? requestId,
+    @JsonKey(name: 'service_id', fromJson: _stringFromDynamic)
+    String? serviceId,
+    Map<String, dynamic>? service,
+    @JsonKey(name: 'custom_service_name') String? customServiceName,
+    @JsonKey(name: 'sort_order') int? sortOrder,
+    @JsonKey(name: 'created_at') DateTime? createdAt,
+    @JsonKey(name: 'updated_at') DateTime? updatedAt,
+  }) = _CampaignMediaRequestService;
+
+  factory CampaignMediaRequestService.fromJson(Map<String, dynamic> json) =>
+      _$CampaignMediaRequestServiceFromJson(json);
 }

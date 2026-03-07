@@ -5,6 +5,8 @@ class CampaignState extends Equatable {
   final String? selectedCategoryId;
   final Duration? remainingTime;
   final CampaignStats? stats;
+  final List<Service>? availableServices;
+  final List<ServicesPackage>? availableServicesPackages;
   final String? promotionalUrl;
   final XFile? thumbnail;
   final RequestStatus thumbnailStatus;
@@ -18,13 +20,17 @@ class CampaignState extends Equatable {
   final CampaignMediaRequest? mediaRequest;
   final RequestStatus mediaRequestStatus;
   final RequestStatus submitMediaRequestStatus;
+  final RequestStatus highlightsStatus;
   final bool requiresLocationSetup;
+  final String? highlightsErrorMessage;
 
   const CampaignState({
     this.profile,
     this.selectedCategoryId,
     this.remainingTime,
     this.stats,
+    this.availableServices,
+    this.availableServicesPackages,
     this.promotionalUrl,
     this.thumbnail,
     this.thumbnailStatus = RequestStatus.initial,
@@ -38,7 +44,9 @@ class CampaignState extends Equatable {
     this.mediaRequest,
     this.mediaRequestStatus = RequestStatus.initial,
     this.submitMediaRequestStatus = RequestStatus.initial,
+    this.highlightsStatus = RequestStatus.initial,
     this.requiresLocationSetup = false,
+    this.highlightsErrorMessage,
   });
 
   CampaignState copyWith({
@@ -47,6 +55,8 @@ class CampaignState extends Equatable {
     RequestStatus? status,
     Duration? remainingTime,
     CampaignStats? stats,
+    List<Service>? availableServices,
+    List<ServicesPackage>? availableServicesPackages,
     String? promotionalUrl,
     XFile? thumbnail,
     RequestStatus? thumbnailStatus,
@@ -60,7 +70,9 @@ class CampaignState extends Equatable {
     bool clearMediaRequest = false,
     RequestStatus? mediaRequestStatus,
     RequestStatus? submitMediaRequestStatus,
+    RequestStatus? highlightsStatus,
     bool? requiresLocationSetup,
+    String? highlightsErrorMessage,
   }) => CampaignState(
     profile: profile ?? this.profile,
     selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
@@ -68,6 +80,9 @@ class CampaignState extends Equatable {
     remainingTime:
         remainingTime ?? profile?.remainingTime ?? this.remainingTime,
     stats: stats ?? this.stats,
+    availableServices: availableServices ?? this.availableServices,
+    availableServicesPackages:
+        availableServicesPackages ?? this.availableServicesPackages,
     promotionalUrl: promotionalUrl ?? this.promotionalUrl,
     thumbnail: thumbnail ?? this.thumbnail,
     thumbnailStatus: thumbnailStatus ?? this.thumbnailStatus,
@@ -84,7 +99,10 @@ class CampaignState extends Equatable {
     mediaRequestStatus: mediaRequestStatus ?? this.mediaRequestStatus,
     submitMediaRequestStatus:
         submitMediaRequestStatus ?? this.submitMediaRequestStatus,
+    highlightsStatus: highlightsStatus ?? this.highlightsStatus,
     requiresLocationSetup: requiresLocationSetup ?? this.requiresLocationSetup,
+    highlightsErrorMessage:
+        highlightsErrorMessage ?? this.highlightsErrorMessage,
   );
 
   @override
@@ -93,6 +111,8 @@ class CampaignState extends Equatable {
     selectedCategoryId,
     remainingTime,
     stats,
+    availableServices,
+    availableServicesPackages,
     promotionalUrl,
     thumbnail,
     thumbnailStatus,
@@ -106,6 +126,8 @@ class CampaignState extends Equatable {
     mediaRequest,
     mediaRequestStatus,
     submitMediaRequestStatus,
+    highlightsStatus,
     requiresLocationSetup,
+    highlightsErrorMessage,
   ];
 }

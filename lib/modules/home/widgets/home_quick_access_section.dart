@@ -369,6 +369,8 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
         titleBuilder: () => LocaleKeys.campaign_eid_title.tr(),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const CampaignRoute()),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.manageCampaigns),
       ),
       NewReservationRoute.name: _RouteDefinition(
         icon: Icons.add_circle_outline,

@@ -2460,9 +2460,6 @@ class SalonSettingsRoute extends PageRouteInfo<SalonSettingsRouteArgs> {
            key: key,
            highlightLocation: highlightLocation,
          ),
-         rawQueryParams: <String, dynamic>{
-           'highlight_location': highlightLocation,
-         },
          initialChildren: children,
        );
 
@@ -2471,11 +2468,8 @@ class SalonSettingsRoute extends PageRouteInfo<SalonSettingsRouteArgs> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final queryParams = data.queryParams;
       final args = data.argsAs<SalonSettingsRouteArgs>(
-        orElse: () => SalonSettingsRouteArgs(
-          highlightLocation: queryParams.optBool('highlight_location') ?? false,
-        ),
+        orElse: () => const SalonSettingsRouteArgs(),
       );
       return SalonSettingsView(
         key: args.key,
@@ -2489,11 +2483,13 @@ class SalonSettingsRouteArgs {
   const SalonSettingsRouteArgs({this.key, this.highlightLocation = false});
 
   final Key? key;
+
   final bool highlightLocation;
 
   @override
-  String toString() =>
-      'SalonSettingsRouteArgs{key: $key, highlightLocation: $highlightLocation}';
+  String toString() {
+    return 'SalonSettingsRouteArgs{key: $key, highlightLocation: $highlightLocation}';
+  }
 
   @override
   bool operator ==(Object other) {

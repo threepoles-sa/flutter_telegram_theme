@@ -10,7 +10,7 @@ class CampaignTypeCard extends StatelessWidget {
   final bool isSmall;
   final CampaignType type;
   final String currency;
-  final bool isSelected;
+  final bool? isSelected;
 
   /// Optional custom border for the card. If null, a default based on
   /// `isSelected` is used.
@@ -23,7 +23,7 @@ class CampaignTypeCard extends StatelessWidget {
     required this.type,
     required this.currency,
     required this.isSmall,
-    this.isSelected = false,
+    this.isSelected,
     this.border,
     this.borderRadius,
     super.key,
@@ -146,86 +146,106 @@ class CampaignTypeCard extends StatelessWidget {
     final ColorScheme colorScheme = theme.colorScheme;
     final TextTheme textTheme = theme.textTheme;
 
-    return AnimatedContainer(
-      duration: kAnimationDuration,
-      curve: Curves.easeInOut,
-      padding: const EdgeInsets.all(12.0),
-      decoration: BoxDecoration(
-        borderRadius: borderRadius ?? kDefaultRadius,
-        border:
-            border ??
-            Border.all(
-              color: isSelected ? kPrimaryColor : kBlackColor700,
-              width: isSelected ? 2 : 1,
-            ),
-        color: isSelected
-            ? kPrimaryColor.withValues(alpha: 0.05)
-            : Colors.transparent,
-        boxShadow: isSelected
-            ? <BoxShadow>[
-                BoxShadow(
-                  color: kPrimaryColor.withValues(alpha: 0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+    return Stack(
+      children: <Widget>[
+        AnimatedContainer(
+          duration: kAnimationDuration,
+          curve: Curves.easeInOut,
+          padding: const EdgeInsets.all(12.0),
+          decoration: BoxDecoration(
+            borderRadius: borderRadius ?? kDefaultRadius,
+            border:
+                border ??
+                Border.all(
+                  color: isSelected == true ? kPrimaryColor : kBlackColor750,
+                  width: isSelected == true ? 2 : 1,
                 ),
-              ]
-            : null,
-      ),
-      child: isSmall
-          ? Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12.0),
-              child: Column(
-                spacing: 8,
-                children: <Widget>[
-                  packageTitle(textTheme, colorScheme),
-                  const Divider(
-                    color: kBlackColor700,
-                    endIndent: 30,
-                    indent: 30,
-                    height: 1,
-                  ),
-                  featuresList(
-                    textTheme,
-                    colorScheme,
-                    MainAxisAlignment.center,
-                  ),
-                ],
-              ),
-            )
-          : Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12.0),
-              // ensure divider stretches to match tallest child
-              child: IntrinsicHeight(
-                child: Row(
-                  spacing: 4,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Expanded(
-                      flex: 3,
-                      child: packageTitle(textTheme, colorScheme),
+            color: isSelected == true
+                ? kPrimaryColor.withValues(alpha: 0.05)
+                : Colors.transparent,
+            boxShadow: isSelected == true
+                ? <BoxShadow>[
+                    BoxShadow(
+                      color: kPrimaryColor.withValues(alpha: 0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
-
-                    // Vertical divider (use container for consistent visibility)
-                    Expanded(
-                      flex: 1,
-                      child: Center(
-                        child: Container(width: 1, color: kBlackColor700),
+                  ]
+                : null,
+          ),
+          child: isSmall
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12.0),
+                  child: Column(
+                    spacing: 8,
+                    children: <Widget>[
+                      packageTitle(textTheme, colorScheme),
+                      const Divider(
+                        color: kBlackColor700,
+                        endIndent: 30,
+                        indent: 30,
+                        height: 1,
                       ),
-                    ),
-
-                    // Feature list
-                    Expanded(
-                      flex: 3,
-                      child: featuresList(
+                      featuresList(
                         textTheme,
                         colorScheme,
-                        MainAxisAlignment.start,
+                        MainAxisAlignment.center,
                       ),
+                    ],
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12.0),
+                  // ensure divider stretches to match tallest child
+                  child: IntrinsicHeight(
+                    child: Row(
+                      spacing: 4,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Expanded(
+                          flex: 3,
+                          child: packageTitle(textTheme, colorScheme),
+                        ),
+
+                        // Vertical divider (use container for consistent visibility)
+                        Expanded(
+                          flex: 1,
+                          child: Center(
+                            child: Container(width: 1, color: kBlackColor700),
+                          ),
+                        ),
+
+                        // Feature list
+                        Expanded(
+                          flex: 3,
+                          child: featuresList(
+                            textTheme,
+                            colorScheme,
+                            MainAxisAlignment.start,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
+                ),
+        ),
+
+        // Checkbox overlay for selected state
+        if (isSelected != null)
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: IgnorePointer(
+                child: Checkbox(
+                  value: isSelected,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onChanged: (_) {},
                 ),
               ),
             ),
+          ),
+      ],
     );
   }
 }

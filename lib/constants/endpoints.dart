@@ -127,8 +127,7 @@ final class Endpoints {
 
   // Location endpoints
   static const String cities = '/cities';
-  static String neighborhoodsByCity(String cityId) =>
-      '/cities/$cityId/neighborhoods';
+  static const String neighborhoods = '/districts';
 
   static const String termsPage = '/sections/pages/terms';
   static const String whatsNew = '/sections/pages/whats_new';

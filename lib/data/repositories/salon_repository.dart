@@ -663,58 +663,14 @@ class SalonRepository extends AbstractRepository {
 
     final String normalizedQuery = query?.trim().toLowerCase() ?? '';
 
-    if (countryCode == 'DUMMY') {
-      await Future.delayed(const Duration(milliseconds: 450));
-
-      final List<SalonCity> dummyCities = <SalonCity>[
-        const SalonCity(id: '1', name: 'Riyadh', nameAr: 'الرياض'),
-        const SalonCity(id: '2', name: 'Jeddah', nameAr: 'جدة'),
-        const SalonCity(id: '3', name: 'Dammam', nameAr: 'الدمام'),
-        const SalonCity(id: '4', name: 'Makkah', nameAr: 'مكة'),
-        const SalonCity(id: '5', name: 'Madinah', nameAr: 'المدينة'),
-        const SalonCity(id: '6', name: 'Khobar', nameAr: 'الخبر'),
-        const SalonCity(id: '7', name: 'Abha', nameAr: 'أبها'),
-        const SalonCity(id: '8', name: 'Taif', nameAr: 'الطائف'),
-      ];
-
-      final List<SalonCity> filteredCities = normalizedQuery.isEmpty
-          ? dummyCities
-          : dummyCities.where((SalonCity city) => city.name.toLowerCase().contains(normalizedQuery) ||
-                  (city.nameAr?.contains(query?.trim() ?? '') ?? false)).toList();
-
-      final int currentPage = (oldQueryList?.currentPage ?? 0) + 1;
-      final int totalPages = filteredCities.isEmpty
-          ? 0
-          : (filteredCities.length / kPerPage).ceil();
-      final int startIndex = (currentPage - 1) * kPerPage;
-      final int endIndex = startIndex + kPerPage > filteredCities.length
-          ? filteredCities.length
-          : startIndex + kPerPage;
-
-      if (startIndex >= filteredCities.length) {
-        return Right<ApiException, QueryList<SalonCity>>(newQueryList);
-      }
-
-      newQueryList = QueryList<SalonCity>(
-        data: <SalonCity>[
-          ...newQueryList.data,
-          ...filteredCities.sublist(startIndex, endIndex),
-        ],
-        currentPage: currentPage,
-        lastPage: totalPages,
-      );
-
-      return Right<ApiException, QueryList<SalonCity>>(newQueryList);
-    }
-
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
             endpoint: Endpoints.cities,
             queryParameters: <String, dynamic>{
               if (countryCode != null) 'country_code': countryCode,
-              if (query?.trim().isNotEmpty ?? false) 'query': query?.trim(),
-              'page': (oldQueryList?.currentPage ?? 0) + 1,
+              if (normalizedQuery.isNotEmpty) 'query': normalizedQuery,
+              if (oldQueryList != null) 'page': oldQueryList.nextPageIndex,
               'per_page': kPerPage,
             },
           )
@@ -733,10 +689,14 @@ class SalonRepository extends AbstractRepository {
               );
       }
 
+      logger.i('Fetched cities: ${newQueryList.data.length} items');
+
       return Right<ApiException, QueryList<SalonCity>>(newQueryList);
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Failed to fetch cities', error: error, stackTrace: stackTrace);
       return Left<ApiException, QueryList<SalonCity>>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e('Failed to fetch cities', error: error, stackTrace: stackTrace);
       return Left<ApiException, QueryList<SalonCity>>(
         UnknownException(message: error.toString(), url: Endpoints.cities),
       );
@@ -755,91 +715,15 @@ class SalonRepository extends AbstractRepository {
 
     final String normalizedQuery = query?.trim().toLowerCase() ?? '';
 
-    if (cityId == 'DUMMY') {
-      await Future.delayed(const Duration(milliseconds: 450));
-
-      final List<SalonNeighborhood> dummyNeighborhoods = <SalonNeighborhood>[
-        const SalonNeighborhood(
-          id: '11',
-          cityId: '1',
-          name: 'Olaya',
-          nameAr: 'العليا',
-        ),
-        const SalonNeighborhood(
-          id: '12',
-          cityId: '1',
-          name: 'Salahuddin',
-          nameAr: 'صلاح الدين',
-        ),
-        const SalonNeighborhood(
-          id: '13',
-          cityId: '1',
-          name: 'Al Salam',
-          nameAr: 'السلام',
-        ),
-        const SalonNeighborhood(
-          id: '21',
-          cityId: '2',
-          name: 'Al Rawdah',
-          nameAr: 'الروضة',
-        ),
-        const SalonNeighborhood(
-          id: '22',
-          cityId: '2',
-          name: 'Al Zahraa',
-          nameAr: 'الزهراء',
-        ),
-        const SalonNeighborhood(
-          id: '31',
-          cityId: '3',
-          name: 'Al Faisaliyah',
-          nameAr: 'الفيصلية',
-        ),
-      ].where((SalonNeighborhood item) => item.cityId == cityId).toList();
-
-      final List<SalonNeighborhood> filteredNeighborhoods =
-          normalizedQuery.isEmpty
-          ? dummyNeighborhoods
-          : dummyNeighborhoods.where((SalonNeighborhood neighborhood) {
-              return neighborhood.name.toLowerCase().contains(
-                    normalizedQuery,
-                  ) ||
-                  (neighborhood.nameAr?.contains(query?.trim() ?? '') ?? false);
-            }).toList();
-
-      final int currentPage = (oldQueryList?.currentPage ?? 0) + 1;
-      final int totalPages = filteredNeighborhoods.isEmpty
-          ? 0
-          : (filteredNeighborhoods.length / kPerPage).ceil();
-      final int startIndex = (currentPage - 1) * kPerPage;
-      final int endIndex = startIndex + kPerPage > filteredNeighborhoods.length
-          ? filteredNeighborhoods.length
-          : startIndex + kPerPage;
-
-      if (startIndex >= filteredNeighborhoods.length) {
-        return Right<ApiException, QueryList<SalonNeighborhood>>(newQueryList);
-      }
-
-      newQueryList = QueryList<SalonNeighborhood>(
-        data: <SalonNeighborhood>[
-          ...newQueryList.data,
-          ...filteredNeighborhoods.sublist(startIndex, endIndex),
-        ],
-        currentPage: currentPage,
-        lastPage: totalPages,
-      );
-
-      return Right<ApiException, QueryList<SalonNeighborhood>>(newQueryList);
-    }
-
-    final String endpoint = Endpoints.neighborhoodsByCity(cityId);
+    final String endpoint = Endpoints.neighborhoods;
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
             endpoint: endpoint,
             queryParameters: <String, dynamic>{
-              if (query?.trim().isNotEmpty ?? false) 'query': query?.trim(),
-              'page': (oldQueryList?.currentPage ?? 0) + 1,
+              'city_id': cityId,
+              if (normalizedQuery.isNotEmpty) 'query': normalizedQuery,
+              if (oldQueryList != null) 'page': oldQueryList.nextPageIndex,
               'per_page': kPerPage,
             },
           )

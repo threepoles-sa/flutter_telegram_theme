@@ -1,11 +1,17 @@
 class SalonCity {
   const SalonCity({required this.id, required this.name, this.nameAr});
 
-  factory SalonCity.fromJson(Map<String, dynamic> json) => SalonCity(
-    id: (json['id'] ?? '').toString(),
-    name: (json['name'] ?? json['name_en'] ?? '').toString(),
-    nameAr: json['name_ar']?.toString(),
-  );
+  factory SalonCity.fromJson(Map<String, dynamic> json) {
+    // handle JSON:API style where data may be nested under 'attributes'.
+    final Map<String, dynamic> attrs = json['attributes'] is Map
+        ? Map<String, dynamic>.from(json['attributes'])
+        : json;
+    return SalonCity(
+      id: (json['id'] ?? attrs['id'] ?? '').toString(),
+      name: (attrs['name'] ?? attrs['name_en'] ?? '').toString(),
+      nameAr: attrs['name_ar']?.toString(),
+    );
+  }
 
   final String id;
   final String name;

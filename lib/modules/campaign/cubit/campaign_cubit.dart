@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show Platform;
+import 'dart:io' show Directory, Platform;
 
+import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show kIsWeb; // for platform detection
@@ -11,13 +12,17 @@ import 'package:get_thumbnail_video/video_thumbnail.dart';
 import 'package:http/http.dart' as http;
 import 'package:metadata_fetch/metadata_fetch.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/services/feature_control.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -26,10 +31,16 @@ part 'campaign_state.dart';
 class CampaignCubit extends Cubit<CampaignState> {
   final CampaignRepository _repository;
   final ReportRepository _reportRepository;
+  final ServicesRepository _servicesRepository;
+  final UserSettingsCubit _userSettingsCubit;
   Timer? _timer;
 
-  CampaignCubit(this._repository, this._reportRepository)
-    : super(const CampaignState());
+  CampaignCubit(
+    this._repository,
+    this._reportRepository,
+    this._servicesRepository,
+    this._userSettingsCubit,
+  ) : super(const CampaignState());
 
   /// Load profile; returns error message on failure.
   Future<String?> loadProfile() async {
@@ -60,7 +71,68 @@ class CampaignCubit extends Cubit<CampaignState> {
     loadProfile(),
     loadAvailableCampaigns(),
     loadMediaRequest(),
+    loadHighlightOptions(),
   ]);
+
+  Future<String?> loadHighlightOptions() async {
+    emit(
+      state.copyWith(
+        highlightsStatus: RequestStatus.loading,
+        highlightsErrorMessage: null,
+      ),
+    );
+
+    final List<Service> services = <Service>[];
+    final List<ServicesPackage> packages = <ServicesPackage>[];
+    String? error;
+
+    final List<dynamic> results = await Future.wait<dynamic>(<Future<dynamic>>[
+      _servicesRepository.getAllServices(
+        userPreferences: _userSettingsCubit.state.userPreferences,
+        onlyActive: true,
+      ),
+      _servicesRepository.getAllServicesPackages(
+        userPreferences: _userSettingsCubit.state.userPreferences,
+        onlyActive: true,
+      ),
+    ]);
+
+    final Either<ApiException, List<Service>> servicesResult =
+        results[0] as Either<ApiException, List<Service>>;
+    final Either<ApiException, List<ServicesPackage>> packagesResult =
+        results[1] as Either<ApiException, List<ServicesPackage>>;
+
+    servicesResult.fold(
+      (ApiException e) {
+        error ??= e.message.toString();
+      },
+      (List<Service> value) {
+        services.addAll(value);
+      },
+    );
+
+    packagesResult.fold(
+      (ApiException e) {
+        error ??= e.message.toString();
+      },
+      (List<ServicesPackage> value) {
+        packages.addAll(value);
+      },
+    );
+
+    emit(
+      state.copyWith(
+        availableServices: services,
+        availableServicesPackages: packages,
+        highlightsStatus: error == null
+            ? RequestStatus.success
+            : RequestStatus.failure,
+        highlightsErrorMessage: error,
+      ),
+    );
+
+    return error;
+  }
 
   /// track the currently chosen campaign category id (nullable)
   void selectCategory(String? categoryId) {
@@ -135,7 +207,11 @@ class CampaignCubit extends Cubit<CampaignState> {
   ///
   /// Returns an error message on failure, or null on success.  If the API
   /// responds with 409 the state will emit [requiresLocationSetup]=true.
-  Future<String?> subscribeCampaign(String categoryId) async {
+  Future<String?> subscribeCampaign(
+    String categoryId, {
+    String? cityId,
+    String? districtId,
+  }) async {
     emit(state.copyWith(status: RequestStatus.loading));
 
     // Determine campaign id from available campaigns in state.  Use empty
@@ -170,7 +246,12 @@ class CampaignCubit extends Cubit<CampaignState> {
     }
 
     final Either<ApiException, CampaignProfile> result = await _repository
-        .subscribeToCategory(campaignId: campaignId, categoryId: categoryId);
+        .subscribeToCategory(
+          campaignId: campaignId,
+          categoryId: categoryId,
+          cityId: cityId,
+          districtId: districtId,
+        );
     String? error;
     result.fold(
       (ApiException e) {
@@ -193,6 +274,7 @@ class CampaignCubit extends Cubit<CampaignState> {
         }
       },
       (CampaignProfile updated) {
+        reloadModule();
         _setProfileAndStartTimer(
           status: RequestStatus.success,
           profile: updated,
@@ -298,6 +380,7 @@ class CampaignCubit extends Cubit<CampaignState> {
   /// Submit a new promotional media request with the provided note.
   Future<String?> submitMediaRequest(
     String note, {
+    List<Service> services = const <Service>[],
     String? dialCode,
     String? phoneNumber,
     String? preferredContactMethod,
@@ -306,6 +389,7 @@ class CampaignCubit extends Cubit<CampaignState> {
     final Either<ApiException, CampaignMediaRequest> result = await _repository
         .createMediaRequest(
           note: note,
+          services: services,
           dialCode: dialCode,
           phoneNumber: phoneNumber,
           preferredContactMethod: preferredContactMethod,
@@ -388,6 +472,14 @@ class CampaignCubit extends Cubit<CampaignState> {
         state.copyWith(
           availableStatus: RequestStatus.success,
           availableCampaigns: list,
+          selectedCategoryId: state.selectedCategoryId == null
+              ? list.firstOrNull?.categories
+                    ?.firstWhereOrNull(
+                      (CampaignCategory cat) =>
+                          cat.type == CampaignType.premium,
+                    )
+                    ?.id
+              : null,
         ),
       ),
     );
@@ -403,11 +495,11 @@ class CampaignCubit extends Cubit<CampaignState> {
     if (url.contains('tiktok.com') ||
         url.contains('youtube.com') ||
         url.contains('youtu.be')) {
-      final endpoint = url.contains('tiktok.com')
+      final String endpoint = url.contains('tiktok.com')
           ? 'https://www.tiktok.com/oembed'
           : 'https://www.youtube.com/oembed';
       try {
-        final response = await http.get(
+        final http.Response response = await http.get(
           Uri.parse('$endpoint?url=${Uri.encodeComponent(url)}'),
         );
         if (response.statusCode == 200) {
@@ -419,7 +511,7 @@ class CampaignCubit extends Cubit<CampaignState> {
     // 2. Direct Video File Extraction (only supported on mobile)
     if (url.endsWith('.mp4') || url.endsWith('.mov') || url.endsWith('.mkv')) {
       try {
-        final tempDir = await getTemporaryDirectory();
+        final Directory tempDir = await getTemporaryDirectory();
         final XFile? file = await VideoThumbnail.thumbnailFile(
           video: url,
           thumbnailPath: tempDir.path,
@@ -433,7 +525,7 @@ class CampaignCubit extends Cubit<CampaignState> {
 
     // 3. Open Graph Metadata (fallback for Vimeo, Instagram, etc.)
     try {
-      var data = await MetadataFetch.extract(url);
+      Metadata? data = await MetadataFetch.extract(url);
       return data?.image;
     } catch (_) {}
     return null;

@@ -183,14 +183,89 @@ _CampaignMediaRequest _$CampaignMediaRequestFromJson(
   Map<String, dynamic> json,
 ) => _CampaignMediaRequest(
   id: _stringFromDynamic(json['id']),
-  note: json['note'] as String?,
-  mediaUrl: json['media_url'] as String?,
+  salonId: _stringFromDynamic(json['salon_id']),
+  campaignId: _stringFromDynamic(json['campaign_id']),
+  campaignCategoryId: _stringFromDynamic(json['campaign_category_id']),
+  title: json['title'] as String?,
+  description: json['description'] as String?,
+  preferredContact: json['preferred_contact'] as String?,
+  mobileCountryCode: json['mobile_country_code'] as String?,
+  mobileNumber: json['mobile_number'] as String?,
+  email: json['email'] as String?,
+  note: json['notes'] as String?,
+  status: $enumDecodeNullable(
+    _$CampaignMediaRequestStatusEnumMap,
+    json['status'],
+    unknownValue: CampaignMediaRequestStatus.unknown,
+  ),
+  mediaUrl: json['promo_video_url'] as String?,
+  createdAt: json['created_at'] == null
+      ? null
+      : DateTime.parse(json['created_at'] as String),
+  updatedAt: json['updated_at'] == null
+      ? null
+      : DateTime.parse(json['updated_at'] as String),
+  services: (json['services'] as List<dynamic>?)
+      ?.map(
+        (e) => CampaignMediaRequestService.fromJson(e as Map<String, dynamic>),
+      )
+      .toList(),
 );
 
 Map<String, dynamic> _$CampaignMediaRequestToJson(
   _CampaignMediaRequest instance,
 ) => <String, dynamic>{
   'id': instance.id,
-  'note': instance.note,
-  'media_url': instance.mediaUrl,
+  'salon_id': instance.salonId,
+  'campaign_id': instance.campaignId,
+  'campaign_category_id': instance.campaignCategoryId,
+  'title': instance.title,
+  'description': instance.description,
+  'preferred_contact': instance.preferredContact,
+  'mobile_country_code': instance.mobileCountryCode,
+  'mobile_number': instance.mobileNumber,
+  'email': instance.email,
+  'notes': instance.note,
+  'status': _$CampaignMediaRequestStatusEnumMap[instance.status],
+  'promo_video_url': instance.mediaUrl,
+  'created_at': instance.createdAt?.toIso8601String(),
+  'updated_at': instance.updatedAt?.toIso8601String(),
+  'services': instance.services,
+};
+
+const _$CampaignMediaRequestStatusEnumMap = {
+  CampaignMediaRequestStatus.pending: 'pending',
+  CampaignMediaRequestStatus.approved: 'completed',
+  CampaignMediaRequestStatus.rejected: 'rejected',
+  CampaignMediaRequestStatus.unknown: 'unknown',
+};
+
+_CampaignMediaRequestService _$CampaignMediaRequestServiceFromJson(
+  Map<String, dynamic> json,
+) => _CampaignMediaRequestService(
+  id: _stringFromDynamic(json['id']),
+  requestId: _stringFromDynamic(json['promo_video_request_id']),
+  serviceId: _stringFromDynamic(json['service_id']),
+  service: json['service'] as Map<String, dynamic>?,
+  customServiceName: json['custom_service_name'] as String?,
+  sortOrder: (json['sort_order'] as num?)?.toInt(),
+  createdAt: json['created_at'] == null
+      ? null
+      : DateTime.parse(json['created_at'] as String),
+  updatedAt: json['updated_at'] == null
+      ? null
+      : DateTime.parse(json['updated_at'] as String),
+);
+
+Map<String, dynamic> _$CampaignMediaRequestServiceToJson(
+  _CampaignMediaRequestService instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'promo_video_request_id': instance.requestId,
+  'service_id': instance.serviceId,
+  'service': instance.service,
+  'custom_service_name': instance.customServiceName,
+  'sort_order': instance.sortOrder,
+  'created_at': instance.createdAt?.toIso8601String(),
+  'updated_at': instance.updatedAt?.toIso8601String(),
 };
