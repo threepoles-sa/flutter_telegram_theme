@@ -37,6 +37,11 @@ class FeatureToggleCard extends StatelessWidget {
   /// for list-style presentations such as the location sheet.
   final bool compact;
 
+  /// Override the default internal padding of the card content. If provided,
+  /// this value is used instead of the built-in padding logic controlled by
+  /// [compact].
+  final EdgeInsetsGeometry? padding;
+
   /// Optional subtitle resolver based on availability state.
   /// Signature: `(canUse, isAvailable, isChecking)` — kept positional to
   /// match existing call sites in the codebase.
@@ -82,6 +87,7 @@ class FeatureToggleCard extends StatelessWidget {
     this.onTap,
     this.toggleWidget,
     this.compact = false,
+    this.padding,
     this.isShimmering = false,
   });
 
@@ -150,9 +156,14 @@ class FeatureToggleCard extends StatelessWidget {
                       }
                     : null,
                 child: Padding(
-                  padding: compact
-                      ? const EdgeInsets.symmetric(vertical: 8, horizontal: 12)
-                      : const EdgeInsets.all(16),
+                  padding:
+                      padding ??
+                      (compact
+                          ? const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 12,
+                            )
+                          : const EdgeInsets.all(16)),
                   child: Row(
                     spacing: compact ? 8 : 16,
                     crossAxisAlignment: CrossAxisAlignment.center,

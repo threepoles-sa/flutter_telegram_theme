@@ -669,7 +669,7 @@ class SalonRepository extends AbstractRepository {
             endpoint: Endpoints.cities,
             queryParameters: <String, dynamic>{
               if (countryCode != null) 'country_code': countryCode,
-              if (normalizedQuery.isNotEmpty) 'query': normalizedQuery,
+              if (normalizedQuery.isNotEmpty) 'search': normalizedQuery,
               if (oldQueryList != null) 'page': oldQueryList.nextPageIndex,
               'per_page': kPerPage,
             },
@@ -722,7 +722,7 @@ class SalonRepository extends AbstractRepository {
             endpoint: endpoint,
             queryParameters: <String, dynamic>{
               'city_id': cityId,
-              if (normalizedQuery.isNotEmpty) 'query': normalizedQuery,
+              if (normalizedQuery.isNotEmpty) 'search': normalizedQuery,
               if (oldQueryList != null) 'page': oldQueryList.nextPageIndex,
               'per_page': kPerPage,
             },
