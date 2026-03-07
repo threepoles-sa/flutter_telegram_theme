@@ -3,15 +3,18 @@ import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:country_picker/country_picker.dart';
 import 'package:cross_file/cross_file.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -24,23 +27,31 @@ import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/campaign/cubit/campaign_cubit.dart';
 import 'package:salon_template/modules/campaign/widgets/campaign_type_card.dart';
 import 'package:salon_template/modules/campaign/widgets/gradient_linear_progress.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/feature_toggle_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/location_selection_sheet.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/summary_stats_card.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
+import 'package:three_poles_core_app/services/country_preferences_service.dart';
+import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -171,70 +182,248 @@ class _CampaignViewState extends State<CampaignView> {
     final CampaignCubit cubit = context.read<CampaignCubit>();
     final TextEditingController controller = TextEditingController();
 
+    // contact preferences and owner phone
+    bool preferCall = false;
+    final User? user = appServices.user;
+    Country selectedCountry =
+        CountryParser.tryParsePhoneCode(user?.dialCode ?? '') ??
+        CountryHelper.getInitialPhoneCountry();
+    final TextEditingController phoneController = TextEditingController(
+      text: user?.phoneNumber ?? '',
+    );
+
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
     await CustomBottomSheet.show(
       context,
-      height: 420,
+      height: 600,
       title: LocaleKeys.campaign_request_promo_video.tr(),
       widget: (BuildContext sheetContext) => BlocProvider<CampaignCubit>.value(
         value: cubit,
-        child: BlocBuilder<CampaignCubit, CampaignState>(
-          builder: (BuildContext context, CampaignState state) => Column(
-            spacing: 16,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              TextField(
-                controller: controller,
-                maxLines: 5,
-                textInputAction: TextInputAction.newline,
-                decoration: InputDecoration(
-                  hintText: LocaleKeys.campaign_request_promo_video_hint.tr(),
-                  border: const OutlineInputBorder(
-                    borderRadius: kDefaultRadius,
-                  ),
-                ),
-              ),
-              const Spacer(),
+        child: StatefulBuilder(
+          builder:
+              (
+                BuildContext ctx,
+                void Function(void Function()) setState,
+              ) => BlocBuilder<CampaignCubit, CampaignState>(
+                builder: (BuildContext context, CampaignState state) {
+                  final intl_countries.Country? selectedCountrySettings =
+                      selectedCountry.intlCountry;
 
-              IndicatorButton(
-                text: LocaleKeys.submit_request.tr(),
-                onLoadingText: LocaleKeys.submit_request.tr(),
-                isLoading: state.submitMediaRequestStatus.isLoading,
-                onPressed: () async {
-                  if (state.submitMediaRequestStatus.isLoading) {
-                    return;
-                  }
-                  final String note = controller.text.trim();
-                  if (note.isEmpty) {
-                    return;
-                  }
-                  final String? err = await context
-                      .read<CampaignCubit>()
-                      .submitMediaRequest(note);
-                  if (!context.mounted) {
-                    return;
-                  }
-                  if (err.isBlank) {
-                    CustomSnackBar.error(
-                      context,
-                      message: err ?? LocaleKeys.error_happened.tr(),
-                    );
-                  } else {
-                    CustomSnackBar.successful(
-                      context,
-                      message: LocaleKeys.campaign_request_submitted_success
-                          .tr(),
-                    );
-                    sheetContext.appRouter.maybePop();
-                  }
+                  return Form(
+                    key: formKey,
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: Column(
+                              spacing: 16,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                // contact preference
+                                Directionality(
+                                  textDirection: TextDirection.ltr,
+                                  child: BorderlessTextField(
+                                    controller: phoneController,
+                                    keyboardType: TextInputType.phone,
+                                    maxLength:
+                                        selectedCountrySettings?.maxLength ?? 0,
+                                    inputFormatters: <TextInputFormatter>[
+                                      ...kPhoneNumberFormatter,
+                                      PhonePasteFormatter(
+                                        dialCode: selectedCountry.phoneCode,
+                                      ),
+                                    ],
+                                    hintText: '123456789',
+                                    labelWidget: Text(
+                                      LocaleKeys.phone_number.tr(),
+                                      style: context.textTheme.bodyLarge
+                                          ?.copyWith(color: kBlackColor900),
+                                    ),
+                                    prefixWidget: Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        0,
+                                        8,
+                                        8,
+                                        8,
+                                      ),
+                                      child: IntrinsicHeight(
+                                        child: Row(
+                                          spacing: 6,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: <Widget>[
+                                            DialPicker(
+                                              listenable:
+                                                  CountryPreferencesService
+                                                      .instance,
+                                              favoriteCountries:
+                                                  CountryPreferencesService
+                                                      .instance
+                                                      .favoriteCountries,
+                                              selectedCountry: selectedCountry,
+                                              onSelectCountry:
+                                                  (Country country) {
+                                                    setState(
+                                                      () => selectedCountry =
+                                                          country,
+                                                    );
+                                                    CountryPreferencesService
+                                                        .instance
+                                                        .moveToTop(
+                                                          country.countryCode,
+                                                        );
+                                                  },
+                                            ),
+                                            const VerticalDivider(
+                                              width: 3,
+                                              endIndent: 2,
+                                              indent: 2,
+                                              color: kBlackColor,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Row(
+                                  spacing: 16,
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: FeatureToggleCard(
+                                        isContextEnabled: true,
+                                        availabilityNotifier:
+                                            ValueNotifier<bool>(true),
+                                        compact: true,
+                                        value: preferCall,
+                                        isLoading: false,
+                                        icon: const Icon(Icons.call, size: 14),
+                                        onTap: () =>
+                                            setState(() => preferCall = true),
+                                        onChanged: (bool _) {},
+                                        titleWidget: Text(
+                                          LocaleKeys.campaign_call.tr(),
+                                          style: context.textTheme.titleMedium,
+                                        ),
+                                        toggleWidget: kEmptyWidget,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: FeatureToggleCard(
+                                        isContextEnabled: true,
+                                        availabilityNotifier:
+                                            ValueNotifier<bool>(true),
+                                        compact: true,
+                                        value: !preferCall,
+                                        icon: const Icon(
+                                          FontAwesomeIcons.whatsapp,
+                                          size: 14,
+                                        ),
+                                        isLoading: false,
+                                        onTap: () =>
+                                            setState(() => preferCall = false),
+                                        onChanged: (bool _) {},
+                                        titleWidget: Text(
+                                          LocaleKeys.campaign_whatsapp.tr(),
+                                          style: context.textTheme.titleMedium,
+                                        ),
+                                        toggleWidget: kEmptyWidget,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                BorderlessTextField(
+                                  controller: controller,
+                                  minLines: 3,
+                                  maxLines: 5,
+                                  textInputAction: TextInputAction.newline,
+                                  hintText: LocaleKeys
+                                      .campaign_request_promo_video_hint
+                                      .tr(),
+                                  labelWidget: Text(
+                                    LocaleKeys.campaign_add_note_optional.tr(),
+                                    style: context.textTheme.bodyLarge
+                                        ?.copyWith(color: kDarkWhiteColor400),
+                                  ),
+                                  validator: (String? value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return LocaleKeys.you_must_enter_a_note
+                                          .tr();
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        IndicatorButton(
+                          text: LocaleKeys.submit_request.tr(),
+                          onLoadingText: LocaleKeys.submit_request.tr(),
+                          isLoading: state.submitMediaRequestStatus.isLoading,
+                          onPressed: () async {
+                            if (state.submitMediaRequestStatus.isLoading) {
+                              return;
+                            }
+                            if (!(formKey.currentState?.validate() ?? false)) {
+                              return;
+                            }
+                            final String note = controller.text.trim();
+                            final String phoneNumber = phoneController.text
+                                .trim();
+                            final String? err = await context
+                                .read<CampaignCubit>()
+                                .submitMediaRequest(
+                                  note,
+                                  dialCode: phoneNumber.isEmpty
+                                      ? null
+                                      : selectedCountry.phoneCode,
+                                  phoneNumber: phoneNumber.isEmpty
+                                      ? null
+                                      : phoneNumber,
+                                  preferredContactMethod: preferCall
+                                      ? 'phone'
+                                      : 'whatsapp',
+                                );
+                                
+                            if (!context.mounted) {
+                              return;
+                            }
+                            if (err != null) {
+                              CustomSnackBar.error(
+                                context,
+                                message: err ?? LocaleKeys.error_happened.tr(),
+                              );
+                            } else {
+                              CustomSnackBar.successful(
+                                context,
+                                message: LocaleKeys
+                                    .campaign_request_submitted_success
+                                    .tr(),
+                              );
+                              sheetContext.appRouter.maybePop();
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  );
                 },
               ),
-            ],
-          ),
         ),
       ),
+    ).then(
+      (_) => Future.delayed(const Duration(seconds: 2), () {
+        try {
+          controller.dispose();
+          phoneController.dispose();
+        } catch (e) {}
+      }),
     );
-
-    controller.dispose();
   }
 
   Future<void> _onChangeType(BuildContext context) async {

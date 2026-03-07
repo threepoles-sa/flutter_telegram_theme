@@ -203,10 +203,10 @@ class CampaignCubit extends Cubit<CampaignState> {
   }
 
   void _setProfileAndStartTimer({
+    required CampaignProfile profile,
     RequestStatus? status,
     RequestStatus? cancelStatus,
     RequestStatus? changeTypeStatus,
-    required CampaignProfile profile,
   }) {
     // cancel existing timer
     _timer?.cancel();
@@ -296,10 +296,20 @@ class CampaignCubit extends Cubit<CampaignState> {
   }
 
   /// Submit a new promotional media request with the provided note.
-  Future<String?> submitMediaRequest(String note) async {
+  Future<String?> submitMediaRequest(
+    String note, {
+    String? dialCode,
+    String? phoneNumber,
+    String? preferredContactMethod,
+  }) async {
     emit(state.copyWith(submitMediaRequestStatus: RequestStatus.loading));
     final Either<ApiException, CampaignMediaRequest> result = await _repository
-        .createMediaRequest(note);
+        .createMediaRequest(
+          note: note,
+          dialCode: dialCode,
+          phoneNumber: phoneNumber,
+          preferredContactMethod: preferredContactMethod,
+        );
     String? error;
     result.fold(
       (ApiException e) {

@@ -233,7 +233,7 @@ class CampaignRepository extends AbstractRepository {
   /// Fetch the current promotional media request for the enrolled campaign.
   /// Returns null on 404 (no request yet).
   Future<Either<ApiException, CampaignMediaRequest?>> getMediaRequest() async {
-    final String endpoint = '${Endpoints.campaign}/media-request';
+    final String endpoint = '${Endpoints.campaign}/promos/requests';
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
@@ -282,10 +282,21 @@ class CampaignRepository extends AbstractRepository {
   }
 
   /// Submit a promotional media request with a note.
-  Future<Either<ApiException, CampaignMediaRequest>> createMediaRequest(
-    String note,
-  ) async {
-    final String endpoint = '${Endpoints.campaign}/media-request';
+  ///
+  /// Parameters:
+  /// - [note]: Required note to accompany the media request.
+  /// - [dialCode]: Optional country dial code for contact number (e.g. "966").
+  /// - [phoneNumber]: Optional phone number for contact.
+  /// - [email]: Optional email address for contact.
+  /// - [preferredContactMethod]: Optional preferred contact method (e.g. "phone" or "whatsapp").
+  Future<Either<ApiException, CampaignMediaRequest>> createMediaRequest({
+    required String note,
+    String? dialCode,
+    String? phoneNumber,
+    String? email,
+    String? preferredContactMethod,
+  }) async {
+    final String endpoint = '${Endpoints.campaign}/promos/requests';
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
@@ -299,7 +310,14 @@ class CampaignRepository extends AbstractRepository {
 
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
-        body: <String, String>{'note': note},
+        body: <String, String>{
+          'notes': note,
+          if (dialCode != null) 'dial_code': dialCode,
+          if (phoneNumber != null) 'phone_number': phoneNumber,
+          if (email != null) 'email': email,
+          if (preferredContactMethod != null)
+            'preferred_contact_method': preferredContactMethod,
+        },
       );
 
       if (response.isSuccessful && response.data != null) {

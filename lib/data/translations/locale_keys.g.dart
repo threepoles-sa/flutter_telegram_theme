@@ -167,6 +167,7 @@ abstract class LocaleKeys {
   static const we_sent_the_verification_code = 'we_sent_the_verification_code';
   static const you_must_enter_the_phone_number_correctly =
       'you_must_enter_the_phone_number_correctly';
+  static const you_must_enter_a_note = 'you_must_enter_a_note';
   static const an_error_occurred_while_logging_in =
       'an_error_occurred_while_logging_in';
   static const there_is_no_user_registered = 'there_is_no_user_registered';
@@ -2027,6 +2028,8 @@ abstract class LocaleKeys {
   static const campaign_priority = 'campaign.priority';
   static const campaign_subscribe = 'campaign.subscribe';
   static const campaign_withdraw = 'campaign.withdraw';
+  static const campaign_no_packages_available =
+      'campaign.no_packages_available';
   static const campaign_change_type = 'campaign.change_type';
   static const campaign_eid_page_description = 'campaign.eid_page_description';
   static const campaign_eid_initiative_description =
@@ -2035,11 +2038,12 @@ abstract class LocaleKeys {
   static const campaign_discount_type_participating =
       'campaign.discount_type_participating';
   static const campaign_change_discount_type = 'campaign.change_discount_type';
-  static const campaign_no_packages_available =
-      'campaign.no_packages_available';
   static const campaign_request_promo_video = 'campaign.request_promo_video';
   static const campaign_request_promo_video_hint =
       'campaign.request_promo_video_hint';
+  static const campaign_add_note_optional = 'campaign.add_note_optional';
+  static const campaign_call = 'campaign.call';
+  static const campaign_whatsapp = 'campaign.whatsapp';
   static const campaign_request_submitted_success =
       'campaign.request_submitted_success';
   static const campaign_create_request = 'campaign.create_request';
