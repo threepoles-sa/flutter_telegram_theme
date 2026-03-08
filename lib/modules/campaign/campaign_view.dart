@@ -27,6 +27,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/campaign/cubit/campaign_cubit.dart';
 import 'package:salon_template/modules/campaign/widgets/campaign_type_card.dart';
 import 'package:salon_template/modules/campaign/widgets/gradient_linear_progress.dart';
@@ -1235,17 +1236,15 @@ class _CampaignViewState extends State<CampaignView> {
                     callRefreshOverOffset: 40,
                     onRefresh: () async {
                       final CampaignCubit cubit = context.read<CampaignCubit>();
-                      final List<String?> errors =
-                          await Future.wait(<Future<String?>>[
-                            cubit.loadProfile(),
-                            cubit.loadStats(),
-                            cubit.loadAvailableCampaigns(),
-                          ]);
-                      for (final String? err in errors) {
-                        if (err != null) {
-                          CustomSnackBar.error(context, message: err);
-                        }
-                      }
+                      cubit.reloadModule();
+                      // final List<String?> errors =
+                      //       await Future.wait(<Future<String?>>[
+                      //       ]);
+                      // for (final String? err in errors) {
+                      //   if (err != null) {
+                      //     CustomSnackBar.error(context, message: err);
+                      //   }
+                      // }
                       return IndicatorResult.success;
                     },
                     header: ClassicHeader(
@@ -1464,7 +1463,7 @@ class _CampaignViewState extends State<CampaignView> {
                                               const Icon(Icons.storefront),
                                               Text(
                                                 LocaleKeys
-                                                    .campaign_select_branch_address
+                                                    .campaign_campaign_participating_branches
                                                     .tr(),
                                                 softWrap: true,
                                               ),
@@ -1514,10 +1513,13 @@ class _CampaignViewState extends State<CampaignView> {
                                           return mediaUrl.isBlank
                                               ? InkWell(
                                                   onTap: isAbleToRequest
-                                                      ? () =>
-                                                            _onRequestPromoVideo(
-                                                              context,
-                                                            )
+                                                      ? () => PremiumHelper.wrapMethodWithPremium(
+                                                          context: context,
+                                                          () =>
+                                                              _onRequestPromoVideo(
+                                                                context,
+                                                              ),
+                                                        )
                                                       : null,
                                                   child: Card(
                                                     margin: EdgeInsets.zero,

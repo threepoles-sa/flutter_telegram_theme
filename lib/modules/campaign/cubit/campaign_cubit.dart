@@ -60,7 +60,10 @@ class CampaignCubit extends Cubit<CampaignState> {
       (ApiException e) {
         error = e.message.toString();
         emit(
-          state.copyWith(status: RequestStatus.failure, errorMessage: error),
+          state.copyWith(
+            status: RequestStatus.failure,
+            // errorMessage: error,
+          ),
         );
       },
       (CampaignProfile profile) {
@@ -307,10 +310,7 @@ class CampaignCubit extends Cubit<CampaignState> {
           errorMessage: e.toString(),
         ),
       ),
-      (CampaignProfile updated) => _setProfileAndStartTimer(
-        cancelStatus: RequestStatus.success,
-        profile: updated,
-      ),
+      (CampaignProfile updated) => reloadModule(),
     );
     return result;
   }
@@ -322,23 +322,15 @@ class CampaignCubit extends Cubit<CampaignState> {
     final Either<ApiException, CampaignProfile> result = await _repository
         .changeCampaignCategory(categoryId);
     String? error;
-    result.fold(
-      (ApiException e) {
-        error = e.message.toString();
-        emit(
-          state.copyWith(
-            changeTypeStatus: RequestStatus.failure,
-            errorMessage: error,
-          ),
-        );
-      },
-      (CampaignProfile updated) {
-        _setProfileAndStartTimer(
-          changeTypeStatus: RequestStatus.success,
-          profile: updated,
-        );
-      },
-    );
+    result.fold((ApiException e) {
+      error = e.message.toString();
+      emit(
+        state.copyWith(
+          changeTypeStatus: RequestStatus.failure,
+          errorMessage: error,
+        ),
+      );
+    }, (CampaignProfile updated) => reloadModule());
     return error;
   }
 
@@ -600,7 +592,11 @@ class CampaignCubit extends Cubit<CampaignState> {
     // try to use campaign id from the loaded profile; if missing we still
     // call with a fallback of '0' which the server can ignore or treat as
     // no-stats.  This mirrors the previous behaviour that passed nothing.
-    final String campaignId = state.profile?.id?.toString() ?? '0';
+    final String campaignId = state.profile?.id?.toString() ?? '';
+
+    if (campaignId.isEmpty) {
+      return null;
+    }
 
     final Either<ApiException, CampaignStats> result = await _reportRepository
         .getCampaignStats(campaignId);
