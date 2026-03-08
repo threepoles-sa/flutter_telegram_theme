@@ -1685,6 +1685,7 @@
     "duration": "Campaign duration",
     "time_left": "Nahibilin nga oras",
     "campaign_days": "mga adlaw",
+    "and": "ug",
     "campaign_hours": "oras",
     "campaign_minutes": "minuto",
     "visits_count": "Number of visits during the campaign",

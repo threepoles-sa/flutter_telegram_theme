@@ -1746,6 +1746,7 @@
     "campaign_days": "days",
     "campaign_hours": "hours",
     "campaign_minutes": "minutes",
+    "and": "and",
     "visits_count": "Number of visits during the campaign",
     "bookings_count": "Number of bookings during the campaign",
     "revenue_total": "Total campaign revenue",

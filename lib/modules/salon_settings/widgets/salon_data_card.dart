@@ -166,14 +166,14 @@ class SalonDataCardState extends State<SalonDataCard> {
                       child: _SalonLocationPicker(),
                     ),
 
-                  // ── 4b. City / Neighborhood pickers ────────────────────
-                  if (!kIsWeb)
-                    Padding(
-                      padding: itemPadding,
-                      child: _SalonCityNeighborhoodSection(
-                        highlightLocation: widget.highlightLocation,
-                      ),
-                    ),
+                  // // ── 4b. City / Neighborhood pickers ────────────────────
+                  // if (!kIsWeb)
+                  //   Padding(
+                  //     padding: itemPadding,
+                  //     child: _SalonCityNeighborhoodSection(
+                  //       highlightLocation: widget.highlightLocation,
+                  //     ),
+                  //   ),
 
                   // ── 5. Commercial register ──────────────────────────────
                   Padding(

@@ -645,10 +645,12 @@ class _CampaignViewState extends State<CampaignView> {
             final int minutes = d.inMinutes.remainder(60);
 
             if (days > 0) {
-              return '$days ${LocaleKeys.campaign_campaign_days.tr()} و $hours ${LocaleKeys.campaign_campaign_hours.tr()}';
+              final String andWord = LocaleKeys.campaign_and.tr();
+              return '$hours ${LocaleKeys.campaign_campaign_hours.tr()} $andWord $days ${LocaleKeys.campaign_campaign_days.tr()}';
             } else if (hours > 0) {
               // include minutes when hours are present
-              return '$hours ${LocaleKeys.campaign_campaign_hours.tr()} و $minutes ${LocaleKeys.campaign_campaign_minutes.tr()}';
+              final String andWord = LocaleKeys.campaign_and.tr();
+              return '$minutes ${LocaleKeys.campaign_campaign_minutes.tr()} $andWord $hours ${LocaleKeys.campaign_campaign_hours.tr()}';
             } else {
               return '$minutes ${LocaleKeys.campaign_campaign_minutes.tr()}';
             }
@@ -665,33 +667,36 @@ class _CampaignViewState extends State<CampaignView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Row(
+                spacing: 16,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
-                spacing: 6,
                 children: <Widget>[
                   Text(
                     LocaleKeys.campaign_duration.tr(),
                     style: const TextStyle(fontSize: 25),
                   ),
 
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: RichText(
-                      text: TextSpan(
-                        children: <TextSpan>[
-                          TextSpan(
-                            text: '${LocaleKeys.campaign_time_left.tr()} ',
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: kDarkWhiteColor400,
+                  Flexible(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: RichText(
+                        softWrap: true,
+                        text: TextSpan(
+                          children: <TextSpan>[
+                            TextSpan(
+                              text: '${LocaleKeys.campaign_time_left.tr()} ',
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: kDarkWhiteColor400,
+                              ),
                             ),
-                          ),
-                          TextSpan(
-                            text: formattedDuration,
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: colorScheme.tertiary,
+                            TextSpan(
+                              text: formattedDuration,
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: colorScheme.tertiary,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

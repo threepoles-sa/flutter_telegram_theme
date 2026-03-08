@@ -95,7 +95,7 @@ class CampaignRepository extends AbstractRepository {
             .map(
               (e) => AvailableCampaign.fromJson(
                 e as Map<String, dynamic>,
-              ).copyWith(endsAt: DateTime.now().add(const Duration(hours: 24))),
+              ),
             )
             .toList();
         return Right<ApiException, List<AvailableCampaign>>(campaigns);

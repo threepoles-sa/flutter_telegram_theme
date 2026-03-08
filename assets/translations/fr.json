@@ -1684,6 +1684,7 @@
     "duration": "Campaign duration",
     "time_left": "Temps restant",
     "campaign_days": "jours",
+    "and": "et",
     "campaign_hours": "heures",
     "campaign_minutes": "minutes",
     "visits_count": "Number of visits during the campaign",

@@ -25,7 +25,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
       buildWhen: (ReportsState previous, ReportsState current) =>
           previous.financialSummaryStatus != current.financialSummaryStatus ||
           previous.financialSummary != current.financialSummary ||
-          previous.campaignStats != current.campaignStats ,
+          previous.campaignStats != current.campaignStats,
       builder: (BuildContext context, ReportsState state) {
         final bool isLoading =
             state.financialSummaryStatus.isLoading ||
@@ -146,8 +146,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
 
             Flexible(
               child: BlocSelector<ReportsCubit, ReportsState, Duration?>(
-                selector: (s) => s.campaignRemainingTime,
-                builder: (context, remaining) {
+                selector: (ReportsState s) => s.campaignRemainingTime,
+                builder: (BuildContext context, Duration? remaining) {
                   if (remaining != null) {
                     String formatDuration(Duration d) {
                       final int days = d.inDays;
@@ -155,9 +155,12 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                       final int minutes = d.inMinutes.remainder(60);
 
                       if (days > 0) {
-                        return '$days ${LocaleKeys.campaign_campaign_days.tr()} و $hours ${LocaleKeys.campaign_campaign_hours.tr()}';
+                        final String andWord = LocaleKeys.campaign_and.tr();
+                        return '$hours ${LocaleKeys.campaign_campaign_hours.tr()} $andWord $days ${LocaleKeys.campaign_campaign_days.tr()}';
                       } else if (hours > 0) {
-                        return '$hours ${LocaleKeys.campaign_campaign_hours.tr()} و $minutes ${LocaleKeys.campaign_campaign_minutes.tr()}';
+                        // include minutes when hours are present
+                        final String andWord = LocaleKeys.campaign_and.tr();
+                        return '$minutes ${LocaleKeys.campaign_campaign_minutes.tr()} $andWord $hours ${LocaleKeys.campaign_campaign_hours.tr()}';
                       } else {
                         return '$minutes ${LocaleKeys.campaign_campaign_minutes.tr()}';
                       }

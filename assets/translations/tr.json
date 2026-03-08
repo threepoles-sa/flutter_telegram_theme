@@ -1681,6 +1681,7 @@
     "duration": "Campaign duration",
     "time_left": "Kalan süre",
     "campaign_days": "gün",
+    "and": "ve",
     "campaign_hours": "saat",
     "campaign_minutes": "dakika",
     "visits_count": "Number of visits during the campaign",

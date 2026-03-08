@@ -1684,6 +1684,7 @@
     "duration": "Campaign duration: {duration}",
     "time_left": "Natitirang oras: {time_left}",
     "campaign_days": "araw",
+    "and": "at",
     "campaign_hours": "oras",
     "campaign_minutes": "minuto",
     "visits_count": "Number of visits during the campaign: {count}",
