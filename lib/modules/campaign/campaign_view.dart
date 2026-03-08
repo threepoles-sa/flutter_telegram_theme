@@ -303,23 +303,48 @@ class _CampaignViewState extends State<CampaignView> {
       return;
     }
 
-    final LocationSelectionResult? location = await LocationSelectionSheet.pick(
-      context,
-      countryCode:
-          branch.salon.countryCode ?? branch.salon.placeGeometry?.countryCode,
-      existingPlaceGeometry: branch.salon.placeGeometry,
-    );
-
-    if (!context.mounted || location == null) {
-      return;
-    }
-
-    final String? err = await context.read<CampaignCubit>().subscribeCampaign(
+    final CampaignCubit cubit = context.read<CampaignCubit>();
+    // first try subscribing without asking for location. if the API indicates
+    // that location setup is required (409) we'll show the picker and retry.
+    String? err = await cubit.subscribeCampaign(
       categoryId,
       salonID: branch.salon.id,
-      cityId: location.city.id,
-      districtId: location.neighborhood.id,
     );
+
+    if (cubit.state.requiresLocationSetup) {
+      // user must pick a place before we can complete the subscription.
+      final LocationSelectionResult? location =
+          await LocationSelectionSheet.pick(
+            context,
+            countryCode:
+                branch.salon.countryCode ??
+                branch.salon.placeGeometry?.countryCode,
+            existingPlaceGeometry: branch.salon.placeGeometry,
+          );
+
+      if (!context.mounted || location == null) {
+        return;
+      }
+
+      final String? retryErr = await cubit.subscribeCampaign(
+        categoryId,
+        salonID: branch.salon.id,
+        cityId: location.city.id,
+        districtId: location.neighborhood.id,
+      );
+
+      // clear flag regardless of success or failure
+      cubit.clearRequiresLocationSetup();
+
+      if (!context.mounted) {
+        return;
+      }
+
+      if (retryErr != null) {
+        CustomSnackBar.error(sheetContext, message: retryErr);
+      }
+      return;
+    }
 
     if (!context.mounted) {
       return;
