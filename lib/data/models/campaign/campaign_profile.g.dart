@@ -123,7 +123,7 @@ _CampaignProfile _$CampaignProfileFromJson(
   type: $enumDecode(_$CampaignTypeEnumMap, json['type']),
   remainingTime: Duration(microseconds: (json['remainingTime'] as num).toInt()),
   totalDuration: Duration(microseconds: (json['totalDuration'] as num).toInt()),
-  id: (json['id'] as num?)?.toInt(),
+  id: _nullableStringFromDynamic(json['id']),
   name: json['name'] as String?,
   description: json['description'] as String?,
   status: json['status'] as String?,

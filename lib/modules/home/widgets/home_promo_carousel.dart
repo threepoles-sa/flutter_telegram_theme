@@ -32,11 +32,11 @@ class HomePromoCarousel extends StatelessWidget {
                     if (promo.canInteract) {
                       _handlePromoAction(context, promo);
                     } else {
-                      // show appropriate denial message
-                      PermissionHelper.checkAnyPermissionWithDialog(
-                        context: context,
-                        permissionOrKeys: promo.interactPermissions ?? <String>[],
-                      );
+                      // // show appropriate denial message
+                      // PermissionHelper.checkAnyPermissionWithDialog(
+                      //   context: context,
+                      //   permissionOrKeys: promo.interactPermissions ?? <String>[],
+                      // );
                     }
                   }
                 : null,

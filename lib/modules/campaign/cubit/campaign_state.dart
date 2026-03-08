@@ -1,5 +1,32 @@
 part of 'campaign_cubit.dart';
 
+class CampaignOrganizationBranch extends Equatable {
+  const CampaignOrganizationBranch({
+    required this.salon,
+    this.profile,
+    this.fetchStatus = RequestStatus.initial,
+    this.errorMessage,
+  });
+
+  final Salon salon;
+  final CampaignProfile? profile;
+  final RequestStatus fetchStatus;
+  final String? errorMessage;
+
+  bool get hasCampaignProfile => profile != null;
+
+  bool get hasLocationSelection => (salon.cityId?.isNotEmpty ?? false) &&
+        (salon.districtId?.isNotEmpty ?? false);
+
+  @override
+  List<Object?> get props => <Object?>[
+    salon,
+    profile,
+    fetchStatus,
+    errorMessage,
+  ];
+}
+
 class CampaignState extends Equatable {
   final CampaignProfile? profile;
   final String? selectedCategoryId;
@@ -23,6 +50,10 @@ class CampaignState extends Equatable {
   final RequestStatus highlightsStatus;
   final bool requiresLocationSetup;
   final String? highlightsErrorMessage;
+  final List<CampaignOrganizationBranch> organizationBranches;
+  final RequestStatus organizationBranchesStatus;
+  final String? organizationBranchesErrorMessage;
+  final String? subscribingSalonId;
 
   const CampaignState({
     this.profile,
@@ -47,6 +78,10 @@ class CampaignState extends Equatable {
     this.highlightsStatus = RequestStatus.initial,
     this.requiresLocationSetup = false,
     this.highlightsErrorMessage,
+    this.organizationBranches = const <CampaignOrganizationBranch>[],
+    this.organizationBranchesStatus = RequestStatus.initial,
+    this.organizationBranchesErrorMessage,
+    this.subscribingSalonId,
   });
 
   CampaignState copyWith({
@@ -73,6 +108,11 @@ class CampaignState extends Equatable {
     RequestStatus? highlightsStatus,
     bool? requiresLocationSetup,
     String? highlightsErrorMessage,
+    List<CampaignOrganizationBranch>? organizationBranches,
+    RequestStatus? organizationBranchesStatus,
+    String? organizationBranchesErrorMessage,
+    String? subscribingSalonId,
+    bool clearSubscribingSalonId = false,
   }) => CampaignState(
     profile: profile ?? this.profile,
     selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
@@ -103,6 +143,15 @@ class CampaignState extends Equatable {
     requiresLocationSetup: requiresLocationSetup ?? this.requiresLocationSetup,
     highlightsErrorMessage:
         highlightsErrorMessage ?? this.highlightsErrorMessage,
+    organizationBranches: organizationBranches ?? this.organizationBranches,
+    organizationBranchesStatus:
+        organizationBranchesStatus ?? this.organizationBranchesStatus,
+    organizationBranchesErrorMessage:
+        organizationBranchesErrorMessage ??
+        this.organizationBranchesErrorMessage,
+    subscribingSalonId: clearSubscribingSalonId
+        ? null
+        : (subscribingSalonId ?? this.subscribingSalonId),
   );
 
   @override
@@ -129,5 +178,9 @@ class CampaignState extends Equatable {
     highlightsStatus,
     requiresLocationSetup,
     highlightsErrorMessage,
+    organizationBranches,
+    organizationBranchesStatus,
+    organizationBranchesErrorMessage,
+    subscribingSalonId,
   ];
 }

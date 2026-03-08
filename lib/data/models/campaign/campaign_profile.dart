@@ -100,7 +100,7 @@ abstract class CampaignProfile with _$CampaignProfile {
     required Duration totalDuration,
 
     // full payload fields (optional)
-    int? id,
+    @JsonKey(fromJson: _nullableStringFromDynamic) String? id,
     String? name,
     String? description,
     String? status,
@@ -182,6 +182,8 @@ abstract class CampaignProfile with _$CampaignProfile {
       'type': _$CampaignTypeEnumMap[type],
       'remainingTime': remainingTime.inMicroseconds,
       'totalDuration': totalDuration.inMicroseconds,
+      // ensure id is stringified if present
+      'id': _nullableStringFromDynamic(data['id']),
     });
   }
 }

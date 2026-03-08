@@ -912,7 +912,7 @@ mixin _$CampaignProfile {
 
 /// existing convenience values used by UI logic
  bool get enabled; CampaignType get type; Duration get remainingTime; Duration get totalDuration;// full payload fields (optional)
- int? get id; String? get name; String? get description; String? get status;@JsonKey(name: 'country_code') String? get countryCode;@JsonKey(name: 'starts_at') DateTime? get startsAt;@JsonKey(name: 'ends_at') DateTime? get endsAt;@JsonKey(name: 'created_at') DateTime? get createdAt;@JsonKey(name: 'updated_at') DateTime? get updatedAt;@JsonKey(name: 'selected_category') CampaignCategory? get selectedCategory;@JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic) String? get campaignSalonId;@JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic) String? get salonId;@JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic) String? get organizationId;@JsonKey(name: 'campaign_salon_status') String? get campaignSalonStatus;
+@JsonKey(fromJson: _nullableStringFromDynamic) String? get id; String? get name; String? get description; String? get status;@JsonKey(name: 'country_code') String? get countryCode;@JsonKey(name: 'starts_at') DateTime? get startsAt;@JsonKey(name: 'ends_at') DateTime? get endsAt;@JsonKey(name: 'created_at') DateTime? get createdAt;@JsonKey(name: 'updated_at') DateTime? get updatedAt;@JsonKey(name: 'selected_category') CampaignCategory? get selectedCategory;@JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic) String? get campaignSalonId;@JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic) String? get salonId;@JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic) String? get organizationId;@JsonKey(name: 'campaign_salon_status') String? get campaignSalonStatus;
 /// Create a copy of CampaignProfile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -945,7 +945,7 @@ abstract mixin class $CampaignProfileCopyWith<$Res>  {
   factory $CampaignProfileCopyWith(CampaignProfile value, $Res Function(CampaignProfile) _then) = _$CampaignProfileCopyWithImpl;
 @useResult
 $Res call({
- bool enabled, CampaignType type, Duration remainingTime, Duration totalDuration, int? id, String? name, String? description, String? status,@JsonKey(name: 'country_code') String? countryCode,@JsonKey(name: 'starts_at') DateTime? startsAt,@JsonKey(name: 'ends_at') DateTime? endsAt,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt,@JsonKey(name: 'selected_category') CampaignCategory? selectedCategory,@JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic) String? campaignSalonId,@JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic) String? salonId,@JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic) String? organizationId,@JsonKey(name: 'campaign_salon_status') String? campaignSalonStatus
+ bool enabled, CampaignType type, Duration remainingTime, Duration totalDuration,@JsonKey(fromJson: _nullableStringFromDynamic) String? id, String? name, String? description, String? status,@JsonKey(name: 'country_code') String? countryCode,@JsonKey(name: 'starts_at') DateTime? startsAt,@JsonKey(name: 'ends_at') DateTime? endsAt,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt,@JsonKey(name: 'selected_category') CampaignCategory? selectedCategory,@JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic) String? campaignSalonId,@JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic) String? salonId,@JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic) String? organizationId,@JsonKey(name: 'campaign_salon_status') String? campaignSalonStatus
 });
 
 
@@ -969,7 +969,7 @@ as bool,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_n
 as CampaignType,remainingTime: null == remainingTime ? _self.remainingTime : remainingTime // ignore: cast_nullable_to_non_nullable
 as Duration,totalDuration: null == totalDuration ? _self.totalDuration : totalDuration // ignore: cast_nullable_to_non_nullable
 as Duration,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String?,countryCode: freezed == countryCode ? _self.countryCode : countryCode // ignore: cast_nullable_to_non_nullable
@@ -1079,7 +1079,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enabled,  CampaignType type,  Duration remainingTime,  Duration totalDuration,  int? id,  String? name,  String? description,  String? status, @JsonKey(name: 'country_code')  String? countryCode, @JsonKey(name: 'starts_at')  DateTime? startsAt, @JsonKey(name: 'ends_at')  DateTime? endsAt, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt, @JsonKey(name: 'selected_category')  CampaignCategory? selectedCategory, @JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic)  String? campaignSalonId, @JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic)  String? salonId, @JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic)  String? organizationId, @JsonKey(name: 'campaign_salon_status')  String? campaignSalonStatus)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enabled,  CampaignType type,  Duration remainingTime,  Duration totalDuration, @JsonKey(fromJson: _nullableStringFromDynamic)  String? id,  String? name,  String? description,  String? status, @JsonKey(name: 'country_code')  String? countryCode, @JsonKey(name: 'starts_at')  DateTime? startsAt, @JsonKey(name: 'ends_at')  DateTime? endsAt, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt, @JsonKey(name: 'selected_category')  CampaignCategory? selectedCategory, @JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic)  String? campaignSalonId, @JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic)  String? salonId, @JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic)  String? organizationId, @JsonKey(name: 'campaign_salon_status')  String? campaignSalonStatus)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CampaignProfile() when $default != null:
 return $default(_that.enabled,_that.type,_that.remainingTime,_that.totalDuration,_that.id,_that.name,_that.description,_that.status,_that.countryCode,_that.startsAt,_that.endsAt,_that.createdAt,_that.updatedAt,_that.selectedCategory,_that.campaignSalonId,_that.salonId,_that.organizationId,_that.campaignSalonStatus);case _:
@@ -1100,7 +1100,7 @@ return $default(_that.enabled,_that.type,_that.remainingTime,_that.totalDuration
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enabled,  CampaignType type,  Duration remainingTime,  Duration totalDuration,  int? id,  String? name,  String? description,  String? status, @JsonKey(name: 'country_code')  String? countryCode, @JsonKey(name: 'starts_at')  DateTime? startsAt, @JsonKey(name: 'ends_at')  DateTime? endsAt, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt, @JsonKey(name: 'selected_category')  CampaignCategory? selectedCategory, @JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic)  String? campaignSalonId, @JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic)  String? salonId, @JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic)  String? organizationId, @JsonKey(name: 'campaign_salon_status')  String? campaignSalonStatus)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enabled,  CampaignType type,  Duration remainingTime,  Duration totalDuration, @JsonKey(fromJson: _nullableStringFromDynamic)  String? id,  String? name,  String? description,  String? status, @JsonKey(name: 'country_code')  String? countryCode, @JsonKey(name: 'starts_at')  DateTime? startsAt, @JsonKey(name: 'ends_at')  DateTime? endsAt, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt, @JsonKey(name: 'selected_category')  CampaignCategory? selectedCategory, @JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic)  String? campaignSalonId, @JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic)  String? salonId, @JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic)  String? organizationId, @JsonKey(name: 'campaign_salon_status')  String? campaignSalonStatus)  $default,) {final _that = this;
 switch (_that) {
 case _CampaignProfile():
 return $default(_that.enabled,_that.type,_that.remainingTime,_that.totalDuration,_that.id,_that.name,_that.description,_that.status,_that.countryCode,_that.startsAt,_that.endsAt,_that.createdAt,_that.updatedAt,_that.selectedCategory,_that.campaignSalonId,_that.salonId,_that.organizationId,_that.campaignSalonStatus);case _:
@@ -1120,7 +1120,7 @@ return $default(_that.enabled,_that.type,_that.remainingTime,_that.totalDuration
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enabled,  CampaignType type,  Duration remainingTime,  Duration totalDuration,  int? id,  String? name,  String? description,  String? status, @JsonKey(name: 'country_code')  String? countryCode, @JsonKey(name: 'starts_at')  DateTime? startsAt, @JsonKey(name: 'ends_at')  DateTime? endsAt, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt, @JsonKey(name: 'selected_category')  CampaignCategory? selectedCategory, @JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic)  String? campaignSalonId, @JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic)  String? salonId, @JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic)  String? organizationId, @JsonKey(name: 'campaign_salon_status')  String? campaignSalonStatus)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enabled,  CampaignType type,  Duration remainingTime,  Duration totalDuration, @JsonKey(fromJson: _nullableStringFromDynamic)  String? id,  String? name,  String? description,  String? status, @JsonKey(name: 'country_code')  String? countryCode, @JsonKey(name: 'starts_at')  DateTime? startsAt, @JsonKey(name: 'ends_at')  DateTime? endsAt, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'updated_at')  DateTime? updatedAt, @JsonKey(name: 'selected_category')  CampaignCategory? selectedCategory, @JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic)  String? campaignSalonId, @JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic)  String? salonId, @JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic)  String? organizationId, @JsonKey(name: 'campaign_salon_status')  String? campaignSalonStatus)?  $default,) {final _that = this;
 switch (_that) {
 case _CampaignProfile() when $default != null:
 return $default(_that.enabled,_that.type,_that.remainingTime,_that.totalDuration,_that.id,_that.name,_that.description,_that.status,_that.countryCode,_that.startsAt,_that.endsAt,_that.createdAt,_that.updatedAt,_that.selectedCategory,_that.campaignSalonId,_that.salonId,_that.organizationId,_that.campaignSalonStatus);case _:
@@ -1135,7 +1135,7 @@ return $default(_that.enabled,_that.type,_that.remainingTime,_that.totalDuration
 @JsonSerializable()
 
 class _CampaignProfile implements CampaignProfile {
-  const _CampaignProfile({required this.enabled, required this.type, required this.remainingTime, required this.totalDuration, this.id, this.name, this.description, this.status, @JsonKey(name: 'country_code') this.countryCode, @JsonKey(name: 'starts_at') this.startsAt, @JsonKey(name: 'ends_at') this.endsAt, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt, @JsonKey(name: 'selected_category') this.selectedCategory, @JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic) this.campaignSalonId, @JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic) this.salonId, @JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic) this.organizationId, @JsonKey(name: 'campaign_salon_status') this.campaignSalonStatus});
+  const _CampaignProfile({required this.enabled, required this.type, required this.remainingTime, required this.totalDuration, @JsonKey(fromJson: _nullableStringFromDynamic) this.id, this.name, this.description, this.status, @JsonKey(name: 'country_code') this.countryCode, @JsonKey(name: 'starts_at') this.startsAt, @JsonKey(name: 'ends_at') this.endsAt, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'updated_at') this.updatedAt, @JsonKey(name: 'selected_category') this.selectedCategory, @JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic) this.campaignSalonId, @JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic) this.salonId, @JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic) this.organizationId, @JsonKey(name: 'campaign_salon_status') this.campaignSalonStatus});
   factory _CampaignProfile.fromJson(Map<String, dynamic> json) => _$CampaignProfileFromJson(json);
 
 /// existing convenience values used by UI logic
@@ -1144,7 +1144,7 @@ class _CampaignProfile implements CampaignProfile {
 @override final  Duration remainingTime;
 @override final  Duration totalDuration;
 // full payload fields (optional)
-@override final  int? id;
+@override@JsonKey(fromJson: _nullableStringFromDynamic) final  String? id;
 @override final  String? name;
 @override final  String? description;
 @override final  String? status;
@@ -1192,7 +1192,7 @@ abstract mixin class _$CampaignProfileCopyWith<$Res> implements $CampaignProfile
   factory _$CampaignProfileCopyWith(_CampaignProfile value, $Res Function(_CampaignProfile) _then) = __$CampaignProfileCopyWithImpl;
 @override @useResult
 $Res call({
- bool enabled, CampaignType type, Duration remainingTime, Duration totalDuration, int? id, String? name, String? description, String? status,@JsonKey(name: 'country_code') String? countryCode,@JsonKey(name: 'starts_at') DateTime? startsAt,@JsonKey(name: 'ends_at') DateTime? endsAt,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt,@JsonKey(name: 'selected_category') CampaignCategory? selectedCategory,@JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic) String? campaignSalonId,@JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic) String? salonId,@JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic) String? organizationId,@JsonKey(name: 'campaign_salon_status') String? campaignSalonStatus
+ bool enabled, CampaignType type, Duration remainingTime, Duration totalDuration,@JsonKey(fromJson: _nullableStringFromDynamic) String? id, String? name, String? description, String? status,@JsonKey(name: 'country_code') String? countryCode,@JsonKey(name: 'starts_at') DateTime? startsAt,@JsonKey(name: 'ends_at') DateTime? endsAt,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'updated_at') DateTime? updatedAt,@JsonKey(name: 'selected_category') CampaignCategory? selectedCategory,@JsonKey(name: 'campaign_salon_id', fromJson: _nullableStringFromDynamic) String? campaignSalonId,@JsonKey(name: 'salon_id', fromJson: _nullableStringFromDynamic) String? salonId,@JsonKey(name: 'organization_id', fromJson: _nullableStringFromDynamic) String? organizationId,@JsonKey(name: 'campaign_salon_status') String? campaignSalonStatus
 });
 
 
@@ -1216,7 +1216,7 @@ as bool,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_n
 as CampaignType,remainingTime: null == remainingTime ? _self.remainingTime : remainingTime // ignore: cast_nullable_to_non_nullable
 as Duration,totalDuration: null == totalDuration ? _self.totalDuration : totalDuration // ignore: cast_nullable_to_non_nullable
 as Duration,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String?,countryCode: freezed == countryCode ? _self.countryCode : countryCode // ignore: cast_nullable_to_non_nullable

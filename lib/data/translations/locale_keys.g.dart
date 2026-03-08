@@ -1724,6 +1724,10 @@ abstract class  LocaleKeys {
   static const campaign_packages = 'campaign.packages';
   static const campaign_you_must_select_a_package = 'campaign.you_must_select_a_package';
   static const campaign_you_have_already_subscribed_to_this_package = 'campaign.you_have_already_subscribed_to_this_package';
+  static const campaign_campaign_subscribed_success = 'campaign.campaign_subscribed_success';
+  static const campaign_campaign_participating_branches = 'campaign.campaign_participating_branches';
+  static const campaign_campaign_unsubscribe_instruction = 'campaign.campaign_unsubscribe_instruction';
+  static const campaign_set_address = 'campaign.set_address';
   static const campaign_package_on_us = 'campaign.package_on_us';
   static const campaign_package_half_on_us = 'campaign.package_half_on_us';
   static const campaign_package_savings = 'campaign.package_savings';

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -16,7 +17,9 @@ class CampaignRepository extends AbstractRepository {
     required super.userId,
   });
 
-  Future<Either<ApiException, CampaignProfile>> getProfile() async {
+  Future<Either<ApiException, CampaignProfile>> getProfile({
+    String? salonId,
+  }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
@@ -30,6 +33,9 @@ class CampaignRepository extends AbstractRepository {
 
       final Response<dynamic> response = await apiBaseHelper.get(
         endpoint: Endpoints.campaign,
+        headers: <String, dynamic>{
+          if (salonId != null) AppStrings.xSalonIdHeader: salonId,
+        },
       );
 
       if (response.isSuccessful && response.data != null) {
@@ -92,11 +98,7 @@ class CampaignRepository extends AbstractRepository {
         final List<dynamic> list =
             response.data['data'] as List<dynamic>? ?? <dynamic>[];
         final List<AvailableCampaign> campaigns = list
-            .map(
-              (e) => AvailableCampaign.fromJson(
-                e as Map<String, dynamic>,
-              ),
-            )
+            .map((e) => AvailableCampaign.fromJson(e as Map<String, dynamic>))
             .toList();
         return Right<ApiException, List<AvailableCampaign>>(campaigns);
       } else {
@@ -179,10 +181,26 @@ class CampaignRepository extends AbstractRepository {
   Future<Either<ApiException, CampaignProfile>> subscribeToCategory({
     required String campaignId,
     required String categoryId,
+    String? salonId,
     String? cityId,
     String? districtId,
   }) async {
     final String endpoint = '${Endpoints.campaign}/join';
+
+    // return Right<ApiException, CampaignProfile>(CampaignProfile(
+    //   id: 'mock',
+    //   enabled: true,
+    //   type: .premium,
+    //   remainingTime: const Duration(days: 30),
+    //   totalDuration: const Duration(days: 30),
+    // ));
+
+    // return Left<ApiException, CampaignProfile>(
+    //   UnknownException(
+    //     url: endpoint,
+    //     message: 'Subscription is disabled in demo',
+    //   ),
+    // );
 
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
@@ -197,6 +215,9 @@ class CampaignRepository extends AbstractRepository {
 
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
+        headers: <String, dynamic>{
+          if (salonId != null) AppStrings.xSalonIdHeader: salonId,
+        },
         body: <String, String>{
           'campaign_id': campaignId,
           'campaign_category_id': categoryId,

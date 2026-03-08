@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -23,6 +24,7 @@ import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -232,6 +234,368 @@ class _CampaignViewState extends State<CampaignView> {
 
     searchController.dispose();
     return result as _PromoHighlightsSelection?;
+  }
+
+  List<CampaignOrganizationBranch> _branchCandidates(
+    CampaignState state, {
+    required bool showOnlyMissingProfiles,
+  }) {
+    final String currentSalonId = appServices.salon?.id ?? '';
+    return state.organizationBranches.where((CampaignOrganizationBranch entry) {
+      if (!showOnlyMissingProfiles) {
+        return true;
+      }
+
+      return entry.salon.id != currentSalonId && !entry.hasCampaignProfile;
+    }).toList();
+  }
+
+  Future<void> _handleSubscribeCampaign(
+    BuildContext context, {
+    required String categoryId,
+  }) async {
+    final CampaignCubit cubit = context.read<CampaignCubit>();
+    final String? err = await cubit.subscribeCampaign(categoryId);
+
+    if (!context.mounted) {
+      return;
+    }
+
+    if (cubit.state.requiresLocationSetup) {
+      cubit.clearRequiresLocationSetup();
+      await _showBranchSubscriptionSheet(
+        context,
+        categoryId: categoryId,
+        showOnlyMissingProfiles: false,
+      );
+      return;
+    }
+
+    if (err != null && context.mounted) {
+      CustomSnackBar.error(context, message: err);
+    }
+  }
+
+  Future<void> _subscribeBranchFromSheet(
+    BuildContext context, {
+    required BuildContext sheetContext,
+    required CampaignOrganizationBranch branch,
+    required String categoryId,
+  }) async {
+    if (branch.hasCampaignProfile || branch.salon.id.isBlank) {
+      return;
+    }
+
+    final LocationSelectionResult? location = await LocationSelectionSheet.pick(
+      context,
+      countryCode:
+          branch.salon.countryCode ?? branch.salon.placeGeometry?.countryCode,
+      existingPlaceGeometry: branch.salon.placeGeometry,
+    );
+
+    if (!context.mounted || location == null) {
+      return;
+    }
+
+    final String? err = await context.read<CampaignCubit>().subscribeCampaign(
+      categoryId,
+      salonID: branch.salon.id,
+      cityId: location.city.id,
+      districtId: location.neighborhood.id,
+    );
+
+    if (!context.mounted) {
+      return;
+    }
+
+    if (err != null) {
+      // use the sheet context rather than the tile's context, otherwise
+      // the snack bar helper may attempt to measure a SliverList and crash
+      // (see flutter error about size getter on SliverList).
+      CustomSnackBar.error(sheetContext, message: err);
+      return;
+    }
+
+    // if (sheetContext.mounted) {
+    //   sheetContext.appRouter.maybePop();
+    // }
+  }
+
+  Future<void> _showBranchSubscriptionSheet(
+    BuildContext context, {
+    required String categoryId,
+    required bool showOnlyMissingProfiles,
+  }) async {
+    final CampaignCubit cubit = context.read<CampaignCubit>();
+    if (cubit.state.organizationBranchesStatus == RequestStatus.initial) {
+      cubit.loadOrganizationBranchCampaigns();
+    }
+
+    // determine height based on how many branches we already have; even if
+    // the list will update later this gives a reasonable default that keeps
+    // small lists from filling the screen.
+    const double baseHeight = 200; // header and padding
+    const double itemHeight = 80; // approximate per-branch row
+    final int count = cubit.state.organizationBranches.length;
+    final double maxHeight = context.mediaQuery.size.height * 0.72;
+    final double computedHeight = math.min(
+      maxHeight,
+      baseHeight + count * itemHeight,
+    );
+
+    await CustomBottomSheet.show(
+      context,
+      height: computedHeight,
+      title: LocaleKeys.campaign_campaign_participating_branches.tr(),
+      widget: (BuildContext sheetContext) => BlocProvider<CampaignCubit>.value(
+        value: cubit,
+        child: BlocBuilder<CampaignCubit, CampaignState>(
+          buildWhen: (CampaignState previous, CampaignState current) =>
+              previous.organizationBranches != current.organizationBranches ||
+              previous.organizationBranchesStatus !=
+                  current.organizationBranchesStatus ||
+              previous.organizationBranchesErrorMessage !=
+                  current.organizationBranchesErrorMessage ||
+              previous.subscribingSalonId != current.subscribingSalonId ||
+              previous.status != current.status,
+          builder: (BuildContext context, CampaignState state) {
+            final TextTheme textTheme = context.textTheme;
+            final List<CampaignOrganizationBranch> branches = _branchCandidates(
+              state,
+              showOnlyMissingProfiles: false,
+            );
+
+            if (state.organizationBranchesStatus.isLoading &&
+                branches.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            if (state.organizationBranchesStatus.isFailure &&
+                branches.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        state.organizationBranchesErrorMessage ??
+                            LocaleKeys.error_happened.tr(),
+                        style: textTheme.bodyMedium?.copyWith(color: kRedColor),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: cubit.loadOrganizationBranchCampaigns,
+                        child: Text(LocaleKeys.retry.tr()),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            if (branches.isEmpty) {
+              return Center(
+                child: Text(
+                  LocaleKeys.no_other_branches.tr(),
+                  style: textTheme.bodyMedium,
+                ),
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    LocaleKeys.campaign_campaign_unsubscribe_instruction.tr(),
+                    style: textTheme.bodyMedium,
+                  ),
+                ),
+                if (state.organizationBranchesErrorMessage.isNotBlank)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      state.organizationBranchesErrorMessage!,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: kOrangeColor,
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: ListView.separated(
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: branches.length,
+                    separatorBuilder: (_, __) => kGap14,
+                    itemBuilder: (BuildContext context, int index) {
+                      final CampaignOrganizationBranch branch = branches[index];
+                      final bool isLoading =
+                          state.status.isLoading &&
+                          state.subscribingSalonId == branch.salon.id;
+                      final bool isDisabled =
+                          branch.hasCampaignProfile || isLoading;
+                      final String branchAddress =
+                          branch.salon.placeGeometry?.addressAr
+                                  ?.trim()
+                                  .isNotEmpty ==
+                              true
+                          ? branch.salon.placeGeometry!.addressAr!.trim()
+                          : branch.salon.placeGeometry?.address?.trim() ?? '';
+
+                      return Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: kDefaultRadius,
+                          onTap: isDisabled
+                              ? null
+                              : () async {
+                                  await _subscribeBranchFromSheet(
+                                    context,
+                                    sheetContext: sheetContext,
+                                    branch: branch,
+                                    categoryId: categoryId,
+                                  );
+                                },
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              borderRadius: kDefaultRadius,
+                              border: Border.all(
+                                color: kBlackColor700.withValues(alpha: 0.2),
+                              ),
+                              color: kWhiteColor,
+                            ),
+                            child: Row(
+                              spacing: 12,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: <Widget>[
+                                CircleAvatar(
+                                  radius: 24,
+                                  backgroundColor: kLighterGrayColor,
+                                  backgroundImage:
+                                      branch.salon.imagePath.isNotBlank
+                                      ? CachedNetworkImageProvider(
+                                          branch.salon.imagePath!,
+                                        )
+                                      : null,
+                                  child: branch.salon.imagePath.isBlank
+                                      ? const Icon(
+                                          Icons.storefront,
+                                          color: kBlackColor,
+                                        )
+                                      : null,
+                                ),
+
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        branch.salon.name,
+                                        style: textTheme.titleMedium,
+                                      ),
+                                      if (branchAddress.isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 4,
+                                          ),
+                                          child: Text(
+                                            branchAddress,
+                                            style: textTheme.bodyMedium
+                                                ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                ),
+                                          ),
+                                        ),
+                                      const SizedBox(height: 8),
+
+                                      if (branch.fetchStatus.isFailure &&
+                                          branch.errorMessage.isNotBlank)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 8,
+                                          ),
+                                          child: Text(
+                                            branch.errorMessage!,
+                                            style: textTheme.bodySmall
+                                                ?.copyWith(color: kRedColor),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+
+                                isLoading
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : branch.hasLocationSelection
+                                    ? Icon(
+                                        branch.hasCampaignProfile
+                                            ? Icons.check_circle
+                                            : Icons.chevron_right,
+                                        color: branch.hasCampaignProfile
+                                            ? kPrimaryColor
+                                            : kBlackColor,
+                                      )
+                                    : Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: kOrangeColor.withValues(
+                                            alpha: 0.1,
+                                          ),
+                                          border: Border.all(
+                                            color: kOrangeColor,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            100,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          spacing: 6,
+                                          children: <Widget>[
+                                            LoadingAnimationWidget.beat(
+                                              color: kOrangeColor,
+                                              size: 12,
+                                            ),
+
+                                            Text(
+                                              LocaleKeys
+                                                  .campaign_location_required_title
+                                                  .tr(),
+                                              style: textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color: kOrangeColor,
+                                                    fontSize: 10,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _onCancel(BuildContext context) async {
@@ -844,10 +1208,16 @@ class _CampaignViewState extends State<CampaignView> {
               salonId: appServices.salon?.id ?? '',
               userId: appServices.user?.id ?? '',
             );
+            final SalonRepository salonRepo = SalonRepository(
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              salonId: appServices.salon?.id ?? '',
+              userId: appServices.user?.id ?? '',
+            );
             return CampaignCubit(
               repo,
               statsRepo,
               servicesRepo,
+              salonRepo,
               GetIt.I<UserSettingsCubit>(),
             )..reloadModule();
           },
@@ -1905,74 +2275,88 @@ class _CampaignViewState extends State<CampaignView> {
                       previous.selectedCategoryId !=
                           current.selectedCategoryId ||
                       previous.cancelStatus != current.cancelStatus ||
-                      previous.changeTypeStatus != current.changeTypeStatus,
+                      previous.changeTypeStatus != current.changeTypeStatus ||
+                      previous.organizationBranches !=
+                          current.organizationBranches ||
+                      previous.organizationBranchesStatus !=
+                          current.organizationBranchesStatus,
                   builder: (BuildContext context, CampaignState state) {
                     final CampaignProfile? profile = state.profile;
                     final bool hasProfile = profile != null && profile.enabled;
+                    final List<CampaignOrganizationBranch>
+                    otherBranchesWithoutProfile = _branchCandidates(
+                      state,
+                      showOnlyMissingProfiles: true,
+                    );
+
+                    if (hasProfile && otherBranchesWithoutProfile.isEmpty) {
+                      return kEmptyWidget;
+                    }
 
                     return SafeArea(
                       minimum: const EdgeInsets.symmetric(horizontal: 16),
-                      child: hasProfile
-                          ? kEmptyWidget
-                          : IndicatorButton(
-                              isEnabled: profile?.type != CampaignType.premium,
-                              onPressed: () async {
-                                if (state.selectedCategoryId.isBlank) {
-                                  CustomSnackBar.warning(
-                                    context,
-                                    message: LocaleKeys
-                                        .campaign_you_must_select_a_package
-                                        .tr(),
-                                  );
-                                  return;
-                                }
-                                if (state.changeTypeStatus.isLoading ||
-                                    state.cancelStatus.isLoading) {
-                                  return;
-                                }
-                                logger.i(
-                                  'Subscribing to campaign with category id: ${state.selectedCategoryId}',
-                                );
-                                final String? err = await context
-                                    .read<CampaignCubit>()
-                                    .subscribeCampaign(
-                                      state.selectedCategoryId ?? '',
-                                    );
-                                if (!context.mounted) return;
-                                final CampaignCubit cubit = context
-                                    .read<CampaignCubit>();
-                                if (cubit.state.requiresLocationSetup) {
-                                  cubit.clearRequiresLocationSetup();
-                                  final LocationSelectionResult? location =
-                                      await LocationSelectionSheet.pick(
-                                        context,
-                                      );
-                                  if (!context.mounted) return;
-                                  if (location != null) {
-                                    final String? retryErr = await context
-                                        .read<CampaignCubit>()
-                                        .subscribeCampaign(
-                                          state.selectedCategoryId ?? '',
-                                          cityId: location.city.id,
-                                          districtId: location.neighborhood.id,
+                      child:
+                          (!hasProfile ||
+                              otherBranchesWithoutProfile.isNotEmpty)
+                          ? !hasProfile
+                                ? IndicatorButton(
+                                    isEnabled:
+                                        profile?.type != CampaignType.premium,
+                                    onPressed: () async {
+                                      if (state.selectedCategoryId.isBlank) {
+                                        CustomSnackBar.warning(
+                                          context,
+                                          message: LocaleKeys
+                                              .campaign_you_must_select_a_package
+                                              .tr(),
                                         );
-                                    if (!context.mounted) return;
-                                    if (retryErr != null) {
-                                      CustomSnackBar.error(
-                                        context,
-                                        message: retryErr,
+                                        return;
+                                      }
+                                      if (state.changeTypeStatus.isLoading ||
+                                          state.cancelStatus.isLoading) {
+                                        return;
+                                      }
+                                      logger.i(
+                                        'Subscribing to campaign with category id: ${state.selectedCategoryId}',
                                       );
-                                    }
-                                  }
-                                } else if (err != null) {
-                                  CustomSnackBar.error(context, message: err);
-                                }
-                              },
-                              isLoading:
-                                  state.changeTypeStatus.isLoading ||
-                                  state.status.isLoading,
-                              text: LocaleKeys.campaign_subscribe.tr(),
-                            ),
+                                      await _handleSubscribeCampaign(
+                                        context,
+                                        categoryId:
+                                            state.selectedCategoryId ?? '',
+                                      );
+                                    },
+                                    isLoading:
+                                        state.changeTypeStatus.isLoading ||
+                                        state.status.isLoading,
+                                    text: LocaleKeys.campaign_subscribe.tr(),
+                                  )
+                                : OutlinedButton.icon(
+                                    style: kElevatedOutlinedButtonTheme,
+                                    onPressed: () async {
+                                      if (state.selectedCategoryId.isBlank) {
+                                        CustomSnackBar.warning(
+                                          context,
+                                          message: LocaleKeys
+                                              .campaign_you_must_select_a_package
+                                              .tr(),
+                                        );
+                                        return;
+                                      }
+                                      await _showBranchSubscriptionSheet(
+                                        context,
+                                        categoryId:
+                                            state.selectedCategoryId ?? '',
+                                        showOnlyMissingProfiles: true,
+                                      );
+                                    },
+                                    icon: const Icon(Icons.storefront),
+                                    label: Text(
+                                      LocaleKeys
+                                          .campaign_campaign_participating_branches
+                                          .tr(),
+                                    ),
+                                  )
+                          : kEmptyWidget,
                     );
                   },
                 ),

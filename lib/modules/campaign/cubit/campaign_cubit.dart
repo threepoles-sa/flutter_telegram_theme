@@ -7,6 +7,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show kIsWeb; // for platform detection
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:get_thumbnail_video/index.dart';
 import 'package:get_thumbnail_video/video_thumbnail.dart';
 import 'package:http/http.dart' as http;
@@ -14,13 +15,18 @@ import 'package:metadata_fetch/metadata_fetch.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/services/feature_control.dart';
+import 'package:sharik_app_core/data/extensions/organization_list_extension.dart';
+import 'package:sharik_app_core/data/models/organization.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:three_poles_core_app/data.dart';
@@ -32,6 +38,7 @@ class CampaignCubit extends Cubit<CampaignState> {
   final CampaignRepository _repository;
   final ReportRepository _reportRepository;
   final ServicesRepository _servicesRepository;
+  final SalonRepository _salonRepository;
   final UserSettingsCubit _userSettingsCubit;
   Timer? _timer;
 
@@ -39,6 +46,7 @@ class CampaignCubit extends Cubit<CampaignState> {
     this._repository,
     this._reportRepository,
     this._servicesRepository,
+    this._salonRepository,
     this._userSettingsCubit,
   ) : super(const CampaignState());
 
@@ -72,7 +80,145 @@ class CampaignCubit extends Cubit<CampaignState> {
     loadAvailableCampaigns(),
     loadMediaRequest(),
     loadHighlightOptions(),
+    loadOrganizationBranchCampaigns(),
   ]);
+
+  Future<String?> loadOrganizationBranchCampaigns() async {
+    emit(
+      state.copyWith(
+        organizationBranchesStatus: RequestStatus.loading,
+        organizationBranchesErrorMessage: null,
+        organizationBranches: const <CampaignOrganizationBranch>[],
+      ),
+    );
+
+    final AppServices appServices = GetIt.I<AppServices>();
+    final String currentSalonId = appServices.salon?.id ?? '';
+    final String? currentOrganizationId = appServices.salon?.organizationId;
+
+    if (currentSalonId.isEmpty) {
+      emit(
+        state.copyWith(
+          organizationBranchesStatus: RequestStatus.success,
+          organizationBranches: const <CampaignOrganizationBranch>[],
+        ),
+      );
+      return null;
+    }
+
+    final Either<ApiException, List<Organization>> organizationsResult =
+        await _salonRepository.getOrganizations();
+
+    String? error;
+    await organizationsResult.fold(
+      (ApiException e) async {
+        error = e.message.toString();
+        emit(
+          state.copyWith(
+            organizationBranchesStatus: RequestStatus.failure,
+            organizationBranchesErrorMessage: error,
+          ),
+        );
+      },
+      (List<Organization> organizations) async {
+        final Organization? currentOrganization =
+            organizations.firstWhereOrNull(
+              (Organization organization) =>
+                  organization.id == currentOrganizationId,
+            ) ??
+            organizations.activeOrganization(currentSalonId);
+
+        final List<Salon> branches =
+            currentOrganization?.salons
+                .where((Salon salon) => (salon.id ?? '').isNotEmpty)
+                .toList() ??
+            <Salon>[];
+
+        if (branches.isEmpty) {
+          emit(
+            state.copyWith(
+              organizationBranchesStatus: RequestStatus.success,
+              organizationBranches: const <CampaignOrganizationBranch>[],
+            ),
+          );
+          return;
+        }
+
+        List<CampaignOrganizationBranch> entries = branches
+            .map(
+              (Salon salon) => CampaignOrganizationBranch(
+                salon: salon,
+                fetchStatus: RequestStatus.loading,
+              ),
+            )
+            .toList();
+
+        emit(state.copyWith(organizationBranches: entries));
+
+        String? firstBranchError;
+        for (final Salon salon in branches) {
+          final Either<ApiException, CampaignProfile> profileResult =
+              await _repository.getProfile(salonId: salon.id);
+
+          if (isClosed) {
+            return;
+          }
+
+          profileResult.fold(
+            (ApiException e) {
+              final bool hasNoCampaignProfile = e.statusNumber == 404;
+              if (!hasNoCampaignProfile) {
+                firstBranchError ??= e.message.toString();
+              }
+
+              entries = _replaceOrganizationBranch(
+                entries,
+                CampaignOrganizationBranch(
+                  salon: salon,
+                  fetchStatus: hasNoCampaignProfile
+                      ? RequestStatus.success
+                      : RequestStatus.failure,
+                  errorMessage: hasNoCampaignProfile ? null : e.message,
+                ),
+              );
+            },
+            (CampaignProfile profile) {
+              entries = _replaceOrganizationBranch(
+                entries,
+                CampaignOrganizationBranch(
+                  salon: salon,
+                  profile: profile,
+                  fetchStatus: RequestStatus.success,
+                ),
+              );
+            },
+          );
+
+          emit(state.copyWith(organizationBranches: entries));
+        }
+
+        emit(
+          state.copyWith(
+            organizationBranchesStatus: RequestStatus.success,
+            organizationBranches: entries,
+            organizationBranchesErrorMessage: firstBranchError,
+          ),
+        );
+      },
+    );
+
+    return error;
+  }
+
+  List<CampaignOrganizationBranch> _replaceOrganizationBranch(
+    List<CampaignOrganizationBranch> entries,
+    CampaignOrganizationBranch updated,
+  ) => entries
+      .map(
+        (CampaignOrganizationBranch entry) =>
+            entry.salon.id == updated.salon.id ? updated : entry,
+      )
+      .toList();
 
   Future<String?> loadHighlightOptions() async {
     emit(
@@ -209,10 +355,18 @@ class CampaignCubit extends Cubit<CampaignState> {
   /// responds with 409 the state will emit [requiresLocationSetup]=true.
   Future<String?> subscribeCampaign(
     String categoryId, {
+    String? salonID,
     String? cityId,
     String? districtId,
   }) async {
-    emit(state.copyWith(status: RequestStatus.loading));
+    emit(
+      state.copyWith(
+        status: RequestStatus.loading,
+        errorMessage: null,
+        requiresLocationSetup: false,
+        subscribingSalonId: salonID,
+      ),
+    );
 
     // Determine campaign id from available campaigns in state.  Use empty
     // string if none are present; API will treat that as an error if it
@@ -228,7 +382,11 @@ class CampaignCubit extends Cubit<CampaignState> {
           state.availableCampaigns!.isEmpty) {
         final String error = LocaleKeys.campaign_no_campaigns_available.tr();
         emit(
-          state.copyWith(status: RequestStatus.failure, errorMessage: error),
+          state.copyWith(
+            status: RequestStatus.failure,
+            errorMessage: error,
+            clearSubscribingSalonId: true,
+          ),
         );
         return error;
       } else {
@@ -238,7 +396,11 @@ class CampaignCubit extends Cubit<CampaignState> {
         if (campaignId.isEmpty) {
           final String error = LocaleKeys.campaign_no_campaigns_available.tr();
           emit(
-            state.copyWith(status: RequestStatus.failure, errorMessage: error),
+            state.copyWith(
+              status: RequestStatus.failure,
+              errorMessage: error,
+              clearSubscribingSalonId: true,
+            ),
           );
           return error;
         }
@@ -249,6 +411,7 @@ class CampaignCubit extends Cubit<CampaignState> {
         .subscribeToCategory(
           campaignId: campaignId,
           categoryId: categoryId,
+          salonId: salonID,
           cityId: cityId,
           districtId: districtId,
         );
@@ -260,6 +423,7 @@ class CampaignCubit extends Cubit<CampaignState> {
             state.copyWith(
               status: RequestStatus.failure,
               requiresLocationSetup: true,
+              clearSubscribingSalonId: true,
             ),
           );
         } else {
@@ -269,16 +433,22 @@ class CampaignCubit extends Cubit<CampaignState> {
               status: RequestStatus.failure,
               errorMessage: error,
               requiresLocationSetup: false,
+              clearSubscribingSalonId: true,
             ),
           );
         }
       },
-      (CampaignProfile updated) {
-        reloadModule();
-        _setProfileAndStartTimer(
-          status: RequestStatus.success,
-          profile: updated,
-        );
+      (CampaignProfile _) async {
+        await reloadModule();
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              status: RequestStatus.success,
+              requiresLocationSetup: false,
+              clearSubscribingSalonId: true,
+            ),
+          );
+        }
       },
     );
     return error;
