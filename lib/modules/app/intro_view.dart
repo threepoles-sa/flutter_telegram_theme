@@ -420,6 +420,8 @@ class _IntroViewState extends State<IntroView>
     final Dio dio = Dio(
       BaseOptions(
         baseUrl: Env.apiUrl,
+        connectTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 8),
         headers: <String, String?>{
           'Accept': 'application/x.salon.v1+json',
           'Connection': 'keep-alive',
@@ -444,16 +446,18 @@ class _IntroViewState extends State<IntroView>
       }
     }
 
+    // Use application support directory for cache persistence — unlike
+    // getTemporaryDirectory(), the OS does not clear this between sessions.
+    final String? cacheDirPath = kIsWeb
+        ? null
+        : await getApplicationSupportDirectory().then((Directory d) => d.path);
+
     final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
       cacheOptions: CacheOptions(
-        maxStale: const Duration(minutes: 10),
-        store: HiveCacheStore(
-          kIsWeb
-              ? null
-              : await getTemporaryDirectory().then(
-                  (Directory result) => result.path,
-                ),
-        ),
+        // 24 hours: ensures stale cached user/salon data is served on broken-
+        // network startup even if the user hasn't opened the app for a while.
+        maxStale: const Duration(hours: 24),
+        store: HiveCacheStore(cacheDirPath),
         policy: CachePolicy.request,
       ),
       dio: dio,
