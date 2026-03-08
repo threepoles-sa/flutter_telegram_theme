@@ -1699,6 +1699,7 @@
     "activate_subscription": "Activate subscription",
     "packages": "Eid campaign packages",
     "you_must_select_a_package": "Bir paket seçmelisiniz",
+    "you_must_select_at_least_one_service": "En az bir hizmet seçmelisiniz",
     "you_have_already_subscribed_to_this_package": "Bu pakete zaten abone oldunuz",
     "campaign_subscribed_success": "Kampanyaya abone olundu",
     "campaign_participating_branches": "Katılan şubeler",

@@ -1701,6 +1701,7 @@
     "activate_subscription": "Activate subscription",
     "packages": "Eid campaign packages",
     "you_must_select_a_package": "آپ کو ایک پیکیج منتخب کرنا ہوگا",
+    "you_must_select_at_least_one_service": "آپ کو کم از کم ایک سروس منتخب کرنا ہوگی",
     "you_have_already_subscribed_to_this_package": "آپ پہلے ہی اس پیکیج کو سبسکرائب کر چکے ہیں",
     "campaign_subscribed_success": "مہم میں سبسکرائب ہو گیا",
     "campaign_participating_branches": "شراکت دار شاخیں",

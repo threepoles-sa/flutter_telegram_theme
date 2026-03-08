@@ -312,7 +312,7 @@ class CampaignCubit extends Cubit<CampaignState> {
       ),
       (CampaignProfile updated) {
         emit(const CampaignState());
-        return reloadModule();
+        reloadModule();
       },
     );
     return result;

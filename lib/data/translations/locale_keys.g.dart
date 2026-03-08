@@ -2021,6 +2021,8 @@ abstract class LocaleKeys {
   static const campaign_packages = 'campaign.packages';
   static const campaign_you_must_select_a_package =
       'campaign.you_must_select_a_package';
+  static const campaign_you_must_select_at_least_one_service =
+      'campaign.you_must_select_at_least_one_service';
   static const campaign_you_have_already_subscribed_to_this_package =
       'campaign.you_have_already_subscribed_to_this_package';
   static const campaign_campaign_subscribed_success =

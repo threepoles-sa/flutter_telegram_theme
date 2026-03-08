@@ -1702,6 +1702,7 @@
     "activate_subscription": "Activate subscription",
     "packages": "Eid campaign packages",
     "you_must_select_a_package": "Dapat kang pumili ng package",
+    "you_must_select_at_least_one_service": "Kailangan mong pumili ng kahit isang serbisyo",
     "you_have_already_subscribed_to_this_package": "Naka-subscribe ka na sa package na ito",
     "campaign_subscribed_success": "Na-subscribe sa kampanya",
     "campaign_participating_branches": "Mga sangbahaging sangay",

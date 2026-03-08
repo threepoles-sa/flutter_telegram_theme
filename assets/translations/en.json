@@ -1762,6 +1762,7 @@
     "activate_subscription": "Activate subscription",
     "packages": "Eid campaign packages",
     "you_must_select_a_package": "You must select a package",
+    "you_must_select_at_least_one_service": "You must select at least one service",
     "you_have_already_subscribed_to_this_package": "You have already subscribed to this package",
     "campaign_subscribed_success": "Subscribed to campaign",
     "campaign_participating_branches": "Participating branches",

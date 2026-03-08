@@ -771,7 +771,14 @@ class _CampaignViewState extends State<CampaignView> {
                                           state.highlightsStatus.isLoading
                                           ? null
                                           : !canPickHighlights
-                                          ? null
+                                          ? () {
+                                              CustomSnackBar.warning(
+                                                context,
+                                                message: LocaleKeys
+                                                    .no_services_found
+                                                    .tr(),
+                                              );
+                                            }
                                           : () async {
                                               final _PromoHighlightsSelection?
                                               selection =
@@ -860,6 +867,15 @@ class _CampaignViewState extends State<CampaignView> {
                           isLoading: state.submitMediaRequestStatus.isLoading,
                           onPressed: () async {
                             if (state.submitMediaRequestStatus.isLoading) {
+                              return;
+                            }
+                            if (selectedServices.isEmpty) {
+                              CustomSnackBar.warning(
+                                context,
+                                message: LocaleKeys
+                                    .campaign_you_must_select_at_least_one_service
+                                    .tr(),
+                              );
                               return;
                             }
                             if (!(formKey.currentState?.validate() ?? false)) {
