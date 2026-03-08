@@ -60,6 +60,8 @@
   "direction": "Itinéraire",
   "detail": "Détail",
   "discount": "Réduction",
+  "campaign_discount_amount": "Remise de campagne",
+  "total_payment_exceeds_price": "Paiement total (Dépasse le prix !)",
   "date": "Date",
   "duration": "Durée",
   "favorite": "Favori",

@@ -60,6 +60,8 @@
   "direction": "Yol Tarifi",
   "detail": "Detay",
   "discount": "İndirim",
+  "campaign_discount_amount": "Kampanya İndirimi",
+  "total_payment_exceeds_price": "Toplam Ödeme (Fiyatı Aşıyor!)",
   "date": "Tarih",
   "duration": "Süre",
   "favorite": "Favori",

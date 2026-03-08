@@ -305,6 +305,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           userSettingsCubit.state.userPreferences.defaultPaymentMethod,
       enableNearpayNotifier: enableNearpayNotifier,
       isEdit: true,
+      campaignDiscountAmount: reservation.campaignDiscountAmount,
       onConfirm: (BuildContext sheetContext, Tuple5<PaymentMethod, double, double, bool, bool> result) async {
         // Use a completer to control sheet closing and return flow result
         final Completer<bool> flowCompleter = Completer<bool>();
@@ -1343,6 +1344,20 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                               isDark: getIsDark(),
                                             ),
                                           ],
+                                          if (reservation
+                                                  .campaignDiscountAmount >
+                                              0)
+                                            SimpleTableRow(
+                                              title: LocaleKeys
+                                                  .campaign_discount_amount
+                                                  .tr(),
+                                              valueWidget: MoneyText(
+                                                currency: currency,
+                                                value: reservation
+                                                    .campaignDiscountAmount,
+                                              ),
+                                              isDark: getIsDark(),
+                                            ),
                                           SimpleTableRow(
                                             title: LocaleKeys.tax.tr(),
                                             valueWidget: Text(

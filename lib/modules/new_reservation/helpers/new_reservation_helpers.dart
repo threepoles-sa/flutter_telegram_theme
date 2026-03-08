@@ -919,6 +919,8 @@ final class NewReservationHelpers {
               defaultPaymentMethod: finalReservation.paymentMethod,
               enableNearpayNotifier: enableNearpayNotifier,
               isEdit: isRetrying || isEdit || isConfirm,
+              campaignDiscountAmount:
+                  state.reservation?.campaignDiscountAmount ?? 0,
               onConfirm:
                   (
                     BuildContext sheetContext,
@@ -993,6 +995,8 @@ final class NewReservationHelpers {
                 defaultPaymentMethod: existingReservation.paymentMethod,
                 enableNearpayNotifier: enableNearpayNotifier,
                 isEdit: true,
+                campaignDiscountAmount:
+                    existingReservation.campaignDiscountAmount,
                 onConfirm:
                     (
                       BuildContext sheetContext,
@@ -1495,6 +1499,8 @@ final class NewReservationHelpers {
               defaultPaymentMethod: defaultPaymentMethod,
               enableNearpayNotifier: enableNearpayNotifier,
               isEdit: isEdit || isConfirm,
+              campaignDiscountAmount:
+                  state.reservation?.campaignDiscountAmount ?? 0,
               onConfirm:
                   (
                     BuildContext sheetContext,
@@ -1865,7 +1871,7 @@ final class NewReservationHelpers {
 
                     // Tabs for Services and Packages
                     Padding(
-                      padding: const EdgeInsets.only( bottom: 12.0),
+                      padding: const EdgeInsets.only(bottom: 12.0),
                       child: UnderlineTabs(
                         controller: tabController,
                         fillWidth: true,

@@ -60,6 +60,8 @@
   "direction": "سمت",
   "detail": "تفصیل",
   "discount": "رعایت",
+  "campaign_discount_amount": "مہم کی چھوٹ",
+  "total_payment_exceeds_price": "کل ادائیگی (قیمت سے تجاوز!)",
   "date": "تاریخ",
   "duration": "دورانیہ",
   "favorite": "پسندیدہ",

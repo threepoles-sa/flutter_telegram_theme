@@ -60,6 +60,8 @@
   "direction": "Direksyon",
   "detail": "Detalye",
   "discount": "Diskwento",
+  "campaign_discount_amount": "Diskwento sa kampanya",
+  "total_payment_exceeds_price": "Tibuok Bayad (Sobra sa Presyo!)",
   "date": "Petsa",
   "duration": "Gidugayon",
   "favorite": "Paborito",

@@ -1136,6 +1136,8 @@ abstract class LocaleKeys {
   static const times_shown_in_salon_timezone = 'times_shown_in_salon_timezone';
   static const service_counter = 'service_counter';
   static const discount = 'discount';
+  static const campaign_discount_amount = 'campaign_discount_amount';
+  static const total_payment_exceeds_price = 'total_payment_exceeds_price';
   static const total_credit = 'total_credit';
   static const total_cash = 'total_cash';
   static const tax_invoice = 'tax_invoice';

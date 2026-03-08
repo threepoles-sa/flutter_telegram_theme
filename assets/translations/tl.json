@@ -60,6 +60,8 @@
   "direction": "Direksyon",
   "detail": "Detalye",
   "discount": "Diskwento",
+  "campaign_discount_amount": "Diskwento ng kampanya",
+  "total_payment_exceeds_price": "Kabuuang Bayad (Higit sa Presyo!)",
   "date": "Petsa",
   "duration": "Tagal",
   "favorite": "Paborito",

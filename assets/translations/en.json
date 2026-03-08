@@ -60,6 +60,8 @@
   "direction": "Direction",
   "detail": "Detail",
   "discount": "Discount",
+  "campaign_discount_amount": "Campaign Discount",
+  "total_payment_exceeds_price": "Total Payment (Exceeds Price!)",
   "date": "Date",
   "duration": "Duration",
   "favorite": "Favorite",
