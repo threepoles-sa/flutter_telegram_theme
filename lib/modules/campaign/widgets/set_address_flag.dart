@@ -12,7 +12,7 @@ class SetAddressFlag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: kOrangeColor.withValues(alpha: 0.1),
+        color: kOrangeColor100,
         border: Border.all(color: kOrangeColor),
         borderRadius: BorderRadius.circular(100),
       ),

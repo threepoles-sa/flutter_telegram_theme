@@ -1461,47 +1461,49 @@ class _CampaignViewState extends State<CampaignView> {
                                       // branch address selector moved here from bottom actions
                                       if (otherBranchesWithoutProfile
                                           .isNotEmpty)
-                                        OutlinedButton(
-                                          style: kElevatedOutlinedButtonTheme,
-                                          onPressed: () async {
-                                            await _showBranchSubscriptionSheet(
-                                              context,
-                                              categoryId:
-                                                  state.selectedCategoryId ??
-                                                  '',
-                                              showOnlyMissingProfiles: true,
-                                            );
-                                          },
-                                          child: Row(
-                                            spacing: 6,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: <Widget>[
-                                              const Opacity(
-                                                opacity: 0,
-                                                child: SetAddressFlag(),
+                                        Stack(
+                                          clipBehavior: Clip.none,
+                                          children: <Widget>[
+                                            OutlinedButton(
+                                              style:
+                                                  kElevatedOutlinedButtonTheme,
+                                              onPressed: () async {
+                                                await _showBranchSubscriptionSheet(
+                                                  context,
+                                                  categoryId:
+                                                      state
+                                                          .selectedCategoryId ??
+                                                      '',
+                                                  showOnlyMissingProfiles: true,
+                                                );
+                                              },
+                                              child: Row(
+                                                spacing: 6,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: <Widget>[
+                                                  const Icon(Icons.storefront),
+                                                  Text(
+                                                    LocaleKeys
+                                                        .campaign_campaign_participating_branches
+                                                        .tr(),
+                                                    softWrap: true,
+                                                  ),
+                                                ],
                                               ),
-
-                                              const Spacer(),
-                                              const Icon(Icons.storefront),
-                                              Text(
-                                                LocaleKeys
-                                                    .campaign_campaign_participating_branches
-                                                    .tr(),
-                                                softWrap: true,
-                                              ),
-                                              const Spacer(),
-
-                                              const Align(
-                                                alignment: AlignmentDirectional
-                                                    .centerEnd,
-                                                child: SetAddressFlag(),
-                                              ),
-                                            ],
-                                          ),
+                                            ),
+                                            const Positioned(
+                                              // alignment: AlignmentDirectional
+                                              //     .centerEnd,
+                                              top: -8,
+                                              right: -8,
+                                              child: SetAddressFlag(),
+                                            ),
+                                          ],
                                         ),
+
                                       kGap20,
 
                                       // Campaign media / promotional URL
