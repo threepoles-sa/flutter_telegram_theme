@@ -1762,6 +1762,7 @@
     "campaign_subscribed_success": "تم الاشتراك في الحملة",
     "campaign_participating_branches": "الفروع المشاركة",
     "campaign_unsubscribe_instruction": "للإنسحاب من الحملة يمكنك الدخول على الفرع لطلب الإنسحاب",
+    "campaign_select_branch_address": "حدد عناوين الفروع",
     "set_address": "إعداد العنوان",
     "package_on_us": "باقة العيد علينا",
     "package_half_on_us": "باقة نصها علينا",

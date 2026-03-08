@@ -12,7 +12,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -31,6 +30,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/campaign/cubit/campaign_cubit.dart';
 import 'package:salon_template/modules/campaign/widgets/campaign_type_card.dart';
 import 'package:salon_template/modules/campaign/widgets/gradient_linear_progress.dart';
+import 'package:salon_template/modules/campaign/widgets/set_address_flag.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
@@ -262,12 +262,28 @@ class _CampaignViewState extends State<CampaignView> {
     }
 
     if (cubit.state.requiresLocationSetup) {
-      cubit.clearRequiresLocationSetup();
-      await _showBranchSubscriptionSheet(
+      // location is required before subscribing; prompt immediately and
+      // retry the operation once the user picks a place.
+      final LocationSelectionResult? loc = await LocationSelectionSheet.pick(
         context,
-        categoryId: categoryId,
-        showOnlyMissingProfiles: false,
+        countryCode:
+            appServices.salon?.countryCode ??
+            appServices.salon?.placeGeometry?.countryCode,
+        existingPlaceGeometry: appServices.salon?.placeGeometry,
       );
+
+      if (loc != null && context.mounted) {
+        final String? retryErr = await cubit.subscribeCampaign(
+          categoryId,
+          cityId: loc.city.id,
+          districtId: loc.neighborhood.id,
+        );
+        if (retryErr != null && context.mounted) {
+          CustomSnackBar.error(context, message: retryErr);
+        }
+      }
+
+      cubit.clearRequiresLocationSetup();
       return;
     }
 
@@ -545,43 +561,7 @@ class _CampaignViewState extends State<CampaignView> {
                                             ? kPrimaryColor
                                             : kBlackColor,
                                       )
-                                    : Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: kOrangeColor.withValues(
-                                            alpha: 0.1,
-                                          ),
-                                          border: Border.all(
-                                            color: kOrangeColor,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            100,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          spacing: 6,
-                                          children: <Widget>[
-                                            LoadingAnimationWidget.beat(
-                                              color: kOrangeColor,
-                                              size: 12,
-                                            ),
-
-                                            Text(
-                                              LocaleKeys
-                                                  .campaign_location_required_title
-                                                  .tr(),
-                                              style: textTheme.bodySmall
-                                                  ?.copyWith(
-                                                    color: kOrangeColor,
-                                                    fontSize: 10,
-                                                  ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
+                                    : const SetAddressFlag(),
                               ],
                             ),
                           ),
@@ -1237,6 +1217,10 @@ class _CampaignViewState extends State<CampaignView> {
             final CampaignProfile? profile = state.profile;
             final bool hasProfile = profile != null && profile.enabled;
 
+            // list of other branches missing campaign profile; reused later
+            final List<CampaignOrganizationBranch> otherBranchesWithoutProfile =
+                _branchCandidates(state, showOnlyMissingProfiles: true);
+
             final bool isInitialLoading =
                 state.status.isLoading &&
                 profile == null &&
@@ -1433,6 +1417,7 @@ class _CampaignViewState extends State<CampaignView> {
                                                       width: 22,
                                                       height: 22,
                                                     ),
+
                                                     Text(
                                                       LocaleKeys
                                                           .campaign_change_discount_type
@@ -1447,6 +1432,52 @@ class _CampaignViewState extends State<CampaignView> {
                                           ],
                                         ),
                                       ),
+                                      kGap20,
+
+                                      // branch address selector moved here from bottom actions
+                                      if (otherBranchesWithoutProfile
+                                          .isNotEmpty)
+                                        OutlinedButton(
+                                          style: kElevatedOutlinedButtonTheme,
+                                          onPressed: () async {
+                                            await _showBranchSubscriptionSheet(
+                                              context,
+                                              categoryId:
+                                                  state.selectedCategoryId ??
+                                                  '',
+                                              showOnlyMissingProfiles: true,
+                                            );
+                                          },
+                                          child: Row(
+                                            spacing: 6,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: <Widget>[
+                                              const Opacity(
+                                                opacity: 0,
+                                                child: SetAddressFlag(),
+                                              ),
+
+                                              const Spacer(),
+                                              const Icon(Icons.storefront),
+                                              Text(
+                                                LocaleKeys
+                                                    .campaign_select_branch_address
+                                                    .tr(),
+                                                softWrap: true,
+                                              ),
+                                              const Spacer(),
+
+                                              const Align(
+                                                alignment: AlignmentDirectional
+                                                    .centerEnd,
+                                                child: SetAddressFlag(),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       kGap20,
 
                                       // Campaign media / promotional URL
@@ -1942,71 +1973,47 @@ class _CampaignViewState extends State<CampaignView> {
                                                 );
                                         },
                                       ),
-                                      kGap30,
-
-                                      // // Campaign note
-                                      // Center(
-                                      //   child: RichText(
-                                      //     softWrap: true,
-                                      //     textAlign: TextAlign.center,
-                                      //     text: TextSpan(
-                                      //       // style: const TextStyle(fontSize: 16),
-                                      //       // text: LocaleKeys.campaign_discount.tr(),
-                                      //       children: <TextSpan>[
-                                      //         TextSpan(
-                                      //           text:
-                                      //               '${LocaleKeys.campaign_note.tr()}: ',
-                                      //           style: textTheme.bodyLarge
-                                      //               ?.copyWith(
-                                      //                 fontWeight:
-                                      //                     FontWeight.w500,
-                                      //               ),
-                                      //         ),
-                                      //         TextSpan(
-                                      //           text: LocaleKeys
-                                      //               .campaign_discount_once
-                                      //               .tr(),
-                                      //           style: textTheme.bodyLarge,
-                                      //         ),
-                                      //       ],
-                                      //     ),
-                                      //   ),
-                                      // ),
-                                      kGap20,
 
                                       // Cancel campaign
-                                      Center(
-                                        child: TextButton(
-                                          onPressed: () async {
-                                            if (state.cancelStatus.isLoading ||
-                                                state
-                                                    .changeTypeStatus
-                                                    .isLoading) {
-                                              return;
-                                            }
-                                            _onCancel(context);
-                                          },
-                                          child: Row(
-                                            spacing: 6,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: <Widget>[
-                                              const Icon(
-                                                Icons.logout,
-                                                size: 20,
-                                                color: kRedColor,
-                                              ),
-                                              Text(
-                                                LocaleKeys.campaign_withdraw
-                                                    .tr(),
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                      color: kRedColor,
-                                                    ),
-                                              ),
-                                            ],
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 40,
+                                        ),
+                                        child: Center(
+                                          child: TextButton(
+                                            onPressed: () async {
+                                              if (state
+                                                      .cancelStatus
+                                                      .isLoading ||
+                                                  state
+                                                      .changeTypeStatus
+                                                      .isLoading) {
+                                                return;
+                                              }
+                                              _onCancel(context);
+                                            },
+                                            child: Row(
+                                              spacing: 6,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: <Widget>[
+                                                const Icon(
+                                                  Icons.logout,
+                                                  size: 20,
+                                                  color: kRedColor,
+                                                ),
+                                                Text(
+                                                  LocaleKeys.campaign_withdraw
+                                                      .tr(),
+                                                  style: textTheme.bodyLarge
+                                                      ?.copyWith(
+                                                        color: kRedColor,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -2283,79 +2290,43 @@ class _CampaignViewState extends State<CampaignView> {
                   builder: (BuildContext context, CampaignState state) {
                     final CampaignProfile? profile = state.profile;
                     final bool hasProfile = profile != null && profile.enabled;
-                    final List<CampaignOrganizationBranch>
-                    otherBranchesWithoutProfile = _branchCandidates(
-                      state,
-                      showOnlyMissingProfiles: true,
-                    );
 
-                    if (hasProfile && otherBranchesWithoutProfile.isEmpty) {
+                    if (hasProfile) {
                       return kEmptyWidget;
                     }
 
                     return SafeArea(
                       minimum: const EdgeInsets.symmetric(horizontal: 16),
-                      child:
-                          (!hasProfile ||
-                              otherBranchesWithoutProfile.isNotEmpty)
-                          ? !hasProfile
-                                ? IndicatorButton(
-                                    isEnabled:
-                                        profile?.type != CampaignType.premium,
-                                    onPressed: () async {
-                                      if (state.selectedCategoryId.isBlank) {
-                                        CustomSnackBar.warning(
-                                          context,
-                                          message: LocaleKeys
-                                              .campaign_you_must_select_a_package
-                                              .tr(),
-                                        );
-                                        return;
-                                      }
-                                      if (state.changeTypeStatus.isLoading ||
-                                          state.cancelStatus.isLoading) {
-                                        return;
-                                      }
-                                      logger.i(
-                                        'Subscribing to campaign with category id: ${state.selectedCategoryId}',
-                                      );
-                                      await _handleSubscribeCampaign(
-                                        context,
-                                        categoryId:
-                                            state.selectedCategoryId ?? '',
-                                      );
-                                    },
-                                    isLoading:
-                                        state.changeTypeStatus.isLoading ||
-                                        state.status.isLoading,
-                                    text: LocaleKeys.campaign_subscribe.tr(),
-                                  )
-                                : OutlinedButton.icon(
-                                    style: kElevatedOutlinedButtonTheme,
-                                    onPressed: () async {
-                                      if (state.selectedCategoryId.isBlank) {
-                                        CustomSnackBar.warning(
-                                          context,
-                                          message: LocaleKeys
-                                              .campaign_you_must_select_a_package
-                                              .tr(),
-                                        );
-                                        return;
-                                      }
-                                      await _showBranchSubscriptionSheet(
-                                        context,
-                                        categoryId:
-                                            state.selectedCategoryId ?? '',
-                                        showOnlyMissingProfiles: true,
-                                      );
-                                    },
-                                    icon: const Icon(Icons.storefront),
-                                    label: Text(
-                                      LocaleKeys
-                                          .campaign_campaign_participating_branches
-                                          .tr(),
-                                    ),
-                                  )
+                      child: !hasProfile
+                          ? IndicatorButton(
+                              isEnabled: profile?.type != CampaignType.premium,
+                              onPressed: () async {
+                                if (state.selectedCategoryId.isBlank) {
+                                  CustomSnackBar.warning(
+                                    context,
+                                    message: LocaleKeys
+                                        .campaign_you_must_select_a_package
+                                        .tr(),
+                                  );
+                                  return;
+                                }
+                                if (state.changeTypeStatus.isLoading ||
+                                    state.cancelStatus.isLoading) {
+                                  return;
+                                }
+                                logger.i(
+                                  'Subscribing to campaign with category id: ${state.selectedCategoryId}',
+                                );
+                                await _handleSubscribeCampaign(
+                                  context,
+                                  categoryId: state.selectedCategoryId ?? '',
+                                );
+                              },
+                              isLoading:
+                                  state.changeTypeStatus.isLoading ||
+                                  state.status.isLoading,
+                              text: LocaleKeys.campaign_subscribe.tr(),
+                            )
                           : kEmptyWidget,
                     );
                   },

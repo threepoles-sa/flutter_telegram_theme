@@ -1701,6 +1701,7 @@
     "campaign_subscribed_success": "Kampanyaya abone olundu",
     "campaign_participating_branches": "Katılan şubeler",
     "campaign_unsubscribe_instruction": "Kampanyadan çıkmak için, şubeye girip çıkış talebinde bulunabilirsiniz",
+    "campaign_select_branch_address": "Şube adreslerini seçin",
     "set_address": "Adresi ayarla",
     "package_on_us": "Bayram Paketi — Bizden",
     "package_half_on_us": "Bayram Paketi — Yarısı Bizden",

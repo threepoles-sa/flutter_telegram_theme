@@ -1764,6 +1764,7 @@
     "campaign_subscribed_success": "Subscribed to campaign",
     "campaign_participating_branches": "Participating branches",
     "campaign_unsubscribe_instruction": "To unsubscribe from the campaign, you can open the branch to request unsubscription",
+    "campaign_select_branch_address": "Select branch addresses",
     "set_address": "Set address",
     "package_on_us": "Eid package — on us",
     "package_half_on_us": "Eid package — half on us",

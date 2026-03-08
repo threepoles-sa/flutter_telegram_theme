@@ -187,21 +187,6 @@ class CampaignRepository extends AbstractRepository {
   }) async {
     final String endpoint = '${Endpoints.campaign}/join';
 
-    // return Right<ApiException, CampaignProfile>(CampaignProfile(
-    //   id: 'mock',
-    //   enabled: true,
-    //   type: .premium,
-    //   remainingTime: const Duration(days: 30),
-    //   totalDuration: const Duration(days: 30),
-    // ));
-
-    // return Left<ApiException, CampaignProfile>(
-    //   UnknownException(
-    //     url: endpoint,
-    //     message: 'Subscription is disabled in demo',
-    //   ),
-    // );
-
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
