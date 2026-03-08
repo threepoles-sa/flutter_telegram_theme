@@ -267,13 +267,6 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
     return result.isRight();
   }
 
-  Future<IndicatorResult> _onRefresh() async {
-    final bool success = _selectedCity == null
-        ? await _loadCities(refresh: true)
-        : await _loadNeighborhoods(refresh: true);
-    return success ? IndicatorResult.success : IndicatorResult.fail;
-  }
-
   Future<IndicatorResult> _onLoad() async {
     if (_selectedCity == null) {
       if (_cities.isLastPage) {
@@ -605,23 +598,14 @@ class _LocationSelectionSheetState extends State<LocationSelectionSheet> {
     controller: _refreshController,
     resetAfterRefresh: true,
     callRefreshOverOffset: 20,
-    onRefresh: _onRefresh,
+    // pull-to-refresh disabled, but infinite load remains
+    onRefresh: null,
     onLoad: _onLoad,
     scrollBehaviorBuilder: (ScrollPhysics? physics) =>
         const MaterialScrollBehavior().copyWith(
           physics: const BouncingScrollPhysics(),
         ),
-    header: ClassicHeader(
-      position: IndicatorPosition.locator,
-      showMessage: false,
-      triggerOffset: 24,
-      dragText: LocaleKeys.pull_to_refresh.tr(),
-      armedText: LocaleKeys.drop_to_refresh.tr(),
-      readyText: LocaleKeys.refreshing.tr(),
-      processingText: LocaleKeys.refreshing.tr(),
-      processedText: LocaleKeys.refreshed_successfully.tr(),
-      failedText: LocaleKeys.failed_refreshed.tr(),
-    ),
+    header: null,
     footer: ClassicFooter(
       position: IndicatorPosition.locator,
       messageBuilder:
