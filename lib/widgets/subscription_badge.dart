@@ -1,8 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gradient_borders/box_borders/gradient_box_border.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/helper/premium_helper.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 /// Small circular badge used to indicate an active subscription.
@@ -33,6 +36,7 @@ class SubscriptionBadge extends StatelessWidget {
   final Alignment end;
 
   final bool hasSubscription;
+  final bool canGetTrial;
 
   const SubscriptionBadge({
     this.outerPadding = 5.0,
@@ -42,6 +46,7 @@ class SubscriptionBadge extends StatelessWidget {
     this.begin = Alignment.topLeft,
     this.end = Alignment.bottomRight,
     this.hasSubscription = true,
+    this.canGetTrial = true,
     super.key,
   });
 
@@ -67,24 +72,37 @@ class SubscriptionBadge extends StatelessWidget {
               color: kOrangeColor200,
             ),
           )
-        : Card.outlined(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(200),
-              side: BorderSide(color: ColorScheme.of(context).outline),
+        : InkWell(
+            onTap: () => PremiumHelper.showPremiumSheet(
+              context,
+              canSubscribe: PermissionHelper.canManageSubscription,
             ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10.0, 3.0, 10.0, 6.0),
-              child: Row(
-                spacing: 4,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  const Icon(
-                    Icons.workspace_premium_outlined,
-                    size: 12,
-                    color: kOrangeColor200,
-                  ),
-                  Text(LocaleKeys.get_plus.tr()),
-                ],
+            child: Card.outlined(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(200),
+                side: BorderSide(color: ColorScheme.of(context).outline),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10.0, 3.0, 10.0, 6.0),
+                child: Row(
+                  spacing: 4,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    const Icon(
+                      Icons.workspace_premium_outlined,
+                      size: 12,
+                      color: kOrangeColor200,
+                    ),
+                    Text(
+                      canGetTrial
+                          ? LocaleKeys.try_plus.tr()
+                          : kIsWeb
+                          ? LocaleKeys.get_plus.tr()
+                          : LocaleKeys.manage_subscription.tr(),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

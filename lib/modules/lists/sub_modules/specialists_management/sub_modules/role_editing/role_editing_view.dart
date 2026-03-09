@@ -25,6 +25,7 @@ class RoleEditingView extends StatelessWidget {
   final List<UserRole>? preselectedRoles;
   final void Function(User)? onRoleUpdated;
   final bool pickOnly;
+  final bool showAppBar;
 
   const RoleEditingView({
     super.key,
@@ -32,6 +33,7 @@ class RoleEditingView extends StatelessWidget {
     this.preselectedRoles,
     this.onRoleUpdated,
     this.pickOnly = false,
+    this.showAppBar = false,
   });
 
   @override
@@ -70,12 +72,12 @@ class RoleEditingView extends StatelessWidget {
           }
         },
         child: Scaffold(
-          appBar: pickOnly
-              ? null
-              : AppBar(
+          appBar: !pickOnly || showAppBar
+              ? AppBar(
                   title: Text(LocaleKeys.team_member_role.tr()),
                   backgroundColor: Theme.of(context).colorScheme.surface,
-                ),
+                )
+              : null,
           body: SafeArea(
             child: Column(
               children: <Widget>[
@@ -141,7 +143,7 @@ class RoleEditingView extends StatelessWidget {
                             ),
                           ),
                         ],
-                        
+
                         // Role selection cards
                         BlocBuilder<AvailableRolesCubit, AvailableRolesState>(
                           builder:

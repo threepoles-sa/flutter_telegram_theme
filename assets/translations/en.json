@@ -98,6 +98,7 @@
   "remove": "Remove",
   "service": "Service",
   "services": "Services",
+  "edit_services": "Edit services",
   "salon": "Salon",
   "as_salon": "As salon",
   "salons": "Salons",
@@ -117,6 +118,9 @@
   "salon_short_description_hint": "Describe your salon in a short phrase",
   "salon_highlight_services": "Highlight your salon's services",
   "save": "Save",
+  "apply": "Apply",
+  "use": "Use",
+  "no_working_hours_to_use": "No working hours to use",
   "time": "Time",
   "total": "Total",
   "to": "To",
@@ -188,6 +192,10 @@
   "friday": "friday",
   "saturday": "saturday",
   "fill_data_from_google_maps": "fill data from Google Maps",
+  "google_maps_site_link": "Google Maps site link",
+  "google_maps_working_hours": "Working hours from Google Maps",
+  "google_maps_extraction": "Extraction from Google Maps",
+  "or": "Or",
   "or_filling_it_manually": "or filling it out manually",
   "choose_days_and_hours": "Choose days and hours",
   "add_work_hours": "Add work hours",
@@ -295,6 +303,8 @@
   "app_language": "App language",
   "change_app_language": "Change app language",
   "choose_branch": "Choose branch",
+  "get_trial": "Get trial",
+  "try_plus": "Try Plus",
   "change_branch": "Change branch",
   "change_salon": "Change salon",
   "switch_salon": "Switch salon",
@@ -723,6 +733,7 @@
   "new_word": "New",
   "the_pay": "Pay",
   "select_specialist": "Select specialist",
+  "you_have_no_active_team_members": "You have no active team members",
   "select_service_and_package": "Select service/Package",
   "customer_data": "Customer data",
   "search_by_service_or_package_name": "Search by service or package name",
@@ -1722,7 +1733,7 @@
       "requesting": "Requesting...",
       "requested": "Requested",
       "unavailable": "Trial is not available",
-      "success_message": "Trial requested successfully",
+      "success_message": "Trial activated successfully",
       "failure_message": "Failed to request trial"
     },
     "premium_gift": {
@@ -1800,5 +1811,10 @@
     "select_city": "Select City",
     "select_neighborhood": "Select Neighborhood",
     "update_location": "Update Location"
-  }
+  },
+  "preview_changes": "Preview changes",
+  "edit_services_and_packages": "Edit services & packages",
+  "edit_all": "Edit All",
+  "bulk_edit": "Bulk Edit",
+  "bulk_edit_services_and_packages": "Bulk edit services & packages"
 }

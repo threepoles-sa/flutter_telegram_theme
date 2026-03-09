@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
@@ -38,14 +39,19 @@ class PublicRegistrationCubit extends Cubit<PublicRegistrationState> {
   }
 
   void setPhoneNumber(String? phoneNumber) {
-    final int maxLength = state.selectedCountry.intlCountry?.maxLength ?? 0;
     final String? input = phoneNumber?.trim();
+    final String digits = PhoneFieldHelper.digitsOnly(
+      input ?? '',
+      state.selectedCountry.countryCode,
+    );
+    final bool valid = PhoneFieldHelper.isValid(
+      digits,
+      state.selectedCountry.countryCode,
+    );
     emit(
       state.copyWith(
-        phoneNumber: input,
-        requestStatus: (input == null || input.length != maxLength)
-            ? RequestStatus.initial
-            : RequestStatus.ready,
+        phoneNumber: digits,
+        requestStatus: valid ? RequestStatus.ready : RequestStatus.initial,
       ),
     );
   }

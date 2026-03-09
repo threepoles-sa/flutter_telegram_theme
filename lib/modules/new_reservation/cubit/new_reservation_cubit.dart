@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:salon_template/helper/dev_mode_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:event_tracker/event_tracking.dart';
@@ -22,6 +23,8 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
@@ -739,13 +742,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void setClientPhoneNumber(String? phoneNumber) {
     if (phoneNumber != null) {
+      final String digits = PhoneFieldHelper.digitsOnly(
+        phoneNumber,
+        state.selectedCountry.countryCode,
+      );
       final Client client =
           state.client?.copyWith(
             dialCode: state.selectedCountry.phoneCode,
-            phoneNumber: phoneNumber,
+            phoneNumber: digits,
           ) ??
           Client(
-            phoneNumber: phoneNumber,
+            phoneNumber: digits,
             dialCode: state.selectedCountry.phoneCode,
           );
       validateForm(state.copyWith(client: client));
@@ -803,18 +810,20 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   void searchClientsByPhone(String phoneNumber) {
     _clientSearchTimer?.cancel();
 
+    final String digits = PhoneFieldHelper.digitsOnly(
+      phoneNumber,
+      state.selectedCountry.countryCode,
+    );
+
     // Update client phone number in state
     final Client client =
         state.client?.copyWith(
           dialCode: state.selectedCountry.phoneCode,
-          phoneNumber: phoneNumber,
+          phoneNumber: digits,
         ) ??
-        Client(
-          phoneNumber: phoneNumber,
-          dialCode: state.selectedCountry.phoneCode,
-        );
+        Client(phoneNumber: digits, dialCode: state.selectedCountry.phoneCode);
 
-    if (phoneNumber.trim().isEmpty) {
+    if (digits.isEmpty) {
       // Clear results if search is empty
       validateForm(
         state.copyWith(
@@ -830,7 +839,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     validateForm(state.copyWith(client: client, isSearchingClients: true));
 
     _clientSearchTimer = Timer(clientSearchDebounceDuration, () {
-      _performClientSearch(phoneNumber: phoneNumber);
+      _performClientSearch(phoneNumber: digits);
     });
   }
 
@@ -1132,6 +1141,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
     final bool attachClient = _hasAnyClientInput(state);
 
+    logger.i(
+      'Updating reservation. Attach client: $attachClient, Client ID: ${state.client?.id}, Clear client: ${!attachClient}',
+    );
+
     return _reservationRepository
         .updateReservation(
           clearClient: !attachClient,
@@ -1197,6 +1210,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                   reservation: newReservation,
                 ),
               );
+              try {
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                  StaleKey.reservationManagement,
+                  StaleKey.home,
+                ]);
+              } catch (_) {}
               return Right<String, Reservation>(newReservation);
             },
           ),

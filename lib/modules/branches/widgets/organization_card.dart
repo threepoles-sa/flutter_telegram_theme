@@ -22,6 +22,7 @@ class OrganizationCard extends StatelessWidget {
   final bool isExpanded;
   final bool isLoading;
   final String? activeBranchId;
+  final bool canGetTrial;
 
   const OrganizationCard({
     required this.organization,
@@ -32,6 +33,7 @@ class OrganizationCard extends StatelessWidget {
     this.onAddBranch,
     this.isLoading = false,
     this.activeBranchId,
+    this.canGetTrial = true,
     super.key,
   });
 
@@ -73,6 +75,7 @@ class OrganizationCard extends StatelessWidget {
                 isActiveBranch: activeBranchId == salon?.id,
                 switchingBranchId: switchingBranchId,
                 hasSubscription: organization.subscription?.isActive ?? false,
+                canGetTrial: canGetTrial,
                 onSelect: !isExpanded
                     ? onSelect
                     : () {
@@ -181,6 +184,7 @@ class _OrganizationRow extends StatelessWidget {
   final VoidCallback onSelect;
   final OrganizationRowAction actionType;
   final bool? hasSubscription;
+  final bool canGetTrial;
 
   const _OrganizationRow({
     required this.salon,
@@ -192,6 +196,7 @@ class _OrganizationRow extends StatelessWidget {
     required this.onSelect,
     required this.actionType,
     this.hasSubscription,
+    this.canGetTrial = true,
   });
 
   @override
@@ -219,19 +224,20 @@ class _OrganizationRow extends StatelessWidget {
             // spacing: 12,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Salon name
-              Row(
+              // Salon name with badge; wrap onto new line if space is tight
+              Wrap(
                 spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.start,
+                runAlignment: WrapAlignment.start,
+                alignment: WrapAlignment.start,
                 children: <Widget>[
-                  Flexible(
-                    child: Skeleton.shade(
-                      child: Text(
-                        salon?.name ?? '',
-                        textAlign: TextAlign.start,
-                        style: const TextStyle(fontSize: 17),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                  Skeleton.leaf(
+                    child: Text(
+                      salon?.name ?? '',
+                      textAlign: TextAlign.start,
+                      style: const TextStyle(fontSize: 17),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
 
@@ -239,13 +245,14 @@ class _OrganizationRow extends StatelessWidget {
                   if (hasSubscription != null)
                     SubscriptionBadge(
                       hasSubscription: hasSubscription ?? false,
+                      canGetTrial: canGetTrial,
                     ),
                 ],
               ),
 
               // Salon address
               if (address.isNotEmpty)
-                Skeleton.shade(
+                Skeleton.leaf(
                   child: Text(
                     address,
                     textAlign: TextAlign.start,

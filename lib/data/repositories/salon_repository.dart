@@ -12,7 +12,9 @@ import 'package:salon_template/data/models/location/salon_city.dart';
 import 'package:salon_template/data/models/location/salon_neighborhood.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
+import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
 import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -430,25 +432,24 @@ class SalonRepository extends AbstractRepository {
         }
 
         if (retrieveWithSubscriptions) {
-          final SubscriptionManagementRepository
-          subscriptionManagementRepository = SubscriptionManagementRepository(
+          final UserRepository userRepository = UserRepository(
             apiBaseHelper: apiBaseHelper,
             salonId: salonId,
             userId: userId,
           );
 
-          // fire requests in parallel for all orgs
-          final List<Future<Organization>> futures = organizations.map((
-            Organization org,
-          ) async {
+          // Run sequentially to avoid request-header override conflicts
+          // across concurrent /auth/me calls with different X-Salon-Id values.
+          final List<Organization> updatedOrganizations = <Organization>[];
+          for (final Organization org in organizations) {
             try {
-              final Either<ApiException, SubscriptionHistory> histRes =
-                  await subscriptionManagementRepository.getSubscriptionHistory(
-                    page: 1,
-                    perPage: 1,
-                    salonId: org.salons.isNotEmpty ? org.salons.first.id : null,
-                  );
-              return histRes.fold(
+              final String? firstSalonId = org.salons.isNotEmpty
+                  ? org.salons.first.id
+                  : null;
+
+              final Either<ApiException, Tuple2<Salon?, User>> auth =
+                  await userRepository.getCurrentUser(salonId: firstSalonId);
+              final Organization updatedOrg = auth.fold(
                 (ApiException error) {
                   logger.e(
                     'Failed to fetch subscription for salon',
@@ -456,34 +457,37 @@ class SalonRepository extends AbstractRepository {
                   );
                   return org;
                 },
-                (SubscriptionHistory subscriptionHistory) {
-                  if (subscriptionHistory.items.isNotEmpty) {
-                    final SubscriptionRecord record = subscriptionHistory
-                        .items
-                        .first
-                        .toRecord();
-                    return org.copyWith(
-                      subscription: record,
-                      salons: org.salons
-                          .map((Salon s) => s.copyWith(subscription: record))
-                          .toList(),
-                    );
+                (Tuple2<Salon?, User> result) {
+                  final SubscriptionRecord? record =
+                      result.value1?.subscription;
+                  logger.i(
+                    'Fetched active subscription for salon $firstSalonId, status: ${record?.isActive}',
+                  );
+
+                  if (record == null) {
+                    return org;
                   }
-                  return org;
+
+                  return org.copyWith(
+                    subscription: record,
+                    salons: org.salons
+                        .map((Salon s) => s.copyWith(subscription: record))
+                        .toList(),
+                  );
                 },
               );
+              updatedOrganizations.add(updatedOrg);
             } catch (error, stackTrace) {
               logger.e(
                 'Error fetching subscription for salon',
                 error: error,
                 stackTrace: stackTrace,
               );
-              return org;
+              updatedOrganizations.add(org);
             }
-          }).toList();
+          }
 
-          // await all updates
-          organizations = await Future.wait(futures);
+          organizations = updatedOrganizations;
         }
 
         return Right<ApiException, List<Organization>>(organizations);

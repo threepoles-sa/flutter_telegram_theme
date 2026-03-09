@@ -186,6 +186,14 @@ final class NewReservationHelpers {
     );
     onReservationCreated?.call(reservationWithSpecialist);
 
+    // Mark screens as dirty to force refresh
+    if (GetIt.I.isRegistered<RefreshManager>()) {
+      GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+        StaleKey.home,
+        StaleKey.reservationManagement,
+      ]);
+    }
+
     final bool cashierMode = cubit.state.cashierMode;
 
     if (cashierMode) {
@@ -1046,7 +1054,9 @@ final class NewReservationHelpers {
           }
         }
       } else {
-        if (isEdit && !state.isThereAnyChanges && !state.isDone) {
+        if ((isEdit || isConfirm) &&
+            !state.isThereAnyChanges &&
+            !state.isDone) {
           // Send reservation create/update failure event (no changes)
           _eventSender?.addEvent(
             AnalyticsEvent(
@@ -1574,7 +1584,9 @@ final class NewReservationHelpers {
           _updateRequestStatus(context, RequestStatus.ready);
         } else {
           // Unconfirmed reservation
-          if (isEdit) {
+          // For isConfirm: if the user chose not to complete the reservation,
+          // still persist any edits they made before tapping save.
+          if (isEdit || isConfirm) {
             await context
                 .read<NewReservationCubit>()
                 .updateReservation(

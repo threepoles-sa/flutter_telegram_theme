@@ -656,7 +656,7 @@ class ReservationRepository extends AbstractRepository {
     bool clearClient = false,
   }) async {
     try {
-      String? newClientId;
+      String? newClientId = reservation.client?.id;
       Reservation? newReservation;
 
       logger.i(

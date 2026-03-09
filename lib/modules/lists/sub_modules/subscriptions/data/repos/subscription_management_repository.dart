@@ -50,11 +50,14 @@ class SubscriptionManagementRepository extends AbstractRepository {
   }
 
   /// Gets the current active subscription.
-  Future<Either<ApiException, Subscription?>> getCurrentSubscription() async {
+  Future<Either<ApiException, Subscription?>> getCurrentSubscription({
+    String? salonId,
+  }) async {
     const String endpoint = Endpoints.salonSubscriptionsCurrent;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         endpoint: endpoint,
+        headers: <String, String>{if (salonId != null) 'X-Salon-ID': salonId},
       );
 
       final dynamic data = response.data?['data'] ?? response.data;
@@ -87,9 +90,7 @@ class SubscriptionManagementRepository extends AbstractRepository {
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         endpoint: endpoint,
-        headers: <String, String>{
-          if (salonId != null) 'X-Salon-ID': salonId,
-        },
+        headers: <String, String>{if (salonId != null) 'X-Salon-ID': salonId},
         queryParameters: <String, dynamic>{
           'page': page,
           'perPage': perPage,
@@ -363,11 +364,12 @@ class SubscriptionManagementRepository extends AbstractRepository {
   }
 
   /// Is trial available for the user?
-  Future<Either<ApiException, bool>> isTrialAvailable() async {
+  Future<Either<ApiException, bool>> isTrialAvailable({String? salonId}) async {
     const String endpoint = Endpoints.trail;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         endpoint: endpoint,
+        headers: <String, String>{if (salonId != null) 'X-Salon-ID': salonId},
       );
 
       final bool isAvailable =

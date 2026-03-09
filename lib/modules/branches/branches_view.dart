@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
@@ -19,6 +21,8 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/app_shell_route_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/branches/cubit/branches_cubit.dart';
 import 'package:salon_template/modules/branches/widgets/organization_card.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
@@ -790,6 +794,11 @@ class _BranchesViewState extends State<BranchesView> {
                                     child: OrganizationCard(
                                       activeBranchId: _appServices.salon?.id,
                                       organization: org,
+                                      canGetTrial:
+                                          state
+                                              .trialAvailabilityByOrganizationId[org
+                                              .id] ??
+                                          true,
                                       isExpanded:
                                           state.activeOrganization?.id ==
                                               org.id ||
@@ -814,20 +823,28 @@ class _BranchesViewState extends State<BranchesView> {
                                       switchingBranchId:
                                           state.switchingBranchId,
                                       onAddBranch: () async {
-                                        await context.router.push(
-                                          OnboardingRoute(
-                                            flowType:
-                                                OnboardingFlowType.newBranch,
-                                            organizationId: org.id,
-                                            organizationName: org.name,
-                                          ),
-                                        );
-
-                                        // use the descendant BuildContext's cubit (avoid State.context which is
-                                        // above the BlocProvider and causes ProviderNotFoundError)
-                                        final BranchesCubit branchesCubit =
-                                            context.read<BranchesCubit>();
-                                        await _reloadBranches(branchesCubit);
+                                        if (org.subscription?.isActive ==
+                                            true) {
+                                          await context.router.push(
+                                            OnboardingRoute(
+                                              flowType:
+                                                  OnboardingFlowType.newBranch,
+                                              organizationId: org.id,
+                                              organizationName: org.name,
+                                            ),
+                                          );
+                                          // use the descendant BuildContext's cubit (avoid State.context which is
+                                          // above the BlocProvider and causes ProviderNotFoundError)
+                                          final BranchesCubit branchesCubit =
+                                              context.read<BranchesCubit>();
+                                          await _reloadBranches(branchesCubit);
+                                        } else {
+                                          PremiumHelper.showPremiumSheet(
+                                            context,
+                                            canSubscribe: PermissionHelper
+                                                .canManageSubscription,
+                                          );
+                                        }
                                       },
                                     ),
                                   ),

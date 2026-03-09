@@ -2354,6 +2354,7 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
     List<UserRole>? preselectedRoles,
     void Function(User)? onRoleUpdated,
     bool pickOnly = false,
+    bool showAppBar = false,
     List<PageRouteInfo>? children,
   }) : super(
          RoleEditingRoute.name,
@@ -2363,6 +2364,7 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
            preselectedRoles: preselectedRoles,
            onRoleUpdated: onRoleUpdated,
            pickOnly: pickOnly,
+           showAppBar: showAppBar,
          ),
          initialChildren: children,
        );
@@ -2381,6 +2383,7 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
         preselectedRoles: args.preselectedRoles,
         onRoleUpdated: args.onRoleUpdated,
         pickOnly: args.pickOnly,
+        showAppBar: args.showAppBar,
       );
     },
   );
@@ -2393,6 +2396,7 @@ class RoleEditingRouteArgs {
     this.preselectedRoles,
     this.onRoleUpdated,
     this.pickOnly = false,
+    this.showAppBar = false,
   });
 
   final Key? key;
@@ -2405,9 +2409,11 @@ class RoleEditingRouteArgs {
 
   final bool pickOnly;
 
+  final bool showAppBar;
+
   @override
   String toString() {
-    return 'RoleEditingRouteArgs{key: $key, specialist: $specialist, preselectedRoles: $preselectedRoles, onRoleUpdated: $onRoleUpdated, pickOnly: $pickOnly}';
+    return 'RoleEditingRouteArgs{key: $key, specialist: $specialist, preselectedRoles: $preselectedRoles, onRoleUpdated: $onRoleUpdated, pickOnly: $pickOnly, showAppBar: $showAppBar}';
   }
 
   @override
@@ -2420,7 +2426,8 @@ class RoleEditingRouteArgs {
           preselectedRoles,
           other.preselectedRoles,
         ) &&
-        pickOnly == other.pickOnly;
+        pickOnly == other.pickOnly &&
+        showAppBar == other.showAppBar;
   }
 
   @override
@@ -2428,7 +2435,8 @@ class RoleEditingRouteArgs {
       key.hashCode ^
       specialist.hashCode ^
       const ListEquality<UserRole>().hash(preselectedRoles) ^
-      pickOnly.hashCode;
+      pickOnly.hashCode ^
+      showAppBar.hashCode;
 }
 
 /// generated route for
@@ -2592,6 +2600,96 @@ class ServiceEditingRouteArgs {
       service.hashCode ^
       isSetupFlow.hashCode ^
       const ListEquality<Service>().hash(existingServices);
+}
+
+/// generated route for
+/// [ServicesBulkEditingView]
+class ServicesBulkEditingRoute
+    extends PageRouteInfo<ServicesBulkEditingRouteArgs> {
+  ServicesBulkEditingRoute({
+    required String currency,
+    VoidCallback? onSubmitted,
+    List<Service>? initialServices,
+    List<ServicesPackage>? initialPackages,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ServicesBulkEditingRoute.name,
+         args: ServicesBulkEditingRouteArgs(
+           currency: currency,
+           onSubmitted: onSubmitted,
+           initialServices: initialServices,
+           initialPackages: initialPackages,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'ServicesBulkEditingRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ServicesBulkEditingRouteArgs>();
+      return ServicesBulkEditingView(
+        currency: args.currency,
+        onSubmitted: args.onSubmitted,
+        initialServices: args.initialServices,
+        initialPackages: args.initialPackages,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class ServicesBulkEditingRouteArgs {
+  const ServicesBulkEditingRouteArgs({
+    required this.currency,
+    this.onSubmitted,
+    this.initialServices,
+    this.initialPackages,
+    this.key,
+  });
+
+  final String currency;
+
+  final VoidCallback? onSubmitted;
+
+  final List<Service>? initialServices;
+
+  final List<ServicesPackage>? initialPackages;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ServicesBulkEditingRouteArgs{currency: $currency, onSubmitted: $onSubmitted, initialServices: $initialServices, initialPackages: $initialPackages, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ServicesBulkEditingRouteArgs) return false;
+    return currency == other.currency &&
+        onSubmitted == other.onSubmitted &&
+        const ListEquality<Service>().equals(
+          initialServices,
+          other.initialServices,
+        ) &&
+        const ListEquality<ServicesPackage>().equals(
+          initialPackages,
+          other.initialPackages,
+        ) &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      currency.hashCode ^
+      onSubmitted.hashCode ^
+      const ListEquality<Service>().hash(initialServices) ^
+      const ListEquality<ServicesPackage>().hash(initialPackages) ^
+      key.hashCode;
 }
 
 /// generated route for

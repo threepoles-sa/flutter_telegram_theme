@@ -713,11 +713,6 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               AccountInformationCubit,
                               AccountInformationState
                             >(
-                              buildWhen:
-                                  (
-                                    AccountInformationState prev,
-                                    AccountInformationState curr,
-                                  ) => prev.requestStatus != curr.requestStatus,
                               builder:
                                   (
                                     BuildContext context,

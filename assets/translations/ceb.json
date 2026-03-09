@@ -103,6 +103,7 @@
   "remove": "Tanggala",
   "service": "Serbisyo",
   "services": "Mga Serbisyo",
+  "edit_services": "I-edit ang mga serbisyo",
   "salon": "Salon",
   "as_salon": "Sama sa salon",
   "salons": "Mga Salon",
@@ -125,6 +126,9 @@
   "salon_short_description_hint": "Isaysay ang imong salon sa usa ka mubo nga hugpong",
   "salon_highlight_services": "Ipasiugda ang mga serbisyo sa imong salon",
   "save": "I-save",
+  "apply": "I-apply",
+  "use": "Gamiton",
+  "no_working_hours_to_use": "Walay oras nga magamit",
   "time": "Oras",
   "total": "Kinatibuk-an",
   "to": "Ngadto",
@@ -196,6 +200,10 @@
   "friday": "Biyernes",
   "saturday": "Sabado",
   "fill_data_from_google_maps": "pun-a ang datos gikan sa Google Maps",
+  "google_maps_site_link": "Google Maps site link",
+  "google_maps_working_hours": "Working hours from Google Maps",
+  "google_maps_extraction": "Extraction from Google Maps",
+  "or": "O",
   "or_filling_it_manually": "o pun-on kini sa mano-mano",
   "choose_days_and_hours": "Pilia ang mga adlaw ug oras",
   "add_work_hours": "Idugang ang oras sa trabaho",
@@ -297,6 +305,8 @@
   "app_language": "Lengguwahe sa app",
   "change_app_language": "Usba ang lengguwahe sa app",
   "choose_branch": "Pilia ang sanga",
+  "get_trial": "Kuhaa ang pagsulay",
+  "try_plus": "Sulayi ang Plus",
   "change_branch": "Usba ang sanga",
   "change_salon": "Usba ang salon",
   "switch_salon": "Usba ang salon",
@@ -724,6 +734,7 @@
   "new_word": "Bag-o",
   "the_pay": "Bayad",
   "select_specialist": "Pilia ang espesyalista",
+  "you_have_no_active_team_members": "Wala kay aktibong miyembro sa team",
   "select_service_and_package": "Pilia ang serbisyo/Pakete",
   "customer_data": "Datos sa kustomer",
   "search_by_service_or_package_name": "Pangita pinaagi sa ngalan sa serbisyo o pakete",
@@ -1543,7 +1554,7 @@
       "requesting": "Nag-request...",
       "requested": "Gire-request",
       "unavailable": "Walay magamit nga pagsulay",
-      "success_message": "Malampuson nga na-request ang pagsulay",
+      "success_message": "Malampuson nga na-aktibar ang pagsulay",
       "failure_message": "Napakyas ang pag-request sa pagsulay"
     },
     "premium_gift": {
@@ -1738,5 +1749,10 @@
     "select_city": "Pili og Lungsod",
     "select_neighborhood": "Pili og Sirok",
     "update_location": "I-update ang Lokasyon"
-  }
+  },
+  "preview_changes": "Tan-awa ang mga kausaban",
+  "edit_services_and_packages": "Pag-edit sa mga serbisyo ug pakete",
+  "edit_all": "I-edit ang Tanan",
+  "bulk_edit": "Bulk Edit",
+  "bulk_edit_services_and_packages": "Daghang pag-edit sa mga serbisyo ug package"
 }

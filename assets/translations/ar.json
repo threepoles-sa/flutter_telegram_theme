@@ -97,6 +97,7 @@
   "service": "خدمة",
   "the_services": "الخدمات",
   "services": "خدمات",
+  "edit_services": "تعديل الخدمات",
   "salon": "الصالون",
   "as_salon": "مثل الصالون",
   "salons": "الصوالين",
@@ -116,6 +117,9 @@
   "salon_short_description_hint": "أوصف لنا صالونك بعبارة مختصره",
   "salon_highlight_services": "أبرز خدمات صالونك",
   "save": "حفظ",
+  "apply": "تطبيق",
+  "use": "استخدم",
+  "no_working_hours_to_use": "لا توجد ساعات عمل للاستخدام",
   "time": "الوقت",
   "total": "المجموع",
   "to": "الى",
@@ -190,6 +194,10 @@
   "friday": "الجمعة",
   "saturday": "السبت",
   "fill_data_from_google_maps": "تعبئة البيانات من خرائط جوجل",
+  "google_maps_site_link": "رابط الموقع الخاص بخرائط جوجل",
+  "google_maps_working_hours": "ساعات العمل من خرائط جوجل",
+  "google_maps_extraction": "إستخراج من خرائط جوجل",
+  "or": "أو",
   "or_filling_it_manually": "أو تعبئته يدويًا",
   "choose_days_and_hours": "إختر الأيام والساعات",
   "add_work_hours": "أضف ساعات عمل",
@@ -295,6 +303,8 @@
   "app_language": "لغة التطبيق",
   "change_app_language": "تغيير لغة التطبيق",
   "choose_branch": "إختيار فرع",
+  "get_trial": "احصل على نسخة تجريبية",
+  "try_plus": "جرّب بلس",
   "change_branch": "تغيير الفرع",
   "change_salon": "تغيير الصالون",
   "switch_salon": "تبديل الصالون",
@@ -722,6 +732,7 @@
   "new_word": "جديد",
   "the_pay": "الدفع",
   "select_specialist": "إختر أخصائي",
+  "you_have_no_active_team_members": "لا يوجد لديك اعضاء نشطين لدى صالونك",
   "select_service_and_package": "إختر خدمة/باقة",
   "customer_data": "بيانات العميل",
   "search_by_service_or_package_name": "البحث بإسم الخدمة أو الباقة",
@@ -1720,7 +1731,7 @@
       "requesting": "جارٍ إرسال الطلب...",
       "requested": "تم إرسال الطلب",
       "unavailable": "الفترة التجريبية غير متاحة",
-      "success_message": "تم طلب الفترة التجريبية بنجاح",
+      "success_message": "تم تفعيل الفترة التجريبية بنجاح",
       "failure_message": "تعذر طلب الفترة التجريبية"
     },
     "premium_gift": {
@@ -1798,5 +1809,10 @@
     "select_city": "اختر المدينة",
     "select_neighborhood": "اختر الحي",
     "update_location": "تحديث الموقع"
-  }
+  },
+  "preview_changes": "معاينة التغييرات",
+  "edit_services_and_packages": "تعديل الخدمات والباقات",
+  "edit_all": "تعديل الكل",
+  "bulk_edit": "تعديل جماعي",
+  "bulk_edit_services_and_packages": "تعديل الخدمات والباقات بشكل جماعي"
 }

@@ -104,6 +104,7 @@ abstract class LocaleKeys {
   static const service = 'service';
   static const the_services = 'the_services';
   static const services = 'services';
+  static const edit_services = 'edit_services';
   static const salon = 'salon';
   static const as_salon = 'as_salon';
   static const salons = 'salons';
@@ -124,6 +125,9 @@ abstract class LocaleKeys {
   static const salon_short_description_hint = 'salon_short_description_hint';
   static const salon_highlight_services = 'salon_highlight_services';
   static const save = 'save';
+  static const apply = 'apply';
+  static const use = 'use';
+  static const no_working_hours_to_use = 'no_working_hours_to_use';
   static const time = 'time';
   static const total = 'total';
   static const to = 'to';
@@ -203,6 +207,10 @@ abstract class LocaleKeys {
   static const friday = 'friday';
   static const saturday = 'saturday';
   static const fill_data_from_google_maps = 'fill_data_from_google_maps';
+  static const google_maps_site_link = 'google_maps_site_link';
+  static const google_maps_working_hours = 'google_maps_working_hours';
+  static const google_maps_extraction = 'google_maps_extraction';
+  static const or = 'or';
   static const or_filling_it_manually = 'or_filling_it_manually';
   static const choose_days_and_hours = 'choose_days_and_hours';
   static const add_work_hours = 'add_work_hours';
@@ -318,6 +326,8 @@ abstract class LocaleKeys {
   static const app_language = 'app_language';
   static const change_app_language = 'change_app_language';
   static const choose_branch = 'choose_branch';
+  static const get_trial = 'get_trial';
+  static const try_plus = 'try_plus';
   static const change_branch = 'change_branch';
   static const change_salon = 'change_salon';
   static const switch_salon = 'switch_salon';
@@ -793,6 +803,7 @@ abstract class LocaleKeys {
   static const new_word = 'new_word';
   static const the_pay = 'the_pay';
   static const select_specialist = 'select_specialist';
+  static const you_have_no_active_team_members = 'you_have_no_active_team_members';
   static const select_service_and_package = 'select_service_and_package';
   static const customer_data = 'customer_data';
   static const search_by_service_or_package_name =
@@ -2073,4 +2084,10 @@ abstract class LocaleKeys {
   static const campaign_select_neighborhood = 'campaign.select_neighborhood';
   static const campaign_update_location = 'campaign.update_location';
   static const campaign = 'campaign';
+  static const preview_changes = 'preview_changes';
+  static const edit_services_and_packages = 'edit_services_and_packages';
+  static const edit_all = 'edit_all';
+  static const bulk_edit = 'bulk_edit';
+  static const bulk_edit_services_and_packages = 'bulk_edit_services_and_packages';
+
 }

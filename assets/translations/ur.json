@@ -103,6 +103,7 @@
   "remove": "ہٹائیں",
   "service": "سروس",
   "services": "سروسز",
+  "edit_services": "سروسز میں ترمیم کریں",
   "salon": "سیلون",
   "as_salon": "سیلون کی طرح",
   "salons": "سیلونز",
@@ -125,6 +126,9 @@
   "salon_short_description_hint": "اپنے سیلون کو مختصر جملے میں بیان کریں",
   "salon_highlight_services": "اپنی سیلون کی خدمات کو نمایاں کریں",
   "save": "محفوظ کریں",
+  "apply": "لاگو کریں",
+  "use": "استعمال کریں",
+  "no_working_hours_to_use": "استعمال کے لیے کوئی کام کے اوقات نہیں ہیں",
   "time": "وقت",
   "total": "کل",
   "to": "تک",
@@ -196,6 +200,10 @@
   "friday": "جمعہ",
   "saturday": "ہفتہ",
   "fill_data_from_google_maps": "گوگل میپس سے ڈیٹا بھریں",
+  "google_maps_site_link": "گوگل میپس سائٹ لنک",
+  "google_maps_working_hours": "گوگل میپس سے کام کے اوقات",
+  "google_maps_extraction": "گوگل میپس سے نکالنا",
+  "or": "یا",
   "or_filling_it_manually": "یا اسے دستی طور پر بھریں",
   "choose_days_and_hours": "دن اور گھنٹے منتخب کریں",
   "add_work_hours": "کام کے اوقات شامل کریں",
@@ -297,6 +305,8 @@
   "app_language": "ایپ کی زبان",
   "change_app_language": "ایپ کی زبان تبدیل کریں",
   "choose_branch": "برانچ کا انتخاب کریں",
+  "get_trial": "آزمائشی حاصل کریں",
+  "try_plus": "پلس آزمائیں",
   "change_branch": "شاخ تبدیل کریں",
   "change_salon": "سیلون تبدیل کریں",
   "switch_salon": "سیلون تبدیل کریں",
@@ -724,6 +734,7 @@
   "new_word": "نیا",
   "the_pay": "ادائیگی",
   "select_specialist": "ماہر منتخب کریں",
+  "you_have_no_active_team_members": "آپ کے پاس کوئی فعال ٹیم ممبر نہیں ہیں۔",
   "select_service_and_package": "سروس/پیکیج منتخب کریں",
   "customer_data": "گاہک کا ڈیٹا",
   "search_by_service_or_package_name": "سروس یا پیکیج کے نام سے تلاش کریں",
@@ -1544,7 +1555,7 @@
       "requesting": "درخواست کی جا رہی ہے...",
       "requested": "درخواست بھیجی گئی",
       "unavailable": "آزمائش دستیاب نہیں ہے",
-      "success_message": "آزمائش کامیابی سے درخواست کی گئی",
+      "success_message": "آزمائشی مدت کامیابی سے فعال ہوگئی",
       "failure_message": "آزمائش کی درخواست ناکام رہی"
     },
     "premium_gift": {
@@ -1739,5 +1750,10 @@
     "select_city": "شہر منتخب کریں",
     "select_neighborhood": "محلہ منتخب کریں",
     "update_location": "مقام کو اپ ڈیٹ کریں"
-  }
+  },
+  "preview_changes": "تبدیلیوں کا جائزہ",
+  "edit_services_and_packages": "خدمات اور پیکیجز کو ایڈٹ کریں",
+  "edit_all": "سب ایڈٹ کریں",
+  "bulk_edit": "بلک ایڈٹ",
+  "bulk_edit_services_and_packages": "سروسز اور پیکیجز میں اجتماعی ترمیم"
 }
