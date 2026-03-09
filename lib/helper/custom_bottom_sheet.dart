@@ -456,7 +456,6 @@ class CustomBottomSheet {
     final FocusNode creditFocusNode = FocusNode();
     final FocusNode cashFocusNode = FocusNode();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
     // Determine the effective amount that needs to be paid after applying any
     // campaign discount. This value is used for initializing fields and for
     // all validation/auto-fill logic. We keep `actualPrice` unchanged since it
@@ -466,7 +465,6 @@ class CustomBottomSheet {
       0.0,
       actualPrice,
     );
-
     double cash = selectedPaymentMethod.isCash ? priceCap : 0;
     double credit = selectedPaymentMethod.isCredit ? priceCap : 0;
     bool useNearpay = true; // NFC payment (Smart Pay)
@@ -547,18 +545,17 @@ class CustomBottomSheet {
 
         if (toCash) {
           if (prevWasCombined) {
-            // From combined -> set to the sum of previous cash+credit (clamped to
-            // the discounted price). If both were empty (sum == 0) then fill the
-            // full `priceCap`.
+            // From combined -> set to the sum of previous cash+credit (clamped to actualPrice)
+            // If both were empty (sum == 0) then fill the full amount (actualPrice)
             final double combinedTotal = (prevCash + prevCredit).clamp(
               0.0,
-              priceCap,
+              actualPrice,
             );
             if (combinedTotal > 0) {
               setCashValue(combinedTotal, userEdited: false, autoFilled: true);
             } else {
-              // if sum is zero (both empty), fill full priceCap
-              setCashValue(priceCap, userEdited: false, autoFilled: true);
+              // if sum is zero (both empty), fill full actualPrice
+              setCashValue(actualPrice, userEdited: false, autoFilled: true);
             }
           } else if (prevWasCashOnly) {
             // Restore previous cash as-is (even empty)
@@ -576,7 +573,7 @@ class CustomBottomSheet {
               );
             }
           } else if (prevWasCreditOnly) {
-            // Use previous credit as starting cash; fall back to priceCap when empty
+            // Use previous credit as starting cash; fall back to actualPrice when empty
             if (prevCredit > 0) {
               setCashValue(
                 prevCredit,
@@ -584,18 +581,17 @@ class CustomBottomSheet {
                 autoFilled: !prevCreditUserEdited,
               );
             } else {
-              setCashValue(priceCap, userEdited: false, autoFilled: true);
+              setCashValue(actualPrice, userEdited: false, autoFilled: true);
             }
           }
         } else {
           // switching to credit-only
           if (prevWasCombined) {
-            // From combined -> set to the sum of previous cash+credit (clamped to
-            // priceCap). If both were empty (sum == 0) then fill the full
-            // priceCap.
+            // From combined -> set to the sum of previous cash+credit (clamped to actualPrice)
+            // If both were empty (sum == 0) then fill the full amount (actualPrice)
             final double combinedTotal = (prevCash + prevCredit).clamp(
               0.0,
-              priceCap,
+              actualPrice,
             );
             if (combinedTotal > 0) {
               setCreditValue(
@@ -604,7 +600,7 @@ class CustomBottomSheet {
                 autoFilled: true,
               );
             } else {
-              setCreditValue(priceCap, userEdited: false, autoFilled: true);
+              setCreditValue(actualPrice, userEdited: false, autoFilled: true);
             }
           } else if (prevWasCreditOnly) {
             if (prevCredit > 0) {
@@ -628,7 +624,7 @@ class CustomBottomSheet {
                 autoFilled: !prevCashUserEdited,
               );
             } else {
-              setCreditValue(priceCap, userEdited: false, autoFilled: true);
+              setCreditValue(actualPrice, userEdited: false, autoFilled: true);
             }
           }
         }
@@ -646,9 +642,9 @@ class CustomBottomSheet {
           if (cashFocusNode.hasFocus) {
             // Fill cash with remaining amount
             if (credit > 1 && cashController.text.isEmpty) {
-              final double suggestCash = (priceCap - credit) < 1
+              final double suggestCash = (actualPrice - credit) < 1
                   ? 0
-                  : (priceCap - credit);
+                  : (actualPrice - credit);
               cashController.text = suggestCash.toString();
               cash = suggestCash;
               cashAutoFilled = true;
@@ -667,9 +663,9 @@ class CustomBottomSheet {
           if (creditFocusNode.hasFocus) {
             // Fill credit with remaining amount
             if (cash > 1 && creditController.text.isEmpty) {
-              final double suggestCredit = (priceCap - cash) < 1
+              final double suggestCredit = (actualPrice - cash) < 1
                   ? 0
-                  : (priceCap - cash);
+                  : (actualPrice - cash);
               creditController.text = suggestCredit.toString();
               credit = suggestCredit;
               creditAutoFilled = true;
@@ -696,8 +692,8 @@ class CustomBottomSheet {
 
       // Ensure cash doesn't exceed actual price or leave room for existing credit
       final double maxCashAllowed = creditUserEdited
-          ? (priceCap - credit).clamp(0.0, priceCap)
-          : priceCap;
+          ? (actualPrice - credit).clamp(0.0, actualPrice)
+          : actualPrice;
       final double constrainedCashValue = cashValue.clamp(0.0, maxCashAllowed);
 
       setState(() {
@@ -718,8 +714,8 @@ class CustomBottomSheet {
 
         // Real-time auto-fill credit field if not manually edited
         if (!creditUserEdited && selectedPaymentMethod.isCashAndCredit) {
-          final double remainingCredit = (priceCap - constrainedCashValue)
-              .clamp(0.0, priceCap);
+          final double remainingCredit = (actualPrice - constrainedCashValue)
+              .clamp(0.0, actualPrice);
           credit = remainingCredit;
 
           // Only fill if there's a meaningful remainder and the field is empty
@@ -745,8 +741,8 @@ class CustomBottomSheet {
 
       // Ensure credit doesn't exceed actual price or leave room for existing cash
       final double maxCreditAllowed = cashUserEdited
-          ? (priceCap - cash).clamp(0.0, priceCap)
-          : priceCap;
+          ? (actualPrice - cash).clamp(0.0, actualPrice)
+          : actualPrice;
       final double constrainedCreditValue = creditValue.clamp(
         0.0,
         maxCreditAllowed,
@@ -775,8 +771,8 @@ class CustomBottomSheet {
 
         // Real-time auto-fill cash field if not manually edited
         if (!cashUserEdited && selectedPaymentMethod.isCashAndCredit) {
-          final double remainingCash = (priceCap - constrainedCreditValue)
-              .clamp(0.0, priceCap);
+          final double remainingCash = (actualPrice - constrainedCreditValue)
+              .clamp(0.0, actualPrice);
           cash = remainingCash;
 
           // Only fill if there's a meaningful remainder and the field is empty
@@ -945,7 +941,7 @@ class CustomBottomSheet {
                                   : LocaleKeys.discount.tr(),
                               valueWidget: MoneyText(
                                 currency: currency,
-                                value: (cash + credit) > priceCap
+                                value: (cash + credit) > actualPrice
                                     ? (cash + credit)
                                     : actualPrice - (cash + credit),
                               ),
@@ -1027,11 +1023,11 @@ class CustomBottomSheet {
                                           ) ??
                                           0;
 
-                                      // Ensure cash doesn't exceed discounted price considering existing credit
+                                      // Ensure cash doesn't exceed actual price considering existing credit
                                       final double maxCashAllowed =
-                                          (priceCap - credit).clamp(
+                                          (actualPrice - credit).clamp(
                                             0.0,
-                                            priceCap,
+                                            actualPrice,
                                           );
                                       final double constrainedCashValue =
                                           cashValue.clamp(0.0, maxCashAllowed);
@@ -1048,7 +1044,8 @@ class CustomBottomSheet {
 
                                         if (creditController.text.isEmpty) {
                                           credit =
-                                              (priceCap - constrainedCashValue);
+                                              (actualPrice -
+                                              constrainedCashValue);
                                           creditController.text = credit
                                               .toString();
                                           creditAutoFilled = true;
@@ -1079,12 +1076,13 @@ class CustomBottomSheet {
                                           double.tryParse(value ?? '') ?? 0;
                                       if (selectedPaymentMethod
                                               .isCashAndCredit &&
-                                          (currentCash + credit) > priceCap) {
+                                          (currentCash + credit) >
+                                              actualPrice) {
                                         return LocaleKeys
                                             .total_payment_cannot_exceed
                                             .tr(
                                               namedArgs: <String, String>{
-                                                'actualPrice': priceCap
+                                                'actualPrice': actualPrice
                                                     .toString(),
                                                 'currency': currency,
                                               },
@@ -1146,11 +1144,11 @@ class CustomBottomSheet {
                                           ) ??
                                           0;
 
-                                      // Ensure credit doesn't exceed discounted price considering existing cash
+                                      // Ensure credit doesn't exceed actual price considering existing cash
                                       final double maxCreditAllowed =
-                                          (priceCap - cash).clamp(
+                                          (actualPrice - cash).clamp(
                                             0.0,
-                                            priceCap,
+                                            actualPrice,
                                           );
                                       final double constrainedCreditValue =
                                           creditValue.clamp(
@@ -1171,7 +1169,7 @@ class CustomBottomSheet {
 
                                         if (cashController.text.isEmpty) {
                                           cash =
-                                              (priceCap -
+                                              (actualPrice -
                                               constrainedCreditValue);
                                           cashController.text = cash.toString();
                                           cashAutoFilled = true;
@@ -1201,12 +1199,13 @@ class CustomBottomSheet {
                                           double.tryParse(value ?? '') ?? 0;
                                       if (selectedPaymentMethod
                                               .isCashAndCredit &&
-                                          (cash + currentCredit) > priceCap) {
+                                          (cash + currentCredit) >
+                                              actualPrice) {
                                         return LocaleKeys
                                             .total_payment_cannot_exceed
                                             .tr(
                                               namedArgs: <String, String>{
-                                                'actualPrice': priceCap
+                                                'actualPrice': actualPrice
                                                     .toString(),
                                                 'currency': currency,
                                               },
@@ -1260,7 +1259,10 @@ class CustomBottomSheet {
                               ),
                               inputFormatters: <TextInputFormatter>[
                                 PriceInputFormatter(),
-                                NumericalRangeFormatter(min: 0, max: priceCap),
+                                NumericalRangeFormatter(
+                                  min: 0,
+                                  max: actualPrice,
+                                ),
                               ],
                               validator: (String? value) =>
                                   FormValidator.required(
@@ -1295,8 +1297,8 @@ class CustomBottomSheet {
                               return;
                             }
                             if (formKey.currentState!.validate()) {
-                              // Additional validation to ensure total doesn't exceed the discounted price
-                              if ((cash + credit) > priceCap) {
+                              // Additional validation to ensure total doesn't exceed actual price
+                              if ((cash + credit) > actualPrice) {
                                 // Show error message or handle appropriately
                                 return;
                               }
