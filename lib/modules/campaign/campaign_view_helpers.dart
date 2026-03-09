@@ -481,12 +481,22 @@ mixin _CampaignViewHelpers on State<CampaignView> {
       title: LocaleKeys.salon_highlight_services.tr(),
       confirmText: LocaleKeys.confirm.tr(),
       onConfirm: (BuildContext sheetContext) {
+        if (selectedServices.isEmpty) {
+          CustomSnackBar.warning(
+            sheetContext,
+            message: LocaleKeys.campaign_you_must_select_at_least_one_service
+                .tr(),
+          );
+          return;
+        }
+
         sheetContext.appRouter.maybePop(
           _PromoHighlightsSelection(
             services: List<Service>.unmodifiable(selectedServices),
           ),
         );
       },
+
       widget: (BuildContext sheetContext) => BlocProvider<CampaignCubit>.value(
         value: cubit,
         child: StatefulBuilder(
@@ -606,7 +616,12 @@ mixin _CampaignViewHelpers on State<CampaignView> {
       ),
     );
 
-    searchController.dispose();
+    // Delay disposal so the sheet's dismiss animation can finish before the
+    // controller is torn down — prevents "used after dispose" errors.
+    try {
+      Future.delayed(const Duration(seconds: 2), searchController.dispose);
+    } catch (e) {}
+
     return result as _PromoHighlightsSelection?;
   }
 
