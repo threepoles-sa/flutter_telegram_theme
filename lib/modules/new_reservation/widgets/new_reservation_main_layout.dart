@@ -1054,6 +1054,14 @@ class NewReservationMainLayout extends StatelessWidget {
                             return;
                           }
 
+                          if (GetIt.I.isRegistered<EventSender>()) {
+                            GetIt.I<EventSender>().addEvent(
+                              AnalyticsEvent(
+                                ShareekEventTags.instance.confirmClicked,
+                              ),
+                            );
+                          }
+
                           final bool hasAnyClientInput =
                               clientNameController.text.trim().isNotEmpty ||
                               clientPhoneController.text.trim().isNotEmpty;
