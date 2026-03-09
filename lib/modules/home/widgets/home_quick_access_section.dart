@@ -10,6 +10,7 @@ import 'package:salon_template/helper/quick_access_helper.dart';
 import 'package:salon_template/modules/home/widgets/home_section_header.dart';
 import 'package:salon_template/modules/home/widgets/quick_action.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/services/feature_control.dart';
 
 // ---------------------------------------------------------------------------
 // Static route definition – compile-time metadata for one trackable route.
@@ -370,6 +371,7 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(const CampaignRoute()),
         permissionCheck: () =>
+            FeatureControl.instance.isCampaignEnabled &&
             PermissionHelper.hasPermission(PermissionKey.manageCampaigns),
       ),
       NewReservationRoute.name: _RouteDefinition(
