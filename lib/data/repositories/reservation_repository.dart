@@ -713,8 +713,7 @@ class ReservationRepository extends AbstractRepository {
               if (newClientId != null || clearClient)
                 'customer_id': newClientId,
               'amount': reservation.totalPrice,
-              if (!reservation.status.isCompleted)
-                'payment_method': reservation.paymentMethod.name,
+              'payment_method': reservation.paymentMethod.name,
               'start_time': _formatToServerTimezone(reservation.startTime),
               'end_time': _formatToServerTimezone(reservation.finishTime),
               'CardPaymentTotal': reservation.totalPriceCredit,

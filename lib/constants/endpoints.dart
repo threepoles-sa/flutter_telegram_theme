@@ -121,6 +121,13 @@ final class Endpoints {
       '$financialReport/financialManagement/orders/charts';
   static const String usersGeneralReports =
       '$financialReport/financialManagement/topSpecialists';
+  static String campaignStats(String campaignId) =>
+      '/salons/campaigns/$campaignId/statistics';
+  static const String campaign = '/salons/campaigns';
+
+  // Location endpoints
+  static const String cities = '/cities';
+  static const String neighborhoods = '/districts';
 
   static const String termsPage = '/sections/pages/terms';
   static const String whatsNew = '/sections/pages/whats_new';
@@ -128,5 +135,4 @@ final class Endpoints {
 
   static const String referralCodes = '/referralCodes';
   static const String trail = '/trial';
-  
 }

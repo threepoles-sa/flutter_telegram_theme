@@ -184,6 +184,22 @@ class BranchesRouteArgs {
 }
 
 /// generated route for
+/// [CampaignView]
+class CampaignRoute extends PageRouteInfo<void> {
+  const CampaignRoute({List<PageRouteInfo>? children})
+    : super(CampaignRoute.name, initialChildren: children);
+
+  static const String name = 'CampaignRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CampaignView();
+    },
+  );
+}
+
+/// generated route for
 /// [ClientDetailsView]
 class ClientDetailsRoute extends PageRouteInfo<ClientDetailsRouteArgs> {
   ClientDetailsRoute({
@@ -2441,18 +2457,57 @@ class SalonPathRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [SalonSettingsView]
-class SalonSettingsRoute extends PageRouteInfo<void> {
-  const SalonSettingsRoute({List<PageRouteInfo>? children})
-    : super(SalonSettingsRoute.name, initialChildren: children);
+class SalonSettingsRoute extends PageRouteInfo<SalonSettingsRouteArgs> {
+  SalonSettingsRoute({
+    Key? key,
+    bool highlightLocation = false,
+    List<PageRouteInfo>? children,
+  }) : super(
+         SalonSettingsRoute.name,
+         args: SalonSettingsRouteArgs(
+           key: key,
+           highlightLocation: highlightLocation,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'SalonSettingsRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const SalonSettingsView();
+      final args = data.argsAs<SalonSettingsRouteArgs>(
+        orElse: () => const SalonSettingsRouteArgs(),
+      );
+      return SalonSettingsView(
+        key: args.key,
+        highlightLocation: args.highlightLocation,
+      );
     },
   );
+}
+
+class SalonSettingsRouteArgs {
+  const SalonSettingsRouteArgs({this.key, this.highlightLocation = false});
+
+  final Key? key;
+
+  final bool highlightLocation;
+
+  @override
+  String toString() {
+    return 'SalonSettingsRouteArgs{key: $key, highlightLocation: $highlightLocation}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SalonSettingsRouteArgs) return false;
+    return key == other.key && highlightLocation == other.highlightLocation;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ highlightLocation.hashCode;
 }
 
 /// generated route for

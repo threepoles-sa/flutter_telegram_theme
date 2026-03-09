@@ -14,6 +14,12 @@ class ReportsState extends Equatable {
   final RequestStatus financialSummaryStatus;
   final bool isFinancialSummaryUnauthorized;
 
+  // Campaign statistics shown on summary tab
+  final CampaignStats? campaignStats;
+  final RequestStatus campaignStatsStatus;
+  // Remaining time for active campaign
+  final Duration? campaignRemainingTime;
+
   // General Tab
   final FinancialReport? generalTabReport;
   final RequestStatus generalTabReportStatus;
@@ -51,6 +57,11 @@ class ReportsState extends Equatable {
     this.financialSummary,
     this.financialSummaryStatus = RequestStatus.initial,
     this.isFinancialSummaryUnauthorized = false,
+    // Campaign stats
+    this.campaignStats,
+    this.campaignStatsStatus = RequestStatus.initial,
+    // remaining campaign time
+    this.campaignRemainingTime,
     // General Tab
     required this.generalTabFilterData,
     this.generalTabReport,
@@ -87,6 +98,10 @@ class ReportsState extends Equatable {
     FinancialSummary? financialSummary,
     RequestStatus? financialSummaryStatus,
     bool? isFinancialSummaryUnauthorized,
+    // Campaign stats
+    CampaignStats? campaignStats,
+    RequestStatus? campaignStatsStatus,
+    Duration? campaignRemainingTime,
     // General Tab
     FinancialReport? generalTabReport,
     RequestStatus? generalTabReportStatus,
@@ -124,6 +139,9 @@ class ReportsState extends Equatable {
         financialSummaryStatus ?? this.financialSummaryStatus,
     isFinancialSummaryUnauthorized:
         isFinancialSummaryUnauthorized ?? this.isFinancialSummaryUnauthorized,
+    campaignStats: campaignStats ?? this.campaignStats,
+    campaignStatsStatus: campaignStatsStatus ?? this.campaignStatsStatus,
+    campaignRemainingTime: campaignRemainingTime ?? this.campaignRemainingTime,
     // General Tab
     generalTabReport: generalTabReport ?? this.generalTabReport,
     generalTabReportStatus:
@@ -254,6 +272,10 @@ class ReportsState extends Equatable {
     financialSummary,
     financialSummaryStatus,
     isFinancialSummaryUnauthorized,
+    // Campaign stats
+    campaignStats,
+    campaignStatsStatus,
+    campaignRemainingTime,
     // General Tab
     generalTabReport,
     generalTabReportStatus,

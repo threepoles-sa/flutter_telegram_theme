@@ -318,6 +318,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           userSettingsCubit.state.userPreferences.defaultPaymentMethod,
       enableNearpayNotifier: enableNearpayNotifier,
       isEdit: true,
+      campaignDiscountAmount: reservation.campaignDiscountAmount,
       onConfirm: (BuildContext sheetContext, Tuple5<PaymentMethod, double, double, bool, bool> result) async {
         // Use a completer to control sheet closing and return flow result
         final Completer<bool> flowCompleter = Completer<bool>();
@@ -638,6 +639,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
+    final ColorScheme colorScheme = appTheme.colorScheme;
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
 
@@ -1339,6 +1341,25 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                               ),
                                               isDark: getIsDark(),
                                             ),
+                                          if (reservation
+                                                  .campaignDiscountAmount >
+                                              0)
+                                            SimpleTableRow(
+                                              title: LocaleKeys
+                                                  .campaign_discount_amount
+                                                  .tr(),
+                                              valueWidget: MoneyText(
+                                                currency: currency,
+                                                value: -reservation
+                                                    .campaignDiscountAmount,
+                                                valueStyle: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                      color:
+                                                          colorScheme.tertiary,
+                                                    ),
+                                              ),
+                                              isDark: getIsDark(),
+                                            ),
                                           if (reservation.discount >
                                               0) ...<Widget>[
                                             SimpleTableRow(
@@ -1354,7 +1375,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                               title: LocaleKeys.discount.tr(),
                                               valueWidget: MoneyText(
                                                 currency: currency,
-                                                value: reservation.discount,
+                                                value: -reservation.discount,
                                               ),
                                               isDark: getIsDark(),
                                             ),

@@ -2,35 +2,36 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_salon_data_source.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/invitations/invitation_request.dart';
 import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
+import 'package:salon_template/data/models/location/salon_city.dart';
+import 'package:salon_template/data/models/location/salon_neighborhood.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
-import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
 import 'package:salon_template/utilities/timezone_helper.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/membership_record.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/subscription_record.dart';
-import 'package:sharik_app_core/data/models/membership_record.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/stage_settings.dart';
+import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/utilities/date_time_utils.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/models/query_list.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:world_countries/world_countries.dart';
@@ -648,6 +649,106 @@ class SalonRepository extends AbstractRepository {
           message: error.toString(),
           url: Endpoints.approveSalonRequest(salonId),
         ),
+      );
+    }
+  }
+
+  /// Fetch the list of available cities, optionally filtered by [countryCode].
+  Future<Either<ApiException, QueryList<SalonCity>>> getCities({
+    String? countryCode,
+    String? query,
+    QueryList<SalonCity>? oldQueryList,
+  }) async {
+    QueryList<SalonCity> newQueryList =
+        oldQueryList ?? const QueryList<SalonCity>(data: <SalonCity>[]);
+
+    final String normalizedQuery = query?.trim().toLowerCase() ?? '';
+
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: Endpoints.cities,
+            queryParameters: <String, dynamic>{
+              if (countryCode != null) 'country_code': countryCode,
+              if (normalizedQuery.isNotEmpty) 'search': normalizedQuery,
+              if (oldQueryList != null) 'page': oldQueryList.nextPageIndex,
+              'per_page': kPerPage,
+            },
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      if (response['data'] != null) {
+        newQueryList = oldQueryList == null
+            ? QueryList<SalonCity>.fromResponse(
+                response,
+                (Map<String, dynamic> json) => SalonCity.fromJson(json),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (Map<String, dynamic> json) =>
+                    SalonCity.fromJson(json),
+              );
+      }
+
+      logger.i('Fetched cities: ${newQueryList.data.length} items');
+
+      return Right<ApiException, QueryList<SalonCity>>(newQueryList);
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Failed to fetch cities', error: error, stackTrace: stackTrace);
+      return Left<ApiException, QueryList<SalonCity>>(error);
+    } catch (error, stackTrace) {
+      logger.e('Failed to fetch cities', error: error, stackTrace: stackTrace);
+      return Left<ApiException, QueryList<SalonCity>>(
+        UnknownException(message: error.toString(), url: Endpoints.cities),
+      );
+    }
+  }
+
+  /// Fetch the list of neighborhoods that belong to [cityId].
+  Future<Either<ApiException, QueryList<SalonNeighborhood>>> getNeighborhoods(
+    String cityId, {
+    String? query,
+    QueryList<SalonNeighborhood>? oldQueryList,
+  }) async {
+    QueryList<SalonNeighborhood> newQueryList =
+        oldQueryList ??
+        const QueryList<SalonNeighborhood>(data: <SalonNeighborhood>[]);
+
+    final String normalizedQuery = query?.trim().toLowerCase() ?? '';
+
+    final String endpoint = Endpoints.neighborhoods;
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: endpoint,
+            queryParameters: <String, dynamic>{
+              'city_id': cityId,
+              if (normalizedQuery.isNotEmpty) 'search': normalizedQuery,
+              if (oldQueryList != null) 'page': oldQueryList.nextPageIndex,
+              'per_page': kPerPage,
+            },
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      if (response['data'] != null) {
+        newQueryList = oldQueryList == null
+            ? QueryList<SalonNeighborhood>.fromResponse(
+                response,
+                (Map<String, dynamic> json) => SalonNeighborhood.fromJson(json),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (Map<String, dynamic> json) =>
+                    SalonNeighborhood.fromJson(json),
+              );
+      }
+
+      return Right<ApiException, QueryList<SalonNeighborhood>>(newQueryList);
+    } on ApiException catch (error) {
+      return Left<ApiException, QueryList<SalonNeighborhood>>(error);
+    } catch (error) {
+      return Left<ApiException, QueryList<SalonNeighborhood>>(
+        UnknownException(message: error.toString(), url: endpoint),
       );
     }
   }

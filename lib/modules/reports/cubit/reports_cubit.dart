@@ -3,9 +3,13 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
+import 'package:salon_template/data/repositories/campaign_repository.dart';
+import 'package:salon_template/data/models/reports/campaign_stats.dart';
+import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
+import 'dart:async';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'reports_state.dart';
@@ -15,8 +19,10 @@ bool _isUnauthorized(ApiException e) => e.statusNumber == 403;
 
 class ReportsCubit extends Cubit<ReportsState> {
   final ReportRepository _reportRepository;
+  final CampaignRepository _campaignRepository;
+  Timer? _campaignTimer;
 
-  ReportsCubit(this._reportRepository)
+  ReportsCubit(this._reportRepository, this._campaignRepository)
     : super(
         const ReportsState(
           generalTabFilterData: FilterData(
@@ -63,9 +69,23 @@ class ReportsCubit extends Cubit<ReportsState> {
       ),
     );
 
-    final Either<ApiException, FinancialSummary> result =
-        await _reportRepository.getFinancialSummary();
+    // run profile and summary requests in parallel to reduce latency
+    final Future<Either<ApiException, FinancialSummary>> futureSummary =
+        _reportRepository.getFinancialSummary();
+    final Future<Either<ApiException, CampaignProfile>> futureProfile =
+        _campaignRepository.getProfile();
 
+    final List<dynamic> results = await Future.wait<dynamic>([
+      futureSummary,
+      futureProfile,
+    ]);
+
+    final Either<ApiException, FinancialSummary> result =
+        results[0] as Either<ApiException, FinancialSummary>;
+    final Either<ApiException, CampaignProfile> profileResult =
+        results[1] as Either<ApiException, CampaignProfile>;
+
+    // update UI with fetched summary immediately
     emit(
       state.copyWith(
         financialSummaryStatus: result.isLeft()
@@ -78,6 +98,30 @@ class ReportsCubit extends Cubit<ReportsState> {
         ),
       ),
     );
+
+    // derive campaign id and fire off stats independently (don't await)
+    final String campaignId = profileResult.fold(
+      (_) => '0',
+      (CampaignProfile p) => p.id?.toString() ?? '0',
+    );
+    _reportRepository.getCampaignStats(campaignId).then((campResult) {
+      emit(
+        state.copyWith(
+          campaignStatsStatus: campResult.isLeft()
+              ? RequestStatus.failure
+              : RequestStatus.success,
+          campaignStats: campResult.fold((_) => null, (CampaignStats s) => s),
+        ),
+      );
+    });
+
+    // compute remaining time from profile (already fetched)
+    final Duration remaining = profileResult.fold(
+      (_) => Duration.zero,
+      (CampaignProfile p) => p.remainingTime,
+    );
+    emit(state.copyWith(campaignRemainingTime: remaining));
+    _startCampaignTimer(remaining);
 
     return result.fold(
       (ApiException e) => _isUnauthorized(e) ? null : e.message,
@@ -92,6 +136,30 @@ class ReportsCubit extends Cubit<ReportsState> {
   /// Updating current showing tooltip index in profit chart
   void updateShowingProfitTooltip(int index) =>
       emit(state.copyWith(showingProfitTooltip: index));
+
+  void _startCampaignTimer(Duration remaining) {
+    _campaignTimer?.cancel();
+    if (remaining.inSeconds <= 0) return;
+
+    _campaignTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final Duration? current = state.campaignRemainingTime;
+      if (current == null || current.inSeconds <= 0) {
+        _campaignTimer?.cancel();
+        return;
+      }
+      final Duration next = current - const Duration(seconds: 1);
+      emit(state.copyWith(campaignRemainingTime: next));
+      if (next.inSeconds <= 0) {
+        _campaignTimer?.cancel();
+      }
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _campaignTimer?.cancel();
+    return super.close();
+  }
 
   /// Fetches all reports upfront to determine tab visibility before rendering
   Future<void> fetchAllReportsForVisibility() async {

@@ -1068,9 +1068,8 @@ class ListsView extends StatelessWidget {
                                 PatternGridTile(
                                   icon: Icons.settings_rounded,
                                   title: LocaleKeys.salon_settings.tr(),
-                                  onTap: () => appRouter.push(
-                                    const SalonSettingsRoute(),
-                                  ),
+                                  onTap: () =>
+                                      appRouter.push(SalonSettingsRoute()),
                                 ),
 
                               if (canViewServices)
@@ -1186,6 +1185,21 @@ class ListsView extends StatelessWidget {
                         child: Column(
                           spacing: 16,
                           children: <Widget>[
+                            if (PermissionHelper.hasPermission(
+                                  PermissionKey.manageCampaigns,
+                                ) &&
+                                FeatureControl.instance.isCampaignEnabled)
+                              FeatureCard(
+                                title: LocaleKeys.campaign_eid_title.tr(),
+                                badgeLabel: LocaleKeys.setup_now.tr(),
+                                image: Image.asset(
+                                  AppStrings.eidCampaignIcon,
+                                  width: 46,
+                                ).image,
+                                onTap: () =>
+                                    context.router.push(const CampaignRoute()),
+                              ),
+
                             if (PermissionHelper.hasPermission(
                               PermissionKey.viewPosDevices,
                             ))

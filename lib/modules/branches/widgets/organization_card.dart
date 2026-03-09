@@ -230,7 +230,6 @@ class _OrganizationRow extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.start,
                 runAlignment: WrapAlignment.start,
                 alignment: WrapAlignment.start,
-                
                 children: <Widget>[
                   Skeleton.leaf(
                     child: Text(

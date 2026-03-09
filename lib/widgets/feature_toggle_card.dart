@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 /// A reusable toggle card widget mirroring Smart Pay design
 /// but customizable for various features.
@@ -32,6 +33,15 @@ class FeatureToggleCard extends StatelessWidget {
   /// instead of the `title` string for the header.
   final Widget? titleWidget;
 
+  /// When `true` the card uses reduced padding and tighter spacing. Intended
+  /// for list-style presentations such as the location sheet.
+  final bool compact;
+
+  /// Override the default internal padding of the card content. If provided,
+  /// this value is used instead of the built-in padding logic controlled by
+  /// [compact].
+  final EdgeInsetsGeometry? padding;
+
   /// Optional subtitle resolver based on availability state.
   /// Signature: `(canUse, isAvailable, isChecking)` — kept positional to
   /// match existing call sites in the codebase.
@@ -52,6 +62,15 @@ class FeatureToggleCard extends StatelessWidget {
   /// Optional tap callback executed before internal toggle
   final VoidCallback? onTap;
 
+  /// Optional widget to display in place of the built-in toggle switch.
+  /// When provided, [onChanged], [isLoading] and other toggle-specific
+  /// logic is ignored; the caller is responsible for handling interactions.
+  final Widget? toggleWidget;
+
+  /// When true the entire card is wrapped in a [Skeletonizer] to show a
+  /// loading shimmer. Interaction is disabled while shimmering.
+  final bool isShimmering;
+
   const FeatureToggleCard({
     required this.isContextEnabled,
     required this.value,
@@ -66,6 +85,10 @@ class FeatureToggleCard extends StatelessWidget {
     this.titleWidget,
     this.headerSuffix,
     this.onTap,
+    this.toggleWidget,
+    this.compact = false,
+    this.padding,
+    this.isShimmering = false,
   });
 
   bool get _canUse => isContextEnabled;
@@ -84,7 +107,7 @@ class FeatureToggleCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
 
-    return ValueListenableBuilder<bool?>(
+    Widget result = ValueListenableBuilder<bool?>(
       valueListenable: availabilityNotifier ?? ValueNotifier<bool?>(true),
       builder: (BuildContext context, bool? isAvailable, Widget? child) {
         final bool checking = _isCheckingAvailability(availabilityNotifier);
@@ -93,7 +116,7 @@ class FeatureToggleCard extends StatelessWidget {
         final bool isActive = interactive && value;
         final bool showDisabledState = !_canUse || (!checking && !available);
 
-        return Opacity(
+        Widget card = Opacity(
           opacity: showDisabledState ? 0.5 : 1.0,
           child: AnimatedContainer(
             duration: kAnimationDuration,
@@ -133,12 +156,20 @@ class FeatureToggleCard extends StatelessWidget {
                       }
                     : null,
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding:
+                      padding ??
+                      (compact
+                          ? const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 12,
+                            )
+                          : const EdgeInsets.all(16)),
                   child: Row(
-                    spacing: 16,
+                    spacing: compact ? 8 : 16,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
-                      _buildIcon(isActive, showDisabledState),
+                      if (!compact || icon != null)
+                        _buildIcon(isActive, showDisabledState),
 
                       Expanded(
                         child: _buildContent(
@@ -159,50 +190,60 @@ class FeatureToggleCard extends StatelessWidget {
             ),
           ),
         );
+        return card;
       },
     );
+
+    if (isShimmering) {
+      return Skeletonizer(enabled: true, child: IgnorePointer(child: result));
+    }
+
+    return result;
   }
 
-  Widget _buildIcon(bool isActive, bool isDisabled) => AnimatedContainer(
-    duration: kAnimationDuration,
-    curve: Curves.easeInOut,
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: isActive
-          ? kPrimaryColor
-          : isDisabled
-          ? kLighterGrayColor.withValues(alpha: 0.3)
-          : kLighterGrayColor,
-      boxShadow: isActive
-          ? <BoxShadow>[
-              BoxShadow(
-                color: kPrimaryColor.withValues(alpha: 0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ]
-          : null,
-    ),
-    child: SizedBox(
-      height: 32,
-      width: 32,
-      child: FittedBox(
-        child: IconTheme(
-          data: IconThemeData(
-            color:
-                iconColor ??
-                (isActive
-                    ? kWhiteColor
-                    : (isDisabled
-                          ? kBlackColor.withValues(alpha: 0.3)
-                          : kBlackColor800)),
+  Widget _buildIcon(bool isActive, bool isDisabled) {
+    if (icon == null) return const SizedBox.shrink();
+    return AnimatedContainer(
+      duration: kAnimationDuration,
+      curve: Curves.easeInOut,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isActive
+            ? kPrimaryColor
+            : isDisabled
+            ? kLighterGrayColor.withValues(alpha: 0.3)
+            : kLighterGrayColor,
+        boxShadow: isActive
+            ? <BoxShadow>[
+                BoxShadow(
+                  color: kPrimaryColor.withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
+      ),
+      child: SizedBox(
+        height: 32,
+        width: 32,
+        child: FittedBox(
+          child: IconTheme(
+            data: IconThemeData(
+              color:
+                  iconColor ??
+                  (isActive
+                      ? kWhiteColor
+                      : (isDisabled
+                            ? kBlackColor.withValues(alpha: 0.3)
+                            : kBlackColor800)),
+            ),
+            child: icon!,
           ),
-          child: icon ?? const Icon(Icons.tune),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _buildContent(
     BuildContext context,
@@ -230,46 +271,53 @@ class FeatureToggleCard extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ) ??
             const TextStyle(),
-            child: Row(
-              spacing: 8,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Flexible(
-                  child: titleWidget ??
-                      (title != null ? Text(title!) : const SizedBox.shrink()),
-                ),
-                
-                if (headerSuffix != null) headerSuffix!,
-              ],
+        child: Row(
+          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            Flexible(
+              child:
+                  titleWidget ??
+                  (title != null ? Text(title!) : const SizedBox.shrink()),
             ),
+
+            if (headerSuffix != null) headerSuffix!,
+          ],
+        ),
       ),
 
       // Subtitle
-      if(subtitleResolver != null)
-      AnimatedDefaultTextStyle(
-        duration: kAnimationDuration,
-        style:
-            textTheme.bodyMedium?.copyWith(
-              color: isDisabled
-                  ? kDarkWhiteColor500.withValues(alpha: 0.5)
-                  : kDarkWhiteColor500,
-            ) ??
-            const TextStyle(),
-        child: Text(
-          _getSubtitleText(
-            isChecking: isChecking,
-            isAvailable: isAvailable,
-            canUse: _canUse,
+      if (subtitleResolver != null)
+        AnimatedDefaultTextStyle(
+          duration: kAnimationDuration,
+          style:
+              textTheme.bodyMedium?.copyWith(
+                color: isDisabled
+                    ? kDarkWhiteColor500.withValues(alpha: 0.5)
+                    : kDarkWhiteColor500,
+              ) ??
+              const TextStyle(),
+          child: Text(
+            _getSubtitleText(
+              isChecking: isChecking,
+              isAvailable: isAvailable,
+              canUse: _canUse,
+            ),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
           ),
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
         ),
-      ),
     ],
   );
 
-  Widget _buildToggle(bool isDisabled, bool isLoading, bool interactive) =>
-      IgnorePointer(
+  Widget _buildToggle(bool isDisabled, bool isLoading, bool interactive) {
+    // if caller has provided a custom toggle widget, display it verbatim
+    if (toggleWidget != null) {
+      return toggleWidget!;
+    }
+
+    return Skeleton.shade(
+      child: IgnorePointer(
         ignoring: isDisabled || isLoading,
         child: AnimatedOpacity(
           duration: kAnimationDuration,
@@ -288,7 +336,9 @@ class FeatureToggleCard extends StatelessWidget {
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 
   String _getSubtitleText({
     required bool isChecking,

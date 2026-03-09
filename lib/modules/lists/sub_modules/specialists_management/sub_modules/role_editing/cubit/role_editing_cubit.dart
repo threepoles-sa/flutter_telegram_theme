@@ -1,7 +1,10 @@
 import 'package:bloc/bloc.dart';
+import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
@@ -39,8 +42,9 @@ class RoleEditingCubit extends Cubit<RoleEditingState> {
     if (state.selectedRoles.isNotEmpty) return;
 
     try {
-      final UserRole specialistRole =
-          availableRoles.firstWhere((r) => r.value == 'specialist');
+      final UserRole specialistRole = availableRoles.firstWhere(
+        (UserRole r) => r.value == 'specialist',
+      );
       // toggleRole will update state and emit; will no-op if already present
       toggleRole(specialistRole);
     } catch (_) {
@@ -80,26 +84,37 @@ class RoleEditingCubit extends Cubit<RoleEditingState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     try {
-      await _userRepository.setUserRole(
-        userId: state.specialist?.id ?? '',
-        roles: state.selectedRoles,
-      );
+      final Either<ApiException, void> result = await _userRepository
+          .setUserRole(
+            userId: state.specialist?.id ?? '',
+            roles: state.selectedRoles,
+          );
 
-      final User updatedUser = (state.specialist ?? kNullUser).copyWith(
-        roles: state.selectedRoles,
-      );
-
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.success,
-          specialist: updatedUser,
+      result.fold(
+        (ApiException e) => emit(
+          state.copyWith(
+            requestStatus: RequestStatus.failure,
+            errorMessage: e.message.toString(),
+          ),
         ),
+        (_) {
+          final User updatedUser = (state.specialist ?? kNullUser).copyWith(
+            roles: state.selectedRoles,
+          );
+
+          emit(
+            state.copyWith(
+              requestStatus: RequestStatus.success,
+              specialist: updatedUser,
+            ),
+          );
+        },
       );
     } catch (e) {
       emit(
         state.copyWith(
           requestStatus: RequestStatus.failure,
-          errorMessage: e.toString(),
+          errorMessage: LocaleKeys.error_happened.tr(),
         ),
       );
     }

@@ -20,6 +20,8 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
+import 'package:salon_template/data/models/reports/campaign_stats.dart';
+import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -52,11 +54,11 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
-part 'tabs/team_reports_tab.dart';
 part 'tabs/financial_summary_tab.dart';
+part 'tabs/financial_summary_view.dart';
 part 'tabs/general_reports_tab.dart';
 part 'tabs/purchases_tab.dart';
-part 'tabs/financial_summary_view.dart';
+part 'tabs/team_reports_tab.dart';
 
 // Tab identity enum (keeps stable identity even when other tabs hide)
 // Order here matches the visual order used in _buildVisibleTabLabels
@@ -615,6 +617,11 @@ class _ReportsViewState extends State<ReportsView>
             create: (_) {
               final ReportsCubit cubit = ReportsCubit(
                 ReportRepository(
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                  salonId: appServices.salon?.id ?? '',
+                  userId: appServices.user?.id ?? '',
+                ),
+                CampaignRepository(
                   apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                   salonId: appServices.salon?.id ?? '',
                   userId: appServices.user?.id ?? '',

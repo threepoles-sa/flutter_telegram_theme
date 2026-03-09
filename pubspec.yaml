@@ -24,6 +24,8 @@ dependencies:
   get_it: ^9.2.0
   freezed_annotation: ^3.0.0
   path_provider: ^2.1.3
+  http: ^1.6.0
+  metadata_fetch: ^0.4.2
   auto_route: ^11.1.0
   equatable: ^2.0.5
   geocoding: ^4.0.0
@@ -67,6 +69,7 @@ dependencies:
   transparent_pointer: ^1.0.1
   timezone: ^0.10.1
   flutter_isolate: ^2.1.0
+  get_thumbnail_video: ^0.7.3
   phone_numbers_parser: ^9.0.20
 
   # UI Libraries
@@ -223,6 +226,7 @@ flutter:
     - assets/translations/
     - assets/images/
     - assets/images/icons/
+    - assets/images/eid/
     - assets/templates/
     - assets/lottie/
     - onboarding_response.json

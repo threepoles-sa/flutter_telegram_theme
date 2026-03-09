@@ -76,6 +76,9 @@ class PatternGridTile extends StatelessWidget {
   final bool showTopBorder;
   final Set<PatternGridTileBorderSide>? borderSides;
 
+  /// If provided, this border completely replaces the default side logic.
+  final Border? border;
+
   const PatternGridTile({
     required this.title,
     this.position,
@@ -95,28 +98,31 @@ class PatternGridTile extends StatelessWidget {
     this.titleWidget,
     this.showTopBorder = false,
     this.borderSides,
+    this.border,
   });
 
-  PatternGridTile copyWithPosition(PatternGridTilePosition pos) => PatternGridTile(
-      title: title,
-      position: pos,
-      iconWidget: iconWidget,
-      icon: icon,
-      key: key,
-      onTap: onTap,
-      iconColor: iconColor,
-      backgroundColor: backgroundColor,
-      iconBackgroundColor: iconBackgroundColor,
-      trailingIconColor: trailingIconColor,
-      textStyle: textStyle,
-      danger: danger,
-      showIndicator: showIndicator,
-      indicatorLabel: indicatorLabel,
-      trailing: trailing,
-      titleWidget: titleWidget,
-      showTopBorder: showTopBorder,
-      borderSides: borderSides,
-    );
+  PatternGridTile copyWithPosition(PatternGridTilePosition pos) =>
+      PatternGridTile(
+        title: title,
+        position: pos,
+        iconWidget: iconWidget,
+        icon: icon,
+        key: key,
+        onTap: onTap,
+        iconColor: iconColor,
+        backgroundColor: backgroundColor,
+        iconBackgroundColor: iconBackgroundColor,
+        trailingIconColor: trailingIconColor,
+        textStyle: textStyle,
+        danger: danger,
+        showIndicator: showIndicator,
+        indicatorLabel: indicatorLabel,
+        trailing: trailing,
+        titleWidget: titleWidget,
+        showTopBorder: showTopBorder,
+        borderSides: borderSides,
+        border: border,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -133,32 +139,38 @@ class PatternGridTile extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: backgroundColor ?? Colors.white,
-              border: Border(
-                top: borderSides != null
-                    ? (borderSides!.contains(PatternGridTileBorderSide.top)
-                          ? const BorderSide(color: kLightGrayF2)
-                          : BorderSide.none)
-                    : (showTopBorder ||
-                              position == PatternGridTilePosition.first ||
-                              position == PatternGridTilePosition.single
-                          ? const BorderSide(color: kLightGrayF2)
-                          : BorderSide.none),
-                left: borderSides != null
-                    ? (borderSides!.contains(PatternGridTileBorderSide.left)
-                          ? const BorderSide(color: kLightGrayF2)
-                          : BorderSide.none)
-                    : const BorderSide(color: kLightGrayF2),
-                right: borderSides != null
-                    ? (borderSides!.contains(PatternGridTileBorderSide.right)
-                          ? const BorderSide(color: kLightGrayF2)
-                          : BorderSide.none)
-                    : const BorderSide(color: kLightGrayF2),
-                bottom: borderSides != null
-                    ? (borderSides!.contains(PatternGridTileBorderSide.bottom)
-                          ? const BorderSide(color: kLightGrayF2)
-                          : BorderSide.none)
-                    : const BorderSide(color: kLightGrayF2),
-              ),
+              border:
+                  border ??
+                  Border(
+                    top: borderSides != null
+                        ? (borderSides!.contains(PatternGridTileBorderSide.top)
+                              ? const BorderSide(color: kLightGrayF2)
+                              : BorderSide.none)
+                        : (showTopBorder ||
+                                  position == PatternGridTilePosition.first ||
+                                  position == PatternGridTilePosition.single
+                              ? const BorderSide(color: kLightGrayF2)
+                              : BorderSide.none),
+                    left: borderSides != null
+                        ? (borderSides!.contains(PatternGridTileBorderSide.left)
+                              ? const BorderSide(color: kLightGrayF2)
+                              : BorderSide.none)
+                        : const BorderSide(color: kLightGrayF2),
+                    right: borderSides != null
+                        ? (borderSides!.contains(
+                                PatternGridTileBorderSide.right,
+                              )
+                              ? const BorderSide(color: kLightGrayF2)
+                              : BorderSide.none)
+                        : const BorderSide(color: kLightGrayF2),
+                    bottom: borderSides != null
+                        ? (borderSides!.contains(
+                                PatternGridTileBorderSide.bottom,
+                              )
+                              ? const BorderSide(color: kLightGrayF2)
+                              : BorderSide.none)
+                        : const BorderSide(color: kLightGrayF2),
+                  ),
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(
                   position == PatternGridTilePosition.first ||

@@ -65,7 +65,7 @@ class SummaryStatsCard extends StatelessWidget {
               return Wrap(
                 spacing: gap,
                 runSpacing: gap,
-                alignment: WrapAlignment.center,
+                alignment: WrapAlignment.start,
                 children: tiles,
               );
             },
