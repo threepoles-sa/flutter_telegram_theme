@@ -4,8 +4,6 @@ import 'dart:io';
 import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
-import 'package:salon_template/helper/dev_mode_helper.dart';
-import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:event_tracker/event_tracking.dart';
@@ -13,19 +11,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
-import 'package:salon_template/core/refresh/refresh_manager.dart';
-import 'package:salon_template/core/refresh/stale_key.dart';
+import 'package:salon_template/helper/dev_mode_helper.dart';
 import 'package:salon_template/helper/nearpay_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
@@ -40,7 +41,6 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/cubit_x.dart';
@@ -59,6 +59,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   final ServicesRepository _servicesRepository;
   final UserRepository _userRepository;
   final String? reservationId;
+  final bool isConfirmFlow;
   final AppServices _appServices;
   final UserSettingsCubit _userSettingsCubit;
   Timer? _timer;
@@ -81,6 +82,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     this._servicesRepository,
     this._userRepository, {
     this.reservationId,
+    this.isConfirmFlow = false,
     Reservation? reservation,
     Client? client,
     List<Service>? availableServices,
@@ -1437,6 +1439,50 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   void _trackScreenView() {
     if (_isScreenViewTracked) return;
     _isScreenViewTracked = true;
+
+    if (isConfirmFlow) {
+      final Reservation? r = state.reservation;
+      final User? specialist = state.availableUsers?.firstWhereOrNull(
+        (User u) => u.id == r?.specialistId,
+      );
+      final User? createdBy = state.availableUsers?.firstWhereOrNull(
+        (User u) => u.id == r?.createdBy,
+      );
+      final int reservationIdInt = int.tryParse(r?.id ?? '') ?? 0;
+      final String dayName = r != null
+          ? DateFormat('EEEE', 'en_US').format(r.startTime)
+          : '';
+
+      _eventSender?.addEvent(
+        AnalyticsEvent(
+          _eventTags.confirmAppointmentScreen,
+          properties: <String, dynamic>{
+            'id': reservationIdInt,
+            'number': reservationIdInt,
+            'create_date': r != null
+                ? DateFormat('yyyy-MM-dd').format(r.startTime)
+                : '',
+            'date': r != null
+                ? DateFormat('yyyy-MM-dd').format(r.startTime)
+                : '',
+            'time': r != null ? DateFormat('HH:mm').format(r.startTime) : '',
+            'day_name': dayName,
+            'status': r?.status.name ?? '',
+            'amount': r?.totalPrice.toString() ?? '0.0',
+            'specialist_name': specialist?.name ?? '',
+            'created_by': createdBy?.name ?? '',
+            'services':
+                r?.services.map((Service s) => s.name).toList() ?? <String>[],
+            'customer_name': state.client?.name ?? '',
+            'customer_phone': state.client?.phoneNumber ?? '',
+            'customer_country_code': state.client?.dialCode ?? '',
+            'payment_method': r?.paymentMethod.name ?? '',
+            'is_shareek_pay_enabled': state.isDeviceActivated,
+          },
+        ),
+      );
+      return;
+    }
 
     if (reservationId == null) {
       _eventSender?.addEvent(

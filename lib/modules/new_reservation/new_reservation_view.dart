@@ -11,7 +11,6 @@ import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -23,8 +22,8 @@ import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
@@ -81,11 +80,9 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:system_settings_2/system_settings_2.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
@@ -267,6 +264,7 @@ class _NewReservationViewState extends State<NewReservationView>
                     apiBaseHelper: apiBaseHelper,
                   ),
                   reservationId: widget.reservationId,
+                  isConfirmFlow: reservationAction.isConfirm,
                   reservation: widget.initReservation,
                   client: widget.initReservation?.client,
                 );
