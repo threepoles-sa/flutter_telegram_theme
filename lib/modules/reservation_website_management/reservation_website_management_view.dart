@@ -30,6 +30,7 @@ import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/services/remote_config_service.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -168,7 +169,6 @@ class _ReservationWebsiteManagementBodyState
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
-    final TextTheme textTheme = context.textTheme;
     final String base = RemoteConfigService().getClientSiteBaseUrl();
     final bool canEditSettings = PermissionHelper.canEditSalonSettings;
     final bool isCustomSiteManagementEnabled =
@@ -487,7 +487,6 @@ class _ReservationWebsiteManagementBodyState
                       //     ),
                       //   ],
                       // ),
-
                       if (isCustomSiteManagementEnabled) ...<Widget>[
                         kGap25,
                         ReservationSiteSettings(
@@ -512,69 +511,79 @@ class _ReservationWebsiteManagementBodyState
                       (
                         BuildContext context,
                         SalonSettingsState settingsState,
-                      ) => ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: kBlackColor,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        onPressed:
+                      ) => IndicatorButton(
+                        text: LocaleKeys.reservation_website_management_confirm
+                            .tr(),
+                        onLoadingText: LocaleKeys
+                            .reservation_website_management_confirm
+                            .tr(),
+                        isLoading:
                             settingsState.requestStatus.isLoading ||
-                                state.requestStatus.isLoading
-                            ? null
-                            : () async {
-                                final bool valid =
-                                    _formKey.currentState?.validate() ?? false;
-                                if (!valid) {
-                                  return;
-                                }
-                                final String candidate = (state.candidate ?? '')
-                                    .trim();
+                            state.requestStatus.isLoading,
+                        onPressed: () async {
+                          if (settingsState.requestStatus.isLoading ||
+                              state.requestStatus.isLoading) {
+                            return;
+                          }
+                          final bool valid =
+                              _formKey.currentState?.validate() ?? false;
+                          if (!valid) {
+                            return;
+                          }
+                          final String candidate = (state.candidate ?? '')
+                              .trim();
 
-                                final String currentNormalized =
-                                    data.current.startsWith('/')
-                                    ? data.current.substring(1)
-                                    : data.current;
+                          final String currentNormalized =
+                              data.current.startsWith('/')
+                              ? data.current.substring(1)
+                              : data.current;
 
-                                final bool candidateChanged =
-                                    candidate.isNotEmpty &&
-                                    candidate != currentNormalized;
-                                final bool settingsChanged =
-                                    isCustomSiteManagementEnabled &&
-                                    canEditSettings &&
-                                    settingsState.isThereAnyChanges;
+                          final bool candidateChanged =
+                              candidate.isNotEmpty &&
+                              candidate != currentNormalized;
+                          final bool settingsChanged =
+                              isCustomSiteManagementEnabled &&
+                              canEditSettings &&
+                              settingsState.isThereAnyChanges;
 
-                                if (!candidateChanged && !settingsChanged) {
-                                  CustomSnackBar.warning(
-                                    context,
-                                    message: LocaleKeys
-                                        .reservation_website_management_no_changes
-                                        .tr(),
-                                  );
-                                  return;
-                                }
+                          if (!candidateChanged && !settingsChanged) {
+                            CustomSnackBar.warning(
+                              context,
+                              message: LocaleKeys
+                                  .reservation_website_management_no_changes
+                                  .tr(),
+                            );
+                            return;
+                          }
 
-                                if (candidateChanged) {
-                                  await context.read<SalonPathCubit>().save(
-                                    candidate,
-                                  );
-                                }
+                          final SalonPathCubit pathCubit = context
+                              .read<SalonPathCubit>();
+                          final SalonSettingsCubit settingsCubit = context
+                              .read<SalonSettingsCubit>();
 
-                                if (settingsChanged) {
-                                  await context
-                                      .read<SalonSettingsCubit>()
-                                      .submit(context: context);
-                                }
-                              },
-                        child: Text(
-                          LocaleKeys.reservation_website_management_confirm
-                              .tr(),
-                          style: textTheme.titleMedium?.copyWith(
-                            color: kWhiteColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                          List<String> settingsErrors = <String>[];
+
+                          await Future.wait(<Future<void>>[
+                            if (candidateChanged)
+                              pathCubit.save(candidate).then((_) {}),
+                            if (settingsChanged)
+                              settingsCubit
+                                  .submit(context: context)
+                                  .then(
+                                    (List<String> errors) =>
+                                        settingsErrors = errors,
+                                  ),
+                          ]);
+
+                          if (!context.mounted) return;
+
+                          if (settingsChanged && settingsErrors.isEmpty) {
+                            CustomSnackBar.successful(
+                              context,
+                              message: LocaleKeys.saved_successfully.tr(),
+                            );
+                          }
+                        },
                       ),
                 ),
               ],
