@@ -27,6 +27,7 @@ import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/ope
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/ui_remote_elements.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/role_chips.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
@@ -97,6 +98,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
     required Incentive incentive,
     required TextTheme textTheme,
     required ButtonStyle? elevatedButtonStyle,
+    required AppColors appColors,
   }) {
     if (!isFunctionActionAccessible()) {
       return;
@@ -138,7 +140,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                       isLoading: isLoading,
                       text: LocaleKeys.yes_delete.tr(),
                       onLoadingText: LocaleKeys.deleting.tr(),
-                      bgColor: kRedColor,
+                      bgColor: appColors.error,
                       onPressed: () {
                         if (isLoading) {
                           return;
@@ -178,16 +180,18 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                         shape: WidgetStateProperty.all(
                           RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(kRadius),
-                            side: const BorderSide(color: kWhiteColor300),
+                            side: BorderSide(color: appColors.inputBorder),
                           ),
                         ),
-                        backgroundColor: WidgetStateProperty.all(kTransparent),
+                        backgroundColor: WidgetStateProperty.all(
+                          Colors.transparent,
+                        ),
                       ),
                       child: Text(
                         LocaleKeys.undo.tr(),
                         style: elevatedButtonStyle?.textStyle
                             ?.resolve(WidgetState.values.toSet())
-                            ?.copyWith(color: kDarkWhiteColor500),
+                            ?.copyWith(color: appColors.onSurfaceHint),
                       ),
                     ),
                   ),
@@ -205,6 +209,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
     required BuildContext context,
     required TextTheme textTheme,
     required ButtonStyle? elevatedButtonStyle,
+    required AppColors appColors,
   }) {
     if (!isFunctionActionAccessible()) {
       return;
@@ -221,7 +226,11 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
           children: <Widget>[
             const Spacer(),
             // Remove asset image
-            const Icon(Icons.warning_amber_rounded, color: kYellow, size: 80),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: appColors.warning,
+              size: 80,
+            ),
             kVerticalSpace,
 
             // Title
@@ -246,7 +255,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                       isLoading: isLoading,
                       text: LocaleKeys.yes_cancel.tr(),
                       onLoadingText: LocaleKeys.deleting.tr(),
-                      bgColor: kRedColor,
+                      bgColor: appColors.error,
                       onPressed: () {
                         if (isLoading) {
                           return;
@@ -282,16 +291,18 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                         shape: WidgetStateProperty.all(
                           RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(kRadius),
-                            side: const BorderSide(color: kWhiteColor300),
+                            side: BorderSide(color: appColors.inputBorder),
                           ),
                         ),
-                        backgroundColor: WidgetStateProperty.all(kTransparent),
+                        backgroundColor: WidgetStateProperty.all(
+                          Colors.transparent,
+                        ),
                       ),
                       child: Text(
                         LocaleKeys.undo.tr(),
                         style: elevatedButtonStyle?.textStyle
                             ?.resolve(WidgetState.values.toSet())
-                            ?.copyWith(color: kDarkWhiteColor500),
+                            ?.copyWith(color: appColors.onSurfaceHint),
                       ),
                     ),
                   ),
@@ -311,9 +322,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
     final StackRouter appRouter = context.appRouter;
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
+    final AppColors appColors = context.appColors;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.team_member_details.tr()),
@@ -406,6 +418,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                           builder: (BuildContext context, SpecialistDetailsState state) {
                             final User specialist = state.specialist;
                             return CustomListTile(
+                              backgroundColor: appColors.onPrimary,
                               selectable: false,
                               // borderColor: kTransparent,
                               margin: EdgeInsets.zero,
@@ -452,14 +465,14 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   RichText(
                                     text: TextSpan(
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: Colors.black,
+                                        color: appColors.onSurface,
                                       ),
                                       children: <TextSpan>[
                                         TextSpan(
                                           text:
                                               '${LocaleKeys.nationality.tr()}: ',
                                           style: textTheme.bodyLarge?.copyWith(
-                                            color: kBlackColor900,
+                                            color: appColors.onSurfaceSecondary,
                                             fontWeight: FontWeight.w400,
                                           ),
                                         ),
@@ -471,7 +484,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                               state.specialist.nationality ??
                                               '',
                                           style: textTheme.bodyLarge?.copyWith(
-                                            color: kDarkWhiteColor500,
+                                            color: appColors.onSurfaceHint,
                                             fontWeight: FontWeight.w400,
                                           ),
                                         ),
@@ -480,10 +493,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         if (state.specialist.roles.contains(
                                           UserRole.specialist,
                                         )) ...<TextSpan>[
-                                          const TextSpan(
+                                          TextSpan(
                                             text: ' | ',
                                             style: TextStyle(
-                                              color: kWhiteColor300,
+                                              color: appColors.outlineVariant,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
@@ -494,7 +507,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 '${LocaleKeys.service_time_per_client.tr()}: ',
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
-                                                  color: kBlackColor900,
+                                                  color: appColors
+                                                      .onSurfaceSecondary,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                           ),
@@ -503,7 +517,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 '${state.specialist.aveTime} ${LocaleKeys.minute_symbol.tr()}',
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
-                                                  color: kDarkWhiteColor500,
+                                                  color:
+                                                      appColors.onSurfaceHint,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                           ),
@@ -524,9 +539,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                       PermissionKey.editTeamMember,
                                     ))
                                       _LinkAction(
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.edit_outlined,
-                                          color: kDarkGreenColor,
+                                          color: appColors.primaryVariant,
                                         ),
                                         label: LocaleKeys.edit.tr(),
                                         onPressed: () {
@@ -566,21 +581,21 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         PermissionHelper.hasPermission(
                                           PermissionKey.manageTeamRoles,
                                         ))
-                                      const VerticalDivider(
+                                      VerticalDivider(
                                         width: 1,
                                         thickness: 1,
                                         indent: 0,
                                         endIndent: 0,
-                                        color: kWhiteColor200,
+                                        color: appColors.outline,
                                       ),
 
                                     if (PermissionHelper.hasPermission(
                                       PermissionKey.manageTeamRoles,
                                     ))
                                       _LinkAction(
-                                        icon: const Icon(
+                                        icon: Icon(
                                           FontAwesomeIcons.userShield,
-                                          color: kDarkGreenColor,
+                                          color: appColors.primaryVariant,
                                         ),
                                         label: LocaleKeys.manage_roles.tr(),
                                         onPressed: () {
@@ -640,9 +655,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         BuildContext context,
                                         OpeningHoursState state,
                                       ) => _LinkAction(
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.edit_outlined,
-                                          color: kDarkGreenColor,
+                                          color: appColors.primaryVariant,
                                         ),
                                         label: LocaleKeys.edit_opening_hours
                                             .tr(),
@@ -755,7 +770,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             LocaleKeys.closed.tr(),
                                             style: textTheme.bodyMedium
                                                 ?.copyWith(
-                                                  color: kDarkWhiteColor500,
+                                                  color:
+                                                      appColors.onSurfaceHint,
                                                 ),
                                           );
                                   },
@@ -806,9 +822,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         PermissionKey.manageTeamContracts,
                                       )) ...<Widget>[
                                         _LinkAction(
-                                          icon: const Icon(
+                                          icon: Icon(
                                             Icons.edit_outlined,
-                                            color: kDarkGreenColor,
+                                            color: appColors.primaryVariant,
                                           ),
                                           label: LocaleKeys.edit.tr(),
                                           onPressed: () {
@@ -826,13 +842,14 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                         latestContract,
                                                     user:
                                                         detailsState.specialist,
-                                                    onContractAdded: (Contract contract) {
-                                                      context.showSuccessSnackBar(
-                                                        message: LocaleKeys
-                                                            .updated_successfully
-                                                            .tr(),
-                                                      );
-                                                    },
+                                                    onContractAdded:
+                                                        (Contract contract) {
+                                                          context.showSuccessSnackBar(
+                                                            message: LocaleKeys
+                                                                .updated_successfully
+                                                                .tr(),
+                                                          );
+                                                        },
                                                   ),
                                                 );
                                               },
@@ -845,9 +862,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         if (latestContract != null &&
                                             latestContract.isActive)
                                           _LinkAction(
-                                            icon: const Icon(
+                                            icon: Icon(
                                               FontAwesomeIcons.fileCircleXmark,
-                                              color: kRedColor,
+                                              color: appColors.error,
                                             ),
                                             label: LocaleKeys.deactivate.tr(),
                                             onPressed: () {
@@ -858,6 +875,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                       elevatedButtonStyle:
                                                           elevatedButtonStyle,
                                                       textTheme: textTheme,
+                                                      appColors: appColors,
                                                     ),
                                                 context: context,
                                               );
@@ -865,9 +883,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           ),
                                       ],
                                       _LinkAction(
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.history,
-                                          color: kDarkGreenColor,
+                                          color: appColors.primaryVariant,
                                         ),
                                         label: LocaleKeys.history.tr(),
                                         onPressed: () {
@@ -913,7 +931,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                   .tr(),
                                               style: textTheme.bodyMedium
                                                   ?.copyWith(
-                                                    color: kDarkWhiteColor500,
+                                                    color:
+                                                        appColors.onSurfaceHint,
                                                   ),
                                             ),
                                           )
@@ -978,9 +997,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 .manageTeamIncentivesDeductions,
                                           ))
                                         _LinkAction(
-                                          icon: const Icon(
+                                          icon: Icon(
                                             Icons.add,
-                                            color: kDarkGreenColor,
+                                            color: appColors.primaryVariant,
                                           ),
                                           label: LocaleKeys
                                               .add_incentive_or_deduction
@@ -1001,9 +1020,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           },
                                         ),
                                       _LinkAction(
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.history,
-                                          color: kDarkGreenColor,
+                                          color: appColors.primaryVariant,
                                         ),
                                         label: LocaleKeys.history.tr(),
                                         onPressed: () {
@@ -1039,7 +1058,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 .tr(),
                                             style: textTheme.bodyMedium
                                                 ?.copyWith(
-                                                  color: kDarkWhiteColor500,
+                                                  color:
+                                                      appColors.onSurfaceHint,
                                                 ),
                                           )
                                         : Column(
@@ -1048,11 +1068,15 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                   (
                                                     Incentive activeIncentive,
                                                   ) => Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          vertical: 8.0,
+                                                        ),
                                                     child: IncentiveCard(
-                                                      user:
-                                                          detailsState.specialist,
-                                                      incentive: activeIncentive,
+                                                      user: detailsState
+                                                          .specialist,
+                                                      incentive:
+                                                          activeIncentive,
                                                       currency: currency,
                                                       dateFormat: dateFormat,
                                                       timeFormat: timeFormat,
@@ -1066,13 +1090,16 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                               )
                                                           ? () {
                                                               _showDeleteIncentiveConfirmation(
-                                                                context: context,
+                                                                context:
+                                                                    context,
                                                                 incentive:
                                                                     activeIncentive,
                                                                 textTheme:
                                                                     textTheme,
                                                                 elevatedButtonStyle:
                                                                     elevatedButtonStyle,
+                                                                appColors:
+                                                                    appColors,
                                                               );
                                                             }
                                                           : null,
@@ -1109,26 +1136,30 @@ class _LinkAction extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Expanded(
-    child: InkWell(
-      onTap: onPressed,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
-        alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: kWhiteColor200)),
-        ),
-        child: Row(
-          spacing: 6,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            icon,
-            Text(label, style: const TextStyle(fontSize: 12)),
-          ],
+  Widget build(BuildContext context) {
+    final AppColors appColors = context.appColors;
+
+    return Expanded(
+      child: InkWell(
+        onTap: onPressed,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: appColors.outline)),
+          ),
+          child: Row(
+            spacing: 6,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              icon,
+              Text(label, style: const TextStyle(fontSize: 12)),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _ActiveDataCard extends StatelessWidget {
@@ -1149,14 +1180,15 @@ class _ActiveDataCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final AppColors appColors = context.appColors;
     const BorderRadius radius = BorderRadius.all(Radius.circular(12));
 
     return Container(
       // padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: kWhiteColor,
+        color: appColors.onPrimary,
         borderRadius: radius,
-        border: Border.all(color: kCardBorderColor, width: 1),
+        border: Border.all(color: appColors.tooltipBorder, width: 1),
       ),
       child: Column(
         spacing: 12,
@@ -1179,7 +1211,7 @@ class _ActiveDataCard extends StatelessWidget {
                     child: Text(
                       subtitle!,
                       style: textTheme.bodySmall?.copyWith(
-                        color: kDarkWhiteColor500,
+                        color: appColors.onSurfaceHint,
                       ),
                     ),
                   ),
@@ -1198,12 +1230,12 @@ class _ActiveDataCard extends StatelessWidget {
                   actionChildren.add(actions[i]);
                   if (i != actions.length - 1) {
                     actionChildren.add(
-                      const VerticalDivider(
+                      VerticalDivider(
                         width: 1,
                         thickness: 1,
                         indent: 0,
                         endIndent: 0,
-                        color: kWhiteColor200,
+                        color: appColors.outline,
                       ),
                     );
                   }

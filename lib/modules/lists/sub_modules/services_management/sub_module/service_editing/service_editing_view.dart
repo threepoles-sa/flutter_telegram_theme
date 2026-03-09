@@ -178,9 +178,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
     final TextTheme textTheme = context.textTheme;
 
     return Container(
-      decoration: kLinearGradientDecoration.copyWith(
-        color: isSetupFlow ? kTransparent : null,
-      ),
+      decoration: linearGradientDecoration(
+        context,
+      ).copyWith(color: isSetupFlow ? kTransparent : null),
       child: Scaffold(
         backgroundColor: isSetupFlow ? kTransparent : null,
         appBar: isSetupFlow
@@ -320,9 +320,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                             color: context.appColors.primary,
                                             shape: BoxShape.circle,
                                           ),
-                                          child: Icon(
+                                          child: const Icon(
                                             Icons.edit_outlined,
-                                            color: context.appColors.onSurface,
+                                            color: AppPalette.black,
                                             size: 18,
                                           ),
                                         ),
@@ -496,8 +496,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                     currencyStyle: textTheme
                                                         .headlineLarge
                                                         ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor500,
+                                                          color: context
+                                                              .appColors
+                                                              .onSurfaceVariant,
                                                         ),
                                                   ),
                                             ),
@@ -610,10 +611,14 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                           color: context.appColors.primary,
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(
-                                          Icons.add_business,
-                                          color: AppPalette.black,
-                                          size: 20,
+                                        child: Builder(
+                                          builder: (BuildContext context) =>
+                                              Icon(
+                                                Icons.add_business,
+                                                color:
+                                                    context.appColors.onPrimary,
+                                                size: 20,
+                                              ),
                                         ),
                                       ),
                                       const SizedBox(width: 12),

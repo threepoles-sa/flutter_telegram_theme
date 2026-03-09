@@ -102,7 +102,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
     final TextTheme textTheme = context.textTheme;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.invoice_summary.tr()),

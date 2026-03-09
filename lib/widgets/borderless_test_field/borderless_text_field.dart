@@ -199,7 +199,9 @@ class BorderlessTextField extends StatelessWidget {
                                   style ??
                                   (useOnboardingTheme
                                       ? context.textTheme.bodyLarge?.copyWith(
-                                          color: Colors.white,
+                                          color: context
+                                              .appColors
+                                              .onOnboardingCard,
                                         )
                                       : null),
                               decoration:

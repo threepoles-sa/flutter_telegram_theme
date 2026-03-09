@@ -312,7 +312,7 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
     final bool isRtl = context.isRtl;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           leading: NavigationHelper.buildBackButton(context),

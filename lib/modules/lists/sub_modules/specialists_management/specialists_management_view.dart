@@ -88,7 +88,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
     final StackRouter appRouter = context.appRouter;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: widget.isSubModule
             ? null
@@ -193,8 +193,9 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                   text,
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor500,
+                                                        color: context
+                                                            .appColors
+                                                            .onSurfaceHint,
                                                       ),
                                                 ),
                                               ),
@@ -228,50 +229,57 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                 physics: physics,
                                                 controller: scrollController,
                                                 slivers: <Widget>[
-                                                  if(PermissionHelper.hasPermission(
-                                                    PermissionKey.manageBranches,
+                                                  if (PermissionHelper.hasPermission(
+                                                    PermissionKey
+                                                        .manageBranches,
                                                   ))
-                                                  SliverToBoxAdapter(
-                                                    child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                            16,
-                                                          ),
-                                                      child: PatternGrid(
-                                                        children: <Widget>[
-                                                          PatternGridTile(
-                                                            iconWidget: Center(
-                                                              child: SvgPicture.asset(
-                                                                AppStrings
-                                                                    .mingCutInviteIcon,
-                                                                width: 20,
-                                                                height: 20,
-                                                              ),
+                                                    SliverToBoxAdapter(
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets.all(
+                                                              16,
                                                             ),
-                                                            title: LocaleKeys
-                                                                .join_requests_received
-                                                                .tr(),
-                                                            onTap: () => context
-                                                                .router
-                                                                .push(
-                                                                  const UsersToOrganizationJoinRequestsRoute(),
-                                                                )
-                                                                .then((
-                                                                  Object? value,
-                                                                ) {
-                                                                  try {
-                                                                    context
-                                                                        .read<
-                                                                          SpecialistsManagementCubit
-                                                                        >()
-                                                                        .getAllSpecialists();
-                                                                  } catch (_) {}
-                                                                }),
-                                                          ),
-                                                        ],
+                                                        child: PatternGrid(
+                                                          children: <Widget>[
+                                                            PatternGridTile(
+                                                              iconWidget: Center(
+                                                                child: SvgPicture.asset(
+                                                                  AppStrings
+                                                                      .mingCutInviteIcon,
+                                                                  width: 20,
+                                                                  height: 20,
+                                                                  color: context
+                                                                      .appColors
+                                                                      .onSurfaceSecondary,
+                                                                ),
+                                                              ),
+                                                              title: LocaleKeys
+                                                                  .join_requests_received
+                                                                  .tr(),
+                                                              onTap: () => context
+                                                                  .router
+                                                                  .push(
+                                                                    const UsersToOrganizationJoinRequestsRoute(),
+                                                                  )
+                                                                  .then((
+                                                                    Object?
+                                                                    value,
+                                                                  ) {
+                                                                    try {
+                                                                      context
+                                                                          .read<
+                                                                            SpecialistsManagementCubit
+                                                                          >()
+                                                                          .getAllSpecialists();
+                                                                    } catch (
+                                                                      _
+                                                                    ) {}
+                                                                  }),
+                                                            ),
+                                                          ],
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
 
                                                   // Specialists section title
                                                   SliverToBoxAdapter(
@@ -299,8 +307,9 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                             style: textTheme
                                                                 .titleMedium
                                                                 ?.copyWith(
-                                                                  color:
-                                                                      kDarkWhiteColor500,
+                                                                  color: context
+                                                                      .appColors
+                                                                      .onSurfaceHint,
                                                                 ),
                                                           ),
                                                         ],
@@ -338,40 +347,40 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                               margin: EdgeInsets
                                                                   .zero,
                                                               leading: Shimmer.fromColors(
-                                                                baseColor:
-                                                                    kBlackColor,
+                                                                baseColor: context
+                                                                    .appColors
+                                                                    .onSurface,
                                                                 highlightColor:
-                                                                    Colors
-                                                                        .white,
+                                                                    context
+                                                                        .appColors
+                                                                        .surface,
                                                                 child: Container(
                                                                   width: 80,
                                                                   height: 80,
                                                                   decoration: BoxDecoration(
-                                                                    color: Colors
-                                                                        .black
-                                                                        .withOpacity(
-                                                                          0.04,
-                                                                        ),
+                                                                    color: context
+                                                                        .appColors
+                                                                        .shadow,
                                                                     shape: BoxShape
                                                                         .circle,
                                                                   ),
                                                                 ),
                                                               ),
                                                               title: Shimmer.fromColors(
-                                                                baseColor:
-                                                                    kBlackColor,
+                                                                baseColor: context
+                                                                    .appColors
+                                                                    .onSurface,
                                                                 highlightColor:
-                                                                    Colors
-                                                                        .white,
+                                                                    context
+                                                                        .appColors
+                                                                        .surface,
                                                                 child: Container(
                                                                   width: 80,
                                                                   height: 20,
                                                                   decoration: BoxDecoration(
-                                                                    color: Colors
-                                                                        .black
-                                                                        .withOpacity(
-                                                                          0.04,
-                                                                        ),
+                                                                    color: context
+                                                                        .appColors
+                                                                        .shadow,
                                                                     borderRadius:
                                                                         const BorderRadius.all(
                                                                           Radius.circular(
@@ -382,20 +391,20 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                                 ),
                                                               ),
                                                               subTitle1: Shimmer.fromColors(
-                                                                baseColor:
-                                                                    kBlackColor,
+                                                                baseColor: context
+                                                                    .appColors
+                                                                    .onSurface,
                                                                 highlightColor:
-                                                                    Colors
-                                                                        .white,
+                                                                    context
+                                                                        .appColors
+                                                                        .surface,
                                                                 child: Container(
                                                                   width: 80,
                                                                   height: 20,
                                                                   decoration: BoxDecoration(
-                                                                    color: Colors
-                                                                        .black
-                                                                        .withOpacity(
-                                                                          0.04,
-                                                                        ),
+                                                                    color: context
+                                                                        .appColors
+                                                                        .shadow,
                                                                     borderRadius:
                                                                         const BorderRadius.all(
                                                                           Radius.circular(
@@ -560,17 +569,17 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                                             padding: const EdgeInsets.all(
                                                                               5,
                                                                             ),
-                                                                            decoration: const BoxDecoration(
-                                                                              color: kWhiteColor,
+                                                                            decoration: BoxDecoration(
+                                                                              color: context.appColors.surface,
                                                                               shape: BoxShape.circle,
                                                                               boxShadow:
                                                                                   <
                                                                                     BoxShadow
                                                                                   >[
                                                                                     BoxShadow(
-                                                                                      color: kBlackColor750,
+                                                                                      color: context.appColors.inputBorder,
                                                                                       blurRadius: 1,
-                                                                                      offset: Offset(
+                                                                                      offset: const Offset(
                                                                                         0,
                                                                                         0,
                                                                                       ),

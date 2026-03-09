@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 class ToggleOption extends StatelessWidget {
   final String title;
@@ -74,12 +74,10 @@ class ToggleOption extends StatelessWidget {
                     title,
                     softWrap: true,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: context.appTextStyles.labelLarge.copyWith(
                       color: isSelected
                           ? resolvedActiveTextColor
                           : resolvedInactiveTextColor,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
@@ -88,12 +86,10 @@ class ToggleOption extends StatelessWidget {
                 title,
                 softWrap: true,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: context.appTextStyles.labelLarge.copyWith(
                   color: isSelected
                       ? resolvedActiveTextColor
                       : resolvedInactiveTextColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
                 ),
               ),
       ),

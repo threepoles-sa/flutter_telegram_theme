@@ -3,6 +3,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:sharik_app_core/constants/app_constants.dart';
 import 'package:sharik_app_core/constants/app_strings.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
@@ -46,6 +48,7 @@ class ContractCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
+    final AppColors appColors = theme.extension<AppColors>()!;
     final TextTheme textTheme = context.textTheme;
     final bool isActive = contract.isActive;
 
@@ -55,7 +58,7 @@ class ContractCard extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         margin: margin,
         decoration: BoxDecoration(
-          color: kWhiteColor,
+          color: appColors.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: colorScheme.outline, width: 1),
         ),
@@ -81,10 +84,12 @@ class ContractCard extends StatelessWidget {
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: isActive ? kPrimaryColorAlt : kTransparent,
+                            color: isActive
+                                ? appColors.primaryContainer
+                                : kTransparent,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: kPrimaryColorAlt,
+                              color: appColors.primaryContainer,
                               width: 1,
                             ),
                           ),
@@ -108,8 +113,8 @@ class ContractCard extends StatelessWidget {
                                 width: 2,
                                 height: 20,
                                 color: isActive
-                                    ? kWhiteColor
-                                    : kPrimaryColorAlt,
+                                    ? appColors.onPrimary
+                                    : appColors.primaryContainer,
                               ),
 
                               Text(
@@ -152,7 +157,10 @@ class ContractCard extends StatelessWidget {
                                                 .join())
                                             ?.toUpperCase() ??
                                         '',
-                                    style: const TextStyle(fontSize: 12),
+                                    style: textTheme.labelSmall?.copyWith(
+                                      fontSize: 12,
+                                      color: AppPalette.black,
+                                    ),
                                   )
                                 : null,
                           ),
@@ -187,7 +195,7 @@ class ContractCard extends StatelessWidget {
                                         child: Text(
                                           LocaleKeys.before_change.tr(),
                                           style: textTheme.bodyLarge?.copyWith(
-                                            color: kDarkWhiteColor400,
+                                            color: appColors.secondary,
                                             fontWeight: FontWeight.w400,
                                           ),
                                         ),
@@ -257,7 +265,7 @@ class ContractCard extends StatelessWidget {
                                     child: Text(
                                       LocaleKeys.after_change.tr(),
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
+                                        color: appColors.secondary,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
@@ -335,7 +343,7 @@ class ContractCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Spacer(),
+                const Spacer(),
 
                 // Deactivate button for active contracts
                 // Deactivate button

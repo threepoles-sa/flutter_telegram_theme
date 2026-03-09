@@ -97,7 +97,7 @@ class _NewContractViewState extends State<NewContractView> {
     final TextTheme textTheme = context.textTheme;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           leading: NavigationHelper.buildBackButton(context),

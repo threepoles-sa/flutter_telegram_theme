@@ -1,8 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/data/models/password_requirement.dart';
 
 class PasswordRequirementsWidget extends StatelessWidget {
@@ -31,24 +30,24 @@ class PasswordRequirementsWidget extends StatelessWidget {
     return strength;
   }
 
-  Color get _strengthColor {
+  Color _getStrengthColor(BuildContext context) {
     final int total = requirements.length;
     if (total == 0) {
-      return Colors.grey;
+      return context.appColors.onSurfaceVariant;
     }
     final double percent = _passwordStrength / total;
     if (percent <= 0.2) {
-      return Colors.red;
+      return context.appColors.error;
     } else if (percent <= 0.4) {
-      return Colors.orange;
+      return context.appColors.warning;
     } else if (percent <= 0.6) {
-      return Colors.yellow.shade700;
+      return context.appColors.timelineStatusBackground;
     } else if (percent <= 0.8) {
-      return Colors.lightGreen;
+      return context.appColors.statusSuccess;
     } else if (percent < 1.0) {
-      return Colors.green;
+      return context.appColors.statusSuccess;
     } else {
-      return Colors.green.shade700;
+      return context.appColors.primaryVariant;
     }
   }
 
@@ -63,6 +62,7 @@ class PasswordRequirementsWidget extends StatelessWidget {
     String text,
     bool isMet,
     TextTheme textTheme,
+    BuildContext context,
   ) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4.0),
     child: Row(
@@ -75,27 +75,27 @@ class PasswordRequirementsWidget extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: isMet
-                ? Colors.green
+                ? context.appColors.statusSuccess
                 : useOnboardingTheme
                 ? Colors.white.withOpacity(0.2)
-                : Colors.grey.shade300,
+                : context.appColors.onSurfaceDisabled,
             border: Border.all(
               color: isMet
-                  ? Colors.green
+                  ? context.appColors.statusSuccess
                   : useOnboardingTheme
                   ? Colors.white.withOpacity(0.3)
-                  : Colors.grey.shade400,
+                  : context.appColors.onSurfaceDisabled,
               width: 1.5,
             ),
           ),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             child: isMet
-                ? const Icon(
+                ? Icon(
                     Icons.check,
-                    key: ValueKey('check'),
+                    key: const ValueKey('check'),
                     size: 12.0,
-                    color: Colors.white,
+                    color: context.appColors.onSuccess,
                   )
                 : const SizedBox.shrink(key: ValueKey('empty')),
           ),
@@ -107,10 +107,10 @@ class PasswordRequirementsWidget extends StatelessWidget {
             style:
                 textTheme.bodySmall?.copyWith(
                   color: isMet
-                      ? Colors.green
+                      ? context.appColors.statusSuccess
                       : useOnboardingTheme
                       ? Colors.white70
-                      : Colors.grey.shade600,
+                      : context.appColors.onSurfaceVariant,
                   fontWeight: isMet ? FontWeight.w500 : FontWeight.normal,
                 ) ??
                 const TextStyle(),
@@ -129,9 +129,12 @@ class PasswordRequirementsWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: useOnboardingTheme
             ? const Color(0x14FFFFFF)
-            : Colors.white.withOpacity(0.05),
+            : context.appColors.surfaceContainer,
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: kPrimaryColor.withOpacity(0.3), width: 1.5),
+        border: Border.all(
+          color: context.appColors.primaryOutlineMedium,
+          width: 1.5,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,12 +144,12 @@ class PasswordRequirementsWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8.0),
                 decoration: BoxDecoration(
-                  color: kPrimaryColor,
+                  color: context.appColors.primary,
                   borderRadius: BorderRadius.circular(8.0),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.info_outline,
-                  color: Colors.white,
+                  color: context.appColors.onPrimary,
                   size: 20.0,
                 ),
               ),
@@ -155,7 +158,9 @@ class PasswordRequirementsWidget extends StatelessWidget {
                 child: Text(
                   LocaleKeys.password_requirements.tr(),
                   style: textTheme.bodyMedium?.copyWith(
-                    color: useOnboardingTheme ? Colors.white : kBlackColor,
+                    color: useOnboardingTheme
+                        ? Colors.white
+                        : context.appColors.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -163,14 +168,13 @@ class PasswordRequirementsWidget extends StatelessWidget {
               Text(
                 '$_passwordStrength/${requirements.length}',
                 style: textTheme.bodySmall?.copyWith(
-                  color: kPrimaryColor,
+                  color: context.appColors.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8.0),
-          // Progress bar
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             height: 4.0,
@@ -179,7 +183,7 @@ class PasswordRequirementsWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(2.0),
               color: useOnboardingTheme
                   ? Colors.white.withOpacity(0.2)
-                  : Colors.grey.shade300,
+                  : context.appColors.outlineVariant,
             ),
             child: FractionallySizedBox(
               alignment: Alignment.centerLeft,
@@ -189,7 +193,7 @@ class PasswordRequirementsWidget extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(2.0),
-                  color: _strengthColor,
+                  color: _getStrengthColor(context),
                 ),
               ),
             ),
@@ -200,6 +204,7 @@ class PasswordRequirementsWidget extends StatelessWidget {
               requirement.text,
               _isRequirementMet(requirement),
               textTheme,
+              context,
             ),
           ),
         ],

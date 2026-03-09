@@ -44,7 +44,7 @@ class _HelpCenterViewState extends State<HelpCenterView> {
   );
   @override
   Widget build(BuildContext context) => Container(
-    decoration: kLinearGradientDecoration,
+    decoration: linearGradientDecoration(context),
     child: Scaffold(
       appBar: AppBar(
         title: Text(widget.title ?? LocaleKeys.help_center.tr()),

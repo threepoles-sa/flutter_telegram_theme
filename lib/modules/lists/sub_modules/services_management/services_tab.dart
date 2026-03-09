@@ -45,6 +45,7 @@ class ServicesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final AppColors appColors = context.appColors;
     return Column(
       children: <Widget>[
         // Services list title
@@ -57,7 +58,7 @@ class ServicesTab extends StatelessWidget {
               Text(
                 '(${services.length})',
                 style: textTheme.titleSmall?.copyWith(
-                  color: kDarkWhiteColor500,
+                  color: appColors.onSurfaceHint,
                 ),
               ),
             ],
@@ -82,6 +83,7 @@ class ServicesTab extends StatelessWidget {
         .read<ServicesManagementCubit>()
         .state
         .isNewSalon;
+    final AppColors appColors = context.appColors;
 
     if (isNewSalon &&
         PermissionHelper.hasPermission(PermissionKey.createService)) {
@@ -94,7 +96,9 @@ class ServicesTab extends StatelessWidget {
           children: <Widget>[
             Text(
               LocaleKeys.empty_service_message.tr(),
-              style: textTheme.bodyLarge?.copyWith(color: kGrayColor500),
+              style: textTheme.bodyLarge?.copyWith(
+                color: appColors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -115,7 +119,7 @@ class ServicesTab extends StatelessWidget {
     // If not a new salon or is a specialist, show normal services list
     if (!isNewSalon ||
         !PermissionHelper.hasPermission(PermissionKey.createService)) {
-      return _buildNormalServicesList();
+      return _buildNormalServicesList(context, textTheme);
     }
 
     // For new salons, show services mixed with placeholders
@@ -123,155 +127,162 @@ class ServicesTab extends StatelessWidget {
   }
 
   /// Builds the normal reorderable services list
-  Widget _buildNormalServicesList() => ReorderableListView(
-    key: serviceGridKey,
-    scrollController: servicesController,
-    padding: const EdgeInsets.only(bottom: 120),
-    physics: const BouncingScrollPhysics(),
-    shrinkWrap: true,
-    dragStartBehavior: DragStartBehavior.start,
-    buildDefaultDragHandles: false,
-    onReorder: (int oldIndex, int newIndex) {
-      eventSender?.addEvent(
-        AnalyticsEvent(
-          eventTags?.itemClicked ?? 'item_clicked',
-          properties: <String, dynamic>{
-            'item_name': 'service_reorder',
-            'action': 'reorder',
-            'old_index': oldIndex,
-            'new_index': newIndex,
-          },
-        ),
-      );
-      onReorderServices(oldIndex, newIndex);
-    },
-    proxyDecorator: proxyDecorator,
-    children: services
-        .map(
-          (Service service) => Builder(
-            key: ValueKey('service_${service.id}'),
-            builder: (BuildContext context) => Row(
-              key: ValueKey<String>(service.id),
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (userPreferences.servicesOrderOption ==
-                    ServicesOrderOption.custom)
-                  reorderLines(services.indexOf(service)),
-                Flexible(
-                  child: CustomListTile(
-                    selectable: false,
-                    margin: cardPadding,
-                    title: ConstrainedBox(
-                      constraints: titleConstraints,
-                      child: Text(
-                        service.name,
-                        textAlign: TextAlign.start,
-                        softWrap: true,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    subTitle1: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: MoneyText(
-                        currency: currency,
-                        value: service.price,
-                        valueStyle: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: kBlackColor900,
-                              fontWeight: FontWeight.w400,
-                            ),
-                      ),
-                    ),
-                    trailing:
-                        PermissionHelper.hasPermission(
-                          PermissionKey.editService,
-                        )
-                        ? BlocBuilder<
-                            ServicesManagementCubit,
-                            ServicesManagementState
-                          >(
-                            buildWhen:
-                                (
-                                  ServicesManagementState previous,
-                                  ServicesManagementState current,
-                                ) =>
-                                    previous.serviceRequestStatus[service.id] !=
-                                    current.serviceRequestStatus[service.id],
-                            builder:
-                                (
-                                  BuildContext context,
-                                  ServicesManagementState state,
-                                ) => AnimatedSwitch(
-                                  value: service.isActive,
-                                  loading:
-                                      state
-                                          .serviceRequestStatus[service.id]
-                                          ?.isLoading ??
-                                      false,
-                                  onChanged: (bool value) {
-                                    eventSender?.addEvent(
-                                      AnalyticsEvent(
-                                        eventTags?.itemClicked ??
-                                            'item_clicked',
-                                        properties: <String, dynamic>{
-                                          'item_name': 'service_status',
-                                          'action': value
-                                              ? 'activate'
-                                              : 'deactivate',
-                                          'service_id': service.id,
-                                        },
-                                      ),
-                                    );
-                                    onServiceStatusChanged(service);
-                                  },
-                                ),
-                          )
-                        : null,
-                    onPress: () async {
-                      if (PermissionHelper.hasPermission(
-                        PermissionKey.editService,
-                      )) {
-                        eventSender?.addEvent(
-                          AnalyticsEvent(
-                            eventTags?.itemClicked ?? 'item_clicked',
-                            properties: <String, dynamic>{
-                              'item_name': 'edit_service',
-                              'action': 'open',
-                              'service_id': service.id,
-                            },
-                          ),
-                        );
-                        await appRouter.push(
-                          ServiceEditingRoute(
-                            service: service,
-                            onServiceUpdated: (Service? updatedService) {
-                              if (updatedService != null) {
-                                onServiceUpdated(updatedService);
-                              }
-                            },
-                          ),
-                        );
-                      }
-                    },
-                    leadingHeight: 80,
-                    image: service.imgUrl.isNotBlank
-                        ? CachedNetworkImageProvider(service.imgUrl!)
-                        : kServicePlaceholder.image,
-                  ),
-                ),
-              ],
-            ),
+  Widget _buildNormalServicesList(BuildContext context, TextTheme textTheme) {
+    final AppColors appColors = context.appColors;
+
+    return ReorderableListView(
+      key: serviceGridKey,
+      scrollController: servicesController,
+      padding: const EdgeInsets.only(bottom: 120),
+      physics: const BouncingScrollPhysics(),
+      shrinkWrap: true,
+      dragStartBehavior: DragStartBehavior.start,
+      buildDefaultDragHandles: false,
+      onReorder: (int oldIndex, int newIndex) {
+        eventSender?.addEvent(
+          AnalyticsEvent(
+            eventTags?.itemClicked ?? 'item_clicked',
+            properties: <String, dynamic>{
+              'item_name': 'service_reorder',
+              'action': 'reorder',
+              'old_index': oldIndex,
+              'new_index': newIndex,
+            },
           ),
-        )
-        .toList(),
-  );
+        );
+        onReorderServices(oldIndex, newIndex);
+      },
+      proxyDecorator: proxyDecorator,
+      children: services
+          .map(
+            (Service service) => Builder(
+              key: ValueKey('service_${service.id}'),
+              builder: (BuildContext context) => Row(
+                key: ValueKey<String>(service.id),
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (userPreferences.servicesOrderOption ==
+                      ServicesOrderOption.custom)
+                    reorderLines(services.indexOf(service)),
+                  Flexible(
+                    child: CustomListTile(
+                      selectable: false,
+                      margin: cardPadding,
+                      title: ConstrainedBox(
+                        constraints: titleConstraints,
+                        child: Text(
+                          service.name,
+                          textAlign: TextAlign.start,
+                          softWrap: true,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      subTitle1: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: MoneyText(
+                          currency: currency,
+                          value: service.price,
+                          valueStyle: textTheme.titleMedium?.copyWith(
+                            color: appColors.onSurfaceSecondary,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                      trailing:
+                          PermissionHelper.hasPermission(
+                            PermissionKey.editService,
+                          )
+                          ? BlocBuilder<
+                              ServicesManagementCubit,
+                              ServicesManagementState
+                            >(
+                              buildWhen:
+                                  (
+                                    ServicesManagementState previous,
+                                    ServicesManagementState current,
+                                  ) =>
+                                      previous.serviceRequestStatus[service
+                                          .id] !=
+                                      current.serviceRequestStatus[service.id],
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    ServicesManagementState state,
+                                  ) => AnimatedSwitch(
+                                    value: service.isActive,
+                                    loading:
+                                        state
+                                            .serviceRequestStatus[service.id]
+                                            ?.isLoading ??
+                                        false,
+                                    activeColor: kPrimaryColor,
+                                    inactiveColor: context.appColors.outline,
+                                    onChanged: (bool value) {
+                                      eventSender?.addEvent(
+                                        AnalyticsEvent(
+                                          eventTags?.itemClicked ??
+                                              'item_clicked',
+                                          properties: <String, dynamic>{
+                                            'item_name': 'service_status',
+                                            'action': value
+                                                ? 'activate'
+                                                : 'deactivate',
+                                            'service_id': service.id,
+                                          },
+                                        ),
+                                      );
+                                      onServiceStatusChanged(service);
+                                    },
+                                  ),
+                            )
+                          : null,
+                      onPress: () async {
+                        if (PermissionHelper.hasPermission(
+                          PermissionKey.editService,
+                        )) {
+                          eventSender?.addEvent(
+                            AnalyticsEvent(
+                              eventTags?.itemClicked ?? 'item_clicked',
+                              properties: <String, dynamic>{
+                                'item_name': 'edit_service',
+                                'action': 'open',
+                                'service_id': service.id,
+                              },
+                            ),
+                          );
+                          await appRouter.push(
+                            ServiceEditingRoute(
+                              service: service,
+                              onServiceUpdated: (Service? updatedService) {
+                                if (updatedService != null) {
+                                  onServiceUpdated(updatedService);
+                                }
+                              },
+                            ),
+                          );
+                        }
+                      },
+                      leadingHeight: 80,
+                      image: service.imgUrl.isNotBlank
+                          ? CachedNetworkImageProvider(service.imgUrl!)
+                          : kServicePlaceholder.image,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
 
   /// Builds mixed list of actual services and placeholder services
   Widget _buildMixedServicesList(BuildContext context, TextTheme textTheme) {
     // Use commonServices from state instead of hardcoded list
     final List<String> commonServices = state.commonServices;
+    final AppColors appColors = context.appColors;
 
     // Filter out services that already exist in the salon
     final List<String> availableServices = commonServices.where((
@@ -324,7 +335,7 @@ class ServicesTab extends StatelessWidget {
                   currency: currency,
                   value: service.price,
                   valueStyle: textTheme.titleMedium?.copyWith(
-                    color: kBlackColor900,
+                    color: appColors.onSurfaceSecondary,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -393,24 +404,21 @@ class ServicesTab extends StatelessWidget {
               padding: const EdgeInsets.all(12.0),
               margin: const EdgeInsets.symmetric(vertical: 8.0),
               decoration: BoxDecoration(
-                color: kPrimaryColor.withAlpha(25),
+                color: appColors.primaryContainerSubtle,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: kPrimaryColor.withAlpha(77),
-                  width: 1,
-                ),
+                border: Border.all(color: appColors.primaryOutline, width: 1),
               ),
               child: Row(
                 children: <Widget>[
                   Container(
                     padding: const EdgeInsets.all(8.0),
-                    decoration: const BoxDecoration(
-                      color: kPrimaryColor,
+                    decoration: BoxDecoration(
+                      color: appColors.primary,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.auto_awesome,
-                      color: kWhiteColor100,
+                      color: appColors.onPrimary,
                       size: 20,
                     ),
                   ),
@@ -423,14 +431,14 @@ class ServicesTab extends StatelessWidget {
                           LocaleKeys.add_more_services.tr(),
                           style: textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: kPrimaryColor,
+                            color: appColors.primary,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           LocaleKeys.tap_to_add_common_services.tr(),
                           style: textTheme.bodySmall?.copyWith(
-                            color: kPrimaryColor.withAlpha(204),
+                            color: appColors.primaryOutlineMedium,
                           ),
                         ),
                       ],
@@ -451,11 +459,13 @@ class ServicesTab extends StatelessWidget {
               title: Text(serviceName, style: textTheme.titleMedium),
               subTitle1: Text(
                 LocaleKeys.tap_to_set_price.tr(),
-                style: textTheme.bodyMedium?.copyWith(color: kGrayColor500),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: appColors.onSurfaceVariant,
+                ),
               ),
-              trailing: const Icon(
+              trailing: Icon(
                 Icons.add_circle_outline,
-                color: kPrimaryColor,
+                color: appColors.primary,
               ),
               onPress: () =>
                   _showPriceSelectionSheet(context, serviceKey, serviceName),
@@ -472,6 +482,7 @@ class ServicesTab extends StatelessWidget {
   Widget _buildPlaceholderServices(BuildContext context, TextTheme textTheme) {
     // Use commonServices from state instead of hardcoded list
     final List<String> commonServices = state.commonServices;
+    final AppColors appColors = context.appColors;
 
     // Filter out services that already exist in the salon
     final List<String> availableServices = commonServices.where((
@@ -493,7 +504,9 @@ class ServicesTab extends StatelessWidget {
           children: <Widget>[
             Text(
               LocaleKeys.empty_service_message.tr(),
-              style: textTheme.bodyLarge?.copyWith(color: kGrayColor500),
+              style: textTheme.bodyLarge?.copyWith(
+                color: appColors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -510,22 +523,22 @@ class ServicesTab extends StatelessWidget {
             padding: const EdgeInsets.all(16.0),
             margin: const EdgeInsets.symmetric(vertical: 8.0),
             decoration: BoxDecoration(
-              color: kPrimaryColor.withAlpha(25),
+              color: appColors.primaryContainerSubtle,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: kPrimaryColor.withAlpha(77), width: 1),
+              border: Border.all(color: appColors.primaryOutline, width: 1),
             ),
             child: Row(
               spacing: 12,
               children: <Widget>[
                 Container(
                   padding: const EdgeInsets.all(8.0),
-                  decoration: const BoxDecoration(
-                    color: kPrimaryColor,
+                  decoration: BoxDecoration(
+                    color: appColors.primary,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.auto_awesome,
-                    color: kWhiteColor100,
+                    color: appColors.onPrimary,
                     size: 20,
                   ),
                 ),
@@ -538,13 +551,13 @@ class ServicesTab extends StatelessWidget {
                         LocaleKeys.common_services.tr(),
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: kPrimaryColor,
+                          color: appColors.primary,
                         ),
                       ),
                       Text(
                         LocaleKeys.tap_to_add_common_services.tr(),
                         style: textTheme.bodySmall?.copyWith(
-                          color: kPrimaryColor.withAlpha(204),
+                          color: appColors.primaryOutlineMedium,
                         ),
                       ),
                     ],
@@ -560,6 +573,7 @@ class ServicesTab extends StatelessWidget {
               itemBuilder: (BuildContext context, int index) {
                 final String serviceKey = availableServices[index];
                 final String serviceName = _getServiceName(serviceKey);
+                final AppColors colors = context.appColors;
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8.0),
@@ -570,12 +584,12 @@ class ServicesTab extends StatelessWidget {
                     subTitle1: Text(
                       LocaleKeys.tap_to_set_price.tr(),
                       style: textTheme.bodyMedium?.copyWith(
-                        color: kGrayColor500,
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.add_circle_outline,
-                      color: kPrimaryColor,
+                      color: colors.primary,
                     ),
                     onPress: () => _showPriceSelectionSheet(
                       context,
@@ -645,23 +659,28 @@ class ServicesTab extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   kGap0,
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: kPrimaryColor,
-                      borderRadius: kDefaultRadius,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    child: Text(
-                      serviceName,
-                      style: context.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
+                  Builder(
+                    builder: (BuildContext context) {
+                      final AppColors appColors = context.appColors;
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: appColors.primary,
+                          borderRadius: kDefaultRadius,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Text(
+                          serviceName,
+                          style: context.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: appColors.onPrimary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                    },
                   ),
                   BorderlessTextField(
                     controller: priceController,

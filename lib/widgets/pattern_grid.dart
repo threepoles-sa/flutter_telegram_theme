@@ -101,37 +101,40 @@ class PatternGridTile extends StatelessWidget {
     this.borderSides,
   });
 
-  PatternGridTile copyWithPosition(PatternGridTilePosition pos) => PatternGridTile(
-      title: title,
-      position: pos,
-      iconWidget: iconWidget,
-      icon: icon,
-      key: key,
-      onTap: onTap,
-      iconColor: iconColor,
-      backgroundColor: backgroundColor,
-      iconBackgroundColor: iconBackgroundColor,
-      trailingIconColor: trailingIconColor,
-      textStyle: textStyle,
-      danger: danger,
-      showIndicator: showIndicator,
-      indicatorLabel: indicatorLabel,
-      trailing: trailing,
-      titleWidget: titleWidget,
-      showTopBorder: showTopBorder,
-      borderSides: borderSides,
-    );
+  PatternGridTile copyWithPosition(PatternGridTilePosition pos) =>
+      PatternGridTile(
+        title: title,
+        position: pos,
+        iconWidget: iconWidget,
+        icon: icon,
+        key: key,
+        onTap: onTap,
+        iconColor: iconColor,
+        backgroundColor: backgroundColor,
+        iconBackgroundColor: iconBackgroundColor,
+        trailingIconColor: trailingIconColor,
+        textStyle: textStyle,
+        danger: danger,
+        showIndicator: showIndicator,
+        indicatorLabel: indicatorLabel,
+        trailing: trailing,
+        titleWidget: titleWidget,
+        showTopBorder: showTopBorder,
+        borderSides: borderSides,
+      );
 
   @override
   Widget build(BuildContext context) {
     final AppColors colors = Theme.of(context).extension<AppColors>()!;
-    final AppTextStyles textStyles = Theme.of(context).extension<AppTextStyles>()!;
+    final AppTextStyles textStyles = Theme.of(
+      context,
+    ).extension<AppTextStyles>()!;
     final TextTheme textTheme = Theme.of(context).textTheme;
-    
+
     final Color effectiveIconColor =
         iconColor ?? (danger ? colors.error : kTealColor);
     final Color borderColor = colors.outlineVariant;
-    
+
     return GestureDetector(
       onTap: onTap,
       child: Stack(
@@ -145,27 +148,27 @@ class PatternGridTile extends StatelessWidget {
               border: Border(
                 top: borderSides != null
                     ? (borderSides!.contains(PatternGridTileBorderSide.top)
-                        ? BorderSide(color: borderColor)
-                        : BorderSide.none)
+                          ? BorderSide(color: borderColor)
+                          : BorderSide.none)
                     : (showTopBorder ||
-                            position == PatternGridTilePosition.first ||
-                            position == PatternGridTilePosition.single
-                        ? BorderSide(color: borderColor)
-                        : BorderSide.none),
+                              position == PatternGridTilePosition.first ||
+                              position == PatternGridTilePosition.single
+                          ? BorderSide(color: borderColor)
+                          : BorderSide.none),
                 left: borderSides != null
                     ? (borderSides!.contains(PatternGridTileBorderSide.left)
-                        ? BorderSide(color: borderColor)
-                        : BorderSide.none)
+                          ? BorderSide(color: borderColor)
+                          : BorderSide.none)
                     : BorderSide(color: borderColor),
                 right: borderSides != null
                     ? (borderSides!.contains(PatternGridTileBorderSide.right)
-                        ? BorderSide(color: borderColor)
-                        : BorderSide.none)
+                          ? BorderSide(color: borderColor)
+                          : BorderSide.none)
                     : BorderSide(color: borderColor),
                 bottom: borderSides != null
                     ? (borderSides!.contains(PatternGridTileBorderSide.bottom)
-                        ? BorderSide(color: borderColor)
-                        : BorderSide.none)
+                          ? BorderSide(color: borderColor)
+                          : BorderSide.none)
                     : BorderSide(color: borderColor),
               ),
               borderRadius: BorderRadius.vertical(

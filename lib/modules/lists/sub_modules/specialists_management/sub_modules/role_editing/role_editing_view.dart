@@ -12,11 +12,12 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/role_editing/cubit/role_editing_cubit.dart';
 import 'package:salon_template/services/ui_remote_elements.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
-import 'package:sharik_app_core/widgets/indicator_button.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
@@ -39,6 +40,7 @@ class RoleEditingView extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.appRouter;
+    final AppColors appColors = context.appColors;
 
     return MultiBlocProvider(
       providers: <SingleChildWidget>[
@@ -242,7 +244,7 @@ class RoleEditingView extends StatelessWidget {
                           color: Theme.of(context).colorScheme.surface,
                           boxShadow: <BoxShadow>[
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
+                              color: appColors.shadow,
                               blurRadius: 10,
                               offset: const Offset(0, -2),
                             ),
@@ -268,7 +270,7 @@ class RoleEditingView extends StatelessWidget {
                                         .saveRoles();
                                   }
                                 }
-                              : null,
+                              : () {},
                         ),
                       ),
                 ),
@@ -286,60 +288,64 @@ class _RoleSkeletonLoader extends StatelessWidget {
   const _RoleSkeletonLoader();
 
   @override
-  Widget build(BuildContext context) => Skeletonizer(
-    enabled: true,
-    child: Column(
-      children: List<Widget>.generate(
-        3,
-        (int index) => Container(
-          margin: const EdgeInsets.only(bottom: 12.0),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: kWhiteColor100,
-            border: Border.all(color: kWhiteColor300),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            children: <Widget>[
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: kWhiteColor300,
-                  borderRadius: BorderRadius.circular(8),
+  Widget build(BuildContext context) {
+    final AppColors appColors = context.appColors;
+
+    return Skeletonizer(
+      enabled: true,
+      child: Column(
+        children: List<Widget>.generate(
+          3,
+          (int index) => Container(
+            margin: const EdgeInsets.only(bottom: 12.0),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: appColors.surfaceContainerHigh,
+              border: Border.all(color: appColors.inputBorder),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: appColors.inputBorder,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(Icons.person, color: appColors.surface),
                 ),
-                child: const Icon(Icons.person, color: kWhiteColor),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Container(
-                      height: 16,
-                      width: 120,
-                      decoration: BoxDecoration(
-                        color: kWhiteColor300,
-                        borderRadius: BorderRadius.circular(4),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Container(
+                        height: 16,
+                        width: 120,
+                        decoration: BoxDecoration(
+                          color: appColors.inputBorder,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      height: 12,
-                      width: 200,
-                      decoration: BoxDecoration(
-                        color: kWhiteColor300,
-                        borderRadius: BorderRadius.circular(4),
+                      const SizedBox(height: 8),
+                      Container(
+                        height: 12,
+                        width: 200,
+                        decoration: BoxDecoration(
+                          color: appColors.inputBorder,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Error message shown when role fetching fails.
@@ -353,14 +359,18 @@ class _RoleErrorMessage extends StatelessWidget {
   final TextTheme textTheme;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(16.0),
-    child: Text(
-      errorMessage ?? LocaleKeys.error.tr(),
-      style: textTheme.bodyMedium?.copyWith(color: Colors.red),
-      textAlign: TextAlign.center,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final AppColors appColors = context.appColors;
+
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Text(
+        errorMessage ?? LocaleKeys.error.tr(),
+        style: textTheme.bodyMedium?.copyWith(color: appColors.error),
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
 }
 
 /// Individual role selection card.
@@ -383,6 +393,7 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors appColors = context.appColors;
     final String roleTitle = role.name;
     final String? roleDescription = _getRoleDescription(role, context);
     final IconData roleIcon = role.icon ?? _getRoleIcon(role);
@@ -404,17 +415,17 @@ class _RoleCard extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: isSelected
-                  ? kPrimaryColor.withOpacity(0.1)
-                  : kWhiteColor100,
+                  ? appColors.primaryContainerMuted
+                  : appColors.surfaceContainerHigh,
               border: Border.all(
-                color: isSelected ? kPrimaryColor : kWhiteColor300,
+                color: isSelected ? appColors.primary : appColors.inputBorder,
                 width: isSelected ? 2 : 1,
               ),
               borderRadius: BorderRadius.circular(12),
               boxShadow: isSelected
                   ? <BoxShadow>[
                       BoxShadow(
-                        color: kPrimaryColor.withOpacity(0.15),
+                        color: appColors.primaryOutlineMedium,
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -430,7 +441,9 @@ class _RoleCard extends StatelessWidget {
                   curve: Curves.easeInOut,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isSelected ? kPrimaryColor : kWhiteColor300,
+                    color: isSelected
+                        ? appColors.primary
+                        : appColors.inputBorder,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: AnimatedSwitcher(
@@ -438,7 +451,9 @@ class _RoleCard extends StatelessWidget {
                     child: Icon(
                       roleIcon,
                       key: ValueKey<String>('$role-$isSelected'),
-                      color: isSelected ? kBlackColor : kBlackColor900,
+                      color: isSelected
+                          ? appColors.surface
+                          : appColors.onSurfaceSecondary,
                       size: 24,
                     ),
                   ),
@@ -455,7 +470,9 @@ class _RoleCard extends StatelessWidget {
                         style:
                             textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w500,
-                              color: isSelected ? kBlackColor : kBlackColor900,
+                              color: isSelected
+                                  ? appColors.onSurface
+                                  : appColors.onSurfaceSecondary,
                             ) ??
                             const TextStyle(),
                         child: Text(roleTitle),
@@ -464,7 +481,7 @@ class _RoleCard extends StatelessWidget {
                         Text(
                           roleDescription ?? '',
                           style: textTheme.bodyMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                            color: appColors.onSurfaceHint,
                           ),
                         ),
                     ],
@@ -478,10 +495,10 @@ class _RoleCard extends StatelessWidget {
                       (Widget child, Animation<double> animation) =>
                           ScaleTransition(scale: animation, child: child),
                   child: isSelected
-                      ? const Icon(
+                      ? Icon(
                           Icons.check_circle,
-                          key: ValueKey<bool>(true),
-                          color: kBlackColor,
+                          key: const ValueKey<bool>(true),
+                          color: appColors.primary,
                           size: 24,
                         )
                       : Container(
@@ -490,7 +507,10 @@ class _RoleCard extends StatelessWidget {
                           height: 24,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: kBlackColor900, width: 2),
+                            border: Border.all(
+                              color: appColors.onSurfaceSecondary,
+                              width: 2,
+                            ),
                           ),
                         ),
                 ),

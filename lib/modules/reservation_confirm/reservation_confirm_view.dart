@@ -123,7 +123,7 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
     const EdgeInsets rowPadding = EdgeInsets.symmetric(vertical: 8.0);
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: MultiBlocProvider(
         providers: <BlocProvider>[
           BlocProvider<ReservationConfirmCubit>(

@@ -231,7 +231,7 @@ class _NewReservationViewState extends State<NewReservationView>
     final Size size = context.mediaQuery.size;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(

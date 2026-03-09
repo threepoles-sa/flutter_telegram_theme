@@ -242,7 +242,7 @@ class _FeedbackViewState extends State<FeedbackView> {
     final TextTheme textTheme = theme.textTheme;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.suggestions_and_complaints.tr()),

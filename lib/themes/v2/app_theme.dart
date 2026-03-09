@@ -222,14 +222,6 @@ abstract class AppTheme {
         borderRadius: BorderRadius.circular(kBorderRadius),
         borderSide: const BorderSide(color: AppPalette.legacyPrimary, width: 2),
       ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kBorderRadius),
-        borderSide: const BorderSide(color: Colors.red),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kBorderRadius),
-        borderSide: const BorderSide(color: Colors.red, width: 2),
-      ),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: AppPalette.legacyPrimary,
@@ -399,7 +391,7 @@ abstract class AppTheme {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.transparent,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 1, vertical: 1),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kBorderRadius),
         borderSide: const BorderSide(color: AppPalette.darkOutline),
@@ -411,14 +403,6 @@ abstract class AppTheme {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kBorderRadius),
         borderSide: const BorderSide(color: AppPalette.legacyPrimary, width: 2),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kBorderRadius),
-        borderSide: const BorderSide(color: Colors.redAccent),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kBorderRadius),
-        borderSide: const BorderSide(color: Colors.redAccent, width: 2),
       ),
     ),
 
@@ -509,16 +493,16 @@ abstract class AppTheme {
     ),
     switchTheme: SwitchThemeData(
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      thumbIcon: const WidgetStatePropertyAll<Icon>(
-        Icon(Icons.circle, size: 20, color: AppPalette.white),
+      thumbIcon: WidgetStateProperty.all<Icon?>(
+        const Icon(Icons.circle, size: 20, color: AppPalette.darkSurface),
       ),
-      thumbColor: WidgetStateProperty.all<Color>(AppPalette.white),
+      thumbColor: WidgetStateProperty.all<Color>(AppPalette.darkSurface),
       overlayColor: WidgetStateProperty.all<Color>(AppPalette.legacyPrimary),
       trackOutlineColor: WidgetStateProperty.all<Color>(Colors.transparent),
       trackColor: WidgetStateProperty.resolveWith(
         (Set<WidgetState> states) => states.contains(WidgetState.selected)
             ? AppPalette.legacyPrimary
-            : AppPalette.gray200,
+            : AppPalette.gray500,
       ),
     ),
     toggleButtonsTheme: const ToggleButtonsThemeData(

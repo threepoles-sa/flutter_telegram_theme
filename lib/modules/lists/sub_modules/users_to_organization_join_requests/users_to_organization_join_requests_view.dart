@@ -684,10 +684,11 @@ class _UsersToOrganizationJoinRequestsViewState
                         spacing: 14,
                         children: <Widget>[
                           Expanded(
-                            child: ElevatedButton.icon(
-                              style: kElevatedOutlinedButtonTheme,
+                            child: IndicatorButton(
+                              isLoading: busy,
+                              outlined: true,
                               onPressed: busy
-                                  ? null
+                                  ? (){}
                                   : () async {
                                       final UsersToOrganizationJoinRequestsCubit
                                       cubit = context
@@ -714,7 +715,7 @@ class _UsersToOrganizationJoinRequestsViewState
                                       ),
                                     )
                                   : const Icon(Icons.share),
-                              label: Text(LocaleKeys.share_app.tr()),
+                              text: LocaleKeys.share_app.tr(),
                             ),
                           ),
 

@@ -115,7 +115,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
     final StackRouter appRouter = context.appRouter;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<OpeningHoursCubit>(

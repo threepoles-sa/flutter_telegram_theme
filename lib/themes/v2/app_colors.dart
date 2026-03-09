@@ -98,6 +98,13 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.inputBorder,
     required this.primaryVariant,
     required this.pinCellBackground,
+    required this.pageGradientStart,
+    required this.pageGradientEnd,
+    required this.tooltipBorder,
+
+    // ===== Salon Settings & Shared Widgets =====
+    required this.mapOverlayScrim,
+    required this.onOnboardingCard,
   });
 
   // ===== Brand Colors =====
@@ -305,6 +312,22 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Background color for OTP/PIN input cells in unfilled/idle state
   final Color pinCellBackground;
 
+  /// Page gradient top stop (primary-tinted light surface)
+  final Color pageGradientStart;
+
+  /// Page gradient bottom stop (near-white/dark base surface)
+  final Color pageGradientEnd;
+
+  /// Border color for tooltip decoration panels
+  final Color tooltipBorder;
+
+  // ===== Salon Settings & Shared Widgets =====
+  /// Semi-transparent black scrim over map/photo backgrounds — invariant across themes
+  final Color mapOverlayScrim;
+
+  /// Text color on invariant dark onboarding card background — always white
+  final Color onOnboardingCard;
+
   @override
   AppColors copyWith({
     Color? primary,
@@ -370,6 +393,11 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? inputBorder,
     Color? primaryVariant,
     Color? pinCellBackground,
+    Color? pageGradientStart,
+    Color? pageGradientEnd,
+    Color? tooltipBorder,
+    Color? mapOverlayScrim,
+    Color? onOnboardingCard,
   }) => AppColors(
     primary: primary ?? this.primary,
     selectedIndicatorColor:
@@ -446,6 +474,11 @@ class AppColors extends ThemeExtension<AppColors> {
     inputBorder: inputBorder ?? this.inputBorder,
     primaryVariant: primaryVariant ?? this.primaryVariant,
     pinCellBackground: pinCellBackground ?? this.pinCellBackground,
+    pageGradientStart: pageGradientStart ?? this.pageGradientStart,
+    pageGradientEnd: pageGradientEnd ?? this.pageGradientEnd,
+    tooltipBorder: tooltipBorder ?? this.tooltipBorder,
+    mapOverlayScrim: mapOverlayScrim ?? this.mapOverlayScrim,
+    onOnboardingCard: onOnboardingCard ?? this.onOnboardingCard,
   );
 
   @override
@@ -651,6 +684,19 @@ class AppColors extends ThemeExtension<AppColors> {
         other.pinCellBackground,
         t,
       )!,
+      pageGradientStart: Color.lerp(
+        pageGradientStart,
+        other.pageGradientStart,
+        t,
+      )!,
+      pageGradientEnd: Color.lerp(pageGradientEnd, other.pageGradientEnd, t)!,
+      tooltipBorder: Color.lerp(tooltipBorder, other.tooltipBorder, t)!,
+      mapOverlayScrim: Color.lerp(mapOverlayScrim, other.mapOverlayScrim, t)!,
+      onOnboardingCard: Color.lerp(
+        onOnboardingCard,
+        other.onOnboardingCard,
+        t,
+      )!,
     );
   }
 
@@ -731,6 +777,11 @@ class AppColors extends ThemeExtension<AppColors> {
     inputBorder: Color(0xFFD6D6D6),
     primaryVariant: Color(0xFF59A096),
     pinCellBackground: Color(0xFFEFEFF0),
+    pageGradientStart: Color(0xFFF7FBFA),
+    pageGradientEnd: Color(0xFFF8F8F8),
+    tooltipBorder: Color(0xFFEEEDED),
+    mapOverlayScrim: Color(0x4D000000),
+    onOnboardingCard: Color(0xFFFFFFFF),
   );
 
   // ===== DARK THEME =====
@@ -814,5 +865,10 @@ class AppColors extends ThemeExtension<AppColors> {
     inputBorder: Color(0xFF3D3D3D),
     primaryVariant: Color(0xFF7BB8AF),
     pinCellBackground: Color(0xFF2C2C2C),
+    pageGradientStart: Color(0xFF1D2422),
+    pageGradientEnd: Color(0xFF121212),
+    tooltipBorder: Color(0xFF3D3D3D),
+    mapOverlayScrim: Color(0x4D000000),
+    onOnboardingCard: Color(0xFFFFFFFF),
   );
 }

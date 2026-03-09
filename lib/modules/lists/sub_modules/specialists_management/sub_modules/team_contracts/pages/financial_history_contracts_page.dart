@@ -162,7 +162,7 @@ class _FinancialHistoryContractsPageState
                         child: Text(
                           text,
                           style: textTheme.titleMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                            color: context.appColors.onSurfaceHint,
                           ),
                         ),
                       ),
@@ -193,7 +193,7 @@ class _FinancialHistoryContractsPageState
                             Text(
                               text ?? LocaleKeys.no_more_data.tr(),
                               style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor500,
+                                color: context.appColors.onSurfaceHint,
                               ),
                             ),
                             if (lastUpdated != null)
@@ -202,7 +202,7 @@ class _FinancialHistoryContractsPageState
                                 child: Text(
                                   '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: widget.timeFormat)}',
                                   style: textTheme.bodyMedium?.copyWith(
-                                    color: kGrayColor500,
+                                    color: context.appColors.onSurfaceVariant,
                                   ),
                                 ),
                               ),
@@ -219,7 +219,7 @@ class _FinancialHistoryContractsPageState
                         child: Text(
                           text,
                           style: textTheme.titleMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                            color: context.appColors.onSurfaceHint,
                           ),
                         ),
                       ),
@@ -282,7 +282,7 @@ class _FinancialHistoryContractsPageState
                                                     .tr()
                                               : LocaleKeys.no_active_contract
                                                     .tr();
-                                          final String? emptyDescription =
+                                          final String emptyDescription =
                                               widget.isInFinancialHistoryView
                                               ? LocaleKeys
                                                     .no_contract_changes_until_now_description
@@ -417,10 +417,12 @@ class _FinancialHistoryContractsPageState
                                                     ) => Column(
                                                       children: <Widget>[
                                                         const Spacer(),
-                                                        const Icon(
+                                                        Icon(
                                                           Icons
                                                               .warning_amber_rounded,
-                                                          color: kYellow,
+                                                          color: context
+                                                              .appColors
+                                                              .timelineStatusBackground,
                                                           size: 80,
                                                         ),
                                                         kVerticalSpace,
@@ -460,8 +462,9 @@ class _FinancialHistoryContractsPageState
                                                                       LocaleKeys
                                                                           .deleting
                                                                           .tr(),
-                                                                  bgColor:
-                                                                      kRedColor,
+                                                                  bgColor: context
+                                                                      .appColors
+                                                                      .error,
                                                                   onPressed: () {
                                                                     if (isLoading) {
                                                                       return;
@@ -520,9 +523,10 @@ class _FinancialHistoryContractsPageState
                                                                             BorderRadius.circular(
                                                                               kRadius,
                                                                             ),
-                                                                        side: const BorderSide(
-                                                                          color:
-                                                                              kWhiteColor300,
+                                                                        side: BorderSide(
+                                                                          color: context
+                                                                              .appColors
+                                                                              .inputBorder,
                                                                         ),
                                                                       ),
                                                                     ),
@@ -543,8 +547,9 @@ class _FinancialHistoryContractsPageState
                                                                               .toSet(),
                                                                         )
                                                                         ?.copyWith(
-                                                                          color:
-                                                                              kDarkWhiteColor500,
+                                                                          color: context
+                                                                              .appColors
+                                                                              .onSurfaceHint,
                                                                         ),
                                                                   ),
                                                                 ),

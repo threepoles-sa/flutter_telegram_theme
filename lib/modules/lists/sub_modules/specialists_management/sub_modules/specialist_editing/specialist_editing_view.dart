@@ -34,6 +34,7 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -558,7 +559,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
     final bool isRtl = context.isRtl;
 
     return Container(
-      decoration: kLinearGradientDecoration.copyWith(
+      decoration: linearGradientDecoration(context).copyWith(
         color: isSetupFlow ? Colors.transparent : null,
       ),
       child: Scaffold(
@@ -710,7 +711,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                               child: Icon(
                                                 Icons.edit_outlined,
                                                 color:
-                                                    context.appColors.onSurface,
+                                                    AppPalette.black,
                                                 size: 18,
                                               ),
                                             ),

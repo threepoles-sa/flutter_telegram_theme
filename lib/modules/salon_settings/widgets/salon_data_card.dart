@@ -62,7 +62,7 @@ class SalonDataCardState extends State<SalonDataCard> {
     // AccountInformationCubit is provided by the parent (SalonSettingsView)
     // via MultiBlocProvider — no local cubit creation needed here.
     return Container(
-      decoration: kContainerDecoration,
+      decoration: containerDecoration(context),
       margin: const EdgeInsets.symmetric(horizontal: 12.0),
       padding: const EdgeInsets.all(14),
       // BlocConsumer keeps init logic (populate name controller) and rebuild
@@ -127,13 +127,13 @@ class SalonDataCardState extends State<SalonDataCard> {
                         text: TextSpan(
                           text: LocaleKeys.salon_name.tr(),
                           style: textTheme.bodyMedium?.copyWith(
-                            color: kBlackColor900,
+                            color: context.appColors.onSurfaceSecondary,
                           ),
                           children: <TextSpan>[
                             TextSpan(
                               text: ' *',
                               style: textTheme.bodyMedium?.copyWith(
-                                color: kRedColor,
+                                color: context.appColors.error,
                               ),
                             ),
                           ],
@@ -237,7 +237,7 @@ class _SalonLogoSection extends StatelessWidget {
             children: <Widget>[
               CircleAvatar(
                 radius: 36,
-                backgroundColor: kWhiteColor200,
+                backgroundColor: context.appColors.outline,
                 backgroundImage: backgroundImage,
               ),
               Positioned(
@@ -245,13 +245,13 @@ class _SalonLogoSection extends StatelessWidget {
                 right: 0,
                 child: Container(
                   padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: kPrimaryColor,
+                  decoration: BoxDecoration(
+                    color: context.appColors.primary,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.edit_outlined,
-                    color: kBlackColor,
+                    color: Colors.black,
                     size: 18,
                   ),
                 ),
@@ -341,7 +341,7 @@ class _LocationPickerDisplay extends StatelessWidget {
               fit: BoxFit.cover,
             ),
             ColoredBox(
-              color: kBlackColor.withOpacity(0.3),
+              color: context.appColors.mapOverlayScrim,
               child: Align(
                 alignment: Alignment.center,
                 child: Container(
@@ -352,7 +352,7 @@ class _LocationPickerDisplay extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   margin: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                    color: kWhiteColor,
+                    color: context.appColors.surface,
                     borderRadius: BorderRadius.circular(300),
                   ),
                   child: line1 == null && line2 == null
@@ -364,7 +364,7 @@ class _LocationPickerDisplay extends StatelessWidget {
                               LocaleKeys.salon_location_on_map.tr(),
                               textAlign: TextAlign.center,
                               style: textTheme.bodyLarge?.copyWith(
-                                color: kDarkWhiteColor500,
+                                color: context.appColors.onSurfaceHint,
                               ),
                             ),
                           ],
@@ -388,7 +388,7 @@ class _LocationPickerDisplay extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.bodySmall?.copyWith(
-                                  color: kDarkWhiteColor500,
+                                  color: context.appColors.onSurfaceHint,
                                 ),
                               ),
                             ),
@@ -412,90 +412,94 @@ class _SalonCommercialRegisterPicker extends StatelessWidget {
   final TextEditingController crNameController;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<AccountInformationCubit, AccountInformationState>(
-        buildWhen:
-            (AccountInformationState prev, AccountInformationState curr) =>
-                prev.commercialRegister != curr.commercialRegister ||
-                prev.requestStatus != curr.requestStatus,
-        builder: (BuildContext context, AccountInformationState state) {
-          final TextTheme textTheme = Theme.of(context).textTheme;
-          final dynamic cr = state.commercialRegister;
-          final String? crUrl = state.salon?.commercialRegisterUrl;
-          final String? crNameResolved =
-              state.commercialRegister?.path?.getFileNameFromUrl ??
-              crUrl?.getFileNameFromUrl;
-          final bool isPhoto = crNameResolved?.isImage ?? false;
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<AccountInformationCubit, AccountInformationState>(
+    buildWhen: (AccountInformationState prev, AccountInformationState curr) =>
+        prev.commercialRegister != curr.commercialRegister ||
+        prev.requestStatus != curr.requestStatus,
+    builder: (BuildContext context, AccountInformationState state) {
+      final TextTheme textTheme = Theme.of(context).textTheme;
+      final dynamic cr = state.commercialRegister;
+      final String? crUrl = state.salon?.commercialRegisterUrl;
+      final String? crNameResolved =
+          state.commercialRegister?.path?.getFileNameFromUrl ??
+          crUrl?.getFileNameFromUrl;
+      final bool isPhoto = crNameResolved?.isImage ?? false;
 
-          WidgetsBinding.instance.addPostFrameCallback(
-            (_) => crNameController.text = crNameResolved ?? '',
-          );
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => crNameController.text = crNameResolved ?? '',
+      );
 
-          return GestureDetector(
-            onTap: () async {
-              if (state.requestStatus.isLoading) return;
-              DeviceHelper.pickFile(
-                type: FileType.custom,
-                allowedExtensions: <String>['pdf', 'jpg', 'png'],
-              ).then(
-                (Either<String, FilePickerResult?> value) => value.fold(
-                  (String error) =>
-                      CustomSnackBar.error(context, message: error),
-                  (FilePickerResult? result) async {
-                    PlatformFile? pickedFile = result?.files.first;
-                    // PDF files are not compressed; images are.
-                    final bool picked = pickedFile?.extension != 'pdf';
-                    if (picked && pickedFile != null && !kIsWeb) {
-                      final PlatformFile? compressed =
-                          await DeviceHelper.compressImage(
-                            imageFile: pickedFile.xFile,
-                            quality: 60,
-                          );
-                      if (compressed != null) pickedFile = compressed;
-                    }
-                    if (pickedFile != null && context.mounted) {
-                      context
-                          .read<AccountInformationCubit>()
-                          .commercialRegisterChanged(pickedFile, picked);
-                    }
-                  },
-                ),
-              );
-            },
-            child: Hero(
-              tag: 'cr_salon_data_card',
-              flightShuttleBuilder: kFlightShuttleBuilder,
-              createRectTween: (Rect? begin, Rect? end) =>
-                  CustomRectTween(begin: begin, end: end),
-              child: BorderlessTextField(
-                enabled: false,
-                controller: crNameController,
-                labelWidget: Text(
-                  LocaleKeys.commercial_register.tr(),
-                  style: textTheme.bodyLarge?.copyWith(color: kBlackColor900),
-                ),
-                suffixWidget: InkWell(
-                  onTap: () => DialogHelper.showHeroDialog(
-                    context,
-                    tag: 'cr_salon_data_card',
-                    child: _CommercialRegisterDialog(
-                      cr: cr,
-                      crUrl: crUrl,
-                      isPhoto: isPhoto,
-                      requestStatus: state.requestStatus,
-                      crNameController: crNameController,
-                    ),
-                  ),
-                  child: const Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(12, 12, 5, 12),
-                    child: Icon(Icons.visibility_outlined, color: kBlackColor),
-                  ),
-                ),
-              ),
+      return GestureDetector(
+        onTap: () async {
+          if (state.requestStatus.isLoading) return;
+          DeviceHelper.pickFile(
+            type: FileType.custom,
+            allowedExtensions: <String>['pdf', 'jpg', 'png'],
+          ).then(
+            (Either<String, FilePickerResult?> value) => value.fold(
+              (String error) => CustomSnackBar.error(context, message: error),
+              (FilePickerResult? result) async {
+                PlatformFile? pickedFile = result?.files.first;
+                // PDF files are not compressed; images are.
+                final bool picked = pickedFile?.extension != 'pdf';
+                if (picked && pickedFile != null && !kIsWeb) {
+                  final PlatformFile? compressed =
+                      await DeviceHelper.compressImage(
+                        imageFile: pickedFile.xFile,
+                        quality: 60,
+                      );
+                  if (compressed != null) pickedFile = compressed;
+                }
+                if (pickedFile != null && context.mounted) {
+                  context
+                      .read<AccountInformationCubit>()
+                      .commercialRegisterChanged(pickedFile, picked);
+                }
+              },
             ),
           );
         },
+        child: Hero(
+          tag: 'cr_salon_data_card',
+          flightShuttleBuilder: kFlightShuttleBuilder,
+          createRectTween: (Rect? begin, Rect? end) =>
+              CustomRectTween(begin: begin, end: end),
+          child: BorderlessTextField(
+            enabled: false,
+            controller: crNameController,
+            labelWidget: Text(
+              LocaleKeys.commercial_register.tr(),
+              style: textTheme.bodyLarge?.copyWith(
+                color: context.appColors.onSurfaceSecondary,
+              ),
+            ),
+            suffixWidget: InkWell(
+              onTap: () => DialogHelper.showHeroDialog(
+                context,
+                tag: 'cr_salon_data_card',
+                child: _CommercialRegisterDialog(
+                  cr: cr,
+                  crUrl: crUrl,
+                  isPhoto: isPhoto,
+                  requestStatus: state.requestStatus,
+                  crNameController: crNameController,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 5, 12),
+                child: Icon(
+                  Icons.visibility_outlined,
+                  color: context.appColors.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
       );
+    },
+  );
 }
 
 /// Full-screen hero dialog that previews the commercial register (image or PDF)
@@ -538,9 +542,9 @@ class _CommercialRegisterDialog extends StatelessWidget {
           borderRadius: kDefaultRadius,
           child: CachedNetworkImage(
             imageUrl: crUrl ?? '',
-            placeholder: (_, __) =>
+            placeholder: (_, _) =>
                 const Center(child: CircularProgressIndicator()),
-            errorWidget: (_, __, ___) => const Icon(Icons.error),
+            errorWidget: (_, _, _) => const Icon(Icons.error),
           ),
         );
       }
@@ -599,14 +603,14 @@ class _CommercialRegisterDialog extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(2),
             margin: const EdgeInsets.all(8),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: kWhiteColor,
+              color: context.appColors.surface,
               border: Border.fromBorderSide(
-                BorderSide(color: kRedColor, width: 2),
+                BorderSide(color: context.appColors.error, width: 2),
               ),
             ),
-            child: const Icon(Icons.close, color: kRedColor),
+            child: Icon(Icons.close, color: context.appColors.error),
           ),
         ),
       ),

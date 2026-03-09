@@ -632,7 +632,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     final StackRouter appRouter = context.appRouter;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: MultiBlocProvider(
         // KEY: Force rebuild when ID changes to reinitialize the cubit
         key: ValueKey<String>(widget.id),

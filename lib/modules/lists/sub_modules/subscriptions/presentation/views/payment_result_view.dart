@@ -37,7 +37,7 @@ class PaymentResultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: kLinearGradientDecoration,
+    decoration: linearGradientDecoration(context),
     child: Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(

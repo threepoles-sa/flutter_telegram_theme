@@ -196,7 +196,7 @@ class _BranchesViewState extends State<BranchesView> {
     final String salonId = currentSalon.id ?? '';
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.your_salons.tr()),
