@@ -1683,6 +1683,9 @@
     "order": "Trier",
     "order_images": "Trier les images"
   },
+  "try_platform_message": "Pour profiter pleinement de la plateforme, nous vous recommandons de télécharger l'application et de profiter de toutes les fonctionnalités.",
+  "download_app": "Télécharger l'application",
+  "continue_in_browser": "Continuer dans le navigateur",
   "campaign": {
     "eid_title": "Campagne de l'Aïd",
     "package_on_us": "Forfait de l'Aïd offert",

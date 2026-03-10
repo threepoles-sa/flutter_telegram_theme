@@ -1746,6 +1746,9 @@
     }
   },
   "plus_features": "Shareek Plus benefits",
+  "try_platform_message": "To experience the platform with the best experience, we recommend downloading the app and enjoying all features.",
+  "download_app": "Download the app",
+  "continue_in_browser": "Continue in browser",
   "campaign": {
     "eid_title": "Eid Campaign",
     "are_you_sure_to_cancel": "Are you sure you want to cancel the campaign?",
