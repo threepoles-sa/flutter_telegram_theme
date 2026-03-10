@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+
 export 'summary_stats_card.dart';
 
 class SummaryCard extends StatelessWidget {
@@ -34,7 +35,7 @@ class SummaryCard extends StatelessWidget {
       padding: EdgeInsets.all(spacing),
       constraints: boxConstraint,
       decoration: BoxDecoration(
-        color: backgroundColor ?? kPrimaryColorBrighter,
+        color: backgroundColor ?? context.appColors.primary,
         borderRadius: kDefaultRadius,
       ),
       child: Column(

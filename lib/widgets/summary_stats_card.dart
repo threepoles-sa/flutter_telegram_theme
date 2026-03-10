@@ -1,6 +1,5 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
-
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -102,12 +101,10 @@ class SummaryStatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-
     final Color containerColor = color != null
         ? color!.withValues(alpha: 0.12)
         : context.appColors.primary.withValues(alpha: 0.5);
-    final Color iconColor = color ?? Colors.black;
+    final Color iconColor = color ?? context.appColors.onSurface;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -146,7 +143,7 @@ class SummaryStatTile extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: context.appColors.onSurface,
                             ) ??
-                            TextStyle(
+                            context.appTextStyles.titleMedium.copyWith(
                               fontWeight: FontWeight.w700,
                               color: context.appColors.onSurface,
                             ),
@@ -162,7 +159,7 @@ class SummaryStatTile extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: context.appColors.onSurface,
                             ) ??
-                            TextStyle(
+                            context.appTextStyles.titleMedium.copyWith(
                               fontWeight: FontWeight.w700,
                               color: context.appColors.onSurface,
                             ),
@@ -188,7 +185,8 @@ class SummaryStatTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: context.textTheme.bodySmall?.copyWith(
                         color: context.appColors.tertiary,
-                        fontSize: (context.textTheme.bodySmall?.fontSize ?? 12) - 1,
+                        fontSize:
+                            (context.textTheme.bodySmall?.fontSize ?? 12) - 1,
                       ),
                     ),
                   ),

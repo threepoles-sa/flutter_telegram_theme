@@ -119,7 +119,7 @@ class _PurchasesTabState extends State<PurchasesTab>
                         child: Text(
                           text,
                           style: textTheme.titleMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                            color: context.appColors.onSurfaceHint,
                           ),
                         ),
                       ),
@@ -226,7 +226,9 @@ class _PurchasesFilterHeader extends StatelessWidget {
           subtitle: Text(
             LocaleKeys.months_with_highest_highest_purchase_rate.tr(),
             softWrap: true,
-            style: textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor400),
+            style: textTheme.bodyLarge?.copyWith(
+              color: context.appColors.secondary,
+            ),
           ),
           trailing: SizedBox(
             width: 130,
@@ -371,6 +373,7 @@ class _PurchasesBarChart extends StatelessWidget {
       barGroupsWithDates = (_ReportsViewState().buildBarGroupsWithDates)(
         report: report,
         showingTooltip: showingTooltip,
+        barColor: context.appColors.primary,
       );
       final List<BarChartGroupData> barGroups = barGroupsWithDates.value1;
       final Map<int, List<DateTime>> groupToDates = barGroupsWithDates.value2;
@@ -382,7 +385,11 @@ class _PurchasesBarChart extends StatelessWidget {
             BarChartData(
               extraLinesData: ExtraLinesData(
                 horizontalLines: <HorizontalLine>[
-                  HorizontalLine(y: 0, color: kWhiteColor200, strokeWidth: 1),
+                  HorizontalLine(
+                    y: 0,
+                    color: context.appColors.outline,
+                    strokeWidth: 1,
+                  ),
                 ],
               ),
               borderData: FlBorderData(show: false),
@@ -391,7 +398,7 @@ class _PurchasesBarChart extends StatelessWidget {
                 drawHorizontalLine: true,
                 drawVerticalLine: false,
                 getDrawingHorizontalLine: (double value) =>
-                    const FlLine(color: kWhiteColor200, strokeWidth: 1),
+                    FlLine(color: context.appColors.outline, strokeWidth: 1),
               ),
               titlesData: FlTitlesData(
                 topTitles: kEmptyAxisTitles,
@@ -436,7 +443,7 @@ class _PurchasesBarChart extends StatelessWidget {
                 enabled: true,
                 touchTooltipData: BarTouchTooltipData(
                   getTooltipColor: (BarChartGroupData group) =>
-                      kPrimaryColor200,
+                      context.appColors.primaryContainer,
                   tooltipPadding: const EdgeInsets.symmetric(
                     vertical: 8,
                     horizontal: 20,
@@ -461,7 +468,7 @@ class _PurchasesBarChart extends StatelessWidget {
                         return BarTooltipItem(
                           '${rod.toY.toCurrency} $currency\n$dateLabel',
                           Theme.of(context).textTheme.titleSmall!.copyWith(
-                            color: kDarkWhiteColor500,
+                            color: context.appColors.onSurfaceHint,
                           ),
                           textDirection: textDirection,
                         );
@@ -538,6 +545,8 @@ class _MostPurchasingSpecialistsCard extends StatelessWidget {
                 : <FinancialReport>[]);
 
         return InfoCard(
+          titleBackgroundColor: context.appColors.infoCardHeader,
+          backgroundColor: context.appColors.surface,
           title: Text(
             isForSpecialist
                 ? LocaleKeys.purchases.tr()
@@ -570,6 +579,7 @@ class _MostPurchasingSpecialistsCard extends StatelessWidget {
                               (isShimmering ||
                                   actualSpecialistReport?.paidWithCards != null)
                               ? (_ReportsViewState().getItem)(
+                                  context: context,
                                   textTheme: textTheme,
                                   title: LocaleKeys.paid_with_cards.tr(),
                                   amount: specialistReport.paidWithCards,
@@ -580,6 +590,7 @@ class _MostPurchasingSpecialistsCard extends StatelessWidget {
                               (isShimmering ||
                                   actualSpecialistReport?.paidCash != null)
                               ? (_ReportsViewState().getItem)(
+                                  context: context,
                                   textTheme: textTheme,
                                   title: LocaleKeys.paid_cash.tr(),
                                   amount: specialistReport.paidCash,
@@ -595,7 +606,7 @@ class _MostPurchasingSpecialistsCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 8.0),
                           child: DashedLine(
                             path: Path()..lineTo(500, -1),
-                            color: kWhiteColor200,
+                            color: context.appColors.outline,
                           ),
                         ),
                         SimpleTableRow(
@@ -616,12 +627,14 @@ class _MostPurchasingSpecialistsCard extends StatelessWidget {
 
                     return InfoCard(
                       isShimmering: isShimmering,
+                      titleBackgroundColor: context.appColors.infoCardHeader,
+                      backgroundColor: context.appColors.surface,
                       bodyPadding: EdgeInsets.zero,
                       titlePadding: const EdgeInsets.symmetric(horizontal: 12),
                       title: ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
-                          backgroundColor: kWhiteColor200,
+                          backgroundColor: context.appColors.outline,
                           backgroundImage: specialist.imgUrl.isBlank
                               ? kPersonPlaceholder.image
                               : CachedNetworkImageProvider(specialist.imgUrl!),

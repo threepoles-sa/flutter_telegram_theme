@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class AnimatedHoursIndicator extends StatefulWidget {
@@ -51,7 +52,7 @@ class _AnimatedHoursIndicatorState extends State<AnimatedHoursIndicator>
 
       _backgroundColorAnimation =
           ColorTween(
-            begin: kGreenColor.withOpacity(0.1),
+            begin: context.appColors.successContainer,
             end: kTransparent,
           ).animate(
             CurvedAnimation(
@@ -60,16 +61,22 @@ class _AnimatedHoursIndicatorState extends State<AnimatedHoursIndicator>
             ),
           );
 
-      _textColorAnimation = ColorTween(begin: kGreenColor, end: primaryColor)
-          .animate(
+      _textColorAnimation =
+          ColorTween(
+            begin: context.appColors.statusSuccess,
+            end: primaryColor,
+          ).animate(
             CurvedAnimation(
               parent: _animationController,
               curve: Curves.easeInOut,
             ),
           );
 
-      _iconColorAnimation = ColorTween(begin: kGreenColor, end: primaryColor)
-          .animate(
+      _iconColorAnimation =
+          ColorTween(
+            begin: context.appColors.statusSuccess,
+            end: primaryColor,
+          ).animate(
             CurvedAnimation(
               parent: _animationController,
               curve: Curves.easeInOut,

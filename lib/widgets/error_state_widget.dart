@@ -40,7 +40,7 @@ class ErrorStateWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final TextTheme textTheme = theme.textTheme;
-    final Color errorColor = customColor ?? kRedColor;
+    final Color errorColor = customColor ?? context.appColors.error;
 
     return Container(
       width: double.infinity,
@@ -63,19 +63,19 @@ class ErrorStateWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
                     center: Alignment.center,
-                    colors: [
+                    colors: <Color>[
                       errorColor.withValues(alpha: 0.05),
                       errorColor.withValues(alpha: 0.15),
                       errorColor.withValues(alpha: 0.08),
                     ],
-                    stops: const [0.0, 0.7, 1.0],
+                    stops: const <double>[0.0, 0.7, 1.0],
                   ),
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: context.appColors.errorContainer,
                     width: 2,
                   ),
-                  boxShadow: [
+                  boxShadow: <BoxShadow>[
                     BoxShadow(
                       color: context.appColors.errorContainer,
                       blurRadius: 20,
@@ -172,9 +172,9 @@ class ErrorStateWidget extends StatelessWidget {
                   height: 56,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(kRadius * 1.5),
-                    boxShadow: [
+                    boxShadow: <BoxShadow>[
                       BoxShadow(
-                        color: kPrimaryColor.withValues(alpha: 0.3),
+                        color: context.appColors.primary.withValues(alpha: 0.3),
                         blurRadius: 12,
                         spreadRadius: 0,
                         offset: const Offset(0, 6),
@@ -184,10 +184,10 @@ class ErrorStateWidget extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: onRetry,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: kPrimaryColor,
-                      foregroundColor: kWhiteColor,
+                      backgroundColor: context.appColors.primary,
+                      foregroundColor: context.appColors.onPrimary,
                       elevation: 0,
-                      shadowColor: Colors.transparent,
+                      shadowColor: kTransparent,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(kRadius * 1.5),
                       ),
@@ -200,7 +200,7 @@ class ErrorStateWidget extends StatelessWidget {
                       duration: const Duration(milliseconds: 2000),
                       tween: Tween<double>(begin: 0.0, end: 1.0),
                       curve: Curves.elasticOut,
-                      builder: (context, rotation, child) => Transform.rotate(
+                      builder: (BuildContext context, double rotation, Widget? child) => Transform.rotate(
                         angle: rotation * 6.28, // Full rotation
                         child: const Icon(
                           Icons.refresh_rounded,
@@ -211,7 +211,7 @@ class ErrorStateWidget extends StatelessWidget {
                     label: Text(
                       actionButtonText ?? LocaleKeys.retry.tr(),
                       style: textTheme.labelLarge?.copyWith(
-                        color: kWhiteColor,
+                        color: context.appColors.onPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                         letterSpacing: 0.5,

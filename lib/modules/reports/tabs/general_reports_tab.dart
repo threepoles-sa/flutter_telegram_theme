@@ -79,9 +79,11 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
               ),
               subtitle: DefaultTextStyle(
                 style:
-                    textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor400) ??
-                    const TextStyle(
-                      color: kDarkWhiteColor400,
+                    textTheme.bodyLarge?.copyWith(
+                      color: context.appColors.secondary,
+                    ) ??
+                    TextStyle(
+                      color: context.appColors.secondary,
                       fontSize: 16,
                       fontWeight: FontWeight.w400,
                     ),
@@ -219,7 +221,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                         child: Text(
                           text,
                           style: textTheme.titleMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                            color: context.appColors.onSurfaceHint,
                           ),
                         ),
                       ),
@@ -279,6 +281,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 (isShimmering ||
                                     actualReport?.totalPurchases != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: isForSpecialist
                                         ? LocaleKeys.purchases.tr()
@@ -292,6 +295,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                     (actualReport?.higherMonths != null &&
                                         actualReport!.higherMonths!.isNotEmpty))
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: LocaleKeys.highest_buying_months
                                         .tr(),
@@ -319,6 +323,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 (isShimmering ||
                                     actualReport?.totalPurchasesCount != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: LocaleKeys.invoices_number.tr(),
                                     value:
@@ -330,6 +335,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                     actualReport?.totalPurchasesProductsCount !=
                                         null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: LocaleKeys.products_count.tr(),
                                     value:
@@ -347,6 +353,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 (isShimmering ||
                                     actualReport?.paidWithCards != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: LocaleKeys.paid_with_cards.tr(),
                                     amount: displayReport.paidWithCards,
@@ -356,6 +363,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                             valueWidget:
                                 (isShimmering || actualReport?.paidCash != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: LocaleKeys.paid_cash.tr(),
                                     amount: displayReport.paidCash,
@@ -372,6 +380,8 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
 
                       return InfoCard(
                         isShimmering: isShimmering,
+                        titleBackgroundColor: context.appColors.infoCardHeader,
+                        backgroundColor: context.appColors.surface,
                         bodyPadding: EdgeInsets.zero,
                         title: Text(
                           showSalonPurchases
@@ -427,6 +437,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 (isShimmering ||
                                     actualReport?.totalIncome != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: LocaleKeys.total_sales.tr(),
                                     amount: displayReport.totalIncome,
@@ -438,6 +449,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                     actualReport?.totalPercentagesOfIncome !=
                                         null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: isForSpecialist
                                         ? LocaleKeys.commission.tr()
@@ -459,6 +471,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 (isShimmering ||
                                     actualReport?.totalIncentives != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: isForSpecialist
                                         ? LocaleKeys.incentives.tr()
@@ -471,6 +484,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 (isShimmering ||
                                     actualReport?.totalDeductions != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: isForSpecialist
                                         ? LocaleKeys.deductions.tr()
@@ -490,6 +504,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 (isShimmering ||
                                     actualReport?.totalPurchases != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: showSalonPurchases
                                         ? LocaleKeys.salon_purchases.tr()
@@ -502,6 +517,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 (isShimmering ||
                                     actualReport?.totalSalaries != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: isForSpecialist
                                         ? LocaleKeys.salary.tr()
@@ -522,6 +538,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 (isShimmering ||
                                     actualReport?.paidWithCards != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: LocaleKeys.paid_with_cards.tr(),
                                     amount: displayReport.paidWithCards,
@@ -531,6 +548,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                             valueWidget:
                                 (isShimmering || actualReport?.paidCash != null)
                                 ? (_ReportsViewState().getItem)(
+                                    context: context,
                                     textTheme: textTheme,
                                     title: LocaleKeys.paid_cash.tr(),
                                     amount: displayReport.paidCash,
@@ -545,6 +563,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                           SimpleTableRow(
                             expanded: true,
                             titleWidget: (_ReportsViewState().getItem)(
+                              context: context,
                               textTheme: textTheme,
                               title: LocaleKeys.paid_with_nearpay.tr(),
                               amount: displayReport.paidWithNearpay,
@@ -559,7 +578,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
                             child: DashedLine(
                               path: Path()..lineTo(500, -1),
-                              color: kWhiteColor200,
+                              color: context.appColors.outline,
                             ),
                           ),
                           SimpleTableRow(
@@ -598,6 +617,8 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
 
                       return InfoCard(
                         isShimmering: isShimmering,
+                        titleBackgroundColor: context.appColors.infoCardHeader,
+                        backgroundColor: context.appColors.surface,
                         bodyPadding: EdgeInsets.zero,
                         title: Text(
                           LocaleKeys.financial_management.tr(),

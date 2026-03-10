@@ -21,6 +21,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -1633,6 +1634,7 @@ class CustomBottomSheet {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: RadioListTile<PeriodFilter>(
+                                  tileColor: AppPalette.transparent,
                                   value: PeriodFilter.currentMonth,
                                   groupValue: currentPeriodFilter,
                                   onChanged: (PeriodFilter? val) {
@@ -1664,6 +1666,7 @@ class CustomBottomSheet {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: RadioListTile<PeriodFilter>(
+                                  tileColor: AppPalette.transparent,
                                   value: PeriodFilter.lastThirtyDays,
                                   groupValue: currentPeriodFilter,
                                   onChanged: (PeriodFilter? val) {
@@ -1695,6 +1698,7 @@ class CustomBottomSheet {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: RadioListTile<PeriodFilter>(
+                                  tileColor: AppPalette.transparent,
                                   value: PeriodFilter.lastThreeMonths,
                                   groupValue: currentPeriodFilter,
                                   onChanged: (PeriodFilter? val) {
@@ -1950,7 +1954,8 @@ class CustomBottomSheet {
                   // Apply button
                   Expanded(
                     flex: 4,
-                    child: ElevatedButton(
+                    child: IndicatorButton(
+                      isLoading: false,
                       onPressed: () async {
                         await context.appRouter.maybePop();
                         if (onConfirm != null) {
@@ -1984,7 +1989,7 @@ class CustomBottomSheet {
                           );
                         }
                       },
-                      child: Text(LocaleKeys.show_results.tr()),
+                      text: (LocaleKeys.show_results.tr()),
                     ),
                   ),
                   kHorizontalSpace,
@@ -1992,7 +1997,8 @@ class CustomBottomSheet {
                   // Reset button
                   Expanded(
                     flex: 2,
-                    child: ElevatedButton(
+                    child: IndicatorButton(
+                      isLoading: false,
                       onPressed: () => setState(() {
                         // Clear or restore defaults
                         if (defaultStartDate != null ||
@@ -2025,19 +2031,9 @@ class CustomBottomSheet {
                           curve: Curves.easeInOut,
                         );
                       }),
-                      style: kElevatedOutlinedButtonTheme,
-                      child: FittedBox(
-                        child: Text(
+                      outlined: true,
+                      text: 
                           LocaleKeys.reset.tr(),
-                          style: context
-                              .appTheme
-                              .elevatedButtonTheme
-                              .style
-                              ?.textStyle
-                              ?.resolve(WidgetState.values.toSet())
-                              ?.copyWith(color: kDarkWhiteColor500),
-                        ),
-                      ),
                     ),
                   ),
                 ],

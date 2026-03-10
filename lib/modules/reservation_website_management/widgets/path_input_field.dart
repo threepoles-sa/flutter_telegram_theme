@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 typedef OnChanged = void Function(String);
@@ -156,8 +156,8 @@ class _PathInputFieldState extends State<PathInputField> {
           padding: const EdgeInsets.only(right: 8.0),
           child: Text(
             LocaleKeys.available.tr(),
-            style: const TextStyle(
-              color: Colors.green,
+            style: context.appTextStyles.labelLarge.copyWith(
+              color: context.appColors.statusSuccess,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -167,8 +167,8 @@ class _PathInputFieldState extends State<PathInputField> {
           padding: const EdgeInsets.only(right: 8.0),
           child: Text(
             LocaleKeys.not_available.tr(),
-            style: const TextStyle(
-              color: Colors.red,
+            style: context.appTextStyles.labelLarge.copyWith(
+              color: context.appColors.error,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -182,19 +182,19 @@ class _PathInputFieldState extends State<PathInputField> {
         color:
             (validationError != null &&
                 (currentText.isNotEmpty || _focusNode.hasFocus))
-            ? kRedColor
-            : kWhiteColor200,
+            ? context.appColors.error
+            : context.appColors.outline,
       ),
     );
 
-    final OutlineInputBorder focusedBorder = const OutlineInputBorder(
+    final OutlineInputBorder focusedBorder = OutlineInputBorder(
       borderRadius: kDefaultRadius,
-      borderSide: BorderSide(color: kSecondaryColor),
+      borderSide: BorderSide(color: context.appColors.secondary),
     );
 
-    final OutlineInputBorder errorBorder = const OutlineInputBorder(
+    final OutlineInputBorder errorBorder = OutlineInputBorder(
       borderRadius: kDefaultRadius,
-      borderSide: BorderSide(color: kRedColor),
+      borderSide: BorderSide(color: context.appColors.error),
     );
 
     // Compute prefix to display inside the card. Prefer deriving from
@@ -211,11 +211,13 @@ class _PathInputFieldState extends State<PathInputField> {
 
     // Use a shared base text style so prefix and input have the same font size.
     final TextStyle baseTextStyle =
-        Theme.of(context).textTheme.bodyLarge ?? const TextStyle(fontSize: 16);
+        context.textTheme.bodyLarge ?? context.appTextStyles.titleMedium;
     final TextStyle prefixStyle = baseTextStyle.copyWith(
-      color: Colors.blueAccent,
+      color: context.appColors.info,
     );
-    final TextStyle inputTextStyle = baseTextStyle.copyWith(color: kBlackColor);
+    final TextStyle inputTextStyle = baseTextStyle.copyWith(
+      color: context.appColors.onSurface,
+    );
 
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -242,10 +244,12 @@ class _PathInputFieldState extends State<PathInputField> {
                 style: inputTextStyle,
                 decoration: InputDecoration(
                   hintText: 'your-salon-key',
-                  hintStyle: const TextStyle(color: kBlackColor800),
+                  hintStyle: context.appTextStyles.bodyLarge.copyWith(
+                    color: context.appColors.onSurfaceTertiary,
+                  ),
                   counterText: '',
                   filled: true,
-                  fillColor: kInputBackgroundColor,
+                  fillColor: context.appColors.surfaceContainer,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 14,
@@ -255,7 +259,9 @@ class _PathInputFieldState extends State<PathInputField> {
                   errorBorder: errorBorder,
                   focusedErrorBorder: errorBorder,
                   suffix: suffixWidget,
-                  errorStyle: const TextStyle(color: kRedColor, fontSize: 12),
+                  errorStyle: context.appTextStyles.bodyMedium.copyWith(
+                    color: context.appColors.error,
+                  ),
                 ),
                 onChanged: (String v) {
                   if (_suppressAutoValidate) {

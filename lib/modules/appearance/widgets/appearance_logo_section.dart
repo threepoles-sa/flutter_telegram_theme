@@ -7,12 +7,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/injections/injection.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
@@ -26,6 +26,7 @@ class AppearanceLogoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
 
     return BlocBuilder<AppearanceCubit, AppearanceState>(
       buildWhen: (AppearanceState previous, AppearanceState current) =>
@@ -42,11 +43,11 @@ class AppearanceLogoSection extends StatelessWidget {
               height: 64,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: kWhiteColor200, width: 1.5),
+                border: Border.all(color: appColors.outline, width: 1.5),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: _getLogoWidget(state),
+                child: _getLogoWidget(context, state),
               ),
             ),
             const SizedBox(width: 16),
@@ -78,7 +79,7 @@ class AppearanceLogoSection extends StatelessWidget {
                 isLoading: false,
                 text: LocaleKeys.change.tr(),
                 height: 40,
-                bgColor: kDarkGreenColor,
+                bgColor: appColors.primaryVariant,
               ),
             ),
           ],
@@ -87,7 +88,9 @@ class AppearanceLogoSection extends StatelessWidget {
     );
   }
 
-  Widget _getLogoWidget(AppearanceState state) {
+  Widget _getLogoWidget(BuildContext context, AppearanceState state) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
+
     // Priority 1: Show pending logo image (user just picked)
     if (state.pendingLogoImage != null) {
       if (kIsWeb && state.pendingLogoImage!.bytes != null) {
@@ -107,16 +110,20 @@ class AppearanceLogoSection extends StatelessWidget {
         imageUrl: logoUrl,
         fit: BoxFit.cover,
         placeholder: (BuildContext context, String url) =>
-            Container(color: kWhiteColor200),
+            Container(color: appColors.outline),
         errorWidget: (BuildContext context, String url, Object error) =>
-            const Icon(Icons.error_outline, color: kRedColor, size: 24),
+            Icon(Icons.error_outline, color: appColors.error, size: 24),
       );
     }
 
     // Priority 3: Show placeholder
     return Container(
-      color: kInputBackgroundColor,
-      child: const Icon(Icons.storefront_outlined, color: kGrayColor, size: 24),
+      color: appColors.surfaceContainer,
+      child: Icon(
+        Icons.storefront_outlined,
+        color: appColors.unselectedIndicatorColor,
+        size: 24,
+      ),
     );
   }
 

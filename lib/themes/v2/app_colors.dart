@@ -105,6 +105,10 @@ class AppColors extends ThemeExtension<AppColors> {
     // ===== Salon Settings & Shared Widgets =====
     required this.mapOverlayScrim,
     required this.onOnboardingCard,
+
+    required this.infoContainer,
+
+    required this.statusInProgress,
   });
 
   // ===== Brand Colors =====
@@ -328,6 +332,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Text color on invariant dark onboarding card background — always white
   final Color onOnboardingCard;
 
+  final Color infoContainer;
+
+  final Color statusInProgress;
+
   @override
   AppColors copyWith({
     Color? primary,
@@ -398,6 +406,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? tooltipBorder,
     Color? mapOverlayScrim,
     Color? onOnboardingCard,
+    Color? infoContainer,
+    Color? statusInProgress,
   }) => AppColors(
     primary: primary ?? this.primary,
     selectedIndicatorColor:
@@ -479,6 +489,8 @@ class AppColors extends ThemeExtension<AppColors> {
     tooltipBorder: tooltipBorder ?? this.tooltipBorder,
     mapOverlayScrim: mapOverlayScrim ?? this.mapOverlayScrim,
     onOnboardingCard: onOnboardingCard ?? this.onOnboardingCard,
+    infoContainer: infoContainer ?? this.infoContainer,
+    statusInProgress: statusInProgress ?? this.statusInProgress,
   );
 
   @override
@@ -697,6 +709,12 @@ class AppColors extends ThemeExtension<AppColors> {
         other.onOnboardingCard,
         t,
       )!,
+      infoContainer: Color.lerp(infoContainer, other.infoContainer, t)!,
+      statusInProgress: Color.lerp(
+        statusInProgress,
+        other.statusInProgress,
+        t,
+      )!,
     );
   }
 
@@ -782,6 +800,8 @@ class AppColors extends ThemeExtension<AppColors> {
     tooltipBorder: Color(0xFFEEEDED),
     mapOverlayScrim: Color(0x4D000000),
     onOnboardingCard: Color(0xFFFFFFFF),
+    infoContainer: Color(0xFFD2E6F7),
+    statusInProgress: Color(0xFF5756D2),
   );
 
   // ===== DARK THEME =====
@@ -870,5 +890,7 @@ class AppColors extends ThemeExtension<AppColors> {
     tooltipBorder: Color(0xFF3D3D3D),
     mapOverlayScrim: Color(0x4D000000),
     onOnboardingCard: Color(0xFFFFFFFF),
+    infoContainer: Color(0xFF142335),
+    statusInProgress: Color(0xFF7C78E6),
   );
 }

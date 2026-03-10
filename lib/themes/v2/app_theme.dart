@@ -201,10 +201,10 @@ abstract class AppTheme {
       textColor: AppPalette.black,
       selectedColor: AppPalette.legacyPrimary,
       contentPadding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-        side: BorderSide(color: AppPalette.divider, width: 1.0),
-      ),
+    ),
+    expansionTileTheme: const ExpansionTileThemeData(
+      backgroundColor: AppPalette.white,
+      collapsedBackgroundColor: AppPalette.white,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -386,6 +386,10 @@ abstract class AppTheme {
       textColor: AppPalette.darkTextPrimary,
       selectedColor: AppPalette.legacyPrimary,
       contentPadding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0),
+    ),
+    expansionTileTheme: const ExpansionTileThemeData(
+      backgroundColor: AppPalette.darkSurface,
+      collapsedBackgroundColor: AppPalette.darkSurface,
     ),
 
     inputDecorationTheme: InputDecorationTheme(

@@ -212,10 +212,12 @@ class BorderlessTextField extends StatelessWidget {
                                     focusedBorder: InputBorder.none,
                                     focusedErrorBorder: InputBorder.none,
                                     disabledBorder: InputBorder.none,
-                                    errorStyle: const TextStyle(
-                                      height: 0,
-                                      fontSize: 0,
-                                    ),
+                                    errorStyle: context.appTextStyles.bodySmall
+                                        .copyWith(
+                                          height: 0,
+                                          fontSize: 0,
+                                          color: kTransparent,
+                                        ),
                                     label: labelWidget != null
                                         ? DefaultTextStyle(
                                             style: context
