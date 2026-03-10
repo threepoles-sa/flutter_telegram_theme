@@ -8,6 +8,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
@@ -33,7 +34,8 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/temp_cache.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -211,7 +213,7 @@ class AppServicesImplementation extends AppServices {
   bool get isAbleToCompleteSetupProcess =>
       !isSalonComplete &&
       _salon?.status == SalonStatus.active &&
-      user?.roles.any((r) => r.isAdmin) == true;
+      user?.roles.any((UserRole r) => r.isAdmin) == true;
 
   @override
   void updateSetupProgress({
@@ -267,20 +269,10 @@ class AppServicesImplementation extends AppServices {
     required VerificationPurpose verificationPurpose,
     required BuildContext context,
   }) async {
-    final String? salonName = salon?.name;
-    final String fullPhoneNumber = user.fullPhoneNumber;
-
-    // Update user Id in EventSender
+    // Update user Id in EventSender — profile properties (name, phone) are set
+    // AFTER getCurrentUser() resolves to avoid sending empty/null values.
     if (GetIt.I.isRegistered<EventSender>()) {
-      GetIt.I<EventSender>().setUserId(
-        user.id,
-        userProperties: <String, Object>{
-          if (salonName != null) 'salon_name': salonName,
-          'name': user.name,
-          'phone_number': fullPhoneNumber,
-          'environment': flavor.name,
-        },
-      );
+      GetIt.I<EventSender>().setUserId(user.id);
     } else {
       GetIt.I.registerSingleton<EventSender>(
         EventSender(
@@ -294,12 +286,6 @@ class AppServicesImplementation extends AppServices {
           ],
           flavor: flavor.name,
           userId: user.id,
-          userProperties: <String, Object>{
-            if (salonName != null) 'salon_name': salonName,
-            'name': user.name,
-            'phone_number': fullPhoneNumber,
-            'environment': flavor.name,
-          },
           currentPathGetter: () {
             final String currentPath = globalAppRouter.currentPath;
             return currentPath.split('/').last;
@@ -350,13 +336,30 @@ class AppServicesImplementation extends AppServices {
     await Future.wait(<Future<bool>>[
       // Get user data & salon data
       userRepository.getCurrentUser().then(
-        (Either<ApiException, Tuple2<Salon?, User>> value) =>
-            value.fold((ApiException l) => false, (Tuple2<Salon?, User> r) {
-              logger.i('User: ${r.value1}\nSalon: ${r.value2}');
-              this.user = r.value2;
-              _salon = r.value1;
-              return true;
-            }),
+        (
+          Either<ApiException, Tuple2<Salon?, User>> value,
+        ) => value.fold((ApiException l) => false, (Tuple2<Salon?, User> r) {
+          logger.i('User: ${r.value1}\nSalon: ${r.value2}');
+          this.user = r.value2;
+          _salon = r.value1;
+
+          // Now that we have real user data, update profile properties in EventSender.
+          if (GetIt.I.isRegistered<EventSender>()) {
+            final String? resolvedSalonName = _salon?.name;
+            final String resolvedPhone = r.value2.fullPhoneNumber;
+            GetIt.I<EventSender>().setUserId(
+              r.value2.id,
+              userProperties: <String, Object>{
+                if (resolvedSalonName != null) 'salon_name': resolvedSalonName,
+                if (r.value2.name.isNotEmpty) 'name': r.value2.name,
+                if (resolvedPhone.isNotEmpty) 'phone_number': resolvedPhone,
+                'environment': flavor.name,
+              },
+            );
+          }
+
+          return true;
+        }),
       ),
 
       // Get salon settings
@@ -496,6 +499,16 @@ class AppServicesImplementation extends AppServices {
       if (isLogoutPermanently)
         if (nearpayHelper != null) nearpayHelper.logout(),
     ]);
+
+    // Clear all refresh flags
+    if (GetIt.I.isRegistered<RefreshManager>()) {
+      GetIt.I<RefreshManager>().clearAll();
+    }
+
+    // Clear all refresh flags
+    if (GetIt.I.isRegistered<RefreshManager>()) {
+      GetIt.I<RefreshManager>().clearAll();
+    }
 
     // Remove token from ApiBaseHelper on permanent logout
     if (isLogoutPermanently) {

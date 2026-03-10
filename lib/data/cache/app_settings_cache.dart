@@ -6,7 +6,7 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class AppSettingsCache {
@@ -14,18 +14,10 @@ class AppSettingsCache {
 
   final CacheBase _cacheBase;
 
-  AppSettingsCache(
-    this._cacheBase, {
-    String? userId,
-  }) : _userId = userId ?? '';
+  AppSettingsCache(this._cacheBase, {String? userId}) : _userId = userId ?? '';
 
-  AppSettingsCache copyWith({
-    String? userId,
-  }) =>
-      AppSettingsCache(
-        _cacheBase,
-        userId: userId ?? _userId,
-      );
+  AppSettingsCache copyWith({String? userId}) =>
+      AppSettingsCache(_cacheBase, userId: userId ?? _userId);
 
   bool isUserSpecialist() => _cacheBase.getBool('is_user_specialist');
 
@@ -33,17 +25,16 @@ class AppSettingsCache {
       _cacheBase.putBool('is_user_specialist', isUserSpecialist);
 
   AppSettings getAppSettings({String? userId}) => AppSettings.fromMap(
-        _cacheBase.getMap('${userId ?? _userId}-app_settings'),
-      );
+    _cacheBase.getMap('${userId ?? _userId}-app_settings'),
+  );
 
   Future<void> putAppSettings(
     AppSettings appSettings, {
     String? userId,
-  }) async =>
-      _cacheBase.putMap(
-        '${userId ?? _userId}-app_settings',
-        appSettings.toMap(),
-      );
+  }) async => _cacheBase.putMap(
+    '${userId ?? _userId}-app_settings',
+    appSettings.toMap(),
+  );
 
   UserPreferences getUserPreferences({String? userId}) =>
       UserPreferences.fromJson(
@@ -53,11 +44,10 @@ class AppSettingsCache {
   Future<void> putUserPreferences(
     UserPreferences userPreferences, {
     String? userId,
-  }) async =>
-      _cacheBase.putMap(
-        '${userId ?? _userId}-user_preferences',
-        userPreferences.toJson(),
-      );
+  }) async => _cacheBase.putMap(
+    '${userId ?? _userId}-user_preferences',
+    userPreferences.toJson(),
+  );
 
   Future<void> clearSwitchSettings() async =>
       _cacheBase.removeKey('switch_settings');
@@ -80,8 +70,9 @@ class AppSettingsCache {
   /// Getting list of reservation
   ///
   List<Reservation> getReservationList() {
-    final List<String> reservationList =
-        _cacheBase.getStringList(AppStrings.reservationList(_userId));
+    final List<String> reservationList = _cacheBase.getStringList(
+      AppStrings.reservationList(_userId),
+    );
 
     if (reservationList.isBlank) {
       return <Reservation>[];
@@ -116,8 +107,9 @@ class AppSettingsCache {
   /// Getting list of purchases
   ///
   List<Purchase> getPurchasesList() {
-    final List<String> purchasesList =
-        _cacheBase.getStringList(AppStrings.purchasesList(_userId));
+    final List<String> purchasesList = _cacheBase.getStringList(
+      AppStrings.purchasesList(_userId),
+    );
     if (purchasesList.isBlank) {
       return <Purchase>[];
     }

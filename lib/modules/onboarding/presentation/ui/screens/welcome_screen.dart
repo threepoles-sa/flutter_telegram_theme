@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -31,7 +31,6 @@ import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
-import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
@@ -113,7 +112,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
       await AuthHelper.startAuthProcess(
         context: context,
-        phoneNumber: _phoneController.text,
+        phoneNumber: loginCubit.state.phoneNumber ?? '',
         isPasswordExist: isUserHasPassword ?? false,
         authSettings: GetIt.I<AppServices>().authSettings,
         onCancel: (_) => mounted && !loginCubit.isClosed
@@ -154,7 +153,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     OtpRoute(
                       verificationPurpose: VerificationPurpose.login,
                       dialCode: loginCubit.state.selectedCountry.phoneCode,
-                      phoneNumber: _phoneController.text,
+                      phoneNumber: loginCubit.state.phoneNumber ?? '',
                       otp: data['otp'] ?? data['code'] ?? '',
                       objectId: data['object_id'] ?? '',
                     ),
@@ -303,10 +302,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                 padding: const EdgeInsets.only(bottom: 12.0),
                                 child: BlocBuilder<LoginCubit, LoginState>(
                                   builder: (BuildContext context, LoginState state) {
-                                    final intl_countries.Country?
-                                    selectedCountrySettings =
-                                        state.selectedCountry.intlCountry;
-
                                     return Directionality(
                                       textDirection: TextDirection.ltr,
                                       child: BorderlessTextField(
@@ -322,17 +317,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             await _submitPhoneLogin(loginCubit);
                                           }
                                         },
-                                        maxLength:
-                                            selectedCountrySettings
-                                                ?.maxLength ??
-                                            0,
-                                        inputFormatters: <TextInputFormatter>[
-                                          ...kPhoneNumberFormatter,
-                                          PhonePasteFormatter(
-                                            dialCode:
-                                                state.selectedCountry.phoneCode,
-                                          ),
-                                        ],
+                                        maxLength: PhoneFieldHelper.maxLength,
+                                        inputFormatters:
+                                            PhoneFieldHelper.getFormatters(
+                                              state.selectedCountry.countryCode,
+                                            ),
                                         labelWidget: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: <Widget>[
@@ -415,13 +404,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             .read<LoginCubit>()
                                             .validatePhoneNumber(value),
                                         validator: (String? value) =>
-                                            FormValidator.phoneNumber(
+                                            PhoneFieldHelper.validate(
                                               value: value,
-                                              length:
-                                                  selectedCountrySettings
-                                                      ?.maxLength ??
-                                                  0,
-                                              message: LocaleKeys
+                                              isoCode: state
+                                                  .selectedCountry
+                                                  .countryCode,
+                                              errorMessage: LocaleKeys
                                                   .you_must_enter_the_phone_number_correctly
                                                   .tr(),
                                             ),
@@ -441,7 +429,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                 'phone_${backFromValueProp ? 1 : 0}',
                               ),
                               delay: effectiveDelay(
-                                Duration(milliseconds: _isAnimatingMode ? 600 : 400),
+                                Duration(
+                                  milliseconds: _isAnimatingMode ? 600 : 400,
+                                ),
                                 backFromValueProp,
                               ),
                               startAnimation: _isLoginMode,
@@ -453,10 +443,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             // mode so that after swapping the staggered delays match
                             // the visual order.
                             final Duration loginDelayBase = _isLoginMode
-                                ? Duration(milliseconds: _isAnimatingMode ? 500 : 260)
+                                ? Duration(
+                                    milliseconds: _isAnimatingMode ? 500 : 260,
+                                  )
                                 : const Duration(milliseconds: 100);
                             final Duration registerDelayBase = _isLoginMode
-                                ? Duration(milliseconds: _isAnimatingMode ? 400 : 100)
+                                ? Duration(
+                                    milliseconds: _isAnimatingMode ? 400 : 100,
+                                  )
                                 : const Duration(milliseconds: 260);
 
                             // determine which button is shown first in the current layout
@@ -485,16 +479,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                             .create_new_salon_account
                                             .tr(),
                                         isLoading: false,
-                                        bgColor: registerFilled
-                                            ? kOnBoardingPrimaryColor
-                                            : Colors.white,
-                                        textColor: registerFilled
+                                        bgColor: _isLoginMode
                                             ? Colors.white
                                             : kOnBoardingPrimaryColor,
-                                        outlined: !registerFilled,
-                                        borderColor: registerFilled
-                                            ? null
-                                            : kOnBoardingPrimaryColor,
+                                        textColor: _isLoginMode
+                                            ? kOnBoardingPrimaryColor
+                                            : Colors.white,
+                                        outlined: _isLoginMode,
+                                        borderColor: kOnBoardingPrimaryColor,
                                         isEnabled: !loginState.isLoading,
                                         onPressed: () {
                                           // Track register_click event
@@ -532,17 +524,15 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   child: IndicatorButton(
                                     text: LocaleKeys.login.tr(),
                                     isLoading: loginState.isLoading,
-                                    isEnabled: !loginState.isLoading,
-                                    bgColor: loginFilled
+                                    bgColor: _isLoginMode
                                         ? kOnBoardingPrimaryColor
                                         : Colors.white,
-                                    textColor: loginFilled
+                                    textColor: _isLoginMode
                                         ? Colors.white
                                         : kOnBoardingPrimaryColor,
-                                    outlined: !loginFilled,
-                                    borderColor: loginFilled
-                                        ? null
-                                        : kOnBoardingPrimaryColor,
+                                    outlined: !_isLoginMode,
+                                    borderColor: kOnBoardingPrimaryColor,
+                                    isEnabled: !loginState.isLoading,
                                     onPressed: () async {
                                       // If not in login mode, animate into it by first
                                       // hiding the current buttons (slide down + fade),
@@ -651,7 +641,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                                           await AuthHelper.startAuthProcess(
                                             context: context,
-                                            phoneNumber: _phoneController.text,
+                                            phoneNumber:
+                                                loginCubit.state.phoneNumber ??
+                                                '',
                                             isPasswordExist:
                                                 isUserHasPassword ?? false,
                                             authSettings: GetIt.I<AppServices>()
@@ -736,8 +728,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                                               .selectedCountry
                                                               .phoneCode,
                                                           phoneNumber:
-                                                              _phoneController
-                                                                  .text,
+                                                              loginCubit
+                                                                  .state
+                                                                  .phoneNumber ??
+                                                              '',
                                                           otp:
                                                               data['otp'] ??
                                                               data['code'] ??

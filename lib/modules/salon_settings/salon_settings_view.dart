@@ -29,7 +29,7 @@ import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -41,7 +41,9 @@ import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class SalonSettingsView extends StatefulWidget {
-  const SalonSettingsView({super.key});
+  const SalonSettingsView({super.key, this.highlightLocation = false});
+
+  final bool highlightLocation;
 
   @override
   State<SalonSettingsView> createState() => _SalonSettingsViewState();
@@ -325,7 +327,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                     padding: const EdgeInsets.only(top: 30, bottom: 120),
                     children: <Widget>[
                       // Salon identity (name, logo, location, commercial register)
-                      SalonDataCard(key: _salonDataCardKey),
+                      SalonDataCard(
+                        key: _salonDataCardKey,
+                        highlightLocation: widget.highlightLocation,
+                      ),
                       const SizedBox(height: 16),
 
                       // Salon settings list
@@ -708,11 +713,6 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               AccountInformationCubit,
                               AccountInformationState
                             >(
-                              buildWhen:
-                                  (
-                                    AccountInformationState prev,
-                                    AccountInformationState curr,
-                                  ) => prev.requestStatus != curr.requestStatus,
                               builder:
                                   (
                                     BuildContext context,

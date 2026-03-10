@@ -17,6 +17,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/google_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -26,6 +27,7 @@ import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
+import 'package:salon_template/modules/lists/sub_modules/opening_hours/helper/working_hours_extractor.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/widgets/specialist_working_hours_card.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/field_container.dart';
@@ -123,18 +125,18 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
               // Sort the week days by their index
               final List<WeekDay> initWeekDays = salon.weekDays.toList()
                 ..sort((WeekDay a, WeekDay b) => a.index - b.index);
+              final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
 
               final UserRepository userRepository = UserRepository(
                 userId: user.id ?? '',
                 salonId: salon.id ?? '',
-                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                apiBaseHelper: apiBaseHelper,
               );
               final SalonRepository salonRepository = SalonRepository(
                 userId: user.id ?? '',
                 salonId: salon.id ?? '',
-                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                apiBaseHelper: apiBaseHelper,
               );
-
               final OpeningHoursCubit cubit =
                   OpeningHoursCubit(
                       salonRepository,
@@ -201,8 +203,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                 child: Text(LocaleKeys.opening_hours.tr()),
               ),
               leading: NavigationHelper.buildBackButton(context),
-              // TODO: Enable specialists working hours
-              bottom: isUserAdmin && flavor.isNotProduction
+              bottom: isUserAdmin
                   ? UnderlineTabs(
                       controller: _tabController,
                       fillWidth: true,
@@ -222,9 +223,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
 
                   // Main content
                   Expanded(
-                    child:
-                        // TODO: Enable specialists working hours
-                        isUserAdmin && flavor.isNotProduction
+                    child: isUserAdmin
                         ? TabBarView(
                             controller: _tabController,
                             children: <Widget>[
@@ -628,26 +627,31 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                       return;
                     }
 
-                    PlaceGeometry placeGeometry =
-                        state.placeGeometry ??
-                        PlaceGeometry(
-                          geohash: '',
-                          latitude: 24.774265,
-                          longitude: 46.738586,
-                        );
+                    // PlaceGeometry placeGeometry =
+                    //     state.placeGeometry ??
+                    //     PlaceGeometry(
+                    //       geohash: '',
+                    //       latitude: 24.774265,
+                    //       longitude: 46.738586,
+                    //     );
 
-                    await appRouter.push(
-                      PlacePickerRoute(
-                        initialPosition: placeGeometry.getLatLng,
-                        isPickOpeningHours: true,
-                        onPlacePicked: (Map<String, dynamic> result) =>
-                            context.read<OpeningHoursCubit>().updateWorkHors(
-                              address: result['placemark'] as Placemark,
-                              placeGeometry:
-                                  result['placeGeometry'] as PlaceGeometry,
-                              weekDays: result['opening_hours'] ?? <WeekDay>[],
-                            ),
-                      ),
+                    // await appRouter.push(
+                    //   PlacePickerRoute(
+                    //     initialPosition: placeGeometry.getLatLng,
+                    //     isPickOpeningHours: true,
+                    //     onPlacePicked: (Map<String, dynamic> result) =>
+                    //         context.read<OpeningHoursCubit>().updateWorkHors(
+                    //           address: result['placemark'] as Placemark,
+                    //           placeGeometry:
+                    //               result['placeGeometry'] as PlaceGeometry,
+                    //           weekDays: result['opening_hours'] ?? <WeekDay>[],
+                    //         ),
+                    //   ),
+                    // );
+
+                    WorkingHoursExtractor.showGoogleTimePicker(
+                      context: context,
+                      cubit: context.read<OpeningHoursCubit>(),
                     );
                   },
                   child: SizedBox(

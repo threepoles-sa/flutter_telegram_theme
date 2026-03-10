@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
@@ -19,7 +19,6 @@ import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/invitation_code_section.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
-import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
@@ -165,8 +164,6 @@ class RegisterStep2ScreenState extends State<RegisterStep2Screen> {
                               previous.currentFocusNode !=
                                   current.currentFocusNode,
                       builder: (BuildContext context, RegisterState state) {
-                        final intl_countries.Country? selectedCountrySettings =
-                            state.selectedCountry.intlCountry;
                         return Directionality(
                           textDirection: TextDirection.ltr,
                           child: BorderlessTextField(
@@ -175,15 +172,12 @@ class RegisterStep2ScreenState extends State<RegisterStep2Screen> {
                             controller: _phoneController,
                             textInputAction: TextInputAction.done,
                             keyboardType: TextInputType.phone,
-                            maxLength: selectedCountrySettings?.maxLength,
+                            maxLength: PhoneFieldHelper.maxLength,
                             enabled: !state.requestStatus.isLoading,
                             autoHideSuffix: true,
-                            inputFormatters: <TextInputFormatter>[
-                              ...kPhoneNumberFormatter,
-                              PhonePasteFormatter(
-                                dialCode: state.selectedCountry.phoneCode,
-                              ),
-                            ],
+                            inputFormatters: PhoneFieldHelper.getFormatters(
+                              state.selectedCountry.countryCode,
+                            ),
                             isFocused: state.currentFocusNode == 'phone',
                             errorText: LocaleKeys
                                 .you_must_enter_the_phone_number_correctly

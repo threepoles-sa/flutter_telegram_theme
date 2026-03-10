@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
@@ -19,6 +21,8 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/app_shell_route_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
+import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/branches/cubit/branches_cubit.dart';
 import 'package:salon_template/modules/branches/widgets/organization_card.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
@@ -80,6 +84,73 @@ class _BranchesViewState extends State<BranchesView> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _onLogout(BuildContext context) async {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool isSwitchUserEnable =
+        _appServices.authSettings?.isSwitchUserEnable ?? false;
+    final StackRouter router = context.router;
+    await CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.logout_confirmation_title.tr(),
+      height: 220,
+      widget: (BuildContext sheetContext) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Text(
+            LocaleKeys.logout_confirmation_message.tr(),
+            style: textTheme.titleLarge,
+            softWrap: true,
+            maxLines: 4,
+          ),
+          SafeArea(
+            top: false,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: <Widget>[
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: kRedColor,
+                      foregroundColor: kWhiteColor,
+                      side: BorderSide.none,
+                    ),
+                    onPressed: () async {
+                      router.root.maybePop();
+                      try {
+                        await _appServices.signOut(
+                          isLogoutPermanently: !isSwitchUserEnable,
+                        );
+                      } finally {
+                        if (isSwitchUserEnable) {
+                          await router.root.replaceAll(<PageRouteInfo<dynamic>>[
+                            const SwitchAccountRoute(),
+                          ]);
+                        } else {
+                          await router.root.replaceAll(<PageRouteInfo<dynamic>>[
+                            OnboardingRoute(isLoginMode: true),
+                          ]);
+                        }
+                      }
+                    },
+                    child: Text(LocaleKeys.sign_out.tr()),
+                  ),
+                ),
+                const Gap(12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(sheetContext).maybePop(),
+                    child: Text(LocaleKeys.cancel.tr()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showInvitationToast({
@@ -191,13 +262,23 @@ class _BranchesViewState extends State<BranchesView> {
     final Salon currentSalon = _appServices.salon ?? kNullSalon;
     final String userId = _appServices.user?.id ?? '';
     final String salonId = currentSalon.id ?? '';
+    final bool canPop = context.appRouter.canPop();
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.your_salons.tr()),
-          leading: NavigationHelper.buildBackButton(context),
+          leading: canPop ? NavigationHelper.buildBackButton(context) : null,
+          actions: <Widget>[
+            if (!canPop)
+              IconButton(
+                icon: const Icon(Icons.logout_outlined),
+                color: kRedColor,
+                onPressed: () => _onLogout(context),
+                tooltip: LocaleKeys.sign_out.tr(),
+              ),
+          ],
         ),
         body: BlocProvider<BranchesCubit>(
           create: (BuildContext context) => BranchesCubit(
@@ -713,6 +794,11 @@ class _BranchesViewState extends State<BranchesView> {
                                     child: OrganizationCard(
                                       activeBranchId: _appServices.salon?.id,
                                       organization: org,
+                                      canGetTrial:
+                                          state
+                                              .trialAvailabilityByOrganizationId[org
+                                              .id] ??
+                                          true,
                                       isExpanded:
                                           state.activeOrganization?.id ==
                                               org.id ||
@@ -737,20 +823,28 @@ class _BranchesViewState extends State<BranchesView> {
                                       switchingBranchId:
                                           state.switchingBranchId,
                                       onAddBranch: () async {
-                                        await context.router.push(
-                                          OnboardingRoute(
-                                            flowType:
-                                                OnboardingFlowType.newBranch,
-                                            organizationId: org.id,
-                                            organizationName: org.name,
-                                          ),
-                                        );
-
-                                        // use the descendant BuildContext's cubit (avoid State.context which is
-                                        // above the BlocProvider and causes ProviderNotFoundError)
-                                        final BranchesCubit branchesCubit =
-                                            context.read<BranchesCubit>();
-                                        await _reloadBranches(branchesCubit);
+                                        if (org.subscription?.isActive ==
+                                            true) {
+                                          await context.router.push(
+                                            OnboardingRoute(
+                                              flowType:
+                                                  OnboardingFlowType.newBranch,
+                                              organizationId: org.id,
+                                              organizationName: org.name,
+                                            ),
+                                          );
+                                          // use the descendant BuildContext's cubit (avoid State.context which is
+                                          // above the BlocProvider and causes ProviderNotFoundError)
+                                          final BranchesCubit branchesCubit =
+                                              context.read<BranchesCubit>();
+                                          await _reloadBranches(branchesCubit);
+                                        } else {
+                                          PremiumHelper.showPremiumSheet(
+                                            context,
+                                            canSubscribe: PermissionHelper
+                                                .canManageSubscription,
+                                          );
+                                        }
                                       },
                                     ),
                                   ),

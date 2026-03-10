@@ -19,6 +19,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/home/models/promo_resource.dart';
+import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purchases_quick_filter.dart'
     show QuickDateFilter;
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
@@ -31,7 +32,7 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
@@ -265,13 +266,16 @@ class HomeCubit extends Cubit<HomeState> {
             trialRequestError: error.message,
           ),
         ),
-        (_) => emit(
-          state.copyWith(
-            trialRequestStatus: RequestStatus.success,
-            isTrialAvailable: false,
-            clearTrialRequestError: true,
-          ),
-        ),
+        (_) {
+          emit(
+            state.copyWith(
+              trialRequestStatus: RequestStatus.success,
+              isTrialAvailable: false,
+              clearTrialRequestError: true,
+            ),
+          );
+          _reloadTrialRelatedData();
+        },
       );
     } catch (e) {
       emit(
@@ -280,6 +284,20 @@ class HomeCubit extends Cubit<HomeState> {
           trialRequestError: e.toString(),
         ),
       );
+    }
+  }
+
+  Future<void> _reloadTrialRelatedData() async {
+    if (GetIt.I.isRegistered<AppServices>()) {
+      try {
+        await GetIt.I<AppServices>().requestCurrentUser();
+      } catch (_) {}
+    }
+
+    if (GetIt.I.isRegistered<ListsCubit>()) {
+      try {
+        await GetIt.I<ListsCubit>().refreshUserData();
+      } catch (_) {}
     }
   }
 

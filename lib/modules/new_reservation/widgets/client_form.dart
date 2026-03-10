@@ -29,9 +29,11 @@ class _ClientFormState extends State<ClientForm> {
 
   @override
   void dispose() {
-    // Use the saved reference instead of accessing context
-    _newReservationCubit.setClientName('');
-    _newReservationCubit.setClientPhoneNumber('');
+    // Do NOT clear client data here. The form widget can be recycled out of
+    // view by ScrollablePositionedList while the user is still editing, so
+    // wiping state.client on dispose would silently detach any existing
+    // customer from the reservation on save.
+    // Clearing is handled intentionally by cubit.resetForm() for cashier mode.
     super.dispose();
   }
 
@@ -51,8 +53,6 @@ class _ClientFormState extends State<ClientForm> {
                 previous.client != current.client ||
                 previous.isSearchingClients != current.isSearchingClients,
         builder: (BuildContext context, NewReservationState state) {
-          final intl_countries.Country? selectedCountrySettings =
-              state.selectedCountry.intlCountry;
           final bool isLoading = state.requestStatus.isLoading;
 
           logger.i('All clients: ${state.clients.length}');
@@ -166,7 +166,7 @@ class _ClientFormState extends State<ClientForm> {
                 textDirection: TextDirection.ltr,
                 child: CustomAutoCompleteTextField<Client?>(
                   enabled: !state.requestStatus.isLoading,
-                  maxLength: selectedCountrySettings?.maxLength ?? 0,
+                  maxLength: PhoneFieldHelper.maxLength,
                   errorText: LocaleKeys
                       .you_must_enter_the_phone_number_correctly
                       .tr(),
@@ -179,9 +179,9 @@ class _ClientFormState extends State<ClientForm> {
                   focusNode: widget.clientPhoneFocusNode,
                   textInputAction: TextInputAction.done,
                   keyboardType: TextInputType.phone,
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
+                  inputFormatters: PhoneFieldHelper.getFormatters(
+                    state.selectedCountry.countryCode,
+                  ),
                   validator: (String? value) {
                     final String name = widget.clientNameController.text.trim();
                     final String phone = widget.clientPhoneController.text
@@ -197,10 +197,10 @@ class _ClientFormState extends State<ClientForm> {
                       return LocaleKeys.please_enter_client_phone_number.tr();
                     }
 
-                    return FormValidator.phoneNumber(
-                      length: selectedCountrySettings?.maxLength ?? 0,
+                    return PhoneFieldHelper.validate(
                       value: phone,
-                      message: LocaleKeys
+                      isoCode: state.selectedCountry.countryCode,
+                      errorMessage: LocaleKeys
                           .you_must_enter_the_phone_number_correctly
                           .tr(),
                     );

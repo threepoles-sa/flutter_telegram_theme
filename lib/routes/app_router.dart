@@ -13,6 +13,7 @@ import 'package:salon_template/modules/base_view/base_view.dart';
 import 'package:salon_template/modules/branches/branches_base_view.dart';
 import 'package:salon_template/modules/join_salon/join_salon_view.dart';
 import 'package:salon_template/modules/branches/branches_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_bulk_editing/services_bulk_editing_view.dart';
 import 'package:salon_template/modules/public_registration/public_registration_view.dart';
 import 'package:salon_template/modules/create_post/create_post_view.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
@@ -66,6 +67,7 @@ import 'package:salon_template/modules/shareek_whats/shareek_whats_chat_view.dar
 import 'package:salon_template/modules/shareek_whats/shareek_whats_config/shareek_whats_config_view.dart';
 import 'package:salon_template/modules/shareek_whats/shareek_whats_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
+import 'package:salon_template/modules/campaign/campaign_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/modules/terms_conditions/terms_and_conditions_view.dart';
 import 'package:salon_template/modules/appearance/appearance_view.dart';
@@ -393,6 +395,10 @@ class AppRouter extends RootStackRouter {
           path: DeepLinks.servicesPackageEditing,
           guards: <AutoRouteGuard>[SubscriptionGuard()],
         ),
+        AutoRoute(
+          page: ServicesBulkEditingRoute.page,
+          guards: <AutoRouteGuard>[SubscriptionGuard()],
+        ),
         AutoRoute(page: OpeningHoursRoute.page, path: DeepLinks.openingHours),
         AutoRoute(page: SubscriptionsRoute.page, path: DeepLinks.subscriptions),
         AutoRoute(page: TermsAndConditionsRoute.page, path: _termsPath),
@@ -423,6 +429,7 @@ class AppRouter extends RootStackRouter {
           path: DeepLinks.reservationWebsiteManagement,
         ),
         AutoRoute(page: ShareekWhatsRoute.page, path: DeepLinks.shareekWhats),
+        AutoRoute(page: CampaignRoute.page, path: DeepLinks.campaign),
         AutoRoute(page: AppearanceRoute.page, path: DeepLinks.appearance),
       ],
     ),

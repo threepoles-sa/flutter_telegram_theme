@@ -9,6 +9,7 @@ import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/product.dart';
@@ -18,6 +19,8 @@ import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
 
 part 'new_purchase_state.dart';
 
@@ -161,7 +164,10 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       selectedSupplier: Supplier(
         name: state.selectedSupplier?.name ?? '',
         dialCode: state.selectedCountry.phoneCode,
-        phoneNumber: (phoneNumber ?? '').trim(),
+        phoneNumber: PhoneFieldHelper.digitsOnly(
+          phoneNumber ?? '',
+          state.selectedCountry.countryCode,
+        ),
       ),
     ),
   );
@@ -306,6 +312,12 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
             },
             (Purchase value) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
+              if (GetIt.I.isRegistered<RefreshManager>()) {
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                  StaleKey.home,
+                  StaleKey.purchasesManagement,
+                ]);
+              }
               return Right<ApiException, Purchase>(value);
             },
           ),

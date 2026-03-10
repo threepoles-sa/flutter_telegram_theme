@@ -36,7 +36,9 @@ class _FinancialSummaryTabState extends State<FinancialSummaryTab>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         try {
-          context.read<ReportsCubit>().fetchFinancialSummary();
+          final ReportsCubit cubit = context.read<ReportsCubit>();
+          cubit.fetchFinancialSummary();
+          // campaign statistics will be loaded by fetchFinancialSummary as well
         } catch (_) {
           // ignore if cubit isn't available in this context yet
         }

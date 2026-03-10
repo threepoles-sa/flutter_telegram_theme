@@ -21,6 +21,8 @@ import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 
 @RoutePage()
 class HomeView extends StatefulWidget {
@@ -30,16 +32,41 @@ class HomeView extends StatefulWidget {
   State<HomeView> createState() => _HomeViewState();
 }
 
-class _HomeViewState extends State<HomeView> {
+class _HomeViewState extends State<HomeView>
+    with SingleTickerProviderStateMixin {
+  void _triggerRefresh() {
+    if (mounted) {
+      _refreshController.callRefresh();
+    }
+  }
+
+  late final HomeCubit _homeCubit;
+  late final EasyRefreshController _refreshController;
+
   @override
   void initState() {
     super.initState();
+    _refreshController = EasyRefreshController();
+    _homeCubit = HomeCubit()..loadHome();
+    
     // delegate toast logic to helper; it itself handles web check & once-per-session
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         showDownloadAppToast(context);
       }
     });
+  }
+
+  @override
+  void onRefresh() {
+    _refreshController.callRefresh();
+  }
+
+  @override
+  void dispose() {
+    _refreshController.dispose();
+    _homeCubit.close();
+    super.dispose();
   }
 
   @override
@@ -53,7 +80,7 @@ class _HomeViewState extends State<HomeView> {
 
     return MultiBlocProvider(
       providers: <SingleChildWidget>[
-        BlocProvider<HomeCubit>(create: (_) => HomeCubit()..loadHome()),
+        BlocProvider<HomeCubit>.value(value: _homeCubit),
         BlocProvider<UserSettingsCubit>.value(
           value: GetIt.I<UserSettingsCubit>(),
         ),
@@ -140,6 +167,7 @@ class _HomeViewState extends State<HomeView> {
           child: BlocBuilder<HomeCubit, HomeState>(
             buildWhen: (HomeState previous, HomeState current) => false,
             builder: (BuildContext context, HomeState state) => EasyRefresh.builder(
+              controller: _refreshController,
               key: const ValueKey('home_refresh'),
               refreshOnStart: false,
               resetAfterRefresh: true,
@@ -280,6 +308,9 @@ class _HomeViewState extends State<HomeView> {
                               ),
                   ),
 
+                  const HomeQuickAccessSection(),
+                  const Gap(16),
+
                   const HomeSummarySection(),
                   const Gap(16),
 
@@ -336,6 +367,6 @@ class _HomeViewState extends State<HomeView> {
           ),
         ),
       ),
-    );
+    ).refreshOn(key: StaleKey.home, onRefresh: _triggerRefresh);
   }
 }
