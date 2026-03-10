@@ -12,6 +12,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/join_salon/widgets/salon_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:salon_template/modules/join_salon/cubit/join_salon_cubit.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 
@@ -105,7 +106,7 @@ class _JoinSalonScaffold extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: _buildContent(context, textTheme),
         ),
-      ),
+      ).webMax(),
     );
   }
 

@@ -13,6 +13,7 @@ import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_material_localizations_delegate.dart';
 import 'package:salon_template/helper/deeplink_helper.dart';
+import 'package:salon_template/modules/home/helpers/download_app_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/observer/global_navigation_observer.dart';
 import 'package:salon_template/services/app_update_service.dart';

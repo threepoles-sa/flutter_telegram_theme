@@ -682,190 +682,220 @@ class ListsView extends StatelessWidget {
                             RoleChips(roles: user.roles),
                           ],
                         ),
-                        bottomWidget: PatternGrid(
-                          children: <Widget>[
-                            if (PermissionHelper.hasPermission(
-                              PermissionKey.manageSubscription,
-                            ))
-                              PatternGridTile(
-                                position: PatternGridTilePosition.middle,
-                                icon: Icons.subscriptions,
-                                borderSides: borderSides,
-                                title: LocaleKeys.subscriptions_record.tr(),
-                                onTap: () => context.router.push(
-                                  const SubscriptionsRoute(),
-                                ),
-                              ),
-                            if (!kIsWeb)
-                              BlocProvider<AppSettingsCubit>(
-                                create: (BuildContext ctx) {
-                                  final AuthSettings? authSettings =
-                                      appServices.authSettings;
-                                  return AppSettingsCubit(
-                                    salon: salon,
-                                    user: user,
-                                    authSettings: authSettings,
-                                    userPreferences: userPreferences,
-                                    userRepository: UserRepository(
-                                      userId: user.id,
-                                      salonId: salon.id,
-                                      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                        bottomWidget:
+                            PatternGrid(
+                              children: <Widget>[
+                                if (PermissionHelper.hasPermission(
+                                  PermissionKey.manageSubscription,
+                                ))
+                                  PatternGridTile(
+                                    position: PatternGridTilePosition.middle,
+                                    icon: Icons.subscriptions,
+                                    borderSides: borderSides,
+                                    title: LocaleKeys.subscriptions_record.tr(),
+                                    onTap: () => context.router.push(
+                                      const SubscriptionsRoute(),
                                     ),
-                                  );
-                                },
-                                child: Builder(
-                                  builder: (BuildContext ctx) =>
-                                      BlocBuilder<
-                                        AppSettingsCubit,
-                                        AppSettingsState
-                                      >(
-                                        buildWhen:
-                                            (
-                                              AppSettingsState p,
-                                              AppSettingsState n,
-                                            ) =>
-                                                p.authSettings !=
-                                                    n.authSettings ||
-                                                p.requestStatus !=
-                                                    n.requestStatus,
-                                        builder: (BuildContext ctx, AppSettingsState st) {
-                                          final bool isQuickLoginEnabled = st
-                                              .authSettings
-                                              .isQuickLoginEnabled(
-                                                !kIsWeb
-                                                    ? (user.phoneNumber ?? '')
-                                                    : '',
-                                              );
-                                          return PatternGridTile(
-                                            position:
-                                                PatternGridTilePosition.last,
-                                            icon: Icons.fingerprint,
-                                            borderSides: borderSides,
-                                            title: LocaleKeys.enable_quick_login
-                                                .tr(),
-                                            onTap: () async {
-                                              if (st.requestStatus.isLoading ||
-                                                  isQuickLoginEnabled) {
-                                                return;
-                                              }
-                                              await _updateQuickLogin(
-                                                context: ctx,
-                                                cubit: ctx
-                                                    .read<AppSettingsCubit>(),
-                                                newValue: !isQuickLoginEnabled,
-                                                phone: !kIsWeb
-                                                    ? (user.phoneNumber ?? '')
-                                                    : '',
-                                              );
-                                            },
-                                            trailing: AnimatedToggleSwitch<bool>.dual(
-                                              current: isQuickLoginEnabled,
-                                              first: false,
-                                              second: true,
-                                              spacing: -10,
-                                              height: 32,
-                                              borderWidth: 0,
-                                              indicatorSize: const Size(32, 32),
-                                              style: ToggleStyle(
-                                                borderColor: Colors.transparent,
-                                                backgroundColor:
-                                                    isQuickLoginEnabled
-                                                    ? kPrimaryColor.withOpacity(
-                                                        0.2,
-                                                      )
-                                                    : kDarkWhiteColor400
-                                                          .withOpacity(0.2),
-                                                borderRadius:
-                                                    const BorderRadius.all(
-                                                      Radius.circular(32.0),
-                                                    ),
-                                                boxShadow: <BoxShadow>[
-                                                  BoxShadow(
-                                                    color: isQuickLoginEnabled
+                                  ),
+                                if (!kIsWeb)
+                                  BlocProvider<AppSettingsCubit>(
+                                    create: (BuildContext ctx) {
+                                      final AuthSettings? authSettings =
+                                          appServices.authSettings;
+                                      return AppSettingsCubit(
+                                        salon: salon,
+                                        user: user,
+                                        authSettings: authSettings,
+                                        userPreferences: userPreferences,
+                                        userRepository: UserRepository(
+                                          userId: user.id,
+                                          salonId: salon.id,
+                                          apiBaseHelper:
+                                              GetIt.I<ApiBaseHelper>(),
+                                        ),
+                                      );
+                                    },
+                                    child: Builder(
+                                      builder: (BuildContext ctx) =>
+                                          BlocBuilder<
+                                            AppSettingsCubit,
+                                            AppSettingsState
+                                          >(
+                                            buildWhen:
+                                                (
+                                                  AppSettingsState p,
+                                                  AppSettingsState n,
+                                                ) =>
+                                                    p.authSettings !=
+                                                        n.authSettings ||
+                                                    p.requestStatus !=
+                                                        n.requestStatus,
+                                            builder: (BuildContext ctx, AppSettingsState st) {
+                                              final bool
+                                              isQuickLoginEnabled = st
+                                                  .authSettings
+                                                  .isQuickLoginEnabled(
+                                                    !kIsWeb
+                                                        ? (user.phoneNumber ??
+                                                              '')
+                                                        : '',
+                                                  );
+                                              return PatternGridTile(
+                                                position:
+                                                    PatternGridTilePosition
+                                                        .last,
+                                                icon: Icons.fingerprint,
+                                                borderSides: borderSides,
+                                                title: LocaleKeys
+                                                    .enable_quick_login
+                                                    .tr(),
+                                                onTap: () async {
+                                                  if (st
+                                                          .requestStatus
+                                                          .isLoading ||
+                                                      isQuickLoginEnabled) {
+                                                    return;
+                                                  }
+                                                  await _updateQuickLogin(
+                                                    context: ctx,
+                                                    cubit: ctx
+                                                        .read<
+                                                          AppSettingsCubit
+                                                        >(),
+                                                    newValue:
+                                                        !isQuickLoginEnabled,
+                                                    phone: !kIsWeb
+                                                        ? (user.phoneNumber ??
+                                                              '')
+                                                        : '',
+                                                  );
+                                                },
+                                                trailing: AnimatedToggleSwitch<bool>.dual(
+                                                  current: isQuickLoginEnabled,
+                                                  first: false,
+                                                  second: true,
+                                                  spacing: -10,
+                                                  height: 32,
+                                                  borderWidth: 0,
+                                                  indicatorSize: const Size(
+                                                    32,
+                                                    32,
+                                                  ),
+                                                  style: ToggleStyle(
+                                                    borderColor:
+                                                        Colors.transparent,
+                                                    backgroundColor:
+                                                        isQuickLoginEnabled
                                                         ? kPrimaryColor
-                                                              .withOpacity(0.3)
+                                                              .withOpacity(0.2)
                                                         : kDarkWhiteColor400
                                                               .withOpacity(0.2),
-                                                    spreadRadius: 0,
-                                                    blurRadius: 3,
-                                                    offset: const Offset(0, 1),
-                                                  ),
-                                                ],
-                                              ),
-                                              styleBuilder: (bool value) =>
-                                                  ToggleStyle(
-                                                    indicatorColor: value
-                                                        ? kPrimaryColor
-                                                        : kDarkWhiteColor400,
-                                                    backgroundColor: value
-                                                        ? kPrimaryColor
-                                                        : kDarkWhiteColor400,
-                                                  ),
-                                              iconBuilder: (bool value) =>
-                                                  Container(
-                                                    width: 24,
-                                                    height: 24,
-                                                    decoration:
-                                                        const BoxDecoration(
-                                                          color: kWhiteColor,
-                                                          shape:
-                                                              BoxShape.circle,
+                                                    borderRadius:
+                                                        const BorderRadius.all(
+                                                          Radius.circular(32.0),
                                                         ),
-                                                  ),
-                                              textBuilder: (bool value) =>
-                                                  const SizedBox.shrink(),
-                                              loading:
-                                                  st.requestStatus.isLoading,
-                                              loadingIconBuilder:
-                                                  (
-                                                    BuildContext context,
-                                                    DetailedGlobalToggleProperties<
-                                                      bool
-                                                    >
-                                                    global,
-                                                  ) => const Padding(
-                                                    padding: EdgeInsets.all(6),
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                          color: kWhiteColor,
+                                                    boxShadow: <BoxShadow>[
+                                                      BoxShadow(
+                                                        color:
+                                                            isQuickLoginEnabled
+                                                            ? kPrimaryColor
+                                                                  .withOpacity(
+                                                                    0.3,
+                                                                  )
+                                                            : kDarkWhiteColor400
+                                                                  .withOpacity(
+                                                                    0.2,
+                                                                  ),
+                                                        spreadRadius: 0,
+                                                        blurRadius: 3,
+                                                        offset: const Offset(
+                                                          0,
+                                                          1,
                                                         ),
+                                                      ),
+                                                    ],
                                                   ),
-                                              onChanged:
-                                                  st.requestStatus.isLoading
-                                                  ? null
-                                                  : (
-                                                      bool value,
-                                                    ) => _updateQuickLogin(
-                                                      context: ctx,
-                                                      cubit: ctx
-                                                          .read<
-                                                            AppSettingsCubit
-                                                          >(),
-                                                      newValue: value,
-                                                      phone: !kIsWeb
-                                                          ? (user.phoneNumber ??
-                                                                '')
-                                                          : '',
-                                                    ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                ),
-                              ),
-                          ],
-                        ).refreshOn(
-                          key: StaleKey.settings,
-                          onRefresh: () async {
-                            if (!context.mounted) {
-                              return;
-                            }
-                            await context.read<ListsCubit>().refreshUserData();
-                            if (context.mounted) {
-                              context.read<ListsCubit>().init();
-                            }
-                          },
-                        ),
+                                                  styleBuilder: (bool value) =>
+                                                      ToggleStyle(
+                                                        indicatorColor: value
+                                                            ? kPrimaryColor
+                                                            : kDarkWhiteColor400,
+                                                        backgroundColor: value
+                                                            ? kPrimaryColor
+                                                            : kDarkWhiteColor400,
+                                                      ),
+                                                  iconBuilder: (bool value) =>
+                                                      Container(
+                                                        width: 24,
+                                                        height: 24,
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                              color:
+                                                                  kWhiteColor,
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                            ),
+                                                      ),
+                                                  textBuilder: (bool value) =>
+                                                      const SizedBox.shrink(),
+                                                  loading: st
+                                                      .requestStatus
+                                                      .isLoading,
+                                                  loadingIconBuilder:
+                                                      (
+                                                        BuildContext context,
+                                                        DetailedGlobalToggleProperties<
+                                                          bool
+                                                        >
+                                                        global,
+                                                      ) => const Padding(
+                                                        padding: EdgeInsets.all(
+                                                          6,
+                                                        ),
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                              color:
+                                                                  kWhiteColor,
+                                                            ),
+                                                      ),
+                                                  onChanged:
+                                                      st.requestStatus.isLoading
+                                                      ? null
+                                                      : (
+                                                          bool value,
+                                                        ) => _updateQuickLogin(
+                                                          context: ctx,
+                                                          cubit: ctx
+                                                              .read<
+                                                                AppSettingsCubit
+                                                              >(),
+                                                          newValue: value,
+                                                          phone: !kIsWeb
+                                                              ? (user.phoneNumber ??
+                                                                    '')
+                                                              : '',
+                                                        ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                    ),
+                                  ),
+                              ],
+                            ).refreshOn(
+                              key: StaleKey.settings,
+                              onRefresh: () async {
+                                if (!context.mounted) {
+                                  return;
+                                }
+                                await context
+                                    .read<ListsCubit>()
+                                    .refreshUserData();
+                                if (context.mounted) {
+                                  context.read<ListsCubit>().init();
+                                }
+                              },
+                            ),
                       ),
 
                       // - Completed setup if the user is owner and the setup isn't completed
@@ -1615,7 +1645,7 @@ class ListsView extends StatelessWidget {
                                                   side: BorderSide.none,
                                                 ),
                                                 onPressed: () async {
-                                                  context.router.root
+                                                  await context.router.root
                                                       .maybePop();
                                                   final BaseViewCubit?
                                                   baseViewCubit =

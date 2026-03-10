@@ -77,9 +77,6 @@ class _OnboardingViewState extends State<OnboardingView> {
     // For normal flow, background should be expanded from start to show gradient
     // For complete account flow, background should also be expanded
     _isBackgroundExpanded = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) showDownloadAppToast(context);
-    });
   }
 
   void _expandBackground() => setState(() => _isBackgroundExpanded = true);

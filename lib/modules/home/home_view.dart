@@ -48,18 +48,6 @@ class _HomeViewState extends State<HomeView>
     super.initState();
     _refreshController = EasyRefreshController();
     _homeCubit = HomeCubit()..loadHome();
-    
-    // delegate toast logic to helper; it itself handles web check & once-per-session
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        showDownloadAppToast(context);
-      }
-    });
-  }
-
-  @override
-  void onRefresh() {
-    _refreshController.callRefresh();
   }
 
   @override
@@ -294,6 +282,9 @@ class _HomeViewState extends State<HomeView>
                           },
                     ),
                   const Gap(16),
+
+                  // install card (web only)
+                  if (kIsWeb) ...<Widget>[const HomeInstallCard(), const Gap(16)],
 
                   // Promo banners
                   BlocSelector<HomeCubit, HomeState, List<PromoResource>>(

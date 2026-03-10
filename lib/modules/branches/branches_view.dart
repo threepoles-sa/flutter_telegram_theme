@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
@@ -31,6 +29,7 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
+import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -664,7 +663,7 @@ class _BranchesViewState extends State<BranchesView> {
                                     ),
                                   ],
                                 ),
-                              ),
+                              ).webMax(),
 
                               BlocSelector<
                                 BranchesCubit,
@@ -751,25 +750,47 @@ class _BranchesViewState extends State<BranchesView> {
                                             .setSearchQuery(value),
                                       );
                                     },
-                              ),
+                              ).webMax(),
 
                               const Gap(20),
                               if (state.status.isLoading &&
                                   state.organizations == null)
-                                ...List<Widget>.generate(
-                                  3,
-                                  (int index) => Padding(
-                                    padding: const EdgeInsets.only(
-                                      bottom: 12.0,
-                                    ),
-                                    child: OrganizationCard(
-                                      organization:
-                                          DummyData.organizations.first,
-                                      isLoading: true,
-                                      isExpanded: true,
-                                      onSelect: () {},
-                                    ),
-                                  ),
+                                LayoutBuilder(
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        BoxConstraints constraints,
+                                      ) {
+                                        final int perRow =
+                                            (constraints.maxWidth /
+                                                    kMinItemWidthRGL)
+                                                .floor()
+                                                .clamp(1, kMaxItemsPerRowRGL);
+                                        final double itemWidth = perRow == 1
+                                            ? constraints.maxWidth
+                                            : (constraints.maxWidth -
+                                                      (perRow - 1) *
+                                                          kHorizontalGridSpacingRGL) /
+                                                  perRow;
+                                        return Wrap(
+                                          spacing: kHorizontalGridSpacingRGL,
+                                          runSpacing: kVerticalGridSpacingRGL,
+                                          children: List<Widget>.generate(
+                                            3,
+                                            (int index) => SizedBox(
+                                              width: itemWidth,
+                                              child: OrganizationCard(
+                                                organization: DummyData
+                                                    .organizations
+                                                    .first,
+                                                isLoading: true,
+                                                isExpanded: true,
+                                                onSelect: () {},
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
                                 )
                               else if (salons.isEmpty)
                                 Center(
@@ -786,68 +807,107 @@ class _BranchesViewState extends State<BranchesView> {
                                   ),
                                 )
                               else
-                                ...organizations.map(
-                                  (Organization org) => Padding(
-                                    padding: const EdgeInsets.only(
-                                      bottom: 12.0,
-                                    ),
-                                    child: OrganizationCard(
-                                      activeBranchId: _appServices.salon?.id,
-                                      organization: org,
-                                      canGetTrial:
-                                          state
-                                              .trialAvailabilityByOrganizationId[org
-                                              .id] ??
-                                          true,
-                                      isExpanded:
-                                          state.activeOrganization?.id ==
-                                              org.id ||
-                                          state.expandedOrganizationId ==
-                                              org.id,
-                                      onSelect: () async {
-                                        if (org.id.isNotBlank) {
-                                          await context
-                                              .read<BranchesCubit>()
-                                              .selectOrganization(org.id ?? '');
-                                        }
+                                LayoutBuilder(
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        BoxConstraints constraints,
+                                      ) {
+                                        final int perRow =
+                                            (constraints.maxWidth /
+                                                    kMinItemWidthRGL)
+                                                .floor()
+                                                .clamp(1, kMaxItemsPerRowRGL);
+                                        final double itemWidth = perRow == 1
+                                            ? constraints.maxWidth
+                                            : (constraints.maxWidth -
+                                                      (perRow - 1) *
+                                                          kHorizontalGridSpacingRGL) /
+                                                  perRow;
+                                        return Wrap(
+                                          spacing: kHorizontalGridSpacingRGL,
+                                          runSpacing: kVerticalGridSpacingRGL,
+                                          children: organizations
+                                              .map(
+                                                (Organization org) => SizedBox(
+                                                  width: itemWidth,
+                                                  child: OrganizationCard(
+                                                    activeBranchId:
+                                                        _appServices.salon?.id,
+                                                    organization: org,
+                                                    canGetTrial:
+                                                        state
+                                                            .trialAvailabilityByOrganizationId[org
+                                                            .id] ??
+                                                        true,
+                                                    isExpanded:
+                                                        state
+                                                                .activeOrganization
+                                                                ?.id ==
+                                                            org.id ||
+                                                        state.expandedOrganizationId ==
+                                                            org.id,
+                                                    onSelect: () async {
+                                                      if (org.id.isNotBlank) {
+                                                        await context
+                                                            .read<
+                                                              BranchesCubit
+                                                            >()
+                                                            .selectOrganization(
+                                                              org.id ?? '',
+                                                            );
+                                                      }
+                                                    },
+                                                    onBranchSelect: (Salon s) async {
+                                                      final bool
+                                                      switched = await context
+                                                          .read<BranchesCubit>()
+                                                          .selectBranch(s);
+                                                      if (switched) {
+                                                        await _reloadAppShell();
+                                                      }
+                                                    },
+                                                    switchingBranchId:
+                                                        state.switchingBranchId,
+                                                    onAddBranch: () async {
+                                                      if (org
+                                                              .subscription
+                                                              ?.isActive ==
+                                                          true) {
+                                                        await context.router.push(
+                                                          OnboardingRoute(
+                                                            flowType:
+                                                                OnboardingFlowType
+                                                                    .newBranch,
+                                                            organizationId:
+                                                                org.id,
+                                                            organizationName:
+                                                                org.name,
+                                                          ),
+                                                        );
+                                                        final BranchesCubit
+                                                        branchesCubit = context
+                                                            .read<
+                                                              BranchesCubit
+                                                            >();
+                                                        await _reloadBranches(
+                                                          branchesCubit,
+                                                        );
+                                                      } else {
+                                                        PremiumHelper.showPremiumSheet(
+                                                          context,
+                                                          canSubscribe:
+                                                              PermissionHelper
+                                                                  .canManageSubscription,
+                                                        );
+                                                      }
+                                                    },
+                                                  ),
+                                                ),
+                                              )
+                                              .toList(),
+                                        );
                                       },
-
-                                      onBranchSelect: (Salon s) async {
-                                        final bool switched = await context
-                                            .read<BranchesCubit>()
-                                            .selectBranch(s);
-                                        if (switched) {
-                                          await _reloadAppShell();
-                                        }
-                                      },
-                                      switchingBranchId:
-                                          state.switchingBranchId,
-                                      onAddBranch: () async {
-                                        if (org.subscription?.isActive ==
-                                            true) {
-                                          await context.router.push(
-                                            OnboardingRoute(
-                                              flowType:
-                                                  OnboardingFlowType.newBranch,
-                                              organizationId: org.id,
-                                              organizationName: org.name,
-                                            ),
-                                          );
-                                          // use the descendant BuildContext's cubit (avoid State.context which is
-                                          // above the BlocProvider and causes ProviderNotFoundError)
-                                          final BranchesCubit branchesCubit =
-                                              context.read<BranchesCubit>();
-                                          await _reloadBranches(branchesCubit);
-                                        } else {
-                                          PremiumHelper.showPremiumSheet(
-                                            context,
-                                            canSubscribe: PermissionHelper
-                                                .canManageSubscription,
-                                          );
-                                        }
-                                      },
-                                    ),
-                                  ),
                                 ),
                             ],
                           ),
@@ -881,11 +941,11 @@ class _BranchesViewState extends State<BranchesView> {
                           child: Text(LocaleKeys.add_salon.tr()),
                         ),
                   ),
-                ),
+                ).webMax(),
               ],
             ),
           ),
-        ),
+        )
       ),
     );
   }
