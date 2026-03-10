@@ -36,7 +36,7 @@ class HomeInstallCard extends StatelessWidget {
             size: 30,
             color: theme.colorScheme.primary,
           ),
-          
+
           if (parsedAppUrl != null)
             SizedBox(
               width: context.isLargerThanMobile ? 80 : 60,
@@ -56,7 +56,7 @@ class HomeInstallCard extends StatelessWidget {
         ],
       ),
       title: Text(LocaleKeys.download_app.tr()),
-      description: Text(LocaleKeys.install_app_message.tr()),
+      description: Text(LocaleKeys.try_platform_message.tr()),
     );
   }
 }

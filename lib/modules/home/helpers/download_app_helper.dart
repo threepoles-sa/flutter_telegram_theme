@@ -60,7 +60,7 @@ Future<void> showDownloadAppToast(BuildContext context) async {
   logger.i('showDownloadAppToast: presenting toast');
   toastification.showCustom(
     context: context,
-    autoCloseDuration: const Duration(seconds: 10),
+    autoCloseDuration: const Duration(hours: 2),
     alignment: const Alignment(0, 0.80),
     dismissDirection: DismissDirection.vertical,
     builder: (BuildContext context, ToastificationItem item) => Container(
