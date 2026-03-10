@@ -29,18 +29,18 @@ Future<void> showDownloadAppToast(BuildContext context) async {
     return;
   }
 
-  // final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
-  // final UserPreferences prefs = userSettingsCubit.state.userPreferences;
-  // final bool showPref = prefs.showDownloadAppCard;
-  // if (!showPref) {
-  //   return;
-  // }
+  final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
+  final UserPreferences prefs = userSettingsCubit.state.userPreferences;
+  final bool showPref = prefs.showDownloadAppCard;
+  if (!showPref) {
+    return;
+  }
 
-  // // once-per-session guard (stored in-memory)
-  // if (_DownloadAppToastState._shown) {
-  //   return;
-  // }
-  // _DownloadAppToastState._shown = true;
+  // once-per-session guard (stored in-memory)
+  if (_DownloadAppToastState._shown) {
+    return;
+  }
+  _DownloadAppToastState._shown = true;
 
   final ThemeData theme = context.appTheme;
   final String appUrl = FirebaseRemoteConfig.instance.getString(
@@ -51,19 +51,17 @@ Future<void> showDownloadAppToast(BuildContext context) async {
   if (parsedAppUrl == null) logger.w('showDownloadAppToast: invalid appUrl');
 
   void stopShowingToast() {
-    // final AppServices appServices = GetIt.I<AppServices>();
-    // final UserPreferences updated = prefs.copyWith(showDownloadAppCard: false);
-    // appServices.updateUserPreferences(updated);
-    // userSettingsCubit.updateUserPreferences(updated);
+    final AppServices appServices = GetIt.I<AppServices>();
+    final UserPreferences updated = prefs.copyWith(showDownloadAppCard: false);
+    appServices.updateUserPreferences(updated);
+    userSettingsCubit.updateUserPreferences(updated);
   }
 
   logger.i('showDownloadAppToast: presenting toast');
   toastification.showCustom(
     context: context,
     autoCloseDuration: const Duration(seconds: 10),
-    alignment: context.isLargerThanMobile
-        ? const Alignment(-0.8, 0.80)
-        : const Alignment(0, 0.80),
+    alignment: const Alignment(0, 0.80),
     dismissDirection: DismissDirection.vertical,
     builder: (BuildContext context, ToastificationItem item) => Container(
       decoration: BoxDecoration(
