@@ -11,7 +11,7 @@ import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/service_type.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -20,7 +20,8 @@ class ServicesRepository extends AbstractRepository {
   final String packagesEndpoint = Endpoints.packages;
   final String packageServicesEndpoint = Endpoints.packageServices;
 
-  final LocalServicesDataSource _localServicesDataSource = LocalServicesDataSource();
+  final LocalServicesDataSource _localServicesDataSource =
+      LocalServicesDataSource();
 
   ServicesRepository({
     required super.apiBaseHelper,
@@ -50,9 +51,7 @@ class ServicesRepository extends AbstractRepository {
               if (image != null) 'image': image,
             }),
           )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, Service>(
@@ -60,10 +59,7 @@ class ServicesRepository extends AbstractRepository {
         );
       } else {
         return Left<ApiException, Service>(
-          UnknownException(
-            message: response['message'],
-            url: servicesEndpoint,
-          ),
+          UnknownException(message: response['message'], url: servicesEndpoint),
         );
       }
     } on ApiException catch (error) {
@@ -96,9 +92,7 @@ class ServicesRepository extends AbstractRepository {
               if (image != null) 'image': image,
             }),
           )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         // After creating the package, add the services to the package.
@@ -117,20 +111,14 @@ class ServicesRepository extends AbstractRepository {
         );
       } else {
         return Left<ApiException, ServicesPackage>(
-          UnknownException(
-            message: response['message'],
-            url: packagesEndpoint,
-          ),
+          UnknownException(message: response['message'], url: packagesEndpoint),
         );
       }
     } on ApiException catch (error) {
       return Left<ApiException, ServicesPackage>(error);
     } catch (error) {
       return Left<ApiException, ServicesPackage>(
-        UnknownException(
-          message: error.toString(),
-          url: packagesEndpoint,
-        ),
+        UnknownException(message: error.toString(), url: packagesEndpoint),
       );
     }
   }
@@ -144,7 +132,7 @@ class ServicesRepository extends AbstractRepository {
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
-      
+
       if (!isConnected) {
         return await _localServicesDataSource.getCachedServices();
       }
@@ -152,12 +140,8 @@ class ServicesRepository extends AbstractRepository {
       List<Service> services = <Service>[];
 
       final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            endpoint: servicesEndpoint,
-          )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .get(endpoint: servicesEndpoint)
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['services'] != null) {
         for (final Map<String, dynamic> item in response['services']) {
@@ -182,7 +166,6 @@ class ServicesRepository extends AbstractRepository {
       // Cache the services data
       await _localServicesDataSource.cacheServices(services);
 
-
       return Right<ApiException, List<Service>>(services);
     } on ApiException catch (error) {
       return Left<ApiException, List<Service>>(error);
@@ -203,7 +186,7 @@ class ServicesRepository extends AbstractRepository {
   }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
-      
+
       if (!isConnected) {
         return await _localServicesDataSource.getCachedServicesPackages();
       }
@@ -216,9 +199,7 @@ class ServicesRepository extends AbstractRepository {
             //   'includes_deleted': includesDeleted,
             // },
           )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -226,9 +207,10 @@ class ServicesRepository extends AbstractRepository {
             ServicesPackage.fromResponse(item).copyWith(
               order:
                   userPreferences.servicePackageOrder[item['id'].toString()] ??
-                      0,
-              orderCount: userPreferences
-                      .servicePackageCounter[item['id'].toString()] ??
+                  0,
+              orderCount:
+                  userPreferences.servicePackageCounter[item['id']
+                      .toString()] ??
                   0,
             ),
           );
@@ -263,10 +245,7 @@ class ServicesRepository extends AbstractRepository {
         stackTrace: stackTrace,
       );
       return Left<ApiException, List<ServicesPackage>>(
-        UnknownException(
-          message: error.toString(),
-          url: packagesEndpoint,
-        ),
+        UnknownException(message: error.toString(), url: packagesEndpoint),
       );
     }
   }
@@ -292,9 +271,7 @@ class ServicesRepository extends AbstractRepository {
               if (image != null) 'image': image,
             }),
           )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, Service>(
@@ -345,18 +322,18 @@ class ServicesRepository extends AbstractRepository {
     MultipartFile? image,
   }) async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper.post(
-        queryParameters: <String, dynamic>{'_method': 'PUT'},
-        endpoint: '$packagesEndpoint/$servicesPackageId',
-        body: FormData.fromMap(<String, dynamic>{
-          if (name != null) 'name': name,
-          if (price != null) 'packages_price': price,
-          if (isActive != null) 'status': isActive ? 'active' : 'inactive',
-          if (image != null) 'image': image,
-        }),
-      ).then(
-        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            endpoint: '$packagesEndpoint/$servicesPackageId',
+            body: FormData.fromMap(<String, dynamic>{
+              if (name != null) 'name': name,
+              if (price != null) 'packages_price': price,
+              if (isActive != null) 'status': isActive ? 'active' : 'inactive',
+              if (image != null) 'image': image,
+            }),
+          )
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         // After updating the package, add the new services to the package.
@@ -366,10 +343,8 @@ class ServicesRepository extends AbstractRepository {
             servicesIds: newServicesIds,
             servicesPackageId: servicesPackageId,
           ).then(
-            (Either<ApiException, void> value) => value.fold(
-              (ApiException l) => null,
-              (void r) => null,
-            ),
+            (Either<ApiException, void> value) =>
+                value.fold((ApiException l) => null, (void r) => null),
           );
         }
 
@@ -412,12 +387,8 @@ class ServicesRepository extends AbstractRepository {
   Future<Either<ApiException, void>> deleteService(int serviceId) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .delete(
-            endpoint: '$servicesEndpoint/$serviceId',
-          )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .delete(endpoint: '$servicesEndpoint/$serviceId')
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);
@@ -451,7 +422,6 @@ class ServicesRepository extends AbstractRepository {
     }
   }
 
-
   /// Get all available [ServiceType]s.
   ///
   Future<Either<ApiException, List<ServiceType>>> getServiceTypes() async {
@@ -459,12 +429,8 @@ class ServicesRepository extends AbstractRepository {
       final List<ServiceType> serviceTypes = <ServiceType>[];
 
       final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            endpoint: Endpoints.serviceTypes,
-          )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .get(endpoint: Endpoints.serviceTypes)
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -510,9 +476,7 @@ class ServicesRepository extends AbstractRepository {
               'serviceIds': servicesIds,
             }),
           )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, Map<String, dynamic>>(response['data']);
@@ -562,9 +526,7 @@ class ServicesRepository extends AbstractRepository {
               'serviceIds': servicesIds,
             }),
           )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);

@@ -402,6 +402,7 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                                         ),
                                       ],
                                     ),
+                                    errorText: LocaleKeys.enter_your_name.tr(),
                                     suffixWidget:
                                         _userNameController.text.isEmpty
                                         ? kEmptyWidget
@@ -420,6 +421,14 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                                       context
                                           .read<RegisterCubit>()
                                           .userNameChanged(value);
+                                    },
+                                    validator: (String? v) {
+                                      if (v == null || v.isEmpty) {
+                                        return LocaleKeys.enter_your_name.tr();
+                                      } else if (v.length < 3) {
+                                        return LocaleKeys.enter_your_name.tr();
+                                      }
+                                      return null;
                                     },
                                   ),
                             ),

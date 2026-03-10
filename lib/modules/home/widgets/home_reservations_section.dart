@@ -36,6 +36,8 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 
 class HomeReservationsSection extends StatelessWidget {
   const HomeReservationsSection({super.key});
@@ -196,7 +198,7 @@ class _QuickBookingSheetState extends State<_QuickBookingSheet> {
               if (GetIt.I.isRegistered<EventSender>()) {
                 GetIt.I<EventSender>().addEvent(
                   AnalyticsEvent(
-                    ShareekEventTags.instance.confirmNewAppointmentFailure,
+                    ShareekEventTags.instance.quickScheduleNewAppointmentFailure,
                     properties: <String, dynamic>{
                       'failure_reason': l.message,
                       'response_code': l.statusCode?.toString() ?? '',
@@ -212,7 +214,7 @@ class _QuickBookingSheetState extends State<_QuickBookingSheet> {
               if (GetIt.I.isRegistered<EventSender>()) {
                 GetIt.I<EventSender>().addEvent(
                   AnalyticsEvent(
-                    ShareekEventTags.instance.confirmNewAppointmentSuccessfull,
+                    ShareekEventTags.instance.quickScheduleNewAppointmentSuccessfull,
                   ),
                 );
               }
@@ -223,8 +225,17 @@ class _QuickBookingSheetState extends State<_QuickBookingSheet> {
                     ? LocaleKeys.reservation_added.tr()
                     : LocaleKeys.reservation_confirmed.tr(),
               );
+
               // Refresh Home upcoming appointments
               ctx.read<HomeCubit>().loadUpcomingAppointments();
+
+
+              if (GetIt.I.isRegistered<RefreshManager>()) {
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                  StaleKey.reservationManagement,
+                  StaleKey.home,
+                ]);
+              }
             },
           ),
         );

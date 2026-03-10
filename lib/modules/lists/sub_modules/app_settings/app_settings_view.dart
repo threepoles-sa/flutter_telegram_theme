@@ -22,7 +22,7 @@ import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -222,34 +222,29 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                   ),
                                   trailing: Padding(
                                     padding: const EdgeInsets.all(8),
-                                    child:
-                                        LanguageSelectorWidget(
-                                          selectedLanguageCode:
-                                              state.userPreferences.language ??
-                                              context.languageCode,
-                                          onLanguageChanged:
-                                              (String languageCode) {
-                                                final String? oldValue = state
-                                                    .userPreferences
-                                                    .language;
-                                                _trackSettingChange(
-                                                  settingType: 'language',
-                                                  oldValue: oldValue,
-                                                  newValue: languageCode,
-                                                  updateFn: () async {
-                                                    context
-                                                        .read<
-                                                          AppSettingsCubit
-                                                        >()
-                                                        .updateLanguage(
-                                                          context,
-                                                          languageCode,
-                                                        );
-                                                  },
+                                    child: LanguageSelectorWidget(
+                                      selectedLanguageCode:
+                                          state.userPreferences.language ??
+                                          context.languageCode,
+                                      onLanguageChanged: (String languageCode) {
+                                        final String? oldValue =
+                                            state.userPreferences.language;
+                                        _trackSettingChange(
+                                          settingType: 'language',
+                                          oldValue: oldValue,
+                                          newValue: languageCode,
+                                          updateFn: () async {
+                                            context
+                                                .read<AppSettingsCubit>()
+                                                .updateLanguage(
+                                                  context,
+                                                  languageCode,
                                                 );
-                                              },
-                                          enabled: isFunctionActionAccessible(),
-                                        ),
+                                          },
+                                        );
+                                      },
+                                      enabled: isFunctionActionAccessible(),
+                                    ),
                                   ),
                                 ),
 

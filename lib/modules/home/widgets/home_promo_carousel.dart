@@ -3,6 +3,7 @@ import 'package:banner_widget/banner_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/modules/home/models/promo_resource.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 
 class HomePromoCarousel extends StatelessWidget {
   final List<PromoResource> banners;
@@ -11,18 +12,33 @@ class HomePromoCarousel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (banners.isEmpty) {
+    // only show banners that user is allowed to see
+    final List<PromoResource> allowed = banners
+        .where((PromoResource p) => p.canShow)
+        .toList();
+    if (allowed.isEmpty) {
       return const SizedBox.shrink();
     }
 
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
-    final List<BannerResource> resources = banners
+    final List<BannerResource> resources = allowed
         .map(
           (PromoResource promo) => BannerResource(
             path: promo.path,
             onTap: promo.hasAction
-                ? () => _handlePromoAction(context, promo)
+                ? () {
+                    // guard interaction permission as well
+                    if (promo.canInteract) {
+                      _handlePromoAction(context, promo);
+                    } else {
+                      // // show appropriate denial message
+                      // PermissionHelper.checkAnyPermissionWithDialog(
+                      //   context: context,
+                      //   permissionOrKeys: promo.interactPermissions ?? <String>[],
+                      // );
+                    }
+                  }
                 : null,
             fit: BoxFit.cover,
           ),

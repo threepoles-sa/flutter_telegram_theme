@@ -19,12 +19,14 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/specialists_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/team_contracts/cubit/financial_history_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/team_contracts/widgets/financial_history_filter_button.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/services/callback_manager.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/role_chips.dart';
@@ -91,6 +93,12 @@ class _FinancialHistoryContractsStandaloneViewState
   final AppServices appServices = GetIt.I<AppServices>();
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final ScrollController scrollController = ScrollController();
+
+  void _onRefresh() {
+    if (mounted) {
+      easyRefreshController.callRefresh();
+    }
+  }
 
   @override
   void dispose() {
@@ -177,6 +185,9 @@ class _FinancialHistoryContractsStandaloneViewState
                         scrollController: scrollController,
                         isInFinancialHistoryView: true,
                         onContractAdded: widget.onContractAdded,
+                      ).refreshOn(
+                        key: StaleKey.contracts,
+                        onRefresh: _onRefresh,
                       );
                     },
               ),
@@ -207,6 +218,12 @@ class _FinancialHistoryIncentivesStandaloneViewState
   final AppServices appServices = GetIt.I<AppServices>();
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final ScrollController scrollController = ScrollController();
+
+  void _onRefresh() {
+    if (mounted) {
+      easyRefreshController.callRefresh();
+    }
+  }
 
   @override
   void dispose() {
@@ -293,6 +310,9 @@ class _FinancialHistoryIncentivesStandaloneViewState
                         scrollController: scrollController,
                         easyRefreshController: easyRefreshController,
                         contractTextPadding: contractTextPadding,
+                      ).refreshOn(
+                        key: StaleKey.incentives,
+                        onRefresh: _onRefresh,
                       );
                     },
               ),
@@ -305,7 +325,6 @@ class _FinancialHistoryIncentivesStandaloneViewState
 class _FinancialHistoryViewState extends State<FinancialHistoryView>
     with SingleTickerProviderStateMixin {
   final AppServices appServices = GetIt.I<AppServices>();
-  final CallbackManager callbackManager = GetIt.I<CallbackManager>();
   late final User currentUser;
   late final bool isAdmin = PermissionHelper.hasAnyPermission(<Object?>[
     PermissionKey.viewTeamContracts,
@@ -321,48 +340,27 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
       EasyRefreshController();
   final ScrollController scrollController = ScrollController();
 
-  void _onSpecialistAdded(User? specialist) {
-    // SpecialistsManagementCubit handles inserting the new specialist.
-    // Just propagate the event to whoever opened this view.
-    widget.onSpecialistAdded?.call();
-  }
-
-  void _onSpecialistUpdated(User? specialist) {
-    // SpecialistsManagementCubit handles updates. No view-level action required.
-  }
-
-  void _onContractAdded(Contract? contract) {
-    // FinancialHistoryCubit handles refreshing contract data.
-  }
-
-  void _onIncentiveAdded(Incentive? incentive) {
-    // FinancialHistoryCubit handles refreshing incentives; propagate to parent.
-    if (incentive != null) {
-      widget.onIncentiveUpdated?.call(incentive);
-    }
-  }
-
   @override
   void initState() {
     super.initState();
     currentUser = appServices.user!;
     // TabController is attached to the cubit in its constructor (see FinancialHistoryCubit).
+  }
 
-    // Register callbacks with CallbackManager
-    callbackManager.registerSpecialistAddedCallback(_onSpecialistAdded);
-    callbackManager.registerSpecialistUpdatedCallback(_onSpecialistUpdated);
-    callbackManager.registerContractAddedCallback(_onContractAdded);
-    callbackManager.registerIncentiveAddedCallback(_onIncentiveAdded);
+  void _onRefreshContracts() {
+    if (mounted) {
+      easyRefreshController.callRefresh();
+    }
+  }
+
+  void _onRefreshIncentives() {
+    if (mounted) {
+      incentivesRefreshController.callRefresh();
+    }
   }
 
   @override
   void dispose() {
-    // Unregister callbacks
-    callbackManager.unregisterSpecialistAddedCallback(_onSpecialistAdded);
-    callbackManager.unregisterSpecialistUpdatedCallback(_onSpecialistUpdated);
-    callbackManager.unregisterContractAddedCallback(_onContractAdded);
-    callbackManager.unregisterIncentiveAddedCallback(_onIncentiveAdded);
-
     // TabController listener is managed by the cubit; just dispose locally.
     tabController.dispose();
     easyRefreshController.dispose();
@@ -592,6 +590,9 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                         scrollController: scrollController,
                                         isInFinancialHistoryView: false,
                                         hideBottomAction: true,
+                                      ).refreshOn(
+                                        key: StaleKey.contracts,
+                                        onRefresh: _onRefreshContracts,
                                       ),
 
                                       // Incentives Page with filter
@@ -649,45 +650,54 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
                                                         }
                                                         return count;
                                                       }(),
-                                                      onTap: () => FinancialHistoryFiltersSheet.show(
+                                                      onTap: () => PremiumHelper.wrapMethodWithPremium(
                                                         context: context,
-                                                        initialDateRange:
-                                                            state.dateRange,
-                                                        initialUserId:
-                                                            state
-                                                                .selectedUserId ??
-                                                            widget.specialistId,
-                                                        specialists:
-                                                            state.specialists,
-                                                        showUsersFilter:
-                                                            isAdmin,
-                                                        onApply:
-                                                            applyFinancialHistoryFilters,
+                                                        () => FinancialHistoryFiltersSheet.show(
+                                                            context: context,
+                                                            initialDateRange:
+                                                                state.dateRange,
+                                                            initialUserId:
+                                                                state
+                                                                    .selectedUserId ??
+                                                                widget
+                                                                    .specialistId,
+                                                            specialists: state
+                                                                .specialists,
+                                                            showUsersFilter:
+                                                                isAdmin,
+                                                            onApply:
+                                                                applyFinancialHistoryFilters,
+                                                          ),
                                                       ),
                                                     ),
                                                   ),
                                                 ),
                                           ),
                                           Expanded(
-                                            child: FinancialHistoryIncentivesPage(
-                                              currentUser: currentUser,
-                                              onIncentiveUpdated:
-                                                  widget.onIncentiveUpdated,
-                                              dateFormat: dateFormat,
-                                              timeFormat: timeFormat,
-                                              currency: currency,
-                                              emptyListTextStyle:
-                                                  emptyListTextStyle,
-                                              emptyListDescriptionTextStyle:
-                                                  emptyListDescriptionTextStyle,
-                                              scrollController:
-                                                  scrollController,
-                                              easyRefreshController:
-                                                  incentivesRefreshController,
-                                              contractTextPadding:
-                                                  contractTextPadding,
-                                              hideBottomAction: true,
-                                            ),
+                                            child:
+                                                FinancialHistoryIncentivesPage(
+                                                  currentUser: currentUser,
+                                                  onIncentiveUpdated:
+                                                      widget.onIncentiveUpdated,
+                                                  dateFormat: dateFormat,
+                                                  timeFormat: timeFormat,
+                                                  currency: currency,
+                                                  emptyListTextStyle:
+                                                      emptyListTextStyle,
+                                                  emptyListDescriptionTextStyle:
+                                                      emptyListDescriptionTextStyle,
+                                                  scrollController:
+                                                      scrollController,
+                                                  easyRefreshController:
+                                                      incentivesRefreshController,
+                                                  contractTextPadding:
+                                                      contractTextPadding,
+                                                  hideBottomAction: true,
+                                                ).refreshOn(
+                                                  key: StaleKey.incentives,
+                                                  onRefresh:
+                                                      _onRefreshIncentives,
+                                                ),
                                           ),
                                         ],
                                       ),
@@ -763,29 +773,34 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
               builder: (BuildContext context, FinancialHistoryState state) =>
                   ElevatedButton(
                     onPressed: () async {
-                      if (!isFunctionActionAccessible()) {
-                        return;
-                      }
+                      PremiumHelper.wrapMethodWithPremium(
+                        context: context,
+                        () async {
+                          if (!isFunctionActionAccessible()) {
+                            return;
+                          }
 
-                      // If we have a selected user ID, use that specialist
-                      final String? selectedUserId = state.selectedUserId;
-                      if (selectedUserId != null) {
-                        final User? selectedUser = state.specialists
-                            .where((User u) => u.id == selectedUserId)
-                            .firstOrNull;
-                        if (selectedUser != null) {
-                          await appRouter.push(
-                            NewContractRoute(
-                              specialistId: selectedUser.id ?? '',
-                              user: selectedUser,
-                            ),
-                          );
-                          return;
-                        }
-                      }
+                          // If we have a selected user ID, use that specialist
+                          final String? selectedUserId = state.selectedUserId;
+                          if (selectedUserId != null) {
+                            final User? selectedUser = state.specialists
+                                .where((User u) => u.id == selectedUserId)
+                                .firstOrNull;
+                            if (selectedUser != null) {
+                              await appRouter.push(
+                                NewContractRoute(
+                                  specialistId: selectedUser.id ?? '',
+                                  user: selectedUser,
+                                ),
+                              );
+                              return;
+                            }
+                          }
 
-                      // Otherwise show specialist selection sheet
-                      _showSpecialistSelectionSheet(context, state);
+                          // Otherwise show specialist selection sheet
+                          _showSpecialistSelectionSheet(context, state);
+                        },
+                      );
                     },
                     child: Text(LocaleKeys.add_contract.tr()),
                   ),
@@ -819,11 +834,16 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
 
                 return ElevatedButton(
                   onPressed: () async {
-                    if (!isFunctionActionAccessible()) {
-                      return;
-                    }
+                    PremiumHelper.wrapMethodWithPremium(
+                      context: context,
+                      () async {
+                        if (!isFunctionActionAccessible()) {
+                          return;
+                        }
 
-                    await appRouter.push(NewIncentiveRoute());
+                        await appRouter.push(NewIncentiveRoute());
+                      },
+                    );
                   },
                   child: Text(LocaleKeys.add_incentive_or_deduction.tr()),
                 );
@@ -847,7 +867,10 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView>
         .toList();
 
     if (activeSpecialists.isEmpty) {
-      CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
+      CustomSnackBar.error(
+        context,
+        message: LocaleKeys.you_have_no_active_team_members.tr(),
+      );
       return;
     }
 

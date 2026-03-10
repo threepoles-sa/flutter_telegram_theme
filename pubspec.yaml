@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 2.0.0+146
+version: 2.2.0+155
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -24,6 +24,8 @@ dependencies:
   get_it: ^9.2.0
   freezed_annotation: ^3.0.0
   path_provider: ^2.1.3
+  http: ^1.6.0
+  metadata_fetch: ^0.4.2
   auto_route: ^11.1.0
   equatable: ^2.0.5
   geocoding: ^4.0.0
@@ -67,6 +69,8 @@ dependencies:
   transparent_pointer: ^1.0.1
   timezone: ^0.10.1
   flutter_isolate: ^2.1.0
+  get_thumbnail_video: ^0.7.3
+  phone_numbers_parser: ^9.0.20
 
   # UI Libraries
   intl_phone_field: ^3.2.0
@@ -125,6 +129,8 @@ dependencies:
   banner_widget:
     path: ../tp_flutter_packages/packages/widgets/banner_widget
   fluentui_system_icons: ^1.1.273
+  iconsax_plus: ^1.0.0
+  external_app_launcher: ^4.0.3
 
   # Networking Libraries
   dio: ^5.7.0
@@ -148,6 +154,7 @@ dependencies:
     path: ../flutter-terminal-sdk
   mixpanel_flutter: ^2.4.4
   posthog_flutter: ^5.6.0
+  google_maps_url_extractor: ^2.0.1
 
   # Core
   three_poles_core_app:
@@ -167,6 +174,8 @@ dependencies:
   flutter_colorpicker: ^1.1.0
   material_color_utilities: ^0.13.0
   reorderables: ^0.6.0
+  visibility_detector: ^0.4.0+2
+  pretty_qr_code: ^3.6.0
 
 dev_dependencies:
   flutter_test:
@@ -218,6 +227,7 @@ flutter:
     - assets/translations/
     - assets/images/
     - assets/images/icons/
+    - assets/images/eid/
     - assets/templates/
     - assets/lottie/
     - onboarding_response.json

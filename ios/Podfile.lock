@@ -294,7 +294,7 @@ PODS:
     - FlutterMacOS
   - permission_handler_apple (9.3.0):
     - Flutter
-  - PostHog (3.37.2)
+  - PostHog (3.41.2)
   - posthog_flutter (0.0.1):
     - Flutter
     - FlutterMacOS
@@ -304,9 +304,9 @@ PODS:
   - PromisesObjC (2.4.0)
   - quick_actions_ios (0.0.1):
     - Flutter
-  - SDWebImage (5.21.5):
-    - SDWebImage/Core (= 5.21.5)
-  - SDWebImage/Core (5.21.5)
+  - SDWebImage (5.21.6):
+    - SDWebImage/Core (= 5.21.6)
+  - SDWebImage/Core (5.21.6)
   - SDWebImageWebPCoder (0.15.0):
     - libwebp (~> 1.0)
     - SDWebImage/Core (~> 5.17)
@@ -561,12 +561,12 @@ SPEC CHECKSUMS:
   package_info_plus: c0502532a26c7662a62a356cebe2692ec5fe4ec4
   path_provider_foundation: 0b743cbb62d8e47eab856f09262bb8c1ddcfe6ba
   permission_handler_apple: 9878588469a2b0d0fc1e048d9f43605f92e6cec2
-  PostHog: 6e90f34cb71fc0881d8f98b8654e8e1799d72dbe
+  PostHog: 2a8daf098230d8e631adbc599b785bd966f7639f
   posthog_flutter: c7888a7df4a4eb0a6473c50da2e12520c33408c4
   printing: 233e1b73bd1f4a05615548e9b5a324c98588640b
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   quick_actions_ios: b49ed09d6362da1bf520dacc204661978a8fc5c2
-  SDWebImage: e9c98383c7572d713c1a0d7dd2783b10599b9838
+  SDWebImage: 1bb6a1b84b6fe87b972a102bdc77dd589df33477
   SDWebImageWebPCoder: 0e06e365080397465cc73a7a9b472d8a3bd0f377
   sensors_plus: 7229095999f30740798f0eeef5cd120357a8f4f2
   Sentry: b53951377b78e21a734f5dc8318e333dbfc682d7

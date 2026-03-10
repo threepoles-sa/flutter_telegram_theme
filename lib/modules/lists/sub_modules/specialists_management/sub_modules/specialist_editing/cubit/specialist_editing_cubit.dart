@@ -6,12 +6,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/services/callback_manager.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
@@ -25,7 +27,6 @@ part 'specialist_editing_state.dart';
 class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   final UserRepository _userRepository;
   final SalonRepository _salonRepository;
-  final CallbackManager _callbackManager = GetIt.I<CallbackManager>();
 
   SpecialistEditingCubit(
     this._userRepository,
@@ -111,22 +112,21 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
 
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void setPhoneNumber(String? phoneNumber) {
-    final int phoneNumberLength =
-        state.selectedCountry.intlCountry?.maxLength ?? 0;
-
-    final String? input = phoneNumber?.trim(); // Trim input
-    if (input == null || input.length != phoneNumberLength) {
-      emit(
-        state.copyWith(
-          phoneNumber: input,
-          requestStatus: RequestStatus.initial,
-        ),
-      );
-    } else {
-      emit(
-        state.copyWith(phoneNumber: input, requestStatus: RequestStatus.ready),
-      );
-    }
+    final String? input = phoneNumber?.trim();
+    final String digits = PhoneFieldHelper.digitsOnly(
+      input ?? '',
+      state.selectedCountry.countryCode,
+    );
+    final bool valid = PhoneFieldHelper.isValid(
+      digits,
+      state.selectedCountry.countryCode,
+    );
+    emit(
+      state.copyWith(
+        phoneNumber: digits,
+        requestStatus: valid ? RequestStatus.ready : RequestStatus.initial,
+      ),
+    );
   }
 
   /// Validate average service time
@@ -339,9 +339,13 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                 specialist: user,
               ),
             );
-            try {
-              _callbackManager.notifySpecialistUpdated(user);
-            } catch (_) {}
+            GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+              StaleKey.specialists,
+              StaleKey.contracts,
+              StaleKey.home,
+              StaleKey.reservationManagement,
+              StaleKey.purchasesManagement,
+            ]);
             return Right<ApiException, User>(user);
           },
         );
@@ -368,9 +372,13 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
               ),
             );
             result = Right<ApiException, User>(updated);
-            try {
-              _callbackManager.notifySpecialistUpdated(updated);
-            } catch (_) {}
+            GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+              StaleKey.specialists,
+              StaleKey.contracts,
+              StaleKey.home,
+              StaleKey.reservationManagement,
+              StaleKey.purchasesManagement,
+            ]);
           },
         );
       }
@@ -434,9 +442,13 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                   ),
                 );
                 // Notify global listeners about the new specialist
-                try {
-                  _callbackManager.notifySpecialistAdded(user);
-                } catch (_) {}
+                GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                  StaleKey.specialists,
+                  StaleKey.contracts,
+                  StaleKey.home,
+                  StaleKey.reservationManagement,
+                  StaleKey.purchasesManagement,
+                ]);
                 return Right<ApiException, User>(user);
               },
             ),

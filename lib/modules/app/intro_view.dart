@@ -35,6 +35,7 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/injections/injection.dart';
+import 'package:salon_template/modules/home/helpers/download_app_helper.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_dummy_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_remote_data_source.dart';
@@ -249,6 +250,14 @@ class _IntroViewState extends State<IntroView>
     newPasswordController.dispose();
     confirmPasswordController.dispose();
     confirmPasswordFocusNode.dispose();
+
+    Future.delayed(const Duration(milliseconds: 200), () {
+      logger.i(
+        'IntroView dispose: Navigating to next screen if not already navigated away',
+      );
+      showDownloadAppToast(globalAppRouter.navigatorKey.currentContext!);
+    });
+
     super.dispose();
   }
 
@@ -261,7 +270,9 @@ class _IntroViewState extends State<IntroView>
 
   /// Track intro_screen event early in loadData, before any early exits
   void _trackIntroScreenEarly() {
-    if (_introEventSent) return;
+    if (_introEventSent) {
+      return;
+    }
 
     // Try to get existing EventSender
     if (GetIt.I.isRegistered<EventSender>()) {
@@ -354,10 +365,14 @@ class _IntroViewState extends State<IntroView>
       }),
     );
 
-    if (flavor.isProduction) return;
+    if (flavor.isProduction) {
+      return;
+    }
 
     // If we're not mounted, we can't update the UI, but the error is still reported above.
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
 
     final String display =
         (title != null ? '$title\n' : '') + errorText + stackText;
@@ -420,6 +435,8 @@ class _IntroViewState extends State<IntroView>
     final Dio dio = Dio(
       BaseOptions(
         baseUrl: Env.apiUrl,
+        connectTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 8),
         headers: <String, String?>{
           'Accept': 'application/x.salon.v1+json',
           'Connection': 'keep-alive',
@@ -444,16 +461,18 @@ class _IntroViewState extends State<IntroView>
       }
     }
 
+    // Use application support directory for cache persistence — unlike
+    // getTemporaryDirectory(), the OS does not clear this between sessions.
+    final String? cacheDirPath = kIsWeb
+        ? null
+        : await getApplicationSupportDirectory().then((Directory d) => d.path);
+
     final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
       cacheOptions: CacheOptions(
-        maxStale: const Duration(minutes: 10),
-        store: HiveCacheStore(
-          kIsWeb
-              ? null
-              : await getTemporaryDirectory().then(
-                  (Directory result) => result.path,
-                ),
-        ),
+        // 24 hours: ensures stale cached user/salon data is served on broken-
+        // network startup even if the user hasn't opened the app for a while.
+        maxStale: const Duration(hours: 24),
+        store: HiveCacheStore(cacheDirPath),
         policy: CachePolicy.request,
       ),
       dio: dio,

@@ -184,6 +184,22 @@ class BranchesRouteArgs {
 }
 
 /// generated route for
+/// [CampaignView]
+class CampaignRoute extends PageRouteInfo<void> {
+  const CampaignRoute({List<PageRouteInfo>? children})
+    : super(CampaignRoute.name, initialChildren: children);
+
+  static const String name = 'CampaignRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CampaignView();
+    },
+  );
+}
+
+/// generated route for
 /// [ClientDetailsView]
 class ClientDetailsRoute extends PageRouteInfo<ClientDetailsRouteArgs> {
   ClientDetailsRoute({
@@ -2338,6 +2354,7 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
     List<UserRole>? preselectedRoles,
     void Function(User)? onRoleUpdated,
     bool pickOnly = false,
+    bool showAppBar = false,
     List<PageRouteInfo>? children,
   }) : super(
          RoleEditingRoute.name,
@@ -2347,6 +2364,7 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
            preselectedRoles: preselectedRoles,
            onRoleUpdated: onRoleUpdated,
            pickOnly: pickOnly,
+           showAppBar: showAppBar,
          ),
          initialChildren: children,
        );
@@ -2365,6 +2383,7 @@ class RoleEditingRoute extends PageRouteInfo<RoleEditingRouteArgs> {
         preselectedRoles: args.preselectedRoles,
         onRoleUpdated: args.onRoleUpdated,
         pickOnly: args.pickOnly,
+        showAppBar: args.showAppBar,
       );
     },
   );
@@ -2377,6 +2396,7 @@ class RoleEditingRouteArgs {
     this.preselectedRoles,
     this.onRoleUpdated,
     this.pickOnly = false,
+    this.showAppBar = false,
   });
 
   final Key? key;
@@ -2389,9 +2409,11 @@ class RoleEditingRouteArgs {
 
   final bool pickOnly;
 
+  final bool showAppBar;
+
   @override
   String toString() {
-    return 'RoleEditingRouteArgs{key: $key, specialist: $specialist, preselectedRoles: $preselectedRoles, onRoleUpdated: $onRoleUpdated, pickOnly: $pickOnly}';
+    return 'RoleEditingRouteArgs{key: $key, specialist: $specialist, preselectedRoles: $preselectedRoles, onRoleUpdated: $onRoleUpdated, pickOnly: $pickOnly, showAppBar: $showAppBar}';
   }
 
   @override
@@ -2404,7 +2426,8 @@ class RoleEditingRouteArgs {
           preselectedRoles,
           other.preselectedRoles,
         ) &&
-        pickOnly == other.pickOnly;
+        pickOnly == other.pickOnly &&
+        showAppBar == other.showAppBar;
   }
 
   @override
@@ -2412,7 +2435,8 @@ class RoleEditingRouteArgs {
       key.hashCode ^
       specialist.hashCode ^
       const ListEquality<UserRole>().hash(preselectedRoles) ^
-      pickOnly.hashCode;
+      pickOnly.hashCode ^
+      showAppBar.hashCode;
 }
 
 /// generated route for
@@ -2433,18 +2457,57 @@ class SalonPathRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [SalonSettingsView]
-class SalonSettingsRoute extends PageRouteInfo<void> {
-  const SalonSettingsRoute({List<PageRouteInfo>? children})
-    : super(SalonSettingsRoute.name, initialChildren: children);
+class SalonSettingsRoute extends PageRouteInfo<SalonSettingsRouteArgs> {
+  SalonSettingsRoute({
+    Key? key,
+    bool highlightLocation = false,
+    List<PageRouteInfo>? children,
+  }) : super(
+         SalonSettingsRoute.name,
+         args: SalonSettingsRouteArgs(
+           key: key,
+           highlightLocation: highlightLocation,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'SalonSettingsRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const SalonSettingsView();
+      final args = data.argsAs<SalonSettingsRouteArgs>(
+        orElse: () => const SalonSettingsRouteArgs(),
+      );
+      return SalonSettingsView(
+        key: args.key,
+        highlightLocation: args.highlightLocation,
+      );
     },
   );
+}
+
+class SalonSettingsRouteArgs {
+  const SalonSettingsRouteArgs({this.key, this.highlightLocation = false});
+
+  final Key? key;
+
+  final bool highlightLocation;
+
+  @override
+  String toString() {
+    return 'SalonSettingsRouteArgs{key: $key, highlightLocation: $highlightLocation}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SalonSettingsRouteArgs) return false;
+    return key == other.key && highlightLocation == other.highlightLocation;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ highlightLocation.hashCode;
 }
 
 /// generated route for
@@ -2537,6 +2600,96 @@ class ServiceEditingRouteArgs {
       service.hashCode ^
       isSetupFlow.hashCode ^
       const ListEquality<Service>().hash(existingServices);
+}
+
+/// generated route for
+/// [ServicesBulkEditingView]
+class ServicesBulkEditingRoute
+    extends PageRouteInfo<ServicesBulkEditingRouteArgs> {
+  ServicesBulkEditingRoute({
+    required String currency,
+    VoidCallback? onSubmitted,
+    List<Service>? initialServices,
+    List<ServicesPackage>? initialPackages,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ServicesBulkEditingRoute.name,
+         args: ServicesBulkEditingRouteArgs(
+           currency: currency,
+           onSubmitted: onSubmitted,
+           initialServices: initialServices,
+           initialPackages: initialPackages,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'ServicesBulkEditingRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ServicesBulkEditingRouteArgs>();
+      return ServicesBulkEditingView(
+        currency: args.currency,
+        onSubmitted: args.onSubmitted,
+        initialServices: args.initialServices,
+        initialPackages: args.initialPackages,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class ServicesBulkEditingRouteArgs {
+  const ServicesBulkEditingRouteArgs({
+    required this.currency,
+    this.onSubmitted,
+    this.initialServices,
+    this.initialPackages,
+    this.key,
+  });
+
+  final String currency;
+
+  final VoidCallback? onSubmitted;
+
+  final List<Service>? initialServices;
+
+  final List<ServicesPackage>? initialPackages;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ServicesBulkEditingRouteArgs{currency: $currency, onSubmitted: $onSubmitted, initialServices: $initialServices, initialPackages: $initialPackages, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ServicesBulkEditingRouteArgs) return false;
+    return currency == other.currency &&
+        onSubmitted == other.onSubmitted &&
+        const ListEquality<Service>().equals(
+          initialServices,
+          other.initialServices,
+        ) &&
+        const ListEquality<ServicesPackage>().equals(
+          initialPackages,
+          other.initialPackages,
+        ) &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      currency.hashCode ^
+      onSubmitted.hashCode ^
+      const ListEquality<Service>().hash(initialServices) ^
+      const ListEquality<ServicesPackage>().hash(initialPackages) ^
+      key.hashCode;
 }
 
 /// generated route for
