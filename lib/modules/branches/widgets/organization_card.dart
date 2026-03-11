@@ -1,15 +1,16 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/widgets/subscription_badge.dart';
 import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/themes/v2/app_text_styles.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:super_animations/super_animations.dart';
 
@@ -24,6 +25,7 @@ class OrganizationCard extends StatelessWidget {
   final bool isExpanded;
   final bool isLoading;
   final String? activeBranchId;
+  final bool canGetTrial;
 
   const OrganizationCard({
     required this.organization,
@@ -34,6 +36,7 @@ class OrganizationCard extends StatelessWidget {
     this.onAddBranch,
     this.isLoading = false,
     this.activeBranchId,
+    this.canGetTrial = true,
     super.key,
   });
 
@@ -41,13 +44,15 @@ class OrganizationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = context.appTheme;
     final ColorScheme colorScheme = theme.colorScheme;
+    final List<Salon> branches = organization.salons.toList();
     final AppColors appColors = theme.extension<AppColors>()!;
     final AppTextStyles appTextStyles = theme.extension<AppTextStyles>()!;
-    final Salon? salon = organization.defaultSalon;
+    final Salon? salon =
+        organization.defaultSalon ??
+        (branches.isNotEmpty ? branches.first : null);
     final String? imageUrl = salon?.imagePath;
     final bool hasImage = imageUrl?.isNotEmpty ?? false;
     final String address = salon?.placeGeometry?.address?.trim() ?? '';
-    final List<Salon> branches = organization.salons.toList();
     final bool hasManyBranches = branches.length > 1;
 
     return Skeletonizer(
@@ -75,6 +80,8 @@ class OrganizationCard extends StatelessWidget {
                 address: address,
                 isActiveBranch: activeBranchId == salon?.id,
                 switchingBranchId: switchingBranchId,
+                hasSubscription: organization.subscription?.isActive ?? false,
+                canGetTrial: canGetTrial,
                 onSelect: !isExpanded
                     ? onSelect
                     : () {
@@ -183,6 +190,8 @@ class _OrganizationRow extends StatelessWidget {
   final String? switchingBranchId;
   final VoidCallback onSelect;
   final OrganizationRowAction actionType;
+  final bool? hasSubscription;
+  final bool canGetTrial;
 
   const _OrganizationRow({
     required this.salon,
@@ -193,6 +202,8 @@ class _OrganizationRow extends StatelessWidget {
     required this.switchingBranchId,
     required this.onSelect,
     required this.actionType,
+    this.hasSubscription,
+    this.canGetTrial = true,
   });
 
   @override
@@ -206,17 +217,15 @@ class _OrganizationRow extends StatelessWidget {
       spacing: 12,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        Skeleton.shade(
-          child: CircleAvatar(
-            radius: 24,
-            backgroundColor: appColors.surfaceContainer,
-            backgroundImage: hasImage
-                ? CachedNetworkImageProvider(imageUrl ?? '')
-                : null,
-            child: hasImage
-                ? null
-                : Icon(Icons.storefront, color: appColors.onSurface),
-          ),
+        Avatar(
+          size: 48,
+          imageUrl: hasImage ? imageUrl : null,
+          name: salon?.name,
+          border: hasSubscription ?? false
+              ? Border.all(color: kOrangeColor200, width: 2)
+              : null,
+          backgroundColor: appColors.surfaceContainer,
+          placeholder: Icon(Icons.storefront, color: appColors.onSurface),
         ),
 
         Expanded(
@@ -224,21 +233,37 @@ class _OrganizationRow extends StatelessWidget {
             // spacing: 12,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Salon name
-              Skeleton.shade(
-                child: Text(
-                  salon?.name ?? '',
-                  textAlign: TextAlign.start,
-                  style: appTextStyles.titleMedium.copyWith(
+              // Salon name with badge; wrap onto new line if space is tight
+              Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.start,
+                runAlignment: WrapAlignment.start,
+                alignment: WrapAlignment.start,
+                children: <Widget>[
+                  Skeleton.leaf(
+                    child: Text(
+                      salon?.name ?? '',
+                      textAlign: TextAlign.start,
+                      style: appTextStyles.titleMedium.copyWith(
                     color: appColors.onSurface,
                   ),
-                  overflow: TextOverflow.ellipsis,
-                ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+
+                  // Subscription badge
+                  if (hasSubscription != null)
+                    SubscriptionBadge(
+                      hasSubscription: hasSubscription ?? false,
+                      canGetTrial: canGetTrial,
+                    ),
+                ],
               ),
 
               // Salon address
               if (address.isNotEmpty)
-                Skeleton.shade(
+                Skeleton.leaf(
                   child: Text(
                     address,
                     textAlign: TextAlign.start,
@@ -297,9 +322,7 @@ class _OrganizationRow extends StatelessWidget {
                           width: 100,
                           height: 36,
                           alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
                             color: colorScheme.primaryContainer,
                             borderRadius: kDefaultRadius,

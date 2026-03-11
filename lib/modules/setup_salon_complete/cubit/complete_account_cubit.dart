@@ -33,8 +33,23 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
     ),
   );
 
+  void setUserName(String? name) => emit(
+    state.copyWith(
+      userName: name?.trim(),
+      isUserNameValid: _validateUserNameInternal(name),
+      status: RequestStatus.ready,
+    ),
+  );
+
   void updateCurrentFocusNode(String? node) =>
       emit(state.copyWith(currentFocusNode: node));
+
+  void validateUserName(String? value) => emit(
+    state.copyWith(
+      userName: value,
+      isUserNameValid: _validateUserNameInternal(value),
+    ),
+  );
 
   void updateReferralCode(String? referralCode) => emit(
     state.copyWith(
@@ -73,6 +88,16 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
     return true;
   }
 
+  bool _validateUserNameInternal(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return false;
+    }
+    if (value.trim().length < 3) {
+      return false;
+    }
+    return true;
+  }
+
   void setAddress({
     required Placemark placemark,
     required PlaceGeometry place,
@@ -97,6 +122,7 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
       );
 
   bool get isFormChanged =>
+      (state.userName?.isNotEmpty ?? false) ||
       (state.salonName?.isNotEmpty ?? false) ||
       state.placeGeometry != null ||
       state.logo != null ||
@@ -110,6 +136,7 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
     }
     emit(state.copyWith(status: RequestStatus.loading));
     final Either<String, Tuple2<Salon, User>> result = await _repository.submit(
+      name: state.userName ?? '',
       salonName: state.salonName,
       placeGeometry: state.placeGeometry,
       logo: state.logo,
@@ -124,6 +151,7 @@ class CompleteAccountCubit extends Cubit<CompleteAccountState> {
           status: RequestStatus.success,
           salon: data.value1,
           user: data.value2,
+          userName: data.value2.name,
         ),
       ),
     );

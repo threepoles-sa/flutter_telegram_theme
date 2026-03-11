@@ -80,6 +80,9 @@ class PatternGridTile extends StatelessWidget {
   final bool showTopBorder;
   final Set<PatternGridTileBorderSide>? borderSides;
 
+  /// If provided, this border completely replaces the default side logic.
+  final Border? border;
+
   const PatternGridTile({
     required this.title,
     this.position,
@@ -99,6 +102,7 @@ class PatternGridTile extends StatelessWidget {
     this.titleWidget,
     this.showTopBorder = false,
     this.borderSides,
+    this.border,
   });
 
   PatternGridTile copyWithPosition(PatternGridTilePosition pos) =>

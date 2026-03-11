@@ -11,6 +11,7 @@ import 'package:salon_template/modules/navigation_bar/widgets/adaptive_navigatio
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 

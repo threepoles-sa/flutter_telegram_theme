@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -87,22 +87,13 @@ class UpdatePhoneNumberView extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     child: BlocBuilder<UpdatePhoneNumberCubit, UpdatePhoneNumberState>(
                       builder:
-                          (BuildContext context, UpdatePhoneNumberState state) {
-                            final intl_countries.Country?
-                            selectedCountrySettings =
-                                state.selectedCountry.intlCountry;
-
-                            return BorderlessTextField(
+                          (BuildContext context, UpdatePhoneNumberState state) => BorderlessTextField(
                               controller: phoneNumberController,
                               keyboardType: TextInputType.phone,
-                              maxLength:
-                                  selectedCountrySettings?.maxLength ?? 0,
-                              inputFormatters: <TextInputFormatter>[
-                                ...kPhoneNumberFormatter,
-                                PhonePasteFormatter(
-                                  dialCode: state.selectedCountry.phoneCode,
-                                ),
-                              ],
+                              maxLength: PhoneFieldHelper.maxLength,
+                              inputFormatters: PhoneFieldHelper.getFormatters(
+                                state.selectedCountry.countryCode,
+                              ),
                               enabled: !state.status.isLoading,
                               labelWidget: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -188,16 +179,15 @@ class UpdatePhoneNumberView extends StatelessWidget {
                               ),
                               validator: (String? value) {
                                 final String?
-                                lengthError = FormValidator.phoneNumber(
+                                phoneError = PhoneFieldHelper.validate(
                                   value: value,
-                                  length:
-                                      selectedCountrySettings?.maxLength ?? 0,
-                                  message: LocaleKeys
+                                  isoCode: state.selectedCountry.countryCode,
+                                  errorMessage: LocaleKeys
                                       .you_must_enter_the_phone_number_correctly
                                       .tr(),
                                 );
-                                if (lengthError != null) {
-                                  return lengthError;
+                                if (phoneError != null) {
+                                  return phoneError;
                                 }
 
                                 return value == user.phoneNumber &&
@@ -208,8 +198,7 @@ class UpdatePhoneNumberView extends StatelessWidget {
                                           .tr()
                                     : null;
                               },
-                            );
-                          },
+                            ),
                     ),
                   ),
                 ),

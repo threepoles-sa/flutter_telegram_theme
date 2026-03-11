@@ -53,7 +53,7 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
-import 'package:three_poles_core_app/helper/phone_paste_formatter.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';

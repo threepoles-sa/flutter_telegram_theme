@@ -11,10 +11,14 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/appearance_repository.dart';
+import 'package:salon_template/data/repositories/appearance_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
+import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
+import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
@@ -30,10 +34,10 @@ import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/services/remote_config_service.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/themes/v2/app_text_styles.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
-import 'package:salon_template/widgets/summary_card.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -173,7 +177,6 @@ class _ReservationWebsiteManagementBodyState
     final ColorScheme colors = theme.colorScheme;
     final AppColors appColors = context.appColors;
     final AppTextStyles appTextStyles = context.appTextStyles;
-    final TextTheme textTheme = context.textTheme;
     final String base = RemoteConfigService().getClientSiteBaseUrl();
     final bool canEditSettings = PermissionHelper.canEditSalonSettings;
     final bool isCustomSiteManagementEnabled =
@@ -431,85 +434,84 @@ class _ReservationWebsiteManagementBodyState
                       ),
                       kGap20,
 
-                      Text(
-                        LocaleKeys.statistics.tr(),
-                        style: appTextStyles.title.copyWith(fontSize: 25),
-                      ),
-                      kGap20,
+                      // Text(
+                      //   LocaleKeys.statistics.tr(),
+                      //   style: appTextStyles.title.copyWith(fontSize: 25),
+                      // ),
+                      // kGap20,
 
-                      SummaryStatsCard(
-                        moreButton: TextButton(
-                          onPressed: () {
-                            // TODO: navigate to detailed reports
-                          },
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(0, 60),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            foregroundColor: colors.onSurface,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                LocaleKeys.more_reports.tr(),
-                                style: theme.textTheme.bodyMedium,
-                              ),
+                      // SummaryStatsCard(
+                      //   moreButton: TextButton(
+                      //     onPressed: () {
+                      //       // TODO: navigate to detailed reports
+                      //     },
+                      //     style: TextButton.styleFrom(
+                      //       padding: EdgeInsets.zero,
+                      //       minimumSize: const Size(0, 60),
+                      //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      //       foregroundColor: colors.onSurface,
+                      //     ),
+                      //     child: Row(
+                      //       mainAxisSize: MainAxisSize.min,
+                      //       crossAxisAlignment: CrossAxisAlignment.start,
+                      //       children: <Widget>[
+                      //         Text(
+                      //           LocaleKeys.more_reports.tr(),
+                      //           style: theme.textTheme.bodyMedium,
+                      //         ),
 
-                              const Icon(Icons.chevron_right, size: 20),
-                            ],
-                          ),
-                        ),
-                        children: <SummaryStatTile>[
-                          SummaryStatTile(
-                            iconWidget: SvgPicture.asset(
-                              AppStrings.peopleIcon,
-                              width: 18,
-                              height: 18,
-                              colorFilter: ColorFilter.mode(
-                                appColors.onSurface,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            value: '700',
-                            label: LocaleKeys
-                                .reservation_website_management_reservations_count
-                                .tr(),
-                          ),
-                          SummaryStatTile(
-                            iconWidget: SvgPicture.asset(
-                              AppStrings.calendarIcon,
-                              width: 18,
-                              height: 18,
-                              colorFilter: ColorFilter.mode(
-                                appColors.onSurface,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            value: '200',
-                            label: LocaleKeys
-                                .reservation_website_management_visitors_count
-                                .tr(),
-                          ),
-                          SummaryStatTile(
-                            iconWidget: SvgPicture.asset(
-                              AppStrings.sarIcon,
-                              width: 18,
-                              height: 18,
-                              colorFilter: ColorFilter.mode(
-                                appColors.onSurface,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            value: '1902',
-                            label: LocaleKeys
-                                .reservation_website_management_total_amount
-                                .tr(),
-                          ),
-                        ],
-                      ),
-
+                      //         const Icon(Icons.chevron_right, size: 20),
+                      //       ],
+                      //     ),
+                      //   ),
+                      //   children: <SummaryStatTile>[
+                      //     SummaryStatTile(
+                      //       iconWidget: SvgPicture.asset(
+                      //         AppStrings.peopleIcon,
+                      //         width: 18,
+                      //         height: 18,
+                      //         colorFilter: ColorFilter.mode(
+                      //           appColors.onSurface,
+                      //           BlendMode.srcIn,
+                      //         ),
+                      //       ),
+                      //       value: '700',
+                      //       label: LocaleKeys
+                      //           .reservation_website_management_reservations_count
+                      //           .tr(),
+                      //     ),
+                      //     SummaryStatTile(
+                      //       iconWidget: SvgPicture.asset(
+                      //         AppStrings.calendarIcon,
+                      //         width: 18,
+                      //         height: 18,
+                      //         colorFilter: ColorFilter.mode(
+                      //           appColors.onSurface,
+                      //           BlendMode.srcIn,
+                      //         ),
+                      //       ),
+                      //       value: '200',
+                      //       label: LocaleKeys
+                      //           .reservation_website_management_visitors_count
+                      //           .tr(),
+                      //     ),
+                      //     SummaryStatTile(
+                      //       iconWidget: SvgPicture.asset(
+                      //         AppStrings.sarIcon,
+                      //         width: 18,
+                      //         height: 18,
+                      //         colorFilter: ColorFilter.mode(
+                      //           appColors.onSurface,
+                      //           BlendMode.srcIn,
+                      //         ),
+                      //       ),
+                      //       value: '1902',
+                      //       label: LocaleKeys
+                      //           .reservation_website_management_total_amount
+                      //           .tr(),
+                      //     ),
+                      //   ],
+                      // ),
                       if (isCustomSiteManagementEnabled) ...<Widget>[
                         kGap25,
                         ReservationSiteSettings(
@@ -534,69 +536,79 @@ class _ReservationWebsiteManagementBodyState
                       (
                         BuildContext context,
                         SalonSettingsState settingsState,
-                      ) => ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: appColors.onSurface,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        onPressed:
+                      ) => IndicatorButton(
+                        text: LocaleKeys.reservation_website_management_confirm
+                            .tr(),
+                        onLoadingText: LocaleKeys
+                            .reservation_website_management_confirm
+                            .tr(),
+                        isLoading:
                             settingsState.requestStatus.isLoading ||
-                                state.requestStatus.isLoading
-                            ? null
-                            : () async {
-                                final bool valid =
-                                    _formKey.currentState?.validate() ?? false;
-                                if (!valid) {
-                                  return;
-                                }
-                                final String candidate = (state.candidate ?? '')
-                                    .trim();
+                            state.requestStatus.isLoading,
+                        onPressed: () async {
+                          if (settingsState.requestStatus.isLoading ||
+                              state.requestStatus.isLoading) {
+                            return;
+                          }
+                          final bool valid =
+                              _formKey.currentState?.validate() ?? false;
+                          if (!valid) {
+                            return;
+                          }
+                          final String candidate = (state.candidate ?? '')
+                              .trim();
 
-                                final String currentNormalized =
-                                    data.current.startsWith('/')
-                                    ? data.current.substring(1)
-                                    : data.current;
+                          final String currentNormalized =
+                              data.current.startsWith('/')
+                              ? data.current.substring(1)
+                              : data.current;
 
-                                final bool candidateChanged =
-                                    candidate.isNotEmpty &&
-                                    candidate != currentNormalized;
-                                final bool settingsChanged =
-                                    isCustomSiteManagementEnabled &&
-                                    canEditSettings &&
-                                    settingsState.isThereAnyChanges;
+                          final bool candidateChanged =
+                              candidate.isNotEmpty &&
+                              candidate != currentNormalized;
+                          final bool settingsChanged =
+                              isCustomSiteManagementEnabled &&
+                              canEditSettings &&
+                              settingsState.isThereAnyChanges;
 
-                                if (!candidateChanged && !settingsChanged) {
-                                  CustomSnackBar.warning(
-                                    context,
-                                    message: LocaleKeys
-                                        .reservation_website_management_no_changes
-                                        .tr(),
-                                  );
-                                  return;
-                                }
+                          if (!candidateChanged && !settingsChanged) {
+                            CustomSnackBar.warning(
+                              context,
+                              message: LocaleKeys
+                                  .reservation_website_management_no_changes
+                                  .tr(),
+                            );
+                            return;
+                          }
 
-                                if (candidateChanged) {
-                                  await context.read<SalonPathCubit>().save(
-                                    candidate,
-                                  );
-                                }
+                          final SalonPathCubit pathCubit = context
+                              .read<SalonPathCubit>();
+                          final SalonSettingsCubit settingsCubit = context
+                              .read<SalonSettingsCubit>();
 
-                                if (settingsChanged) {
-                                  await context
-                                      .read<SalonSettingsCubit>()
-                                      .submit(context: context);
-                                }
-                              },
-                        child: Text(
-                          LocaleKeys.reservation_website_management_confirm
-                              .tr(),
-                          style: textTheme.titleMedium?.copyWith(
-                            color: appColors.surface,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                          List<String> settingsErrors = <String>[];
+
+                          await Future.wait(<Future<void>>[
+                            if (candidateChanged)
+                              pathCubit.save(candidate).then((_) {}),
+                            if (settingsChanged)
+                              settingsCubit
+                                  .submit(context: context)
+                                  .then(
+                                    (List<String> errors) =>
+                                        settingsErrors = errors,
+                                  ),
+                          ]);
+
+                          if (!context.mounted) return;
+
+                          if (settingsChanged && settingsErrors.isEmpty) {
+                            CustomSnackBar.successful(
+                              context,
+                              message: LocaleKeys.saved_successfully.tr(),
+                            );
+                          }
+                        },
                       ),
                 ),
               ],

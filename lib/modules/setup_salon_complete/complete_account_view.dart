@@ -17,6 +17,7 @@ import 'package:salon_template/modules/setup_salon_complete/widgets/logo_picker.
 import 'package:salon_template/modules/setup_salon_complete/widgets/password_section.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/referral_code_field.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/salon_name_field.dart';
+import 'package:salon_template/modules/setup_salon_complete/widgets/user_name_field.dart';
 import 'package:salon_template/modules/setup_salon_complete/widgets/submit_button.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/one_signal_service.dart';
@@ -37,6 +38,7 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   final TextEditingController _salonNameController = TextEditingController();
+  final TextEditingController _userNameController = TextEditingController();
   final TextEditingController _referralCodeController = TextEditingController();
   final TextEditingController _commercialRegisterNameController =
       TextEditingController();
@@ -45,6 +47,7 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
   @override
   void dispose() {
     _salonNameController.dispose();
+    _userNameController.dispose();
     _referralCodeController.dispose();
     _commercialRegisterNameController.dispose();
     super.dispose();
@@ -65,7 +68,6 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
               icon: const Icon(Icons.logout),
               onPressed: () async {
                 final TextTheme textTheme = Theme.of(context).textTheme;
-                final StackRouter appRouter = context.appRouter;
                 CustomBottomSheet.show(
                   context.router.root.navigatorKey.currentContext ?? context,
                   title: LocaleKeys.logout_confirmation_title.tr(),
@@ -174,8 +176,14 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
             buildWhen: (CompleteAccountState p, CompleteAccountState c) =>
                 p.salon != c.salon || p.user != c.user || p.status != c.status,
             builder: (BuildContext context, CompleteAccountState state) {
-              if (!_controllersInitialized && state.salon != null) {
+              if (!_controllersInitialized &&
+                  (state.salon != null || state.user != null)) {
                 _salonNameController.text = state.salonName ?? '';
+                _userNameController.text = state.user?.name ?? '';
+                // sync cubit state so validation and submit work
+                context.read<CompleteAccountCubit>().setUserName(
+                  _userNameController.text,
+                );
                 _controllersInitialized = true;
               }
               return SafeArea(
@@ -198,6 +206,8 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
                               style: textTheme.titleMedium,
                             ),
                           ),
+                          // owner/user name field
+                          UserNameField(controller: _userNameController),
                           SalonNameField(controller: _salonNameController),
                           const LocationSection(),
                           CommercialRegisterPicker(

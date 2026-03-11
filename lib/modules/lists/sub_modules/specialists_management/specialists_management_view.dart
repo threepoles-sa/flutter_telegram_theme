@@ -20,6 +20,8 @@ import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/role_chips.dart';
@@ -60,6 +62,10 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
   late User currentUser;
   late Salon salon;
   final ScrollController scrollController = ScrollController();
+  final EasyRefreshController refreshController = EasyRefreshController(
+    controlFinishRefresh: false,
+    controlFinishLoad: false,
+  );
 
   @override
   void initState() {
@@ -71,6 +77,7 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
   @override
   void dispose() {
     scrollController.dispose();
+    refreshController.dispose();
     super.dispose();
   }
 
@@ -164,158 +171,174 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                       (
                                         BuildContext context,
                                         SpecialistsManagementState state,
-                                      ) => EasyRefresh.builder(
-                                        refreshOnStart: true,
-                                        scrollBehaviorBuilder:
-                                            (ScrollPhysics? physics) =>
-                                                const BouncingScrollBehavior(),
-                                        scrollController: scrollController,
-                                        onRefresh: () async => context
-                                            .read<SpecialistsManagementCubit>()
-                                            .getAllSpecialists(),
-                                        header: ClassicHeader(
-                                          position: IndicatorPosition.locator,
-                                          showMessage: false,
-                                          safeArea: true,
-                                          clamping: true,
-                                          spacing: 0,
-                                          textBuilder:
-                                              (
-                                                BuildContext context,
-                                                IndicatorState state,
-                                                String text,
-                                              ) => Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 12,
-                                                    ),
-                                                child: Text(
-                                                  text,
-                                                  style: textTheme.titleMedium
-                                                      ?.copyWith(
-                                                        color: context
-                                                            .appColors
-                                                            .onSurfaceHint,
-                                                      ),
-                                                ),
-                                              ),
-                                          dragText: LocaleKeys.pull_to_refresh
-                                              .tr(),
-                                          armedText: LocaleKeys.drop_to_refresh
-                                              .tr(),
-                                          readyText: LocaleKeys.refreshing.tr(),
-                                          processingText: LocaleKeys.refreshing
-                                              .tr(),
-                                          processedText: LocaleKeys
-                                              .refreshed_successfully
-                                              .tr(),
-                                        ),
-                                        childBuilder:
-                                            (
-                                              BuildContext context,
-                                              ScrollPhysics physics,
-                                            ) => NestedScrollView(
-                                              physics: physics,
-                                              headerSliverBuilder:
+                                      ) =>
+                                          EasyRefresh.builder(
+                                            refreshOnStart: true,
+                                            callRefreshOverOffset: 100,
+                                            scrollBehaviorBuilder:
+                                                (ScrollPhysics? physics) =>
+                                                    const BouncingScrollBehavior(),
+                                            scrollController: scrollController,
+                                            controller: refreshController,
+                                            onRefresh: () async => context
+                                                .read<
+                                                  SpecialistsManagementCubit
+                                                >()
+                                                .getAllSpecialists(),
+                                            header: ClassicHeader(
+                                              position:
+                                                  IndicatorPosition.locator,
+                                              showMessage: false,
+                                              safeArea: true,
+                                              clamping: true,
+                                              spacing: 0,
+                                              triggerOffset: 80,
+                                              textBuilder:
                                                   (
                                                     BuildContext context,
-                                                    bool innerBoxIsScrolled,
-                                                  ) => <Widget>[
-                                                    const HeaderLocator.sliver(
-                                                      clearExtent: false,
+                                                    IndicatorState state,
+                                                    String text,
+                                                  ) => Padding(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 12,
+                                                        ),
+                                                    child: Text(
+                                                      text,
+                                                      style: textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                            color:
+                                                                context
+                                                            .appColors
+                                                            .onSurfaceHint,
+                                                          ),
                                                     ),
-                                                  ],
-                                              body: CustomScrollView(
-                                                physics: physics,
-                                                controller: scrollController,
-                                                slivers: <Widget>[
-                                                  if (PermissionHelper.hasPermission(
-                                                    PermissionKey
-                                                        .manageBranches,
-                                                  ))
-                                                    SliverToBoxAdapter(
-                                                      child: Padding(
-                                                        padding:
-                                                            const EdgeInsets.all(
-                                                              16,
-                                                            ),
-                                                        child: PatternGrid(
-                                                          children: <Widget>[
-                                                            PatternGridTile(
-                                                              iconWidget: Center(
-                                                                child: SvgPicture.asset(
-                                                                  AppStrings
-                                                                      .mingCutInviteIcon,
-                                                                  width: 20,
-                                                                  height: 20,
+                                                  ),
+                                              dragText: LocaleKeys
+                                                  .pull_to_refresh
+                                                  .tr(),
+                                              armedText: LocaleKeys
+                                                  .drop_to_refresh
+                                                  .tr(),
+                                              readyText: LocaleKeys.refreshing
+                                                  .tr(),
+                                              processingText: LocaleKeys
+                                                  .refreshing
+                                                  .tr(),
+                                              processedText: LocaleKeys
+                                                  .refreshed_successfully
+                                                  .tr(),
+                                            ),
+                                            childBuilder:
+                                                (
+                                                  BuildContext context,
+                                                  ScrollPhysics physics,
+                                                ) => NestedScrollView(
+                                                  physics: physics,
+                                                  headerSliverBuilder:
+                                                      (
+                                                        BuildContext context,
+                                                        bool innerBoxIsScrolled,
+                                                      ) => <Widget>[
+                                                        const HeaderLocator.sliver(
+                                                          clearExtent: false,
+                                                        ),
+                                                      ],
+                                                  body: CustomScrollView(
+                                                    physics: physics,
+                                                    controller:
+                                                        scrollController,
+                                                    slivers: <Widget>[
+                                                      if (PermissionHelper.hasPermission(
+                                                        PermissionKey
+                                                            .manageBranches,
+                                                      ))
+                                                        SliverToBoxAdapter(
+                                                          child: Padding(
+                                                            padding:
+                                                                const EdgeInsets.all(
+                                                                  16,
+                                                                ),
+                                                            child: PatternGrid(
+                                                              children: <Widget>[
+                                                                PatternGridTile(
+                                                                  iconWidget: Center(
+                                                                    child: SvgPicture.asset(
+                                                                      AppStrings
+                                                                          .mingCutInviteIcon,
+                                                                      width: 20,
+                                                                      height:
+                                                                          20,
                                                                   color: context
                                                                       .appColors
                                                                       .onSurfaceSecondary,
+                                                                    ),
+                                                                  ),
+                                                                  title: LocaleKeys
+                                                                      .join_requests_received
+                                                                      .tr(),
+                                                                  onTap: () => context
+                                                                      .router
+                                                                      .push(
+                                                                        const UsersToOrganizationJoinRequestsRoute(),
+                                                                      )
+                                                                      .then((
+                                                                        Object?
+                                                                        value,
+                                                                      ) {
+                                                                        try {
+                                                                          context
+                                                                              .read<
+                                                                                SpecialistsManagementCubit
+                                                                              >()
+                                                                              .getAllSpecialists();
+                                                                        } catch (
+                                                                          _
+                                                                        ) {}
+                                                                      }),
                                                                 ),
-                                                              ),
-                                                              title: LocaleKeys
-                                                                  .join_requests_received
-                                                                  .tr(),
-                                                              onTap: () => context
-                                                                  .router
-                                                                  .push(
-                                                                    const UsersToOrganizationJoinRequestsRoute(),
-                                                                  )
-                                                                  .then((
-                                                                    Object?
-                                                                    value,
-                                                                  ) {
-                                                                    try {
-                                                                      context
-                                                                          .read<
-                                                                            SpecialistsManagementCubit
-                                                                          >()
-                                                                          .getAllSpecialists();
-                                                                    } catch (
-                                                                      _
-                                                                    ) {}
-                                                                  }),
+                                                              ],
                                                             ),
-                                                          ],
+                                                          ),
+                                                        ),
+
+                                                      // Specialists section title
+                                                      SliverToBoxAdapter(
+                                                        child: Padding(
+                                                          padding:
+                                                              const EdgeInsets.fromLTRB(
+                                                                12,
+                                                                6,
+                                                                12,
+                                                                12,
+                                                              ),
+                                                          child: Row(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .spaceBetween,
+                                                            children: <Widget>[
+                                                              Text(
+                                                                LocaleKeys
+                                                                    .all_team
+                                                                    .tr(),
+                                                                style: textTheme
+                                                                    .titleMedium,
+                                                              ),
+                                                              Text(
+                                                                '(${state.specialists.length})',
+                                                                style: textTheme
+                                                                    .titleMedium
+                                                                    ?.copyWith(
+                                                                      color: context
+                                                                          .appColors
+                                                                      .onSurfaceHint,
+                                                                    ),
+                                                              ),
+                                                            ],
+                                                          ),
                                                         ),
                                                       ),
-                                                    ),
-
-                                                  // Specialists section title
-                                                  SliverToBoxAdapter(
-                                                    child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.fromLTRB(
-                                                            12,
-                                                            6,
-                                                            12,
-                                                            12,
-                                                          ),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: <Widget>[
-                                                          Text(
-                                                            LocaleKeys.all_team
-                                                                .tr(),
-                                                            style: textTheme
-                                                                .titleMedium,
-                                                          ),
-                                                          Text(
-                                                            '(${state.specialists.length})',
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                                  color: context
-                                                                      .appColors
-                                                                      .onSurfaceHint,
-                                                                ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
 
                                                   state
                                                               .moduleStatus
@@ -411,201 +434,208 @@ class _SpecialistsManagementViewState extends State<SpecialistsManagementView>
                                                                             6,
                                                                           ),
                                                                         ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        )
-                                                      : ResponsiveSliverGridList(
-                                                          minItemWidth:
-                                                              kMinItemWidthRGL,
-                                                          maxItemsPerRow:
-                                                              kMaxItemsPerRowRGL,
-                                                          verticalGridSpacing:
-                                                              kVerticalGridSpacingRGL +
-                                                              10,
-                                                          sliverChildBuilderDelegateOptions:
-                                                              kSliverChildBuilderDelegateOptionsRGL,
-                                                          verticalGridMargin:
-                                                              kVerticalGridMargin,
-                                                          horizontalGridMargin:
-                                                              5,
-                                                          children: List<Widget>.generate(
-                                                            state
-                                                                .specialists
-                                                                .length,
-                                                            (int index) {
-                                                              final User
-                                                              specialist = state
-                                                                  .specialists[index];
-
-                                                              return Stack(
-                                                                clipBehavior:
-                                                                    Clip.none,
-                                                                children: <Widget>[
-                                                                  CustomListTile(
-                                                                    leadingHeight:
-                                                                        80,
-                                                                    selectable:
-                                                                        false,
-                                                                    margin:
-                                                                        EdgeInsets
-                                                                            .zero,
-                                                                    image:
-                                                                        specialist
-                                                                            .imgUrl
-                                                                            .isBlank
-                                                                        ? kPersonPlaceholder
-                                                                              .image
-                                                                        : CachedNetworkImageProvider(
-                                                                            specialist.imgUrl ??
-                                                                                '',
-                                                                          ),
-                                                                    title: Text(
-                                                                      specialist
-                                                                          .name,
-                                                                      style: textTheme
-                                                                          .titleMedium,
-                                                                    ),
-                                                                    subTitle1: RoleChips(
-                                                                      roles: specialist
-                                                                          .roles,
-                                                                    ),
-                                                                    trailing:
-                                                                        BlocBuilder<
-                                                                          SpecialistsManagementCubit,
-                                                                          SpecialistsManagementState
-                                                                        >(
-                                                                          buildWhen:
-                                                                              (
-                                                                                SpecialistsManagementState
-                                                                                previous,
-                                                                                SpecialistsManagementState
-                                                                                current,
-                                                                              ) =>
-                                                                                  previous.specialistAvailabilityStatus[specialist.id ??
-                                                                                          ''] !=
-                                                                                      current.specialistAvailabilityStatus[specialist.id ??
-                                                                                          ''] ||
-                                                                                  previous.moduleStatus !=
-                                                                                      current.moduleStatus,
-                                                                          builder:
-                                                                              (
-                                                                                BuildContext
-                                                                                context,
-                                                                                SpecialistsManagementState
-                                                                                state,
-                                                                              ) =>
-                                                                                  PermissionHelper.hasPermission(
-                                                                                    PermissionKey.activateDeactivateTeam,
-                                                                                  )
-                                                                                  ? SizedBox(
-                                                                                      height: 32,
-                                                                                      width: 80,
-                                                                                      child: Align(
-                                                                                        alignment: AlignmentDirectional.centerEnd,
-                                                                                        child: AnimatedSwitch(
-                                                                                          key: Key(
-                                                                                            'specialist_active_switch_${specialist.id}',
-                                                                                          ),
-                                                                                          value: specialist.isActivated,
-                                                                                          loading:
-                                                                                              state
-                                                                                                  .specialistAvailabilityStatus[specialist.id ??
-                                                                                                      '']
-                                                                                                  ?.isLoading ??
-                                                                                              false,
-                                                                                          onChanged: isFunctionActionAccessible()
-                                                                                              ? (
-                                                                                                  bool newValue,
-                                                                                                ) => context
-                                                                                                    .read<
-                                                                                                      SpecialistsManagementCubit
-                                                                                                    >()
-                                                                                                    .setSpecialistActiveStatus(
-                                                                                                      context: context,
-                                                                                                      index: index,
-                                                                                                      isActive: newValue,
-                                                                                                    )
-                                                                                              : null,
-                                                                                        ),
-                                                                                      ),
-                                                                                    )
-                                                                                  : kEmptyWidget,
-                                                                        ),
-                                                                    onPress: () => appRouter.push(
-                                                                      SpecialistDetailsRoute(
-                                                                        specialist:
-                                                                            specialist,
-                                                                        onSpecialistUpdated:
-                                                                            (
-                                                                              User
-                                                                              specialist,
-                                                                            ) => context
-                                                                                .read<
-                                                                                  SpecialistsManagementCubit
-                                                                                >()
-                                                                                .updateSpecialist(
-                                                                                  specialist,
-                                                                                ),
                                                                       ),
                                                                     ),
                                                                   ),
-                                                                  specialist.roles.any(
-                                                                        (
-                                                                          UserRole
-                                                                          r,
-                                                                        ) =>
-                                                                            r.value ==
-                                                                            'admin',
-                                                                      )
-                                                                      ? PositionedDirectional(
-                                                                          start:
-                                                                              25,
-                                                                          top:
-                                                                              -8,
-                                                                          child: Container(
-                                                                            padding: const EdgeInsets.all(
-                                                                              5,
+                                                                ),
+                                                              ),
+                                                            )
+                                                          : ResponsiveSliverGridList(
+                                                              minItemWidth:
+                                                                  kMinItemWidthRGL,
+                                                              maxItemsPerRow:
+                                                                  kMaxItemsPerRowRGL,
+                                                              verticalGridSpacing:
+                                                                  kVerticalGridSpacingRGL +
+                                                                  10,
+                                                              sliverChildBuilderDelegateOptions:
+                                                                  kSliverChildBuilderDelegateOptionsRGL,
+                                                              verticalGridMargin:
+                                                                  kVerticalGridMargin,
+                                                              horizontalGridMargin:
+                                                                  5,
+                                                              children: List<Widget>.generate(
+                                                                state
+                                                                    .specialists
+                                                                    .length,
+                                                                (int index) {
+                                                                  final bool
+                                                                  isOwner = state
+                                                                      .specialists[index]
+                                                                      .roles
+                                                                      .contains(
+                                                                        UserRole
+                                                                            .admin,
+                                                                      );
+                                                                  final User
+                                                                  specialist = state
+                                                                      .specialists[index];
+
+                                                                  return Stack(
+                                                                    clipBehavior:
+                                                                        Clip.none,
+                                                                    children: <Widget>[
+                                                                      CustomListTile(
+                                                                        leadingHeight:
+                                                                            80,
+                                                                        selectable:
+                                                                            false,
+                                                                        margin:
+                                                                            EdgeInsets.zero,
+                                                                        image:
+                                                                            specialist.imgUrl.isBlank
+                                                                            ? kPersonPlaceholder.image
+                                                                            : CachedNetworkImageProvider(
+                                                                                specialist.imgUrl ??
+                                                                                    '',
+                                                                              ),
+                                                                        title: Text(
+                                                                          specialist
+                                                                              .name,
+                                                                          style:
+                                                                              textTheme.titleMedium,
+                                                                        ),
+                                                                        subTitle1: RoleChips(
+                                                                          roles:
+                                                                              specialist.roles,
+                                                                        ),
+                                                                        trailing:
+                                                                            BlocBuilder<
+                                                                              SpecialistsManagementCubit,
+                                                                              SpecialistsManagementState
+                                                                            >(
+                                                                              buildWhen:
+                                                                                  (
+                                                                                    SpecialistsManagementState previous,
+                                                                                    SpecialistsManagementState current,
+                                                                                  ) =>
+                                                                                      previous.specialistAvailabilityStatus[specialist.id ??
+                                                                                              ''] !=
+                                                                                          current.specialistAvailabilityStatus[specialist.id ??
+                                                                                              ''] ||
+                                                                                      previous.moduleStatus !=
+                                                                                          current.moduleStatus,
+                                                                              builder:
+                                                                                  (
+                                                                                    BuildContext context,
+                                                                                    SpecialistsManagementState state,
+                                                                                  ) =>
+                                                                                      PermissionHelper.hasPermission(
+                                                                                            PermissionKey.activateDeactivateTeam,
+                                                                                          ) &&
+                                                                                          !isOwner
+                                                                                      ? SizedBox(
+                                                                                          height: 32,
+                                                                                          width: 80,
+                                                                                          child: Align(
+                                                                                            alignment: AlignmentDirectional.centerEnd,
+                                                                                            child: AnimatedSwitch(
+                                                                                              key: Key(
+                                                                                                'specialist_active_switch_${specialist.id}',
+                                                                                              ),
+                                                                                              value: specialist.isActivated,
+                                                                                              loading:
+                                                                                                  state
+                                                                                                      .specialistAvailabilityStatus[specialist.id ??
+                                                                                                          '']
+                                                                                                      ?.isLoading ??
+                                                                                                  false,
+                                                                                              onChanged: isFunctionActionAccessible()
+                                                                                                  ? (
+                                                                                                      bool newValue,
+                                                                                                    ) => context
+                                                                                                        .read<
+                                                                                                          SpecialistsManagementCubit
+                                                                                                        >()
+                                                                                                        .setSpecialistActiveStatus(
+                                                                                                          context: context,
+                                                                                                          index: index,
+                                                                                                          isActive: newValue,
+                                                                                                        )
+                                                                                                  : null,
+                                                                                            ),
+                                                                                          ),
+                                                                                        )
+                                                                                      : kEmptyWidget,
                                                                             ),
-                                                                            decoration: BoxDecoration(
-                                                                              color: context.appColors.surface,
-                                                                              shape: BoxShape.circle,
-                                                                              boxShadow:
-                                                                                  <
-                                                                                    BoxShadow
-                                                                                  >[
-                                                                                    BoxShadow(
-                                                                                      color: context.appColors.inputBorder,
-                                                                                      blurRadius: 1,
-                                                                                      offset: const Offset(
-                                                                                        0,
-                                                                                        0,
-                                                                                      ),
+                                                                        onPress: () => appRouter.push(
+                                                                          SpecialistDetailsRoute(
+                                                                            specialist:
+                                                                                specialist,
+                                                                            onSpecialistUpdated:
+                                                                                (
+                                                                                  User specialist,
+                                                                                ) => context
+                                                                                    .read<
+                                                                                      SpecialistsManagementCubit
+                                                                                    >()
+                                                                                    .updateSpecialist(
+                                                                                      specialist,
                                                                                     ),
-                                                                                  ],
-                                                                            ),
-                                                                            child: SvgPicture.asset(
-                                                                              AppStrings.crown,
-                                                                              height: 15,
-                                                                              width: 15,
-                                                                            ),
                                                                           ),
-                                                                        )
-                                                                      : kEmptyWidget,
-                                                                ],
-                                                              );
-                                                            },
-                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                      specialist.roles.any(
+                                                                            (
+                                                                              UserRole
+                                                                              r,
+                                                                            ) =>
+                                                                                r.value ==
+                                                                                'admin',
+                                                                          )
+                                                                          ? PositionedDirectional(
+                                                                              start: 25,
+                                                                              top: -8,
+                                                                              child: Container(
+                                                                                padding: const EdgeInsets.all(
+                                                                                  5,
+                                                                                ),
+                                                                                decoration: BoxDecoration(
+                                                                                  color: context.appColors.surface,
+                                                                                  shape: BoxShape.circle,
+                                                                                  boxShadow:
+                                                                                      <
+                                                                                        BoxShadow
+                                                                                      >[
+                                                                                        BoxShadow(
+                                                                                          color: context.appColors.inputBorder,
+                                                                                          blurRadius: 1,
+                                                                                          offset: const Offset(
+                                                                                            0,
+                                                                                            0,
+                                                                                          ),
+                                                                                        ),
+                                                                                      ],
+                                                                                ),
+                                                                                child: SvgPicture.asset(
+                                                                                  AppStrings.crown,
+                                                                                  height: 15,
+                                                                                  width: 15,
+                                                                                ),
+                                                                              ),
+                                                                            )
+                                                                          : kEmptyWidget,
+                                                                    ],
+                                                                  );
+                                                                },
+                                                              ),
+                                                            ),
+                                                      const SliverToBoxAdapter(
+                                                        child: SizedBox(
+                                                          height: 70,
                                                         ),
-                                                  const SliverToBoxAdapter(
-                                                    child: SizedBox(height: 70),
+                                                      ),
+                                                    ],
                                                   ),
-                                                ],
-                                              ),
-                                            ),
-                                      ),
+                                                ),
+                                          ).refreshOn(
+                                            key: StaleKey.specialists,
+                                            onRefresh: () => context
+                                                .read<
+                                                  SpecialistsManagementCubit
+                                                >()
+                                                .getAllSpecialists(),
+                                          ),
                                 ),
                           ),
                         ],

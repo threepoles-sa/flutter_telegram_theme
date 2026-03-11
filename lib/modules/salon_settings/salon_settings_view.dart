@@ -12,6 +12,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/app_shell_route_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -29,10 +30,11 @@ import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:three_poles_core_app/services/country_preferences_service.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
@@ -40,7 +42,9 @@ import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class SalonSettingsView extends StatefulWidget {
-  const SalonSettingsView({super.key});
+  const SalonSettingsView({super.key, this.highlightLocation = false});
+
+  final bool highlightLocation;
 
   @override
   State<SalonSettingsView> createState() => _SalonSettingsViewState();
@@ -324,7 +328,10 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                     padding: const EdgeInsets.only(top: 30, bottom: 120),
                     children: <Widget>[
                       // Salon identity (name, logo, location, commercial register)
-                      SalonDataCard(key: _salonDataCardKey),
+                      SalonDataCard(
+                        key: _salonDataCardKey,
+                        highlightLocation: widget.highlightLocation,
+                      ),
                       const SizedBox(height: 16),
 
                       // Salon settings list
@@ -721,11 +728,6 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                               AccountInformationCubit,
                               AccountInformationState
                             >(
-                              buildWhen:
-                                  (
-                                    AccountInformationState prev,
-                                    AccountInformationState curr,
-                                  ) => prev.requestStatus != curr.requestStatus,
                               builder:
                                   (
                                     BuildContext context,
@@ -799,6 +801,15 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                                 .saved_successfully
                                                 .tr(),
                                           );
+                                          // notify lists view
+                                          try {
+                                            final ListsCubit? listsCubit = GetIt
+                                                .I
+                                                .getSafe<ListsCubit>();
+                                            listsCubit?.refreshUserData();
+                                          } catch (_) {
+                                            // ignore errors
+                                          }
                                         }
                                       }
                                     },

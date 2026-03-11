@@ -10,6 +10,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -101,6 +103,15 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     currentUser = appServices.user ?? kNullUser;
   }
 
+  void _markReservationStale() {
+    if (GetIt.I.isRegistered<RefreshManager>()) {
+      GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+        StaleKey.home,
+        StaleKey.reservationManagement,
+      ]);
+    }
+  }
+
   Future<void> onCancel(BuildContext context) async {
     // Track cancel appointment button click
     _eventSender?.addEvent(AnalyticsEvent(_eventTags.cancelAppointmentClicked));
@@ -172,6 +183,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     message: message,
                                   ),
                                   (Reservation reservation) {
+                                    _markReservationStale();
                                     widget.onReservationUpdated?.call(
                                       reservation,
                                     );
@@ -251,6 +263,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           action: ReservationAction.confirm,
           onReservationCreated: (Reservation reservation) {
             cubit.init(id: reservation.id ?? '', reservation: reservation);
+            _markReservationStale();
             widget.onReservationUpdated?.call(reservation);
           },
         ),
@@ -311,6 +324,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           userSettingsCubit.state.userPreferences.defaultPaymentMethod,
       enableNearpayNotifier: enableNearpayNotifier,
       isEdit: true,
+      campaignDiscountAmount: reservation.campaignDiscountAmount,
       onConfirm: (BuildContext sheetContext, Tuple5<PaymentMethod, double, double, bool, bool> result) async {
         // Use a completer to control sheet closing and return flow result
         final Completer<bool> flowCompleter = Completer<bool>();
@@ -441,6 +455,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         id: completedReservation.id ?? '',
                       );
 
+                      _markReservationStale();
                       if (context.mounted &&
                           !context.read<ReservationDetailsCubit>().isClosed) {
                         widget.onReservationUpdated?.call(
@@ -508,6 +523,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                           id: completedReservation.id ?? '',
                         );
 
+                        _markReservationStale();
                         if (context.mounted &&
                             !context.read<ReservationDetailsCubit>().isClosed) {
                           widget.onReservationUpdated?.call(
@@ -533,6 +549,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                 context.showSuccessSnackBar(
                   message: LocaleKeys.reservation_confirmed.tr(),
                 );
+                _markReservationStale();
                 widget.onReservationUpdated?.call(reservation);
               }
 
@@ -628,6 +645,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
+    final ColorScheme colorScheme = appTheme.colorScheme;
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
 
@@ -1361,6 +1379,25 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                               ),
                                               isDark: getIsDark(),
                                             ),
+                                          if (reservation
+                                                  .campaignDiscountAmount >
+                                              0)
+                                            SimpleTableRow(
+                                              title: LocaleKeys
+                                                  .campaign_discount_amount
+                                                  .tr(),
+                                              valueWidget: MoneyText(
+                                                currency: currency,
+                                                value: -reservation
+                                                    .campaignDiscountAmount,
+                                                valueStyle: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                      color:
+                                                          colorScheme.tertiary,
+                                                    ),
+                                              ),
+                                              isDark: getIsDark(),
+                                            ),
                                           if (reservation.discount >
                                               0) ...<Widget>[
                                             SimpleTableRow(
@@ -1376,7 +1413,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                               title: LocaleKeys.discount.tr(),
                                               valueWidget: MoneyText(
                                                 currency: currency,
-                                                value: reservation.discount,
+                                                value: -reservation.discount,
                                               ),
                                               isDark: getIsDark(),
                                             ),

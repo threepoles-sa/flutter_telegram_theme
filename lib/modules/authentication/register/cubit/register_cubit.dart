@@ -18,6 +18,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/country_helper.dart';
+import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_flow_type.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
@@ -143,15 +144,16 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void validatePhoneNumber(String? phoneNumber) {
-    final int phoneNumberLength =
-        state.selectedCountry.intlCountry?.maxLength ?? 0;
-
-    final String? input = phoneNumber?.trim(); // Trim input
-    if (input == null || input.length != phoneNumberLength) {
-      emit(state.copyWith(isPhoneNumberValid: false, phoneNumber: input));
-    } else {
-      emit(state.copyWith(isPhoneNumberValid: true, phoneNumber: input));
-    }
+    final String? input = phoneNumber?.trim();
+    final String digits = PhoneFieldHelper.digitsOnly(
+      input ?? '',
+      state.selectedCountry.countryCode,
+    );
+    final bool valid = PhoneFieldHelper.isValid(
+      digits,
+      state.selectedCountry.countryCode,
+    );
+    emit(state.copyWith(isPhoneNumberValid: valid, phoneNumber: digits));
   }
 
   void setSelectedCountry(Country? country) =>

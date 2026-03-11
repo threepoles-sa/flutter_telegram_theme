@@ -104,7 +104,7 @@ class _InvoiceDataState extends State<InvoiceData>
   @override
   bool get wantKeepAlive => true;
 
-  Future<void> importFromContacts(BuildContext context, int phoneLength) async {
+  Future<void> importFromContacts(BuildContext context, String isoCode) async {
     try {
       await AppPermissionHelper.requestPermission(
         appPermission: AppPermission.contacts,
@@ -147,11 +147,11 @@ class _InvoiceDataState extends State<InvoiceData>
                   .replaceAll(RegExp(r'[^\d+]'), '')
                   .replaceAll('+', '');
 
-              String phone = fullPhoneNumber.toString();
-              // Truncate or extract last N digits if needed
-              if (phoneLength > 0 && phone.length > phoneLength) {
-                phone = phone.substring(phone.length - phoneLength);
-              }
+              // Default: extract NSN using the currently selected country
+              String phone = PhoneFieldHelper.extractNsn(
+                fullPhoneNumber,
+                isoCode,
+              );
 
               final intl_countries.Country? selectedCountry = intl_countries
                   .countries
@@ -168,18 +168,17 @@ class _InvoiceDataState extends State<InvoiceData>
                   selectedCountry.dialCode,
                 );
 
-                // Extract the phone length from the selected country
-                final int phoneLength =
-                    parsedCountry?.intlCountry?.maxLength ?? 0;
-                phone = fullPhoneNumber.toString();
-                if (phoneLength > 0 && phone.length > phoneLength) {
-                  phone = phone.substring(phone.length - phoneLength);
-                }
-
-                if (parsedCountry != null && context.mounted) {
-                  context.read<NewPurchaseCubit>().setSupplierDialCode(
-                    parsedCountry,
+                if (parsedCountry != null) {
+                  phone = PhoneFieldHelper.extractNsn(
+                    fullPhoneNumber,
+                    parsedCountry.countryCode,
                   );
+
+                  if (context.mounted) {
+                    context.read<NewPurchaseCubit>().setSupplierDialCode(
+                      parsedCountry,
+                    );
+                  }
                 }
               }
 
@@ -432,11 +431,7 @@ class _InvoiceDataState extends State<InvoiceData>
                                         ? null
                                         : () => importFromContacts(
                                             context,
-                                            state
-                                                    .selectedCountry
-                                                    .intlCountry
-                                                    ?.maxLength ??
-                                                0,
+                                            state.selectedCountry.countryCode,
                                           ),
                                     child: Row(
                                       spacing: 8,
@@ -614,14 +609,10 @@ class _InvoiceDataState extends State<InvoiceData>
                                       current.selectedSupplier?.phoneNumber ||
                                   previous.suppliers != current.suppliers,
                           builder: (BuildContext context, NewPurchaseState state) {
-                            final intl_countries.Country?
-                            selectedCountrySettings =
-                                state.selectedCountry.intlCountry;
                             return CustomAutoCompleteTextField<Supplier?>(
                               // autoCompleteFieldKey: autoCompleteFieldKey,
                               enabled: !state.requestStatus.isLoading,
-                              maxLength:
-                                  selectedCountrySettings?.maxLength ?? 0,
+                              maxLength: PhoneFieldHelper.maxLength,
                               errorText: LocaleKeys.add_supplier_phone_number
                                   .tr(),
                               controller: supplierPhoneController,
@@ -641,18 +632,14 @@ class _InvoiceDataState extends State<InvoiceData>
                               focusNode: widget.supplierPhoneFocusNode,
                               textInputAction: TextInputAction.next,
                               keyboardType: TextInputType.phone,
-                              inputFormatters: <TextInputFormatter>[
-                                ...kPhoneNumberFormatter,
-                                PhonePasteFormatter(
-                                  dialCode: state.selectedCountry.phoneCode,
-                                ),
-                              ],
+                              inputFormatters: PhoneFieldHelper.getFormatters(
+                                state.selectedCountry.countryCode,
+                              ),
                               validator: (String? value) =>
-                                  FormValidator.phoneNumber(
-                                    length:
-                                        selectedCountrySettings?.maxLength ?? 0,
-                                    value: supplierPhoneController.text,
-                                    message: LocaleKeys
+                                  PhoneFieldHelper.validate(
+                                    value: value,
+                                    isoCode: state.selectedCountry.countryCode,
+                                    errorMessage: LocaleKeys
                                         .you_must_enter_the_phone_number_correctly
                                         .tr(),
                                   ),

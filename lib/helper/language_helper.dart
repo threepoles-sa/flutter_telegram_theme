@@ -7,7 +7,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 
 final class LanguageHelper {
   LanguageHelper._();

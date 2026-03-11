@@ -196,13 +196,14 @@ class BorderlessTextField extends StatelessWidget {
                               onTapOutside: (PointerDownEvent details) =>
                                   FocusScope.of(context).unfocus(),
                               style:
+                                 
                                   style ??
                                   (useOnboardingTheme
                                       ? context.textTheme.bodyLarge?.copyWith(
-                                          color: context
+                                            color: context
                                               .appColors
                                               .onOnboardingCard,
-                                        )
+                                          )
                                       : null),
                               decoration:
                                   inputDecoration ??

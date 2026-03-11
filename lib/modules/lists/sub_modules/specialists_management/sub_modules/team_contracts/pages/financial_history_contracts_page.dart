@@ -590,25 +590,28 @@ class _FinancialHistoryContractsPageState
                     horizontal: 12,
                   ),
                   child: ElevatedButton(
-                    onPressed: () => user != null
-                        ? context.appRouter.push(
-                            NewContractRoute(
-                              specialistId: user.id ?? '',
-                              user: user,
-                              onContractAdded: (Contract? newContract) async {
-                                if (widget.isInFinancialHistoryView) {
-                                  await context
-                                      .read<FinancialHistoryCubit>()
-                                      .initData();
-                                }
+                    onPressed: () => PremiumHelper.wrapMethodWithPremium(
+                      context: context,
+                      () => user != null
+                          ? context.appRouter.push(
+                              NewContractRoute(
+                                specialistId: user.id ?? '',
+                                user: user,
+                                onContractAdded: (Contract? newContract) async {
+                                  if (widget.isInFinancialHistoryView) {
+                                    await context
+                                        .read<FinancialHistoryCubit>()
+                                        .initData();
+                                  }
 
-                                if (newContract != null) {
-                                  widget.onContractAdded?.call(newContract);
-                                }
-                              },
-                            ),
-                          )
-                        : _showSpecialistSelectionSheet(context, state),
+                                  if (newContract != null) {
+                                    widget.onContractAdded?.call(newContract);
+                                  }
+                                },
+                              ),
+                            )
+                          : _showSpecialistSelectionSheet(context, state),
+                    ),
                     child: Text(LocaleKeys.add_contract.tr()),
                   ),
                 ),
@@ -629,7 +632,10 @@ class _FinancialHistoryContractsPageState
         .toList();
 
     if (activeSpecialists.isEmpty) {
-      CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
+      CustomSnackBar.error(
+        context,
+        message: LocaleKeys.you_have_no_active_team_members.tr(),
+      );
       return;
     }
 

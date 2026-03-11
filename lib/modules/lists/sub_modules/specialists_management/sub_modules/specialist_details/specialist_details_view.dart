@@ -11,6 +11,8 @@ import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -80,6 +82,10 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
   final AppServices appServices = GetIt.I<AppServices>();
   late Salon salon;
   late User currentUser;
+
+  // store the cubit so we can access it from anywhere in the state
+  late SpecialistDetailsCubit _detailsCubit;
+
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
     action: FunctionAction.other,
     showSheet: true,
@@ -91,6 +97,18 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
     super.initState();
     salon = appServices.salon ?? kNullSalon;
     currentUser = appServices.user ?? kNullUser;
+  }
+
+  Future<void> _onRefreshContracts() async {
+    if (mounted) {
+      await _detailsCubit.getContracts();
+    }
+  }
+
+  Future<void> _onRefreshIncentives() async {
+    if (mounted) {
+      await _detailsCubit.getIncentives();
+    }
   }
 
   void _showDeleteIncentiveConfirmation({
@@ -147,25 +165,23 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                         }
 
                         setState(() => isLoading = true);
-                        context
-                            .read<SpecialistDetailsCubit>()
-                            .cancelIncentive(incentive)
-                            .then((Either<String, Incentive> value) {
-                              setState(() => isLoading = false);
-                              return value.fold(
-                                (String l) {
-                                  CustomSnackBar.error(context, message: l);
-                                },
-                                (Incentive r) {
-                                  CustomSnackBar.successful(
-                                    context,
-                                    message: LocaleKeys.successfully_confirmed
-                                        .tr(),
-                                  );
-                                  Navigator.of(sheetContext).pop();
-                                },
+                        _detailsCubit.cancelIncentive(incentive).then((
+                          Either<String, Incentive> value,
+                        ) {
+                          setState(() => isLoading = false);
+                          return value.fold(
+                            (String l) {
+                              CustomSnackBar.error(context, message: l);
+                            },
+                            (Incentive r) {
+                              CustomSnackBar.successful(
+                                context,
+                                message: LocaleKeys.successfully_confirmed.tr(),
                               );
-                            });
+                              Navigator.of(sheetContext).pop();
+                            },
+                          );
+                        });
                       },
                     ),
                   ),
@@ -261,23 +277,22 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                           return;
                         }
                         setState(() => isLoading = true);
-                        context
-                            .read<SpecialistDetailsCubit>()
-                            .deleteCurrentContract()
-                            .then((String? error) {
-                              setState(() => isLoading = false);
+                        _detailsCubit.deleteCurrentContract().then((
+                          String? error,
+                        ) {
+                          setState(() => isLoading = false);
 
-                              if (error != null) {
-                                CustomSnackBar.error(context, message: error);
-                              } else {
-                                context.showSuccessSnackBar(
-                                  message: LocaleKeys
-                                      .contract_cancelled_successfully
-                                      .tr(),
-                                );
-                                Navigator.of(sheetContext).pop();
-                              }
-                            });
+                          if (error != null) {
+                            CustomSnackBar.error(context, message: error);
+                          } else {
+                            context.showSuccessSnackBar(
+                              message: LocaleKeys
+                                  .contract_cancelled_successfully
+                                  .tr(),
+                            );
+                            Navigator.of(sheetContext).pop();
+                          }
+                        });
                       },
                     ),
                   ),
@@ -334,14 +349,17 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
         body: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
             BlocProvider<SpecialistDetailsCubit>(
-              create: (BuildContext context) => SpecialistDetailsCubit(
-                UserRepository(
-                  userId: appServices.user?.id ?? '',
-                  salonId: salon.id ?? '',
-                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                ),
-                specialist: widget.specialist,
-              ),
+              create: (BuildContext context) {
+                _detailsCubit = SpecialistDetailsCubit(
+                  UserRepository(
+                    userId: appServices.user?.id ?? '',
+                    salonId: salon.id ?? '',
+                    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                  ),
+                  specialist: widget.specialist,
+                );
+                return _detailsCubit;
+              },
             ),
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
@@ -557,19 +575,29 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                   >()
                                                   .state
                                                   .specialist,
-                                              onSpecialistUpdated:
-                                                  (User updatedUser) {
-                                                    context
-                                                        .read<
-                                                          SpecialistDetailsCubit
-                                                        >()
-                                                        .updateSpecialist(
-                                                          specialist:
-                                                              updatedUser,
-                                                        );
-                                                    widget.onSpecialistUpdated
-                                                        ?.call(updatedUser);
-                                                  },
+                                              onSpecialistUpdated: (User updatedUser) {
+                                                context
+                                                    .read<
+                                                      SpecialistDetailsCubit
+                                                    >()
+                                                    .updateSpecialist(
+                                                      specialist: updatedUser,
+                                                    );
+                                                GetIt.I<RefreshManager>()
+                                                    .markMultipleStale(<
+                                                      StaleKey
+                                                    >[
+                                                      StaleKey.specialists,
+                                                      StaleKey.home,
+                                                      StaleKey.contracts,
+                                                      StaleKey
+                                                          .reservationManagement,
+                                                      StaleKey
+                                                          .purchasesManagement,
+                                                    ]);
+                                                widget.onSpecialistUpdated
+                                                    ?.call(updatedUser);
+                                              },
                                             ),
                                           );
                                         },
@@ -603,28 +631,26 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             return;
                                           }
 
-                                          PremiumHelper.wrapMethodWithPremium(() {
-                                            context.appRouter.push(
-                                              RoleEditingRoute(
-                                                specialist: state.specialist,
-                                                preselectedRoles:
-                                                    state.specialist.roles,
-                                                onRoleUpdated:
-                                                    (User updatedUser) {
-                                                      context
-                                                          .read<
-                                                            SpecialistDetailsCubit
-                                                          >()
-                                                          .updateSpecialist(
-                                                            specialist:
-                                                                updatedUser,
-                                                          );
-                                                      widget.onSpecialistUpdated
-                                                          ?.call(updatedUser);
-                                                    },
-                                              ),
-                                            );
-                                          }, context: context);
+                                          context.appRouter.push(
+                                            RoleEditingRoute(
+                                              specialist: state.specialist,
+                                              preselectedRoles:
+                                                  state.specialist.roles,
+                                              onRoleUpdated:
+                                                  (User updatedUser) {
+                                                    context
+                                                        .read<
+                                                          SpecialistDetailsCubit
+                                                        >()
+                                                        .updateSpecialist(
+                                                          specialist:
+                                                              updatedUser,
+                                                        );
+                                                    widget.onSpecialistUpdated
+                                                        ?.call(updatedUser);
+                                                  },
+                                            ),
+                                          );
                                         },
                                       ),
                                   ],
@@ -778,11 +804,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                             ),
                           ),
 
-                        if (flavor.isNotProduction &&
-                            state.specialist.roles.contains(
-                              UserRole.specialist,
-                            ))
-                          kVerticalSpace,
+                        kVerticalSpace,
 
                         // Current contract
                         if (PermissionHelper.hasPermission(
@@ -844,6 +866,14 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                         detailsState.specialist,
                                                     onContractAdded:
                                                         (Contract contract) {
+                                                      GetIt.I<RefreshManager>()
+                                                          .markMultipleStale(<
+                                                            StaleKey
+                                                          >[
+                                                            StaleKey.contracts,
+                                                            StaleKey.home,
+                                                          ]);
+                                                      _onRefreshContracts();
                                                           context.showSuccessSnackBar(
                                                             message: LocaleKeys
                                                                 .updated_successfully
@@ -889,26 +919,28 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                         ),
                                         label: LocaleKeys.history.tr(),
                                         onPressed: () {
-                                          if (!isFunctionActionAccessible()) {
-                                            return;
-                                          }
-                                          appRouter.push(
-                                            FinancialHistoryContractsStandaloneRoute(
-                                              user: detailsState.specialist,
+                                          PremiumHelper.wrapMethodWithPremium(
+                                            context: context,
+                                            () {
+                                              if (!isFunctionActionAccessible()) {
+                                                return;
+                                              }
+                                              appRouter.push(
+                                                FinancialHistoryContractsStandaloneRoute(
+                                                  user: detailsState.specialist,
 
-                                              onContractAdded: (Contract contract) {
-                                                // Update the details cubit and bubble up if needed
-                                                final SpecialistDetailsCubit
-                                                cubit = context
-                                                    .read<
-                                                      SpecialistDetailsCubit
-                                                    >();
-                                                cubit.addContract(contract);
-                                                widget.onContractAdded?.call(
-                                                  contract,
-                                                );
-                                              },
-                                            ),
+                                                  onContractAdded: (Contract contract) {
+                                                    // Update the details cubit and bubble up if needed
+                                                    // use stored reference instead of reading from context
+                                                    _detailsCubit.addContract(
+                                                      contract,
+                                                    );
+                                                    widget.onContractAdded
+                                                        ?.call(contract);
+                                                  },
+                                                ),
+                                              );
+                                            },
                                           );
                                         },
                                       ),
@@ -1005,17 +1037,33 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                               .add_incentive_or_deduction
                                               .tr(),
                                           onPressed: () async {
-                                            if (!isFunctionActionAccessible()) {
-                                              return;
-                                            }
-                                            await appRouter.push(
-                                              NewIncentiveRoute(
-                                                specialistId:
-                                                    detailsState
-                                                        .specialist
-                                                        .id ??
-                                                    '',
-                                              ),
+                                            PremiumHelper.wrapMethodWithPremium(
+                                              context: context,
+                                              () async {
+                                                if (!isFunctionActionAccessible()) {
+                                                  return;
+                                                }
+                                                await appRouter
+                                                    .push(
+                                                      NewIncentiveRoute(
+                                                        specialistId:
+                                                            detailsState
+                                                                .specialist
+                                                                .id ??
+                                                            '',
+                                                      ),
+                                                    )
+                                                    .then((dynamic _) {
+                                                      GetIt.I<RefreshManager>()
+                                                          .markMultipleStale(<
+                                                            StaleKey
+                                                          >[
+                                                            StaleKey.incentives,
+                                                            StaleKey.home,
+                                                          ]);
+                                                      _onRefreshIncentives();
+                                                    });
+                                              },
                                             );
                                           },
                                         ),

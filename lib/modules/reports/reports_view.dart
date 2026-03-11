@@ -10,6 +10,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -19,6 +20,8 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
+import 'package:salon_template/data/models/reports/campaign_stats.dart';
+import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -623,6 +626,11 @@ class _ReportsViewState extends State<ReportsView>
             create: (_) {
               final ReportsCubit cubit = ReportsCubit(
                 ReportRepository(
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                  salonId: appServices.salon?.id ?? '',
+                  userId: appServices.user?.id ?? '',
+                ),
+                CampaignRepository(
                   apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                   salonId: appServices.salon?.id ?? '',
                   userId: appServices.user?.id ?? '',

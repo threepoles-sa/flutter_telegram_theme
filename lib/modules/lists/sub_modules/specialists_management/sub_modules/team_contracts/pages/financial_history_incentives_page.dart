@@ -380,25 +380,32 @@ class _FinancialHistoryIncentivesPageState
                       ),
                       child: ElevatedButton(
                         onPressed: () async {
-                          if (!appServices.isFunctionAccessible(
-                            action: FunctionAction.other,
-                            showSheet: true,
+                          PremiumHelper.wrapMethodWithPremium(
                             context: context,
-                          )) {
-                            return;
-                          }
+                            () {
+                              if (!appServices.isFunctionAccessible(
+                                action: FunctionAction.other,
+                                showSheet: true,
+                                context: context,
+                              )) {
+                                return;
+                              }
 
-                          await context.appRouter.push(
-                            NewIncentiveRoute(
-                              onIncentiveAdded: (Incentive? incentive) {
-                                if (incentive != null) {
-                                  widget.onIncentiveUpdated?.call(incentive);
-                                  context
-                                      .read<FinancialHistoryCubit>()
-                                      .initData();
-                                }
-                              },
-                            ),
+                              context.appRouter.push(
+                                NewIncentiveRoute(
+                                  onIncentiveAdded: (Incentive? incentive) {
+                                    if (incentive != null) {
+                                      widget.onIncentiveUpdated?.call(
+                                        incentive,
+                                      );
+                                      context
+                                          .read<FinancialHistoryCubit>()
+                                          .initData();
+                                    }
+                                  },
+                                ),
+                              );
+                            },
                           );
                         },
                         child: Text(LocaleKeys.add_incentive_or_deduction.tr()),

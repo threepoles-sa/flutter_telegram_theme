@@ -57,3 +57,4 @@ app.*.map.json
 # Xcode related
 /ios/build/
 android/.kotlin/
+android/build/reports/problems/problems-report.html

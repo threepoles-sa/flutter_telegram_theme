@@ -21,6 +21,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/premium_helper.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/role_editing/role_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/users_to_organization_join_requests/cubit/users_to_organization_join_requests_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/platform_message_card.dart';
@@ -30,7 +31,6 @@ import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/models/invitations/invitation_request_response.dart';
-import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -172,154 +172,37 @@ class _UsersToOrganizationJoinRequestsViewState
     await CustomBottomSheet.show(
       context,
       title: LocaleKeys.assign_role_title.tr(),
-      height: 520,
-      widget: (BuildContext sheetContext) =>
-          BlocBuilder<AvailableRolesCubit, AvailableRolesState>(
-            builder: (BuildContext context, AvailableRolesState rolesState) {
-              if (rolesState.isLoading) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
+      height: 800,
+      widget: (BuildContext sheetContext) => RoleEditingView(
+        specialist: user,
+        preselectedRoles: user.roles,
+        pickOnly: true,
+        onRoleUpdated: (User updatedUser) async {
+          final UserRepository userRepository = UserRepository(
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            salonId: salonId,
+            userId: currentUserId,
+          );
 
-              if (rolesState.requestStatus.isFailure) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    rolesState.errorMessage ?? LocaleKeys.error.tr(),
-                    style: sheetContext.textTheme.bodyMedium?.copyWith(
-                      color: kRedColor,
-                    ),
-                  ),
-                );
-              }
+          final Either<ApiException, void> result = await userRepository
+              .setUserRole(userId: targetUserId, roles: updatedUser.roles);
 
-              final List<UserRole> roles = rolesState.roles.isNotEmpty
-                  ? rolesState.roles
-                  : <UserRole>[
-                      const UserRole(value: 'specialist', name: 'specialist'),
-                    ];
+          if (!mounted) {
+            return;
+          }
 
-              if (roles.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(LocaleKeys.there_is_no_data.tr()),
-                );
-              }
-
-              UserRole? selectedRole;
-              bool isSaving = false;
-
-              return StatefulBuilder(
-                builder: (BuildContext context, StateSetter setState) {
-                  selectedRole ??= roles.first;
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        LocaleKeys.assign_role_message.tr(),
-                        style: sheetContext.textTheme.bodyLarge,
-                      ),
-                      kGap10,
-                      ...roles.map(
-                        (UserRole role) => RadioListTile<UserRole>(
-                          value: role,
-                          groupValue: selectedRole,
-                          onChanged: isSaving
-                              ? null
-                              : (UserRole? value) => setState(() {
-                                  selectedRole = value;
-                                }),
-                          title: Text(
-                            role.name.isNotEmpty == true
-                                ? role.name
-                                : role.value,
-                          ),
-                        ),
-                      ),
-                      kGap10,
-                      Row(
-                        spacing: 12,
-                        children: <Widget>[
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: isSaving
-                                  ? null
-                                  : () => Navigator.of(sheetContext).maybePop(),
-                              child: Text(LocaleKeys.cancel.tr()),
-                            ),
-                          ),
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: isSaving
-                                  ? null
-                                  : () async {
-                                      if (selectedRole == null) {
-                                        sheetContext.showErrorSnackBar(
-                                          message: LocaleKeys
-                                              .please_select_a_role_for_member
-                                              .tr(),
-                                        );
-                                        return;
-                                      }
-                                      setState(() => isSaving = true);
-                                      final UserRepository userRepository =
-                                          UserRepository(
-                                            apiBaseHelper:
-                                                GetIt.I<ApiBaseHelper>(),
-                                            salonId: salonId,
-                                            userId: currentUserId,
-                                          );
-
-                                      final Either<ApiException, void> result =
-                                          await userRepository.setUserRole(
-                                            userId: targetUserId,
-                                            roles: <UserRole>[selectedRole!],
-                                          );
-
-                                      if (!sheetContext.mounted) {
-                                        return;
-                                      }
-
-                                      result.fold(
-                                        (ApiException l) {
-                                          sheetContext.showErrorSnackBar(
-                                            message: l.message,
-                                          );
-                                          setState(() => isSaving = false);
-                                        },
-                                        (_) {
-                                          sheetContext.showSuccessSnackBar(
-                                            message: LocaleKeys
-                                                .role_updated_successfully
-                                                .tr(),
-                                          );
-                                          Navigator.of(sheetContext).maybePop();
-                                        },
-                                      );
-                                    },
-                              child: isSaving
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: kWhiteColor,
-                                      ),
-                                    )
-                                  : Text(LocaleKeys.assign_role_confirm.tr()),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                },
+          result.fold(
+            (ApiException l) {
+              context.showErrorSnackBar(message: l.message);
+            },
+            (_) {
+              context.showSuccessSnackBar(
+                message: LocaleKeys.role_updated_successfully.tr(),
               );
             },
-          ),
+          );
+        },
+      ),
     );
   }
 

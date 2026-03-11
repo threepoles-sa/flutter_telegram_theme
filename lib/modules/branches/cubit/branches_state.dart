@@ -5,6 +5,7 @@ class BranchesState extends Equatable {
   final RequestStatus searchRequestStatus;
   final List<Organization>? organizations;
   final List<Organization>? filteredOrganizations;
+  final Organization? activeOrganization;
   final String searchQuery;
   final String? errorMessage;
   final String? expandedOrganizationId;
@@ -22,12 +23,14 @@ class BranchesState extends Equatable {
 
   /// The fetched invitation response that is currently being processed (e.g. user just accepted/declined an invite and we're waiting for API response). This is used to show a loading state on the specific invitation card in the UI.
   final InvitationRequest? pendingInvitationResponse;
+  final Map<String, bool> trialAvailabilityByOrganizationId;
 
   const BranchesState({
     this.status = RequestStatus.initial,
     this.searchRequestStatus = RequestStatus.initial,
     this.organizations,
     this.filteredOrganizations,
+    this.activeOrganization,
     this.searchQuery = '',
     this.errorMessage,
     this.expandedOrganizationId,
@@ -39,6 +42,7 @@ class BranchesState extends Equatable {
     this.isAcceptingInvitation = false,
     this.isRejectingInvitation = false,
     this.pendingInvitationResponse,
+    this.trialAvailabilityByOrganizationId = const <String, bool>{},
   });
 
   BranchesState copyWith({
@@ -46,6 +50,7 @@ class BranchesState extends Equatable {
     RequestStatus? searchRequestStatus,
     List<Organization>? organizations,
     List<Organization>? filteredOrganizations,
+    Organization? activeOrganization,
     String? searchQuery,
     String? errorMessage,
     bool clearErrorMessage = false,
@@ -59,11 +64,13 @@ class BranchesState extends Equatable {
     bool? isAcceptingInvitation,
     bool? isRejectingInvitation,
     InvitationRequest? pendingInvitationResponse,
+    Map<String, bool>? trialAvailabilityByOrganizationId,
   }) => BranchesState(
     status: status ?? this.status,
     searchRequestStatus: searchRequestStatus ?? this.searchRequestStatus,
     organizations: organizations ?? this.organizations,
     filteredOrganizations: filteredOrganizations ?? this.filteredOrganizations,
+    activeOrganization: activeOrganization ?? this.activeOrganization,
     searchQuery: searchQuery ?? this.searchQuery,
     errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
     expandedOrganizationId:
@@ -79,6 +86,9 @@ class BranchesState extends Equatable {
     isRejectingInvitation: isRejectingInvitation ?? this.isRejectingInvitation,
     pendingInvitationResponse:
         pendingInvitationResponse ?? this.pendingInvitationResponse,
+    trialAvailabilityByOrganizationId:
+        trialAvailabilityByOrganizationId ??
+        this.trialAvailabilityByOrganizationId,
   );
 
   @override
@@ -87,6 +97,7 @@ class BranchesState extends Equatable {
     searchRequestStatus,
     organizations,
     filteredOrganizations,
+    activeOrganization,
     searchQuery,
     errorMessage,
     expandedOrganizationId,
@@ -98,5 +109,6 @@ class BranchesState extends Equatable {
     isAcceptingInvitation,
     isRejectingInvitation,
     pendingInvitationResponse,
+    trialAvailabilityByOrganizationId,
   ];
 }

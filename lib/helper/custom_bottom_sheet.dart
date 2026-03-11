@@ -421,6 +421,7 @@ class CustomBottomSheet {
     ValueNotifier<bool?>? enableNearpayNotifier,
 
     PaymentMethod? defaultPaymentMethod,
+    double campaignDiscountAmount = 0,
     Future<bool> Function(
       BuildContext,
       Tuple5<PaymentMethod, double, double, bool, bool>,
@@ -454,8 +455,17 @@ class CustomBottomSheet {
     final FocusNode creditFocusNode = FocusNode();
     final FocusNode cashFocusNode = FocusNode();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    double cash = selectedPaymentMethod.isCash ? actualPrice : 0;
-    double credit = selectedPaymentMethod.isCredit ? actualPrice : 0;
+    // Determine the effective amount that needs to be paid after applying any
+    // campaign discount. This value is used for initializing fields and for
+    // all validation/auto-fill logic. We keep `actualPrice` unchanged since it
+    // represents the base price that is shown in the UI, but every calculation
+    // below should operate against `priceCap`.
+    final double priceCap = (actualPrice - campaignDiscountAmount).clamp(
+      0.0,
+      actualPrice,
+    );
+    double cash = selectedPaymentMethod.isCash ? priceCap : 0;
+    double credit = selectedPaymentMethod.isCredit ? priceCap : 0;
     bool useNearpay = true; // NFC payment (Smart Pay)
     bool isRetrying = false;
 
@@ -786,583 +796,647 @@ class CustomBottomSheet {
       context,
       title: LocaleKeys.payment_method.tr(),
       height: 800,
-      widget: (BuildContext sheetContext) => StatefulBuilder(
-        builder: (BuildContext context, setState) {
-          // ensure focus listeners are attached once for select-all-on-focus behavior
-          attachFocusListeners();
+      widget: (BuildContext sheetContext) {
+        final ThemeData appTheme = context.appTheme;
+        final TextTheme textTheme = appTheme.textTheme;
+        final ColorScheme colorScheme = appTheme.colorScheme;
 
-          // Listen to enableNearpayNotifier for dynamic updates (attach once)
-          if (enableNearpayNotifier != null && !listenerAttached) {
-            listenerAttached = true;
-            enableNearpayNotifier.addListener(() {
-              setState(() {
-                if (enableNearpayNotifier.value != null) {
-                  showNearpay = enableNearpayNotifier.value!;
-                }
+        return StatefulBuilder(
+          builder: (BuildContext context, setState) {
+            // ensure focus listeners are attached once for select-all-on-focus behavior
+            attachFocusListeners();
+
+            // Listen to enableNearpayNotifier for dynamic updates (attach once)
+            if (enableNearpayNotifier != null && !listenerAttached) {
+              listenerAttached = true;
+              enableNearpayNotifier.addListener(() {
+                setState(() {
+                  if (enableNearpayNotifier.value != null) {
+                    showNearpay = enableNearpayNotifier.value!;
+                  }
+                });
               });
-            });
-            // Update initial value from notifier if provided (not null)
-            if (enableNearpayNotifier.value != null) {
-              showNearpay = enableNearpayNotifier.value!;
+              // Update initial value from notifier if provided (not null)
+              if (enableNearpayNotifier.value != null) {
+                showNearpay = enableNearpayNotifier.value!;
+              }
             }
-          }
 
-          return Column(
-            children: <Widget>[
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.only(top: 30, bottom: 20),
-                  physics: const BouncingScrollPhysics(),
-                  children: <Widget>[
-                    // Smart Pay section (show shimmer when loading, actual content when loaded)
-                    AnimatedSize(
-                      duration: kAnimationDuration,
-                      curve: Curves.easeInOut,
-                      alignment: Alignment.topCenter,
-                      child: showNearpay
-                          ? Column(
-                              children: <Widget>[
-                                _SmartPayWidget(
-                                  enableNearpayNotifier: enableNearpayNotifier,
-                                  selectedPaymentMethod: selectedPaymentMethod,
-                                  credit: credit,
-                                  useNearpay: useNearpay,
-                                  isLoading: isLoading,
-                                  onToggle: (bool value) {
-                                    setState(() => useNearpay = value);
-                                    if (reservationId != null) {
-                                      eventSender?.addEvent(
-                                        AnalyticsEvent(
-                                          value
-                                              ? eventTags
-                                                    .enableShareekPayClicked
-                                              : eventTags
-                                                    .disableShareekPayClicked,
-                                        ),
+            // precompute some payment summary values to avoid repeating calculations
+            final double totalPaid = cash + credit;
+            final double remaining = actualPrice - totalPaid;
+            final double discountValue = totalPaid > actualPrice
+                ? totalPaid
+                : remaining > 0
+                ? -remaining
+                : remaining;
+
+            return Column(
+              children: <Widget>[
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.only(top: 30, bottom: 20),
+                    physics: const BouncingScrollPhysics(),
+                    children: <Widget>[
+                      // Smart Pay section (show shimmer when loading, actual content when loaded)
+                      AnimatedSize(
+                        duration: kAnimationDuration,
+                        curve: Curves.easeInOut,
+                        alignment: Alignment.topCenter,
+                        child: showNearpay
+                            ? Column(
+                                children: <Widget>[
+                                  _SmartPayWidget(
+                                    enableNearpayNotifier:
+                                        enableNearpayNotifier,
+                                    selectedPaymentMethod:
+                                        selectedPaymentMethod,
+                                    credit: credit,
+                                    useNearpay: useNearpay,
+                                    isLoading: isLoading,
+                                    onToggle: (bool value) {
+                                      setState(() => useNearpay = value);
+                                      if (reservationId != null) {
+                                        eventSender?.addEvent(
+                                          AnalyticsEvent(
+                                            value
+                                                ? eventTags
+                                                      .enableShareekPayClicked
+                                                : eventTags
+                                                      .disableShareekPayClicked,
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  ),
+                                  kGap30,
+                                ],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10.0),
+                        child: Column(
+                          spacing: 12,
+                          children: PaymentMethod.values.map((
+                            PaymentMethod paymentMethod,
+                          ) {
+                            final bool isSelected =
+                                selectedPaymentMethod == paymentMethod;
+                            return AnimatedContainer(
+                              duration: kAnimationDuration,
+                              curve: Curves.easeInOut,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? kPrimaryColor
+                                      : kDarkWhiteColor400,
+                                  width: 1,
+                                ),
+                                color: isSelected
+                                    ? kPrimaryColor.withOpacity(0.1)
+                                    : Colors.transparent,
+                              ),
+                              child: ListTile(
+                                leading: AnimatedOpacity(
+                                  duration: kFastAnimationDuration,
+                                  opacity: isSelected ? 1.0 : 0.6,
+                                  child: Icon(
+                                    paymentMethod.icon,
+                                    color: isSelected
+                                        ? kPrimaryColor
+                                        : kDarkWhiteColor500,
+                                  ),
+                                ),
+                                title: Text(
+                                  paymentMethod.name.tr(),
+                                  style: context.textTheme.titleMedium
+                                      ?.copyWith(
+                                        color: isSelected
+                                            ? kPrimaryColor
+                                            : kDarkWhiteColor500,
+                                      ),
+                                ),
+                                trailing: OutlineRadioButton<PaymentMethod>(
+                                  value: paymentMethod,
+                                  groupValue: selectedPaymentMethod,
+                                  onChanged: (PaymentMethod? paymentMethod) {
+                                    if (isLoading) {
+                                      return;
+                                    }
+                                    if (paymentMethod != null) {
+                                      setState(
+                                        () =>
+                                            changePaymentMethod(paymentMethod),
                                       );
                                     }
                                   },
                                 ),
-                                kGap30,
-                              ],
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10.0),
-                      child: Column(
-                        spacing: 12,
-                        children: PaymentMethod.values.map((
-                          PaymentMethod paymentMethod,
-                        ) {
-                          final bool isSelected =
-                              selectedPaymentMethod == paymentMethod;
-                          return AnimatedContainer(
-                            duration: kAnimationDuration,
-                            curve: Curves.easeInOut,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: isSelected
-                                    ? kPrimaryColor
-                                    : kDarkWhiteColor400,
-                                width: 1,
+                                onTap: isLoading
+                                    ? null
+                                    : () => setState(
+                                        () =>
+                                            changePaymentMethod(paymentMethod),
+                                      ),
                               ),
-                              color: isSelected
-                                  ? kPrimaryColor.withOpacity(0.1)
-                                  : Colors.transparent,
-                            ),
-                            child: ListTile(
-                              leading: AnimatedOpacity(
-                                duration: kFastAnimationDuration,
-                                opacity: isSelected ? 1.0 : 0.6,
-                                child: Icon(
-                                  paymentMethod.icon,
-                                  color: isSelected
-                                      ? kPrimaryColor
-                                      : kDarkWhiteColor500,
-                                ),
-                              ),
-                              title: Text(
-                                paymentMethod.name.tr(),
-                                style: context.textTheme.titleMedium?.copyWith(
-                                  color: isSelected
-                                      ? kPrimaryColor
-                                      : kDarkWhiteColor500,
-                                ),
-                              ),
-                              trailing: OutlineRadioButton<PaymentMethod>(
-                                value: paymentMethod,
-                                groupValue: selectedPaymentMethod,
-                                onChanged: (PaymentMethod? paymentMethod) {
-                                  if (isLoading) {
-                                    return;
-                                  }
-                                  if (paymentMethod != null) {
-                                    setState(
-                                      () => changePaymentMethod(paymentMethod),
-                                    );
-                                  }
-                                },
-                              ),
-                              onTap: isLoading
-                                  ? null
-                                  : () => setState(
-                                      () => changePaymentMethod(paymentMethod),
-                                    ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16.0),
-                      child: InfoCard(
-                        bodyPadding: EdgeInsets.zero,
-                        title: Text(LocaleKeys.details.tr()),
-                        body: Column(
-                          children: <Widget>[
-                            SimpleTableRow(
-                              title: (cash + credit) > actualPrice
-                                  ? 'Total Payment (Exceeds Price!)'
-                                  : LocaleKeys.discount.tr(),
-                              valueWidget: MoneyText(
-                                currency: currency,
-                                value: (cash + credit) > actualPrice
-                                    ? (cash + credit)
-                                    : actualPrice - (cash + credit),
-                              ),
-                            ),
-                            SimpleTableRow(
-                              title: LocaleKeys.actual_price.tr(),
-                              valueWidget: MoneyText(
-                                currency: currency,
-                                value: actualPrice,
-                              ),
-                              isDark: true,
-                            ),
-                          ],
+                            );
+                          }).toList(),
                         ),
                       ),
-                    ),
-                    Form(
-                      key: formKey,
-                      child: selectedPaymentMethod.isCashAndCredit
-                          ? Row(
-                              children: <Widget>[
-                                Expanded(
-                                  flex: 1,
-                                  child: BorderlessTextField(
-                                    readOnly: isLoading,
-                                    focusNode: cashFocusNode,
-                                    controller: cashController,
-                                    labelWidget: RichText(
-                                      text: TextSpan(
-                                        children: <InlineSpan>[
-                                          TextSpan(
-                                            text: LocaleKeys.cash.tr(),
-                                            style: context.textTheme.titleMedium
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
-                                          ),
-                                          kMandatoryField,
-                                          if (cashAutoFilled && !cashUserEdited)
-                                            TextSpan(
-                                              text:
-                                                  ' (${LocaleKeys.auto.tr()})',
-                                              style: context.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                    color: kPrimaryColor,
-                                                    fontStyle: FontStyle.italic,
-                                                  ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                    suffixWidget: MoneyText(
-                                      currency: currency,
-                                      value: null,
-                                      currencyStyle: context
-                                          .textTheme
-                                          .titleMedium
-                                          ?.copyWith(color: kDarkWhiteColor500),
-                                    ),
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
-                                    textInputAction: TextInputAction.next,
-                                    onEditingComplete: () {
-                                      // when done editing cash, if credit is empty auto-fill remaining
-                                      final double cashValue =
-                                          double.tryParse(
-                                            cashController.text,
-                                          ) ??
-                                          0;
 
-                                      // Ensure cash doesn't exceed actual price considering existing credit
-                                      final double maxCashAllowed =
-                                          (actualPrice - credit).clamp(
-                                            0.0,
-                                            actualPrice,
-                                          );
-                                      final double constrainedCashValue =
-                                          cashValue.clamp(0.0, maxCashAllowed);
-
-                                      setState(() {
-                                        cash = constrainedCashValue;
-                                        cashUserEdited = true;
-
-                                        // Update controller if value was constrained
-                                        if (constrainedCashValue != cashValue) {
-                                          cashController.text =
-                                              constrainedCashValue.toString();
-                                        }
-
-                                        if (creditController.text.isEmpty) {
-                                          credit =
-                                              (actualPrice -
-                                              constrainedCashValue);
-                                          creditController.text = credit
-                                              .toString();
-                                          creditAutoFilled = true;
-                                          creditUserEdited = false;
-                                        }
-                                      });
-                                      creditFocusNode.requestFocus();
-                                    },
-                                    onChanged: (String value) {
-                                      handleCashChange(value, setState);
-                                    },
-                                    inputFormatters: <TextInputFormatter>[
-                                      PriceInputFormatter(),
-                                    ],
-                                    validator: (String? value) {
-                                      final String? requiredError =
-                                          FormValidator.required(
-                                            value,
-                                            LocaleKeys.enter_total_cash_cost
-                                                .tr(),
-                                          );
-                                      if (requiredError != null) {
-                                        return requiredError;
-                                      }
-
-                                      // Check if total exceeds actual price
-                                      final double currentCash =
-                                          double.tryParse(value ?? '') ?? 0;
-                                      if (selectedPaymentMethod
-                                              .isCashAndCredit &&
-                                          (currentCash + credit) >
-                                              actualPrice) {
-                                        return LocaleKeys
-                                            .total_payment_cannot_exceed
-                                            .tr(
-                                              namedArgs: <String, String>{
-                                                'actualPrice': actualPrice
-                                                    .toString(),
-                                                'currency': currency,
-                                              },
-                                            );
-                                      }
-
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                                kHorizontalSpace,
-                                Expanded(
-                                  flex: 1,
-                                  child: BorderlessTextField(
-                                    readOnly: isLoading,
-                                    focusNode: creditFocusNode,
-                                    controller: creditController,
-                                    labelWidget: RichText(
-                                      text: TextSpan(
-                                        children: <InlineSpan>[
-                                          TextSpan(
-                                            text: LocaleKeys.credit.tr(),
-                                            style: context.textTheme.titleMedium
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
-                                          ),
-                                          kMandatoryField,
-                                          if (creditAutoFilled &&
-                                              !creditUserEdited)
-                                            TextSpan(
-                                              text:
-                                                  ' (${LocaleKeys.auto.tr()})',
-                                              style: context.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                    color: kPrimaryColor,
-                                                    fontStyle: FontStyle.italic,
-                                                  ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                    suffixWidget: MoneyText(
-                                      currency: currency,
-                                      value: null,
-                                      currencyStyle: context
-                                          .textTheme
-                                          .titleMedium
-                                          ?.copyWith(color: kDarkWhiteColor500),
-                                    ),
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
-                                    onEditingComplete: () {
-                                      final double creditValue =
-                                          double.tryParse(
-                                            creditController.text,
-                                          ) ??
-                                          0;
-
-                                      // Ensure credit doesn't exceed actual price considering existing cash
-                                      final double maxCreditAllowed =
-                                          (actualPrice - cash).clamp(
-                                            0.0,
-                                            actualPrice,
-                                          );
-                                      final double constrainedCreditValue =
-                                          creditValue.clamp(
-                                            0.0,
-                                            maxCreditAllowed,
-                                          );
-
-                                      setState(() {
-                                        credit = constrainedCreditValue;
-                                        creditUserEdited = true;
-
-                                        // Update controller if value was constrained
-                                        if (constrainedCreditValue !=
-                                            creditValue) {
-                                          creditController.text =
-                                              constrainedCreditValue.toString();
-                                        }
-
-                                        if (cashController.text.isEmpty) {
-                                          cash =
-                                              (actualPrice -
-                                              constrainedCreditValue);
-                                          cashController.text = cash.toString();
-                                          cashAutoFilled = true;
-                                          cashUserEdited = false;
-                                        }
-                                      });
-                                    },
-                                    onChanged: (String value) {
-                                      handleCreditChange(value, setState);
-                                    },
-                                    inputFormatters: <TextInputFormatter>[
-                                      PriceInputFormatter(),
-                                    ],
-                                    validator: (String? value) {
-                                      final String? requiredError =
-                                          FormValidator.required(
-                                            value,
-                                            LocaleKeys.enter_total_credit_cost
-                                                .tr(),
-                                          );
-                                      if (requiredError != null) {
-                                        return requiredError;
-                                      }
-
-                                      // Check if total exceeds actual price
-                                      final double currentCredit =
-                                          double.tryParse(value ?? '') ?? 0;
-                                      if (selectedPaymentMethod
-                                              .isCashAndCredit &&
-                                          (cash + currentCredit) >
-                                              actualPrice) {
-                                        return LocaleKeys
-                                            .total_payment_cannot_exceed
-                                            .tr(
-                                              namedArgs: <String, String>{
-                                                'actualPrice': actualPrice
-                                                    .toString(),
-                                                'currency': currency,
-                                              },
-                                            );
-                                      }
-
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                              ],
-                            )
-                          : BorderlessTextField(
-                              readOnly: isLoading,
-                              focusNode: selectedPaymentMethod.isCash
-                                  ? cashFocusNode
-                                  : creditFocusNode,
-                              controller: selectedPaymentMethod.isCash
-                                  ? cashController
-                                  : creditController,
-                              labelWidget: RichText(
-                                text: TextSpan(
-                                  children: <InlineSpan>[
-                                    TextSpan(
-                                      text: LocaleKeys.amount_paid.tr(),
-                                      style: context.textTheme.titleMedium
-                                          ?.copyWith(color: kDarkWhiteColor500),
-                                    ),
-                                    kMandatoryField,
-                                  ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        child: InfoCard(
+                          bodyPadding: EdgeInsets.zero,
+                          title: Text(LocaleKeys.details.tr()),
+                          body: Column(
+                            children: <Widget>[
+                              SimpleTableRow(
+                                title: totalPaid > priceCap
+                                    ? LocaleKeys.total_payment_exceeds_price
+                                          .tr()
+                                    : LocaleKeys.discount.tr(),
+                                valueWidget: MoneyText(
+                                  currency: currency,
+                                  value: discountValue,
                                 ),
                               ),
-                              onChanged: (String value) {
-                                final double priceValue =
-                                    double.tryParse(value) ?? 0;
-                                setState(() {
-                                  selectedPaymentMethod.isCash
-                                      ? cash = priceValue
-                                      : credit = priceValue;
-                                });
-                              },
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
+                              if (campaignDiscountAmount > 0)
+                                SimpleTableRow(
+                                  title: LocaleKeys.campaign_discount_amount
+                                      .tr(),
+                                  valueWidget: MoneyText(
+                                    currency: currency,
+                                    value: -campaignDiscountAmount,
+                                    valueStyle: textTheme.bodyLarge?.copyWith(
+                                      color: colorScheme.tertiary,
+                                    ),
                                   ),
-                              suffixWidget: MoneyText(
-                                currency: currency,
-                                value: null,
-                                currencyStyle: context.textTheme.titleMedium
-                                    ?.copyWith(color: kDarkWhiteColor500),
-                              ),
-                              inputFormatters: <TextInputFormatter>[
-                                PriceInputFormatter(),
-                                NumericalRangeFormatter(
-                                  min: 0,
-                                  max: actualPrice,
+                                  isDark: true,
                                 ),
-                              ],
-                              validator: (String? value) =>
-                                  FormValidator.required(
-                                    value,
+                              SimpleTableRow(
+                                title: LocaleKeys.actual_price.tr(),
+                                valueWidget: MoneyText(
+                                  currency: currency,
+                                  value: actualPrice,
+                                ),
+                                isDark: campaignDiscountAmount <= 0,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Form(
+                        key: formKey,
+                        child: selectedPaymentMethod.isCashAndCredit
+                            ? Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    flex: 1,
+                                    child: BorderlessTextField(
+                                      readOnly: isLoading,
+                                      focusNode: cashFocusNode,
+                                      controller: cashController,
+                                      labelWidget: RichText(
+                                        text: TextSpan(
+                                          children: <InlineSpan>[
+                                            TextSpan(
+                                              text: LocaleKeys.cash.tr(),
+                                              style: context
+                                                  .textTheme
+                                                  .titleMedium
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
+                                            kMandatoryField,
+                                            if (cashAutoFilled &&
+                                                !cashUserEdited)
+                                              TextSpan(
+                                                text:
+                                                    ' (${LocaleKeys.auto.tr()})',
+                                                style: context
+                                                    .textTheme
+                                                    .bodySmall
+                                                    ?.copyWith(
+                                                      color: kPrimaryColor,
+                                                      fontStyle:
+                                                          FontStyle.italic,
+                                                    ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                      suffixWidget: MoneyText(
+                                        currency: currency,
+                                        value: null,
+                                        currencyStyle: context
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                              color: kDarkWhiteColor500,
+                                            ),
+                                      ),
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      textInputAction: TextInputAction.next,
+                                      onEditingComplete: () {
+                                        // when done editing cash, if credit is empty auto-fill remaining
+                                        final double cashValue =
+                                            double.tryParse(
+                                              cashController.text,
+                                            ) ??
+                                            0;
+
+                                        // Ensure cash doesn't exceed actual price considering existing credit
+                                        final double maxCashAllowed =
+                                            (actualPrice - credit).clamp(
+                                              0.0,
+                                              actualPrice,
+                                            );
+                                        final double constrainedCashValue =
+                                            cashValue.clamp(
+                                              0.0,
+                                              maxCashAllowed,
+                                            );
+
+                                        setState(() {
+                                          cash = constrainedCashValue;
+                                          cashUserEdited = true;
+
+                                          // Update controller if value was constrained
+                                          if (constrainedCashValue !=
+                                              cashValue) {
+                                            cashController.text =
+                                                constrainedCashValue.toString();
+                                          }
+
+                                          if (creditController.text.isEmpty) {
+                                            credit =
+                                                (actualPrice -
+                                                constrainedCashValue);
+                                            creditController.text = credit
+                                                .toString();
+                                            creditAutoFilled = true;
+                                            creditUserEdited = false;
+                                          }
+                                        });
+                                        creditFocusNode.requestFocus();
+                                      },
+                                      onChanged: (String value) {
+                                        handleCashChange(value, setState);
+                                      },
+                                      inputFormatters: <TextInputFormatter>[
+                                        PriceInputFormatter(),
+                                      ],
+                                      validator: (String? value) {
+                                        final String? requiredError =
+                                            FormValidator.required(
+                                              value,
+                                              LocaleKeys.enter_total_cash_cost
+                                                  .tr(),
+                                            );
+                                        if (requiredError != null) {
+                                          return requiredError;
+                                        }
+
+                                        // Check if total exceeds actual price
+                                        final double currentCash =
+                                            double.tryParse(value ?? '') ?? 0;
+                                        if (selectedPaymentMethod
+                                                .isCashAndCredit &&
+                                            (currentCash + credit) >
+                                                actualPrice) {
+                                          return LocaleKeys
+                                              .total_payment_cannot_exceed
+                                              .tr(
+                                                namedArgs: <String, String>{
+                                                  'actualPrice': actualPrice
+                                                      .toString(),
+                                                  'currency': currency,
+                                                },
+                                              );
+                                        }
+
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                  kHorizontalSpace,
+                                  Expanded(
+                                    flex: 1,
+                                    child: BorderlessTextField(
+                                      readOnly: isLoading,
+                                      focusNode: creditFocusNode,
+                                      controller: creditController,
+                                      labelWidget: RichText(
+                                        text: TextSpan(
+                                          children: <InlineSpan>[
+                                            TextSpan(
+                                              text: LocaleKeys.credit.tr(),
+                                              style: context
+                                                  .textTheme
+                                                  .titleMedium
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
+                                            kMandatoryField,
+                                            if (creditAutoFilled &&
+                                                !creditUserEdited)
+                                              TextSpan(
+                                                text:
+                                                    ' (${LocaleKeys.auto.tr()})',
+                                                style: context
+                                                    .textTheme
+                                                    .bodySmall
+                                                    ?.copyWith(
+                                                      color: kPrimaryColor,
+                                                      fontStyle:
+                                                          FontStyle.italic,
+                                                    ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                      suffixWidget: MoneyText(
+                                        currency: currency,
+                                        value: null,
+                                        currencyStyle: context
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                              color: kDarkWhiteColor500,
+                                            ),
+                                      ),
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      onEditingComplete: () {
+                                        final double creditValue =
+                                            double.tryParse(
+                                              creditController.text,
+                                            ) ??
+                                            0;
+
+                                        // Ensure credit doesn't exceed actual price considering existing cash
+                                        final double maxCreditAllowed =
+                                            (actualPrice - cash).clamp(
+                                              0.0,
+                                              actualPrice,
+                                            );
+                                        final double constrainedCreditValue =
+                                            creditValue.clamp(
+                                              0.0,
+                                              maxCreditAllowed,
+                                            );
+
+                                        setState(() {
+                                          credit = constrainedCreditValue;
+                                          creditUserEdited = true;
+
+                                          // Update controller if value was constrained
+                                          if (constrainedCreditValue !=
+                                              creditValue) {
+                                            creditController.text =
+                                                constrainedCreditValue
+                                                    .toString();
+                                          }
+
+                                          if (cashController.text.isEmpty) {
+                                            cash =
+                                                (actualPrice -
+                                                constrainedCreditValue);
+                                            cashController.text = cash
+                                                .toString();
+                                            cashAutoFilled = true;
+                                            cashUserEdited = false;
+                                          }
+                                        });
+                                      },
+                                      onChanged: (String value) {
+                                        handleCreditChange(value, setState);
+                                      },
+                                      inputFormatters: <TextInputFormatter>[
+                                        PriceInputFormatter(),
+                                      ],
+                                      validator: (String? value) {
+                                        final String? requiredError =
+                                            FormValidator.required(
+                                              value,
+                                              LocaleKeys.enter_total_credit_cost
+                                                  .tr(),
+                                            );
+                                        if (requiredError != null) {
+                                          return requiredError;
+                                        }
+
+                                        // Check if total exceeds actual price
+                                        final double currentCredit =
+                                            double.tryParse(value ?? '') ?? 0;
+                                        if (selectedPaymentMethod
+                                                .isCashAndCredit &&
+                                            (cash + currentCredit) >
+                                                actualPrice) {
+                                          return LocaleKeys
+                                              .total_payment_cannot_exceed
+                                              .tr(
+                                                namedArgs: <String, String>{
+                                                  'actualPrice': actualPrice
+                                                      .toString(),
+                                                  'currency': currency,
+                                                },
+                                              );
+                                        }
+
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : BorderlessTextField(
+                                readOnly: isLoading,
+                                focusNode: selectedPaymentMethod.isCash
+                                    ? cashFocusNode
+                                    : creditFocusNode,
+                                controller: selectedPaymentMethod.isCash
+                                    ? cashController
+                                    : creditController,
+                                labelWidget: RichText(
+                                  text: TextSpan(
+                                    children: <InlineSpan>[
+                                      TextSpan(
+                                        text: LocaleKeys.amount_paid.tr(),
+                                        style: context.textTheme.titleMedium
+                                            ?.copyWith(
+                                              color: kDarkWhiteColor500,
+                                            ),
+                                      ),
+                                      kMandatoryField,
+                                    ],
+                                  ),
+                                ),
+                                onChanged: (String value) {
+                                  final double priceValue =
+                                      double.tryParse(value) ?? 0;
+                                  setState(() {
                                     selectedPaymentMethod.isCash
-                                        ? LocaleKeys.enter_total_cash_cost.tr()
-                                        : LocaleKeys.enter_total_credit_cost
-                                              .tr(),
+                                        ? cash = priceValue
+                                        : credit = priceValue;
+                                  });
+                                },
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                suffixWidget: MoneyText(
+                                  currency: currency,
+                                  value: null,
+                                  currencyStyle: context.textTheme.titleMedium
+                                      ?.copyWith(color: kDarkWhiteColor500),
+                                ),
+                                inputFormatters: <TextInputFormatter>[
+                                  PriceInputFormatter(),
+                                  NumericalRangeFormatter(
+                                    min: 0,
+                                    max: actualPrice,
                                   ),
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Confirm Button
-              SafeArea(
-                top: false,
-                bottom: true,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  child: Row(
-                    spacing: 16,
-                    children: <Widget>[
-                      Flexible(
-                        child: IndicatorButton(
-                          text: LocaleKeys.confirm.tr(),
-                          onLoadingText: LocaleKeys.confirming.tr(),
-                          isLoading: isLoading,
-                          onPressed: () async {
-                            if (isLoading) {
-                              return;
-                            }
-                            if (formKey.currentState!.validate()) {
-                              // Additional validation to ensure total doesn't exceed actual price
-                              if ((cash + credit) > actualPrice) {
-                                // Show error message or handle appropriately
-                                return;
-                              }
-
-                              // Track confirm button click (only for new appointments)
-                              if (!isEdit) {
-                                eventSender?.addEvent(
-                                  AnalyticsEvent(
-                                    eventTags.confirmNewAppointmentClicked,
-                                  ),
-                                );
-                              }
-
-                              bool closeSheet = true;
-
-                              final double finalCredit =
-                                  selectedPaymentMethod.hasCredit ? credit : 0;
-
-                              final bool shouldUseNearpay =
-                                  selectedPaymentMethod.hasCredit &&
-                                  showNearpay &&
-                                  useNearpay &&
-                                  finalCredit > 0;
-
-                              // Track confirm appointment payment (for existing appointments)
-                              if (isEdit && reservationId != null) {
-                                eventSender?.addEvent(
-                                  AnalyticsEvent(
-                                    shouldUseNearpay
-                                        ? eventTags
-                                              .confirmAppointmentPaymentWithShareekPay
-                                        : eventTags.confirmAppointmentPayment,
-                                  ),
-                                );
-                              }
-
-                              Tuple5<PaymentMethod, double, double, bool, bool>
-                              resultTuple =
-                                  Tuple5<
-                                    PaymentMethod,
-                                    double,
-                                    double,
-                                    bool,
-                                    bool
-                                  >(
-                                    selectedPaymentMethod,
-                                    selectedPaymentMethod.hasCash ? cash : 0,
-                                    finalCredit,
-                                    shouldUseNearpay,
-                                    isRetrying,
-                                  );
-
-                              if (onConfirm != null) {
-                                setState(() => isLoading = true);
-                                closeSheet = await onConfirm(
-                                  sheetContext,
-                                  resultTuple,
-                                );
-                              }
-
-                              if (closeSheet) {
-                                try {
-                                  if (sheetContext.mounted) {
-                                    await Navigator.maybePop(sheetContext);
-                                  } else if (context.mounted) {
-                                    await Navigator.maybePop(context);
-                                  }
-                                } catch (_) {}
-                              } else {
-                                isRetrying = true;
-                                setState(() => isLoading = false);
-                              }
-                            }
-                          },
-                        ),
+                                ],
+                                validator: (String? value) =>
+                                    FormValidator.required(
+                                      value,
+                                      selectedPaymentMethod.isCash
+                                          ? LocaleKeys.enter_total_cash_cost
+                                                .tr()
+                                          : LocaleKeys.enter_total_credit_cost
+                                                .tr(),
+                                    ),
+                              ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
-          );
-        },
-      ),
+
+                // Confirm Button
+                SafeArea(
+                  top: false,
+                  bottom: true,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16.0),
+                    child: Row(
+                      spacing: 16,
+                      children: <Widget>[
+                        Flexible(
+                          child: IndicatorButton(
+                            text: LocaleKeys.confirm.tr(),
+                            onLoadingText: LocaleKeys.confirming.tr(),
+                            isLoading: isLoading,
+                            onPressed: () async {
+                              if (isLoading) {
+                                return;
+                              }
+                              if (formKey.currentState!.validate()) {
+                                // Additional validation to ensure total doesn't exceed actual price
+                                if ((cash + credit) > actualPrice) {
+                                  // Show error message or handle appropriately
+                                  return;
+                                }
+
+                                // Track confirm button click (only for new appointments)
+                                if (!isEdit) {
+                                  eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      eventTags.confirmNewAppointmentClicked,
+                                    ),
+                                  );
+                                }
+
+                                bool closeSheet = true;
+
+                                final double finalCredit =
+                                    selectedPaymentMethod.hasCredit
+                                    ? credit
+                                    : 0;
+
+                                final bool shouldUseNearpay =
+                                    selectedPaymentMethod.hasCredit &&
+                                    showNearpay &&
+                                    useNearpay &&
+                                    finalCredit > 0;
+
+                                // Track confirm appointment payment (for existing appointments)
+                                if (isEdit && reservationId != null) {
+                                  eventSender?.addEvent(
+                                    AnalyticsEvent(
+                                      shouldUseNearpay
+                                          ? eventTags
+                                                .confirmAppointmentPaymentWithShareekPay
+                                          : eventTags.confirmAppointmentPayment,
+                                    ),
+                                  );
+                                }
+
+                                Tuple5<
+                                  PaymentMethod,
+                                  double,
+                                  double,
+                                  bool,
+                                  bool
+                                >
+                                resultTuple =
+                                    Tuple5<
+                                      PaymentMethod,
+                                      double,
+                                      double,
+                                      bool,
+                                      bool
+                                    >(
+                                      selectedPaymentMethod,
+                                      selectedPaymentMethod.hasCash ? cash : 0,
+                                      finalCredit,
+                                      shouldUseNearpay,
+                                      isRetrying,
+                                    );
+
+                                if (onConfirm != null) {
+                                  setState(() => isLoading = true);
+                                  closeSheet = await onConfirm(
+                                    sheetContext,
+                                    resultTuple,
+                                  );
+                                }
+
+                                if (closeSheet) {
+                                  try {
+                                    if (sheetContext.mounted) {
+                                      await Navigator.maybePop(sheetContext);
+                                    } else if (context.mounted) {
+                                      await Navigator.maybePop(context);
+                                    }
+                                  } catch (_) {}
+                                } else {
+                                  isRetrying = true;
+                                  setState(() => isLoading = false);
+                                }
+                              }
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
 
     // Cancel the auto-close timer if the sheet was closed by user action or

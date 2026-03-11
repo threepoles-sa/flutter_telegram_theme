@@ -6,6 +6,8 @@ import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -90,6 +92,15 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
       userId: currentUser.id,
       salonId: appServices.salon?.id ?? '',
     );
+  }
+
+  void _markPurchaseStale() {
+    if (GetIt.I.isRegistered<RefreshManager>()) {
+      GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+        StaleKey.home,
+        StaleKey.purchasesManagement,
+      ]);
+    }
   }
 
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
@@ -527,10 +538,12 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       await context.appRouter.push(
                                         NewPurchaseRoute(
                                           purchase: purchase,
-                                          onPurchaseAdded:
-                                              (Purchase purchase) => widget
-                                                  .onPurchaseAdded
-                                                  ?.call(purchase),
+                                          onPurchaseAdded: (Purchase purchase) {
+                                            _markPurchaseStale();
+                                            widget.onPurchaseAdded?.call(
+                                              purchase,
+                                            );
+                                          },
                                         ),
                                       );
                                     }
@@ -710,6 +723,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                                           widget.onPurchaseUpdated?.call(
                                                                             updatedPurchase,
                                                                           );
+
+                                                                          _markPurchaseStale();
 
                                                                           await sheetContext
                                                                               .appRouter

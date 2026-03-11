@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +8,6 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/core/services/onboarding_prefetch_service.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_item_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_answer_model.dart';
 import 'package:salon_template/modules/onboarding/data/models/onboarding_content_model.dart';
@@ -398,40 +396,85 @@ class OnboardingCubit extends Cubit<OnboardingState> {
                 .toList() ??
             <int>[];
 
-        // Get answer texts by looking up option IDs in the section's options
         final OnboardingScreenModel? section = state.content?.getSection(
           currentKey,
         );
-        final List<String> answerTexts = <String>[];
-        if (section != null && section.options != null) {
-          for (final int id in answerIds) {
-            final OnboardingOptionModel option = section.options!.firstWhere(
-              (OnboardingOptionModel o) => o.answerId == id,
-              orElse: () => OnboardingOptionModel(
-                id: id.toString(),
-                text: const <String, String>{},
-              ),
-            );
-            final String optionText = option.text['en'] ?? '';
-            if (optionText.isNotEmpty) {
-              answerTexts.add(optionText);
-            }
+
+        // Separate top-level selections from nested sub-options
+        final List<int> topLevelIds = <int>[];
+        final List<int> subOptionIds = <int>[];
+        for (final int id in answerIds) {
+          if (section != null && _isSubOption(section, id)) {
+            subOptionIds.add(id);
+          } else {
+            topLevelIds.add(id);
           }
         }
+
+        // Resolve display text for top-level selections
+        final List<String> topLevelTexts = topLevelIds
+            .map(
+              (int id) =>
+                  section != null ? _resolveOptionText(section, id) : '',
+            )
+            .where((String t) => t.isNotEmpty)
+            .toList();
 
         // Get the question text from content model
         final String questionText =
             state.content?.getSection(currentKey)?.getTitle('en') ?? currentKey;
 
+        final Map<String, dynamic> eventProperties = <String, dynamic>{
+          'question_id': currentKey,
+          'question': questionText,
+          'answer_id': topLevelIds.join(','),
+          'answer': topLevelTexts.join(','),
+        };
+
+        // Add sub_answer_N entries:
+        // - If nested sub-options were selected → use those
+        // - Else if multiple top-level items selected → use top-level list
+        final List<int> subAnswerIds = subOptionIds.isNotEmpty
+            ? subOptionIds
+            : topLevelIds.length > 1
+            ? topLevelIds
+            : <int>[];
+
+        for (int i = 0; i < subAnswerIds.length; i++) {
+          final int subId = subAnswerIds[i];
+          final String subText = section != null
+              ? _resolveOptionText(section, subId)
+              : '';
+          eventProperties['sub_answer_${i + 1}_id'] = subId;
+          eventProperties['sub_answer_${i + 1}'] = subText;
+        }
+
+        // Add typed field values from top-level selections (options with showField=true)
+        final List<String> fieldValues = <String>[];
+        for (final int id in topLevelIds) {
+          final OnboardingAnswerItemModel? item = currentAnswer?.items
+              .cast<OnboardingAnswerItemModel?>()
+              .firstWhere(
+                (OnboardingAnswerItemModel? e) => e?.optionId == id,
+                orElse: () => null,
+              );
+          final String? fieldValue = item?.optionText;
+          if (fieldValue != null && fieldValue.isNotEmpty) {
+            fieldValues.add(fieldValue);
+          }
+        }
+        if (fieldValues.length == 1) {
+          eventProperties['answer_field'] = fieldValues.first;
+        } else if (fieldValues.length > 1) {
+          for (int i = 0; i < fieldValues.length; i++) {
+            eventProperties['answer_field_${i + 1}'] = fieldValues[i];
+          }
+        }
+
         eventSender?.addEvent(
           AnalyticsEvent(
             eventTags.onboardingSectionNextClicked(currentKey),
-            properties: <String, dynamic>{
-              'question_id': currentKey,
-              'question': questionText,
-              'Answer_id': answerIds.join(','),
-              'Answer': answerTexts.join(','),
-            },
+            properties: eventProperties,
           ),
         );
       }
@@ -604,9 +647,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         // Only fire when NOT silent (i.e., final submission, not intermediate registration)
         if (!silent) {
           eventSender?.addEvent(AnalyticsEvent(eventTags.onBoardingFinished));
-        }
 
-        if (!silent) {
+          // Update user profile with onboarding answers as flat attributes
+          final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+          final String? userId = appServices?.user?.id;
+          final Map<String, Object> onboardingProps =
+              _buildOnboardingProfileProperties();
+          if (onboardingProps.isNotEmpty) {
+            eventSender?.setUserId(userId, userProperties: onboardingProps);
+          }
+
           emit(state.copyWith(isLoading: false, isCompleted: true));
         }
         return true;
@@ -670,5 +720,65 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     if (key == null) return false;
     final OnboardingScreenModel? section = state.content?.getSection(key);
     return section?.sectionType == OnboardingSectionType.text;
+  }
+
+  /// Resolves the English display text for an [id] by searching top-level
+  /// options first, then nested [otherOptions].
+  String _resolveOptionText(OnboardingScreenModel section, int id) {
+    if (section.options == null) return '';
+    for (final OnboardingOptionModel option in section.options!) {
+      if (option.answerId == id) return option.text['en'] ?? '';
+      if (option.otherOptions != null) {
+        for (final OnboardingOptionModel sub in option.otherOptions!) {
+          if (sub.answerId == id) return sub.text['en'] ?? '';
+        }
+      }
+    }
+    return '';
+  }
+
+  /// Returns true if [id] belongs to a nested [otherOptions] entry,
+  /// false if it is a top-level option.
+  bool _isSubOption(OnboardingScreenModel section, int id) {
+    if (section.options == null) return false;
+    for (final OnboardingOptionModel option in section.options!) {
+      if (option.otherOptions != null) {
+        for (final OnboardingOptionModel sub in option.otherOptions!) {
+          if (sub.answerId == id) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /// Builds a flat map of onboarding answers suitable for user profile
+  /// attributes.  One key per section: `onboarding_{sectionKey}` →
+  /// comma-joined English answer texts (Option C).
+  Map<String, Object> _buildOnboardingProfileProperties() {
+    final Map<String, Object> props = <String, Object>{};
+    for (final MapEntry<String, OnboardingAnswerModel> entry
+        in state.answers.entries) {
+      final String sectionKey = entry.key;
+      final OnboardingAnswerModel answer = entry.value;
+      final OnboardingScreenModel? section = state.content?.getSection(
+        sectionKey,
+      );
+      if (section == null) continue;
+
+      final List<String> texts = <String>[];
+      for (final OnboardingAnswerItemModel item in answer.items) {
+        // Include all selected option labels (top-level and sub-options),
+        // comma-joined into a single value.
+        // Typed free-text field values are intentionally excluded —
+        // they belong in events only, not in permanent profile attributes.
+        final String text = _resolveOptionText(section, item.optionId);
+        if (text.isNotEmpty) texts.add(text);
+      }
+
+      if (texts.isNotEmpty) {
+        props['onboarding_$sectionKey'] = texts.join(',');
+      }
+    }
+    return props;
   }
 }

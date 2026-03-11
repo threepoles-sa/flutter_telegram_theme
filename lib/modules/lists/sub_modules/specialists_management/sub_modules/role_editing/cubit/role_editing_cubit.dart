@@ -1,7 +1,10 @@
 import 'package:bloc/bloc.dart';
+import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
@@ -26,6 +29,28 @@ class RoleEditingCubit extends Cubit<RoleEditingState> {
     userId: '',
     salonId: '',
   );
+
+  /// Called when the list of roles available for assignment is loaded.
+  ///
+  /// If the current user does *not* have a premium subscription and there
+  /// are no roles selected yet, we automatically pick the specialist role
+  /// (if present) so that non-premium users always start with a valid
+  /// selection. This keeps the view layer slim; the widgets simply inform
+  /// the cubit about the available roles and subscription status.
+  void handleAvailableRoles(List<UserRole> availableRoles, bool hasPremium) {
+    if (hasPremium) return;
+    if (state.selectedRoles.isNotEmpty) return;
+
+    try {
+      final UserRole specialistRole = availableRoles.firstWhere(
+        (UserRole r) => r.value == 'specialist',
+      );
+      // toggleRole will update state and emit; will no-op if already present
+      toggleRole(specialistRole);
+    } catch (_) {
+      // no specialist role available; nothing to auto‑select
+    }
+  }
 
   /// Toggle role selection
   void toggleRole(UserRole role) {
@@ -59,26 +84,37 @@ class RoleEditingCubit extends Cubit<RoleEditingState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     try {
-      await _userRepository.setUserRole(
-        userId: state.specialist?.id ?? '',
-        roles: state.selectedRoles,
-      );
+      final Either<ApiException, void> result = await _userRepository
+          .setUserRole(
+            userId: state.specialist?.id ?? '',
+            roles: state.selectedRoles,
+          );
 
-      final User updatedUser = (state.specialist ?? kNullUser).copyWith(
-        roles: state.selectedRoles,
-      );
-
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.success,
-          specialist: updatedUser,
+      result.fold(
+        (ApiException e) => emit(
+          state.copyWith(
+            requestStatus: RequestStatus.failure,
+            errorMessage: e.message.toString(),
+          ),
         ),
+        (_) {
+          final User updatedUser = (state.specialist ?? kNullUser).copyWith(
+            roles: state.selectedRoles,
+          );
+
+          emit(
+            state.copyWith(
+              requestStatus: RequestStatus.success,
+              specialist: updatedUser,
+            ),
+          );
+        },
       );
     } catch (e) {
       emit(
         state.copyWith(
           requestStatus: RequestStatus.failure,
-          errorMessage: e.toString(),
+          errorMessage: LocaleKeys.error_happened.tr(),
         ),
       );
     }

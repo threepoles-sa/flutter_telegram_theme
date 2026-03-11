@@ -18,7 +18,6 @@ import '../core/services/image_compression_service.dart' as _i347;
 import '../core/services/image_compression_service_impl.dart' as _i666;
 import '../data/repositories/salon_repository.dart' as _i286;
 import '../data/repositories/user_repository.dart' as _i977;
-import '../services/callback_manager.dart' as _i434;
 import '../utilities/timezone_helper.dart' as _i802;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -28,7 +27,6 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
-    gh.lazySingleton<_i434.CallbackManager>(() => _i434.CallbackManager());
     gh.factory<_i286.SalonRepository>(
       () => _i286.SalonRepository(
         apiBaseHelper: gh<_i190.ApiBaseHelper>(),

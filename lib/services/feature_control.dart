@@ -55,21 +55,29 @@ class FeatureControl {
     final Map<String, dynamic> config = _config;
 
     // 1) Prefer top-level key (flat JSON like { "filter_user_manually": true })
-    if (config.containsKey(key)) return config[key];
+    if (config.containsKey(key)) {
+      return config[key];
+    }
 
     // 2) Try features map if present
     final dynamic featuresMap = config['features']?[key];
-    if (featuresMap != null) return featuresMap;
+    if (featuresMap != null) {
+      return featuresMap;
+    }
 
     // 3) Sectioned config: section -> data|features -> key
     if (section != null) {
       final sectionData = config['sections']?[section];
       if (sectionData != null) {
         final dynamic dataValue = sectionData['data']?[key];
-        if (dataValue != null) return dataValue;
+        if (dataValue != null) {
+          return dataValue;
+        }
         if (sectionData['features'] != null) {
           final dynamic f = sectionData['features'][key];
-          if (f != null) return f;
+          if (f != null) {
+            return f;
+          }
         }
       }
     }
@@ -84,12 +92,20 @@ class FeatureControl {
     bool defaultValue = false,
   }) {
     final dynamic value = getFeature(key, section: section);
-    if (value == null) return defaultValue;
-    if (value is bool) return value;
-    if (value is num) return value != 0;
+    if (value == null) {
+      return defaultValue;
+    }
+    if (value is bool) {
+      return value;
+    }
+    if (value is num) {
+      return value != 0;
+    }
     if (value is String) {
       final String s = value.trim().toLowerCase();
-      if (s == 'true' || s == '1' || s == 'yes' || s == 'enabled') return true;
+      if (s == 'true' || s == '1' || s == 'yes' || s == 'enabled') {
+        return true;
+      }
       if (s == 'false' || s == '0' || s == 'no' || s == 'disabled')
         return false;
     }
@@ -99,17 +115,27 @@ class FeatureControl {
   /// Retrieve as string
   String? getFeatureString(String key, {String? section}) {
     final dynamic v = getFeature(key, section: section);
-    if (v == null) return null;
+    if (v == null) {
+      return null;
+    }
     return v.toString();
   }
 
   /// Retrieve as int
   int? getFeatureInt(String key, {String? section}) {
     final dynamic v = getFeature(key, section: section);
-    if (v == null) return null;
-    if (v is int) return v;
-    if (v is num) return v.toInt();
-    if (v is String) return int.tryParse(v);
+    if (v == null) {
+      return null;
+    }
+    if (v is int) {
+      return v;
+    }
+    if (v is num) {
+      return v.toInt();
+    }
+    if (v is String) {
+      return int.tryParse(v);
+    }
     return null;
   }
 
@@ -117,7 +143,9 @@ class FeatureControl {
   Map<String, dynamic> getSection(String section) {
     final Map<String, dynamic> config = _config;
     final dynamic sectionData = config['sections']?[section];
-    if (sectionData is Map<String, dynamic>) return sectionData;
+    if (sectionData is Map<String, dynamic>) {
+      return sectionData;
+    }
     return <String, dynamic>{};
   }
 
@@ -166,6 +194,31 @@ class Features {
   /// Convenience accessor for the `support_contact_url` feature (string).
   static String? supportContactUrl({String? section}) =>
       remote.getFeatureString('support_contact_url', section: section);
+
+  /// Convenience boolean accessor for the `campaign` feature flag.
+  static bool campaignEnabled({String? section, bool defaultValue = false}) =>
+      remote.isFeatureEnabled(
+        'campaign',
+        section: section,
+        defaultValue: defaultValue,
+      );
+
+  /// Convenience boolean accessor for `manage_eid_campaign`.
+  static bool manageEidCampaign({String? section, bool defaultValue = false}) =>
+      remote.isFeatureEnabled(
+        'manage_eid_campaign',
+        section: section,
+        defaultValue: defaultValue,
+      );
+
+  /// Promotional URL for the campaign (string).
+  static String? campaignPromotionalUrl() =>
+      remote.getFeatureString('campaign_promotional_url');
+
+  /// URL for salons Eid campaign (string). This feature is used by the
+  /// campaign module when constructing Eid-specific links.
+  static String? salonsEidCampaignUrl() =>
+      remote.getFeatureString('salons_eid_campaign_url');
 }
 
 extension FeatureControlExtension on FeatureControl {
@@ -180,4 +233,20 @@ extension FeatureControlExtension on FeatureControl {
 
   /// Support contact URL (string) from the remote config.
   String? get supportContactUrl => getFeatureString('support_contact_url');
+
+  /// Feature flag enabling the overall campaign system
+  bool get isCampaignEnabled =>
+      isFeatureEnabled('campaign', defaultValue: false);
+
+  /// Feature flag for managing Eid campaign specifically
+  bool get canManageEidCampaign =>
+      isFeatureEnabled('manage_eid_campaign', defaultValue: false);
+
+  /// Campaign promotional link (if provided)
+  String? get campaignPromotionalUrl =>
+      getFeatureString('campaign_promotional_url');
+
+  /// Salons Eid campaign URL (string) from remote config.
+  String? get salonsEidCampaignUrl =>
+      getFeatureString('salons_eid_campaign_url');
 }

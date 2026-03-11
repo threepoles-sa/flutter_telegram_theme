@@ -24,6 +24,7 @@ import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboar
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_navigation_handler.dart';
 import 'package:salon_template/modules/onboarding/presentation/ui/widgets/onboarding_progress_widget.dart';
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
+import 'package:salon_template/modules/home/helpers/download_app_helper.dart';
 import 'package:salon_template/themes/v2/app_theme.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
 import 'package:salon_template/widgets/web_content_wrapper.dart';
@@ -98,7 +99,6 @@ class _OnboardingViewState extends State<OnboardingView> {
   Widget build(BuildContext context) => BlocProvider<OnboardingCubit>(
     create: (BuildContext context) {
       final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
-      final AppServices appServices = GetIt.I<AppServices>();
 
       return OnboardingCubit(
         repository: OnboardingRepository(

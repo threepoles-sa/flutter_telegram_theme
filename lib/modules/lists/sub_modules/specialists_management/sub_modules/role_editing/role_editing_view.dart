@@ -14,7 +14,6 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/services/ui_remote_elements.dart';
 import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
@@ -27,6 +26,7 @@ class RoleEditingView extends StatelessWidget {
   final List<UserRole>? preselectedRoles;
   final void Function(User)? onRoleUpdated;
   final bool pickOnly;
+  final bool showAppBar;
 
   const RoleEditingView({
     super.key,
@@ -34,12 +34,14 @@ class RoleEditingView extends StatelessWidget {
     this.preselectedRoles,
     this.onRoleUpdated,
     this.pickOnly = false,
+    this.showAppBar = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.appRouter;
+    final bool hasPremium = PremiumHelper.isPremiumUser;
     final AppColors appColors = context.appColors;
 
     return MultiBlocProvider(
@@ -72,10 +74,12 @@ class RoleEditingView extends StatelessWidget {
           }
         },
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(LocaleKeys.team_member_role.tr()),
-            backgroundColor: Theme.of(context).colorScheme.surface,
-          ),
+          appBar: !pickOnly || showAppBar
+              ? AppBar(
+                  title: Text(LocaleKeys.team_member_role.tr()),
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                )
+              : null,
           body: SafeArea(
             child: Column(
               children: <Widget>[
@@ -127,18 +131,20 @@ class RoleEditingView extends StatelessWidget {
                               },
                         ),
 
-                        const SizedBox(height: 24),
+                        if (!pickOnly) ...<Widget>[
+                          const SizedBox(height: 24),
 
-                        // Role label with tooltip
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: Text(
-                            LocaleKeys.team_member_role.tr(),
-                            style: textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
+                          // Role label with tooltip
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: Text(
+                              LocaleKeys.team_member_role.tr(),
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
 
                         // Role selection cards
                         BlocBuilder<AvailableRolesCubit, AvailableRolesState>(
@@ -170,6 +176,15 @@ class RoleEditingView extends StatelessWidget {
                                           name: 'specialist',
                                         ),
                                       ];
+
+                                // let cubit decide whether to auto-select a role
+                                // based on available roles and premium status
+                                context
+                                    .read<RoleEditingCubit>()
+                                    .handleAvailableRoles(
+                                      availableRoles,
+                                      hasPremium,
+                                    );
 
                                 return BlocBuilder<
                                   RoleEditingCubit,
@@ -275,7 +290,7 @@ class RoleEditingView extends StatelessWidget {
                       ),
                 ),
               ],
-            ).withPremiumOverlay(),
+            ),
           ),
         ),
       ),

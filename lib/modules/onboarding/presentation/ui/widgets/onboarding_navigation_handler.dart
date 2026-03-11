@@ -127,6 +127,7 @@ class OnboardingNavigationHandler {
                 _eventTags.completeAccountNameNextClicked,
                 properties: <String, dynamic>{
                   'image_url': completeAccountCubit1.state.logo?.path ?? '',
+                  'name': completeAccountCubit1.state.userName ?? '',
                   'salon_name': completeAccountCubit1.state.salonName ?? '',
                 },
               ),
@@ -166,6 +167,13 @@ class OnboardingNavigationHandler {
             if (completeAccountCubit2.state.status == RequestStatus.success) {
               cubit.markAsRegistered();
               cubit.nextScreen();
+            } else {
+              if (context.mounted) {
+                final String errorMessage =
+                    completeAccountCubit2.state.error ??
+                    LocaleKeys.error_happened.tr();
+                context.showErrorSnackBar(message: errorMessage);
+              }
             }
           }
         } else {

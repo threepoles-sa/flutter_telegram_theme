@@ -20,6 +20,10 @@ extension ResponsiveX on BuildContext {
   bool get isLargerThanTablet =>
       ResponsiveBreakpoints.of(this).largerThan(TABLET);
 
+  /// Is the current device larger than mobile
+  bool get isLargerThanMobile =>
+      ResponsiveBreakpoints.of(this).largerThan(MOBILE);
+
   /// Is the current device 4K or larger? (>1920px)
   bool get is4K => ResponsiveBreakpoints.of(this).largerThan(DESKTOP);
 

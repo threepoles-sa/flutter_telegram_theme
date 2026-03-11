@@ -10,6 +10,8 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 
 part 'service_editing_state.dart';
 
@@ -98,6 +100,11 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
               }
 
               emit(state.copyWith(requestStatus: RequestStatus.success));
+              GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                StaleKey.services,
+                StaleKey.home,
+                StaleKey.reservationManagement,
+              ]);
               return Right<String, Service>(r);
             },
           ),
@@ -130,6 +137,11 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
             },
             (Service r) async {
               emit(state.copyWith(requestStatus: RequestStatus.success));
+              GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                StaleKey.services,
+                StaleKey.home,
+                StaleKey.reservationManagement,
+              ]);
               return Right<String, Service>(r);
             },
           ),

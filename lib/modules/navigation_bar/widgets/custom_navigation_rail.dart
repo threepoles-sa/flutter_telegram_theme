@@ -9,6 +9,8 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -128,7 +130,12 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
           }
         },
       ),
-    );
+    ).then((_) {
+      if (GetIt.I.isRegistered<RefreshManager>()) {
+        final RefreshManager manager = GetIt.I<RefreshManager>();
+        manager.triggerIfStale(StaleKey.reservationManagement);
+      }
+    });
   }
 
   @override

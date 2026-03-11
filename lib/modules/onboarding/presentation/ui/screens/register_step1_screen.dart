@@ -277,7 +277,9 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                             labelWidget: Row(
                               children: <Widget>[
                                 Text(
-                                  LocaleKeys.salon_name.tr(),
+                                  state.flowType == OnboardingFlowType.newBranch
+                                  ? LocaleKeys.salon_branch_name.tr()
+                                  : LocaleKeys.salon_name.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
                                     color: OnboardingStyles.secondaryText,
                                   ),
@@ -310,8 +312,9 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                             },
                             validator: (String? value) {
                               if (value == null || value.isEmpty) {
-                                return LocaleKeys.please_enter_your_salon_name
-                                    .tr();
+                                return state.flowType == OnboardingFlowType.newBranch
+                                    ? LocaleKeys.please_enter_your_salon_branch_name.tr()
+                                    : LocaleKeys.please_enter_your_salon_name.tr();
                               } else if (value.length < 3) {
                                 return LocaleKeys
                                     .the_salon_name_must_be_at_least_3_characters
@@ -399,6 +402,7 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                                         ),
                                       ],
                                     ),
+                                    errorText: LocaleKeys.enter_your_name.tr(),
                                     suffixWidget:
                                         _userNameController.text.isEmpty
                                         ? kEmptyWidget
@@ -417,6 +421,14 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                                       context
                                           .read<RegisterCubit>()
                                           .userNameChanged(value);
+                                    },
+                                    validator: (String? v) {
+                                      if (v == null || v.isEmpty) {
+                                        return LocaleKeys.enter_your_name.tr();
+                                      } else if (v.length < 3) {
+                                        return LocaleKeys.enter_your_name.tr();
+                                      }
+                                      return null;
                                     },
                                   ),
                             ),

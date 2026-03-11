@@ -35,7 +35,7 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/injections/injection.dart';
-import 'package:salon_template/modules/app/widgets/loading_section.dart';
+import 'package:salon_template/modules/home/helpers/download_app_helper.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_dummy_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_remote_data_source.dart';
@@ -69,14 +69,6 @@ import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
-// loading steps shown on the intro screen
-enum IntroLoadingStep {
-  initializingServices,
-  loadingData,
-  // registeringDeps,
-  preparingPages,
-}
-
 @RoutePage()
 class IntroView extends StatefulWidget {
   /// Route name for the next screen.
@@ -93,13 +85,6 @@ class _IntroViewState extends State<IntroView>
   final TextEditingController newPasswordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
-
-  // track loading progress for each major initialization step
-  final Map<IntroLoadingStep, LoadingState> _stepStates =
-      <IntroLoadingStep, LoadingState>{
-        for (final IntroLoadingStep step in IntroLoadingStep.values)
-          step: LoadingState.initial,
-      };
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final FocusNode confirmPasswordFocusNode = FocusNode();
@@ -265,6 +250,14 @@ class _IntroViewState extends State<IntroView>
     newPasswordController.dispose();
     confirmPasswordController.dispose();
     confirmPasswordFocusNode.dispose();
+
+    Future.delayed(const Duration(milliseconds: 200), () {
+      logger.i(
+        'IntroView dispose: Navigating to next screen if not already navigated away',
+      );
+      showDownloadAppToast(globalAppRouter.navigatorKey.currentContext!);
+    });
+
     super.dispose();
   }
 
@@ -277,7 +270,9 @@ class _IntroViewState extends State<IntroView>
 
   /// Track intro_screen event early in loadData, before any early exits
   void _trackIntroScreenEarly() {
-    if (_introEventSent) return;
+    if (_introEventSent) {
+      return;
+    }
 
     // Try to get existing EventSender
     if (GetIt.I.isRegistered<EventSender>()) {
@@ -370,10 +365,14 @@ class _IntroViewState extends State<IntroView>
       }),
     );
 
-    if (flavor.isProduction) return;
+    if (flavor.isProduction) {
+      return;
+    }
 
     // If we're not mounted, we can't update the UI, but the error is still reported above.
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
 
     final String display =
         (title != null ? '$title\n' : '') + errorText + stackText;
@@ -436,6 +435,8 @@ class _IntroViewState extends State<IntroView>
     final Dio dio = Dio(
       BaseOptions(
         baseUrl: Env.apiUrl,
+        connectTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 8),
         headers: <String, String?>{
           'Accept': 'application/x.salon.v1+json',
           'Connection': 'keep-alive',
@@ -460,16 +461,18 @@ class _IntroViewState extends State<IntroView>
       }
     }
 
+    // Use application support directory for cache persistence — unlike
+    // getTemporaryDirectory(), the OS does not clear this between sessions.
+    final String? cacheDirPath = kIsWeb
+        ? null
+        : await getApplicationSupportDirectory().then((Directory d) => d.path);
+
     final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
       cacheOptions: CacheOptions(
-        maxStale: const Duration(minutes: 10),
-        store: HiveCacheStore(
-          kIsWeb
-              ? null
-              : await getTemporaryDirectory().then(
-                  (Directory result) => result.path,
-                ),
-        ),
+        // 24 hours: ensures stale cached user/salon data is served on broken-
+        // network startup even if the user hasn't opened the app for a while.
+        maxStale: const Duration(hours: 24),
+        store: HiveCacheStore(cacheDirPath),
         policy: CachePolicy.request,
       ),
       dio: dio,
@@ -1187,10 +1190,6 @@ class _IntroViewState extends State<IntroView>
       }
 
       // Step 1: Initialize core services and get auth settings
-      setState(() {
-        _stepStates[IntroLoadingStep.initializingServices] =
-            LoadingState.loading;
-      });
       final ({
         UserToken? activeToken,
         ApiBaseHelper apiBaseHelper,
@@ -1198,10 +1197,6 @@ class _IntroViewState extends State<IntroView>
         CacheBase cacheBase,
       })
       coreServices = await _initializeCoreServices();
-      setState(() {
-        _stepStates[IntroLoadingStep.initializingServices] =
-            LoadingState.success;
-      });
       final AuthCache authCache = const AuthCache();
 
       // Step 2: Create repositories for data fetching
@@ -1217,9 +1212,6 @@ class _IntroViewState extends State<IntroView>
       );
 
       // Step 2: Load user and salon data
-      setState(() {
-        _stepStates[IntroLoadingStep.loadingData] = LoadingState.loading;
-      });
       // Get the active token for the active current salon
       final UserToken? activeToken =
           coreServices.activeToken ??
@@ -1274,9 +1266,6 @@ class _IntroViewState extends State<IntroView>
         apiBaseHelper: coreServices.apiBaseHelper,
         authCache: authCache,
       );
-      setState(() {
-        _stepStates[IntroLoadingStep.loadingData] = LoadingState.success;
-      });
 
       // If we were able to fetch a current user but the persisted
       // AuthSettings lacks an activeUserId, set and persist it so startup
@@ -1462,19 +1451,12 @@ class _IntroViewState extends State<IntroView>
         appServices: appServices,
       );
 
-      setState(() {
-        _stepStates[IntroLoadingStep.preparingPages] = LoadingState.loading;
-      });
-
       _markNavigatedAway();
 
       // Step 10: Initialize Quick Actions after a short delay (After navigation)
       Future<void>.delayed(const Duration(milliseconds: 200), () {
         // Initialize Quick Actions for home screen shortcuts
         QuickActionsService.instance.initialize();
-      });
-      setState(() {
-        _stepStates[IntroLoadingStep.preparingPages] = LoadingState.success;
       });
     } catch (e, s) {
       logger.e('Error occurred while loading data', error: e, stackTrace: s);
@@ -1700,35 +1682,6 @@ class _IntroViewState extends State<IntroView>
                         ),
                       ),
                 ),
-
-                // Render loading sections underneath logo
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: IntroLoadingStep.values.map((
-                      IntroLoadingStep step,
-                    ) {
-                      String title;
-                      switch (step) {
-                        case IntroLoadingStep.initializingServices:
-                          title = LocaleKeys.intro_initializing_services.tr();
-                          break;
-                        case IntroLoadingStep.loadingData:
-                          title = LocaleKeys.intro_loading_data.tr();
-                          break;
-                        case IntroLoadingStep.preparingPages:
-                          title = LocaleKeys.intro_preparing_pages.tr();
-                          break;
-                      }
-                      return LoadingSection(
-                        key: ValueKey<IntroLoadingStep>(step),
-                        title: title,
-                        state: _stepStates[step]!,
-                      );
-                    }).toList(),
-                  ),
-                ),
               ],
             ),
 
@@ -1754,79 +1707,79 @@ class _IntroViewState extends State<IntroView>
             ),
 
             // Error overlay for non-production flavors
-            // if (_errorMessage != null && !flavor.isProduction)
-            //   Positioned.fill(
-            //     child: Container(
-            //       color: Colors.black54,
-            //       child: Center(
-            //         child: ConstrainedBox(
-            //           constraints: const BoxConstraints(maxWidth: 700),
-            //           child: Card(
-            //             elevation: 8,
-            //             child: Padding(
-            //               padding: const EdgeInsets.all(16),
-            //               child: Column(
-            //                 mainAxisSize: MainAxisSize.min,
-            //                 children: <Widget>[
-            //                   const Text(
-            //                     'An error occurred',
-            //                     style: TextStyle(
-            //                       fontSize: 18,
-            //                       fontWeight: FontWeight.bold,
-            //                     ),
-            //                   ),
-            //                   const SizedBox(height: 8),
-            //                   SizedBox(
-            //                     height: 180,
-            //                     child: SingleChildScrollView(
-            //                       child: Text(
-            //                         _errorMessage ?? '',
-            //                         style: const TextStyle(
-            //                           fontFamily: 'monospace',
-            //                         ),
-            //                       ),
-            //                     ),
-            //                   ),
-            //                   const SizedBox(height: 12),
-            //                   Row(
-            //                     mainAxisSize: MainAxisSize.min,
-            //                     mainAxisAlignment: MainAxisAlignment.end,
-            //                     children: <Widget>[
-            //                       TextButton(
-            //                         onPressed: () {
-            //                           setState(() {
-            //                             _errorMessage = null;
-            //                           });
-            //                           loadData();
-            //                         },
-            //                         child: const Text('Retry'),
-            //                       ),
-            //                       const SizedBox(width: 8),
-            //                       Flexible(
-            //                         child: ElevatedButton(
-            //                           onPressed: () {
-            //                             _markNavigatedAway();
-            //                             if (context.mounted) {
-            //                               context.appRouter.replaceAll(
-            //                                 <PageRouteInfo<Object?>>[
-            //                                   OnboardingRoute(),
-            //                                 ],
-            //                               );
-            //                             }
-            //                           },
-            //                           child: const Text('Go to Login'),
-            //                         ),
-            //                       ),
-            //                     ],
-            //                   ),
-            //                 ],
-            //               ),
-            //             ),
-            //           ),
-            //         ),
-            //       ),
-            //     ),
-            //   ),
+            if (_errorMessage != null && !flavor.isProduction)
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black54,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 700),
+                      child: Card(
+                        elevation: 8,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const Text(
+                                'An error occurred',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              SizedBox(
+                                height: 180,
+                                child: SingleChildScrollView(
+                                  child: Text(
+                                    _errorMessage ?? '',
+                                    style: const TextStyle(
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: <Widget>[
+                                  TextButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        _errorMessage = null;
+                                      });
+                                      loadData();
+                                    },
+                                    child: const Text('Retry'),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: ElevatedButton(
+                                      onPressed: () {
+                                        _markNavigatedAway();
+                                        if (context.mounted) {
+                                          context.appRouter.replaceAll(
+                                            <PageRouteInfo<Object?>>[
+                                              OnboardingRoute(),
+                                            ],
+                                          );
+                                        }
+                                      },
+                                      child: const Text('Go to Login'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

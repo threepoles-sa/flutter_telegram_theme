@@ -356,7 +356,9 @@ class UserRepository extends AbstractRepository {
   ///
   /// Returns the current user & salon data.
   ///
-  Future<Either<ApiException, Tuple2<Salon?, User>>> getCurrentUser() async {
+  Future<Either<ApiException, Tuple2<Salon?, User>>> getCurrentUser({
+    String? salonId,
+  }) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
@@ -365,6 +367,7 @@ class UserRepository extends AbstractRepository {
       } else {
         final Response<Map<String, dynamic>> result = await apiBaseHelper.get(
           endpoint: Endpoints.me,
+          headers: salonId != null ? {'X-Salon-Id': salonId} : null ,
         );
 
         logger.i('Get current user response: ${result.data}');
@@ -610,9 +613,7 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       final List<String> roles = user.roles.isNotEmpty
-          ? user.roles
-              .map((UserRole role) => role.value)
-              .toList()
+          ? user.roles.map((UserRole role) => role.value).toList()
           : <String>[UserRole.specialist.value];
       return await apiBaseHelper
           .post(
@@ -792,6 +793,35 @@ class UserRepository extends AbstractRepository {
         UnknownException(
           message: error.toString(),
           url: '$_usersEndpoint/$userId',
+        ),
+      );
+    }
+  }
+
+  /// Update membership role for a user.
+  /// - [userId] is the id of the user to be updated.
+  /// - [status] is the new status of the user.
+  ///
+  Future<Either<ApiException, void>> updateMembership({
+    required String userId,
+    ElementStatus? status,
+  }) async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: '${Endpoints.salons}/$_usersEndpoint/memberships',
+        body: <String, dynamic>{
+          'user_id': userId,
+          if (status != null) 'status': status.isActive ? 'active' : 'hold',
+        },
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: '$_usersEndpoint/$userId/membership',
         ),
       );
     }

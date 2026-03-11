@@ -14,6 +14,12 @@ PromoResource _$PromoResourceFromJson(Map<String, dynamic> json) =>
           PromoActionType.none,
       actionValue: json['actionValue'] as String?,
       title: json['title'] as String?,
+      showPermissions: (json['showPermissions'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      interactPermissions: (json['interactPermissions'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
     );
 
 Map<String, dynamic> _$PromoResourceToJson(PromoResource instance) =>
@@ -22,6 +28,8 @@ Map<String, dynamic> _$PromoResourceToJson(PromoResource instance) =>
       'actionType': _$PromoActionTypeEnumMap[instance.actionType]!,
       'actionValue': instance.actionValue,
       'title': instance.title,
+      'showPermissions': instance.showPermissions,
+      'interactPermissions': instance.interactPermissions,
     };
 
 const _$PromoActionTypeEnumMap = {
