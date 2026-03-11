@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 
@@ -14,98 +12,85 @@ class GradientBackground extends StatefulWidget {
 
 class _GradientBackgroundState extends State<GradientBackground>
     with SingleTickerProviderStateMixin {
-  late AnimationController _shakeController;
-  late Animation<double> _shakeAnimation;
+  late AnimationController _fadeController;
+  late Animation<double> _opacityAnimation;
 
   @override
   void initState() {
     super.initState();
-    _shakeController = AnimationController(
+    _fadeController = AnimationController(
       duration: const Duration(milliseconds: 600),
       vsync: this,
     );
 
-    _shakeAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _shakeController, curve: Curves.easeInOut),
-    );
+    _opacityAnimation =
+        TweenSequence<double>(<TweenSequenceItem<double>>[
+          TweenSequenceItem<double>(
+            tween: Tween<double>(
+              begin: 1.0,
+              end: 0.25,
+            ).chain(CurveTween(curve: Curves.easeOutCubic)),
+            weight: 50,
+          ),
+          TweenSequenceItem<double>(
+            tween: Tween<double>(
+              begin: 0.25,
+              end: 1.0,
+            ).chain(CurveTween(curve: Curves.easeInCubic)),
+            weight: 50,
+          ),
+        ]).animate(
+          CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
+        );
   }
 
   @override
   void didUpdateWidget(GradientBackground oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.shakeToken != oldWidget.shakeToken) {
-      _shakeController.forward(from: 0);
+      _fadeController.forward(from: 0);
     }
   }
 
   @override
   void dispose() {
-    _shakeController.dispose();
+    _fadeController.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final Size size = MediaQuery.of(context).size;
-
-    return SizedBox.expand(
-      child: Container(
-        color: kOnBoardingPrimaryColor,
-        child: AnimatedBuilder(
-          animation: _shakeAnimation,
-          builder: (BuildContext context, Widget? child) => RepaintBoundary(
-            child: CustomPaint(
-              painter: _GradientPainter(
-                size: size,
-                shakeProgress: _shakeAnimation.value,
-              ),
-            ),
+  Widget build(BuildContext context) => SizedBox.expand(
+    child: Container(
+      color: kOnBoardingPrimaryColor,
+      child: AnimatedBuilder(
+        animation: _opacityAnimation,
+        builder: (BuildContext context, Widget? child) => RepaintBoundary(
+          child: CustomPaint(
+            painter: _GradientPainter(opacityFactor: _opacityAnimation.value),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _GradientPainter extends CustomPainter {
-  final Size size;
-  final double shakeProgress;
+  final double opacityFactor;
 
-  _GradientPainter({required this.size, required this.shakeProgress});
+  _GradientPainter({required this.opacityFactor});
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Calculate shake offset with large movements for visibility
-    final double maxOffset = size.width * 0.15; // 15% of screen width
+    final double clampedOpacity = opacityFactor.clamp(0.0, 1.0);
 
-    // Green gradient moves in a circular pattern
-    final double greenShakeX =
-        math.sin(shakeProgress * math.pi * 2) * maxOffset * (1 - shakeProgress);
-    final double greenShakeY =
-        math.cos(shakeProgress * math.pi * 2) * maxOffset * (1 - shakeProgress);
-
-    // Blue gradient moves in opposite circular pattern
-    final double blueShakeX =
-        math.sin(shakeProgress * math.pi * 2 + math.pi) *
-        maxOffset *
-        (1 - shakeProgress);
-    final double blueShakeY =
-        math.cos(shakeProgress * math.pi * 2 + math.pi) *
-        maxOffset *
-        (1 - shakeProgress);
-
-    // Green gradient with shake offset
-    final Offset greenCenter = Offset(
-      size.width * 0.5 + greenShakeX,
-      greenShakeY,
-    );
+    final Offset greenCenter = Offset(size.width * 0.5, 0);
 
     final Paint greenPaint = Paint()
       ..shader = RadialGradient(
         colors: <Color>[
-          Colors.green.shade600.withOpacity(0.4),
-          Colors.green.shade500.withOpacity(0.25),
-          Colors.green.shade400.withOpacity(0.1),
+          Colors.green.shade600.withOpacity(0.4 * clampedOpacity),
+          Colors.green.shade500.withOpacity(0.25 * clampedOpacity),
+          Colors.green.shade400.withOpacity(0.1 * clampedOpacity),
           Colors.transparent,
         ],
       ).createShader(Rect.fromCircle(center: greenCenter, radius: 300))
@@ -113,18 +98,14 @@ class _GradientPainter extends CustomPainter {
 
     canvas.drawCircle(greenCenter, 300, greenPaint);
 
-    // Blue gradient with shake offset
-    final Offset blueCenter = Offset(
-      size.width * 0.5 + blueShakeX,
-      size.height + blueShakeY,
-    );
+    final Offset blueCenter = Offset(size.width * 0.5, size.height);
 
     final Paint bluePaint = Paint()
       ..shader = RadialGradient(
         colors: <Color>[
-          Colors.blue.shade600.withOpacity(0.4),
-          Colors.blue.shade500.withOpacity(0.25),
-          Colors.blue.shade400.withOpacity(0.1),
+          Colors.blue.shade600.withOpacity(0.4 * clampedOpacity),
+          Colors.blue.shade500.withOpacity(0.25 * clampedOpacity),
+          Colors.blue.shade400.withOpacity(0.1 * clampedOpacity),
           Colors.transparent,
         ],
       ).createShader(Rect.fromCircle(center: blueCenter, radius: 300))
@@ -135,5 +116,5 @@ class _GradientPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GradientPainter oldDelegate) =>
-      oldDelegate.shakeProgress != shakeProgress;
+      oldDelegate.opacityFactor != opacityFactor;
 }
