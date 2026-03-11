@@ -3,15 +3,18 @@ import 'package:gap/gap.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/campaign/campaign_profile.dart';
 import 'package:salon_template/modules/campaign/widgets/campaign_type_card.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class CampaignLoadingSkeleton extends StatelessWidget {
-  const CampaignLoadingSkeleton({super.key, required this.currency});
+  const CampaignLoadingSkeleton({required this.currency, super.key});
 
   final String currency;
 
   @override
   Widget build(BuildContext context) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
+
     return Skeletonizer(
       enabled: true,
       child: Column(
@@ -23,19 +26,23 @@ class CampaignLoadingSkeleton extends StatelessWidget {
             child: Container(
               width: double.infinity,
               height: 140,
-              color: Colors.white,
+              color: appColors.surface,
             ),
           ),
           kGap10,
 
           // Description text placeholders
-          Container(width: double.infinity, height: 16, color: Colors.white),
+          Container(
+            width: double.infinity,
+            height: 16,
+            color: appColors.surface,
+          ),
           kGap5,
-          Container(width: 200, height: 16, color: Colors.white),
+          Container(width: 200, height: 16, color: appColors.surface),
           kGap20,
 
           // Progress duration title
-          Container(width: 120, height: 22, color: Colors.white),
+          Container(width: 120, height: 22, color: appColors.surface),
           kGap8,
 
           // Progress bar
@@ -43,14 +50,14 @@ class CampaignLoadingSkeleton extends StatelessWidget {
             width: double.infinity,
             height: 12,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: appColors.surface,
               borderRadius: BorderRadius.circular(6),
             ),
           ),
           kGap20,
 
           // "Choose discount type" title
-          Container(width: 160, height: 22, color: Colors.white),
+          Container(width: 160, height: 22, color: appColors.surface),
           kGap10,
 
           // Campaign card placeholders: premium full-width, then 2 small side-by-side

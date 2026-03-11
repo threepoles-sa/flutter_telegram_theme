@@ -26,27 +26,29 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/campaign/cubit/campaign_cubit.dart';
+import 'package:salon_template/modules/campaign/widgets/campaign_loading_skeleton.dart';
+import 'package:salon_template/modules/campaign/widgets/campaign_progress_bar.dart';
+import 'package:salon_template/modules/campaign/widgets/campaign_promo_media_card.dart';
+import 'package:salon_template/modules/campaign/widgets/campaign_stats_section.dart';
 import 'package:salon_template/modules/campaign/widgets/campaign_type_card.dart';
 import 'package:salon_template/modules/campaign/widgets/set_address_flag.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/services/feature_control.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/location_selection_sheet.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
-import 'package:sharik_app_core/data/models/service.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:salon_template/modules/campaign/widgets/campaign_loading_skeleton.dart';
-import 'package:salon_template/modules/campaign/widgets/campaign_progress_bar.dart';
-import 'package:salon_template/modules/campaign/widgets/campaign_promo_media_card.dart';
-import 'package:salon_template/modules/campaign/widgets/campaign_stats_section.dart';
 
 part 'campaign_view_helpers.dart';
 
@@ -86,6 +88,8 @@ class _CampaignViewState extends State<CampaignView> with _CampaignViewHelpers {
     final ThemeData theme = context.appTheme;
     final ColorScheme colorScheme = theme.colorScheme;
     final TextTheme textTheme = theme.textTheme;
+    final AppColors appColors = theme.extension<AppColors>()!;
+    final AppTextStyles appTextStyles = theme.extension<AppTextStyles>()!;
 
     // compute radii for selected card and change button
     final BorderRadius cardRadius = context.isRtl
@@ -209,7 +213,7 @@ class _CampaignViewState extends State<CampaignView> with _CampaignViewHelpers {
                             child: Text(
                               text,
                               style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor500,
+                                color: appColors.onSurfaceHint,
                               ),
                             ),
                           ),
@@ -314,7 +318,10 @@ class _CampaignViewState extends State<CampaignView> with _CampaignViewHelpers {
                                         LocaleKeys
                                             .campaign_discount_type_participating
                                             .tr(),
-                                        style: const TextStyle(fontSize: 25),
+                                        style: appTextStyles.title.copyWith(
+                                          fontSize: 25,
+                                          fontWeight: FontWeight.w400,
+                                        ),
                                       ),
                                       kGap10,
 
@@ -364,6 +371,11 @@ class _CampaignViewState extends State<CampaignView> with _CampaignViewHelpers {
                                                       AppStrings.rearrangeIcon,
                                                       width: 22,
                                                       height: 22,
+                                                      colorFilter:
+                                                          ColorFilter.mode(
+                                                        colorScheme.onSurface,
+                                                        BlendMode.srcIn,
+                                                      ),
                                                     ),
 
                                                     Text(
@@ -388,9 +400,9 @@ class _CampaignViewState extends State<CampaignView> with _CampaignViewHelpers {
                                         Stack(
                                           clipBehavior: Clip.none,
                                           children: <Widget>[
-                                            OutlinedButton(
-                                              style:
-                                                  kElevatedOutlinedButtonTheme,
+                                            IndicatorButton(
+                                              isLoading: false,
+                                              outlined: true,
                                               onPressed: () async {
                                                 await _showBranchSubscriptionSheet(
                                                   context,
@@ -401,22 +413,11 @@ class _CampaignViewState extends State<CampaignView> with _CampaignViewHelpers {
                                                   showOnlyMissingProfiles: true,
                                                 );
                                               },
-                                              child: Row(
-                                                spacing: 6,
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.center,
-                                                children: <Widget>[
-                                                  const Icon(Icons.storefront),
-                                                  Text(
+                                              icon: Icon(Icons.storefront),
+                                              text: 
                                                     LocaleKeys
                                                         .campaign_campaign_participating_branches
                                                         .tr(),
-                                                    softWrap: true,
-                                                  ),
-                                                ],
-                                              ),
                                             ),
                                             const Positioned(
                                               // alignment: AlignmentDirectional
@@ -469,17 +470,17 @@ class _CampaignViewState extends State<CampaignView> with _CampaignViewHelpers {
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               children: <Widget>[
-                                                const Icon(
+                                                Icon(
                                                   Icons.logout,
                                                   size: 20,
-                                                  color: kRedColor,
+                                                  color: appColors.error,
                                                 ),
                                                 Text(
                                                   LocaleKeys.campaign_withdraw
                                                       .tr(),
                                                   style: textTheme.bodyLarge
                                                       ?.copyWith(
-                                                        color: kRedColor,
+                                                        color: appColors.error,
                                                       ),
                                                 ),
                                               ],
@@ -572,7 +573,10 @@ class _CampaignViewState extends State<CampaignView> with _CampaignViewHelpers {
                                         LocaleKeys.campaign_choose_discount_type
                                             .tr(),
                                         key: _typeSelectionKey,
-                                        style: const TextStyle(fontSize: 25),
+                                        style: appTextStyles.title.copyWith(
+                                          fontSize: 25,
+                                          fontWeight: FontWeight.w400,
+                                        ),
                                       ),
                                       kGap10,
 

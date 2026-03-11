@@ -55,6 +55,7 @@ class CampaignPromoMediaCard extends StatelessWidget {
             ? InkWell(
                 onTap: isAbleToRequest ? onRequest : null,
                 child: Card(
+                  shape: RoundedRectangleBorder(borderRadius: kDefaultRadius, side: BorderSide(color: colorScheme.outline)),
                   margin: EdgeInsets.zero,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
