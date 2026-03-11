@@ -39,9 +39,9 @@ class PaymentResultView extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: linearGradientDecoration(context),
     child: Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: kTransparent,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: kTransparent,
         elevation: 0,
         leading: NavigationHelper.buildBackButton(context),
         title: Text(LocaleKeys.payment.tr()),

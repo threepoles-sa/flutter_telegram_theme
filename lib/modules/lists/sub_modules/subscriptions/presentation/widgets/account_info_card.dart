@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -34,10 +35,10 @@ class AccountInfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(kBorderRadius),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: context.appColors.outline),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: context.appColors.shadow,
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -68,7 +69,7 @@ class AccountInfoCard extends StatelessWidget {
                       Text(
                         LocaleKeys.referral_code.tr(),
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey.shade600,
+                          color: context.appColors.onSurfaceVariant,
                           fontSize: 14,
                         ),
                       ),
@@ -77,7 +78,7 @@ class AccountInfoCard extends StatelessWidget {
                         referralCode!,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                          color: context.appColors.onSurface,
                         ),
                       ),
                     ],
@@ -140,7 +141,7 @@ class _InfoRow extends StatelessWidget {
           Text(
             label,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: Colors.grey.shade600,
+              color: context.appColors.onSurfaceVariant,
               fontSize: 14,
             ),
           ),

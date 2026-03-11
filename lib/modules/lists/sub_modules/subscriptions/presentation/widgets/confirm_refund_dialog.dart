@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
@@ -74,6 +75,7 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
                 maxLines: 3,
                 style: theme.textTheme.bodyLarge,
                 decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.all(12),
                   hintText: LocaleKeys.refund_reason_hint.tr(),
                   hintStyle: theme.textTheme.bodyLarge?.copyWith(
                     color: theme.hintColor,
@@ -102,9 +104,9 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
                       onPressed: () => Navigator.pop(context),
                       isLoading: false,
                       text: LocaleKeys.cancel.tr(),
-                      bgColor: Colors.transparent,
-                      textColor: theme.textTheme.bodyLarge?.color ?? kBlackColor,
-                      borderColor: theme.dividerColor,
+                      bgColor: kTransparent,
+                      textColor: context.appColors.onSurface,
+                      borderColor: kTransparent,
                       alignment: Alignment.center,
                     ),
                   ),
@@ -115,8 +117,6 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
                           widget.onConfirm(_reasonController.text.trim()),
                       isLoading: widget.isLoading,
                       text: LocaleKeys.request_refund.tr(),
-                      bgColor: theme.primaryColor,
-                      textColor: Colors.white,
                       alignment: Alignment.center,
                     ),
                   ),

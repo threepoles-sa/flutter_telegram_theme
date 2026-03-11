@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
@@ -34,10 +35,10 @@ class CurrentSubscriptionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(kBorderRadius),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: context.appColors.outline),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: context.appColors.shadow,
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -137,7 +138,7 @@ class CurrentSubscriptionCard extends StatelessWidget {
                           Text(
                             '(${dateFormatter.format(subscription.nextBillingDate!)})',
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey.shade600,
+                              color: context.appColors.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -165,8 +166,8 @@ class CurrentSubscriptionCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: subscription.autoRenewEnabled
-                        ? Colors.green.shade50
-                        : Colors.grey.shade100,
+                        ? context.appColors.successIndicatorContainer
+                        : context.appColors.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -178,8 +179,8 @@ class CurrentSubscriptionCard extends StatelessWidget {
                             : Icons.cancel_outlined,
                         size: 14,
                         color: subscription.autoRenewEnabled
-                            ? Colors.green.shade700
-                            : Colors.grey.shade600,
+                            ? context.appColors.statusSuccess
+                            : context.appColors.onSurfaceVariant,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -188,8 +189,8 @@ class CurrentSubscriptionCard extends StatelessWidget {
                             : LocaleKeys.disabled.tr(),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: subscription.autoRenewEnabled
-                              ? Colors.green.shade700
-                              : Colors.grey.shade600,
+                              ? context.appColors.statusSuccess
+                              : context.appColors.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -288,7 +289,7 @@ class CurrentSubscriptionCard extends StatelessWidget {
                           Text(
                             '(${dateFormatter.format(subscription.nextBillingDate!)})',
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey.shade600,
+                              color: context.appColors.onSurfaceVariant,
                               fontSize: 12,
                             ),
                           ),
@@ -318,8 +319,8 @@ class CurrentSubscriptionCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: subscription.autoRenewEnabled
-                        ? Colors.green.shade50
-                        : Colors.grey.shade100,
+                        ? context.appColors.successIndicatorContainer
+                        : context.appColors.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -331,8 +332,8 @@ class CurrentSubscriptionCard extends StatelessWidget {
                             : Icons.cancel_outlined,
                         size: 14,
                         color: subscription.autoRenewEnabled
-                            ? Colors.green.shade700
-                            : Colors.grey.shade600,
+                            ? context.appColors.statusSuccess
+                            : context.appColors.onSurfaceVariant,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -341,8 +342,8 @@ class CurrentSubscriptionCard extends StatelessWidget {
                             : LocaleKeys.disabled.tr(),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: subscription.autoRenewEnabled
-                              ? Colors.green.shade700
-                              : Colors.grey.shade600,
+                              ? context.appColors.statusSuccess
+                              : context.appColors.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -413,7 +414,7 @@ class _InfoItem extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: Colors.grey.shade600,
+            color: context.appColors.onSurfaceVariant,
             fontSize: 14,
           ),
         ),

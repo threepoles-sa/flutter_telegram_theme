@@ -4,11 +4,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscription_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 /// Dialog widget for selecting subscription plans.
@@ -62,7 +63,7 @@ class _SubscriptionPlansDialogState extends State<SubscriptionPlansDialog> {
                     Text(
                       LocaleKeys.select_plan.tr(),
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: Colors.grey.shade600,
+                        color: context.appColors.onSurfaceVariant,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -113,8 +114,8 @@ class _SubscriptionPlansDialogState extends State<SubscriptionPlansDialog> {
                         onPressed: () => Navigator.of(context).pop(),
                         child: Text(
                           LocaleKeys.cancel.tr(),
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: context.appColors.onSurfaceVariant,
                             fontSize: 16,
                           ),
                         ),
@@ -133,7 +134,9 @@ class _SubscriptionPlansDialogState extends State<SubscriptionPlansDialog> {
     Navigator.of(context).pop();
 
     // Navigate to the checkout view
-    context.router.navigate(SubscriptionCheckoutRoute(planId: plan.id, plan: plan));
+    context.router.navigate(
+      SubscriptionCheckoutRoute(planId: plan.id, plan: plan),
+    );
   }
 }
 
@@ -151,6 +154,7 @@ class _PlanOptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final AppColors appColors = context.appColors;
     final bool isYearly = plan.isYearly;
     final bool isHighlighted = savings != null;
 
@@ -160,16 +164,20 @@ class _PlanOptionCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: isHighlighted ? kDarkGreenColor : context.appColors.surfaceSheet,
+          color: isHighlighted
+              ? appColors.primaryVariant
+              : appColors.surfaceSheet,
           borderRadius: BorderRadius.circular(kBorderRadius),
           border: Border.all(
-            color: isHighlighted ? kDarkGreenColor : Colors.grey.shade300,
+            color: isHighlighted
+                ? appColors.primaryVariant
+                : appColors.inputBorder,
             width: isHighlighted ? 2 : 1,
           ),
           boxShadow: isHighlighted
               ? <BoxShadow>[
                   BoxShadow(
-                    color: kDarkGreenColor.withOpacity(0.3),
+                    color: appColors.primaryVariant.withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -187,7 +195,9 @@ class _PlanOptionCard extends StatelessWidget {
                     plan.planName,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: isHighlighted ? Colors.white : Colors.black87,
+                      color: isHighlighted
+                          ? appColors.onPrimary
+                          : appColors.onSurface.withValues(alpha: 0.87),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -197,8 +207,8 @@ class _PlanOptionCard extends StatelessWidget {
                         : LocaleKeys.per_month.tr(),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: isHighlighted
-                          ? Colors.white70
-                          : Colors.grey.shade600,
+                          ? appColors.onPrimary.withValues(alpha: 0.7)
+                          : appColors.onSurfaceVariant,
                       fontSize: 14,
                     ),
                   ),
@@ -212,7 +222,7 @@ class _PlanOptionCard extends StatelessWidget {
                           Text(
                             LocaleKeys.save.tr(),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: Colors.white,
+                              color: appColors.onPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
@@ -222,12 +232,12 @@ class _PlanOptionCard extends StatelessWidget {
                             value: savings,
                             currency: plan.currency,
                             valueStyle: theme.textTheme.bodyMedium?.copyWith(
-                              color: Colors.white,
+                              color: appColors.onPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
                             currencyStyle: theme.textTheme.bodySmall?.copyWith(
-                              color: Colors.white,
+                              color: appColors.onPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 10,
                             ),
@@ -236,7 +246,7 @@ class _PlanOptionCard extends StatelessWidget {
                           Text(
                             LocaleKeys.per_year.tr(),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: Colors.white,
+                              color: appColors.onPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
@@ -255,10 +265,14 @@ class _PlanOptionCard extends StatelessWidget {
               currency: plan.currency,
               valueStyle: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: isHighlighted ? Colors.white : kDarkGreenColor,
+                color: isHighlighted
+                    ? appColors.onPrimary
+                    : appColors.primaryVariant,
               ),
               currencyStyle: theme.textTheme.titleMedium?.copyWith(
-                color: isHighlighted ? Colors.white70 : kDarkGreenColor,
+                color: isHighlighted
+                    ? appColors.onPrimary.withValues(alpha: 0.7)
+                    : appColors.primaryVariant,
                 fontWeight: FontWeight.bold,
               ),
             ),

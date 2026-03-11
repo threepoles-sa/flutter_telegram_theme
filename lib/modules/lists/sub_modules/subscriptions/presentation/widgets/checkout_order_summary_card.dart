@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/coupon_validation_result.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
@@ -30,9 +31,9 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
 
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.appColors.surface,
             borderRadius: BorderRadius.circular(kBorderRadius),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: context.appColors.outline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,7 +54,7 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
                       LocaleKeys.order_summary.tr(),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: kBlackColor,
+                        color: context.appColors.onSurface,
                       ),
                     ),
                     Container(
@@ -62,25 +63,27 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: kWhiteColor,
+                        color: context.appColors.surface,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: kDarkGreenColor.withValues(alpha: 0.2),
+                          color: context.appColors.primaryVariant.withValues(
+                            alpha: 0.2,
+                          ),
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          const Icon(
+                          Icon(
                             Icons.lock_outline_rounded,
                             size: 14,
-                            color: kDarkGreenColor,
+                            color: context.appColors.primaryVariant,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             LocaleKeys.secure.tr(),
                             style: theme.textTheme.labelLarge?.copyWith(
-                              color: kDarkGreenColor,
+                              color: context.appColors.primaryVariant,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -122,7 +125,7 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
                     ],
 
                     const SizedBox(height: 24),
-                    const Divider(height: 1, color: kWhiteColor200),
+                    Divider(height: 1, color: context.appColors.outline),
                     const SizedBox(height: 24),
 
                     // Total
@@ -134,7 +137,7 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
                           LocaleKeys.total.tr(),
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: kBlackColor,
+                            color: context.appColors.onSurface,
                           ),
                         ),
                         MoneyText(
@@ -142,11 +145,11 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
                           currency: plan.currency,
                           valueStyle: theme.textTheme.headlineLarge?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: kDarkGreenColor,
+                            color: context.appColors.primaryVariant,
                             height: 1,
                           ),
                           currencyStyle: theme.textTheme.titleMedium?.copyWith(
-                            color: kDarkGreenColor,
+                            color: context.appColors.primaryVariant,
                             fontWeight: FontWeight.bold,
                             height: 1.5,
                           ),
@@ -160,9 +163,9 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: kWhiteColor50,
+                        color: context.appColors.surfaceContainer,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: kWhiteColor200),
+                        border: Border.all(color: context.appColors.outline),
                       ),
                       child: Column(
                         children: <Widget>[
@@ -171,12 +174,13 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: kDarkGreenColor.withValues(alpha: 0.1),
+                                  color: context.appColors.primaryVariant
+                                      .withValues(alpha: 0.1),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.autorenew_rounded,
-                                  color: kDarkGreenColor,
+                                  color: context.appColors.primaryVariant,
                                   size: 24,
                                 ),
                               ),
@@ -196,7 +200,9 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
                                       LocaleKeys.renews_automatically.tr(),
                                       style: theme.textTheme.bodyMedium
                                           ?.copyWith(
-                                            color: Colors.grey.shade600,
+                                            color: context
+                                                .appColors
+                                                .onSurfaceVariant,
                                           ),
                                     ),
                                   ],
@@ -207,7 +213,8 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
                                 onChanged: (bool value) => context
                                     .read<SubscriptionManagementCubit>()
                                     .toggleAutoRenew(),
-                                activeColor: kDarkGreenColor,
+                                activeThumbColor:
+                                    context.appColors.primaryVariant,
                               ),
                             ],
                           ),
@@ -218,14 +225,14 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
                                 Icon(
                                   Icons.info_outline_rounded,
                                   size: 16,
-                                  color: Colors.blue.shade700,
+                                  color: context.appColors.info,
                                 ),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
                                     LocaleKeys.notify_before_renew.tr(),
                                     style: theme.textTheme.bodySmall?.copyWith(
-                                      color: Colors.blue.shade700,
+                                      color: context.appColors.info,
                                       fontSize: 12, // Increased from 11
                                     ),
                                   ),
@@ -292,7 +299,9 @@ class CheckoutOrderSummaryCard extends StatelessWidget {
     SubscriptionPlan plan,
     CouponValidationResult coupon,
   ) {
-    if (coupon.discountAmount == null) return 0;
+    if (coupon.discountAmount == null) {
+      return 0;
+    }
     if (coupon.isPercentage) {
       return plan.price * (coupon.discountAmount! / 100);
     } else {
@@ -328,7 +337,9 @@ class _SummaryItem extends StatelessWidget {
           Text(
             label,
             style: theme.textTheme.bodyLarge?.copyWith(
-              color: isDiscount ? kGreenColor : kBlackColor,
+              color: isDiscount
+                  ? context.appColors.statusSuccess
+                  : context.appColors.onSurface,
               fontWeight: isDiscount ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
@@ -336,7 +347,7 @@ class _SummaryItem extends StatelessWidget {
             Text(
               value!,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: Colors.grey.shade600,
+                color: context.appColors.onSurfaceVariant,
               ),
             ),
         ],
@@ -347,11 +358,15 @@ class _SummaryItem extends StatelessWidget {
           currency: currency ?? '',
           valueStyle: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
-            color: isDiscount ? kGreenColor : kBlackColor,
+            color: isDiscount
+                ? context.appColors.statusSuccess
+                : context.appColors.onSurface,
             fontSize: 18,
           ),
           currencyStyle: theme.textTheme.bodyMedium?.copyWith(
-            color: isDiscount ? kGreenColor : Colors.grey.shade600,
+            color: isDiscount
+                ? context.appColors.statusSuccess
+                : context.appColors.onSurfaceVariant,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -378,7 +393,7 @@ class _SecurityPill extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Icon(icon, size: 18, color: Colors.grey.shade500),
+        Icon(icon, size: 18, color: context.appColors.unselectedIndicatorColor),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
@@ -387,7 +402,7 @@ class _SecurityPill extends StatelessWidget {
               Text(
                 title,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  color: Colors.grey.shade800,
+                  color: context.appColors.onSurfaceSecondary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -395,7 +410,7 @@ class _SecurityPill extends StatelessWidget {
               Text(
                 subtitle,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: Colors.grey.shade600,
+                  color: context.appColors.onSurfaceVariant,
                   fontSize: 12,
                   height: 1.2,
                 ),
