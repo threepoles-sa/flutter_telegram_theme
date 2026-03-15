@@ -1,7 +1,6 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:banner_widget/banner_widget.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
@@ -28,6 +27,7 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/app_shell_route_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
@@ -1598,6 +1598,14 @@ class ListsView extends StatelessWidget {
                                   ? appRouter.push(const SwitchAccountRoute())
                                   : null,
                             ),
+
+                            if (EnvManagementService.instance.isEnabledForBuild)
+                              PatternGridTile(
+                                icon: Icons.tune,
+                                title: 'Env Management',
+                                onTap: () =>
+                                    appRouter.push(const EnvManagementRoute()),
+                              ),
 
                             // Sign out
                             PatternGridTile(

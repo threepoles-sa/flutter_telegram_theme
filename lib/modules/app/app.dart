@@ -10,15 +10,19 @@ import 'package:get_it/get_it.dart';
 // import 'package:in_app_update/in_app_update.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/bloc/available_roles/available_roles_cubit.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_material_localizations_delegate.dart';
 import 'package:salon_template/helper/deeplink_helper.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:salon_template/modules/home/helpers/download_app_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/observer/global_navigation_observer.dart';
 import 'package:salon_template/services/app_update_service.dart';
 import 'package:salon_template/themes/app_theme.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -175,62 +179,116 @@ class _MyAppState extends State<MyApp> {
           color: Colors.white,
 
           // 2. We animate only the content inside
-          child: AnimatedOpacity(
-            opacity: _opacity,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-            child: ResponsiveBreakpoints.builder(
-              child: MaxWidthBox(
-                maxWidth: 1920,
-                child: Builder(
-                  builder: (BuildContext context) => ResponsiveScaledBox(
-                    width: ResponsiveValue<double?>(
-                      context,
-                      conditionalValues: <Condition<double?>>[
-                        const Condition<double?>.equals(
-                          name: MOBILE,
-                          value: 450,
+          child: Column(
+            children: <Widget>[
+              Expanded(
+                child: AnimatedOpacity(
+                  opacity: _opacity,
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  child: ResponsiveBreakpoints.builder(
+                    child: MaxWidthBox(
+                      maxWidth: 1920,
+                      child: Builder(
+                        builder: (BuildContext context) => ResponsiveScaledBox(
+                          width: ResponsiveValue<double?>(
+                            context,
+                            conditionalValues: <Condition<double?>>[
+                              const Condition<double?>.equals(
+                                name: MOBILE,
+                                value: 450,
+                              ),
+                              const Condition<double?>.between(
+                                start: 451,
+                                end: 800,
+                                value: 800,
+                              ),
+                              const Condition<double?>.between(
+                                start: 801,
+                                end: 1200,
+                                value: 1200,
+                              ),
+                              const Condition<double?>.between(
+                                start: 1201,
+                                end: 1602,
+                                value: 1602,
+                              ),
+                              const Condition<double?>.between(
+                                start: 1603,
+                                end: 1920,
+                                value: 1920,
+                              ),
+                              const Condition<double?>.largerThan(
+                                name: '4K',
+                                value: 1920,
+                              ),
+                            ],
+                          ).value,
+                          child: BouncingScrollWrapper.builder(
+                            context,
+                            child!,
+                            dragWithMouse: kIsWeb ? true : false,
+                          ),
                         ),
-                        const Condition<double?>.between(
-                          start: 451,
-                          end: 800,
-                          value: 800,
-                        ),
-                        const Condition<double?>.between(
-                          start: 801,
-                          end: 1200,
-                          value: 1200,
-                        ),
-                        const Condition<double?>.between(
-                          start: 1201,
-                          end: 1602,
-                          value: 1602,
-                        ),
-                        const Condition<double?>.between(
-                          start: 1603,
-                          end: 1920,
-                          value: 1920,
-                        ),
-                        const Condition<double?>.largerThan(
-                          name: '4K',
-                          value: 1920,
-                        ),
-                      ],
-                    ).value,
-                    child: BouncingScrollWrapper.builder(
-                      context,
-                      child!,
-                      dragWithMouse: kIsWeb ? true : false,
+                      ),
                     ),
+                    breakpoints: <Breakpoint>[
+                      const Breakpoint(start: 0, end: 450, name: MOBILE),
+                      const Breakpoint(start: 451, end: 800, name: TABLET),
+                      const Breakpoint(start: 801, end: 1920, name: DESKTOP),
+                      const Breakpoint(
+                        start: 1921,
+                        end: double.infinity,
+                        name: '4K',
+                      ),
+                    ],
                   ),
                 ),
               ),
-              breakpoints: <Breakpoint>[
-                const Breakpoint(start: 0, end: 450, name: MOBILE),
-                const Breakpoint(start: 451, end: 800, name: TABLET),
-                const Breakpoint(start: 801, end: 1920, name: DESKTOP),
-                const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
-              ],
+              // hide the banner when keyboard is shown
+              if (mainFlavor != Flavor.production &&
+                  MediaQuery.of(context).viewInsets.bottom == 0)
+                const _CurrentEnvBanner(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CurrentEnvBanner extends StatelessWidget {
+  const _CurrentEnvBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final EnvManagementService service = EnvManagementService.instance;
+    final Color color = service.colorForFlavor(service.currentFlavor);
+
+    return GestureDetector(
+      onTap: () => globalAppRouter.push(const EnvManagementRoute()),
+      child: Container(
+        width: double.infinity,
+        alignment: Alignment.center,
+
+        decoration: BoxDecoration(
+          color: color,
+
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: color.withOpacity(0.22),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Text(
+            'ENV: ${service.currentFlavorLabel}',
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),

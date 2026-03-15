@@ -20,6 +20,7 @@ import 'package:salon_template/firebase_options.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/observer/global_navigation_observer.dart';
@@ -37,14 +38,26 @@ import 'package:three_poles_core_app/widgets/language_resolver_initializer.dart'
 /// and initializes Sentry for error tracking.
 /// Finally, it runs the app and removes the native splash screen.
 void main() async {
+  mainFlavor = Flavor.dev;
   flavor = Flavor.dev;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   // ignore: prefer_const_constructors
   setUrlStrategy(PathUrlStrategy());
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
+  // Initialize Hive - web compatible
+  if (kIsWeb) {
+    // For web, Hive uses IndexedDB and doesn't need a path
+    await Hive.initFlutter();
+  } else {
+    // For mobile/desktop, use application documents directory
+    final Directory appDocDir = await Directory.systemTemp.createTemp();
+    await Hive.initFlutter(appDocDir.path);
+  }
+
   // Ensure that the necessary dependencies are initialized.
   final List<Future<void>> initializations = <Future<void>>[
+    EnvManagementService.instance.initialize(mainFlavor: mainFlavor),
     EasyLocalization.ensureInitialized(),
     AppNotificationsServices.init(),
     CountryPreferencesService.instance.initialize(),
@@ -70,16 +83,6 @@ void main() async {
     }),
   ];
 
-  // Initialize Hive - web compatible
-  if (kIsWeb) {
-    // For web, Hive uses IndexedDB and doesn't need a path
-    await Hive.initFlutter();
-  } else {
-    // For mobile/desktop, use application documents directory
-    final Directory appDocDir = await Directory.systemTemp.createTemp();
-    await Hive.initFlutter(appDocDir.path);
-  }
-
   await Future.wait(initializations);
 
   sharik_hive.HiveRegistrar(Hive).registerAdapters();
@@ -93,7 +96,7 @@ void main() async {
   // Set up observer for [Bloc] events.
   Bloc.observer = SimpleBlocObserver();
 
-  final AppRouter appRouter = globalAppRouter = AppRouter();
+  globalAppRouter = AppRouter();
 
   if (!GetIt.I.isRegistered<GlobalNavigationObserver>()) {
     GetIt.I.registerFactory<GlobalNavigationObserver>(
@@ -113,6 +116,17 @@ void main() async {
     ),
   );
 
+  void registerCoreSingletons() {
+    if (!GetIt.I.isRegistered<GlobalNavigationObserver>()) {
+      GetIt.I.registerFactory<GlobalNavigationObserver>(
+        () => GlobalNavigationObserver(),
+      );
+    }
+    if (!GetIt.I.isRegistered<RefreshManager>()) {
+      GetIt.I.registerSingleton<RefreshManager>(RefreshManager());
+    }
+  }
+
   void startApp() => runApp(
     DefaultAssetBundle(
       bundle: SentryAssetBundle(),
@@ -123,10 +137,23 @@ void main() async {
         // extraAssetLoaders: <AssetLoader>[
         //   const PackageJsonAssetLoader(packageName: 'in_app_whatsapp'),
         // ],
-        child: LanguageResolverInitializer(child: MyApp(appRouter: appRouter)),
+        child: LanguageResolverInitializer(
+          child: MyApp(appRouter: globalAppRouter = AppRouter()),
+        ),
       ),
     ),
   );
+
+  registerCoreSingletons();
+  restartApplication = () async {
+    await GetIt.I.reset(dispose: true);
+    registerCoreSingletons();
+    startApp();
+    // after restart the router instance is recreated; ensure it begins at intro
+    try {
+      globalAppRouter.replaceAll([IntroRoute()]);
+    } catch (_) {}
+  };
 
   // If the app is in debug mode, start the app without Sentry.
   if (kDebugMode) {

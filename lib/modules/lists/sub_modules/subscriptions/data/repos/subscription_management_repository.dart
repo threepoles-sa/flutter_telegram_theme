@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/coupon_validation_result.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/payment_verification_result.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
@@ -54,6 +55,9 @@ class SubscriptionManagementRepository extends AbstractRepository {
     String? salonId,
   }) async {
     const String endpoint = Endpoints.salonSubscriptionsCurrent;
+    final EnvManagementService envManagementService =
+        EnvManagementService.instance;
+
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         endpoint: endpoint,
@@ -66,7 +70,9 @@ class SubscriptionManagementRepository extends AbstractRepository {
       }
 
       return Right<ApiException, Subscription?>(
-        Subscription.fromJson(data as Map<String, dynamic>),
+        envManagementService.applyCurrentSubscription(
+          Subscription.fromJson(data as Map<String, dynamic>),
+        ),
       );
     } on ApiException catch (error) {
       if (error.statusCode == 404) {
@@ -87,6 +93,9 @@ class SubscriptionManagementRepository extends AbstractRepository {
     String? salonId,
   }) async {
     const String endpoint = Endpoints.salonSubscriptions;
+    final EnvManagementService envManagementService =
+        EnvManagementService.instance;
+
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         endpoint: endpoint,
@@ -99,7 +108,9 @@ class SubscriptionManagementRepository extends AbstractRepository {
       );
 
       return Right<ApiException, SubscriptionHistory>(
-        SubscriptionHistory.fromJson(response.data ?? <String, dynamic>{}),
+        envManagementService.applySubscriptionHistory(
+          SubscriptionHistory.fromJson(response.data ?? <String, dynamic>{}),
+        ),
       );
     } on ApiException catch (error) {
       return Left<ApiException, SubscriptionHistory>(error);

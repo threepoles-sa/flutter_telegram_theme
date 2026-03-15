@@ -7,6 +7,7 @@ import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_services_data_source.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/service_type.dart';
@@ -130,11 +131,21 @@ class ServicesRepository extends AbstractRepository {
     bool includesDeleted = false,
     bool onlyActive = false,
   }) async {
+    final EnvManagementService envManagementService =
+        EnvManagementService.instance;
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
       if (!isConnected) {
-        return await _localServicesDataSource.getCachedServices();
+        final Either<ApiException, List<Service>> cachedServices =
+            await _localServicesDataSource.getCachedServices();
+        return cachedServices.fold(
+          (ApiException error) => Left<ApiException, List<Service>>(error),
+          (List<Service> data) => Right<ApiException, List<Service>>(
+            envManagementService.applyServices(data),
+          ),
+        );
       }
 
       List<Service> services = <Service>[];
@@ -163,6 +174,8 @@ class ServicesRepository extends AbstractRepository {
         services.removeWhere((Service element) => !element.isActive);
       }
 
+      services = envManagementService.applyServices(services);
+
       // Cache the services data
       await _localServicesDataSource.cacheServices(services);
 
@@ -184,11 +197,23 @@ class ServicesRepository extends AbstractRepository {
     bool includesDeleted = false,
     bool onlyActive = false,
   }) async {
+    final EnvManagementService envManagementService =
+        EnvManagementService.instance;
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
       if (!isConnected) {
-        return await _localServicesDataSource.getCachedServicesPackages();
+        final Either<ApiException, List<ServicesPackage>> cachedPackages =
+            await _localServicesDataSource.getCachedServicesPackages();
+        return cachedPackages.fold(
+          (ApiException error) =>
+              Left<ApiException, List<ServicesPackage>>(error),
+          (List<ServicesPackage> data) =>
+              Right<ApiException, List<ServicesPackage>>(
+                envManagementService.applyPackages(data),
+              ),
+        );
       }
       List<ServicesPackage> services = <ServicesPackage>[];
 
@@ -226,6 +251,8 @@ class ServicesRepository extends AbstractRepository {
       if (onlyActive) {
         services.removeWhere((ServicesPackage element) => !element.isActive);
       }
+
+      services = envManagementService.applyPackages(services);
 
       // Cache the services packages data
       await _localServicesDataSource.cacheServicesPackages(services);

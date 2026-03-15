@@ -9,6 +9,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_history_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_management_repository.dart';
@@ -26,6 +27,8 @@ class ListsCubit extends Cubit<ListsState> {
   final UserRepository _userRepository;
   final SalonRepository _salonRepository;
   final AppServices _appServices;
+  final EnvManagementService _envManagementService =
+      EnvManagementService.instance;
 
   final GlobalKey specialistsKey = GlobalKey();
   final GlobalKey servicesKey = GlobalKey();
@@ -48,11 +51,22 @@ class ListsCubit extends Cubit<ListsState> {
        _appServices = GetIt.I<AppServices>(),
        super(
          ListsState(
-           user: user,
-           salon: salon,
-           isSpecialistsCompleted: salon.specialists.length > 1,
-           isServicesCompleted: salon.services.isNotEmpty,
-           isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
+           user: EnvManagementService.instance.applyUser(user),
+           salon: EnvManagementService.instance.applySalon(salon),
+           isSpecialistsCompleted:
+               EnvManagementService.instance
+                   .applySalon(salon)
+                   .specialists
+                   .length >
+               1,
+           isServicesCompleted: EnvManagementService.instance
+               .applySalon(salon)
+               .services
+               .isNotEmpty,
+           isWorkingHoursCompleted: EnvManagementService.instance
+               .applySalon(salon)
+               .weekDays
+               .isNotEmpty,
          ),
        ) {
     init();
@@ -256,13 +270,15 @@ class ListsCubit extends Cubit<ListsState> {
   }
 
   /// Update user
-  void updateUser(User user) => emit(state.copyWith(user: user));
+  void updateUser(User user) =>
+      emit(state.copyWith(user: _envManagementService.applyUser(user)));
 
   /// Update salon
   void updateSalon(Salon salon) {
-    emit(state.copyWith(salon: salon));
+    final Salon updatedSalon = _envManagementService.applySalon(salon);
+    emit(state.copyWith(salon: updatedSalon));
     _checkSalonPaymentStatus();
-    _checkTrialAvailability(salonId: salon.id);
+    _checkTrialAvailability(salonId: updatedSalon.id);
   }
 
   /// Update setup statuses for specialists, services and working hours
@@ -281,24 +297,25 @@ class ListsCubit extends Cubit<ListsState> {
   Future<void> refreshUserData() async {
     emit(state.copyWith(userDataRequestStatus: RequestStatus.loading));
     return _userRepository.getCurrentUser().then(
-      (Either<ApiException, Tuple2<Salon?, User>> value) =>
-          value.fold(
-            (ApiException l) async {
-               emit(state.copyWith(userDataRequestStatus: RequestStatus.failure));
-            }, 
-            (Tuple2<Salon?, User> r) {
-              final Salon salon = r.value1 ?? state.salon;
-              final User user = r.value2;
+      (Either<ApiException, Tuple2<Salon?, User>> value) => value.fold(
+        (ApiException l) async {
+          emit(state.copyWith(userDataRequestStatus: RequestStatus.failure));
+        },
+        (Tuple2<Salon?, User> r) {
+          final Salon salon = r.value1 ?? state.salon;
+          final User user = r.value2;
 
-              emit(state.copyWith(
-                user: user, 
-                salon: salon, 
-                userDataRequestStatus: RequestStatus.success,
-              ));
-              _checkSalonPaymentStatus();
-              _checkTrialAvailability(salonId: salon.id);
-            }
-          ),
+          emit(
+            state.copyWith(
+              user: user,
+              salon: salon,
+              userDataRequestStatus: RequestStatus.success,
+            ),
+          );
+          _checkSalonPaymentStatus();
+          _checkTrialAvailability(salonId: salon.id);
+        },
+      ),
     );
   }
 

@@ -1613,8 +1613,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               (
                                 BuildContext context,
                                 SpecialistEditingState state,
-                              ) {
-                                return Row(
+                              ) => Row(
                                   spacing: 16,
                                   children: <Widget>[
                                     // Import from contacts button (hidden on web)
@@ -1669,8 +1668,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                       ),
                                     ),
                                   ],
-                                );
-                              },
+                                ),
                         ),
                   ),
                 ],
