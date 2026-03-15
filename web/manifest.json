@@ -1,11 +1,11 @@
 {
-    "name": "salon_template",
-    "short_name": "salon_template",
+    "name": "Shareek",
+    "short_name": "Shareek",
+    "description": "Manage salon bookings, payments, and analytics in one place.",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
