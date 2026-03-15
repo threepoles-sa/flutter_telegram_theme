@@ -133,9 +133,9 @@ cache:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: always
 
-.rules_production_only: &rules_production_only
+.rules_release_with_production: &rules_release_with_production
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" && $CI_MERGE_REQUEST_DESCRIPTION =~ /PRODUCTION=true/'
       when: always
 
 extract_version:
@@ -171,7 +171,7 @@ generate_changelog:
       set -eu
       apt-get update && apt-get install -y git
       git fetch --no-recurse-submodules origin "+refs/heads/*:refs/remotes/origin/*" --tags || true
-      
+
       BASE_SHA="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}"
       if [ -z "$BASE_SHA" ] && [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-}" ]; then
         BASE_SHA="$(git merge-base "$CI_COMMIT_SHA" "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true)"
@@ -180,13 +180,13 @@ generate_changelog:
         echo "Could not determine MR base SHA; generating from last commit only as fallback"
         BASE_SHA="$(git rev-parse "$CI_COMMIT_SHA^" 2>/dev/null || echo "")"
       fi
-      
+
       echo "MR changelog range: ${BASE_SHA}..${CI_COMMIT_SHA}"
       git-cliff -o release-notes.md -- "${BASE_SHA}..${CI_COMMIT_SHA}"
-      
+
       BRANCH_NAME="${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-${CI_COMMIT_REF_NAME:-unknown}}"
       MR_DESCRIPTION="${CI_MERGE_REQUEST_DESCRIPTION:-}"
-      
+
       # Build header with branch name and MR description
       echo "Source branch: ${BRANCH_NAME}" > release-notes-with-branch.md
       if [ -n "$MR_DESCRIPTION" ]; then
@@ -195,15 +195,15 @@ generate_changelog:
       echo "" >> release-notes-with-branch.md
       cat release-notes.md >> release-notes-with-branch.md
       mv release-notes-with-branch.md release-notes.md
-      
+
       cp release-notes.md CHANGELOG.md
-      
+
       sed -e 's/^##* //' -e 's/\*\*\(.*\)\*\*/\1/g' -e 's/\*\([^*]*\)\*/\1/g' -e 's/^- /• /' -e '/^$/d' release-notes.md > release-notes.txt
-      
+
       if [ -n "${VERSION-}" ]; then
         sed -i "s/\[unreleased\]/[$VERSION]/I" release-notes.txt CHANGELOG.md || true
       fi
-      
+
       echo "Plain-text release notes preview:"
       cat release-notes.txt || true
   artifacts:
@@ -215,7 +215,6 @@ generate_changelog:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production")'
       when: always
 
-
 # Unified prepare job with automatic compression detection
 .prepare_template:
   stage: prepare
@@ -225,6 +224,9 @@ generate_changelog:
       set -euxo pipefail
       echo "Cloning dependencies for $ENVIRONMENT environment..."
       rm -rf ../tp_flutter_packages ../tp_flutter_modules ../flutter-terminal-sdk
+
+      # Make sure any stale .env files from previous runs are removed so we always start fresh
+      find . -maxdepth 1 -type f -name '.env*' -print -delete || true
 
       # ---------------------------------------------------------
       # 1. Define Defaults
@@ -277,7 +279,7 @@ generate_changelog:
       git clone --depth 1 --single-branch -b "${TERMINAL_BRANCH}" "${TERMINAL_REPO}" ../flutter-terminal-sdk
 
       # ... (Existing compression logic remains below unchanged) ...
-      
+
       # Ensure zstd is available (install if possible), then prefer zstd; otherwise gzip
       if ! command -v zstd >/dev/null 2>&1; then
         echo "zstd not found — attempting to install"
@@ -324,49 +326,6 @@ prepare:
     ENVIRONMENT: "release"
   <<: *rules_release_only
 
-prepare_production:
-  extends: .prepare_template
-  variables:
-    BRANCH_NAME: "dev"
-    ENVIRONMENT: "production"
-  <<: *rules_production_only
-
-# Dedicated code generation job to run build_runner once with env files
-.code_generation_template:
-  stage: generate
-  image: $IMAGE
-  before_script:
-    - *setup_flutter
-  script:
-    - echo "Fetching environment variables from Infisical for code generation..."
-    - infisical export --env=$INFISICAL_ENV --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
-    - cp .env .env.dev && cp .env .env.staging && cp .env .env.prod
-    - echo "Running build_runner for code generation..."
-    - dart run build_runner build --delete-conflicting-outputs
-  artifacts:
-    paths:
-      - "**/*.g.dart"
-      - "**/*.freezed.dart"
-      - .dart_tool/build/
-      - lib/
-    expire_in: 2 hours
-
-code_generation_release:
-  extends: .code_generation_template
-  dependencies:
-    - prepare
-  variables:
-    INFISICAL_ENV: "staging"
-  <<: *rules_release_only
-
-code_generation_production:
-  extends: .code_generation_template
-  dependencies:
-    - prepare_production
-  variables:
-    INFISICAL_ENV: "production"
-  <<: *rules_production_only
-
 # Unified build template - simplified without build_runner
 .build_template:
   stage: build
@@ -377,19 +336,49 @@ code_generation_production:
     - *setup_keystore
     - *optimize_gradle
   script:
-    - echo "Fetching environment variables from Infisical..."
-    - infisical export --env=$INFISICAL_ENV --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env
-    - cp .env .env.dev && cp .env .env.staging && cp .env .env.prod
+    # clear generated env files and build_runner cache so envied rebuilds from the current CI secrets
+    - echo "Cleaning generated env files and build_runner cache"
+    - find lib/constants -type f \( -name 'env_*.g.dart' -o -name '*dev.g.dart' \) -print -delete || true
+    - rm -rf .dart_tool/build
+    # purge environment variable files left from previous job state
+    - echo "Removing .env files"
+    - find . -type f -name '.env*' -print -delete || true
 
-    # Build without running build_runner (already done in code_generation job)
+    - echo "Fetching environment variables from Infisical..."
+    - infisical export --env=dev --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env.dev
+    - infisical export --env=staging --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env.staging
+    - infisical export --env=prod --token=$INFISICAL_TOKEN --domain=$INFISICAL_URL --format=dotenv > .env.prod
+
+    # Run code generation before building
+    - echo "Running build_runner for code generation..."
+    - dart run build_runner build --delete-conflicting-outputs
+
+    # Build artifacts
     - |
+      # pick the correct entrypoint based on variant
+      case "$VARIANT" in
+        production)
+          ENTRYPOINT=lib/main_production.dart
+          ;;
+        staging)
+          ENTRYPOINT=lib/main_staging.dart
+          ;;
+        dev)
+          ENTRYPOINT=lib/main_dev.dart
+          ;;
+        *)
+          ENTRYPOINT=lib/main_staging.dart
+          ;;
+      esac
+
       if [ "$BUILD_TYPE" = "appbundle" ]; then
-        echo "Building $VARIANT appbundle..."
-        flutter build appbundle -t lib/main_staging.dart --release --flavor $VARIANT --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+        echo "Building $VARIANT appbundle using $ENTRYPOINT..."
+        flutter build appbundle -t $ENTRYPOINT --release --flavor $VARIANT --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
       elif [ "$BUILD_TYPE" = "apk" ]; then
-        echo "Building $VARIANT apk..."
-        flutter build apk -t lib/main_staging.dart --release --flavor $VARIANT --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
+        echo "Building $VARIANT apk using $ENTRYPOINT..."
+        flutter build apk -t $ENTRYPOINT --release --flavor $VARIANT --build-number=${CI_PIPELINE_IID} --dart-define=CI_BUILD=true --no-tree-shake-icons
       fi
+
   artifacts:
     paths:
       - build/app/outputs/bundle/productionRelease/app-production-release.aab
@@ -401,31 +390,21 @@ build_release_variants:
   extends: .build_template
   dependencies:
     - prepare
-    - code_generation_release
   variables:
     INFISICAL_ENV: "staging"
-  parallel:
-    matrix:
-      - VARIANT: production
-        BUILD_TYPE: appbundle
-      - VARIANT: staging
-        BUILD_TYPE: appbundle
+    VARIANT: staging
+    BUILD_TYPE: appbundle
   <<: *rules_release_only
 
-build_production_variants:
+build_production_variant:
   extends: .build_template
   dependencies:
-    - prepare_production
-    - code_generation_production
+    - prepare
   variables:
-    INFISICAL_ENV: "production"
-  parallel:
-    matrix:
-      - VARIANT: production
-        BUILD_TYPE: appbundle
-      - VARIANT: production
-        BUILD_TYPE: apk
-  <<: *rules_production_only
+    INFISICAL_ENV: "prod"
+    VARIANT: production
+    BUILD_TYPE: appbundle
+  <<: *rules_release_with_production
 
 # Unified deploy template
 .deploy_template:
@@ -451,7 +430,7 @@ deploy:
     - job: build_release_variants
       artifacts: true
   variables:
-    DEPLOY_APPS: "$FIREBASE_APP_ID|build/app/outputs/bundle/productionRelease/app-production-release.aab $FIREBASE_APP_ID_STAGING|build/app/outputs/bundle/stagingRelease/app-staging-release.aab"
+    DEPLOY_APPS: "$FIREBASE_APP_ID_STAGING|build/app/outputs/bundle/stagingRelease/app-staging-release.aab"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
       when: on_success
@@ -461,12 +440,12 @@ deploy_production:
   needs:
     - job: generate_changelog
       artifacts: true
-    - job: build_production_variants
+    - job: build_production_variant
       artifacts: true
   variables:
-    DEPLOY_APPS: "$FIREBASE_APP_ID_PRODUCTION|build/app/outputs/bundle/productionRelease/app-production-release.aab $FIREBASE_APP_ID_PRODUCTION|build/app/outputs/flutter-apk/app-production-release.apk"
+    DEPLOY_APPS: "$FIREBASE_APP_ID|build/app/outputs/bundle/productionRelease/app-production-release.aab"
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release" && $CI_MERGE_REQUEST_DESCRIPTION =~ /PRODUCTION=true/'
       when: on_success
 
 # Unified merge request template
@@ -493,12 +472,6 @@ merge_request:
   extends: .merge_request_template
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release"'
-      when: on_success
-
-merge_request_production:
-  extends: .merge_request_template
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release_production"'
       when: on_success
 
 # Notification jobs
