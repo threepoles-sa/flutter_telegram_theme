@@ -3,6 +3,7 @@ import 'package:salon_template/data/data_sources/local_reports_data_source.dart'
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
+import 'package:salon_template/data/models/reports/site_statistics_model.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
@@ -239,7 +240,9 @@ class ReportRepository extends AbstractRepository {
   }
 
   /// Fetch campaign statistics such as visits, bookings and total revenue.
-  Future<Either<ApiException, CampaignStats>> getCampaignStats(String campaignId) async {
+  Future<Either<ApiException, CampaignStats>> getCampaignStats(
+    String campaignId,
+  ) async {
     final String endpoint = Endpoints.campaignStats(campaignId);
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
@@ -684,6 +687,62 @@ class ReportRepository extends AbstractRepository {
       return Left<ApiException, List<FinancialReport>>(
         UnknownException(
           url: Endpoints.usersGeneralReports,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
+
+  /// Fetch site statistics for the reservation website dashboard
+  /// Returns reservations count, visitors count and total amount
+  ///
+  Future<Either<ApiException, SiteStatistics>> getSiteStatistics() async {
+    return Right<ApiException, SiteStatistics>(
+      SiteStatistics(
+        reservationsCount: 120,
+        visitorsCount: 300,
+        totalAmount: 5000.0,
+      ),
+    );
+    final String endpoint = Endpoints.siteStatistics;
+    try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        // offline case: no cache for site statistics yet
+        return Left<ApiException, SiteStatistics>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.there_is_no_internet_connection.tr(),
+          ),
+        );
+      }
+      final Response<dynamic> response = await apiBaseHelper.get(
+        endpoint: endpoint,
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        final Map<String, dynamic> data =
+            response.data['data'] as Map<String, dynamic>? ??
+            response.data as Map<String, dynamic>;
+
+        final SiteStatistics stats = SiteStatistics.fromResponseJson(data);
+        return Right<ApiException, SiteStatistics>(stats);
+      } else {
+        return Left<ApiException, SiteStatistics>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.error_happened.tr(),
+          ),
+        );
+      }
+    } on ApiException catch (e, s) {
+      logger.e('Error in getSiteStatistics:', error: e, stackTrace: s);
+      return Left<ApiException, SiteStatistics>(e);
+    } catch (e, s) {
+      logger.e('Error in getSiteStatistics: ', error: e, stackTrace: s);
+      return Left<ApiException, SiteStatistics>(
+        UnknownException(
+          url: endpoint,
           message: LocaleKeys.error_happened.tr(),
         ),
       );

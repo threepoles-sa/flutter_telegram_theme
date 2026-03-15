@@ -135,4 +135,5 @@ final class Endpoints {
 
   static const String referralCodes = '/referralCodes';
   static const String trail = '/trial';
+  static const String siteStatistics = '/siteStatistics';
 }
