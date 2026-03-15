@@ -34,6 +34,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/country_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/injections/injection.dart';
 import 'package:salon_template/modules/home/helpers/download_app_helper.dart';
 import 'package:salon_template/modules/onboarding/data/datasources/onboarding_dummy_data_source.dart';
@@ -150,6 +151,7 @@ class _IntroViewState extends State<IntroView>
     // Also, update appVersion as soon as PackageInfo is available so the
     // UI doesn't wait for the longer loadData() process to finish.
     _packageInfo.then((PackageInfo info) {
+      PermissionHelper.currentAppVersion = info.version;
       if (mounted) {
         setState(() {
           appVersion = info.version;
