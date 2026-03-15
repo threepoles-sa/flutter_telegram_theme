@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/global.dart';
 
 class StorageRepository extends AbstractRepository {
@@ -19,9 +20,7 @@ class StorageRepository extends AbstractRepository {
   /// Update salon image.
   /// - [image] is the image to be uploaded.
   ///
-  Future<Either<ApiException, void>> updateSalonImage(
-    File image,
-  ) async {
+  Future<Either<ApiException, void>> updateSalonImage(File image) async {
     try {
       await apiBaseHelper.post(
         endpoint: uploadImage,
@@ -102,6 +101,10 @@ class StorageRepository extends AbstractRepository {
   Future<MultipartFile> _getMultiPartFile(File file) async =>
       MultipartFile.fromFile(
         file.path,
-        filename: file.path.split('/').last,
+        filename: buildUniqueUploadFileName(
+          file.uri.pathSegments.isNotEmpty
+              ? file.uri.pathSegments.last
+              : 'upload',
+        ),
       );
 }

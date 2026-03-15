@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -258,8 +259,18 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
 
                                               if (pickedFile != null) {
                                                 serviceImage = pickedFile;
+                                                final PlatformFile? compressed =
+                                                    await GetIt.I<
+                                                          ImageCompressionService
+                                                        >()
+                                                        .compressImage(
+                                                          platformFile:
+                                                              pickedFile,
+                                                          quality: 70,
+                                                        );
                                                 final MultipartFile image =
-                                                    await pickedFile
+                                                    await (compressed ??
+                                                            pickedFile)
                                                         .createMultipartFile();
                                                 if (context.mounted) {
                                                   context
