@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 
@@ -150,10 +151,12 @@ class PromoResource {
   /// whether the current user is allowed to view this banner
   bool get canShow {
     // Expired banners are never shown
-    if (endsAt != null && DateTime.now().isAfter(endsAt!)) return false;
+    if (endsAt != null && DateTime.now().isAfter(endsAt!)) {
+      return false;
+    }
 
     // Version constraints (skipped when current version is not yet cached)
-    final String? installedVersion = PermissionHelper.currentAppVersion;
+    final String? installedVersion = packageInfo?.version;
     if (installedVersion != null) {
       if (minAppVersion != null &&
           _compareVersions(installedVersion, minAppVersion!) < 0) {
@@ -167,7 +170,9 @@ class PromoResource {
 
     // Permission-key guard (existing behaviour)
     if (showPermissions != null && showPermissions!.isNotEmpty) {
-      if (!showPermissions!.any(PermissionHelper.hasPermission)) return false;
+      if (!showPermissions!.any(PermissionHelper.hasPermission)) {
+        return false;
+      }
     }
 
     // User-role guard
@@ -222,7 +227,9 @@ class PromoResource {
     for (int i = 0; i < 3; i++) {
       final int av = i < aParts.length ? aParts[i] : 0;
       final int bv = i < bParts.length ? bParts[i] : 0;
-      if (av != bv) return av.compareTo(bv);
+      if (av != bv) {
+        return av.compareTo(bv);
+      }
     }
     return 0;
   }

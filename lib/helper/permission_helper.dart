@@ -12,11 +12,6 @@ export 'package:sharik_app_core/data/models/permission.dart';
 class PermissionHelper {
   static final AppServices _appServices = GetIt.I<AppServices>();
 
-  /// Current installed app version — set early at startup (e.g. from PackageInfo).
-  static String? _cachedAppVersion;
-  static String? get currentAppVersion => _cachedAppVersion;
-  static set currentAppVersion(String? version) => _cachedAppVersion = version;
-
   /// Get current user
   static User? get currentUser => _appServices.user;
 
