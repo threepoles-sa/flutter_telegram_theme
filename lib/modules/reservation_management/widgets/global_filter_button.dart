@@ -4,13 +4,13 @@ import 'package:event_tracker/data/analytics_event.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
@@ -30,7 +30,6 @@ import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -173,7 +172,9 @@ class GlobalFiltersSheet {
         child: Container(
           decoration: BoxDecoration(
             color: context.appColors.surfaceSheet,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(kRadius)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(kRadius),
+            ),
           ),
           child: StatefulBuilder(
             builder: (BuildContext statefulContext, void Function(void Function()) setState) {
@@ -365,9 +366,13 @@ class GlobalFiltersSheet {
                                                           BorderRadius.circular(
                                                             kBorderRadius,
                                                           ),
-                                                      color: context.appColors.primary,
+                                                      color: context
+                                                          .appColors
+                                                          .primary,
                                                       border: Border.all(
-                                                        color: context.appColors.primary,
+                                                        color: context
+                                                            .appColors
+                                                            .primary,
                                                       ),
                                                     )
                                                   : BoxDecoration(
@@ -375,11 +380,14 @@ class GlobalFiltersSheet {
                                                           BorderRadius.circular(
                                                             kBorderRadius,
                                                           ),
-                                                      color: context.appColors.surfaceContainer,
+                                                      color: context
+                                                          .appColors
+                                                          .surfaceContainer,
                                                       border: isCurrentMonth
                                                           ? Border.all(
-                                                              color:
-                                                                  context.appColors.primary,
+                                                              color: context
+                                                                  .appColors
+                                                                  .primary,
                                                             )
                                                           : null,
                                                     ),
@@ -403,7 +411,9 @@ class GlobalFiltersSheet {
                                         ),
                                         color: currentIsAllMonthsSelected
                                             ? context.appColors.primary
-                                            : context.appColors.surfaceContainer,
+                                            : context
+                                                  .appColors
+                                                  .surfaceContainer,
                                       ),
                                       child: GestureDetector(
                                         onTap: () {
@@ -628,7 +638,7 @@ class GlobalFiltersSheet {
                             ),
                             onChanged: (String value) =>
                                 setState(() => searchQuery = value),
-                            suffixWidget:  Icon(
+                            suffixWidget: Icon(
                               Icons.search,
                               color: context.appColors.onSurface,
                             ),
@@ -824,8 +834,9 @@ class GlobalFiltersSheet {
                                 if (sections[pageIndex].showTitle)
                                   Text(
                                     sections[pageIndex].title,
-                                     style: textTheme.titleSmall?.copyWith(
-                                      color: context.appColors.onSurfaceTertiary,
+                                    style: textTheme.titleSmall?.copyWith(
+                                      color:
+                                          context.appColors.onSurfaceTertiary,
                                     ),
                                   ),
                                 sections[pageIndex].builder(),
@@ -845,7 +856,7 @@ class GlobalFiltersSheet {
                       scrollDirection: Axis.horizontal,
                       itemCount: sections.length,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      separatorBuilder: (_, __) => kGap8,
+                      separatorBuilder: (_, _) => kGap8,
                       itemBuilder: (BuildContext context, int index) {
                         final bool isSelected = pageIndex == index;
                         Widget iconWidget = const SizedBox.shrink();
@@ -853,8 +864,8 @@ class GlobalFiltersSheet {
 
                         // Map section id -> Fluent UI icon and compute active count
                         if (sections[index].id == LocaleKeys.date) {
-                          iconWidget = SvgPicture.asset(
-                            AppStrings.calendarIcon,
+                          iconWidget = const SvgOrEmbeddedPng(
+                            assetPath: AppStrings.calendarIcon,
                             width: 18,
                             height: 18,
                           );
@@ -907,8 +918,8 @@ class GlobalFiltersSheet {
                           activeCount = selectedPaymentMethods.length;
                         } else if (sections[index].id ==
                             LocaleKeys.specialist) {
-                          iconWidget = SvgPicture.asset(
-                            AppStrings.peopleIcon,
+                          iconWidget = const SvgOrEmbeddedPng(
+                            assetPath: AppStrings.peopleIcon,
                             width: 18,
                             height: 18,
                           );

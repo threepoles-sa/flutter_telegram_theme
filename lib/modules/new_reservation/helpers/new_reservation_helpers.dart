@@ -1333,18 +1333,20 @@ final class NewReservationHelpers {
                       spacing: 14,
                       children: <Widget>[
                         Expanded(
-                          child: ElevatedButton(
-                            style: kElevatedOutlinedButtonTheme,
+                          child: IndicatorButton(
+                            isLoading: false,
+                            outlined: true,
                             onPressed: () =>
                                 Navigator.of(sheetContext).pop(false),
-                            child: Text(LocaleKeys.back.tr()),
+                            text: LocaleKeys.back.tr(),
                           ),
                         ),
                         Expanded(
-                          child: ElevatedButton(
+                          child: IndicatorButton(
+                            isLoading: false,
                             onPressed: () =>
                                 Navigator.of(sheetContext).pop(true),
-                            child: Text(LocaleKeys.confirm.tr()),
+                            text: LocaleKeys.confirm.tr(),
                           ),
                         ),
                       ],
@@ -1390,18 +1392,20 @@ final class NewReservationHelpers {
                       spacing: 14,
                       children: <Widget>[
                         Expanded(
-                          child: ElevatedButton(
-                            style: kElevatedOutlinedButtonTheme,
+                          child: IndicatorButton(
+                            isLoading: false,
+                            outlined: true,
                             onPressed: () =>
                                 Navigator.of(sheetContext).pop(false),
-                            child: Text(LocaleKeys.back.tr()),
+                            text: (LocaleKeys.back.tr()),
                           ),
                         ),
                         Expanded(
-                          child: ElevatedButton(
+                          child: IndicatorButton(
+                            isLoading: false,
                             onPressed: () =>
                                 Navigator.of(sheetContext).pop(true),
-                            child: Text(LocaleKeys.confirm.tr()),
+                            text: LocaleKeys.confirm.tr(),
                           ),
                         ),
                       ],

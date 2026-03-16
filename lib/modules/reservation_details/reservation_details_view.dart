@@ -204,15 +204,11 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
                   // Cancel button
                   Expanded(
-                    child: ElevatedButton(
-                      style: kElevatedOutlinedButtonTheme,
-                      child: Text(
+                    child: IndicatorButton(
+                      isLoading: false,
+                      outlined: true,
+                      text:
                         LocaleKeys.cancel.tr(),
-                        textAlign: TextAlign.center,
-                        style: kElevatedOutlinedButtonTheme.textStyle
-                            ?.resolve(WidgetState.values.toSet())
-                            ?.copyWith(color: context.appColors.onSurface),
-                      ),
                       onPressed: () => sheetContext.appRouter.maybePop(),
                     ),
                   ),
