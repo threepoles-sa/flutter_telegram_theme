@@ -11,6 +11,7 @@ import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/invoice_templates/cubit/invoice_templates_cubit.dart';
 import 'package:salon_template/modules/invoice_templates/widgets/gradient_elevated_button.dart';
 import 'package:salon_template/modules/invoice_templates/widgets/invoice_container.dart';
+import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
@@ -19,58 +20,71 @@ class InvoiceTemplatesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider<InvoiceTemplatesCubit>(
-    create: (_) => InvoiceTemplatesCubit()..init(),
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(LocaleKeys.invoice_templates_title.tr()),
-        leading: NavigationHelper.buildBackButton(context),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: <Widget>[
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 14,
-            childAspectRatio: 160 / 220,
-            children: <Widget>[
-              const InvoiceContainer(
-                url:
-                    'https://cdn.create.microsoft.com/uploadedfiles/uploads/3d7d2a70-f417-44a3-bb1e-4e2041c7e590-simple-blue-timesheet-invoice-modern-simple-basic-0-1.webp',
-              ),
-              const InvoiceContainer(
-                url:
-                    'https://cdn.create.microsoft.com/uploadedfiles/uploads/3d7d2a70-f417-44a3-bb1e-4e2041c7e590-simple-blue-timesheet-invoice-modern-simple-basic-0-1.webp',
-              ),
-              const InvoiceContainer(
-                url:
-                    'https://cdn.create.microsoft.com/uploadedfiles/uploads/3d7d2a70-f417-44a3-bb1e-4e2041c7e590-simple-blue-timesheet-invoice-modern-simple-basic-0-1.webp',
-              ),
-            ],
-          ),
-          kGap20,
-
-          GradientElevatedButton(
-            onPressed: () =>
-                context.appRouter.navigate(const CustomTemplatesRoute()),
-            child: Row(
-              spacing: 8,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Text(LocaleKeys.custom_templates_singular.tr()),
-                SvgPicture.asset(
-                  AppStrings.magicWandIcon,
-                  width: 20,
-                  height: 20,
+      create: (_) => InvoiceTemplatesCubit()..init(),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(LocaleKeys.invoice_templates_title.tr()),
+          leading: NavigationHelper.buildBackButton(context),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[
+            ResponsiveGridList(
+              listViewBuilderOptions: kStaticListViewOptionsRGL,
+              minItemWidth: 160,
+              maxItemsPerRow: 2,
+              horizontalGridMargin: 14,
+              verticalGridMargin: 14,
+              horizontalGridSpacing: 18,
+              verticalGridSpacing: 18,
+              children: const <Widget>[
+                SizedBox(
+                  width: 160,
+                  height: 220,
+                  child: InvoiceContainer(
+                    url:
+                        'https://www.invoicetemple.com/img/invoicetemplates/icon/templates/img4.webp',
+                  ),
+                ),
+                SizedBox(
+                  width: 160,
+                  height: 220,
+                  child: InvoiceContainer(
+                    url:
+                        'https://docelf.com/images/itemized_invoice_template.png',
+                  ),
+                ),
+                SizedBox(
+                  width: 160,
+                  height: 220,
+                  child: InvoiceContainer(
+                    url:
+                        'https://img.pikbest.com/templates/20240922/modern-corporate-business-invoice-template-design_10875101.jpg!w700wp',
+                  ),
                 ),
               ],
             ),
-          ),
-        ],
+            kGap20,
+
+            GradientElevatedButton(
+              onPressed: () =>
+                  context.appRouter.navigate(const CustomTemplatesRoute()),
+              child: Row(
+                spacing: 8,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(LocaleKeys.custom_templates_singular.tr()),
+                  SvgPicture.asset(
+                    AppStrings.magicWandIcon,
+                    width: 20,
+                    height: 20,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
 }
