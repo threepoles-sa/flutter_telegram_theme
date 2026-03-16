@@ -1,6 +1,8 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 
 part 'promo_resource.g.dart';
@@ -186,7 +188,7 @@ class PromoResource {
 
     // Salon-status guard
     if (salonStatuses != null && salonStatuses!.isNotEmpty) {
-      final status = PermissionHelper.currentSalon?.status;
+      final SalonStatus? status = PermissionHelper.currentSalon?.status;
       if (status == null || !salonStatuses!.contains(status.value)) {
         return false;
       }
@@ -194,9 +196,9 @@ class PromoResource {
 
     // Subscription-required guard
     if (subscriptionRequired == true) {
-      final subType =
-          PermissionHelper.currentSalon?.subscription?.subscriptionType;
-      if (subType == null) {
+      final SubscriptionRecord? subType =
+          PermissionHelper.currentSalon?.subscription;
+      if (subType == null || subType.isExpired) {
         return false;
       }
     }
@@ -219,7 +221,7 @@ class PromoResource {
         .split('-')[0]
         .split('+')[0]
         .split('.')
-        .map((p) => int.tryParse(p) ?? 0)
+        .map((String p) => int.tryParse(p) ?? 0)
         .toList();
 
     final List<int> aParts = parse(a);
