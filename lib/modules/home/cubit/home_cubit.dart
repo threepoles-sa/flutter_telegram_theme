@@ -11,6 +11,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
+import 'package:salon_template/data/models/reports/home_monthly_reports_chart_data.dart';
 import 'package:salon_template/data/models/reports/users_salon_orders_totals_result.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
@@ -412,65 +413,30 @@ class HomeCubit extends Cubit<HomeState> {
       final Map<DateTime, double> purchasesByMonth = <DateTime, double>{
         for (final DateTime month in monthPoints) month: 0,
       };
-      final Map<DateTime, double> incomeByMonth = <DateTime, double>{
+      final Map<DateTime, double> revenueByMonth = <DateTime, double>{
         for (final DateTime month in monthPoints) month: 0,
       };
 
-      // Performance: fetch purchases chart data once for the whole year and
-      // project it into month buckets, instead of issuing one request per month.
-      final Either<ApiException, FinancialReport> yearlyPurchasesResult =
-          await _reportRepository.getPurchasesBarChartData(
+      final Either<ApiException, HomeMonthlyReportsChartData> chartResult =
+          await _reportRepository.getHomeMonthlyReportsChartData(
             startDate: startMonth,
             endDate: today,
             groupBy: GroupBy.month,
           );
 
-      yearlyPurchasesResult.fold((ApiException _) {}, (FinancialReport report) {
-        final Map<DateTime, double> barData =
-            report.barChartData ?? const <DateTime, double>{};
+      chartResult.fold((ApiException _) {}, (HomeMonthlyReportsChartData data) {
         for (final DateTime month in monthPoints) {
-          final double amount = _sumMonthAmount(
-            month: month,
-            groupedAmounts: barData,
-          );
-          purchasesByMonth[month] = amount;
+          purchasesByMonth[month] = data.purchasesByDate[month] ?? 0;
+          revenueByMonth[month] = data.revenueByDate[month] ?? 0;
         }
       });
 
       FinancialSummary? latestSummary = state.financialSummary;
 
-      // Fetch income month-by-month using getGeneralReport and reuse the same
-      // amount cache mechanism used for purchases.
-      final List<dynamic> incomeResults = await Future.wait(
-        monthPoints.map((DateTime month) async {
-          final DateTime monthStart = DateTime(month.year, month.month, 1);
-          final DateTime monthEnd =
-              (month.year == today.year && month.month == today.month)
-              ? today
-              : DateTime(month.year, month.month + 1, 0);
-
-          final Either<ApiException, FinancialReport> result =
-              await _reportRepository.getGeneralReport(
-                startDate: monthStart,
-                endDate: monthEnd,
-              );
-          return <String, dynamic>{'month': month, 'result': result};
-        }),
-      );
-
-      for (final dynamic item in incomeResults) {
-        final DateTime month = item['month'] as DateTime;
-        final Either<ApiException, FinancialReport> result =
-            item['result'] as Either<ApiException, FinancialReport>;
-        result.fold((ApiException _) {}, (FinancialReport report) {
-          incomeByMonth[month] = report.totalIncome ?? 0;
-        });
-      }
-
       final List<RevenueUserData> purchasesUsers = _buildPurchasesUsers(
         monthPoints: monthPoints,
         purchasesByMonth: purchasesByMonth,
-        incomeByMonth: incomeByMonth,
+        incomeByMonth: revenueByMonth,
       );
 
       emit(
@@ -679,20 +645,6 @@ class HomeCubit extends Cubit<HomeState> {
       Sentry.captureException(e, stackTrace: st);
       return <PromoResource>[];
     }
-  }
-
-  double _sumMonthAmount({
-    required DateTime month,
-    required Map<DateTime, double> groupedAmounts,
-  }) {
-    double sum = 0;
-    for (final MapEntry<DateTime, double> entry in groupedAmounts.entries) {
-      final DateTime key = entry.key;
-      if (key.year == month.year && key.month == month.month) {
-        sum += entry.value;
-      }
-    }
-    return sum;
   }
 
   List<RevenueUserData> _buildRevenueUsersFromDayReports(

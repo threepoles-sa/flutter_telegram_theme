@@ -4,6 +4,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/models/reports/site_statistics_model.dart';
+import 'package:salon_template/data/models/reports/home_monthly_reports_chart_data.dart';
 import 'package:salon_template/data/models/reports/users_salon_orders_totals_result.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
@@ -575,6 +576,112 @@ class ReportRepository extends AbstractRepository {
       return Left<ApiException, FinancialReport>(
         UnknownException(
           url: Endpoints.revenueBarChartData,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
+
+  /// Fetch combined monthly chart data for home reports.
+  ///
+  /// The financial management charts endpoint returns both order revenue and
+  /// purchases amounts per group in the same response payload.
+  Future<Either<ApiException, HomeMonthlyReportsChartData>>
+  getHomeMonthlyReportsChartData({
+    required DateTime startDate,
+    required DateTime endDate,
+    required GroupBy groupBy,
+  }) async {
+    final String endpoint = Endpoints.revenueBarChartData;
+
+    try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return Left<ApiException, HomeMonthlyReportsChartData>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.there_is_no_internet_connection.tr(),
+          ),
+        );
+      }
+
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: <String, dynamic>{
+          'start': startDate.toLocalServerDateOnlyFormat,
+          'end': endDate.toLocalServerDateOnlyFormat,
+          'group': groupBy.name,
+        },
+      );
+
+      if (!response.isSuccessful || response.data == null) {
+        return Left<ApiException, HomeMonthlyReportsChartData>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.error_happened.tr(),
+          ),
+        );
+      }
+
+      final dynamic rawData = response.data['data'] ?? response.data;
+      final List<Map<String, dynamic>> dataList =
+          (rawData as List<dynamic>? ?? const <dynamic>[])
+              .whereType<Map<String, dynamic>>()
+              .toList();
+
+      final Map<DateTime, double> revenueByDate = <DateTime, double>{};
+      final Map<DateTime, double> purchasesByDate = <DateTime, double>{};
+
+      for (final Map<String, dynamic> dataMap in dataList) {
+        final DateTime? date = DateTime.tryParse(
+          dataMap['date']?.toString() ?? '',
+        );
+        if (date == null) {
+          continue;
+        }
+
+        final DateTime normalizedDate = DateTime(date.year, date.month, 1);
+        final double? revenueAmount = _pickDouble(dataMap, <String>[
+          'orders_total_amount',
+          'total_amount',
+        ]);
+        final double? purchasesAmount = _pickDouble(dataMap, <String>[
+          'purchases_total_amount',
+          'total_purchases',
+        ]);
+
+        if (revenueAmount != null) {
+          revenueByDate[normalizedDate] =
+              (revenueByDate[normalizedDate] ?? 0) + revenueAmount;
+        }
+        if (purchasesAmount != null) {
+          purchasesByDate[normalizedDate] =
+              (purchasesByDate[normalizedDate] ?? 0) + purchasesAmount;
+        }
+      }
+
+      return Right<ApiException, HomeMonthlyReportsChartData>(
+        HomeMonthlyReportsChartData(
+          revenueByDate: revenueByDate,
+          purchasesByDate: purchasesByDate,
+        ),
+      );
+    } on ApiException catch (e, s) {
+      logger.e(
+        'Error in getHomeMonthlyReportsChartData:',
+        error: e,
+        stackTrace: s,
+      );
+      return Left<ApiException, HomeMonthlyReportsChartData>(e);
+    } catch (e, s) {
+      logger.e(
+        'Error in getHomeMonthlyReportsChartData: ',
+        error: e,
+        stackTrace: s,
+      );
+      return Left<ApiException, HomeMonthlyReportsChartData>(
+        UnknownException(
+          url: endpoint,
           message: LocaleKeys.error_happened.tr(),
         ),
       );
