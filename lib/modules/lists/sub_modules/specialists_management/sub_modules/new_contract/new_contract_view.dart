@@ -351,9 +351,7 @@ class _NewContractViewState extends State<NewContractView> {
                                                       currency:
                                                           currency?.code ?? '',
                                                       value: null,
-                                                      currencyStyle: textTheme
-                                                          .headlineLarge
-                                                          ?.copyWith(
+                                                      currencyStyle: context.appTextStyles.button.copyWith(
                                                             color:
                                                                 kDarkWhiteColor500,
                                                           ),

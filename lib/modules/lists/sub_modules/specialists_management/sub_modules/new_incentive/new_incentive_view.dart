@@ -583,8 +583,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                         suffixWidget: MoneyText(
                                           currency: currency,
                                           value: null,
-                                          currencyStyle: textTheme.headlineLarge
-                                              ?.copyWith(
+                                          currencyStyle: context.appTextStyles.button.copyWith(
                                                 color: context
                                                     .appColors
                                                     .onSurfaceHint,

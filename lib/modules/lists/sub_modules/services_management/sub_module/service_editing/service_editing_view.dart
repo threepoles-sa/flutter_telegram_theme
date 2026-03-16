@@ -493,9 +493,8 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                     currency:
                                                         currency?.code ?? '',
                                                     value: null,
-                                                    currencyStyle: textTheme
-                                                        .headlineLarge
-                                                        ?.copyWith(
+                                                    currencyStyle: context.appTextStyles.button
+                                                        .copyWith(
                                                           color: context
                                                               .appColors
                                                               .onSurfaceVariant,

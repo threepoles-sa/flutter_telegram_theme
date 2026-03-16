@@ -522,17 +522,12 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                       ),
                       kHorizontalSpace,
                       Expanded(
-                        child: ElevatedButton(
-                          style: kElevatedOutlinedButtonTheme,
+                        child: IndicatorButton(
+                          isLoading: false,
+                          outlined: true,
                           onPressed: () =>
                               Navigator.of(sheetContext).maybePop(),
-                          child: Text(
-                            LocaleKeys.cancel.tr(),
-                            textAlign: TextAlign.center,
-                            style: kElevatedOutlinedButtonTheme.textStyle
-                                ?.resolve(WidgetState.values.toSet())
-                                ?.copyWith(color: context.appColors.onSurface),
-                          ),
+                          text: LocaleKeys.cancel.tr(),
                         ),
                       ),
                     ],
@@ -557,9 +552,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
     final bool isRtl = context.isRtl;
 
     return Container(
-      decoration: linearGradientDecoration(context).copyWith(
-        color: isSetupFlow ? Colors.transparent : null,
-      ),
+      decoration: linearGradientDecoration(
+        context,
+      ).copyWith(color: isSetupFlow ? Colors.transparent : null),
       child: Scaffold(
         backgroundColor: isSetupFlow ? Colors.transparent : null,
         appBar: isSetupFlow
@@ -706,10 +701,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                     context.appColors.primary,
                                                 shape: BoxShape.circle,
                                               ),
-                                              child: Icon(
+                                              child: const Icon(
                                                 Icons.edit_outlined,
-                                                color:
-                                                    AppPalette.black,
+                                                color: AppPalette.black,
                                                 size: 18,
                                               ),
                                             ),
@@ -1636,52 +1630,46 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               (
                                 BuildContext context,
                                 SpecialistEditingState state,
-                              ) {
-                                return Row(
-                                  spacing: 16,
-                                  children: <Widget>[
-                                    // Import from contacts button (hidden on web)
-                                    if (!kIsWeb)
-                                      Expanded(
-                                        child: IndicatorButton(
-                                          isLoading:
-                                              state.requestStatus.isLoading,
-                                          outlined: true,
-                                          icon: const Icon(
-                                            Icons.import_contacts,
-                                          ),
-                                          text: LocaleKeys.select_from_contacts
-                                              .tr(),
-                                          onPressed:
-                                              (widget.isEditing &&
-                                                  !_isEditingSelf)
-                                              ? () {}
-                                              : () async => importFromContacts(
-                                                  context,
-                                                  state
-                                                      .selectedCountry
-                                                      .countryCode,
-                                                ),
-                                        ),
-                                      ),
-
-                                    // Confirm button
+                              ) => Row(
+                                spacing: 16,
+                                children: <Widget>[
+                                  // Import from contacts button (hidden on web)
+                                  if (!kIsWeb)
                                     Expanded(
                                       child: IndicatorButton(
-                                        text: widget.isEditing
-                                            ? LocaleKeys.update.tr()
-                                            : LocaleKeys.confirm_adding.tr(),
                                         isLoading:
                                             state.requestStatus.isLoading,
-                                        onLoadingText: LocaleKeys.confirming
+                                        outlined: true,
+                                        icon: const Icon(Icons.import_contacts),
+                                        text: LocaleKeys.select_from_contacts
                                             .tr(),
-                                        onPressed: () async =>
-                                            _onConfirmPressed(context, state),
+                                        onPressed:
+                                            (widget.isEditing &&
+                                                !_isEditingSelf)
+                                            ? () {}
+                                            : () async => importFromContacts(
+                                                context,
+                                                state
+                                                    .selectedCountry
+                                                    .countryCode,
+                                              ),
                                       ),
                                     ),
-                                  ],
-                                );
-                              },
+
+                                  // Confirm button
+                                  Expanded(
+                                    child: IndicatorButton(
+                                      text: widget.isEditing
+                                          ? LocaleKeys.update.tr()
+                                          : LocaleKeys.confirm_adding.tr(),
+                                      isLoading: state.requestStatus.isLoading,
+                                      onLoadingText: LocaleKeys.confirming.tr(),
+                                      onPressed: () async =>
+                                          _onConfirmPressed(context, state),
+                                    ),
+                                  ),
+                                ],
+                              ),
                         ),
                   ),
                 ],
@@ -1953,10 +1941,11 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                       BuildContext context,
                                                       SpecialistEditingState
                                                       state,
-                                                    ) => ElevatedButton(
+                                                    ) => IndicatorButton(
+                                                      isLoading: false,
                                                       onPressed:
                                                           isSheetProcessing
-                                                          ? null
+                                                          ? () {}
                                                           : () async {
                                                               sbSetState(
                                                                 () =>
@@ -2009,12 +1998,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                                 }
                                                               }
                                                             },
-                                                      style:
-                                                          kElevatedOutlinedButtonTheme,
-                                                      child: Text(
-                                                        LocaleKeys.share_app
-                                                            .tr(),
-                                                      ),
+                                                      outlined: true,
+                                                      text: (LocaleKeys
+                                                          .share_app
+                                                          .tr()),
                                                     ),
                                               ),
                                         ),

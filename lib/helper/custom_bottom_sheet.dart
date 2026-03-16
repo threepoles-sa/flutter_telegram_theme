@@ -949,6 +949,10 @@ class CustomBottomSheet {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16.0),
                         child: InfoCard(
+                                          titleBackgroundColor:
+                                              context.appColors.infoCardHeader,
+                                          backgroundColor:
+                                              context.appColors.surface,
                           bodyPadding: EdgeInsets.zero,
                           title: Text(LocaleKeys.details.tr()),
                           body: Column(
@@ -2521,10 +2525,11 @@ class CustomBottomSheet {
                       children: <Widget>[
                         // Button to close the sheet
                         Expanded(
-                          child: ElevatedButton(
-                            style: kElevatedOutlinedButtonTheme,
+                          child: IndicatorButton(
+                            isLoading: false,
+                            outlined: false,
                             onPressed: () => Navigator.of(context).pop(),
-                            child: Text(LocaleKeys.close.tr()),
+                            text: (LocaleKeys.close.tr()),
                           ),
                         ),
                         kGap15,

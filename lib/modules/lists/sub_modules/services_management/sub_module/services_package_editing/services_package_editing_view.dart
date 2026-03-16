@@ -979,9 +979,7 @@ class _ServicesPackageEditingViewState
                                             child: MoneyText(
                                               currency: currency,
                                               value: null,
-                                              currencyStyle: textTheme
-                                                  .headlineLarge
-                                                  ?.copyWith(
+                                              currencyStyle: context.appTextStyles.button.copyWith(
                                                     color: context
                                                         .appColors
                                                         .onSurfaceVariant,

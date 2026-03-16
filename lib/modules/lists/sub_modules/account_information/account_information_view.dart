@@ -327,15 +327,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
 
                       // Cancel button
                       Expanded(
-                        child: ElevatedButton(
-                          style: kElevatedOutlinedButtonTheme,
-                          child: Text(
-                            LocaleKeys.cancel.tr(),
-                            textAlign: TextAlign.center,
-                            style: kElevatedOutlinedButtonTheme.textStyle
-                                ?.resolve(WidgetState.values.toSet())
-                                ?.copyWith(color: context.appColors.onSurface),
-                          ),
+                        child: IndicatorButton(
+                          isLoading: false,
+                          outlined: true,
+                          text: LocaleKeys.cancel.tr(),
                           onPressed: () =>
                               Navigator.of(sheetContext).maybePop(),
                         ),
@@ -541,10 +536,11 @@ class _AccountInformationViewState extends State<AccountInformationView> {
 
                   // Close button
                   Expanded(
-                    child: ElevatedButton(
-                      style: kElevatedOutlinedButtonTheme,
+                    child: IndicatorButton(
+                      isLoading: false,
+                      outlined: false,
+                      text: LocaleKeys.cancel.tr(),
                       onPressed: () => Navigator.of(context).pop(),
-                      child: Text(LocaleKeys.cancel.tr()),
                     ),
                   ),
                 ],

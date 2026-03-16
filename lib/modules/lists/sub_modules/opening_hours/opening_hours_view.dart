@@ -405,13 +405,14 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
               children: <Widget>[
                 // Cancel Button
                 Expanded(
-                  child: ElevatedButton(
+                  child: IndicatorButton(
+                    isLoading: false,
                     onPressed: () {
                       context.read<OpeningHoursCubit>().cancelForceUpdate();
                       Navigator.of(sheetContext).pop();
                     },
-                    style: kElevatedOutlinedButtonTheme,
-                    child: Text(LocaleKeys.cancel.tr()),
+                    outlined: true,
+                    text: (LocaleKeys.cancel.tr()),
                   ),
                 ),
 
@@ -511,15 +512,16 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                   children: <Widget>[
                     // Cancel Button
                     Expanded(
-                      child: ElevatedButton(
+                      child: IndicatorButton(
+                    isLoading: false,
                         onPressed: () {
                           context
                               .read<OpeningHoursCubit>()
                               .cancelSalonForceUpdate();
                           Navigator.of(sheetContext).pop();
                         },
-                        style: kElevatedOutlinedButtonTheme,
-                        child: Text(LocaleKeys.cancel.tr()),
+                        outlined: true,
+                        text: LocaleKeys.cancel.tr(),
                       ),
                     ),
 
