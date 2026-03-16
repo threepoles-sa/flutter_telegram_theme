@@ -4,6 +4,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/models/reports/site_statistics_model.dart';
+import 'package:salon_template/data/models/reports/users_salon_orders_totals_result.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
@@ -535,9 +536,10 @@ class ReportRepository extends AbstractRepository {
             final DateTime? date = DateTime.tryParse(
               dataMap['date']?.toString() ?? '',
             );
-            final double? amount = double.tryParse(
-              dataMap['total_amount']?.toString() ?? '',
-            );
+            final double? amount = _pickDouble(dataMap, <String>[
+              'orders_total_amount',
+              'total_amount',
+            ]);
             if (date != null && amount != null) {
               tmp[date] = amount;
             }
@@ -697,13 +699,6 @@ class ReportRepository extends AbstractRepository {
   /// Returns reservations count, visitors count and total amount
   ///
   Future<Either<ApiException, SiteStatistics>> getSiteStatistics() async {
-    return Right<ApiException, SiteStatistics>(
-      SiteStatistics(
-        reservationsCount: 120,
-        visitorsCount: 300,
-        totalAmount: 5000.0,
-      ),
-    );
     final String endpoint = Endpoints.siteStatistics;
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
@@ -716,7 +711,7 @@ class ReportRepository extends AbstractRepository {
           ),
         );
       }
-      final Response<dynamic> response = await apiBaseHelper.get(
+      final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
       );
 
@@ -747,5 +742,185 @@ class ReportRepository extends AbstractRepository {
         ),
       );
     }
+  }
+
+  Future<Either<ApiException, UsersSalonOrdersTotalsResult>>
+  getUsersSalonOrdersTotals({
+    required DateTime startDate,
+    required DateTime endDate,
+    required GroupBy groupBy,
+  }) async {
+    final String endpoint = Endpoints.usersSalonOrdersTotals;
+
+    try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return Left<ApiException, UsersSalonOrdersTotalsResult>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.there_is_no_internet_connection.tr(),
+          ),
+        );
+      }
+
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: <String, dynamic>{
+          'start': startDate.toLocalServerDateOnlyFormat,
+          'end': endDate.toLocalServerDateOnlyFormat,
+          'group': groupBy.name,
+        },
+      );
+
+      if (!response.isSuccessful || response.data == null) {
+        return Left<ApiException, UsersSalonOrdersTotalsResult>(
+          UnknownException(
+            url: endpoint,
+            message: LocaleKeys.error_happened.tr(),
+          ),
+        );
+      }
+
+      final dynamic rawData = response.data;
+      final UsersSalonOrdersTotalsResult result =
+          _parseUsersSalonOrdersTotalsResult(rawData);
+
+      return Right<ApiException, UsersSalonOrdersTotalsResult>(result);
+    } on ApiException catch (e, s) {
+      logger.e('Error in getUsersSalonOrdersTotals:', error: e, stackTrace: s);
+      return Left<ApiException, UsersSalonOrdersTotalsResult>(e);
+    } catch (e, s) {
+      logger.e('Error in getUsersSalonOrdersTotals: ', error: e, stackTrace: s);
+      return Left<ApiException, UsersSalonOrdersTotalsResult>(
+        UnknownException(
+          url: endpoint,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
+
+  UsersSalonOrdersTotalsResult _parseUsersSalonOrdersTotalsResult(
+    dynamic rawData,
+  ) {
+    final Map<DateTime, List<FinancialReport>> userReportsByDay =
+        <DateTime, List<FinancialReport>>{};
+    final Map<DateTime, double> salonIncomeByDay = <DateTime, double>{};
+
+    final Map<String, dynamic> envelope = rawData is Map<String, dynamic>
+        ? rawData
+        : <String, dynamic>{'data': rawData};
+
+    final List<Map<String, dynamic>> users =
+        (envelope['data'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .toList();
+
+    for (final Map<String, dynamic> userEntry in users) {
+      final User? user = _userFromTotalsJson(userEntry);
+      if (user == null) {
+        continue;
+      }
+
+      final List<Map<String, dynamic>> groupedTotals =
+          (userEntry['grouped_totals'] as List<dynamic>? ?? const <dynamic>[])
+              .whereType<Map<String, dynamic>>()
+              .toList();
+
+      for (final Map<String, dynamic> groupedEntry in groupedTotals) {
+        final DateTime? day = _parseGroupedDate(groupedEntry);
+        final double? amount = _pickDouble(groupedEntry, <String>[
+          'total_amount',
+          'orders_total_amount',
+        ]);
+
+        if (day == null || amount == null) {
+          continue;
+        }
+
+        final List<FinancialReport> reportsForDay = userReportsByDay
+            .putIfAbsent(day, () => <FinancialReport>[]);
+        reportsForDay.add(FinancialReport(user: user, totalIncome: amount));
+      }
+    }
+
+    final List<Map<String, dynamic>> salonGroupedTotals =
+        (envelope['salon_grouped_totals'] as List<dynamic>? ??
+                const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .toList();
+
+    for (final Map<String, dynamic> groupedEntry in salonGroupedTotals) {
+      final DateTime? day = _parseGroupedDate(groupedEntry);
+      final double? amount = _pickDouble(groupedEntry, <String>[
+        'total_amount',
+        'orders_total_amount',
+      ]);
+      if (day != null && amount != null) {
+        salonIncomeByDay[day] = amount;
+      }
+    }
+
+    return UsersSalonOrdersTotalsResult(
+      userReportsByDay: userReportsByDay,
+      salonIncomeByDay: salonIncomeByDay,
+    );
+  }
+
+  DateTime? _parseGroupedDate(Map<String, dynamic> json) {
+    for (final String key in <String>['date', 'day', 'group', 'label']) {
+      final DateTime? parsed = DateTime.tryParse(json[key]?.toString() ?? '');
+      if (parsed != null) {
+        return DateTime(parsed.year, parsed.month, parsed.day);
+      }
+    }
+    return null;
+  }
+
+  User? _userFromTotalsJson(Map<String, dynamic> json) {
+    final Map<String, dynamic>? nestedUser =
+        json['user'] is Map<String, dynamic>
+        ? json['user'] as Map<String, dynamic>
+        : null;
+    final Map<String, dynamic> source = nestedUser ?? json;
+
+    final String name =
+        source['name']?.toString() ?? source['user_name']?.toString() ?? '';
+    final String? id =
+        source['id']?.toString() ?? source['user_id']?.toString();
+    final String? imgUrl =
+        source['img']?.toString() ??
+        source['imgUrl']?.toString() ??
+        source['image']?.toString();
+
+    if (name.isEmpty && id == null) {
+      return null;
+    }
+
+    final List<UserRole> roles =
+        (source['roles'] as List<dynamic>?)
+            ?.map((dynamic r) => UserRole.from(r.toString()))
+            .toList() ??
+        (source['role'] != null
+            ? <UserRole>[UserRole.from(source['role'].toString())]
+            : <UserRole>[UserRole.specialist]);
+
+    return User(id: id, name: name, imgUrl: imgUrl, roles: roles);
+  }
+
+  double? _pickDouble(Map<String, dynamic> json, List<String> keys) {
+    for (final String key in keys) {
+      final dynamic value = json[key];
+      if (value is num) {
+        return value.toDouble();
+      }
+      if (value is String) {
+        final double? parsed = double.tryParse(value);
+        if (parsed != null) {
+          return parsed;
+        }
+      }
+    }
+    return null;
   }
 }

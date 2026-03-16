@@ -14,6 +14,7 @@ import 'package:salon_template/modules/lists/sub_modules/purchases/widgets/purch
 import 'package:salon_template/widgets/app_choice_chip.dart';
 import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
@@ -38,8 +39,7 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
     return List<RevenueUserData>.generate(
       3,
       (int userIndex) => RevenueUserData(
-        name: 'User ${userIndex + 1}',
-        avatarUrl: '',
+        user: User(name: 'User ${userIndex + 1}'),
         series: List<RevenuePoint>.generate(
           7,
           (int dayIndex) => RevenuePoint(
@@ -737,9 +737,9 @@ class _HomeRevenueSectionState extends State<HomeRevenueSection> {
       return List<_RevenueUser>.generate(ordered.length, (int index) {
         final RevenueUserData u = ordered[index];
         return _RevenueUser(
-          name: u.name,
+          name: u.user.name,
           color: palette[index % palette.length],
-          avatar: u.avatarUrl,
+          avatar: u.user.imgUrl,
           series: u.series,
         );
       });

@@ -165,7 +165,8 @@ class SiteStatisticsSection extends StatelessWidget {
               isShimmer: isShimmering,
               moreButton: Skeleton.ignore(
                 child: TextButton(
-                  onPressed:() => context.appRouter.navigate(const ReportsRoute()),
+                  onPressed: () =>
+                      context.appRouter.navigate(const ReportsRoute()),
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(50, 68),

@@ -10,6 +10,7 @@ import 'package:salon_template/modules/home/cubit/home_cubit.dart';
 import 'package:salon_template/modules/home/widgets/home_section_header.dart';
 import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -34,8 +35,7 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
     return List<RevenueUserData>.generate(
       3,
       (int userIndex) => RevenueUserData(
-        name: 'User ${userIndex + 1}',
-        avatarUrl: '',
+        user: User(name: 'User ${userIndex + 1}'),
         series: List<RevenuePoint>.generate(
           7,
           (int dayIndex) => RevenuePoint(
@@ -617,9 +617,9 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
       return List<_RevenueUser>.generate(revenueUsers.length, (int index) {
         final RevenueUserData u = revenueUsers[index];
         return _RevenueUser(
-          name: u.name,
+          name: u.user.name,
           color: palette[index % palette.length],
-          avatar: u.avatarUrl,
+          avatar: u.user.imgUrl,
           series: u.series,
         );
       });

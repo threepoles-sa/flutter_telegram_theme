@@ -13,9 +13,9 @@ class SiteStatistics extends Equatable {
 
   factory SiteStatistics.fromResponseJson(Map<String, dynamic> json) =>
       SiteStatistics(
-        reservationsCount: json['reservations_count'] as int?,
-        visitorsCount: json['visitors_count'] as int?,
-        totalAmount: (json['total_amount'] as num?)?.toDouble(),
+        reservationsCount: _pickInt(json, <String>['orders_count']),
+        visitorsCount: _pickInt(json, <String>['customer_app_visits']),
+        totalAmount: _pickDouble(json, <String>['orders_total_amount']),
       );
 
   factory SiteStatistics.fromFinancialSummaryJson(Map<String, dynamic> json) =>
