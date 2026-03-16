@@ -129,7 +129,7 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
     duration: kAnimationDuration,
     alignment: Alignment.center,
     curve: Curves.easeOut,
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 24),
     decoration: BoxDecoration(
       color: _isExtracting
           ? Theme.of(context).colorScheme.surfaceContainerLowest

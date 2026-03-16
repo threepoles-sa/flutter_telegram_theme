@@ -27,7 +27,7 @@ class InvoiceTemplatesView extends StatelessWidget {
           leading: NavigationHelper.buildBackButton(context),
         ),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(vertical: 16),
           children: <Widget>[
             ResponsiveGridList(
               listViewBuilderOptions: kStaticListViewOptionsRGL,
@@ -35,8 +35,8 @@ class InvoiceTemplatesView extends StatelessWidget {
               maxItemsPerRow: 2,
               horizontalGridMargin: 14,
               verticalGridMargin: 14,
-              horizontalGridSpacing: 18,
-              verticalGridSpacing: 18,
+              horizontalGridSpacing: 22,
+              verticalGridSpacing: 22,
               children: const <Widget>[
                 SizedBox(
                   width: 160,
@@ -66,21 +66,24 @@ class InvoiceTemplatesView extends StatelessWidget {
             ),
             kGap20,
 
-            GradientElevatedButton(
-              onPressed: () =>
-                  context.appRouter.navigate(const CustomTemplatesRoute()),
-              child: Row(
-                spacing: 8,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(LocaleKeys.custom_templates_singular.tr()),
-                  SvgPicture.asset(
-                    AppStrings.magicWandIcon,
-                    width: 20,
-                    height: 20,
-                  ),
-                ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: GradientElevatedButton(
+                onPressed: () =>
+                    context.appRouter.navigate(const CustomTemplatesRoute()),
+                child: Row(
+                  spacing: 8,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(LocaleKeys.custom_templates_singular.tr()),
+                    SvgPicture.asset(
+                      AppStrings.magicWandIcon,
+                      width: 20,
+                      height: 20,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
