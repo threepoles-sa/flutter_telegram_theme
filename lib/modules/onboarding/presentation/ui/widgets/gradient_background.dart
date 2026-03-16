@@ -19,29 +19,26 @@ class _GradientBackgroundState extends State<GradientBackground>
   void initState() {
     super.initState();
     _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 820),
       vsync: this,
     );
 
-    _opacityAnimation =
-        TweenSequence<double>(<TweenSequenceItem<double>>[
-          TweenSequenceItem<double>(
-            tween: Tween<double>(
-              begin: 1.0,
-              end: 0.25,
-            ).chain(CurveTween(curve: Curves.easeOutCubic)),
-            weight: 50,
-          ),
-          TweenSequenceItem<double>(
-            tween: Tween<double>(
-              begin: 0.25,
-              end: 1.0,
-            ).chain(CurveTween(curve: Curves.easeInCubic)),
-            weight: 50,
-          ),
-        ]).animate(
-          CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
-        );
+    _opacityAnimation = TweenSequence<double>(<TweenSequenceItem<double>>[
+      TweenSequenceItem<double>(
+        tween: Tween<double>(
+          begin: 1.0,
+          end: 0.65,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 50,
+      ),
+      TweenSequenceItem<double>(
+        tween: Tween<double>(
+          begin: 0.65,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 50,
+      ),
+    ]).animate(CurvedAnimation(parent: _fadeController, curve: Curves.linear));
   }
 
   @override
