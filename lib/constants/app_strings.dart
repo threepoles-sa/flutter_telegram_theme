@@ -143,6 +143,7 @@ final class AppStrings {
   static const String giftIcon = 'assets/images/icons/noto-v1_wrapped-gift.svg';
   static const String mingCutInviteIcon =
       'assets/images/icons/mingcute_invite-line.svg';
+  static const String magicWandIcon = 'assets/images/icons/MagicWand.svg';
 
   // Additional icons present in assets/images/icons but not previously exposed
   static const String clarityDateSolidIcon =

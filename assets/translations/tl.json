@@ -1756,5 +1756,18 @@
   "edit_services_and_packages": "I-edit ang mga serbisyo at pakete",
   "edit_all": "I-edit Lahat",
   "bulk_edit": "Bulk Edit",
-  "bulk_edit_services_and_packages": "Maramihang pag-edit ng mga serbisyo at package"
+  "bulk_edit_services_and_packages": "Maramihang pag-edit ng mga serbisyo at package",
+  "invoice_templates": {
+    "title": "Mga template ng invoice",
+    "description": "Lumikha at pamahalaan ang mga template ng invoice",
+    "empty": "Walang mga template ng invoice pa",
+    "create": "Lumikha ng template ng invoice"
+  },
+  "custom_templates": {
+    "title": "Mga pasadyang template",
+    "singular": "Pasadyang template",
+    "description": "Lumikha at pamahalaan ang mga pasadyang template",
+    "empty": "Walang mga pasadyang template pa",
+    "create": "Lumikha ng pasadyang template"
+  }
 }

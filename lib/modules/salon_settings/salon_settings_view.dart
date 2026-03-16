@@ -19,9 +19,11 @@ import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
 import 'package:salon_template/modules/salon_settings/widgets/salon_data_card.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -326,6 +328,21 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                   child: ListView(
                     padding: const EdgeInsets.only(top: 30, bottom: 120),
                     children: <Widget>[
+                      // Invoice templates quick access
+                      if (canViewSettings &&
+                          isFunctionActionAccessible())
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14.0, 0, 14.0, 20),
+                          child: PatternGridTile(
+                            title: LocaleKeys.invoice_templates_title.tr(),
+                            position: PatternGridTilePosition.single,
+                            icon: Icons.description_outlined,
+                            onTap: () {
+                              context.router.push(const InvoiceTemplatesRoute());
+                            },
+                          ),
+                        ),
+
                       // Salon identity (name, logo, location, commercial register)
                       SalonDataCard(
                         key: _salonDataCardKey,

@@ -1759,5 +1759,18 @@
   "edit_services_and_packages": "Modifier services et forfaits",
   "edit_all": "Tout modifier",
   "bulk_edit": "Modification en masse",
-  "bulk_edit_services_and_packages": "Modification groupée des services et forfaits"
+  "bulk_edit_services_and_packages": "Modification groupée des services et forfaits",
+  "invoice_templates": {
+    "title": "Modèles de factures",
+    "description": "Créer et gérer des modèles de factures",
+    "empty": "Aucun modèle de facture pour le moment",
+    "create": "Créer un modèle de facture"
+  },
+  "custom_templates": {
+    "title": "Modèles personnalisés",
+    "singular": "Modèle personnalisé",
+    "description": "Créer et gérer des modèles personnalisés",
+    "empty": "Aucun modèle personnalisé pour le moment",
+    "create": "Créer un modèle personnalisé"
+  }
 }

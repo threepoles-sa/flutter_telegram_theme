@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
@@ -298,6 +299,22 @@ final Map<String, _RouteDefinition> _kRouteRegistry =
             PermissionHelper.hasPermission(PermissionKey.viewSalonSettings),
         navigate: (BuildContext ctx) =>
             ctx.appRouter.navigate(SalonSettingsRoute()),
+      ),
+      InvoiceTemplatesRoute.name: _RouteDefinition(
+        icon: Icons.description_outlined,
+        titleBuilder: () => LocaleKeys.invoice_templates_title.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewSalonSettings),
+        navigate: (BuildContext ctx) =>
+            ctx.appRouter.navigate(const InvoiceTemplatesRoute()),
+      ),
+      CustomTemplatesRoute.name: _RouteDefinition(
+        icon: FontAwesomeIcons.filePen,
+        titleBuilder: () => LocaleKeys.custom_templates_title.tr(),
+        permissionCheck: () =>
+            PermissionHelper.hasPermission(PermissionKey.viewSalonSettings),
+        navigate: (BuildContext ctx) =>
+            ctx.appRouter.navigate(const CustomTemplatesRoute()),
       ),
       ServicesManagementRoute.name: _RouteDefinition(
         icon: Icons.spa_outlined,
