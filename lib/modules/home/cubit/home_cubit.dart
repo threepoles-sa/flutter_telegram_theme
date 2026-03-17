@@ -401,35 +401,25 @@ class HomeCubit extends Cubit<HomeState> {
       final DateTime now = DateTime.now();
       final DateTime today = DateTime(now.year, now.month, now.day);
 
-      final DateTime startMonth = DateTime(today.year, 1, 1);
-      final int monthsCount = today.month;
-
-      // Build month points (Jan -> current month).
-      final List<DateTime> monthPoints = <DateTime>[];
-      for (int i = 0; i < monthsCount; i++) {
-        monthPoints.add(DateTime(startMonth.year, startMonth.month + i, 1));
-      }
-
-      final Map<DateTime, double> purchasesByMonth = <DateTime, double>{
-        for (final DateTime month in monthPoints) month: 0,
-      };
-      final Map<DateTime, double> revenueByMonth = <DateTime, double>{
-        for (final DateTime month in monthPoints) month: 0,
-      };
+      final Map<DateTime, double> purchasesByMonth = <DateTime, double>{};
+      final Map<DateTime, double> revenueByMonth = <DateTime, double>{};
 
       final Either<ApiException, HomeMonthlyReportsChartData> chartResult =
           await _reportRepository.getHomeMonthlyReportsChartData(
-            startDate: startMonth,
+            startDate: DateTime(today.year, 1, 1),
             endDate: today,
             groupBy: GroupBy.month,
           );
 
       chartResult.fold((ApiException _) {}, (HomeMonthlyReportsChartData data) {
-        for (final DateTime month in monthPoints) {
-          purchasesByMonth[month] = data.purchasesByDate[month] ?? 0;
-          revenueByMonth[month] = data.revenueByDate[month] ?? 0;
-        }
+        purchasesByMonth.addAll(data.purchasesByDate);
+        revenueByMonth.addAll(data.revenueByDate);
       });
+
+      final List<DateTime> monthPoints = <DateTime>{
+        ...purchasesByMonth.keys,
+        ...revenueByMonth.keys,
+      }.toList()..sort((DateTime a, DateTime b) => a.compareTo(b));
 
       FinancialSummary? latestSummary = state.financialSummary;
 
@@ -738,16 +728,13 @@ class HomeCubit extends Cubit<HomeState> {
     required Map<DateTime, double> incomeByMonth,
   }) {
     final List<RevenuePoint> purchasesSeries = monthPoints
-        .map(
-          (DateTime m) =>
-              RevenuePoint(time: m, value: purchasesByMonth[m] ?? 0),
-        )
+        .where((DateTime m) => purchasesByMonth.containsKey(m))
+        .map((DateTime m) => RevenuePoint(time: m, value: purchasesByMonth[m]!))
         .toList();
 
     final List<RevenuePoint> monthlyIncomeSeries = monthPoints
-        .map(
-          (DateTime m) => RevenuePoint(time: m, value: incomeByMonth[m] ?? 0),
-        )
+        .where((DateTime m) => incomeByMonth.containsKey(m))
+        .map((DateTime m) => RevenuePoint(time: m, value: incomeByMonth[m]!))
         .toList();
 
     return <RevenueUserData>[

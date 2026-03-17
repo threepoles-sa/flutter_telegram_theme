@@ -383,12 +383,11 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
                       .replaceArabicNumbersWithEnglish
                 : '';
 
-            // Build a value list for ALL users (default to 0 when no spot at that x).
-            // Because each user may be split into multiple bar segments, scan
-            // the segments assigned to that user to find a matching spot.
+            // Build a value list for users that have an actual point at this X.
+            // Skip users with no data at the touched month (don’t show 0s).
             final List<Map<String, Object>> rows = <Map<String, Object>>[];
             for (int userIndex = 0; userIndex < users.length; userIndex++) {
-              double value = 0.0;
+              double? value;
               if (userIndex < userBarIndices.length) {
                 for (final int barIdx in userBarIndices[userIndex]) {
                   if (barIdx >= 0 && barIdx < lineBarsData.length) {
@@ -403,7 +402,9 @@ class _HomeMonthlyReportsSectionState extends State<HomeMonthlyReportsSection> {
                   }
                 }
               }
-              rows.add(<String, Object>{'index': userIndex, 'value': value});
+              if (value != null) {
+                rows.add(<String, Object>{'index': userIndex, 'value': value});
+              }
             }
 
             // sort descending by value
