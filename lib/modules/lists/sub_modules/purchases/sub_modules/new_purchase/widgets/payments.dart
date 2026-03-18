@@ -668,8 +668,11 @@ class _PaymentsState extends State<Payments> {
                                       suffixWidget: MoneyText(
                                         currency: widget.currency,
                                         value: null,
-                                        currencyStyle: textTheme.headlineLarge
-                                            ?.copyWith(
+
+                                        currencyStyle: context
+                                            .appTextStyles
+                                            .button
+                                            .copyWith(
                                               color: context
                                                   .appColors
                                                   .onSurfaceHint,
@@ -732,8 +735,11 @@ class _PaymentsState extends State<Payments> {
                                       suffixWidget: MoneyText(
                                         currency: widget.currency,
                                         value: null,
-                                        currencyStyle: textTheme.headlineLarge
-                                            ?.copyWith(
+
+                                        currencyStyle: context
+                                            .appTextStyles
+                                            .button
+                                            .copyWith(
                                               color: context
                                                   .appColors
                                                   .onSurfaceHint,
