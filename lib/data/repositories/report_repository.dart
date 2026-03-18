@@ -441,7 +441,7 @@ class ReportRepository extends AbstractRepository {
                         ?.map((r) => UserRole.from(r.toString()))
                         .toList() ??
                     (dataMap['role'] != null
-                        ? [UserRole.from(dataMap['role'].toString())]
+                        ? <UserRole>[UserRole.from(dataMap['role'].toString())]
                         : <UserRole>[]),
               ),
               totalPurchases: double.tryParse(
@@ -742,7 +742,7 @@ class ReportRepository extends AbstractRepository {
                         ?.map((r) => UserRole.from(r.toString()))
                         .toList() ??
                     (dataMap['role'] != null
-                        ? [UserRole.from(dataMap['role'].toString())]
+                        ? <UserRole>[UserRole.from(dataMap['role'].toString())]
                         : <UserRole>[]),
               ),
               totalIncome: double.tryParse(dataMap['salon_income'].toString()),
@@ -818,8 +818,31 @@ class ReportRepository extends AbstractRepository {
           ),
         );
       }
+      
+      // For site statistics, fetch data for the current month by default
+      // For example, if today is 2024-06-15, fetch data from 2024-06-01 to 2024-06-30 
+      final DateTime now = DateTime.now();
+      final DateTime startDate = DateTime(
+        now.year,
+        now.month,
+        1,
+        0,
+      );
+      final DateTime endDate = DateTime(
+        now.year,
+        now.month + 1,
+        0,
+        23,
+        59,
+        59,
+      );
+
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: endpoint,
+        body: <String, String>{
+          'start': startDate.toLocalServerDateOnlyFormat,
+          'end': endDate.toLocalServerDateOnlyFormat,
+        },
       );
 
       if (response.isSuccessful && response.data != null) {
