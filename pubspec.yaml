@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 2.2.0+156
+version: 2.2.0+157
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -155,6 +155,7 @@ dependencies:
   google_maps_url_extractor: ^2.0.1
   flutter_google_places_sdk: ^0.4.3
   google_maps_flutter_web: ^0.6.1
+  pointer_interceptor: ^0.10.1+2
 
   # Core
   three_poles_core_app:

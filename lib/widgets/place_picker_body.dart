@@ -8,6 +8,8 @@ import 'package:flutter_google_places_sdk/flutter_google_places_sdk.dart'
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/models/place_result.dart';
 import 'package:salon_template/services/places_service.dart';
@@ -125,9 +127,7 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(LocaleKeys.error_happened.tr())));
+      context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
     } finally {
       if (mounted) {
         setState(() {
@@ -182,9 +182,7 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(LocaleKeys.error_happened.tr())));
+      context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
     } finally {
       if (mounted) {
         setState(() {
@@ -284,9 +282,7 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(LocaleKeys.error_happened.tr())));
+      context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
     }
   }
 
@@ -465,9 +461,7 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
   Future<void> _confirmSelection() async {
     final PlaceResult? selectedPlace = _selectedPlace;
     if (selectedPlace == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(LocaleKeys.pick_the_place.tr())));
+      context.showWarningSnackBar(message: LocaleKeys.pick_the_place.tr());
       return;
     }
 
@@ -515,41 +509,43 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
           key: const ValueKey<String>('place_picker_actions'),
           top: 84,
           right: 12,
-          child: SafeArea(
-            child: IgnorePointer(
-              ignoring: _predictions.isNotEmpty,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 120),
-                opacity: _predictions.isEmpty ? 1 : 0,
-                child: Column(
-                  children: <Widget>[
-                    _MapActionButton(
-                      icon: Icons.my_location,
-                      onTapDown: _suppressMapTapFromOverlay,
-                      onPressed: () {
-                        _suppressMapTapFromOverlay();
-                        unawaited(_goToCurrentLocation());
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    _MapActionButton(
-                      icon: Icons.add,
-                      onTapDown: _suppressMapTapFromOverlay,
-                      onPressed: () {
-                        _suppressMapTapFromOverlay();
-                        unawaited(_zoomIn());
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    _MapActionButton(
-                      icon: Icons.remove,
-                      onTapDown: _suppressMapTapFromOverlay,
-                      onPressed: () {
-                        _suppressMapTapFromOverlay();
-                        unawaited(_zoomOut());
-                      },
-                    ),
-                  ],
+          child: _WebMapOverlayPointerInterceptor(
+            child: SafeArea(
+              child: IgnorePointer(
+                ignoring: _predictions.isNotEmpty,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 120),
+                  opacity: _predictions.isEmpty ? 1 : 0,
+                  child: Column(
+                    children: <Widget>[
+                      _MapActionButton(
+                        icon: Icons.my_location,
+                        onTapDown: _suppressMapTapFromOverlay,
+                        onPressed: () {
+                          _suppressMapTapFromOverlay();
+                          unawaited(_goToCurrentLocation());
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      _MapActionButton(
+                        icon: Icons.add,
+                        onTapDown: _suppressMapTapFromOverlay,
+                        onPressed: () {
+                          _suppressMapTapFromOverlay();
+                          unawaited(_zoomIn());
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      _MapActionButton(
+                        icon: Icons.remove,
+                        onTapDown: _suppressMapTapFromOverlay,
+                        onPressed: () {
+                          _suppressMapTapFromOverlay();
+                          unawaited(_zoomOut());
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -588,32 +584,34 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
           top: 12,
           left: 12,
           right: 12,
-          child: SafeArea(
-            child: BorderlessTextField(
-              controller: _searchController,
-              focusNode: _searchFocusNode,
-              textInputAction: TextInputAction.search,
-              onChanged: _onSearchChanged,
-              hintText: LocaleKeys.search.tr(),
-              prefixWidget: const Icon(Icons.search),
-              suffixWidget: _isSearching
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    )
-                  : _searchController.text.trim().isNotEmpty
-                  ? IconButton(
-                      onPressed: () {
-                        _searchController.clear();
-                        _onSearchChanged('');
-                      },
-                      icon: const Icon(Icons.clear),
-                    )
-                  : null,
+          child: _WebMapOverlayPointerInterceptor(
+            child: SafeArea(
+              child: BorderlessTextField(
+                controller: _searchController,
+                focusNode: _searchFocusNode,
+                textInputAction: TextInputAction.search,
+                onChanged: _onSearchChanged,
+                hintText: LocaleKeys.search.tr(),
+                prefixWidget: const Icon(Icons.search),
+                suffixWidget: _isSearching
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : _searchController.text.trim().isNotEmpty
+                    ? IconButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          _onSearchChanged('');
+                        },
+                        icon: const Icon(Icons.clear),
+                      )
+                    : null,
+              ),
             ),
           ),
         ),
@@ -623,28 +621,30 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
             top: 70,
             left: 12,
             right: 12,
-            child: Material(
-              borderRadius: BorderRadius.circular(12),
-              elevation: 6,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 280),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: _predictions.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (BuildContext context, int index) {
-                    final places_sdk.AutocompletePrediction prediction =
-                        _predictions[index];
-                    return ListTile(
-                      dense: true,
-                      leading: const Icon(Icons.place_outlined),
-                      title: Text(prediction.primaryText),
-                      subtitle: prediction.secondaryText.trim().isEmpty
-                          ? null
-                          : Text(prediction.secondaryText),
-                      onTap: () => _onPredictionTap(prediction),
-                    );
-                  },
+            child: _WebMapOverlayPointerInterceptor(
+              child: Material(
+                borderRadius: BorderRadius.circular(12),
+                elevation: 6,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 280),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _predictions.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (BuildContext context, int index) {
+                      final places_sdk.AutocompletePrediction prediction =
+                          _predictions[index];
+                      return ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.place_outlined),
+                        title: Text(prediction.primaryText),
+                        subtitle: prediction.secondaryText.trim().isEmpty
+                            ? null
+                            : Text(prediction.secondaryText),
+                        onTap: () => _onPredictionTap(prediction),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -652,23 +652,47 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
         // Loading overlay
         if (_isLoadingDetails)
           Positioned.fill(
-            child: ColoredBox(
-              color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.1),
-              child: const Center(child: CircularProgressIndicator()),
+            child: _WebMapOverlayPointerInterceptor(
+              child: ColoredBox(
+                color: Theme.of(
+                  context,
+                ).colorScheme.scrim.withValues(alpha: 0.1),
+                child: const Center(child: CircularProgressIndicator()),
+              ),
             ),
           ),
         // Selected place card at bottom
         if (_selectedPlace != null)
           Align(
             alignment: Alignment.bottomCenter,
-            child: _SelectedPlaceCard(
-              place: _selectedPlace!,
-              onConfirm: _confirmSelection,
+            child: _WebMapOverlayPointerInterceptor(
+              child: _SelectedPlaceCard(
+                place: _selectedPlace!,
+                onConfirm: () {
+                  _suppressMapTapFromOverlay();
+                  unawaited(_confirmSelection());
+                },
+              ),
             ),
           ),
       ],
     ),
   );
+}
+
+class _WebMapOverlayPointerInterceptor extends StatelessWidget {
+  const _WebMapOverlayPointerInterceptor({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!kIsWeb) {
+      return child;
+    }
+
+    return PointerInterceptor(child: child);
+  }
 }
 
 class _SelectedPlaceCard extends StatelessWidget {
