@@ -45,11 +45,18 @@ class ServicesBulkEditingView extends StatefulWidget {
   final List<Service>? initialServices;
   final List<ServicesPackage>? initialPackages;
 
+  /// When true the view operates in "import mode":
+  /// - only the provided [initialServices] are shown (no remote fetch)
+  /// - the packages tab is hidden
+  /// - all services are treated as new and will be created on submit
+  final bool isImportMode;
+
   const ServicesBulkEditingView({
     required this.currency,
     this.onSubmitted,
     this.initialServices,
     this.initialPackages,
+    this.isImportMode = false,
     super.key,
   });
 
@@ -100,7 +107,9 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
   TextEditingController _servicePriceController(String id, double value) =>
       _servicePriceControllers.putIfAbsent(
         id,
-        () => TextEditingController(text: value.toString()),
+        () => TextEditingController(
+          text: widget.isImportMode && value == 0.0 ? '' : value.toString(),
+        ),
       );
 
   TextEditingController _packageNameController(String id, String text) =>
@@ -138,6 +147,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
     _cubit.load(
       initialServices: widget.initialServices,
       initialPackages: widget.initialPackages,
+      skipFetch: widget.isImportMode,
     );
     // no local drafts
   }
@@ -272,6 +282,14 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
 
   GlobalKey _serviceItemKey(String id) =>
       _serviceItemKeys.putIfAbsent(id, () => GlobalKey());
+
+  void _removeServiceAt(String serviceId, int index) {
+    _serviceNameControllers.remove(serviceId)?.dispose();
+    _servicePriceControllers.remove(serviceId)?.dispose();
+    _serviceItemKeys.remove(serviceId);
+    _pickedServiceImages.remove(serviceId);
+    _cubit.removeServiceDraft(index);
+  }
 
   GlobalKey _packageItemKey(String id) =>
       _packageItemKeys.putIfAbsent(id, () => GlobalKey());
@@ -811,6 +829,15 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                   ],
                 ),
               ),
+              if (widget.isImportMode)
+                IconButton(
+                  onPressed: disabled
+                      ? null
+                      : () => _removeServiceAt(service.id, index),
+                  icon: const Icon(Icons.delete_outline),
+                  color: kRedColor,
+                  tooltip: LocaleKeys.remove.tr(),
+                ),
             ],
           ),
         ),
@@ -1217,7 +1244,9 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
               state.serviceDrafts ?? <BulkEditableService>[];
           final List<BulkEditablePackage> packageDrafts =
               state.packageDrafts ?? <BulkEditablePackage>[];
-          final bool hasPackages = isDraftsLoading || packageDrafts.isNotEmpty;
+          final bool hasPackages =
+              !widget.isImportMode &&
+              (isDraftsLoading || packageDrafts.isNotEmpty);
           logger.i(
             'Building ServicesBulkEditingView ${isDraftsLoading ? "(loading)" : ""} - '
             '${serviceDrafts.length} service drafts, '

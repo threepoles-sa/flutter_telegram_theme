@@ -1756,5 +1756,17 @@
   "edit_services_and_packages": "I-edit ang mga serbisyo at pakete",
   "edit_all": "I-edit Lahat",
   "bulk_edit": "Bulk Edit",
-  "bulk_edit_services_and_packages": "Maramihang pag-edit ng mga serbisyo at package"
+  "bulk_edit_services_and_packages": "Maramihang pag-edit ng mga serbisyo at package",
+  "import_from_excel": "Mag-import mula sa Excel",
+  "tap_to_select_excel_file": "I-tap upang pumili ng file (.xlsx, .csv, .tsv)",
+  "tap_or_drag_to_select_excel_file": "I-tap o i-drag ang file dito (.xlsx, .csv, .tsv)",
+  "column_mapping": "Column Mapping",
+  "name_column": "Kolum ng Pangalan",
+  "price_column": "Kolum ng Presyo",
+  "start_from_row": "Magsimula sa Row",
+  "invalid_excel_file": "Invalid o hindi mabasa ang file",
+  "no_data_in_file": "Walang data sa file",
+  "imported_services_preview": "Mga Na-import na Serbisyo",
+  "add_services_count": "Magdagdag ng {} Serbisyo",
+  "select_column": "Pumili ng Kolum"
 }
