@@ -1,3 +1,4 @@
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 
@@ -5,3 +6,4 @@ import 'package:three_poles_core_app/data/models/enums/flavor.dart';
 AppRouter globalAppRouter = AppRouter();
 
 Flavor flavor = Flavor.dev;
+PackageInfo? packageInfo;

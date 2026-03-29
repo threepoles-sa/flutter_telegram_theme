@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:sharik_app_core/data/models/permission.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 
@@ -13,6 +14,9 @@ class PermissionHelper {
 
   /// Get current user
   static User? get currentUser => _appServices.user;
+
+  /// Get current salon
+  static Salon? get currentSalon => _appServices.salon;
 
   /// Check if user has a specific permission
   /// If [permissionOrKey] is a PermissionKey or String representing the permission.

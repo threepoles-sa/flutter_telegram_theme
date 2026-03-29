@@ -12,6 +12,20 @@ class PromoResource {
   final PromoActionType actionType; // none, internal, or external
   final String? actionValue;      // Route path or URL
   final String? title;            // Optional accessibility title
+
+  // Optional constraints (all are optional; missing values mean "no constraint")
+  final String? minAppVersion;    // String semver (e.g. "2.1.0")
+  final String? maxAppVersion;    // String semver (e.g. "3.0.0")
+  final DateTime? endsAt;        // UTC expiry timestamp (ISO-8601)
+
+  // Target audience restrictions
+  final List<String>? userRoles;        // Use UserRole.value: 'specialist', 'admin', 'super-admin'
+  final List<String>? salonStatuses;    // Use SalonStatus.value: 'active', 'demo', etc.
+  final bool? subscriptionRequired;      // If true, show only when salon has an active subscription
+
+  // Permission guards
+  final List<String>? showPermissions;     // List of permission keys; banner shown only if any are granted
+  final List<String>? interactPermissions; // List of permission keys; action allowed only if any are granted
 }
 ```
 
@@ -34,13 +48,22 @@ The value should be a JSON array with the following structure:
     "path": "assets/images/promo1.png",
     "actionType": "internal",
     "actionValue": "/services",
-    "title": "View Services"
+    "title": "View Services",
+    "minAppVersion": "2.1.0",
+    "maxAppVersion": "3.0.0",
+    "endsAt": "2026-12-31T23:59:59Z",
+    "userRoles": ["specialist", "admin"],
+    "salonStatuses": ["active"],
+    "subscriptionRequired": true,
+    "showPermissions": ["promo_view"],
+    "interactPermissions": ["promo_tap"]
   },
   {
     "path": "https://example.com/banner2.jpg",
     "actionType": "external",
     "actionValue": "https://example.com/special-offers",
-    "title": "Special Offers"
+    "title": "Special Offers",
+    "minAppVersion": "2.5.0"
   },
   {
     "path": "assets/images/promo3.png",
@@ -51,13 +74,20 @@ The value should be a JSON array with the following structure:
 
 ## Field Descriptions
 
-| Field         | Type   | Required    | Description                                                                                                            |
-| ------------- | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `path`        | String | Yes         | Local asset path (e.g., `assets/images/banner.png`) or remote URL                                                      |
-| `actionType`  | String | No          | Action type: `"none"`, `"internal"`, or `"external"`. Default: `"none"`                                                |
-| `actionValue` | String | Conditional | Required if `actionType` is `"internal"` or `"external"`. Route path for internal navigation or URL for external links |
-| `title`       | String | No          | Accessibility title for screen readers                                                                                 |
-
+| Field                  | Type          | Required    | Description                                                                                                            |
+| ---------------------- | ------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `path`                 | String        | Yes         | Local asset path (e.g., `assets/images/banner.png`) or remote URL                                                      |
+| `actionType`           | String        | No          | Action type: `"none"`, `"internal"`, or `"external"`. Default: `"none"`                                                |
+| `actionValue`          | String        | Conditional | Required if `actionType` is `"internal"` or `"external"`. Route path for internal navigation or URL for external links |
+| `title`                | String        | No          | Accessibility title for screen readers                                                                                 |
+| `minAppVersion`        | String        | No          | Minimum app version (semver) required to display this banner                                                           |
+| `maxAppVersion`        | String        | No          | Maximum app version (semver) allowed for this banner to display                                                        |
+| `endsAt`               | String        | No          | UTC expiry timestamp (ISO-8601) after which the banner is hidden                                                       |
+| `userRoles`            | Array[String] | No          | List of `UserRole.value` strings allowed to see the banner (e.g. `"specialist"`, `"admin"`)                            |
+| `salonStatuses`        | Array[String] | No          | List of `SalonStatus.value` strings allowed to see the banner (e.g. `"active"`, `"demo"`)                              |
+| `subscriptionRequired` | Boolean       | No          | When true, banner is shown only if the salon has an active subscription.                                               |
+| `showPermissions`      | Array[String] | No          | A list of permission keys; banner is shown only if the user has at least one of these permissions.                     |
+| `interactPermissions`  | Array[String] | No          | A list of permission keys; banner tap/action is enabled only if the user has at least one of these permissions.        |
 ## Action Types
 
 ### None
