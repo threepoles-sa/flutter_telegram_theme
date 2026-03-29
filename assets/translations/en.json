@@ -231,7 +231,7 @@
   "add_new_service": "Add new service",
   "edit_service": "Edit service",
   "average_waiting_time": "Estimated servicing time",
-  "back": "back",
+  "back": "Back",
   "range": "range",
   "months": "months",
   "no_available_appointments": "No available appointments",
@@ -1819,5 +1819,17 @@
   "edit_services_and_packages": "Edit services & packages",
   "edit_all": "Edit All",
   "bulk_edit": "Bulk Edit",
-  "bulk_edit_services_and_packages": "Bulk edit services & packages"
+  "bulk_edit_services_and_packages": "Bulk edit services & packages",
+  "import_from_excel": "Import from Excel",
+  "tap_to_select_excel_file": "Tap to select a file (.xlsx, .csv, .tsv)",
+  "tap_or_drag_to_select_excel_file": "Tap or drag a file here (.xlsx, .csv, .tsv)",
+  "column_mapping": "Column Mapping",
+  "name_column": "Name Column",
+  "price_column": "Price Column",
+  "start_from_row": "Start from Row",
+  "invalid_excel_file": "Invalid or unreadable Excel file",
+  "no_data_in_file": "No data found in file",
+  "imported_services_preview": "Imported Services",
+  "add_services_count": "Add {} Services",
+  "select_column": "Select column"
 }

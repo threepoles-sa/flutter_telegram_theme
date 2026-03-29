@@ -1,0 +1,309 @@
+import 'dart:convert';
+
+import 'package:csv/csv.dart';
+import 'package:excel/excel.dart';
+import 'package:equatable/equatable.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dropzone/flutter_dropzone.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+
+part 'services_excel_import_state.dart';
+
+class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
+  ServicesExcelImportCubit() : super(const ServicesExcelImportState());
+
+  Future<void> pickFile() async {
+    emit(state.copyWith(isLoading: true, clearError: true));
+
+    try {
+      final FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: <String>['xlsx', 'csv', 'tsv'],
+        withData: true,
+      );
+
+      if (result == null || result.files.single.bytes == null) {
+        emit(state.copyWith(isLoading: false));
+        return;
+      }
+
+      final Uint8List bytes = result.files.single.bytes!;
+      final String ext = (result.files.single.extension ?? '').toLowerCase();
+      await _loadFromBytes(
+        bytes: bytes,
+        ext: ext,
+        fileName: result.files.single.name,
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(isLoading: false, errorMessage: 'invalid_excel_file'),
+      );
+    }
+  }
+
+  /// Called from the web drop-zone when a file is dragged onto the widget.
+  Future<void> processDroppedFile(
+    DropzoneFileInterface file,
+    DropzoneViewController controller,
+  ) async {
+    emit(state.copyWith(isLoading: true, clearError: true));
+    try {
+      final String fileName = await controller.getFilename(file);
+      final Uint8List bytes = await controller.getFileData(file);
+      final String ext = fileName.contains('.')
+          ? fileName.split('.').last.toLowerCase()
+          : '';
+      await _loadFromBytes(bytes: bytes, ext: ext, fileName: fileName);
+    } catch (_) {
+      emit(
+        state.copyWith(isLoading: false, errorMessage: 'invalid_excel_file'),
+      );
+    }
+  }
+
+  Future<void> _loadFromBytes({
+    required Uint8List bytes,
+    required String ext,
+    required String fileName,
+  }) async {
+    final List<List<dynamic>> rows;
+    if (ext == 'xlsx') {
+      rows = _parseXlsx(bytes);
+    } else {
+      final String content = utf8.decode(bytes);
+      final String delimiter = ext == 'tsv' ? '\t' : ',';
+      rows = _parseCsv(content, delimiter: delimiter);
+    }
+
+    if (rows.isEmpty) {
+      emit(state.copyWith(isLoading: false, errorMessage: 'no_data_in_file'));
+      return;
+    }
+
+    final List<String> headers = rows.first
+        .map((dynamic e) => e.toString())
+        .toList();
+
+    final ({int name, int price}) detected = _detectColumns(
+      headers: headers,
+      firstDataRow: rows.length > 1 ? rows[1] : null,
+    );
+
+    emit(
+      state.copyWith(
+        step: ExcelImportStep.map,
+        fileName: fileName,
+        headers: headers,
+        rawRows: rows,
+        nameColumnIndex: detected.name,
+        priceColumnIndex: detected.price,
+        startRowIndex: 1,
+        isLoading: false,
+        clearError: true,
+      ),
+    );
+  }
+
+  void setNameColumn(int index) =>
+      emit(state.copyWith(nameColumnIndex: index, clearError: true));
+
+  void setPriceColumn(int index) =>
+      emit(state.copyWith(priceColumnIndex: index, clearError: true));
+
+  void setStartRow(int index) {
+    if (index < 0) return;
+    emit(state.copyWith(startRowIndex: index, clearError: true));
+  }
+
+  /// Returns null when the cell has no meaningful value (empty / unparseable).
+  static double? _extractPriceNullable(String input) {
+    final String raw = input.trim();
+    if (raw.isEmpty) return null;
+
+    String cleaned = raw.replaceAll(RegExp(r"[^0-9.,-]"), '');
+    cleaned = cleaned.replaceAll(RegExp(r'\s+'), '');
+    if (cleaned.isEmpty) return null;
+
+    if (cleaned.contains('.') && cleaned.contains(',')) {
+      cleaned = cleaned.replaceAll(',', '');
+    } else if (cleaned.contains(',')) {
+      if (RegExp(r',').allMatches(cleaned).length > 1) {
+        cleaned = cleaned.replaceAll(',', '');
+      } else {
+        cleaned = cleaned.replaceAll(',', '.');
+      }
+    }
+
+    return double.tryParse(cleaned);
+  }
+
+  /// Auto-detects which column index is likely the name and which is the price.
+  ///
+  /// Strategy:
+  /// 1. Scan headers for keywords (name/price in English and Arabic).
+  /// 2. Fall back to scanning the first data row for numeric content.
+  /// 3. Last resort: name=0, price=1 (or 0 if only one column).
+  static ({int name, int price}) _detectColumns({
+    required List<String> headers,
+    List<dynamic>? firstDataRow,
+  }) {
+    // Keywords that suggest a name column (case-insensitive)
+    const List<String> nameKeywords = <String>[
+      'name',
+      'service',
+      'item',
+      'description',
+      'خدمة',
+      'اسم',
+      'وصف',
+    ];
+    // Keywords that suggest a price column
+    const List<String> priceKeywords = <String>[
+      'price',
+      'cost',
+      'rate',
+      'amount',
+      'fee',
+      'سعر',
+      'تكلفة',
+      'مبلغ',
+    ];
+
+    int? nameIdx;
+    int? priceIdx;
+
+    for (int i = 0; i < headers.length; i++) {
+      final String lower = headers[i].toLowerCase();
+      if (nameIdx == null &&
+          nameKeywords.any((String k) => lower.contains(k))) {
+        nameIdx = i;
+      }
+      if (priceIdx == null &&
+          priceKeywords.any((String k) => lower.contains(k))) {
+        priceIdx = i;
+      }
+    }
+
+    // If header scan was inconclusive, use first data row to find a numeric column
+    if ((nameIdx == null || priceIdx == null) && firstDataRow != null) {
+      for (int i = 0; i < firstDataRow.length; i++) {
+        final String cell = firstDataRow[i].toString().trim();
+        final bool isNumeric = _extractPriceNullable(cell) != null;
+        if (!isNumeric && nameIdx == null) {
+          nameIdx = i; // first non-numeric → likely a name
+        } else if (isNumeric && priceIdx == null) {
+          priceIdx = i; // first numeric → likely a price
+        }
+        if (nameIdx != null && priceIdx != null) break;
+      }
+    }
+
+    // Final fallbacks
+    nameIdx ??= 0;
+    priceIdx ??= headers.length > 1 ? 1 : 0;
+
+    // Avoid both mapping to the same column
+    if (priceIdx == nameIdx) {
+      priceIdx = nameIdx == 0 ? (headers.length > 1 ? 1 : 0) : 0;
+    }
+
+    return (name: nameIdx, price: priceIdx);
+  }
+
+  List<Service> parseServices() {
+    final List<Service> services = <Service>[];
+    final List<List<dynamic>> rows = state.rawRows;
+
+    for (int i = state.startRowIndex; i < rows.length; i++) {
+      final List<dynamic> row = rows[i];
+
+      final String name =
+          (row.length > state.nameColumnIndex ? row[state.nameColumnIndex] : '')
+              .toString()
+              .trim();
+
+      final String rawPrice =
+          (row.length > state.priceColumnIndex
+                  ? row[state.priceColumnIndex]
+                  : '')
+              .toString()
+              .trim();
+      final double price = _extractPriceNullable(rawPrice) ?? 0.0;
+
+      if (name.isNotEmpty) {
+        services.add(
+          Service(
+            id: 'excel_import_$i',
+            name: name,
+            price: price,
+            orderCount: 0,
+            isActive: true,
+          ),
+        );
+      }
+    }
+
+    if (services.isEmpty) {
+      emit(
+        state.copyWith(
+          parsedServices: services,
+          errorMessage: 'no_data_in_file',
+          clearError: false,
+        ),
+      );
+    } else {
+      emit(state.copyWith(parsedServices: services, clearError: true));
+    }
+
+    return services;
+  }
+
+  void goBack() {
+    if (state.step == ExcelImportStep.map) {
+      emit(state.copyWith(step: ExcelImportStep.pick));
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // XLSX parsing via excel package
+  // ─────────────────────────────────────────────────────────────────────────
+
+  static List<List<dynamic>> _parseXlsx(Uint8List bytes) {
+    final Excel excel = Excel.decodeBytes(bytes);
+    if (excel.tables.isEmpty) {
+      return <List<dynamic>>[];
+    }
+
+    final String sheetName = excel.tables.keys.first;
+    final Sheet? sheet = excel.tables[sheetName];
+    if (sheet == null) {
+      return <List<dynamic>>[];
+    }
+
+    return sheet.rows
+        .map<List<dynamic>>(
+          (List<Data?> row) =>
+              row.map<dynamic>((Data? cell) => cell?.value ?? '').toList(),
+        )
+        .toList();
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // CSV / TSV parsing via csv package
+  // ─────────────────────────────────────────────────────────────────────────
+
+  static List<List<dynamic>> _parseCsv(
+    String content, {
+    required String delimiter,
+  }) {
+    final CsvToListConverter converter = CsvToListConverter(
+      fieldDelimiter: delimiter,
+      textDelimiter: '"',
+      eol: '\n',
+      shouldParseNumbers: false,
+    );
+    return converter.convert(content);
+  }
+}

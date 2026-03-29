@@ -1759,5 +1759,17 @@
   "edit_services_and_packages": "خدمات اور پیکیجز کو ایڈٹ کریں",
   "edit_all": "سب ایڈٹ کریں",
   "bulk_edit": "بلک ایڈٹ",
-  "bulk_edit_services_and_packages": "سروسز اور پیکیجز میں اجتماعی ترمیم"
+  "bulk_edit_services_and_packages": "سروسز اور پیکیجز میں اجتماعی ترمیم",
+  "import_from_excel": "Excel سے درآمد کریں",
+  "tap_to_select_excel_file": "فائل منتخب کرنے کے لیے ٹیپ کریں (.xlsx, .csv, .tsv)",
+  "tap_or_drag_to_select_excel_file": "یہاں فائل ٹیپ کریں یا گھسیٹیں (.xlsx, .csv, .tsv)",
+  "column_mapping": "کالم میپنگ",
+  "name_column": "نام کالم",
+  "price_column": "قیمت کالم",
+  "start_from_row": "قطار سے شروع کریں",
+  "invalid_excel_file": "غلط یا ناقابل پڑھ فائل",
+  "no_data_in_file": "فائل میں کوئی ڈیٹا نہیں ملا",
+  "imported_services_preview": "درآمد کی گئی خدمات",
+  "add_services_count": "{} خدمات شامل کریں",
+  "select_column": "کالم منتخب کریں"
 }

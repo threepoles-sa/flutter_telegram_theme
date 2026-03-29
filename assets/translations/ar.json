@@ -1817,5 +1817,17 @@
   "edit_services_and_packages": "تعديل الخدمات والباقات",
   "edit_all": "تعديل الكل",
   "bulk_edit": "تعديل جماعي",
-  "bulk_edit_services_and_packages": "تعديل الخدمات والباقات بشكل جماعي"
+  "bulk_edit_services_and_packages": "تعديل الخدمات والباقات بشكل جماعي",
+  "import_from_excel": "استيراد من اكسل",
+  "tap_to_select_excel_file": "اضغط لاختيار ملف (.xlsx, .csv, .tsv)",
+  "tap_or_drag_to_select_excel_file": "اضغط أو اسحب ملفاً هنا (.xlsx, .csv, .tsv)",
+  "column_mapping": "تعيين الأعمدة",
+  "name_column": "عمود الاسم",
+  "price_column": "عمود السعر",
+  "start_from_row": "بداية من الصف",
+  "invalid_excel_file": "ملف اكسل غير صالح أو لا يمكن قراءته",
+  "no_data_in_file": "لا توجد بيانات في الملف",
+  "imported_services_preview": "الخدمات المستوردة",
+  "add_services_count": "إضافة {} خدمات",
+  "select_column": "اختر العمود"
 }

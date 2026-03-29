@@ -21,12 +21,18 @@ class BulkEditableService extends Equatable {
   final bool isActive;
   final MultipartFile? image;
 
+  /// True for services that were imported from a file and do not yet exist on
+  /// the server. They will be created (POST) instead of updated (PATCH) on
+  /// submit, and are always considered "changed" so they pass validation.
+  final bool isNew;
+
   const BulkEditableService({
     required this.original,
     required this.name,
     required this.price,
     required this.isActive,
     this.image,
+    this.isNew = false,
   });
 
   factory BulkEditableService.fromService(Service service) =>
@@ -38,9 +44,19 @@ class BulkEditableService extends Equatable {
         image: null,
       );
 
+  factory BulkEditableService.newService(Service service) =>
+      BulkEditableService(
+        original: service,
+        name: service.name,
+        price: service.price,
+        isActive: service.isActive,
+        isNew: true,
+      );
+
   String get id => original.id;
 
   bool get isChanged =>
+      isNew ||
       name.trim() != original.name.trim() ||
       price != original.price ||
       isActive != original.isActive ||
@@ -57,10 +73,18 @@ class BulkEditableService extends Equatable {
     price: price ?? this.price,
     isActive: isActive ?? this.isActive,
     image: image ?? this.image,
+    isNew: isNew,
   );
 
   @override
-  List<Object?> get props => <Object?>[original, name, price, isActive, image];
+  List<Object?> get props => <Object?>[
+    original,
+    name,
+    price,
+    isActive,
+    image,
+    isNew,
+  ];
 }
 
 class BulkEditablePackage extends Equatable {
@@ -146,6 +170,11 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
   Future<void> load({
     List<Service>? initialServices,
     List<ServicesPackage>? initialPackages,
+
+    /// When true, skip the remote fetch and only use [initialServices].
+    /// Use this in import mode where the list already contains the new
+    /// services and fetching would replace them with existing ones.
+    bool skipFetch = false,
   }) async {
     // if caller provided initial data we may want to display it while we
     // fetch updated values, but we still want to show loading skeleton if the
@@ -162,14 +191,22 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     if (initialServices != null || initialPackages != null) {
       emit(
         state.copyWith(
-          serviceDrafts: initialServices == null
-              ? null
-              : initialServices.map(BulkEditableService.fromService).toList(),
-          packageDrafts: initialPackages == null
-              ? null
-              : initialPackages.map(BulkEditablePackage.fromPackage).toList(),
+          serviceDrafts: initialServices?.map(
+                      skipFetch
+                          ? BulkEditableService.newService
+                          : BulkEditableService.fromService,
+                    )
+                    .toList(),
+          packageDrafts: initialPackages?.map(BulkEditablePackage.fromPackage).toList(),
         ),
       );
+    }
+
+    if (skipFetch) {
+      // Import mode: use only the provided services; ensure packages list is
+      // non-null so the view doesn't show a loading skeleton for packages.
+      emit(state.copyWith(packageDrafts: <BulkEditablePackage>[]));
+      return;
     }
 
     // fetch from repository
@@ -214,9 +251,17 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
   }
 
   Future<Either<String, void>> submitBulkChanges() async {
+    // Split into services to create (imported) vs services to update (edited).
+    final List<BulkEditableService> newServices =
+        (state.serviceDrafts ?? const <BulkEditableService>[])
+            .where((BulkEditableService service) => service.isNew)
+            .toList();
     final List<BulkEditableService> changedServices =
         (state.serviceDrafts ?? const <BulkEditableService>[])
-            .where((BulkEditableService service) => service.isChanged)
+            .where(
+              (BulkEditableService service) =>
+                  service.isChanged && !service.isNew,
+            )
             .toList();
     final List<BulkEditablePackage> changedPackages =
         (state.packageDrafts ?? const <BulkEditablePackage>[])
@@ -232,6 +277,16 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     try {
       final List<Future<Either<ApiException, dynamic>>> operations =
           <Future<Either<ApiException, dynamic>>>[
+            ...newServices.map(
+              (BulkEditableService service) =>
+                  _servicesRepository.createService(
+                    service: service.original.copyWith(
+                      name: service.name.trim(),
+                      price: service.price,
+                    ),
+                    image: service.image,
+                  ),
+            ),
             ...changedServices.map(
               (BulkEditableService service) =>
                   _servicesRepository.updateService(
@@ -319,6 +374,17 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
       isActive: isActive,
       image: image,
     );
+    emit(state.copyWith(serviceDrafts: drafts));
+  }
+
+  void removeServiceDraft(int index) {
+    final List<BulkEditableService>? currentDrafts = state.serviceDrafts;
+    if (currentDrafts == null || index < 0 || index >= currentDrafts.length) {
+      return;
+    }
+    final List<BulkEditableService> drafts = List<BulkEditableService>.from(
+      currentDrafts,
+    )..removeAt(index);
     emit(state.copyWith(serviceDrafts: drafts));
   }
 

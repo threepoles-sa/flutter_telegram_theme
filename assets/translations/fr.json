@@ -1759,5 +1759,17 @@
   "edit_services_and_packages": "Modifier services et forfaits",
   "edit_all": "Tout modifier",
   "bulk_edit": "Modification en masse",
-  "bulk_edit_services_and_packages": "Modification groupée des services et forfaits"
+  "bulk_edit_services_and_packages": "Modification groupée des services et forfaits",
+  "import_from_excel": "Importer depuis Excel",
+  "tap_to_select_excel_file": "Appuyez pour sélectionner un fichier (.xlsx, .csv, .tsv)",
+  "tap_or_drag_to_select_excel_file": "Appuyez ou faites glisser un fichier ici (.xlsx, .csv, .tsv)",
+  "column_mapping": "Mappage des colonnes",
+  "name_column": "Colonne Nom",
+  "price_column": "Colonne Prix",
+  "start_from_row": "Commencer à partir de la ligne",
+  "invalid_excel_file": "Fichier invalide ou illisible",
+  "no_data_in_file": "Aucune donnée trouvée dans le fichier",
+  "imported_services_preview": "Services importés",
+  "add_services_count": "Ajouter {} services",
+  "select_column": "Sélectionner une colonne"
 }

@@ -1756,5 +1756,17 @@
   "edit_services_and_packages": "Hizmetleri ve paketleri düzenle",
   "edit_all": "Tümünü Düzenle",
   "bulk_edit": "Toplu Düzenleme",
-  "bulk_edit_services_and_packages": "Hizmet ve paketleri toplu düzenle"
+  "bulk_edit_services_and_packages": "Hizmet ve paketleri toplu düzenle",
+  "import_from_excel": "Excel'den İçe Aktar",
+  "tap_to_select_excel_file": "Dosya seçmek için dokunun (.xlsx, .csv, .tsv)",
+  "tap_or_drag_to_select_excel_file": "Dosyayı buraya dokunun veya sürükleyin (.xlsx, .csv, .tsv)",
+  "column_mapping": "Sütun Eşleme",
+  "name_column": "İsim Sütunu",
+  "price_column": "Fiyat Sütunu",
+  "start_from_row": "Satırdan Başla",
+  "invalid_excel_file": "Geçersiz veya okunamayan dosya",
+  "no_data_in_file": "Dosyada veri bulunamadı",
+  "imported_services_preview": "İçe Aktarılan Hizmetler",
+  "add_services_count": "{} Hizmet Ekle",
+  "select_column": "Sütun Seç"
 }
