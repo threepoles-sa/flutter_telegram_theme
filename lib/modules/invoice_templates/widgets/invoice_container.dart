@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/modules/invoice_templates/helpers/invoice_color_extractor.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:super_animations/super_animations.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 /// A container that displays an invoice from either a URL or a local [File].
@@ -18,9 +20,15 @@ class InvoiceContainer extends StatefulWidget {
     super.key,
     this.url,
     this.file,
+    this.imageBytes,
+    this.onTap,
+    this.isLoading = false,
+    this.isSelected = false,
+    this.width,
+    this.height,
   }) : assert(
-         url != null || file != null,
-         'Either url or file must be provided',
+         url != null || file != null || imageBytes != null,
+         'Either url, file, or imageBytes must be provided',
        );
 
   /// Remote URL pointing to an image or a PDF invoice.
@@ -28,6 +36,24 @@ class InvoiceContainer extends StatefulWidget {
 
   /// Local file containing an image or a PDF invoice.
   final File? file;
+
+  /// In-memory preview image bytes.
+  final Uint8List? imageBytes;
+
+  /// Optional tap callback for the whole card.
+  final VoidCallback? onTap;
+
+  /// Optional loading state overlay for the preview.
+  final bool isLoading;
+
+  /// Whether the container is selected.
+  final bool isSelected;
+
+  /// Optional fixed card width.
+  final double? width;
+
+  /// Optional fixed card height.
+  final double? height;
 
   @override
   State<InvoiceContainer> createState() => _InvoiceContainerState();
@@ -46,7 +72,9 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
     return (alpha * multiplier).clamp(0, 255);
   }
 
-  String get _source => widget.url ?? widget.file!.path;
+  String get _source => widget.url ?? widget.file?.path ?? 'memory-image';
+
+  bool get _hasMemoryImage => widget.imageBytes != null;
 
   @override
   void initState() {
@@ -57,7 +85,9 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
   @override
   void didUpdateWidget(covariant InvoiceContainer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.url != widget.url || oldWidget.file != widget.file) {
+    if (oldWidget.url != widget.url ||
+        oldWidget.file != widget.file ||
+        oldWidget.imageBytes != widget.imageBytes) {
       setState(() {
         _isExtracting = true;
         _pdfCaptured = false;
@@ -67,6 +97,17 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
   }
 
   Future<void> _init() async {
+    if (_hasMemoryImage) {
+      if (mounted) {
+        setState(() {
+          _isPdf = false;
+          _tintColor = const Color(0xFFE2E8F0);
+          _isExtracting = false;
+        });
+      }
+      return;
+    }
+
     final bool isPdf = InvoiceColorExtractor.isPdfSource(_source);
     if (mounted) setState(() => _isPdf = isPdf);
 
@@ -125,48 +166,168 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: kAnimationDuration,
-    alignment: Alignment.center,
-    curve: Curves.easeOut,
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 24),
-    decoration: BoxDecoration(
-      color: _isExtracting
-          ? Theme.of(context).colorScheme.surfaceContainerLowest
-          : _tintColor.withAlpha(_scaledAlpha(5)),
-      borderRadius: kDefaultRadius,
-    ),
-    child: _isExtracting ? _buildShimmer() : _buildContent(),
-  );
+  Widget build(BuildContext context) {
+    final Widget card = Stack(
+      children: <Widget>[
+        AnimatedContainer(
+          duration: kAnimationDuration,
+          width: widget.width,
+          height: widget.height,
+          alignment: Alignment.center,
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: _isExtracting
+                ? Theme.of(context).colorScheme.surfaceContainerLowest
+                : _tintColor.withAlpha(_scaledAlpha(5)),
+            borderRadius: kDefaultRadius,
+            border: Border.all(
+              color: kPrimaryColor.withValues(
+                alpha: widget.isSelected ? 255 : 0,
+              ),
+              width: widget.isSelected ? 2 : 1,
+            ),
+            boxShadow: widget.isSelected
+                ? <BoxShadow>[
+                    BoxShadow(
+                      color: kPrimaryColor.withOpacity(0.2),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : const <BoxShadow>[],
+          ),
+          child: Stack(
+            children: <Widget>[
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: const <BoxShadow>[
+                    BoxShadow(
+                      color: Color(0x12000000),
+                      blurRadius: 14,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: _isExtracting ? _buildShimmer() : _buildContent(),
+                ),
+              ),
+              if (widget.isLoading)
+                Positioned.fill(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0x66000000),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Center(
+                      child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+
+        Positioned(
+          top: 8,
+          right: 8,
+          child: SuperAnimatedVisibility(
+            visible: widget.isSelected,
+            animations: <SuperAnimationStep>[
+              const SuperAnimationStep.scale(
+                begin: 0.4,
+                end: 1.0,
+                curve: Curves.easeOut,
+              ),
+              const SuperAnimationStep.size(
+                begin: 0.0,
+                end: 1.0,
+                axisAlignment: 0,
+                axis: Axis.horizontal,
+                curve: Curves.easeOut,
+              ),
+              const SuperAnimationStep.fade(
+                begin: 0,
+                end: 1,
+                curve: Curves.easeOut,
+              ),
+            ],
+            child: Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: kGreenColor.withValues(alpha: 0.16),
+              ),
+              child: const Icon(
+                Icons.check_circle_outline,
+                size: 12,
+                color: kGreenColor,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (widget.onTap == null) {
+      return card;
+    }
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: kDefaultRadius,
+        onTap: widget.isLoading ? null : widget.onTap,
+        child: card,
+      ),
+    );
+  }
 
   Widget _buildContent() => _isPdf ? _buildPdfViewer() : _buildImageViewer();
 
   Widget _buildShimmer() => Shimmer.fromColors(
     baseColor: Colors.grey.shade300,
     highlightColor: Colors.grey.shade100,
-    child: Container(
-      height: 300,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: kDefaultRadius,
-      ),
-    ),
+    child: Container(color: Colors.white),
   );
 
-  Widget _buildImageViewer() => widget.url != null
-      ? CachedNetworkImage(
-          imageUrl: widget.url!,
-          fit: BoxFit.contain,
-          progressIndicatorBuilder:
-              (BuildContext context, String url, DownloadProgress progress) =>
-                  _buildLoadingProgressFromDownloadProgress(progress),
-          errorWidget: (_, __, ___) => _buildErrorPlaceholder(),
-        )
-      : Image.file(
-          widget.file!,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => _buildErrorPlaceholder(),
-        );
+  Widget _buildImageViewer() {
+    if (widget.imageBytes != null) {
+      return Image.memory(
+        widget.imageBytes!,
+        fit: BoxFit.contain,
+        alignment: Alignment.topCenter,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, __, ___) => _buildErrorPlaceholder(),
+      );
+    }
+
+    if (widget.url != null) {
+      return CachedNetworkImage(
+        imageUrl: widget.url!,
+        fit: BoxFit.contain,
+        progressIndicatorBuilder:
+            (BuildContext context, String url, DownloadProgress progress) =>
+                _buildLoadingProgressFromDownloadProgress(progress),
+        errorWidget: (_, __, ___) => _buildErrorPlaceholder(),
+      );
+    }
+
+    return Image.file(
+      widget.file!,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => _buildErrorPlaceholder(),
+    );
+  }
 
   Widget _buildLoadingProgressFromDownloadProgress(DownloadProgress progress) =>
       _buildLoadingProgress(
@@ -202,7 +363,6 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
   );
 
   Widget _buildLoadingProgress(ImageChunkEvent progress) => SizedBox(
-    height: 200,
     child: Center(
       child: CircularProgressIndicator(
         value: progress.expectedTotalBytes != null
@@ -212,10 +372,7 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
     ),
   );
 
-  Widget _buildErrorPlaceholder() => const SizedBox(
-    height: 200,
-    child: Center(
-      child: Icon(Icons.broken_image_outlined, size: 48, color: Colors.grey),
-    ),
+  Widget _buildErrorPlaceholder() => const Center(
+    child: Icon(Icons.broken_image_outlined, size: 48, color: Colors.grey),
   );
 }

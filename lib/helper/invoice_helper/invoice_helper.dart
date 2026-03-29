@@ -6,6 +6,7 @@
 */
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:isolate';
 import 'dart:ui' as ui;
 
@@ -23,13 +24,21 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/invoice_templates/models/invoice_template.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/invoice_data.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+part './invoice_dynamic_renderer.dart';
+part './invoice_isolate_entries.dart';
+part './invoice_pdf_renderer.dart';
 
 class _InvoicePdfAssets {
   final Uint8List footerLogoBytes;
@@ -58,6 +67,13 @@ class InvoiceHelper {
   }
 
   static Future<_InvoicePdfAssets> _loadPdfAssetsInternal() async {
+    String? sarIconSvg;
+    try {
+      sarIconSvg = await rootBundle.loadString(AppStrings.sarIcon);
+    } catch (_) {
+      sarIconSvg = null;
+    }
+
     final List<dynamic> assets = await Future.wait<dynamic>([
       rootBundle
           .load(AppStrings.shareekTitledLogo)
@@ -71,7 +87,6 @@ class InvoiceHelper {
       rootBundle
           .load(AppStrings.dinNextBoldFontPath)
           .then((ByteData d) => d.buffer.asUint8List()),
-      rootBundle.loadString(AppStrings.sarIcon).catchError((_) => null),
     ]);
 
     return _InvoicePdfAssets(
@@ -79,7 +94,7 @@ class InvoiceHelper {
       fontBytes: assets[1] as Uint8List,
       fontBoldBytes: assets[2] as Uint8List,
       fontExtraBoldBytes: assets[3] as Uint8List,
-      sarIconSvg: assets[4] as String?,
+      sarIconSvg: sarIconSvg,
     );
   }
 
@@ -115,40 +130,55 @@ class InvoiceHelper {
   final pw.SizedBox smallHorizontalSpace = pw.SizedBox(width: 8);
 
   // Translations map moved to class level
-  static const Map<String, Map<String, String>>
-  translations = <String, Map<String, String>>{
-    'service_price': <String, String>{'en': 'Price', 'ar': 'السعر'},
-    'service_name': <String, String>{'en': 'Service', 'ar': 'الخدمة'},
-    'service_counter': <String, String>{'en': '#', 'ar': '#'},
-    'date_time': <String, String>{'en': 'Date & Time', 'ar': 'التاريخ والوقت'},
-    'invoice_number': <String, String>{
-      'en': 'Invoice Number',
-      'ar': 'فاتورة رقم',
-    },
-    'actual_price': <String, String>{
-      'en': 'Actual Price',
-      'ar': 'السعر الفعلي',
-    },
-    'discount': <String, String>{'en': 'Discount', 'ar': 'الخصم'},
-    'total_credit': <String, String>{
-      'en': 'Total Credit',
-      'ar': 'مجموع البطاقة',
-    },
-    'total_cash': <String, String>{'en': 'Total Cash', 'ar': 'مجموع النقد'},
-    'tax': <String, String>{'en': 'Tax', 'ar': 'الضريبة'},
-    'total_price': <String, String>{'en': 'Total Price', 'ar': 'الإجمالي'},
-    'created_by': <String, String>{'en': 'Specialist', 'ar': 'الأخصائي'},
-    'payment_method': <String, String>{
-      'en': 'Payment Method',
-      'ar': 'طريقة الدفع',
-    },
-    'cash': <String, String>{'en': 'Cash', 'ar': 'نقدي'},
-    'credit_card': <String, String>{'en': 'Credit Card', 'ar': 'بطاقة ائتمان'},
-    'credit_card_cash': <String, String>{
-      'en': 'Credit Card & Cash',
-      'ar': 'بطاقة ائتمان ونقدي',
-    },
-  };
+  static const Map<String, Map<String, String>> translations =
+      <String, Map<String, String>>{
+          'service_price': <String, String>{'en': 'Price', 'ar': 'السعر'},
+          'service_name': <String, String>{'en': 'Service', 'ar': 'الخدمة'},
+        'service_counter': <String, String>{'en': '#', 'ar': '#'},
+        'date_time': <String, String>{
+          'en': 'Date & Time',
+            'ar': 'التاريخ والوقت',
+        },
+        'invoice_number': <String, String>{
+          'en': 'Invoice Number',
+            'ar': 'فاتورة رقم',
+        },
+        'actual_price': <String, String>{
+          'en': 'Actual Price',
+            'ar': 'السعر الفعلي',
+        },
+          'discount': <String, String>{'en': 'Discount', 'ar': 'الخصم'},
+        'total_credit': <String, String>{
+          'en': 'Total Credit',
+            'ar': 'مجموع البطاقة',
+        },
+        'total_cash': <String, String>{
+          'en': 'Total Cash',
+            'ar': 'مجموع النقد',
+        },
+          'tax': <String, String>{'en': 'Tax', 'ar': 'الضريبة'},
+        'total_price': <String, String>{
+          'en': 'Total Price',
+            'ar': 'الإجمالي',
+        },
+        'created_by': <String, String>{
+          'en': 'Specialist',
+            'ar': 'الأخصائي',
+        },
+        'payment_method': <String, String>{
+          'en': 'Payment Method',
+            'ar': 'طريقة الدفع',
+        },
+          'cash': <String, String>{'en': 'Cash', 'ar': 'نقدي'},
+        'credit_card': <String, String>{
+          'en': 'Credit Card',
+            'ar': 'بطاقة ائتمان',
+        },
+        'credit_card_cash': <String, String>{
+          'en': 'Credit Card & Cash',
+            'ar': 'بطاقة ائتمان ونقدي',
+        },
+      };
 
   InvoiceHelper._({
     required this.invoiceData,
@@ -269,13 +299,79 @@ class InvoiceHelper {
     return completer.future;
   }
 
+  static Future<Uint8List?> _loadImageBytesFromSource(String source) async {
+    if (source.isEmpty) {
+      return null;
+    }
+
+    final Uri? uri = Uri.tryParse(source);
+    if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
+      try {
+        final ByteData data = await NetworkAssetBundle(uri).load(source);
+        return data.buffer.asUint8List();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    try {
+      final ByteData data = await rootBundle.load(source);
+      return data.buffer.asUint8List();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Uint8List?> _resolveTemplateLogoBytes(InvoiceTemplate template) async {
+    final String? logoSource = template.settings.logoImage;
+    if (logoSource == null || logoSource.isEmpty) {
+      return null;
+    }
+
+    return _loadImageBytesFromSource(logoSource);
+  }
+
+  Future<Uint8List?> _resolveTemplateFooterLogoBytes(
+    InvoiceTemplate template,
+  ) async {
+    final String? logoSource = template.settings.footerLogoImage;
+    if (logoSource == null || logoSource.isEmpty) {
+      return null;
+    }
+
+    return _loadImageBytesFromSource(logoSource);
+  }
+
   /// Generates a PDF invoice matching the blade template design (invoice.blade.php)
   /// Always outputs in Arabic to match the blade template
-  Future<Uint8List> buildPdfReservationInvoice(
-    BuildContext context, {
+  Future<Uint8List> buildPdfReservationInvoice({
     required InvoiceData invoiceData,
+    InvoiceTemplate? template,
     bool printDirectly = false,
   }) async {
+    if (template != null) {
+      final Uint8List? templateLogoBytes = await _resolveTemplateLogoBytes(
+        template,
+      );
+      final Uint8List? templateFooterLogoBytes =
+          await _resolveTemplateFooterLogoBytes(template);
+      final Uint8List pdfBytes = await _buildDynamicTemplatePdfBytes(
+        invoiceData: invoiceData,
+        template: template,
+        salonImageBytes: salonImageBytes ?? templateLogoBytes,
+        footerLogoBytes: templateFooterLogoBytes,
+      );
+
+      if (printDirectly) {
+        await Printing.layoutPdf(
+          onLayout: (PdfPageFormat format) async => pdfBytes,
+          format: template.settings.pageFormat.pdfPageFormat,
+        );
+      }
+
+      return pdfBytes;
+    }
+
     final _InvoicePdfAssets assets = await _loadPdfAssets();
 
     final Map<String, dynamic> payload = <String, dynamic>{
@@ -373,7 +469,23 @@ class InvoiceHelper {
     }
   }
 
+  static Future<Uint8List?> rasterizeFirstPage(
+    Uint8List pdfBytes, {
+    double dpi = 72,
+  }) async {
+    await for (final PdfRaster page in Printing.raster(
+      pdfBytes,
+      pages: const <int>[0],
+      dpi: dpi,
+    )) {
+      return page.toPng();
+    }
+
+    return null;
+  }
+
   /// Helper method to build a summary row
+  // ignore: unused_element
   pw.Widget _buildSummaryRow(
     String label,
     double amount,
@@ -403,113 +515,93 @@ class InvoiceHelper {
 
   Future<void> createCustomInvoice({
     required BuildContext context,
-    required Map<String, dynamic> template,
+    required InvoiceTemplate template,
     required InvoiceData invoiceData,
   }) async {
     try {
-      // Use the class-level `translate` method
-      final pw.Font mainFont = await _loadFont(AppStrings.almaraiFontPath);
-      final pw.Font mainFontBold = await _loadFont(
-        AppStrings.almaraiBoldFontPath,
+      final Uint8List pdfByte = await buildPdfReservationInvoice(
+        invoiceData: invoiceData,
+        template: template,
       );
-      final pw.Font mainFontExtraBold = await _loadFont(
-        AppStrings.almaraiExtraBoldFontPath,
-      );
-
-      final pw.TextStyle textStyle = pw.TextStyle(
-        fontFallback: <pw.Font>[mainFont, mainFontExtraBold, mainFontBold],
-        font: mainFont,
-        fontSize: textSize,
-      );
-
-      final Map<String, dynamic> settings =
-          template['settings'] ?? <String, dynamic>{};
-      final String language = settings['language'] ?? 'ar';
-
-      final List<pw.Widget> pdfContent = <pw.Widget>[];
-      _buildTemplateSection(template['header'], pdfContent, language);
-      _buildTemplateSection(template['content'], pdfContent, language);
-      _buildTemplateSection(template['footer'], pdfContent, language);
-
-      // Create PDF document
-      final pw.Document pdf = pw.Document();
-      pdf.addPage(
-        pw.Page(
-          pageTheme: pw.PageTheme(
-            theme: pw.ThemeData.withFont(
-              base: mainFont,
-              fontFallback: textStyle.fontFallback,
-              bold: mainFontBold,
-            ),
-            pageFormat: PdfPageFormat.roll57,
-            textDirection: language == 'ar'
-                ? pw.TextDirection.rtl
-                : pw.TextDirection.ltr,
-            orientation: pw.PageOrientation.natural,
-          ),
-          build: (pw.Context context) => pw.Directionality(
-            textDirection: language == 'ar'
-                ? pw.TextDirection.rtl
-                : pw.TextDirection.ltr,
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              mainAxisSize: pw.MainAxisSize.max,
-              children: pdfContent,
-            ),
-          ),
-        ),
-      );
-
-      final Uint8List pdfByte = await pdf.save();
 
       if (!context.mounted) {
         return;
       }
 
-      context.appRouter.pushWidget(
-        PdfPreview(
-          build: (PdfPageFormat format) => pdfByte,
-          canChangePageFormat: false,
-          canDebug: false,
-          canChangeOrientation: false,
-          actions: <Widget>[
-            IconButton(
-              icon: const Icon(FontAwesomeIcons.download, color: Colors.white),
-              onPressed: () async => DeviceHelper.saveDocumentToLocal(
-                fileBytes: pdfByte,
-                fileName: 'invoice_${invoiceData.reservation.id}',
-                onSuccess: () {
-                  CustomSnackBar.successful(
-                    context,
-                    message: LocaleKeys.file_saved_successfully.tr(),
-                  );
-                },
-                onError: () {
-                  CustomSnackBar.error(
-                    context,
-                    message: LocaleKeys.error_occurred_while_saving_file.tr(),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+      showGeneratedInvoicePreview(
+        context: context,
+        pdfBytes: pdfByte,
+        invoiceData: invoiceData,
       );
     } catch (error, stackTrace) {
       logger.e(
         'Error generating custom invoice: $error',
         stackTrace: stackTrace,
       );
-      CustomSnackBar.error(
-        context,
-        message: LocaleKeys.error_occurred_while_generating_invoice.tr(),
-      );
+      if (context.mounted) {
+        CustomSnackBar.error(
+          context,
+          message: LocaleKeys.error_occurred_while_generating_invoice.tr(),
+        );
+      }
     }
   }
 
+  void showGeneratedInvoicePreview({
+    required BuildContext context,
+    required Uint8List pdfBytes,
+    required InvoiceData invoiceData,
+  }) {
+    if (!context.mounted) {
+      return;
+    }
+
+    context.appRouter.pushWidget(
+      PdfPreview(
+        build: (PdfPageFormat format) => pdfBytes,
+        canChangePageFormat: false,
+        canDebug: false,
+        canChangeOrientation: false,
+        actions: <Widget>[
+          IconButton(
+            icon: const Icon(FontAwesomeIcons.download, color: Colors.white),
+            onPressed: () async => DeviceHelper.saveDocumentToLocal(
+              fileBytes: pdfBytes,
+              fileName: 'invoice_${invoiceData.reservation.id}',
+              onSuccess: () {
+                CustomSnackBar.successful(
+                  context,
+                  message: LocaleKeys.file_saved_successfully.tr(),
+                );
+              },
+              onError: () {
+                CustomSnackBar.error(
+                  context,
+                  message: LocaleKeys.error_occurred_while_saving_file.tr(),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> createCustomInvoiceFromJson({
+    required BuildContext context,
+    required Map<String, dynamic> templateJson,
+    required InvoiceData invoiceData,
+  }) => createCustomInvoice(
+    context: context,
+    template: InvoiceTemplate.fromJson(templateJson),
+    invoiceData: invoiceData,
+  );
+
+  // ignore: unused_element
   Future<pw.Font> _loadFont(String path) async =>
       pw.Font.ttf(await rootBundle.load(path));
 
+  // ignore: unused_element
   void _buildTemplateSection(
     Map<String, dynamic>? section,
     List<pw.Widget> pdfContent,
@@ -1025,624 +1117,4 @@ class InvoiceHelper {
         ),
     ],
   );
-}
-
-@pragma('vm:entry-point')
-void _reservationInvoiceIsolateEntry(Map<String, dynamic> message) async {
-  final SendPort sendPort = message['sendPort'] as SendPort;
-  try {
-    final Uint8List pdfBytes = await _buildReservationInvoicePdfBytes(message);
-    sendPort.send(pdfBytes);
-  } catch (error, stackTrace) {
-    sendPort.send(<String, String>{
-      'error': error.toString(),
-      'stackTrace': stackTrace.toString(),
-    });
-  }
-}
-
-@pragma('vm:entry-point')
-void _reservationInvoiceFromPayloadIsolateEntry(
-  Map<String, dynamic> message,
-) async {
-  final SendPort sendPort = message['sendPort'] as SendPort;
-  try {
-    final Map<String, dynamic> payload = Map<String, dynamic>.from(
-      message['payload'] as Map,
-    );
-    final String? salonLogoUrl = message['salonLogoUrl'] as String?;
-
-    // The font and footer bytes and optional SAR SVG are provided in the payload
-
-    Uint8List? salonImageBytes;
-    if (salonLogoUrl != null && salonLogoUrl.isNotEmpty) {
-      try {
-        final ByteData data = await NetworkAssetBundle(
-          Uri.parse(salonLogoUrl),
-        ).load(salonLogoUrl);
-        salonImageBytes = data.buffer.asUint8List();
-      } catch (_) {
-        salonImageBytes = null;
-      }
-    }
-
-    payload['salonImageBytes'] = salonImageBytes;
-
-    final Uint8List pdfBytes = await _buildReservationInvoicePdfBytes(payload);
-    sendPort.send(pdfBytes);
-  } catch (error, stackTrace) {
-    sendPort.send(<String, String>{
-      'error': error.toString(),
-      'stackTrace': stackTrace.toString(),
-    });
-  }
-}
-
-Future<Uint8List> _buildReservationInvoicePdfBytes(
-  Map<String, dynamic> payload,
-) async {
-  // Type-safe helpers for reading payload
-  Uint8List _toUint8List(Object? value, String key) {
-    if (value is Uint8List) return value;
-    if (value is List<int>) return Uint8List.fromList(value);
-    if (value is ByteData) return value.buffer.asUint8List();
-    throw ArgumentError('Expected $key to be Uint8List / List<int> / ByteData');
-  }
-
-  String _toString(Object? value, String key) {
-    if (value == null) throw ArgumentError('Missing required key: $key');
-    return value is String ? value : value.toString();
-  }
-
-  double _toDouble(Object? value, String key) {
-    if (value is num) return value.toDouble();
-    if (value is String) {
-      final double? parsed = double.tryParse(value);
-      if (parsed != null) return parsed;
-    }
-    throw ArgumentError('Expected $key to be a number');
-  }
-
-  final Uint8List fontBytes = _toUint8List(payload['fontBytes'], 'fontBytes');
-  final Uint8List fontBoldBytes = _toUint8List(
-    payload['fontBoldBytes'],
-    'fontBoldBytes',
-  );
-  final Uint8List fontExtraBoldBytes = _toUint8List(
-    payload['fontExtraBoldBytes'],
-    'fontExtraBoldBytes',
-  );
-  final Uint8List footerLogoBytes = _toUint8List(
-    payload['footerLogoBytes'],
-    'footerLogoBytes',
-  );
-  final Uint8List? salonImageBytes =
-      payload.containsKey('salonImageBytes') &&
-          payload['salonImageBytes'] != null
-      ? _toUint8List(payload['salonImageBytes'], 'salonImageBytes')
-      : null;
-  final String? sarIconSvg = payload['sarIconSvg'] as String?;
-
-  final pw.Font mainFont = pw.Font.ttf(ByteData.sublistView(fontBytes));
-  final pw.Font mainFontBold = pw.Font.ttf(ByteData.sublistView(fontBoldBytes));
-  final pw.Font mainFontExtraBold = pw.Font.ttf(
-    ByteData.sublistView(fontExtraBoldBytes),
-  );
-  final pw.TextStyle baseTextStyle = pw.TextStyle(
-    fontFallback: <pw.Font>[mainFont, mainFontExtraBold, mainFontBold],
-    font: mainFont,
-    fontSize: 6,
-  );
-
-  final String salonName = _toString(payload['salonName'], 'salonName');
-  final String creatorName = _toString(payload['creatorName'], 'creatorName');
-  final String currency = _toString(payload['currency'], 'currency');
-  final String reservationId = _toString(
-    payload['reservationId'],
-    'reservationId',
-  );
-  final String reservationDate = _toString(
-    payload['reservationDate'],
-    'reservationDate',
-  );
-  final String reservationTime = _toString(
-    payload['reservationTime'],
-    'reservationTime',
-  );
-  final double subtotal = _toDouble(payload['subtotal'], 'subtotal');
-  final double discount = _toDouble(payload['discount'], 'discount');
-  final double tax = _toDouble(payload['tax'], 'tax');
-  final double totalAmount = _toDouble(payload['totalAmount'], 'totalAmount');
-  final double cashAmount = _toDouble(payload['cashAmount'], 'cashAmount');
-  final double cardAmount = _toDouble(payload['cardAmount'], 'cardAmount');
-  final double taxAmount = subtotal * tax;
-  final double totalBeforeTax = subtotal - taxAmount;
-  final double taxPercent = tax * 100;
-
-  final List<Map<String, dynamic>> services =
-      (payload['services'] as List<dynamic>)
-          .map((dynamic item) => Map<String, dynamic>.from(item as Map))
-          .toList();
-
-  final pw.ImageProvider? salonImage = salonImageBytes == null
-      ? null
-      : pw.MemoryImage(salonImageBytes);
-
-  // Colors matching blade template
-  final PdfColor salonNameColor = PdfColor.fromHex('#064e3b');
-  final PdfColor tableHeaderBg = PdfColor.fromHex('#d0e4e1');
-  final PdfColor footerColor = PdfColor.fromHex('#59a096');
-  final PdfColor textColor = PdfColor.fromInt(kBlackColor.toARGB32());
-  final PdfColor mutedColor = PdfColor.fromHex('#6b7280');
-  final PdfColor borderColor = PdfColor.fromHex('#e5e7eb');
-  final PdfColor primaryColor = PdfColor.fromInt(kPrimaryColor.toARGB32());
-  final pw.EdgeInsets cellPadding = const pw.EdgeInsets.symmetric(
-    vertical: 12,
-    horizontal: 8,
-  );
-
-  // Text styles
-  final pw.TextStyle normalText = baseTextStyle.copyWith(
-    fontSize: 13,
-    color: textColor,
-  );
-  final pw.TextStyle boldText = normalText.copyWith(
-    font: mainFontBold,
-    fontWeight: pw.FontWeight.bold,
-    color: textColor,
-  );
-  final pw.TextStyle mutedText = normalText.copyWith(
-    color: mutedColor,
-    fontSize: 12,
-  );
-  final pw.TextStyle headerText = boldText.copyWith(fontSize: 22);
-
-  pw.Widget buildMoneyText({
-    required double amount,
-    required String currency,
-    PdfColor? color,
-  }) => pw.Row(
-    mainAxisAlignment: pw.MainAxisAlignment.end,
-    children: <pw.Widget>[
-      pw.Text(
-        amount.toCurrency,
-        style: baseTextStyle.copyWith(
-          fontSize: 13,
-          fontWeight: pw.FontWeight.bold,
-          color: color ?? primaryColor,
-        ),
-      ),
-      pw.SizedBox(width: 2),
-      if (currency.toUpperCase() == 'SAR' && sarIconSvg != null)
-        pw.Container(width: 18, height: 12, child: pw.SvgImage(svg: sarIconSvg))
-      else
-        pw.Text(
-          currency,
-          style: baseTextStyle.copyWith(
-            fontSize: 13,
-            fontWeight: pw.FontWeight.bold,
-            color: color,
-          ),
-        ),
-    ],
-  );
-
-  pw.Widget buildSummaryRow(
-    String label,
-    double amount, {
-    required pw.TextStyle normalStyle,
-    required pw.TextStyle boldStyle,
-    pw.EdgeInsets? padding,
-  }) => pw.Container(
-    padding: padding ?? const pw.EdgeInsets.symmetric(vertical: 4),
-    decoration: pw.BoxDecoration(
-      border: pw.Border(
-        bottom: pw.BorderSide(color: PdfColor.fromHex('#e5e7eb')),
-      ),
-    ),
-    child: pw.Row(
-      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-      children: <pw.Widget>[
-        pw.Text(label, style: normalStyle),
-        buildMoneyText(
-          amount: amount,
-          currency: currency,
-          color: normalStyle.color,
-        ),
-      ],
-    ),
-  );
-
-  final pw.Document pdf = pw.Document();
-
-  pdf.addPage(
-    pw.MultiPage(
-      pageTheme: pw.PageTheme(
-        theme: pw.ThemeData.withFont(
-          base: mainFont,
-          fontFallback: baseTextStyle.fontFallback,
-          bold: mainFontBold,
-        ),
-        pageFormat: PdfPageFormat.a4,
-        textDirection: pw.TextDirection.rtl,
-        orientation: pw.PageOrientation.portrait,
-        margin: const pw.EdgeInsets.all(30),
-      ),
-      build: (pw.Context context) => <pw.Widget>[
-        pw.Directionality(
-          textDirection: pw.TextDirection.rtl,
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.center,
-            children: <pw.Widget>[
-              // Header section
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: pw.CrossAxisAlignment.center,
-                children: <pw.Widget>[
-                  pw.Spacer(),
-
-                  // Left side: Salon info
-                  pw.Expanded(
-                    child: pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.center,
-                      children: <pw.Widget>[
-                        if (salonImage != null)
-                          pw.Image(
-                            salonImage,
-                            height: 100,
-                            fit: pw.BoxFit.contain,
-                          ),
-                        if (salonImage != null) pw.SizedBox(height: 8),
-                        pw.Text(
-                          salonName,
-                          style: boldText.copyWith(
-                            fontSize: 20,
-                            color: salonNameColor,
-                          ),
-                          textAlign: pw.TextAlign.center,
-                        ),
-                        if (salonName.isNotEmpty) pw.SizedBox(height: 4),
-                      ],
-                    ),
-                  ),
-
-                  // Right side: Invoice number and date
-                  pw.Expanded(
-                    child: pw.Align(
-                      alignment: pw.AlignmentDirectional.centerEnd,
-                      child: pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: <pw.Widget>[
-                          pw.Text(
-                            'فاتورة رقم $reservationId',
-                            style: headerText,
-                          ),
-                          pw.SizedBox(height: 4),
-                          pw.Text(
-                            '$reservationDate $reservationTime',
-                            style: mutedText,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              pw.SizedBox(height: 18),
-
-              // Items table header
-              pw.Container(
-                decoration: pw.BoxDecoration(
-                  color: tableHeaderBg,
-                  border: pw.Border.all(color: borderColor),
-                ),
-                child: pw.Padding(
-                  padding: cellPadding,
-                  child: pw.Row(
-                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                    children: <pw.Widget>[
-                      pw.Expanded(
-                        flex: 3,
-                        child: pw.Text('الخدمة', style: boldText),
-                      ),
-                      pw.SizedBox(width: 16),
-                      pw.Expanded(
-                        flex: 1,
-                        child: pw.Text(
-                          'السعر',
-                          style: boldText,
-                          textAlign: pw.TextAlign.left,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Service rows (individual widgets that can break across pages)
-              ...services.map(
-                (Map<String, dynamic> item) => pw.Container(
-                  decoration: pw.BoxDecoration(
-                    border: pw.Border(
-                      left: pw.BorderSide(color: borderColor),
-                      right: pw.BorderSide(color: borderColor),
-                      bottom: pw.BorderSide(color: borderColor),
-                    ),
-                  ),
-                  child: pw.Padding(
-                    padding: cellPadding,
-                    child: pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: <pw.Widget>[
-                        pw.Expanded(
-                          flex: 3,
-                          child: pw.Column(
-                            crossAxisAlignment: pw.CrossAxisAlignment.start,
-                            children: <pw.Widget>[
-                              pw.Text(
-                                item['name'] as String,
-                                style: boldText.copyWith(fontSize: 12),
-                              ),
-                              if ((item['discount'] as num).toDouble() >
-                                  0) ...<pw.Widget>[
-                                pw.SizedBox(height: 4),
-                                pw.Row(
-                                  children: <pw.Widget>[
-                                    pw.Text(
-                                      'الخصم: ',
-                                      style: mutedText.copyWith(fontSize: 11),
-                                    ),
-                                    buildMoneyText(
-                                      amount: (item['discount'] as num)
-                                          .toDouble(),
-                                      currency: currency,
-                                      color: mutedColor,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        pw.SizedBox(width: 16),
-                        pw.Expanded(
-                          flex: 1,
-                          child: pw.Align(
-                            alignment: pw.Alignment.centerLeft,
-                            child: buildMoneyText(
-                              amount: (item['price'] as num).toDouble(),
-                              currency: currency,
-                              color: textColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              pw.SizedBox(height: 24),
-
-              pw.SizedBox(height: 24),
-
-              // Summary section - compact and right-aligned
-              pw.Align(
-                alignment: pw.Alignment.centerRight,
-                child: pw.Container(
-                  width: 300,
-                  decoration: pw.BoxDecoration(
-                    border: pw.Border.all(color: borderColor),
-                    borderRadius: pw.BorderRadius.circular(4),
-                  ),
-                  child: pw.Column(
-                    children: <pw.Widget>[
-                      buildSummaryRow(
-                        'المجموع',
-                        subtotal,
-                        normalStyle: normalText,
-                        boldStyle: boldText,
-                        padding: const pw.EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 12,
-                        ),
-                      ),
-                      if (discount > 0)
-                        buildSummaryRow(
-                          'الخصم',
-                          discount,
-                          normalStyle: normalText.copyWith(color: mutedColor),
-                          boldStyle: boldText.copyWith(color: mutedColor),
-                          padding: const pw.EdgeInsets.symmetric(
-                            vertical: 8,
-                            horizontal: 12,
-                          ),
-                        ),
-                      buildSummaryRow(
-                        'الإجمالي قبل الضريبة',
-                        totalBeforeTax,
-                        normalStyle: normalText,
-                        boldStyle: boldText,
-                        padding: const pw.EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 12,
-                        ),
-                      ),
-                      if (taxAmount > 0)
-                        buildSummaryRow(
-                          'الضريبة (${taxPercent.toStringAsFixed(0)}%)',
-                          taxAmount,
-                          normalStyle: normalText,
-                          boldStyle: boldText,
-                          padding: const pw.EdgeInsets.symmetric(
-                            vertical: 8,
-                            horizontal: 12,
-                          ),
-                        ),
-
-                      // Cash
-                      if (cashAmount > 0)
-                        buildSummaryRow(
-                          'نقدي',
-                          cashAmount,
-                          normalStyle: normalText,
-                          boldStyle: boldText,
-                          padding: const pw.EdgeInsets.symmetric(
-                            vertical: 8,
-                            horizontal: 12,
-                          ),
-                        ),
-
-                      // Card
-                      if (cardAmount > 0)
-                        buildSummaryRow(
-                          'بطاقة ائتمان',
-                          cardAmount,
-                          normalStyle: normalText,
-                          boldStyle: boldText,
-                          padding: const pw.EdgeInsets.symmetric(
-                            vertical: 8,
-                            horizontal: 12,
-                          ),
-                        ),
-
-                      pw.Container(
-                        decoration: pw.BoxDecoration(
-                          color: tableHeaderBg,
-                          border: pw.Border(
-                            top: pw.BorderSide(color: borderColor, width: 1.5),
-                          ),
-                        ),
-                        padding: const pw.EdgeInsets.symmetric(
-                          vertical: 10,
-                          horizontal: 12,
-                        ),
-                        child: pw.Row(
-                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                          children: <pw.Widget>[
-                            pw.Text(
-                              'الإجمالي',
-                              style: boldText.copyWith(fontSize: 14),
-                            ),
-                            buildMoneyText(
-                              amount: totalAmount,
-                              currency: currency,
-                              color: textColor,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // pw.SizedBox(height: 16),
-
-              // // Payment method breakdown (if applicable)
-              // if (cashAmount > 0 || cardAmount > 0)
-              //   pw.Align(
-              //     alignment: pw.Alignment.centerRight,
-              //     child: pw.Container(
-              //       width: 300,
-              //       decoration: pw.BoxDecoration(
-              //         border: pw.Border.all(color: borderColor),
-              //         borderRadius: pw.BorderRadius.circular(4),
-              //       ),
-              //       padding: const pw.EdgeInsets.all(12),
-              //       child: pw.Column(
-              //         crossAxisAlignment: pw.CrossAxisAlignment.start,
-              //         children: <pw.Widget>[
-              //           pw.Text(
-              //             'طريقة الدفع',
-              //             style: boldText.copyWith(fontSize: 13),
-              //           ),
-              //           pw.SizedBox(height: 8),
-              //           if (cashAmount > 0)
-              //             pw.Padding(
-              //               padding: const pw.EdgeInsets.only(bottom: 4),
-              //               child: pw.Row(
-              //                 mainAxisAlignment:
-              //                     pw.MainAxisAlignment.spaceBetween,
-              //                 children: <pw.Widget>[
-              //                   pw.Text('نقدي', style: normalText),
-              //                   buildMoneyText(
-              //                     amount: cashAmount,
-              //                     currency: currency,
-              //                     color: textColor,
-              //                   ),
-              //                 ],
-              //               ),
-              //             ),
-              //           if (cardAmount > 0)
-              //             pw.Row(
-              //               mainAxisAlignment:
-              //                   pw.MainAxisAlignment.spaceBetween,
-              //               children: <pw.Widget>[
-              //                 pw.Text('بطاقة ائتمان', style: normalText),
-              //                 buildMoneyText(
-              //                   amount: cardAmount,
-              //                   currency: currency,
-              //                   color: textColor,
-              //                 ),
-              //               ],
-              //             ),
-              //         ],
-              //       ),
-              //     ),
-              //   ),
-              pw.SizedBox(height: 18),
-
-              // Meta info
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                children: <pw.Widget>[
-                  pw.Spacer(),
-                  pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.end,
-                    children: <pw.Widget>[
-                      pw.Text('الأخصائي: $creatorName', style: normalText),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-      footer: (pw.Context context) => context.pageNumber == context.pagesCount
-          ? pw.Center(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.center,
-                children: <pw.Widget>[
-                  pw.Text(
-                    'شكراً لزيارتكم.',
-                    style: boldText.copyWith(fontSize: 16, color: footerColor),
-                    textAlign: pw.TextAlign.center,
-                  ),
-                  pw.SizedBox(height: 30),
-                  pw.Text(
-                    'مدعوم بواسطة',
-                    style: normalText.copyWith(
-                      fontSize: 14,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
-                    textAlign: pw.TextAlign.center,
-                  ),
-                  pw.SizedBox(height: 8),
-                  pw.Image(
-                    pw.MemoryImage(footerLogoBytes),
-                    height: 64,
-                    fit: pw.BoxFit.contain,
-                  ),
-                ],
-              ),
-            )
-          : pw.SizedBox(),
-    ),
-  );
-
-  return pdf.save();
 }

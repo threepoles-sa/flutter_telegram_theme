@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -10,7 +9,8 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/helper/invoice_helper.dart';
+import 'package:salon_template/helper/invoice_helper/invoice_helper.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -84,12 +84,14 @@ class _InvoiceDownloadButtonState extends State<InvoiceDownloadButton> {
           salonImage: salonImg,
         );
         pdfBytes = await helper.buildPdfReservationInvoice(
-          context,
           invoiceData: invoice,
         );
       }
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
+
       widget.onSuccess?.call();
 
       await CustomBottomSheet.showInvoiceActions(

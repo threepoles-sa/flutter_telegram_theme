@@ -181,13 +181,6 @@ final class AppStrings {
 
   static const String orderIcon = 'assets/images/icons/order.svg';
 
-  static const String almaraiFontPath =
-      'assets/fonts/Almarai/Almarai-Regular.ttf';
-  static const String almaraiBoldFontPath =
-      'assets/fonts/Almarai/Almarai-Bold.ttf';
-  static const String almaraiExtraBoldFontPath =
-      'assets/fonts/Almarai/Almarai-ExtraBold.ttf';
-
   // DinNext font family (used in some UI elements)
   static const String dinNextRegularFontPath =
       'assets/fonts/DinNext/DinNext-REGULAR.otf';
