@@ -1,13 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/constants/app_constants.dart';
+// removed local timestamp helper; filename builder moved to ExcelShareHelper
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/cubit/services_excel_import_cubit.dart';
-import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/widgets/export_option_tile.dart';
+import 'dart:typed_data';
+import 'package:salon_template/widgets/pattern_grid.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/helper/excel_share_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/widgets/import_flow.dart';
-import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/widgets/import_option_tile.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 
@@ -31,13 +32,7 @@ class ServicesExcelImportSheet extends StatelessWidget {
     super.key,
   });
 
-  String _buildExportFileName(String kind) {
-    final String timestamp = DateFormat(
-      'yyyy-MM-dd_HH-mm-ss',
-      kEnLocale.languageCode,
-    ).format(DateTime.now());
-    return '${kind}_export_$timestamp.xlsx';
-  }
+  // Export filename and share logic moved to ExcelShareHelper
 
   Future<void> _showImportSheet(
     BuildContext context, {
@@ -88,27 +83,39 @@ class ServicesExcelImportSheet extends StatelessWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      Row(
-        spacing: 14,
+      Column(
         children: <Widget>[
           // Services: Export
-          Expanded(
-            child: ExportOptionTile(
-              canExport: currentServices.isNotEmpty,
-              buildExportXlsx: () => ServicesExcelImportCubit.buildServicesXlsx(
-                currentServices,
-                nameHeader: LocaleKeys.name.tr(),
-                priceHeader: LocaleKeys.price.tr(),
-              ),
-              exportFileNameBuilder: () => _buildExportFileName('services'),
-            ),
+          PatternGridTile(
+            title: LocaleKeys.export.tr(),
+            icon: Icons.upload_file_outlined,
+            border: Border.all(color: Colors.transparent),
+            onTap: currentServices.isNotEmpty
+                ? () async {
+                    try {
+                      final Uint8List bytes =
+                          ServicesExcelImportCubit.buildServicesXlsx(
+                            currentServices,
+                            nameHeader: LocaleKeys.name.tr(),
+                            priceHeader: LocaleKeys.price.tr(),
+                          );
+
+                      final String fileName =
+                          ExcelShareHelper.buildExportFileName('services');
+                      await ExcelShareHelper.shareXlsxBytes(bytes, fileName);
+                    } catch (_) {
+                      // ignore
+                    }
+                  }
+                : null,
           ),
 
           // Services: Import
-          Expanded(
-            child: ImportOptionTile(
-              onTap: () => _showImportSheet(context, isServices: true),
-            ),
+          PatternGridTile(
+            title: LocaleKeys.import.tr(),
+            icon: Icons.download_outlined,
+            border: Border.all(color: Colors.transparent),
+            onTap: () => _showImportSheet(context, isServices: true),
           ),
         ],
       ),
@@ -125,27 +132,39 @@ class ServicesExcelImportSheet extends StatelessWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      Row(
-        spacing: 14,
+      Column(
         children: <Widget>[
           // Packages: Export
-          Expanded(
-            child: ExportOptionTile(
-              canExport: currentPackages.isNotEmpty,
-              buildExportXlsx: () => ServicesExcelImportCubit.buildPackagesXlsx(
-                currentPackages,
-                packageHeader: LocaleKeys.package.tr(),
-                nameHeader: LocaleKeys.name.tr(),
-                priceHeader: LocaleKeys.price.tr(),
-              ),
-              exportFileNameBuilder: () => _buildExportFileName('packages'),
-            ),
+          PatternGridTile(
+            title: LocaleKeys.export.tr(),
+            icon: Icons.upload_file_outlined,
+            border: Border.all(color: Colors.transparent),
+            onTap: currentPackages.isNotEmpty
+                ? () async {
+                    try {
+                      final Uint8List bytes =
+                          ServicesExcelImportCubit.buildPackagesXlsx(
+                            currentPackages,
+                            packageHeader: LocaleKeys.package.tr(),
+                            nameHeader: LocaleKeys.name.tr(),
+                            priceHeader: LocaleKeys.price.tr(),
+                          );
+
+                      final String fileName =
+                          ExcelShareHelper.buildExportFileName('packages');
+                      await ExcelShareHelper.shareXlsxBytes(bytes, fileName);
+                    } catch (_) {
+                      // ignore
+                    }
+                  }
+                : null,
           ),
           // Packages: Import
-          Expanded(
-            child: ImportOptionTile(
-              onTap: () => _showImportSheet(context, isServices: false),
-            ),
+          PatternGridTile(
+            title: LocaleKeys.import.tr(),
+            icon: Icons.download_outlined,
+            border: Border.all(color: Colors.transparent),
+            onTap: () => _showImportSheet(context, isServices: false),
           ),
         ],
       ),
