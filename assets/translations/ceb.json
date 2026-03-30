@@ -256,6 +256,7 @@
   "fail_to_book_an_appointment": "Napakyas sa pag-book sa appointment",
   "the_services": "Ang mga serbisyo",
   "you_have_to_add_at_least_service": "Kinahanglan kang magdugang og labing menos 1 ka serbisyo sa imong salon",
+  "you_have_to_add_at_least_service_to_package": "Kinahanglan nimo nga magdugang og labing menos 1 serbisyo sa pakete",
   "you_have_to_add_at_least_specialist": "Kinahanglan kang magdugang og labing menos 1 ka espesyalista sa imong salon",
   "this_place_doesnt_have_opening_hours": "Kini nga Lugar Walay oras sa trabaho",
   "successfully_confirmed": "Malampuson nga Gikumpirma",

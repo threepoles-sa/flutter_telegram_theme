@@ -6,7 +6,6 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_isolate/flutter_isolate.dart';
-import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/helper/excel_share_runtime_shared.dart';
@@ -75,20 +74,19 @@ Future<void> finishExport({
       fileName: fileName,
     );
 
+    // Notify user that file has been saved. Include the saved file path
+    // in the payload so tapping the notification opens the file.
     await _showNotification(
       languageCode: languageCode,
       id: notificationId,
       title: notificationTitle,
       body: savedMessage,
+      filePath: filePath,
     );
 
-    final OpenResult openResult = await OpenFilex.open(filePath);
-    if (openResult.type != ResultType.done && context.mounted) {
-      context.showWarningSnackBar(
-        message: openResult.message.isNotEmpty
-            ? openResult.message
-            : openMessage,
-      );
+    // Optionally show a short snackbar to inform user (no immediate open).
+    if (context.mounted) {
+      context.showSuccessSnackBar(message: savedMessage);
     }
     return;
   }
@@ -128,12 +126,18 @@ Future<void> _showNotification({
   required int id,
   required String title,
   required String body,
+  String? filePath,
 }) async {
+  final Map<String, String>? payload = filePath != null
+      ? <String, String>{'filePath': filePath}
+      : null;
+
   await AppNotificationsServices.showNotification(
     id: id,
     localizations: <String, NotificationLocalization>{
       languageCode: NotificationLocalization(title: title, body: body),
     },
+    payload: payload,
   );
 }
 

@@ -523,6 +523,23 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
       } else {
         _packagesFormKey.currentState?.validate();
       }
+
+      // If any package is missing services, show a specific message.
+      final List<BulkEditablePackage> packageDrafts =
+          state.packageDrafts ?? <BulkEditablePackage>[];
+      final bool hasPackageMissingServices = packageDrafts.any(
+        (BulkEditablePackage p) =>
+            p.services.isEmpty &&
+            (importMode == ImportMode.packages || p.isChanged),
+      );
+      if (hasPackageMissingServices) {
+        CustomSnackBar.error(
+          context,
+          message: LocaleKeys.you_have_to_add_at_least_service_to_package.tr(),
+        );
+        return;
+      }
+
       CustomSnackBar.error(
         context,
         message: LocaleKeys.please_fill_out_the_form.tr(),
