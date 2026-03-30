@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
 import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
 
 part 'services_excel_import_state.dart';
 
@@ -260,10 +261,100 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     return services;
   }
 
+  List<ServicesPackage> parsePackages() {
+    final List<ServicesPackage> packages = <ServicesPackage>[];
+    final List<List<dynamic>> rows = state.rawRows;
+
+    for (int i = state.startRowIndex; i < rows.length; i++) {
+      final List<dynamic> row = rows[i];
+
+      final String name =
+          (row.length > state.nameColumnIndex ? row[state.nameColumnIndex] : '')
+              .toString()
+              .trim();
+
+      final String rawPrice =
+          (row.length > state.priceColumnIndex
+                  ? row[state.priceColumnIndex]
+                  : '')
+              .toString()
+              .trim();
+      final double price = _extractPriceNullable(rawPrice) ?? 0.0;
+
+      if (name.isNotEmpty) {
+        packages.add(
+          ServicesPackage(
+            id: 'excel_import_$i',
+            name: name,
+            price: price,
+            services: const <Service>[],
+            orderCount: 0,
+          ),
+        );
+      }
+    }
+
+    if (packages.isEmpty) {
+      emit(state.copyWith(errorMessage: 'no_data_in_file', clearError: false));
+    } else {
+      emit(state.copyWith(clearError: true));
+    }
+
+    return packages;
+  }
+
   void goBack() {
     if (state.step == ExcelImportStep.map) {
       emit(state.copyWith(step: ExcelImportStep.pick));
     }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Excel export helpers
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Builds an xlsx workbook from a list of [services] and returns the bytes.
+  static Uint8List buildServicesXlsx(
+    List<Service> services, {
+    String nameHeader = 'Name',
+    String priceHeader = 'Price',
+  }) {
+    final Excel excel = Excel.createExcel();
+    final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+    final Sheet sheet = excel[sheetName];
+    sheet.appendRow(<CellValue>[
+      TextCellValue(nameHeader),
+      TextCellValue(priceHeader),
+    ]);
+    for (final Service s in services) {
+      sheet.appendRow(<CellValue>[
+        TextCellValue(s.name),
+        DoubleCellValue(s.price),
+      ]);
+    }
+    return Uint8List.fromList(excel.save() ?? <int>[]);
+  }
+
+  /// Builds an xlsx workbook from a list of [packages] and returns the bytes.
+  static Uint8List buildPackagesXlsx(
+    List<ServicesPackage> packages, {
+    String nameHeader = 'Name',
+    String priceHeader = 'Price',
+  }) {
+    final Excel excel = Excel.createExcel();
+    final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+    final Sheet sheet = excel[sheetName];
+    sheet.appendRow(<CellValue>[
+      TextCellValue(nameHeader),
+      TextCellValue(priceHeader),
+    ]);
+    for (final ServicesPackage p in packages) {
+      sheet.appendRow(<CellValue>[
+        TextCellValue(p.name),
+        DoubleCellValue(p.price),
+      ]);
+    }
+    return Uint8List.fromList(excel.save() ?? <int>[]);
   }
 
   // ─────────────────────────────────────────────────────────────────────────

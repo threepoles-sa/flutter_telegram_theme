@@ -95,6 +95,11 @@ class BulkEditablePackage extends Equatable {
   final bool isActive;
   final MultipartFile? image;
 
+  /// True for packages imported from a file that do not yet exist on
+  /// the server. They will be created (POST) instead of updated (PATCH)
+  /// on submit, and are always considered "changed" so they pass validation.
+  final bool isNew;
+
   const BulkEditablePackage({
     required this.original,
     required this.name,
@@ -102,6 +107,7 @@ class BulkEditablePackage extends Equatable {
     required this.services,
     required this.isActive,
     this.image,
+    this.isNew = false,
   });
 
   factory BulkEditablePackage.fromPackage(ServicesPackage servicesPackage) =>
@@ -112,6 +118,16 @@ class BulkEditablePackage extends Equatable {
         services: servicesPackage.services,
         isActive: servicesPackage.isActive,
         image: null,
+      );
+
+  factory BulkEditablePackage.newPackage(ServicesPackage servicesPackage) =>
+      BulkEditablePackage(
+        original: servicesPackage,
+        name: servicesPackage.name,
+        price: servicesPackage.price,
+        services: servicesPackage.services,
+        isActive: servicesPackage.isActive,
+        isNew: true,
       );
 
   String get id => original.id;
@@ -128,6 +144,7 @@ class BulkEditablePackage extends Equatable {
   }
 
   bool get isChanged =>
+      isNew ||
       name.trim() != original.name.trim() ||
       price != original.price ||
       didServicesChange ||
@@ -147,6 +164,7 @@ class BulkEditablePackage extends Equatable {
     services: services ?? this.services,
     isActive: isActive ?? this.isActive,
     image: image ?? this.image,
+    isNew: isNew,
   );
 
   @override
@@ -175,6 +193,11 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     /// Use this in import mode where the list already contains the new
     /// services and fetching would replace them with existing ones.
     bool skipFetch = false,
+
+    /// When true (packages import mode), keep [initialPackages] as new
+    /// package drafts but still fetch existing services from the repository
+    /// so the services picker inside each package card is populated.
+    bool importPackagesMode = false,
   }) async {
     // if caller provided initial data we may want to display it while we
     // fetch updated values, but we still want to show loading skeleton if the
@@ -191,20 +214,27 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     if (initialServices != null || initialPackages != null) {
       emit(
         state.copyWith(
-          serviceDrafts: initialServices?.map(
-                      skipFetch
-                          ? BulkEditableService.newService
-                          : BulkEditableService.fromService,
-                    )
-                    .toList(),
-          packageDrafts: initialPackages?.map(BulkEditablePackage.fromPackage).toList(),
+          serviceDrafts: initialServices
+              ?.map(
+                skipFetch
+                    ? BulkEditableService.newService
+                    : BulkEditableService.fromService,
+              )
+              .toList(),
+          packageDrafts: initialPackages
+              ?.map(
+                importPackagesMode
+                    ? BulkEditablePackage.newPackage
+                    : BulkEditablePackage.fromPackage,
+              )
+              .toList(),
         ),
       );
     }
 
     if (skipFetch) {
-      // Import mode: use only the provided services; ensure packages list is
-      // non-null so the view doesn't show a loading skeleton for packages.
+      // Services import mode: use only the provided services; ensure packages
+      // list is non-null so the view doesn’t show a loading skeleton.
       emit(state.copyWith(packageDrafts: <BulkEditablePackage>[]));
       return;
     }
@@ -216,31 +246,54 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
       final userPreferences =
           GetIt.I<UserSettingsCubit>().state.userPreferences;
 
-      await Future.wait(<Future<void>>[
-        _servicesRepository
+      if (importPackagesMode) {
+        // Packages import mode: only fetch services (for the picker);
+        // keep the initial package drafts intact.
+        await _servicesRepository
             .getAllServices(userPreferences: userPreferences)
             .then(
               (Either<ApiException, List<Service>> value) =>
-                  value.fold((_) {}, (List<Service> r) {
-                    services.addAll(r);
-                  }),
-            ),
-        _servicesRepository
-            .getAllServicesPackages(userPreferences: userPreferences)
-            .then(
-              (Either<ApiException, List<ServicesPackage>> value) =>
-                  value.fold((_) {}, (List<ServicesPackage> r) {
-                    packages.addAll(r);
-                  }),
-            ),
-      ]);
+                  value.fold((_) {}, (List<Service> r) => services.addAll(r)),
+            );
+        emit(
+          state.copyWith(
+            serviceDrafts: services
+                .map(BulkEditableService.fromService)
+                .toList(),
+            // packageDrafts already set above – do not overwrite
+          ),
+        );
+      } else {
+        await Future.wait(<Future<void>>[
+          _servicesRepository
+              .getAllServices(userPreferences: userPreferences)
+              .then(
+                (Either<ApiException, List<Service>> value) =>
+                    value.fold((_) {}, (List<Service> r) {
+                      services.addAll(r);
+                    }),
+              ),
+          _servicesRepository
+              .getAllServicesPackages(userPreferences: userPreferences)
+              .then(
+                (Either<ApiException, List<ServicesPackage>> value) =>
+                    value.fold((_) {}, (List<ServicesPackage> r) {
+                      packages.addAll(r);
+                    }),
+              ),
+        ]);
 
-      emit(
-        state.copyWith(
-          serviceDrafts: services.map(BulkEditableService.fromService).toList(),
-          packageDrafts: packages.map(BulkEditablePackage.fromPackage).toList(),
-        ),
-      );
+        emit(
+          state.copyWith(
+            serviceDrafts: services
+                .map(BulkEditableService.fromService)
+                .toList(),
+            packageDrafts: packages
+                .map(BulkEditablePackage.fromPackage)
+                .toList(),
+          ),
+        );
+      }
 
       logger.i(
         'Services and packages loaded for bulk editing. Services loaded: ${(state.serviceDrafts ?? const <BulkEditableService>[]).length}, Packages loaded: ${(state.packageDrafts ?? const <BulkEditablePackage>[]).length}',
@@ -263,11 +316,16 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                   service.isChanged && !service.isNew,
             )
             .toList();
+    // Split packages into new (to create) vs changed existing (to update).
+    final List<BulkEditablePackage> newPackages =
+        (state.packageDrafts ?? const <BulkEditablePackage>[])
+            .where((BulkEditablePackage p) => p.isNew)
+            .toList();
     final List<BulkEditablePackage> changedPackages =
         (state.packageDrafts ?? const <BulkEditablePackage>[])
             .where(
               (BulkEditablePackage servicesPackage) =>
-                  servicesPackage.isChanged,
+                  servicesPackage.isChanged && !servicesPackage.isNew,
             )
             .toList();
     emit(
@@ -295,6 +353,19 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                     price: service.price,
                     isActive: service.isActive,
                     image: service.image,
+                  ),
+            ),
+            ...newPackages.map(
+              (BulkEditablePackage p) =>
+                  _servicesRepository.createServicePackage(
+                    servicePackage: ServicesPackage(
+                      id: p.id,
+                      name: p.name.trim(),
+                      price: p.price,
+                      services: p.services,
+                      orderCount: 0,
+                    ),
+                    image: p.image,
                   ),
             ),
             ...changedPackages.map(

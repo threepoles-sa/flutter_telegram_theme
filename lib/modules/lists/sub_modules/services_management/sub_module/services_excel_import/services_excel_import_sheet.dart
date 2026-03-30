@@ -6,41 +6,263 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'dart:io' as io;
+
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:super_animations/super_animations.dart';
+import 'package:intl/intl.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/cubit/services_excel_import_cubit.dart';
+import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
 
 class ServicesExcelImportSheet extends StatelessWidget {
   final String currency;
-  final void Function(List<Service> services) onServicesImported;
+  final void Function(List<Service> services)? onServicesImported;
+  final void Function(List<ServicesPackage> packages)? onPackagesImported;
+
+  /// Existing services list supplied for the export-to-Excel button.
+  final List<Service> currentServices;
+
+  /// Existing packages list supplied for the export-to-Excel button.
+  final List<ServicesPackage> currentPackages;
 
   const ServicesExcelImportSheet({
     super.key,
     required this.currency,
-    required this.onServicesImported,
+    this.onServicesImported,
+    this.onPackagesImported,
+    this.currentServices = const <Service>[],
+    this.currentPackages = const <ServicesPackage>[],
   });
 
+  String _buildExportFileName(String kind) {
+    final String timestamp = DateFormat(
+      'yyyy-MM-dd_HH-mm-ss',
+      kEnLocale.languageCode,
+    ).format(DateTime.now());
+    return '${kind}_export_$timestamp.xlsx';
+  }
+
   @override
-  Widget build(BuildContext context) => BlocProvider<ServicesExcelImportCubit>(
-    create: (_) => ServicesExcelImportCubit(),
-    child: _ServicesExcelImportSheetBody(
-      currency: currency,
-      onServicesImported: onServicesImported,
+  Widget build(BuildContext context) => DefaultTabController(
+    length: 2,
+    child: Column(
+      children: <Widget>[
+        const UnderlineTabs(
+          tabs: <String>[LocaleKeys.services, LocaleKeys.services_packages],
+          fillWidth: true,
+          backgroundColor: kTransparent,
+          slim: true,
+        ),
+        Expanded(
+          child: TabBarView(
+            children: <Widget>[
+              // Services tab
+              BlocProvider<ServicesExcelImportCubit>(
+                create: (_) => ServicesExcelImportCubit(),
+                child: _ExcelTabBody(
+                  currency: currency,
+                  buildExportXlsx: () =>
+                      ServicesExcelImportCubit.buildServicesXlsx(
+                        currentServices,
+                        nameHeader: LocaleKeys.name_column.tr(),
+                        priceHeader: LocaleKeys.price_column.tr(),
+                      ),
+                  exportFileNameBuilder: () => _buildExportFileName('services'),
+                  canExport: currentServices.isNotEmpty,
+                  onImport: (ServicesExcelImportCubit cubit) {
+                    final List<Service> services = cubit.parseServices();
+                    if (services.isNotEmpty) {
+                      onServicesImported?.call(services);
+                    }
+                  },
+                ),
+              ),
+              // Packages tab
+              BlocProvider<ServicesExcelImportCubit>(
+                create: (_) => ServicesExcelImportCubit(),
+                child: _ExcelTabBody(
+                  currency: currency,
+                  buildExportXlsx: () =>
+                      ServicesExcelImportCubit.buildPackagesXlsx(
+                        currentPackages,
+                        nameHeader: LocaleKeys.name_column.tr(),
+                        priceHeader: LocaleKeys.price_column.tr(),
+                      ),
+                  exportFileNameBuilder: () => _buildExportFileName('packages'),
+                  canExport: currentPackages.isNotEmpty,
+                  onImport: (ServicesExcelImportCubit cubit) {
+                    final List<ServicesPackage> packages = cubit
+                        .parsePackages();
+                    if (packages.isNotEmpty) {
+                      onPackagesImported?.call(packages);
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     ),
   );
 }
 
-class _ServicesExcelImportSheetBody extends StatelessWidget {
-  final String currency;
-  final void Function(List<Service> services) onServicesImported;
+// ─────────────────────────────────────────────────────────────────────────────
+// One tab body: export section + animated pick→map import flow
+// ─────────────────────────────────────────────────────────────────────────────
 
-  const _ServicesExcelImportSheetBody({
+class _ExcelTabBody extends StatelessWidget {
+  final String currency;
+  final Uint8List Function() buildExportXlsx;
+  final String Function() exportFileNameBuilder;
+  final bool canExport;
+  final void Function(ServicesExcelImportCubit cubit) onImport;
+
+  const _ExcelTabBody({
     required this.currency,
-    required this.onServicesImported,
+    required this.buildExportXlsx,
+    required this.exportFileNameBuilder,
+    required this.canExport,
+    required this.onImport,
   });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+        child: _ExportSection(
+          buildExportXlsx: buildExportXlsx,
+          exportFileNameBuilder: exportFileNameBuilder,
+          canExport: canExport,
+        ),
+      ),
+      const Divider(height: 24),
+      Expanded(
+        child: _ImportFlow(currency: currency, onImport: onImport),
+      ),
+    ],
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Export section widget
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _ExportSection extends StatefulWidget {
+  final Uint8List Function() buildExportXlsx;
+  final String Function() exportFileNameBuilder;
+  final bool canExport;
+
+  const _ExportSection({
+    required this.buildExportXlsx,
+    required this.exportFileNameBuilder,
+    required this.canExport,
+  });
+
+  @override
+  State<_ExportSection> createState() => _ExportSectionState();
+}
+
+class _ExportSectionState extends State<_ExportSection> {
+  bool _isExporting = false;
+
+  Future<void> _export() async {
+    if (_isExporting) return;
+    setState(() => _isExporting = true);
+    try {
+      final Uint8List bytes = widget.buildExportXlsx();
+      final String fileName = widget.exportFileNameBuilder();
+
+      final XFile xFile;
+      if (kIsWeb) {
+        xFile = XFile.fromData(
+          bytes,
+          mimeType:
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          name: fileName,
+        );
+      } else {
+        final io.Directory tempDir = await getTemporaryDirectory();
+        final String filePath = path.join(tempDir.path, fileName);
+        final io.File file = io.File(filePath);
+        await file.writeAsBytes(bytes, flush: true);
+        xFile = XFile(file.path);
+      }
+
+      await SharePlus.instance.share(ShareParams(files: <XFile>[xFile]));
+    } catch (_) {
+      // ignore
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    return Row(
+      spacing: 20,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        Flexible(
+          fit: FlexFit.loose,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                LocaleKeys.export_to_excel.tr(),
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                widget.canExport
+                    ? LocaleKeys.download.tr()
+                    : LocaleKeys.no_data_in_file.tr(),
+                style: textTheme.bodySmall?.copyWith(color: kGrayColor),
+              ),
+            ],
+          ),
+        ),
+
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 160),
+          child: IndicatorButton(
+            onPressed: widget.canExport ? _export : () {},
+            isLoading: _isExporting,
+            text: LocaleKeys.download.tr(),
+            onLoadingText: LocaleKeys.download.tr(),
+            isEnabled: widget.canExport,
+            icon: const Icon(Icons.download_outlined, size: 18),
+            maxWidth: 160,
+            outlined: true,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Import flow (animated pick → map steps)
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _ImportFlow extends StatelessWidget {
+  final String currency;
+  final void Function(ServicesExcelImportCubit cubit) onImport;
+
+  const _ImportFlow({required this.currency, required this.onImport});
 
   @override
   Widget build(BuildContext context) =>
@@ -81,7 +303,7 @@ class _ServicesExcelImportSheetBody extends StatelessWidget {
                     ExcelImportStep.pick => const _PickStep(),
                     ExcelImportStep.map => _MapStep(
                       currency: currency,
-                      onServicesImported: onServicesImported,
+                      onImport: onImport,
                     ),
                   },
             ),
@@ -256,9 +478,9 @@ class _PickStepState extends State<_PickStep> {
 
 class _MapStep extends StatelessWidget {
   final String currency;
-  final void Function(List<Service> services) onServicesImported;
+  final void Function(ServicesExcelImportCubit cubit) onImport;
 
-  const _MapStep({required this.currency, required this.onServicesImported});
+  const _MapStep({required this.currency, required this.onImport});
 
   @override
   Widget build(BuildContext context) {
@@ -385,9 +607,10 @@ class _MapStep extends StatelessWidget {
                       if (state.rawRows.length > 1) ...<Widget>[
                         const SizedBox(height: 16),
                         Text(
-                          'Preview',
+                          LocaleKeys.imported_services_preview.tr(),
                           style: textTheme.bodySmall?.copyWith(
                             color: kGrayColor,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -419,12 +642,7 @@ class _MapStep extends StatelessWidget {
                 ),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {
-                      final List<Service> services = cubit.parseServices();
-                      if (services.isNotEmpty) {
-                        onServicesImported(services);
-                      }
-                    },
+                    onPressed: () => onImport(cubit),
                     child: Text(LocaleKeys.next.tr()),
                   ),
                 ),

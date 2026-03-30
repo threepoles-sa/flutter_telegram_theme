@@ -101,6 +101,8 @@ abstract class LocaleKeys {
   static const previous = 'previous';
   static const phone_number = 'phone_number';
   static const remove = 'remove';
+  static const confirm_imported_packages = 'confirm_imported_packages';
+  static const confirm_imported_services = 'confirm_imported_services';
   static const service = 'service';
   static const the_services = 'the_services';
   static const services = 'services';
@@ -2095,6 +2097,7 @@ abstract class LocaleKeys {
   static const bulk_edit_services_and_packages =
       'bulk_edit_services_and_packages';
   static const import_from_excel = 'import_from_excel';
+  static const export_to_excel = 'export_to_excel';
   static const tap_to_select_excel_file = 'tap_to_select_excel_file';
   static const tap_or_drag_to_select_excel_file =
       'tap_or_drag_to_select_excel_file';
