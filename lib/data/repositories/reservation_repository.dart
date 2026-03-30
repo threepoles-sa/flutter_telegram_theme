@@ -113,42 +113,43 @@ class ReservationRepository extends AbstractRepository {
     QueryList<Reservation>? oldQueryList,
     FilterData? filterData,
   }) async {
+    Future<Either<ApiException, QueryList<Reservation>>>
+    loadCachedReservations() async {
+      final Either<ApiException, QueryList<Reservation>> cachedReservations =
+          await _localReservationDataSource.getCachedReservations();
+
+      return cachedReservations.fold(
+        (ApiException l) => Left<ApiException, QueryList<Reservation>>(l),
+        (QueryList<Reservation> r) {
+          final List<Reservation> newReservationList = <Reservation>[];
+
+          for (final Reservation element in r.data) {
+            newReservationList.add(
+              element.copyWith(
+                services: services.getServicesByOrderItems(element.orderItems),
+                servicesPackage: servicesPackages
+                    .getServicesPackagesByOrderItems(element.orderItems),
+              ),
+            );
+          }
+
+          final List<Reservation> filteredReservations = filterData != null
+              ? newReservationList.filterReservation(filterData)
+              : newReservationList;
+
+          final QueryList<Reservation> filteredQueryList = r.copyWith(
+            data: filteredReservations,
+          );
+          return Right<ApiException, QueryList<Reservation>>(filteredQueryList);
+        },
+      );
+    }
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
       if (!isConnected) {
-        final Either<ApiException, QueryList<Reservation>> cachedReservations =
-            await _localReservationDataSource.getCachedReservations();
-
-        return cachedReservations.fold(
-          (ApiException l) => Left<ApiException, QueryList<Reservation>>(l),
-          (QueryList<Reservation> r) {
-            final List<Reservation> newReservationList = <Reservation>[];
-
-            for (final Reservation element in r.data) {
-              newReservationList.add(
-                element.copyWith(
-                  services: services.getServicesByOrderItems(
-                    element.orderItems,
-                  ),
-                  servicesPackage: servicesPackages
-                      .getServicesPackagesByOrderItems(element.orderItems),
-                ),
-              );
-            }
-
-            final List<Reservation> filteredReservations = filterData != null
-                ? newReservationList.filterReservation(filterData)
-                : newReservationList;
-
-            final QueryList<Reservation> filteredQueryList = r.copyWith(
-              data: filteredReservations,
-            );
-            return Right<ApiException, QueryList<Reservation>>(
-              filteredQueryList,
-            );
-          },
-        );
+        return await loadCachedReservations();
       }
       QueryList<Reservation> newQueryList =
           oldQueryList ?? const QueryList<Reservation>(data: <Reservation>[]);
@@ -442,6 +443,11 @@ class ReservationRepository extends AbstractRepository {
         error: error,
         stackTrace: stackTrace,
       );
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        return loadCachedReservations();
+      }
+
       return Left<ApiException, QueryList<Reservation>>(error);
     } catch (error, stackTrace) {
       logger.e(
@@ -488,6 +494,17 @@ class ReservationRepository extends AbstractRepository {
         ),
       );
     } on ApiException catch (error) {
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, Reservation> cachedData =
+            await _localReservationDataSource.getCachedReservation(
+              reservationId,
+            );
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, Reservation>(error),
+          (Reservation cached) => Right<ApiException, Reservation>(cached),
+        );
+      }
+
       return Left<ApiException, Reservation>(error);
     } catch (error) {
       return Left<ApiException, Reservation>(
@@ -1082,6 +1099,17 @@ class ReservationRepository extends AbstractRepository {
       return Right<ApiException, QueryList<Client>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
       logger.e('Get clients error', error: error, stackTrace: stackTrace);
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, QueryList<Client>> cachedData =
+            await _localReservationDataSource.getCachedClients();
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, QueryList<Client>>(error),
+          (QueryList<Client> cached) =>
+              Right<ApiException, QueryList<Client>>(cached),
+        );
+      }
+
       return Left<ApiException, QueryList<Client>>(error);
     } catch (error, stackTrace) {
       logger.e('Get clients error', error: error, stackTrace: stackTrace);
@@ -1116,6 +1144,15 @@ class ReservationRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, Client> cachedData =
+            await _localReservationDataSource.getCachedClient(phoneNumber);
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, Client>(error),
+          (Client cached) => Right<ApiException, Client>(cached),
+        );
+      }
+
       return Left<ApiException, Client>(error);
     } catch (error) {
       return Left<ApiException, Client>(

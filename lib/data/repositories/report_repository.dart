@@ -25,6 +25,11 @@ class ReportRepository extends AbstractRepository {
   /// Get financial summary dashboard statistics
   Future<Either<ApiException, FinancialSummary>> getFinancialSummary() async {
     try {
+      final bool isConnected = await ConnectivityHelper.instance.isConnected();
+      if (!isConnected) {
+        return _localReportsDataSource.getCachedFinancialSummary();
+      }
+
       final Response<dynamic> response = await apiBaseHelper.get(
         endpoint: Endpoints.financialSummary,
       );
@@ -35,6 +40,8 @@ class ReportRepository extends AbstractRepository {
             response.data as Map<String, dynamic>;
 
         final FinancialSummary summary = FinancialSummary.fromJson(data);
+        await _localReportsDataSource.cacheFinancialSummary(summary);
+
         return Right<ApiException, FinancialSummary>(summary);
       } else {
         return Left<ApiException, FinancialSummary>(
@@ -45,7 +52,30 @@ class ReportRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (e) {
+      if (e is NoInternetConnection || e is TimeoutException) {
+        final Either<ApiException, FinancialSummary> cachedSummaryResponse =
+            await _localReportsDataSource.getCachedFinancialSummary();
+
+        return cachedSummaryResponse.fold(
+          (ApiException _) => Left<ApiException, FinancialSummary>(e),
+          (FinancialSummary summary) =>
+              Right<ApiException, FinancialSummary>(summary),
+        );
+      }
+
       return Left<ApiException, FinancialSummary>(e);
+    } catch (error, stacktrace) {
+      logger.e(
+        'Error in getFinancialSummary',
+        error: error,
+        stackTrace: stacktrace,
+      );
+      return Left<ApiException, FinancialSummary>(
+        UnknownException(
+          url: Endpoints.financialSummary,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
     }
   }
 
@@ -134,6 +164,20 @@ class ReportRepository extends AbstractRepository {
       }
     } on ApiException catch (e, s) {
       logger.e('Error in getGeneralPurchasesReport:', error: e, stackTrace: s);
+
+      if ((e is NoInternetConnection || e is TimeoutException) &&
+          periodFilter != null) {
+        final Either<ApiException, FinancialReport> cachedData =
+            await _localReportsDataSource.getCachedGeneralPurchasesReport(
+              periodFilter,
+            );
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, FinancialReport>(e),
+          (FinancialReport cached) =>
+              Right<ApiException, FinancialReport>(cached),
+        );
+      }
+
       return Left<ApiException, FinancialReport>(e);
     } catch (e, s) {
       logger.e('Error in getGeneralPurchasesReport: ', error: e, stackTrace: s);
@@ -226,6 +270,18 @@ class ReportRepository extends AbstractRepository {
       }
     } on ApiException catch (e, s) {
       logger.e('Error in getGeneralReport:', error: e, stackTrace: s);
+
+      if ((e is NoInternetConnection || e is TimeoutException) &&
+          periodFilter != null) {
+        final Either<ApiException, FinancialReport> cachedData =
+            await _localReportsDataSource.getCachedGeneralReport(periodFilter);
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, FinancialReport>(e),
+          (FinancialReport cached) =>
+              Right<ApiException, FinancialReport>(cached),
+        );
+      }
+
       return Left<ApiException, FinancialReport>(e);
     } catch (e, s) {
       logger.e('Error in getGeneralReport: ', error: e, stackTrace: s);
@@ -239,17 +295,19 @@ class ReportRepository extends AbstractRepository {
   }
 
   /// Fetch campaign statistics such as visits, bookings and total revenue.
-  Future<Either<ApiException, CampaignStats>> getCampaignStats(String campaignId) async {
+  Future<Either<ApiException, CampaignStats>> getCampaignStats(
+    String campaignId,
+  ) async {
     final String endpoint = Endpoints.campaignStats(campaignId);
     try {
+      if (campaignId.isEmpty || campaignId == '0') {
+        return _localReportsDataSource.getCachedCampaignStats();
+      }
+
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
       if (!isConnected) {
-        // offline case: no cache for campaign stats yet
-        return Left<ApiException, CampaignStats>(
-          UnknownException(
-            url: endpoint,
-            message: LocaleKeys.there_is_no_internet_connection.tr(),
-          ),
+        return _localReportsDataSource.getCachedCampaignStats(
+          campaignId: campaignId,
         );
       }
       final Response<dynamic> response = await apiBaseHelper.get(
@@ -263,6 +321,10 @@ class ReportRepository extends AbstractRepository {
 
         // map using freezed-generated constructor that handles new JSON keys
         final CampaignStats stats = CampaignStats.fromJson(data);
+        await _localReportsDataSource.cacheCampaignStats(
+          stats: stats,
+          campaignId: campaignId,
+        );
         return Right<ApiException, CampaignStats>(stats);
       } else {
         return Left<ApiException, CampaignStats>(
@@ -274,6 +336,18 @@ class ReportRepository extends AbstractRepository {
       }
     } on ApiException catch (e, s) {
       logger.e('Error in getCampaignStats:', error: e, stackTrace: s);
+
+      if (e is NoInternetConnection || e is TimeoutException) {
+        final Either<ApiException, CampaignStats> cachedData =
+            await _localReportsDataSource.getCachedCampaignStats(
+              campaignId: campaignId,
+            );
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, CampaignStats>(e),
+          (CampaignStats cached) => Right<ApiException, CampaignStats>(cached),
+        );
+      }
+
       return Left<ApiException, CampaignStats>(e);
     } catch (e, s) {
       logger.e('Error in getCampaignStats: ', error: e, stackTrace: s);
@@ -370,6 +444,20 @@ class ReportRepository extends AbstractRepository {
       }
     } on ApiException catch (e, s) {
       logger.e('Error in getPurchasesBarChartData:', error: e, stackTrace: s);
+
+      if ((e is NoInternetConnection || e is TimeoutException) &&
+          periodFilter != null) {
+        final Either<ApiException, FinancialReport> cachedData =
+            await _localReportsDataSource.getCachedPurchasesBarChartData(
+              periodFilter,
+            );
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, FinancialReport>(e),
+          (FinancialReport cached) =>
+              Right<ApiException, FinancialReport>(cached),
+        );
+      }
+
       return Left<ApiException, FinancialReport>(e);
     } catch (e, s) {
       logger.e('Error in getPurchasesBarChartData: ', error: e, stackTrace: s);
@@ -436,7 +524,7 @@ class ReportRepository extends AbstractRepository {
                         ?.map((r) => UserRole.from(r.toString()))
                         .toList() ??
                     (dataMap['role'] != null
-                        ? [UserRole.from(dataMap['role'].toString())]
+                        ? <UserRole>[UserRole.from(dataMap['role'].toString())]
                         : <UserRole>[]),
               ),
               totalPurchases: double.tryParse(
@@ -469,6 +557,18 @@ class ReportRepository extends AbstractRepository {
       }
     } on ApiException catch (e, s) {
       logger.e('Error in getUsersPurchases:', error: e, stackTrace: s);
+
+      if ((e is NoInternetConnection || e is TimeoutException) &&
+          periodFilter != null) {
+        final Either<ApiException, List<FinancialReport>> cachedData =
+            await _localReportsDataSource.getCachedUsersPurchases(periodFilter);
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, List<FinancialReport>>(e),
+          (List<FinancialReport> cached) =>
+              Right<ApiException, List<FinancialReport>>(cached),
+        );
+      }
+
       return Left<ApiException, List<FinancialReport>>(e);
     } catch (e, s) {
       logger.e('Error in getUsersPurchases: ', error: e, stackTrace: s);
@@ -564,6 +664,20 @@ class ReportRepository extends AbstractRepository {
       }
     } on ApiException catch (e, s) {
       logger.e('Error in getGeneralBarChartData:', error: e, stackTrace: s);
+
+      if ((e is NoInternetConnection || e is TimeoutException) &&
+          periodFilter != null) {
+        final Either<ApiException, FinancialReport> cachedData =
+            await _localReportsDataSource.getCachedRevenueBarChartData(
+              periodFilter,
+            );
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, FinancialReport>(e),
+          (FinancialReport cached) =>
+              Right<ApiException, FinancialReport>(cached),
+        );
+      }
+
       return Left<ApiException, FinancialReport>(e);
     } catch (e, s) {
       logger.e('Error in getGeneralBarChartData: ', error: e, stackTrace: s);
@@ -630,7 +744,7 @@ class ReportRepository extends AbstractRepository {
                         ?.map((r) => UserRole.from(r.toString()))
                         .toList() ??
                     (dataMap['role'] != null
-                        ? [UserRole.from(dataMap['role'].toString())]
+                        ? <UserRole>[UserRole.from(dataMap['role'].toString())]
                         : <UserRole>[]),
               ),
               totalIncome: double.tryParse(dataMap['salon_income'].toString()),
@@ -678,6 +792,20 @@ class ReportRepository extends AbstractRepository {
       }
     } on ApiException catch (e, s) {
       logger.e('Error in getUsersGeneralReports:', error: e, stackTrace: s);
+
+      if ((e is NoInternetConnection || e is TimeoutException) &&
+          periodFilter != null) {
+        final Either<ApiException, List<FinancialReport>> cachedData =
+            await _localReportsDataSource.getCachedUsersGeneralReports(
+              periodFilter,
+            );
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, List<FinancialReport>>(e),
+          (List<FinancialReport> cached) =>
+              Right<ApiException, List<FinancialReport>>(cached),
+        );
+      }
+
       return Left<ApiException, List<FinancialReport>>(e);
     } catch (e, s) {
       logger.e('Error in getUsersGeneralReports: ', error: e, stackTrace: s);

@@ -42,6 +42,7 @@ part 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
   static const String _homeReportsCacheBoxName = 'home_reports_cache_v1';
+  static const String _financialSummaryPrefix = 'financial_summary';
   static const String _revenueDayPrefix = 'revenue_day_';
   static const String _revenueSalonDayPrefix = 'revenue_salon_day_';
   static const String _purchasesMonthPrefix = 'purchases_month_';
@@ -192,19 +193,48 @@ class HomeCubit extends Cubit<HomeState> {
     _ensureActiveAccountContext();
     emit(state.copyWith(isLoadingSummary: true));
 
+    FinancialSummary? cachedSummary;
+    try {
+      final Box<dynamic> cacheBox = await _openHomeReportsCacheBox();
+      cachedSummary = _readCachedFinancialSummary(cacheBox);
+      if (cachedSummary != null && state.financialSummary == null) {
+        emit(
+          state.copyWith(
+            financialSummary: cachedSummary,
+            isLoadingSummary: true,
+          ),
+        );
+      }
+    } catch (_) {}
+
     final Either<ApiException, FinancialSummary> result =
         await _reportRepository.getFinancialSummary();
 
-    result.fold(
-      (ApiException failure) {
-        // On error, set loading to false and keep summary as null
-        emit(state.copyWith(isLoadingSummary: false));
-      },
-      (FinancialSummary summary) {
-        emit(
-          state.copyWith(financialSummary: summary, isLoadingSummary: false),
+    FinancialSummary? freshSummary;
+    result.fold((ApiException _) {}, (FinancialSummary summary) {
+      freshSummary = summary;
+    });
+
+    if (freshSummary != null) {
+      try {
+        final Box<dynamic> cacheBox = await _openHomeReportsCacheBox();
+        await cacheBox.put(
+          _financialSummaryCacheKey(),
+          _financialSummaryCachePayload(freshSummary!),
         );
-      },
+      } catch (_) {}
+
+      emit(
+        state.copyWith(financialSummary: freshSummary, isLoadingSummary: false),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        financialSummary: state.financialSummary ?? cachedSummary,
+        isLoadingSummary: false,
+      ),
     );
   }
 
@@ -940,16 +970,19 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   String _revenueDayCacheKey(DateTime day) =>
-      '${_currentAccountNamespace}_${_revenueDayPrefix}${_dateKey(day)}';
+      '${_currentAccountNamespace}_$_revenueDayPrefix${_dateKey(day)}';
+
+  String _financialSummaryCacheKey() =>
+      '${_currentAccountNamespace}_$_financialSummaryPrefix';
 
   String _revenueSalonDayCacheKey(DateTime day) =>
-      '${_currentAccountNamespace}_${_revenueSalonDayPrefix}${_dateKey(day)}';
+      '${_currentAccountNamespace}_$_revenueSalonDayPrefix${_dateKey(day)}';
 
   String _purchasesMonthCacheKey(DateTime month) =>
-      '${_currentAccountNamespace}_${_purchasesMonthPrefix}${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
+      '${_currentAccountNamespace}_$_purchasesMonthPrefix${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
 
   String _incomeMonthCacheKey(DateTime month) =>
-      '${_currentAccountNamespace}_${_incomeMonthPrefix}${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
+      '${_currentAccountNamespace}_$_incomeMonthPrefix${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
 
   List<Map<String, dynamic>> _serializeReports(List<FinancialReport> reports) =>
       reports.map((FinancialReport report) {
@@ -995,7 +1028,7 @@ class HomeCubit extends Cubit<HomeState> {
         final List<UserRole> roles = (userRaw['roles'] is List)
             ? (userRaw['roles'] as List)
                   .whereType<dynamic>()
-                  .map((dynamic role) => UserRole.from(role.toString()))
+                  .map((role) => UserRole.from(role.toString()))
                   .toList()
             : <UserRole>[];
 
@@ -1024,6 +1057,24 @@ class HomeCubit extends Cubit<HomeState> {
     }
 
     return reports;
+  }
+
+  FinancialSummary? _readCachedFinancialSummary(Box<dynamic> box) {
+    final dynamic raw = box.get(_financialSummaryCacheKey());
+    if (raw is! Map) {
+      return null;
+    }
+
+    final dynamic summaryRaw = raw['summary'];
+    if (summaryRaw is! Map) {
+      return null;
+    }
+
+    try {
+      return FinancialSummary.fromJson(Map<String, dynamic>.from(summaryRaw));
+    } catch (_) {
+      return null;
+    }
   }
 
   double? _readCachedAmountForKey(Box<dynamic> box, String key) {
@@ -1061,6 +1112,13 @@ class HomeCubit extends Cubit<HomeState> {
   Map<String, dynamic> _amountCachePayload(double amount) => <String, dynamic>{
     'updatedAt': DateTime.now().toIso8601String(),
     'amount': amount,
+  };
+
+  Map<String, dynamic> _financialSummaryCachePayload(
+    FinancialSummary summary,
+  ) => <String, dynamic>{
+    'updatedAt': DateTime.now().toIso8601String(),
+    'summary': summary.toJson(),
   };
 
   FinancialReport _buildCurrentUserDailyReport(FinancialReport report) {
@@ -1129,7 +1187,7 @@ class HomeCubit extends Cubit<HomeState> {
       //    (exposeSalonFromApi == true), or
       //  - the current user is an admin (backwards-compatible).
       final bool isAdmin =
-          appServices.user?.roles.any((r) => r.isAdmin) ?? false;
+          appServices.user?.roles.any((UserRole r) => r.isAdmin) ?? false;
       final bool canShowSalon = exposeSalonFromApi || isAdmin;
 
       if (canShowSalon) {

@@ -469,7 +469,7 @@ class _IntroViewState extends State<IntroView>
         : await getApplicationSupportDirectory().then((Directory d) => d.path);
 
     final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
-      cacheOptions: CacheOptions(
+       cacheOptions: CacheOptions(
         // 24 hours: ensures stale cached user/salon data is served on broken-
         // network startup even if the user hasn't opened the app for a while.
         maxStale: const Duration(hours: 24),
@@ -523,65 +523,81 @@ class _IntroViewState extends State<IntroView>
           // Get user data & salon data
           userRepository.getCurrentUser().then(
             (Either<ApiException, Tuple2<Salon?, User>> value) => value.fold(
-              (ApiException l) async => userRepository.refreshToken().then(
-                (Either<ApiException, String> value) => value.fold(
-                  (ApiException l) async {
-                    // Close old token - Updating auth settings
-                    final Map<String, UserToken> authUserData =
-                        Map<String, UserToken>.from(
-                          authSettings!.loggedUserData,
-                        );
-                    authUserData[user?.id ?? '1'] = UserToken(
-                      salonId: authSettings.activeSalonId ?? '',
-                      token: user?.token ?? '',
-                      isAbleToRefresh: false,
-                      lastUpdated: DateTime.now(),
-                    );
-                    final AuthSettings updated = authSettings.copyWith(
-                      activeUserId: user?.id,
-                      loggedUserData: authUserData,
-                    );
-                    await authCache.putAuthSettings(updated);
-                    return false;
-                  },
-                  (String r) async {
-                    logger.i('Token refreshed successfully: $r');
-                    apiBaseHelper.updateToken(AppStrings.tokenKey(r));
+              (ApiException l) async {
+                if (l is! UnauthorizedException) {
+                  logger.e(
+                    'Error occurred while loading user data: ${l.message}',
+                  );
+                  Sentry.captureException(
+                    l,
+                    hint: Hint.withMap(<String, dynamic>{
+                      'context':
+                          'IntroView._loadUserAndSalonData.getCurrentUser',
+                    }),
+                  );
+                  return false;
+                }
 
-                    authSettings?.loggedUserData[authSettings.activeUserId ??
-                        ''] = activeToken.copyWith(
-                      token: r,
-                    );
-                    await authCache.putAuthSettings(authSettings!);
+                return userRepository.refreshToken().then(
+                  (Either<ApiException, String> value) => value.fold(
+                    (ApiException l) async {
+                      // Close old token - Updating auth settings
+                      final Map<String, UserToken> authUserData =
+                          Map<String, UserToken>.from(
+                            authSettings!.loggedUserData,
+                          );
+                      authUserData[user?.id ?? '1'] = UserToken(
+                        salonId: authSettings.activeSalonId ?? '',
+                        token: user?.token ?? '',
+                        isAbleToRefresh: false,
+                        lastUpdated: DateTime.now(),
+                      );
+                      final AuthSettings updated = authSettings.copyWith(
+                        activeUserId: user?.id,
+                        loggedUserData: authUserData,
+                      );
+                      await authCache.putAuthSettings(updated);
+                      return false;
+                    },
+                    (String r) async {
+                      logger.i('Token refreshed successfully: $r');
+                      apiBaseHelper.updateToken(AppStrings.tokenKey(r));
 
-                    // Retry the request
-                    return userRepository.getCurrentUser().then(
-                      (
-                        Either<ApiException, Tuple2<Salon?, User>> value,
-                      ) => value.fold(
-                        (ApiException l) {
-                          logger.e(
-                            'Error occurred while loading user data: ${l.message}',
-                          );
-                          Sentry.captureException(
-                            l,
-                            hint: Hint.withMap(<String, dynamic>{
-                              'context':
-                                  'IntroView._loadUserAndSalonData.retryGetCurrentUser',
-                            }),
-                          );
-                          return false;
-                        },
-                        (Tuple2<Salon?, User> r) {
-                          salon = r.value1;
-                          user = r.value2;
-                          return true;
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
+                      authSettings?.loggedUserData[authSettings.activeUserId ??
+                          ''] = activeToken.copyWith(
+                        token: r,
+                      );
+                      await authCache.putAuthSettings(authSettings!);
+
+                      // Retry the request
+                      return userRepository.getCurrentUser().then(
+                        (
+                          Either<ApiException, Tuple2<Salon?, User>> value,
+                        ) => value.fold(
+                          (ApiException l) {
+                            logger.e(
+                              'Error occurred while loading user data: ${l.message}',
+                            );
+                            Sentry.captureException(
+                              l,
+                              hint: Hint.withMap(<String, dynamic>{
+                                'context':
+                                    'IntroView._loadUserAndSalonData.retryGetCurrentUser',
+                              }),
+                            );
+                            return false;
+                          },
+                          (Tuple2<Salon?, User> r) {
+                            salon = r.value1;
+                            user = r.value2;
+                            return true;
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
               (Tuple2<Salon?, User> r) {
                 salon = r.value1;
                 user = r.value2;

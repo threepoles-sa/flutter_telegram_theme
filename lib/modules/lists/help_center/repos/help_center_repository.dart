@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:dynamic_page/dynamic_page.dart';
-import 'package:salon_template/data/repositories/error_handler/faliures.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/lists/help_center/data_sources/local_help_center_data_source.dart';
 import 'package:salon_template/modules/lists/help_center/data_sources/remote_help_center_data_source.dart';
@@ -13,11 +12,12 @@ class HelpCenterRepository {
   HelpCenterRepository({
     required LocalHelpCenterDataSource localDataSource,
     required RemoteHelpCenterDataSource remoteDataSource,
-  })  : _localDataSource = localDataSource,
-        _remoteDataSource = remoteDataSource;
+  }) : _localDataSource = localDataSource,
+       _remoteDataSource = remoteDataSource;
 
   Future<Either<ApiException, List<WidgetData>>> fetchHelpCenterItems(
-      String? query) async {
+    String? query,
+  ) async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
@@ -31,19 +31,27 @@ class HelpCenterRepository {
     }
   }
 
-  Future<Either<ApiException, List<WidgetData>>> _fetchOnlineData(String? query) async {
-    final result = await _remoteDataSource.getHelpCenterWidgets(query);
-    
+  Future<Either<ApiException, List<WidgetData>>> _fetchOnlineData(
+    String? query,
+  ) async {
+    final Either<ApiException, List<WidgetData>> result =
+        await _remoteDataSource.getHelpCenterWidgets(query);
+
     return result.fold(
-      (error) => Left<ApiException, List<WidgetData>>(error),
-      (widgets) async {
+      (ApiException error) {
+        if (error is NoInternetConnection || error is TimeoutException) {
+          return _fetchOfflineData(query);
+        }
+        return Left<ApiException, List<WidgetData>>(error);
+      },
+      (List<WidgetData> widgets) async {
         await _localDataSource.cacheHelpCenterWidgets(widgets, query);
         return Right<ApiException, List<WidgetData>>(widgets);
       },
     );
   }
 
-  Future<Either<ApiException, List<WidgetData>>> _fetchOfflineData(String? query) {
-    return _localDataSource.getCachedHelpCenterWidgets(query);
-  }
+  Future<Either<ApiException, List<WidgetData>>> _fetchOfflineData(
+    String? query,
+  ) => _localDataSource.getCachedHelpCenterWidgets(query);
 }
