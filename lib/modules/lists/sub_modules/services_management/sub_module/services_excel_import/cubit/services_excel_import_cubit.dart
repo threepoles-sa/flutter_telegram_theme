@@ -324,9 +324,13 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     List<Service> services, {
     String nameHeader = 'Name',
     String priceHeader = 'Price',
+    String? sheetName,
   }) {
     final Excel excel = Excel.createExcel();
-    final Sheet sheet = _preparePrimarySheet(excel, _servicesSheetName);
+    final Sheet sheet = _preparePrimarySheet(
+      excel,
+      sheetName ?? _servicesSheetName,
+    );
 
     sheet.appendRow(<CellValue>[
       TextCellValue(nameHeader),
@@ -348,10 +352,15 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     String packageHeader = 'Package',
     String nameHeader = 'Name',
     String priceHeader = 'Price',
+    String? packagesSheetName,
+    String? servicesSheetName,
   }) {
     final Excel excel = Excel.createExcel();
 
-    final Sheet sheet = _preparePrimarySheet(excel, _packagesSheetName);
+    final Sheet sheet = _preparePrimarySheet(
+      excel,
+      packagesSheetName ?? _packagesSheetName,
+    );
     sheet.appendRow(<CellValue>[
       TextCellValue(nameHeader),
       TextCellValue(priceHeader),
@@ -363,7 +372,8 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
       ]);
     }
 
-    final Sheet servicesSheet = excel[_packageServicesSheetName];
+    final Sheet servicesSheet =
+        excel[servicesSheetName ?? _packageServicesSheetName];
     servicesSheet.appendRow(<CellValue>[
       TextCellValue(packageHeader),
       TextCellValue(nameHeader),
