@@ -1,18 +1,24 @@
 import 'dart:convert';
 
 import 'package:csv/csv.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:excel/excel.dart';
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 
 part 'services_excel_import_state.dart';
 
 class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
+  static String get _servicesSheetName => LocaleKeys.services.tr();
+  static String get _packagesSheetName => LocaleKeys.services_packages.tr();
+  static String get _packageServicesSheetName => LocaleKeys.services.tr();
+
   ServicesExcelImportCubit() : super(const ServicesExcelImportState());
 
   Future<void> pickFile() async {
@@ -320,8 +326,8 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     String priceHeader = 'Price',
   }) {
     final Excel excel = Excel.createExcel();
-    final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
-    final Sheet sheet = excel[sheetName];
+    final Sheet sheet = _preparePrimarySheet(excel, _servicesSheetName);
+
     sheet.appendRow(<CellValue>[
       TextCellValue(nameHeader),
       TextCellValue(priceHeader),
@@ -332,18 +338,20 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
         DoubleCellValue(s.price),
       ]);
     }
-    return Uint8List.fromList(excel.save() ?? <int>[]);
+
+    return Uint8List.fromList(excel.encode() ?? <int>[]);
   }
 
   /// Builds an xlsx workbook from a list of [packages] and returns the bytes.
   static Uint8List buildPackagesXlsx(
     List<ServicesPackage> packages, {
+    String packageHeader = 'Package',
     String nameHeader = 'Name',
     String priceHeader = 'Price',
   }) {
     final Excel excel = Excel.createExcel();
-    final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
-    final Sheet sheet = excel[sheetName];
+
+    final Sheet sheet = _preparePrimarySheet(excel, _packagesSheetName);
     sheet.appendRow(<CellValue>[
       TextCellValue(nameHeader),
       TextCellValue(priceHeader),
@@ -354,7 +362,36 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
         DoubleCellValue(p.price),
       ]);
     }
-    return Uint8List.fromList(excel.save() ?? <int>[]);
+
+    final Sheet servicesSheet = excel[_packageServicesSheetName];
+    servicesSheet.appendRow(<CellValue>[
+      TextCellValue(packageHeader),
+      TextCellValue(nameHeader),
+      TextCellValue(priceHeader),
+    ]);
+
+    for (final ServicesPackage package in packages) {
+      for (final Service service in package.services) {
+        servicesSheet.appendRow(<CellValue>[
+          TextCellValue(package.name),
+          TextCellValue(service.name),
+          DoubleCellValue(service.price),
+        ]);
+      }
+    }
+
+    return Uint8List.fromList(excel.encode() ?? <int>[]);
+  }
+
+  static Sheet _preparePrimarySheet(Excel excel, String targetSheetName) {
+    final String? defaultSheetName = excel.getDefaultSheet();
+
+    if (defaultSheetName != null && defaultSheetName != targetSheetName) {
+      excel.rename(defaultSheetName, targetSheetName);
+      excel.setDefaultSheet(targetSheetName);
+    }
+
+    return excel[targetSheetName];
   }
 
   // ─────────────────────────────────────────────────────────────────────────

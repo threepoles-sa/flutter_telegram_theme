@@ -1073,12 +1073,19 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                     kGap20,
 
                     // edit services button
-                    OutlinedButton(
-                      onPressed: disabled
-                          ? null
-                          : () => openServicesPicker(index),
-                      child: Text(LocaleKeys.edit_services.tr()),
-                    ),
+                    servicesPackage.services.isEmpty
+                        ? ElevatedButton(
+                            onPressed: disabled
+                                ? null
+                                : () => openServicesPicker(index),
+                            child: Text(LocaleKeys.add_services.tr()),
+                          )
+                        : OutlinedButton(
+                            onPressed: disabled
+                                ? null
+                                : () => openServicesPicker(index),
+                            child: Text(LocaleKeys.edit_services.tr()),
+                          ),
                   ],
                 ),
               ),

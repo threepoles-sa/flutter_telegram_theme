@@ -287,7 +287,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                               onPressed: () => CustomBottomSheet.show(
                                 context,
                                 title: LocaleKeys.import_from_excel.tr(),
-                                height: 700,
+                                height: 330,
                                 widget: (BuildContext sheetContext) =>
                                     ServicesExcelImportSheet(
                                       currency: currencyCode,
