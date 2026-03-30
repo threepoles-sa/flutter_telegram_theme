@@ -84,10 +84,8 @@ Future<void> finishExport({
       filePath: filePath,
     );
 
-    // Optionally show a short snackbar to inform user (no immediate open).
-    if (context.mounted) {
-      context.showSuccessSnackBar(message: savedMessage);
-    }
+    // Share the saved file via the OS share sheet.
+    await _shareFile(filePath);
     return;
   }
 
@@ -218,18 +216,26 @@ String? _deriveAndroidPublicDownloadPath(String scopedPath) {
   return '$storageRoot${io.Platform.pathSeparator}Download${io.Platform.pathSeparator}Shareek';
 }
 
+/// Share a file that already exists on disk.
+Future<void> _shareFile(String filePath) async {
+  try {
+    await SharePlus.instance.share(
+      ShareParams(files: <XFile>[XFile(filePath)]),
+    );
+  } catch (_) {
+    // ignore share errors
+  }
+}
+
+/// Write [bytes] to a temp file then share it (used on non-mobile platforms).
 Future<void> _shareXlsxBytes(Uint8List bytes, String fileName) async {
   try {
-    final XFile xFile;
-
     final io.Directory tempDir = await getTemporaryDirectory();
     final String filePath =
         '${tempDir.path}${io.Platform.pathSeparator}$fileName';
     final io.File file = io.File(filePath);
     await file.writeAsBytes(bytes, flush: true);
-    xFile = XFile(file.path);
-
-    await SharePlus.instance.share(ShareParams(files: <XFile>[xFile]));
+    await _shareFile(file.path);
   } catch (_) {
     // ignore share errors
   }
