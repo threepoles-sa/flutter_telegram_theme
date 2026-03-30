@@ -1844,7 +1844,7 @@ packages:
     source: hosted
     version: "5.3.4"
   open_filex:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: open_filex
       sha256: "9976da61b6a72302cf3b1efbce259200cd40232643a467aac7370addf94d6900"

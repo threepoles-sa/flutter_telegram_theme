@@ -1,13 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/cubit/services_excel_import_cubit.dart';
-import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/widgets/export_option_tile.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/helper/excel_share_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/widgets/import_flow.dart';
-import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/widgets/import_option_tile.dart';
+import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 
@@ -31,48 +30,49 @@ class ServicesExcelImportSheet extends StatelessWidget {
     super.key,
   });
 
-  String _buildExportFileName(String kind) {
-    final String timestamp = DateFormat(
-      'yyyy-MM-dd_HH-mm-ss',
-      kEnLocale.languageCode,
-    ).format(DateTime.now());
-    return '${kind}_export_$timestamp.xlsx';
-  }
-
   Future<void> _showImportSheet(
     BuildContext context, {
     required bool isServices,
-  }) => CustomBottomSheet.show(
-    context,
-    title:
-        (isServices ? LocaleKeys.import_services : LocaleKeys.import_packages)
-            .tr(),
-    height: 700,
-    widget: (BuildContext sheetContext) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: BlocProvider<ServicesExcelImportCubit>(
-        create: (_) => ServicesExcelImportCubit(),
-        child: ImportFlow(
-          currency: currency,
-          onImport: (ServicesExcelImportCubit cubit) {
-            if (isServices) {
-              final List<Service> services = cubit.parseServices();
-              if (services.isNotEmpty) {
-                Navigator.of(sheetContext).pop();
-                onServicesImported?.call(services);
+  }) async {
+    // Use the navigator's context so the new sheet is shown from the app's
+    // navigator (stays valid after popping the current sheet).
+    final BuildContext navContext = Navigator.of(context).context;
+
+    // Close the current sheet first.
+    Navigator.of(context).pop();
+
+    await CustomBottomSheet.show(
+      navContext,
+      title:
+          (isServices ? LocaleKeys.import_services : LocaleKeys.import_packages)
+              .tr(),
+      height: 700,
+      widget: (BuildContext sheetContext) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: BlocProvider<ServicesExcelImportCubit>(
+          create: (_) => ServicesExcelImportCubit(),
+          child: ImportFlow(
+            currency: currency,
+            onImport: (ServicesExcelImportCubit cubit) {
+              if (isServices) {
+                final List<Service> services = cubit.parseServices();
+                if (services.isNotEmpty) {
+                  Navigator.of(sheetContext).pop();
+                  onServicesImported?.call(services);
+                }
+              } else {
+                final List<ServicesPackage> packages = cubit.parsePackages();
+                if (packages.isNotEmpty) {
+                  Navigator.of(sheetContext).pop();
+                  onPackagesImported?.call(packages);
+                }
               }
-            } else {
-              final List<ServicesPackage> packages = cubit.parsePackages();
-              if (packages.isNotEmpty) {
-                Navigator.of(sheetContext).pop();
-                onPackagesImported?.call(packages);
-              }
-            }
-          },
+            },
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -88,27 +88,33 @@ class ServicesExcelImportSheet extends StatelessWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      Row(
-        spacing: 14,
+      Column(
         children: <Widget>[
           // Services: Export
-          Expanded(
-            child: ExportOptionTile(
-              canExport: currentServices.isNotEmpty,
-              buildExportXlsx: () => ServicesExcelImportCubit.buildServicesXlsx(
-                currentServices,
-                nameHeader: LocaleKeys.name.tr(),
-                priceHeader: LocaleKeys.price.tr(),
-              ),
-              exportFileNameBuilder: () => _buildExportFileName('services'),
-            ),
+          PatternGridTile(
+            title: LocaleKeys.export.tr(),
+            icon: Icons.upload_file_outlined,
+            border: Border.all(color: Colors.transparent),
+            onTap: currentServices.isNotEmpty
+                ? () {
+                    final BuildContext navContext = Navigator.of(
+                      context,
+                    ).context;
+                    Navigator.of(context).pop();
+                    ExcelShareHelper.exportServices(
+                      context: navContext,
+                      services: currentServices,
+                    );
+                  }
+                : null,
           ),
 
           // Services: Import
-          Expanded(
-            child: ImportOptionTile(
-              onTap: () => _showImportSheet(context, isServices: true),
-            ),
+          PatternGridTile(
+            title: LocaleKeys.import.tr(),
+            icon: Icons.download_outlined,
+            border: Border.all(color: Colors.transparent),
+            onTap: () => _showImportSheet(context, isServices: true),
           ),
         ],
       ),
@@ -125,27 +131,32 @@ class ServicesExcelImportSheet extends StatelessWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      Row(
-        spacing: 14,
+      Column(
         children: <Widget>[
           // Packages: Export
-          Expanded(
-            child: ExportOptionTile(
-              canExport: currentPackages.isNotEmpty,
-              buildExportXlsx: () => ServicesExcelImportCubit.buildPackagesXlsx(
-                currentPackages,
-                packageHeader: LocaleKeys.package.tr(),
-                nameHeader: LocaleKeys.name.tr(),
-                priceHeader: LocaleKeys.price.tr(),
-              ),
-              exportFileNameBuilder: () => _buildExportFileName('packages'),
-            ),
+          PatternGridTile(
+            title: LocaleKeys.export.tr(),
+            icon: Icons.upload_file_outlined,
+            border: Border.all(color: Colors.transparent),
+            onTap: currentPackages.isNotEmpty
+                ? () {
+                    final BuildContext navContext = Navigator.of(
+                      context,
+                    ).context;
+                    Navigator.of(context).pop();
+                    ExcelShareHelper.exportPackages(
+                      context: navContext,
+                      packages: currentPackages,
+                    );
+                  }
+                : null,
           ),
           // Packages: Import
-          Expanded(
-            child: ImportOptionTile(
-              onTap: () => _showImportSheet(context, isServices: false),
-            ),
+          PatternGridTile(
+            title: LocaleKeys.import.tr(),
+            icon: Icons.download_outlined,
+            border: Border.all(color: Colors.transparent),
+            onTap: () => _showImportSheet(context, isServices: false),
           ),
         ],
       ),
