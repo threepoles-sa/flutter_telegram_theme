@@ -194,6 +194,21 @@ class EnvManagementService {
 
   User applyUser(User user) => user;
 
+  List<User> applyUsers(List<User> users) {
+    if (!_overrides.removeSpecialists) {
+      return users;
+    }
+
+    final String? ownerId = GetIt.I.isRegistered<AppServices>()
+        ? GetIt.I<AppServices>().user?.id
+        : null;
+    if (ownerId == null || ownerId.isEmpty) {
+      return const <User>[];
+    }
+
+    return users.where((User user) => user.id == ownerId).toList();
+  }
+
   Salon applySalon(Salon salon) {
     Salon updatedSalon = salon;
 
@@ -219,9 +234,15 @@ class EnvManagementService {
           specialists: updatedSalon.specialists
               .where((id) => id == ownerId)
               .toList(),
+          users: updatedSalon.users
+              ?.where((User user) => user.id == ownerId)
+              .toList(),
         );
       } else {
-        updatedSalon = updatedSalon.copyWith(specialists: <String>[]);
+        updatedSalon = updatedSalon.copyWith(
+          specialists: <String>[],
+          users: updatedSalon.users == null ? null : <User>[],
+        );
       }
     }
 

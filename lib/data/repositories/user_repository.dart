@@ -508,13 +508,23 @@ class UserRepository extends AbstractRepository {
     bool excludeOwnerUser = false,
     bool forSwitchAccount = false,
   }) async {
+    final EnvManagementService envManagementService =
+        EnvManagementService.instance;
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
       if (!isConnected) {
-        return await _localUserDataSource.getCachedFilteredUsers(
-          statuses: statuses,
-          roles: roles,
+        final Either<ApiException, List<User>> cachedData =
+            await _localUserDataSource.getCachedFilteredUsers(
+              statuses: statuses,
+              roles: roles,
+            );
+        return cachedData.fold(
+          (ApiException error) => Left<ApiException, List<User>>(error),
+          (List<User> data) => Right<ApiException, List<User>>(
+            envManagementService.applyUsers(data),
+          ),
         );
       }
 
@@ -613,7 +623,9 @@ class UserRepository extends AbstractRepository {
         roles: roles,
       );
 
-      return Right<ApiException, List<User>>(users);
+      return Right<ApiException, List<User>>(
+        envManagementService.applyUsers(users),
+      );
     } on ApiException catch (error, stackTrace) {
       logger.e('Error ApiException', error: error, stackTrace: stackTrace);
       return Left<ApiException, List<User>>(error);
