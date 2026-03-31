@@ -36,6 +36,8 @@ class PlacePickerBody extends StatefulWidget {
 class _PlacePickerBodyState extends State<PlacePickerBody> {
   static const Duration _debounceDuration = Duration(milliseconds: 400);
   static const double _mapZoom = 17;
+  static const double _minZoom = 2;
+  static const double _maxZoom = 21;
   static const double _pinIconSize = 48;
   static const double _pinTipOffset = _pinIconSize / 2;
 
@@ -44,6 +46,8 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
   final PlacesService _placesService = PlacesService.instance;
 
   GoogleMapController? _mapController;
+  Completer<void> _mapCreatedCompleter = Completer<void>();
+  Future<void> _cameraCommandQueue = Future<void>.value();
   Timer? _debounce;
 
   List<places_sdk.AutocompletePrediction> _predictions =
@@ -58,6 +62,10 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
   int _reverseGeocodeRequestId = 0;
   bool _hasMapInteraction = false;
   DateTime? _ignoreMapTapUntil;
+  DateTime? _mapCreatedAt;
+  int _mapGeneration = 0;
+  bool _isRecoveringMap = false;
+  double _currentZoom = _mapZoom;
 
   late LatLng _currentCenter;
 
@@ -172,9 +180,10 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
 
       _isAnimatingToSearchResult = true;
       try {
-        await _mapController?.animateCamera(
-          CameraUpdate.newLatLngZoom(selectedLatLng, _mapZoom),
-        );
+        final bool moved = await _moveCameraTo(selectedLatLng, zoom: _mapZoom);
+        if (!moved && mounted) {
+          context.showWarningSnackBar(message: LocaleKeys.error_happened.tr());
+        }
       } finally {
         _isAnimatingToSearchResult = false;
       }
@@ -223,9 +232,7 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
       _hasMapInteraction = true;
     });
 
-    await _mapController?.animateCamera(
-      CameraUpdate.newLatLngZoom(target, _mapZoom),
-    );
+    await _moveCameraTo(target, zoom: _mapZoom);
   }
 
   void _suppressMapTapFromOverlay() {
@@ -233,11 +240,13 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
   }
 
   Future<void> _zoomIn() async {
-    await _mapController?.animateCamera(CameraUpdate.zoomIn());
+    final double targetZoom = (_currentZoom + 1).clamp(_minZoom, _maxZoom);
+    await _moveCameraTo(_currentCenter, zoom: targetZoom);
   }
 
   Future<void> _zoomOut() async {
-    await _mapController?.animateCamera(CameraUpdate.zoomOut());
+    final double targetZoom = (_currentZoom - 1).clamp(_minZoom, _maxZoom);
+    await _moveCameraTo(_currentCenter, zoom: targetZoom);
   }
 
   Future<void> _goToCurrentLocation() async {
@@ -275,9 +284,7 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
         _hasMapInteraction = true;
       });
 
-      await _mapController?.animateCamera(
-        CameraUpdate.newLatLngZoom(target, _mapZoom),
-      );
+      await _moveCameraTo(target, zoom: _mapZoom);
     } catch (e, _) {
       if (!mounted) {
         return;
@@ -296,6 +303,7 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
 
   void _onCameraMove(CameraPosition position) {
     _currentCenter = position.target;
+    _currentZoom = position.zoom;
   }
 
   Future<void> _onCameraIdle() async {
@@ -479,6 +487,169 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
     Navigator.of(context).pop(selectedPlace);
   }
 
+  bool _isValidLatLng(LatLng point) {
+    final double lat = point.latitude;
+    final double lng = point.longitude;
+    return lat.isFinite &&
+        lng.isFinite &&
+        !lat.isNaN &&
+        !lng.isNaN &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lng >= -180 &&
+        lng <= 180;
+  }
+
+  Future<GoogleMapController?> _waitForMapController() async {
+    if (_mapController != null) {
+      await _waitForWebMapWarmup();
+      return _mapController;
+    }
+
+    try {
+      await _mapCreatedCompleter.future.timeout(const Duration(seconds: 2));
+    } catch (_) {}
+
+    await _waitForWebMapWarmup();
+    return _mapController;
+  }
+
+  Future<void> _waitForWebMapWarmup() async {
+    if (!kIsWeb) {
+      return;
+    }
+
+    final DateTime? createdAt = _mapCreatedAt;
+    if (createdAt == null) {
+      return;
+    }
+
+    final int elapsed = DateTime.now().difference(createdAt).inMilliseconds;
+    const int warmupMs = 350;
+    if (elapsed < warmupMs) {
+      await Future<void>.delayed(Duration(milliseconds: warmupMs - elapsed));
+    }
+  }
+
+  Future<bool> _moveCameraTo(LatLng target, {required double zoom}) async {
+    final Completer<bool> result = Completer<bool>();
+
+    _cameraCommandQueue = _cameraCommandQueue
+        .then((_) async {
+          final bool moved = await _moveCameraToInternal(target, zoom: zoom);
+          if (!result.isCompleted) {
+            result.complete(moved);
+          }
+        })
+        .catchError((Object _, StackTrace _) {
+          if (!result.isCompleted) {
+            result.complete(false);
+          }
+        });
+
+    return result.future;
+  }
+
+  Future<bool> _moveCameraToInternal(
+    LatLng target, {
+    required double zoom,
+  }) async {
+    if (!_isValidLatLng(target)) {
+      return false;
+    }
+
+    final GoogleMapController? controller = await _waitForMapController();
+    if (controller == null) {
+      return false;
+    }
+
+    final CameraUpdate update = CameraUpdate.newLatLngZoom(
+      LatLng(target.latitude, target.longitude),
+      zoom,
+    );
+
+    if (kIsWeb) {
+      try {
+        await controller.moveCamera(update);
+        _currentZoom = zoom;
+        return true;
+      } catch (_) {
+        try {
+          await Future<void>.delayed(const Duration(milliseconds: 600));
+          final GoogleMapController? retryController =
+              await _waitForMapController();
+          if (retryController == null) {
+            return false;
+          }
+          final CameraUpdate retryUpdate = CameraUpdate.newLatLngZoom(
+            LatLng(target.latitude, target.longitude),
+            zoom,
+          );
+          await retryController.moveCamera(retryUpdate);
+          _currentZoom = zoom;
+          return true;
+        } catch (_) {
+          return _recoverMapAndMove(target, zoom: zoom);
+        }
+      }
+    }
+
+    try {
+      await controller.animateCamera(update);
+      _currentZoom = zoom;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _recoverMapAndMove(LatLng target, {required double zoom}) async {
+    if (!kIsWeb || _isRecoveringMap || !mounted || !_isValidLatLng(target)) {
+      return false;
+    }
+
+    _isRecoveringMap = true;
+    try {
+      _mapCreatedCompleter = Completer<void>();
+      _mapController = null;
+      _mapCreatedAt = null;
+
+      if (mounted) {
+        setState(() {
+          _mapGeneration += 1;
+          _currentCenter = target;
+          _currentZoom = zoom;
+        });
+      }
+
+      try {
+        await _mapCreatedCompleter.future.timeout(const Duration(seconds: 3));
+      } catch (_) {
+        return false;
+      }
+
+      final GoogleMapController? recoveredController =
+          await _waitForMapController();
+      if (recoveredController == null) {
+        return false;
+      }
+
+      try {
+        final CameraUpdate recoveredUpdate = CameraUpdate.newLatLngZoom(
+          LatLng(target.latitude, target.longitude),
+          zoom,
+        );
+        await recoveredController.moveCamera(recoveredUpdate);
+        _currentZoom = zoom;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    } finally {
+      _isRecoveringMap = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(LocaleKeys.pick_the_place.tr())),
@@ -486,12 +657,17 @@ class _PlacePickerBodyState extends State<PlacePickerBody> {
       children: <Widget>[
         // Full-screen map
         GoogleMap(
+          key: ValueKey<int>(_mapGeneration),
           initialCameraPosition: CameraPosition(
             target: _currentCenter,
-            zoom: _mapZoom,
+            zoom: _currentZoom,
           ),
           onMapCreated: (GoogleMapController controller) {
             _mapController = controller;
+            _mapCreatedAt = DateTime.now();
+            if (!_mapCreatedCompleter.isCompleted) {
+              _mapCreatedCompleter.complete();
+            }
           },
           onTap: _onMapTap,
           onCameraMoveStarted: _onCameraMoveStarted,
