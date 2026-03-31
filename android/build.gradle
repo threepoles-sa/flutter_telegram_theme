@@ -3,7 +3,6 @@ allprojects {
         google()
         mavenCentral()
 
-        
         def props = new Properties()
         File localPropertiesFile = new File(rootDir, 'local.properties')
         if (localPropertiesFile.exists()) {
@@ -22,13 +21,20 @@ allprojects {
         maven { url 'https://jitpack.io' }
         maven { url 'https://developer.huawei.com/repo/' }
     }
+
+    configurations.configureEach {
+        resolutionStrategy {
+            force "org.jetbrains.kotlin:kotlin-stdlib:2.1.10"
+            force "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.10"
+            force "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.10"
+        }
+    }
 }
 
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
     
-    // Only call evaluationDependsOn for non-app projects to avoid circular dependency
     if (project.name != "app") {
         project.evaluationDependsOn(":app")
     }
