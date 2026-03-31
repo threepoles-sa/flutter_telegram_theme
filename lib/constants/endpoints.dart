@@ -110,6 +110,8 @@ final class Endpoints {
 
   static const String financialReport = '/financialReports';
   static const String financialSummary = '$financialReport/salonSummary';
+  static const String customerPlatformStatistics =
+      '$financialReport/customerPlatform';
   static const String generalReport =
       '$financialReport/generalReports/financialManagement';
   static const String generalPurchasesReport =
@@ -118,9 +120,11 @@ final class Endpoints {
       '$financialReport/purchases/charts';
   static const String usersPurchases = '$financialReport/purchases/users';
   static const String revenueBarChartData =
-      '$financialReport/financialManagement/orders/charts';
+      '$financialReport/financialManagement/charts';
   static const String usersGeneralReports =
       '$financialReport/financialManagement/topSpecialists';
+  static const String usersSalonOrdersTotals =
+      '$financialReport/financialManagement/usersSalonOrdersTotals';
   static String campaignStats(String campaignId) =>
       '/salons/campaigns/$campaignId/statistics';
   static const String campaign = '/salons/campaigns';
@@ -135,4 +139,5 @@ final class Endpoints {
 
   static const String referralCodes = '/referralCodes';
   static const String trail = '/trial';
+  static const String siteStatistics = customerPlatformStatistics;
 }

@@ -179,18 +179,16 @@ class RevenuePoint extends Equatable {
 }
 
 class RevenueUserData extends Equatable {
-  final String name;
+  final User user;
   final List<RevenuePoint> series;
-  final String? avatarUrl;
   final bool isSalon;
 
   const RevenueUserData({
-    required this.name,
+    required this.user,
     required this.series,
-    this.avatarUrl,
     this.isSalon = false,
   });
 
   @override
-  List<Object?> get props => <Object?>[name, series, avatarUrl, isSalon];
+  List<Object?> get props => <Object?>[user, series, isSalon];
 }
