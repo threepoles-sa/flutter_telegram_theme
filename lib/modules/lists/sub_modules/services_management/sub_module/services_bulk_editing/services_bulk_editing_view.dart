@@ -97,9 +97,13 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
   // controllers to keep focus when content updates
   final Map<String, TextEditingController> _serviceNameControllers =
       <String, TextEditingController>{};
+  final Map<String, TextEditingController> _serviceDescriptionControllers =
+      <String, TextEditingController>{};
   final Map<String, TextEditingController> _servicePriceControllers =
       <String, TextEditingController>{};
   final Map<String, TextEditingController> _packageNameControllers =
+      <String, TextEditingController>{};
+  final Map<String, TextEditingController> _packageDescriptionControllers =
       <String, TextEditingController>{};
   final Map<String, TextEditingController> _packagePriceControllers =
       <String, TextEditingController>{};
@@ -118,6 +122,12 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
         ),
       );
 
+  TextEditingController _serviceDescriptionController(String id, String text) =>
+      _serviceDescriptionControllers.putIfAbsent(
+        id,
+        () => TextEditingController(text: text),
+      );
+
   TextEditingController _packageNameController(String id, String text) =>
       _packageNameControllers.putIfAbsent(
         id,
@@ -128,6 +138,12 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
       _packagePriceControllers.putIfAbsent(
         id,
         () => TextEditingController(text: value.toString()),
+      );
+
+  TextEditingController _packageDescriptionController(String id, String text) =>
+      _packageDescriptionControllers.putIfAbsent(
+        id,
+        () => TextEditingController(text: text),
       );
 
   @override
@@ -278,7 +294,15 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
     for (final TextEditingController c in _servicePriceControllers.values) {
       c.dispose();
     }
+    for (final TextEditingController c
+        in _serviceDescriptionControllers.values) {
+      c.dispose();
+    }
     for (final TextEditingController c in _packageNameControllers.values) {
+      c.dispose();
+    }
+    for (final TextEditingController c
+        in _packageDescriptionControllers.values) {
       c.dispose();
     }
     for (final TextEditingController c in _packagePriceControllers.values) {
@@ -292,6 +316,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
 
   void _removeServiceAt(String serviceId, int index) {
     _serviceNameControllers.remove(serviceId)?.dispose();
+    _serviceDescriptionControllers.remove(serviceId)?.dispose();
     _servicePriceControllers.remove(serviceId)?.dispose();
     _serviceItemKeys.remove(serviceId);
     _pickedServiceImages.remove(serviceId);
@@ -432,8 +457,11 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
   List<Service> _allServicesForPicker() =>
       (_cubit.state.serviceDrafts ?? const <BulkEditableService>[])
           .map(
-            (BulkEditableService draft) =>
-                draft.original.copyWith(name: draft.name, price: draft.price),
+            (BulkEditableService draft) => draft.original.copyWith(
+              name: draft.name,
+              description: draft.description,
+              price: draft.price,
+            ),
           )
           .toList();
 
@@ -590,26 +618,42 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       horizontal: 12,
                       vertical: 6,
                     ),
-                    child: Builder(
-                      builder: (BuildContext context) {
-                        ImageProvider? override;
-                        final PlatformFile? pf =
-                            _pickedServiceImages[service.id];
-                        if (pf != null) {
-                          override = kIsWeb
-                              ? MemoryImage(pf.bytes!)
-                              : FileImage(File(pf.path!));
-                        }
-                        return ServiceListTile(
-                          service: service.original.copyWith(
-                            name: service.name,
-                            price: service.price,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Builder(
+                          builder: (BuildContext context) {
+                            ImageProvider? override;
+                            final PlatformFile? pf =
+                                _pickedServiceImages[service.id];
+                            if (pf != null) {
+                              override = kIsWeb
+                                  ? MemoryImage(pf.bytes!)
+                                  : FileImage(File(pf.path!));
+                            }
+                            return ServiceListTile(
+                              service: service.original.copyWith(
+                                name: service.name,
+                                description: service.description,
+                                price: service.price,
+                              ),
+                              currency: widget.currency,
+                              removeBorder: true,
+                              imageOverride: override,
+                            );
+                          },
+                        ),
+                        if (service.description.trim().isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                            child: Text(
+                              service.description,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: kDarkWhiteColor500,
+                              ),
+                            ),
                           ),
-                          currency: widget.currency,
-                          removeBorder: true,
-                          imageOverride: override,
-                        );
-                      },
+                      ],
                     ),
                   ),
                 ),
@@ -645,6 +689,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               return ServiceListTile(
                                 service: servicesPackage.original.copyWith(
                                   name: servicesPackage.name,
+                                  description: servicesPackage.description,
                                   price: servicesPackage.price,
                                 ),
                                 currency: widget.currency,
@@ -653,6 +698,16 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               );
                             },
                           ),
+                          if (servicesPackage.description.trim().isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                              child: Text(
+                                servicesPackage.description,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
+                              ),
+                            ),
                           if (servicesPackage.services.isNotEmpty) ...<Widget>[
                             const Gap(8),
                             Align(
@@ -757,102 +812,138 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
               ),
               const Gap(12),
               Expanded(
-                child: Row(
-                  spacing: 8,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Column(
                   children: <Widget>[
-                    Expanded(
-                      flex: 6,
-                      child: BorderlessTextField(
-                        controller: _serviceNameController(
-                          service.id,
-                          service.name,
-                        ),
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w400,
-                        ),
-                        labelWidget: RichText(
-                          text: TextSpan(
-                            text: LocaleKeys.service_name.tr(),
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: kBlackColor900,
+                    Row(
+                      spacing: 8,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          flex: 6,
+                          child: BorderlessTextField(
+                            controller: _serviceNameController(
+                              service.id,
+                              service.name,
                             ),
-                            children: <TextSpan>[
-                              TextSpan(
-                                text: ' *',
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: kRedColor,
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w400,
+                            ),
+                            labelWidget: RichText(
+                              text: TextSpan(
+                                text: LocaleKeys.service_name.tr(),
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: kBlackColor900,
                                 ),
+                                children: <TextSpan>[
+                                  TextSpan(
+                                    text: ' *',
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kRedColor,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
+                            enabled: !disabled,
+                            onChanged: (String value) {
+                              if (!disabled) {
+                                _cubit.updateServiceDraft(index, name: value);
+                              }
+                            },
+                            validator: (String? value) =>
+                                FormValidator.required(
+                                  value,
+                                  LocaleKeys.enter_service_name.tr(),
+                                ),
                           ),
                         ),
-                        enabled: !disabled,
-                        onChanged: (String value) {
-                          if (!disabled) {
-                            _cubit.updateServiceDraft(index, name: value);
-                          }
-                        },
-                        validator: (String? value) => FormValidator.required(
-                          value,
-                          LocaleKeys.enter_service_name.tr(),
-                        ),
-                      ),
-                    ),
 
-                    Expanded(
-                      flex: 4,
-                      child: BorderlessTextField(
-                        controller: _servicePriceController(
-                          service.id,
-                          service.price,
-                        ),
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w400,
-                        ),
-                        labelWidget: RichText(
-                          text: TextSpan(
-                            text: LocaleKeys.price.tr(),
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: kBlackColor900,
+                        Expanded(
+                          flex: 4,
+                          child: BorderlessTextField(
+                            controller: _servicePriceController(
+                              service.id,
+                              service.price,
                             ),
-                            children: <TextSpan>[
-                              TextSpan(
-                                text: ' *',
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: kRedColor,
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w400,
+                            ),
+                            labelWidget: RichText(
+                              text: TextSpan(
+                                text: LocaleKeys.price.tr(),
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: kBlackColor900,
                                 ),
+                                children: <TextSpan>[
+                                  TextSpan(
+                                    text: ' *',
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kRedColor,
+                                    ),
+                                  ),
+                                ],
                               ),
+                            ),
+                            keyboardType: TextInputType.number,
+                            inputFormatters: <TextInputFormatter>[
+                              PriceInputFormatter(),
                             ],
+                            prefixWidget: Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                end: 12.0,
+                              ),
+                              child: MoneyText(
+                                currency: widget.currency,
+                                value: null,
+                                currencyStyle: textTheme.headlineLarge,
+                              ),
+                            ),
+                            enabled: !disabled,
+                            onChanged: (String value) {
+                              if (!disabled) {
+                                final double parsed =
+                                    double.tryParse(value) ?? 0;
+                                _cubit.updateServiceDraft(index, price: parsed);
+                              }
+                            },
+                            validator: (String? value) {
+                              logger.i(
+                                'Validating service price input: "$value"',
+                              );
+                              return FormValidator.required(
+                                value,
+                                LocaleKeys.please_enter_the_service_price.tr(),
+                              );
+                            },
                           ),
                         ),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: <TextInputFormatter>[
-                          PriceInputFormatter(),
-                        ],
-                        prefixWidget: Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 12.0),
-                          child: MoneyText(
-                            currency: widget.currency,
-                            value: null,
-                            currencyStyle: textTheme.headlineLarge,
-                          ),
-                        ),
-                        enabled: !disabled,
-                        onChanged: (String value) {
-                          if (!disabled) {
-                            final double parsed = double.tryParse(value) ?? 0;
-                            _cubit.updateServiceDraft(index, price: parsed);
-                          }
-                        },
-                        validator: (String? value) {
-                          logger.i('Validating service price input: "$value"');
-                          return FormValidator.required(
-                            value,
-                            LocaleKeys.please_enter_the_service_price.tr(),
-                          );
-                        },
+                      ],
+                    ),
+                    const Gap(8),
+                    BorderlessTextField(
+                      controller: _serviceDescriptionController(
+                        service.id,
+                        service.description,
                       ),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w400,
+                      ),
+                      labelWidget: Text(
+                        LocaleKeys.description.tr(),
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: kBlackColor900,
+                        ),
+                      ),
+                      enabled: !disabled,
+                      textInputAction: TextInputAction.newline,
+                      keyboardType: TextInputType.multiline,
+                      minLines: 3,
+                      maxLines: 6,
+                      onChanged: (String value) {
+                        if (!disabled) {
+                          _cubit.updateServiceDraft(index, description: value);
+                        }
+                      },
                     ),
                   ],
                 ),
@@ -1038,6 +1129,32 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                           ),
                         ),
                       ],
+                    ),
+                    const Gap(8),
+                    BorderlessTextField(
+                      controller: _packageDescriptionController(
+                        servicesPackage.id,
+                        servicesPackage.description,
+                      ),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w400,
+                      ),
+                      labelWidget: Text(
+                        LocaleKeys.description.tr(),
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: kBlackColor900,
+                        ),
+                      ),
+                      enabled: !disabled,
+                      textInputAction: TextInputAction.newline,
+                      keyboardType: TextInputType.multiline,
+                      minLines: 3,
+                      maxLines: 6,
+                      onChanged: (String value) {
+                        if (!disabled) {
+                          _cubit.updatePackageDraft(index, description: value);
+                        }
+                      },
                     ),
                     kGap14,
 

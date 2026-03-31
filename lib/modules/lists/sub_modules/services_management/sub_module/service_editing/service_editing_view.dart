@@ -63,9 +63,11 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   late final bool isSetupFlow = widget.isSetupFlow;
   PlatformFile? serviceImage;
   late final TextEditingController nameController;
+  late final TextEditingController descriptionController;
   late final TextEditingController priceController;
   final AppServices appServices = GetIt.I<AppServices>();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final FocusNode descriptionFocusNode = FocusNode();
   final FocusNode priceFocusNode = FocusNode();
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
@@ -81,7 +83,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   void _resetFormAndState(BuildContext context) {
     formKey.currentState?.reset();
     nameController.clear();
+    descriptionController.clear();
     priceController.clear();
+    descriptionFocusNode.unfocus();
     priceFocusNode.unfocus();
     setState(() {
       serviceImage = null;
@@ -159,6 +163,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   void initState() {
     super.initState();
     nameController = TextEditingController(text: widget.service?.name);
+    descriptionController = TextEditingController(
+      text: widget.service?.description,
+    );
     priceController = TextEditingController(
       text: widget.service?.price.toString(),
     );
@@ -167,6 +174,8 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   @override
   void dispose() {
     nameController.dispose();
+    descriptionController.dispose();
+    descriptionFocusNode.dispose();
     priceController.dispose();
     priceFocusNode.dispose();
     super.dispose();
@@ -203,6 +212,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                     apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                   ),
                   serviceType: widget.service?.name,
+                  description: widget.service?.description,
                   price: widget.service?.price,
                   isActive: widget.service?.isActive ?? true,
                   originalService: widget.service,
@@ -376,7 +386,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                           .setServiceName(value.trim()),
                                       onEditingComplete: () => FocusScope.of(
                                         context,
-                                      ).requestFocus(priceFocusNode),
+                                      ).requestFocus(descriptionFocusNode),
                                       suffixWidget: state.name.isBlank
                                           ? null
                                           : GestureDetector(
@@ -402,6 +412,72 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                             value,
                                             LocaleKeys.enter_service_name.tr(),
                                           ),
+                                    ),
+                              ),
+                        ),
+
+                        // Description
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child:
+                              BlocBuilder<
+                                ServiceEditingCubit,
+                                ServiceEditingState
+                              >(
+                                buildWhen:
+                                    (
+                                      ServiceEditingState previous,
+                                      ServiceEditingState current,
+                                    ) =>
+                                        previous.requestStatus !=
+                                            current.requestStatus ||
+                                        previous.description !=
+                                            current.description,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      ServiceEditingState state,
+                                    ) => BorderlessTextField(
+                                      controller: descriptionController,
+                                      focusNode: descriptionFocusNode,
+                                      enabled: !state.requestStatus.isLoading,
+                                      textInputAction: TextInputAction.newline,
+                                      keyboardType: TextInputType.multiline,
+                                      minLines: 3,
+                                      maxLines: 6,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      labelWidget: Text(
+                                        LocaleKeys.description.tr(),
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kBlackColor900,
+                                        ),
+                                      ),
+                                      onChanged: (String value) => context
+                                          .read<ServiceEditingCubit>()
+                                          .setDescription(value),
+                                      suffixWidget:
+                                          (state.description ?? '').isEmpty
+                                          ? null
+                                          : GestureDetector(
+                                              onTap: () {
+                                                if (state
+                                                    .requestStatus
+                                                    .isLoading) {
+                                                  return;
+                                                }
+
+                                                descriptionController.clear();
+                                                context
+                                                    .read<ServiceEditingCubit>()
+                                                    .setDescription('');
+                                              },
+                                              child: const Icon(
+                                                Icons.close,
+                                                color: kBlackColor,
+                                              ),
+                                            ),
                                     ),
                               ),
                         ),

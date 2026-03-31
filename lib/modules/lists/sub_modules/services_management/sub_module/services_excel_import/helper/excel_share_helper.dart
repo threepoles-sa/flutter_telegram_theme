@@ -126,6 +126,7 @@ class ExcelShareHelper {
         'type': 'services',
         'sheetName': LocaleKeys.services.tr(),
         'nameHeader': LocaleKeys.name.tr(),
+        'descriptionHeader': LocaleKeys.description.tr(),
         'priceHeader': LocaleKeys.price.tr(),
         'rows': services.map(_serializeService).toList(),
       };
@@ -138,16 +139,22 @@ class ExcelShareHelper {
     'servicesSheetName': LocaleKeys.services.tr(),
     'packageHeader': LocaleKeys.package.tr(),
     'nameHeader': LocaleKeys.name.tr(),
+    'descriptionHeader': LocaleKeys.description.tr(),
     'priceHeader': LocaleKeys.price.tr(),
     'rows': packages.map(_serializePackage).toList(),
   };
 
   static Map<String, dynamic> _serializeService(Service service) =>
-      <String, dynamic>{'name': service.name, 'price': service.price};
+      <String, dynamic>{
+        'name': service.name,
+        'description': service.description,
+        'price': service.price,
+      };
 
   static Map<String, dynamic> _serializePackage(ServicesPackage package) =>
       <String, dynamic>{
         'name': package.name,
+        'description': package.description,
         'price': package.price,
         'services': package.services.map(_serializeService).toList(),
       };

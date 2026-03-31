@@ -23,6 +23,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     required bool isActive,
     MultipartFile? image,
     String? serviceType,
+    String? description,
     double? price,
     Service? originalService,
   }) : super(
@@ -31,6 +32,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
            price: price,
            isActive: isActive,
            name: serviceType,
+           description: description,
            originalService: originalService,
          ),
        );
@@ -38,6 +40,9 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   void setImage(MultipartFile? image) => emit(state.copyWith(image: image));
 
   void setServiceName(String name) => emit(state.copyWith(name: name));
+
+  void setDescription(String description) =>
+      emit(state.copyWith(description: description));
 
   void setPrice(double price) => emit(state.copyWith(price: price));
 
@@ -54,6 +59,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
         price: null,
         isActive: true,
         name: '',
+        description: '',
         originalService: null,
       ),
     );
@@ -64,6 +70,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     Service newService = Service(
       id: 'id',
       name: state.name ?? '',
+      description: state.description?.trim(),
       price: state.price ?? 0,
       orderCount: 0,
       isActive: state.isActive,
@@ -117,6 +124,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     final Service newService = service.copyWith(
       name: state.name ?? '',
+      description: state.description?.trim(),
       price: state.price ?? 0,
       isActive: state.isActive,
     );
@@ -125,6 +133,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
         .updateService(
           serviceId: service.id,
           name: newService.name,
+          description: newService.description,
           price: newService.price,
           isActive: newService.isActive,
           image: state.image,

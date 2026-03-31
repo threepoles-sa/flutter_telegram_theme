@@ -94,7 +94,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
         .map((dynamic e) => e.toString())
         .toList();
 
-    final ({int name, int price}) detected = _detectColumns(
+    final ({int name, int? description, int price}) detected = _detectColumns(
       headers: headers,
       firstDataRow: rows.length > 1 ? rows[1] : null,
     );
@@ -106,6 +106,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
         headers: headers,
         rawRows: rows,
         nameColumnIndex: detected.name,
+        descriptionColumnIndex: detected.description ?? -1,
         priceColumnIndex: detected.price,
         startRowIndex: 1,
         isLoading: false,
@@ -116,6 +117,9 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
 
   void setNameColumn(int index) =>
       emit(state.copyWith(nameColumnIndex: index, clearError: true));
+
+  void setDescriptionColumn(int index) =>
+      emit(state.copyWith(descriptionColumnIndex: index, clearError: true));
 
   void setPriceColumn(int index) =>
       emit(state.copyWith(priceColumnIndex: index, clearError: true));
@@ -153,7 +157,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
   /// 1. Scan headers for keywords (name/price in English and Arabic).
   /// 2. Fall back to scanning the first data row for numeric content.
   /// 3. Last resort: name=0, price=1 (or 0 if only one column).
-  static ({int name, int price}) _detectColumns({
+  static ({int name, int? description, int price}) _detectColumns({
     required List<String> headers,
     List<dynamic>? firstDataRow,
   }) {
@@ -162,10 +166,16 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
       'name',
       'service',
       'item',
-      'description',
       'خدمة',
       'اسم',
+    ];
+    const List<String> descriptionKeywords = <String>[
+      'description',
+      'desc',
+      'details',
+      'notes',
       'وصف',
+      'تفاصيل',
     ];
     // Keywords that suggest a price column
     const List<String> priceKeywords = <String>[
@@ -180,6 +190,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     ];
 
     int? nameIdx;
+    int? descriptionIdx;
     int? priceIdx;
 
     for (int i = 0; i < headers.length; i++) {
@@ -188,6 +199,10 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
           nameKeywords.any((String k) => lower.contains(k))) {
         nameIdx = i;
       }
+      if (descriptionIdx == null &&
+          descriptionKeywords.any((String k) => lower.contains(k))) {
+        descriptionIdx = i;
+      }
       if (priceIdx == null &&
           priceKeywords.any((String k) => lower.contains(k))) {
         priceIdx = i;
@@ -195,16 +210,21 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     }
 
     // If header scan was inconclusive, use first data row to find a numeric column
-    if ((nameIdx == null || priceIdx == null) && firstDataRow != null) {
+    if ((nameIdx == null || priceIdx == null || descriptionIdx == null) &&
+        firstDataRow != null) {
       for (int i = 0; i < firstDataRow.length; i++) {
         final String cell = firstDataRow[i].toString().trim();
         final bool isNumeric = _extractPriceNullable(cell) != null;
         if (!isNumeric && nameIdx == null) {
           nameIdx = i; // first non-numeric → likely a name
+        } else if (!isNumeric && descriptionIdx == null && i != nameIdx) {
+          descriptionIdx = i; // next non-numeric → likely description
         } else if (isNumeric && priceIdx == null) {
           priceIdx = i; // first numeric → likely a price
         }
-        if (nameIdx != null && priceIdx != null) break;
+        if (nameIdx != null && priceIdx != null && descriptionIdx != null) {
+          break;
+        }
       }
     }
 
@@ -217,7 +237,11 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
       priceIdx = nameIdx == 0 ? (headers.length > 1 ? 1 : 0) : 0;
     }
 
-    return (name: nameIdx, price: priceIdx);
+    if (descriptionIdx == nameIdx || descriptionIdx == priceIdx) {
+      descriptionIdx = null;
+    }
+
+    return (name: nameIdx, description: descriptionIdx, price: priceIdx);
   }
 
   List<Service> parseServices() {
@@ -238,6 +262,13 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
                   : '')
               .toString()
               .trim();
+      final String description =
+          (state.descriptionColumnIndex >= 0 &&
+                      row.length > state.descriptionColumnIndex
+                  ? row[state.descriptionColumnIndex]
+                  : '')
+              .toString()
+              .trim();
       final double price = _extractPriceNullable(rawPrice) ?? 0.0;
 
       if (name.isNotEmpty) {
@@ -245,6 +276,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
           Service(
             id: 'excel_import_$i',
             name: name,
+            description: description.isEmpty ? null : description,
             price: price,
             orderCount: 0,
             isActive: true,
@@ -286,6 +318,13 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
                   : '')
               .toString()
               .trim();
+      final String description =
+          (state.descriptionColumnIndex >= 0 &&
+                      row.length > state.descriptionColumnIndex
+                  ? row[state.descriptionColumnIndex]
+                  : '')
+              .toString()
+              .trim();
       final double price = _extractPriceNullable(rawPrice) ?? 0.0;
 
       if (name.isNotEmpty) {
@@ -293,6 +332,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
           ServicesPackage(
             id: 'excel_import_$i',
             name: name,
+            description: description.isEmpty ? null : description,
             price: price,
             services: const <Service>[],
             orderCount: 0,
@@ -324,6 +364,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
   static Uint8List buildServicesXlsx(
     List<Service> services, {
     String nameHeader = 'Name',
+    String descriptionHeader = 'Description',
     String priceHeader = 'Price',
     String? sheetName,
   }) {
@@ -335,11 +376,13 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
 
     sheet.appendRow(<CellValue>[
       TextCellValue(nameHeader),
+      TextCellValue(descriptionHeader),
       TextCellValue(priceHeader),
     ]);
     for (final Service s in services) {
       sheet.appendRow(<CellValue>[
         TextCellValue(s.name),
+        TextCellValue(s.description ?? ''),
         DoubleCellValue(s.price),
       ]);
     }
@@ -352,6 +395,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     List<ServicesPackage> packages, {
     String packageHeader = 'Package',
     String nameHeader = 'Name',
+    String descriptionHeader = 'Description',
     String priceHeader = 'Price',
     String? packagesSheetName,
     String? servicesSheetName,
@@ -364,11 +408,13 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     );
     sheet.appendRow(<CellValue>[
       TextCellValue(nameHeader),
+      TextCellValue(descriptionHeader),
       TextCellValue(priceHeader),
     ]);
     for (final ServicesPackage p in packages) {
       sheet.appendRow(<CellValue>[
         TextCellValue(p.name),
+        TextCellValue(p.description ?? ''),
         DoubleCellValue(p.price),
       ]);
     }
@@ -378,6 +424,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     servicesSheet.appendRow(<CellValue>[
       TextCellValue(packageHeader),
       TextCellValue(nameHeader),
+      TextCellValue(descriptionHeader),
       TextCellValue(priceHeader),
     ]);
 
@@ -386,6 +433,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
         servicesSheet.appendRow(<CellValue>[
           TextCellValue(package.name),
           TextCellValue(service.name),
+          TextCellValue(service.description ?? ''),
           DoubleCellValue(service.price),
         ]);
       }

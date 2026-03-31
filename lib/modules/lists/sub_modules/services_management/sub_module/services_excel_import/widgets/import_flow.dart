@@ -16,11 +16,7 @@ class ImportFlow extends StatelessWidget {
   final String currency;
   final void Function(ServicesExcelImportCubit cubit) onImport;
 
-  const ImportFlow({
-    required this.currency,
-    required this.onImport,
-    super.key,
-  });
+  const ImportFlow({required this.currency, required this.onImport, super.key});
 
   @override
   Widget build(BuildContext context) =>
@@ -249,6 +245,11 @@ class _MapStep extends StatelessWidget {
               ),
             )
             .toList();
+        final List<DropdownMenuItem<int>> optionalColumnItems =
+            <DropdownMenuItem<int>>[
+              const DropdownMenuItem<int>(value: -1, child: Text('-')),
+              ...columnItems,
+            ];
 
         return Column(
           children: <Widget>[
@@ -316,6 +317,13 @@ class _MapStep extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       _ColumnDropdown(
+                        label: LocaleKeys.description.tr(),
+                        value: state.descriptionColumnIndex,
+                        items: optionalColumnItems,
+                        onChanged: cubit.setDescriptionColumn,
+                      ),
+                      const SizedBox(height: 10),
+                      _ColumnDropdown(
                         label: LocaleKeys.price_column.tr(),
                         value: state.priceColumnIndex,
                         items: columnItems,
@@ -354,6 +362,7 @@ class _MapStep extends StatelessWidget {
                               .take(3)
                               .toList(),
                           nameColumnIndex: state.nameColumnIndex,
+                          descriptionColumnIndex: state.descriptionColumnIndex,
                           priceColumnIndex: state.priceColumnIndex,
                         ),
                       ],
@@ -466,11 +475,13 @@ class _CounterWidget extends StatelessWidget {
 class _PreviewTable extends StatelessWidget {
   final List<List<dynamic>> rows;
   final int nameColumnIndex;
+  final int descriptionColumnIndex;
   final int priceColumnIndex;
 
   const _PreviewTable({
     required this.rows,
     required this.nameColumnIndex,
+    required this.descriptionColumnIndex,
     required this.priceColumnIndex,
   });
 
@@ -490,8 +501,9 @@ class _PreviewTable extends StatelessWidget {
         ),
         columnWidths: const <int, TableColumnWidth>{
           0: FlexColumnWidth(0.5),
-          1: FlexColumnWidth(2.0),
-          2: FlexColumnWidth(1.0),
+          1: FlexColumnWidth(1.6),
+          2: FlexColumnWidth(2.0),
+          3: FlexColumnWidth(1.0),
         },
         children: <TableRow>[
           TableRow(
@@ -500,6 +512,11 @@ class _PreviewTable extends StatelessWidget {
               _tableCell('#', textTheme, isHeader: true),
               _tableCell(
                 LocaleKeys.name_column.tr(),
+                textTheme,
+                isHeader: true,
+              ),
+              _tableCell(
+                LocaleKeys.description.tr(),
                 textTheme,
                 isHeader: true,
               ),
@@ -520,6 +537,13 @@ class _PreviewTable extends StatelessWidget {
                 _tableCell(
                   row.length > nameColumnIndex
                       ? row[nameColumnIndex].toString()
+                      : '',
+                  textTheme,
+                ),
+                _tableCell(
+                  descriptionColumnIndex >= 0 &&
+                          row.length > descriptionColumnIndex
+                      ? row[descriptionColumnIndex].toString()
                       : '',
                   textTheme,
                 ),

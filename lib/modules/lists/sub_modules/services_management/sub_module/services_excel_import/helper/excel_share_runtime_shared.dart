@@ -23,6 +23,7 @@ Uint8List _buildServicesXlsxFromPayload(Map<String, dynamic> payload) {
   return ServicesExcelImportCubit.buildServicesXlsx(
     services,
     nameHeader: payload['nameHeader'] as String? ?? 'Name',
+    descriptionHeader: payload['descriptionHeader'] as String? ?? 'Description',
     priceHeader: payload['priceHeader'] as String? ?? 'Price',
     sheetName: payload['sheetName'] as String?,
   );
@@ -38,6 +39,7 @@ Uint8List _buildPackagesXlsxFromPayload(Map<String, dynamic> payload) {
     packages,
     packageHeader: payload['packageHeader'] as String? ?? 'Package',
     nameHeader: payload['nameHeader'] as String? ?? 'Name',
+    descriptionHeader: payload['descriptionHeader'] as String? ?? 'Description',
     priceHeader: payload['priceHeader'] as String? ?? 'Price',
     packagesSheetName: payload['packagesSheetName'] as String?,
     servicesSheetName: payload['servicesSheetName'] as String?,
@@ -47,6 +49,7 @@ Uint8List _buildPackagesXlsxFromPayload(Map<String, dynamic> payload) {
 Service _serviceFromMap(Map<dynamic, dynamic> data) => Service(
   id: 'excel_export_service',
   name: data['name'] as String? ?? '',
+  description: data['description'] as String?,
   price: (data['price'] as num?)?.toDouble() ?? 0,
   orderCount: 0,
   isActive: true,
@@ -55,6 +58,7 @@ Service _serviceFromMap(Map<dynamic, dynamic> data) => Service(
 ServicesPackage _packageFromMap(Map<dynamic, dynamic> data) => ServicesPackage(
   id: 'excel_export_package',
   name: data['name'] as String? ?? '',
+  description: data['description'] as String?,
   price: (data['price'] as num?)?.toDouble() ?? 0,
   services: (data['services'] as List<dynamic>? ?? <dynamic>[])
       .cast<Map<dynamic, dynamic>>()

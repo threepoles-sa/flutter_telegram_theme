@@ -2,6 +2,7 @@ part of 'services_package_editing_cubit.dart';
 
 class ServicesPackageEditingState extends Equatable {
   final String? name;
+  final String? description;
 
   /// Image can be either [String] as url or [File].
   final MultipartFile? image;
@@ -17,6 +18,7 @@ class ServicesPackageEditingState extends Equatable {
 
   const ServicesPackageEditingState({
     this.name,
+    this.description,
     this.image,
     this.services,
     this.price,
@@ -27,22 +29,23 @@ class ServicesPackageEditingState extends Equatable {
 
   ServicesPackageEditingState copyWith({
     String? name,
+    String? description,
     MultipartFile? image,
     List<Service>? services,
     double? price,
     bool? isActive,
     RequestStatus? requestStatus,
     ServicesPackage? originalPackage,
-  }) =>
-      ServicesPackageEditingState(
-        name: name ?? this.name,
-        image: image ?? this.image,
-        services: services ?? this.services,
-        price: price ?? this.price,
-        isActive: isActive ?? this.isActive,
-        requestStatus: requestStatus ?? this.requestStatus,
-        originalPackage: originalPackage ?? this.originalPackage,
-      );
+  }) => ServicesPackageEditingState(
+    name: name ?? this.name,
+    description: description ?? this.description,
+    image: image ?? this.image,
+    services: services ?? this.services,
+    price: price ?? this.price,
+    isActive: isActive ?? this.isActive,
+    requestStatus: requestStatus ?? this.requestStatus,
+    originalPackage: originalPackage ?? this.originalPackage,
+  );
 
   bool get isThereAnyChanges {
     if (originalPackage == null) {
@@ -55,27 +58,33 @@ class ServicesPackageEditingState extends Equatable {
     }
 
     bool hasNameChanged = name != originalPackage!.name;
+    bool hasDescriptionChanged =
+        (description ?? '') != (originalPackage!.description ?? '');
     bool hasPriceChanged = price != originalPackage!.price;
     bool hasStatusChanged = isActive != originalPackage!.isActive;
     bool hasImageChanged = image != null;
 
     bool haveServicesChanged = false;
     if (services != null) {
-      List<String> currentServiceIds =
-          services!.map((Service service) => service.id).toList();
+      List<String> currentServiceIds = services!
+          .map((Service service) => service.id)
+          .toList();
       List<String> originalServiceIds = originalPackage!.services
           .map((Service service) => service.id)
           .toList();
 
       haveServicesChanged =
           currentServiceIds.length != originalServiceIds.length ||
-              currentServiceIds
-                  .any((String id) => !originalServiceIds.contains(id)) ||
-              originalServiceIds
-                  .any((String id) => !currentServiceIds.contains(id));
+          currentServiceIds.any(
+            (String id) => !originalServiceIds.contains(id),
+          ) ||
+          originalServiceIds.any(
+            (String id) => !currentServiceIds.contains(id),
+          );
     }
 
     return hasNameChanged ||
+        hasDescriptionChanged ||
         hasPriceChanged ||
         hasStatusChanged ||
         hasImageChanged ||
@@ -84,12 +93,13 @@ class ServicesPackageEditingState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        name,
-        image,
-        services,
-        price,
-        isActive,
-        requestStatus,
-        originalPackage,
-      ];
+    name,
+    description,
+    image,
+    services,
+    price,
+    isActive,
+    requestStatus,
+    originalPackage,
+  ];
 }

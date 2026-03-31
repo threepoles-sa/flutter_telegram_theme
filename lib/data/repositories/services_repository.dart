@@ -47,7 +47,7 @@ class ServicesRepository extends AbstractRepository {
               'price': service.price,
               'avg_time': service.time,
               'status': service.isActive ? 'active' : 'inactive',
-              'desc': 'desc',
+              'description': service.description?.trim(),
               if (image != null) 'image': image,
             }),
           )
@@ -88,7 +88,7 @@ class ServicesRepository extends AbstractRepository {
               'name': servicePackage.name,
               'packages_price': servicePackage.price,
               'status': 'active',
-              'desc': 'desc',
+              'description': servicePackage.description?.trim(),
               if (image != null) 'image': image,
             }),
           )
@@ -255,6 +255,7 @@ class ServicesRepository extends AbstractRepository {
   Future<Either<ApiException, Service>> updateService({
     required String serviceId,
     String? name,
+    String? description,
     double? price,
     bool? isActive,
     MultipartFile? image,
@@ -266,6 +267,7 @@ class ServicesRepository extends AbstractRepository {
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
+              if (description != null) 'description': description.trim(),
               if (price != null) 'price': price,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (image != null) 'image': image,
@@ -314,6 +316,7 @@ class ServicesRepository extends AbstractRepository {
   Future<Either<ApiException, ServicesPackage>> updateServicesPackage({
     required String servicesPackageId,
     String? name,
+    String? description,
     double? price,
     bool? isActive,
     // List<String>? newServicesIds,
@@ -328,6 +331,7 @@ class ServicesRepository extends AbstractRepository {
             endpoint: '$packagesEndpoint/$servicesPackageId',
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
+              if (description != null) 'description': description.trim(),
               if (price != null) 'packages_price': price,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (image != null) 'image': image,

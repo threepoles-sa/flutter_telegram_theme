@@ -4,6 +4,7 @@ class ServiceEditingState extends Equatable {
   /// Image can be either [String] as url or [File].
   final MultipartFile? image;
   final String? name;
+  final String? description;
   final double? price;
 
   /// Represents the status of the service, if it's active or not.
@@ -21,6 +22,7 @@ class ServiceEditingState extends Equatable {
     this.price,
     this.isActive = true,
     this.name,
+    this.description,
     this.requestStatus = RequestStatus.initial,
     this.originalService,
     this.selectedPlaceholderKey,
@@ -29,6 +31,7 @@ class ServiceEditingState extends Equatable {
   ServiceEditingState copyWith({
     MultipartFile? image,
     String? name,
+    String? description,
     double? price,
     bool? isActive,
     RequestStatus? requestStatus,
@@ -37,6 +40,7 @@ class ServiceEditingState extends Equatable {
   }) => ServiceEditingState(
     image: image ?? this.image,
     name: name ?? this.name,
+    description: description ?? this.description,
     price: price ?? this.price,
     isActive: isActive ?? this.isActive,
     requestStatus: requestStatus ?? this.requestStatus,
@@ -51,11 +55,14 @@ class ServiceEditingState extends Equatable {
     }
 
     bool hasNameChanged = name != originalService!.name;
+    bool hasDescriptionChanged =
+        (description ?? '') != (originalService!.description ?? '');
     bool hasPriceChanged = price != originalService!.price;
     bool hasStatusChanged = isActive != originalService!.isActive;
     bool hasImageChanged = image != null;
 
     return hasNameChanged ||
+        hasDescriptionChanged ||
         hasPriceChanged ||
         hasStatusChanged ||
         hasImageChanged;
@@ -65,6 +72,7 @@ class ServiceEditingState extends Equatable {
   List<Object?> get props => <Object?>[
     image,
     name,
+    description,
     price,
     isActive,
     requestStatus,

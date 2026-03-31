@@ -17,6 +17,7 @@ part 'services_bulk_editing_state.dart';
 class BulkEditableService extends Equatable {
   final Service original;
   final String name;
+  final String description;
   final double price;
   final bool isActive;
   final MultipartFile? image;
@@ -29,6 +30,7 @@ class BulkEditableService extends Equatable {
   const BulkEditableService({
     required this.original,
     required this.name,
+    required this.description,
     required this.price,
     required this.isActive,
     this.image,
@@ -39,6 +41,7 @@ class BulkEditableService extends Equatable {
       BulkEditableService(
         original: service,
         name: service.name,
+        description: service.description ?? '',
         price: service.price,
         isActive: service.isActive,
         image: null,
@@ -48,6 +51,7 @@ class BulkEditableService extends Equatable {
       BulkEditableService(
         original: service,
         name: service.name,
+        description: service.description ?? '',
         price: service.price,
         isActive: service.isActive,
         isNew: true,
@@ -58,18 +62,21 @@ class BulkEditableService extends Equatable {
   bool get isChanged =>
       isNew ||
       name.trim() != original.name.trim() ||
+      description.trim() != (original.description ?? '').trim() ||
       price != original.price ||
       isActive != original.isActive ||
       image != null;
 
   BulkEditableService copyWith({
     String? name,
+    String? description,
     double? price,
     bool? isActive,
     MultipartFile? image,
   }) => BulkEditableService(
     original: original,
     name: name ?? this.name,
+    description: description ?? this.description,
     price: price ?? this.price,
     isActive: isActive ?? this.isActive,
     image: image ?? this.image,
@@ -80,6 +87,7 @@ class BulkEditableService extends Equatable {
   List<Object?> get props => <Object?>[
     original,
     name,
+    description,
     price,
     isActive,
     image,
@@ -90,6 +98,7 @@ class BulkEditableService extends Equatable {
 class BulkEditablePackage extends Equatable {
   final ServicesPackage original;
   final String name;
+  final String description;
   final double price;
   final List<Service> services;
   final bool isActive;
@@ -103,6 +112,7 @@ class BulkEditablePackage extends Equatable {
   const BulkEditablePackage({
     required this.original,
     required this.name,
+    required this.description,
     required this.price,
     required this.services,
     required this.isActive,
@@ -114,6 +124,7 @@ class BulkEditablePackage extends Equatable {
       BulkEditablePackage(
         original: servicesPackage,
         name: servicesPackage.name,
+        description: servicesPackage.description ?? '',
         price: servicesPackage.price,
         services: servicesPackage.services,
         isActive: servicesPackage.isActive,
@@ -124,6 +135,7 @@ class BulkEditablePackage extends Equatable {
       BulkEditablePackage(
         original: servicesPackage,
         name: servicesPackage.name,
+        description: servicesPackage.description ?? '',
         price: servicesPackage.price,
         services: servicesPackage.services,
         isActive: servicesPackage.isActive,
@@ -146,6 +158,7 @@ class BulkEditablePackage extends Equatable {
   bool get isChanged =>
       isNew ||
       name.trim() != original.name.trim() ||
+      description.trim() != (original.description ?? '').trim() ||
       price != original.price ||
       didServicesChange ||
       isActive != original.isActive ||
@@ -153,6 +166,7 @@ class BulkEditablePackage extends Equatable {
 
   BulkEditablePackage copyWith({
     String? name,
+    String? description,
     double? price,
     List<Service>? services,
     bool? isActive,
@@ -160,6 +174,7 @@ class BulkEditablePackage extends Equatable {
   }) => BulkEditablePackage(
     original: original,
     name: name ?? this.name,
+    description: description ?? this.description,
     price: price ?? this.price,
     services: services ?? this.services,
     isActive: isActive ?? this.isActive,
@@ -171,6 +186,7 @@ class BulkEditablePackage extends Equatable {
   List<Object?> get props => <Object?>[
     original,
     name,
+    description,
     price,
     services,
     isActive,
@@ -340,6 +356,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                   _servicesRepository.createService(
                     service: service.original.copyWith(
                       name: service.name.trim(),
+                      description: service.description.trim(),
                       price: service.price,
                     ),
                     image: service.image,
@@ -350,6 +367,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                   _servicesRepository.updateService(
                     serviceId: service.id,
                     name: service.name.trim(),
+                    description: service.description.trim(),
                     price: service.price,
                     isActive: service.isActive,
                     image: service.image,
@@ -361,6 +379,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                     servicePackage: ServicesPackage(
                       id: p.id,
                       name: p.name.trim(),
+                      description: p.description.trim(),
                       price: p.price,
                       services: p.services,
                       orderCount: 0,
@@ -373,6 +392,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                   _servicesRepository.updateServicesPackage(
                     servicesPackageId: servicesPackage.id,
                     name: servicesPackage.name.trim(),
+                    description: servicesPackage.description.trim(),
                     price: servicesPackage.price,
                     isActive: servicesPackage.isActive,
                     newServicesIds: servicesPackage.didServicesChange
@@ -428,6 +448,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
   void updateServiceDraft(
     int index, {
     String? name,
+    String? description,
     double? price,
     bool? isActive,
     MultipartFile? image,
@@ -441,6 +462,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     );
     drafts[index] = drafts[index].copyWith(
       name: name,
+      description: description,
       price: price,
       isActive: isActive,
       image: image,
@@ -462,6 +484,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
   void updatePackageDraft(
     int index, {
     String? name,
+    String? description,
     double? price,
     List<Service>? services,
     bool? isActive,
@@ -476,6 +499,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     );
     drafts[index] = drafts[index].copyWith(
       name: name,
+      description: description,
       price: price,
       services: services,
       isActive: isActive,
