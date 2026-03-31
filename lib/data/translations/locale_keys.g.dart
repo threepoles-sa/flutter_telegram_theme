@@ -272,6 +272,8 @@ abstract class LocaleKeys {
   static const fail_to_book_an_appointment = 'fail_to_book_an_appointment';
   static const you_have_to_add_at_least_service =
       'you_have_to_add_at_least_service';
+  static const you_have_to_add_at_least_service_to_package =
+      'you_have_to_add_at_least_service_to_package';
   static const you_have_to_add_at_least_specialist =
       'you_have_to_add_at_least_specialist';
   static const this_place_doesnt_have_opening_hours =

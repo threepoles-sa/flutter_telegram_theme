@@ -256,6 +256,7 @@
   "fail_to_book_an_appointment": "Randevu oluşturulamadı",
   "the_services": "Hizmetler",
   "you_have_to_add_at_least_service": "Salonunuza en az 1 hizmet eklemelisiniz",
+  "you_have_to_add_at_least_service_to_package": "Pakete en az 1 hizmet eklemelisiniz",
   "you_have_to_add_at_least_specialist": "Salonunuza en az 1 uzman eklemelisiniz",
   "this_place_doesnt_have_opening_hours": "Bu yerin çalışma saatleri yok",
   "successfully_confirmed": "Başarıyla Onaylandı",

@@ -28,6 +28,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
       final FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: <String>['xlsx', 'csv', 'tsv'],
+        allowMultiple: false,
         withData: true,
       );
 

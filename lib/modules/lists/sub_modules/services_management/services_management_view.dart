@@ -283,20 +283,24 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                               BuildContext context,
                               Tuple2<List<Service>, List<ServicesPackage>>
                               lists,
-                            ) => IconButton(
-                              onPressed: () => CustomBottomSheet.show(
-                                context,
-                                title: LocaleKeys.import_from_excel.tr(),
-                                height: 460,
-                                widget: (BuildContext sheetContext) =>
-                                    ServicesExcelImportSheet(
-                                      currency: currencyCode,
-                                      currentServices: lists.value1,
-                                      currentPackages: lists.value2,
-                                      onServicesImported:
-                                          (List<Service> services) {
-                                            Navigator.of(sheetContext).pop();
-                                            appRouter.push(
+                            ) => Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                end: 12,
+                              ),
+                              child: IconButton(
+                                onPressed: () => CustomBottomSheet.show(
+                                  context,
+                                  title: LocaleKeys.options.tr(),
+                                  height: 460,
+                                  widget: (BuildContext sheetContext) =>
+                                      ServicesExcelImportSheet(
+                                        currency: currencyCode,
+                                        currentServices: lists.value1,
+                                        currentPackages: lists.value2,
+                                        onServicesImported:
+                                            (
+                                              List<Service> services,
+                                            ) => appRouter.push(
                                               ServicesBulkEditingRoute(
                                                 currency: currencyCode,
                                                 initialServices: services,
@@ -313,12 +317,11 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                       ?.call();
                                                 },
                                               ),
-                                            );
-                                          },
-                                      onPackagesImported:
-                                          (List<ServicesPackage> packages) {
-                                            Navigator.of(sheetContext).pop();
-                                            appRouter.push(
+                                            ),
+                                        onPackagesImported:
+                                            (
+                                              List<ServicesPackage> packages,
+                                            ) => appRouter.push(
                                               ServicesBulkEditingRoute(
                                                 currency: currencyCode,
                                                 initialPackages: packages,
@@ -335,11 +338,11 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                       ?.call();
                                                 },
                                               ),
-                                            );
-                                          },
-                                    ),
+                                            ),
+                                      ),
+                                ),
+                                icon: const Icon(Icons.more_vert_rounded),
                               ),
-                              icon: const Icon(Icons.upload_file_outlined),
                             ),
                       );
                     },
@@ -716,7 +719,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
   }
 
   void _triggerRefresh() {
-    final UserPreferences userPreferences = GetIt.I<UserSettingsCubit>().state.userPreferences;
+    final UserPreferences userPreferences =
+        GetIt.I<UserSettingsCubit>().state.userPreferences;
     GetIt.I<ServicesManagementCubit>().getAllServices(userPreferences);
   }
 }

@@ -254,6 +254,7 @@
   "message": "رسالة",
   "fail_to_book_an_appointment": "فشل في حجز الموعد",
   "you_have_to_add_at_least_service": "يجب عليك إضافة خدمة واحدة على الأقل إلى صالونك",
+  "you_have_to_add_at_least_service_to_package": "يجب عليك إضافة خدمة واحدة على الأقل إلى الباقة",
   "you_have_to_add_at_least_specialist": "يجب عليك إضافة أخصائي واحد على الأقل إلى صالونك",
   "this_place_doesnt_have_opening_hours": "هذا المكان لا يملك ساعات عمل",
   "successfully_confirmed": "تم التأكيد بنجاح",
