@@ -526,6 +526,72 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                               ),
                         ),
 
+                        // Description
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child:
+                              BlocBuilder<
+                                ServiceEditingCubit,
+                                ServiceEditingState
+                              >(
+                                buildWhen:
+                                    (
+                                      ServiceEditingState previous,
+                                      ServiceEditingState current,
+                                    ) =>
+                                        previous.requestStatus !=
+                                            current.requestStatus ||
+                                        previous.description !=
+                                            current.description,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      ServiceEditingState state,
+                                    ) => BorderlessTextField(
+                                      controller: descriptionController,
+                                      focusNode: descriptionFocusNode,
+                                      enabled: !state.requestStatus.isLoading,
+                                      textInputAction: TextInputAction.newline,
+                                      keyboardType: TextInputType.multiline,
+                                      minLines: 3,
+                                      maxLines: 6,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      labelWidget: Text(
+                                        LocaleKeys.service_description.tr(),
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kBlackColor900,
+                                        ),
+                                      ),
+                                      onChanged: (String value) => context
+                                          .read<ServiceEditingCubit>()
+                                          .setDescription(value),
+                                      suffixWidget:
+                                          (state.description ?? '').isEmpty
+                                          ? null
+                                          : GestureDetector(
+                                              onTap: () {
+                                                if (state
+                                                    .requestStatus
+                                                    .isLoading) {
+                                                  return;
+                                                }
+
+                                                descriptionController.clear();
+                                                context
+                                                    .read<ServiceEditingCubit>()
+                                                    .setDescription('');
+                                              },
+                                              child: const Icon(
+                                                Icons.close,
+                                                color: kBlackColor,
+                                              ),
+                                            ),
+                                    ),
+                              ),
+                        ),
+
                         // Price
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -812,72 +878,6 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                               );
                             },
                           ),
-
-                        // Description
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child:
-                              BlocBuilder<
-                                ServiceEditingCubit,
-                                ServiceEditingState
-                              >(
-                                buildWhen:
-                                    (
-                                      ServiceEditingState previous,
-                                      ServiceEditingState current,
-                                    ) =>
-                                        previous.requestStatus !=
-                                            current.requestStatus ||
-                                        previous.description !=
-                                            current.description,
-                                builder:
-                                    (
-                                      BuildContext context,
-                                      ServiceEditingState state,
-                                    ) => BorderlessTextField(
-                                      controller: descriptionController,
-                                      focusNode: descriptionFocusNode,
-                                      enabled: !state.requestStatus.isLoading,
-                                      textInputAction: TextInputAction.newline,
-                                      keyboardType: TextInputType.multiline,
-                                      minLines: 3,
-                                      maxLines: 6,
-                                      style: textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                      labelWidget: Text(
-                                        LocaleKeys.service_description.tr(),
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          color: kBlackColor900,
-                                        ),
-                                      ),
-                                      onChanged: (String value) => context
-                                          .read<ServiceEditingCubit>()
-                                          .setDescription(value),
-                                      suffixWidget:
-                                          (state.description ?? '').isEmpty
-                                          ? null
-                                          : GestureDetector(
-                                              onTap: () {
-                                                if (state
-                                                    .requestStatus
-                                                    .isLoading) {
-                                                  return;
-                                                }
-
-                                                descriptionController.clear();
-                                                context
-                                                    .read<ServiceEditingCubit>()
-                                                    .setDescription('');
-                                              },
-                                              child: const Icon(
-                                                Icons.close,
-                                                color: kBlackColor,
-                                              ),
-                                            ),
-                                    ),
-                              ),
-                        ),
                       ],
                     ),
                   ),

@@ -2294,7 +2294,7 @@ packages:
     source: hosted
     version: "1.4.1"
   retrofit:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       name: retrofit
       sha256: "7d78824afa6eeeaf6ac58220910ee7a97597b39e93360d4bda230b7c6df45089"

@@ -206,6 +206,7 @@ dependency_overrides:
       ref: feat/enableEditingInMiddle
   freezed_annotation: ^3.0.0
   flutter_secure_storage: ^10.0.0
+  retrofit: 4.9.0
 
 flutter_launcher_icons:
   android: true
