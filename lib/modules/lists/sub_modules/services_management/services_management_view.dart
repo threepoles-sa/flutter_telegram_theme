@@ -290,8 +290,14 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                               child: IconButton(
                                 onPressed: () => CustomBottomSheet.show(
                                   context,
-                                  title: LocaleKeys.options.tr(),
-                                  height: 460,
+                                  titleWidget: Text(
+                                    LocaleKeys.options.tr(),
+                                    style: const TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  height: 480,
                                   widget: (BuildContext sheetContext) =>
                                       ServicesExcelImportSheet(
                                         currency: currencyCode,

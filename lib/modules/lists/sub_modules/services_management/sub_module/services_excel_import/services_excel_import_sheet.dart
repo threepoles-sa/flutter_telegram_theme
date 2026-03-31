@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -110,13 +111,12 @@ class _ServicesExcelImportSheetView extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
+      kGap15,
+
       // Title — Services
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          LocaleKeys.services.tr(),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+      Text(
+        LocaleKeys.services.tr(),
+        style: Theme.of(context).textTheme.titleLarge,
       ),
       Column(
         children: <Widget>[
@@ -178,13 +178,11 @@ class _ServicesExcelImportSheetView extends StatelessWidget {
       ),
 
       // Title — Packages
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          LocaleKeys.services_packages.tr(),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+      Text(
+        LocaleKeys.services_packages.tr(),
+        style: Theme.of(context).textTheme.titleLarge,
       ),
+
       Column(
         children: <Widget>[
           // Packages: Export
