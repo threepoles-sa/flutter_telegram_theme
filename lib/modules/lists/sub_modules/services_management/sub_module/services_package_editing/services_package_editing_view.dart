@@ -541,7 +541,7 @@ class _ServicesPackageEditingViewState
                                                 ),
                                             labelWidget: RichText(
                                               text: TextSpan(
-                                                text: LocaleKeys.service_time
+                                                text: LocaleKeys.package_time
                                                     .tr(),
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
@@ -596,6 +596,83 @@ class _ServicesPackageEditingViewState
                                             },
                                           );
                                         },
+                                  ),
+                            ),
+
+                            // Description
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8.0,
+                              ),
+                              child:
+                                  BlocBuilder<
+                                    ServicesPackageEditingCubit,
+                                    ServicesPackageEditingState
+                                  >(
+                                    buildWhen:
+                                        (
+                                          ServicesPackageEditingState previous,
+                                          ServicesPackageEditingState current,
+                                        ) =>
+                                            previous.requestStatus !=
+                                                current.requestStatus ||
+                                            previous.description !=
+                                                current.description,
+                                    builder:
+                                        (
+                                          BuildContext context,
+                                          ServicesPackageEditingState state,
+                                        ) => BorderlessTextField(
+                                          controller: descriptionController,
+                                          focusNode: descriptionFocusNode,
+                                          enabled:
+                                              !state.requestStatus.isLoading,
+                                          textInputAction:
+                                              TextInputAction.newline,
+                                          keyboardType: TextInputType.multiline,
+                                          minLines: 3,
+                                          maxLines: 6,
+                                          style: textTheme.titleMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                          labelWidget: Text(
+                                            LocaleKeys.package_description.tr(),
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(
+                                                  color: kBlackColor900,
+                                                ),
+                                          ),
+                                          onChanged: (String value) => context
+                                              .read<
+                                                ServicesPackageEditingCubit
+                                              >()
+                                              .setDescription(value),
+                                          suffixWidget:
+                                              (state.description ?? '').isEmpty
+                                              ? null
+                                              : GestureDetector(
+                                                  onTap: () {
+                                                    if (state
+                                                        .requestStatus
+                                                        .isLoading) {
+                                                      return;
+                                                    }
+
+                                                    descriptionController
+                                                        .clear();
+                                                    context
+                                                        .read<
+                                                          ServicesPackageEditingCubit
+                                                        >()
+                                                        .setDescription('');
+                                                  },
+                                                  child: const Icon(
+                                                    Icons.close,
+                                                    color: kBlackColor,
+                                                  ),
+                                                ),
+                                        ),
                                   ),
                             ),
 
@@ -1202,83 +1279,6 @@ class _ServicesPackageEditingViewState
                                         ),
                                       ],
                                     ),
-                                  ),
-                            ),
-
-                            // Description
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 8.0,
-                              ),
-                              child:
-                                  BlocBuilder<
-                                    ServicesPackageEditingCubit,
-                                    ServicesPackageEditingState
-                                  >(
-                                    buildWhen:
-                                        (
-                                          ServicesPackageEditingState previous,
-                                          ServicesPackageEditingState current,
-                                        ) =>
-                                            previous.requestStatus !=
-                                                current.requestStatus ||
-                                            previous.description !=
-                                                current.description,
-                                    builder:
-                                        (
-                                          BuildContext context,
-                                          ServicesPackageEditingState state,
-                                        ) => BorderlessTextField(
-                                          controller: descriptionController,
-                                          focusNode: descriptionFocusNode,
-                                          enabled:
-                                              !state.requestStatus.isLoading,
-                                          textInputAction:
-                                              TextInputAction.newline,
-                                          keyboardType: TextInputType.multiline,
-                                          minLines: 3,
-                                          maxLines: 6,
-                                          style: textTheme.titleMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                          labelWidget: Text(
-                                            LocaleKeys.service_description.tr(),
-                                            style: textTheme.bodyLarge
-                                                ?.copyWith(
-                                                  color: kBlackColor900,
-                                                ),
-                                          ),
-                                          onChanged: (String value) => context
-                                              .read<
-                                                ServicesPackageEditingCubit
-                                              >()
-                                              .setDescription(value),
-                                          suffixWidget:
-                                              (state.description ?? '').isEmpty
-                                              ? null
-                                              : GestureDetector(
-                                                  onTap: () {
-                                                    if (state
-                                                        .requestStatus
-                                                        .isLoading) {
-                                                      return;
-                                                    }
-
-                                                    descriptionController
-                                                        .clear();
-                                                    context
-                                                        .read<
-                                                          ServicesPackageEditingCubit
-                                                        >()
-                                                        .setDescription('');
-                                                  },
-                                                  child: const Icon(
-                                                    Icons.close,
-                                                    color: kBlackColor,
-                                                  ),
-                                                ),
-                                        ),
                                   ),
                             ),
                           ],

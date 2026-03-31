@@ -383,6 +383,8 @@
   "enter_ar_package_name": "Ilagay ang pangalan ng package sa Arabic",
   "enter_en_package_name": "Ilagay ang pangalan ng package sa English",
   "enter_total_group_services_price": "Ilagay ang presyo ng package",
+  "package_time": "Oras ng pakete",
+  "package_description": "Paglalarawan ng pakete",
   "services_package_created_successfully": "Matagumpay na nagawa ang pakete ng mga serbisyo",
   "service_created_successfully": "Matagumpay na nagawa ang serbisyo",
   "you_should_complete_new_package_info": "Dapat mong kumpletuhin ang impormasyon ng bagong package",

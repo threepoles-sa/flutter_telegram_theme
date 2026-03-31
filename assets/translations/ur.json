@@ -382,6 +382,8 @@
   "enter_ar_package_name": "عربی میں پیکیج کا نام درج کریں",
   "enter_en_package_name": "انگریزی میں پیکیج کا نام درج کریں",
   "enter_total_group_services_price": "پیکیج کی قیمت درج کریں",
+  "package_time": "پیکیج کا وقت",
+  "package_description": "پیکیج کی تفصیل",
   "services_package_created_successfully": "سروسز پیکیج کامیابی سے بن گیا۔",
   "service_created_successfully": "سروس کامیابی سے بن گئی۔",
   "you_should_complete_new_package_info": "آپ کو نئے پیکیج کی معلومات مکمل کرنی ہوگی۔",

@@ -380,6 +380,8 @@
   "enter_ar_package_name": "أدخل اسم الباقة باللغة العربية",
   "enter_en_package_name": "أدخل اسم الباقة باللغة الأنجليزية",
   "enter_total_group_services_price": "ادخل سعر الباقة",
+  "package_time": "وقت الباقة",
+  "package_description": "وصف الباقة",
   "services_package_created_successfully": "تم إنشاء حزمة الخدمات بنجاح",
   "service_created_successfully": "تم إنشاء الخدمة بنجاح",
   "you_should_complete_new_package_info": "يجب عليك إكمال معلومات الباقة الجديدة",

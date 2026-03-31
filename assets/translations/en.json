@@ -380,6 +380,8 @@
   "enter_ar_package_name": "Enter the package name in Arabic",
   "enter_en_package_name": "Enter the package name in English",
   "enter_total_group_services_price": "Enter the package price",
+  "package_time": "Package time",
+  "package_description": "Package description",
   "services_package_created_successfully": "Services package created successfully",
   "service_created_successfully": "Service created successfully",
   "you_should_complete_new_package_info": "You must complete the new package information",

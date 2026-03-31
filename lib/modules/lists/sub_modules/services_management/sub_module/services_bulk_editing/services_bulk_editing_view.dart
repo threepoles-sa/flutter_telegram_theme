@@ -1198,7 +1198,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             ),
                             labelWidget: RichText(
                               text: TextSpan(
-                                text: LocaleKeys.service_time.tr(),
+                                text: LocaleKeys.package_time.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
                                 ),
@@ -1314,7 +1314,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                         fontWeight: FontWeight.w400,
                       ),
                       labelWidget: Text(
-                        LocaleKeys.service_description.tr(),
+                        LocaleKeys.package_description.tr(),
                         style: textTheme.bodyLarge?.copyWith(
                           color: kBlackColor900,
                         ),
