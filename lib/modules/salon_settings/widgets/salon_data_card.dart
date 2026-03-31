@@ -9,8 +9,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/dialog_helper.dart';
@@ -229,14 +231,12 @@ class _SalonLogoSection extends StatelessWidget {
                 (FilePickerResult? result) async {
                   PlatformFile? pickedFile = result?.files.first;
                   if (pickedFile != null) {
-                    if (!kIsWeb) {
-                      final PlatformFile? compressed =
-                          await DeviceHelper.compressImage(
-                            imageFile: pickedFile.xFile,
-                            quality: 60,
-                          );
-                      pickedFile = compressed ?? pickedFile;
-                    }
+                    final PlatformFile? compressed =
+                        await GetIt.I<ImageCompressionService>().compressImage(
+                          platformFile: pickedFile,
+                          quality: 60,
+                        );
+                    pickedFile = compressed ?? pickedFile;
                     if (context.mounted) {
                       context.read<AccountInformationCubit>().imageChanged(
                         pickedFile,
@@ -426,90 +426,89 @@ class _SalonCommercialRegisterPicker extends StatelessWidget {
   final TextEditingController crNameController;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<AccountInformationCubit, AccountInformationState>(
-        buildWhen:
-            (AccountInformationState prev, AccountInformationState curr) =>
-                prev.commercialRegister != curr.commercialRegister ||
-                prev.requestStatus != curr.requestStatus,
-        builder: (BuildContext context, AccountInformationState state) {
-          final TextTheme textTheme = Theme.of(context).textTheme;
-          final dynamic cr = state.commercialRegister;
-          final String? crUrl = state.salon?.commercialRegisterUrl;
-          final String? crNameResolved =
-              state.commercialRegister?.path?.getFileNameFromUrl ??
-              crUrl?.getFileNameFromUrl;
-          final bool isPhoto = crNameResolved?.isImage ?? false;
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<AccountInformationCubit, AccountInformationState>(
+    buildWhen: (AccountInformationState prev, AccountInformationState curr) =>
+        prev.commercialRegister != curr.commercialRegister ||
+        prev.requestStatus != curr.requestStatus,
+    builder: (BuildContext context, AccountInformationState state) {
+      final TextTheme textTheme = Theme.of(context).textTheme;
+      final dynamic cr = state.commercialRegister;
+      final String? crUrl = state.salon?.commercialRegisterUrl;
+      final String? crNameResolved =
+          state.commercialRegister?.path?.getFileNameFromUrl ??
+          crUrl?.getFileNameFromUrl;
+      final bool isPhoto = crNameResolved?.isImage ?? false;
 
-          WidgetsBinding.instance.addPostFrameCallback(
-            (_) => crNameController.text = crNameResolved ?? '',
-          );
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => crNameController.text = crNameResolved ?? '',
+      );
 
-          return GestureDetector(
-            onTap: () async {
-              if (state.requestStatus.isLoading) return;
-              DeviceHelper.pickFile(
-                type: FileType.custom,
-                allowedExtensions: <String>['pdf', 'jpg', 'png'],
-              ).then(
-                (Either<String, FilePickerResult?> value) => value.fold(
-                  (String error) =>
-                      CustomSnackBar.error(context, message: error),
-                  (FilePickerResult? result) async {
-                    PlatformFile? pickedFile = result?.files.first;
-                    // PDF files are not compressed; images are.
-                    final bool picked = pickedFile?.extension != 'pdf';
-                    if (picked && pickedFile != null && !kIsWeb) {
-                      final PlatformFile? compressed =
-                          await DeviceHelper.compressImage(
-                            imageFile: pickedFile.xFile,
-                            quality: 60,
-                          );
-                      if (compressed != null) pickedFile = compressed;
-                    }
-                    if (pickedFile != null && context.mounted) {
-                      context
-                          .read<AccountInformationCubit>()
-                          .commercialRegisterChanged(pickedFile, picked);
-                    }
-                  },
-                ),
-              );
-            },
-            child: Hero(
-              tag: 'cr_salon_data_card',
-              flightShuttleBuilder: kFlightShuttleBuilder,
-              createRectTween: (Rect? begin, Rect? end) =>
-                  CustomRectTween(begin: begin, end: end),
-              child: BorderlessTextField(
-                enabled: false,
-                controller: crNameController,
-                labelWidget: Text(
-                  LocaleKeys.commercial_register.tr(),
-                  style: textTheme.bodyLarge?.copyWith(color: kBlackColor900),
-                ),
-                suffixWidget: InkWell(
-                  onTap: () => DialogHelper.showHeroDialog(
-                    context,
-                    tag: 'cr_salon_data_card',
-                    child: _CommercialRegisterDialog(
-                      cr: cr,
-                      crUrl: crUrl,
-                      isPhoto: isPhoto,
-                      requestStatus: state.requestStatus,
-                      crNameController: crNameController,
-                    ),
-                  ),
-                  child: const Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(12, 12, 5, 12),
-                    child: Icon(Icons.visibility_outlined, color: kBlackColor),
-                  ),
-                ),
-              ),
+      return GestureDetector(
+        onTap: () async {
+          if (state.requestStatus.isLoading) return;
+          DeviceHelper.pickFile(
+            type: FileType.custom,
+            allowedExtensions: <String>['pdf', 'jpg', 'png'],
+          ).then(
+            (Either<String, FilePickerResult?> value) => value.fold(
+              (String error) => CustomSnackBar.error(context, message: error),
+              (FilePickerResult? result) async {
+                PlatformFile? pickedFile = result?.files.first;
+                // PDF files are not compressed; images are.
+                final bool picked = pickedFile?.extension != 'pdf';
+                if (picked && pickedFile != null) {
+                  final PlatformFile? compressed =
+                      await GetIt.I<ImageCompressionService>().compressImage(
+                        platformFile: pickedFile,
+                        quality: 60,
+                      );
+                  if (compressed != null) pickedFile = compressed;
+                }
+                if (pickedFile != null && context.mounted) {
+                  context
+                      .read<AccountInformationCubit>()
+                      .commercialRegisterChanged(pickedFile, picked);
+                }
+              },
             ),
           );
         },
+        child: Hero(
+          tag: 'cr_salon_data_card',
+          flightShuttleBuilder: kFlightShuttleBuilder,
+          createRectTween: (Rect? begin, Rect? end) =>
+              CustomRectTween(begin: begin, end: end),
+          child: BorderlessTextField(
+            enabled: false,
+            controller: crNameController,
+            labelWidget: Text(
+              LocaleKeys.commercial_register.tr(),
+              style: textTheme.bodyLarge?.copyWith(color: kBlackColor900),
+            ),
+            suffixWidget: InkWell(
+              onTap: () => DialogHelper.showHeroDialog(
+                context,
+                tag: 'cr_salon_data_card',
+                child: _CommercialRegisterDialog(
+                  cr: cr,
+                  crUrl: crUrl,
+                  isPhoto: isPhoto,
+                  requestStatus: state.requestStatus,
+                  crNameController: crNameController,
+                ),
+              ),
+              child: const Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(12, 12, 5, 12),
+                child: Icon(Icons.visibility_outlined, color: kBlackColor),
+              ),
+            ),
+          ),
+        ),
       );
+    },
+  );
 }
 
 /// Full-screen hero dialog that previews the commercial register (image or PDF)
@@ -552,9 +551,9 @@ class _CommercialRegisterDialog extends StatelessWidget {
           borderRadius: kDefaultRadius,
           child: CachedNetworkImage(
             imageUrl: crUrl ?? '',
-            placeholder: (_, __) =>
+            placeholder: (_, _) =>
                 const Center(child: CircularProgressIndicator()),
-            errorWidget: (_, __, ___) => const Icon(Icons.error),
+            errorWidget: (_, _, _) => const Icon(Icons.error),
           ),
         );
       }

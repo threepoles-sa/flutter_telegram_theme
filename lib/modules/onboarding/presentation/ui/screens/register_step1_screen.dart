@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
@@ -173,16 +174,17 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                                               result?.files.first;
                                           if (pickedFile != null) {
                                             // Skip compression on web - it uses path_provider which doesn't work
-                                            if (!kIsWeb) {
-                                              final PlatformFile?
-                                              compressedImage =
-                                                  await DeviceHelper.compressImage(
-                                                    imageFile: pickedFile.xFile,
-                                                    quality: 60,
-                                                  );
-                                              pickedFile =
-                                                  compressedImage ?? pickedFile;
-                                            }
+                                            final PlatformFile?
+                                            compressedImage =
+                                                await GetIt.I<
+                                                      ImageCompressionService
+                                                    >()
+                                                    .compressImage(
+                                                      platformFile: pickedFile,
+                                                      quality: 60,
+                                                    );
+                                            pickedFile =
+                                                compressedImage ?? pickedFile;
                                             if (context.mounted) {
                                               context
                                                   .read<RegisterCubit>()
@@ -278,8 +280,8 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                               children: <Widget>[
                                 Text(
                                   state.flowType == OnboardingFlowType.newBranch
-                                  ? LocaleKeys.salon_branch_name.tr()
-                                  : LocaleKeys.salon_name.tr(),
+                                      ? LocaleKeys.salon_branch_name.tr()
+                                      : LocaleKeys.salon_name.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
                                     color: OnboardingStyles.secondaryText,
                                   ),
@@ -312,9 +314,13 @@ class RegisterStep1ScreenState extends State<RegisterStep1Screen> {
                             },
                             validator: (String? value) {
                               if (value == null || value.isEmpty) {
-                                return state.flowType == OnboardingFlowType.newBranch
-                                    ? LocaleKeys.please_enter_your_salon_branch_name.tr()
-                                    : LocaleKeys.please_enter_your_salon_name.tr();
+                                return state.flowType ==
+                                        OnboardingFlowType.newBranch
+                                    ? LocaleKeys
+                                          .please_enter_your_salon_branch_name
+                                          .tr()
+                                    : LocaleKeys.please_enter_your_salon_name
+                                          .tr();
                               } else if (value.length < 3) {
                                 return LocaleKeys
                                     .the_salon_name_must_be_at_least_3_characters
