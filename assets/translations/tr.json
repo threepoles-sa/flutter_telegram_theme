@@ -64,6 +64,8 @@
   "total_payment_exceeds_price": "Toplam Ödeme (Fiyatı Aşıyor!)",
   "date": "Tarih",
   "duration": "Süre",
+  "service_time": "Hizmet Süresi",
+  "service_description": "Hizmet Açıklaması",
   "favorite": "Favori",
   "from": "Başlangıç",
   "general": "Genel",

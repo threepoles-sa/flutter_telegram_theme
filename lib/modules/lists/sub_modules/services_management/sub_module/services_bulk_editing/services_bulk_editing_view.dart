@@ -17,6 +17,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_bulk_editing/cubit/services_bulk_editing_cubit.dart';
@@ -99,14 +100,21 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
       <String, TextEditingController>{};
   final Map<String, TextEditingController> _serviceDescriptionControllers =
       <String, TextEditingController>{};
+  final Map<String, TextEditingController> _serviceDurationControllers =
+      <String, TextEditingController>{};
   final Map<String, TextEditingController> _servicePriceControllers =
       <String, TextEditingController>{};
   final Map<String, TextEditingController> _packageNameControllers =
       <String, TextEditingController>{};
   final Map<String, TextEditingController> _packageDescriptionControllers =
       <String, TextEditingController>{};
+  final Map<String, TextEditingController> _packageDurationControllers =
+      <String, TextEditingController>{};
   final Map<String, TextEditingController> _packagePriceControllers =
       <String, TextEditingController>{};
+
+  String _formatDurationValue(Duration duration) =>
+      DateTimeHelper.formatDuration(duration: duration);
 
   TextEditingController _serviceNameController(String id, String text) =>
       _serviceNameControllers.putIfAbsent(
@@ -128,6 +136,19 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
         () => TextEditingController(text: text),
       );
 
+  TextEditingController _serviceDurationController(String id, Duration value) {
+    final TextEditingController controller = _serviceDurationControllers
+        .putIfAbsent(
+          id,
+          () => TextEditingController(text: _formatDurationValue(value)),
+        );
+    final String formattedValue = _formatDurationValue(value);
+    if (controller.text != formattedValue) {
+      controller.text = formattedValue;
+    }
+    return controller;
+  }
+
   TextEditingController _packageNameController(String id, String text) =>
       _packageNameControllers.putIfAbsent(
         id,
@@ -145,6 +166,19 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
         id,
         () => TextEditingController(text: text),
       );
+
+  TextEditingController _packageDurationController(String id, Duration value) {
+    final TextEditingController controller = _packageDurationControllers
+        .putIfAbsent(
+          id,
+          () => TextEditingController(text: _formatDurationValue(value)),
+        );
+    final String formattedValue = _formatDurationValue(value);
+    if (controller.text != formattedValue) {
+      controller.text = formattedValue;
+    }
+    return controller;
+  }
 
   @override
   void initState() {
@@ -298,11 +332,17 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
         in _serviceDescriptionControllers.values) {
       c.dispose();
     }
+    for (final TextEditingController c in _serviceDurationControllers.values) {
+      c.dispose();
+    }
     for (final TextEditingController c in _packageNameControllers.values) {
       c.dispose();
     }
     for (final TextEditingController c
         in _packageDescriptionControllers.values) {
+      c.dispose();
+    }
+    for (final TextEditingController c in _packageDurationControllers.values) {
       c.dispose();
     }
     for (final TextEditingController c in _packagePriceControllers.values) {
@@ -317,6 +357,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
   void _removeServiceAt(String serviceId, int index) {
     _serviceNameControllers.remove(serviceId)?.dispose();
     _serviceDescriptionControllers.remove(serviceId)?.dispose();
+    _serviceDurationControllers.remove(serviceId)?.dispose();
     _servicePriceControllers.remove(serviceId)?.dispose();
     _serviceItemKeys.remove(serviceId);
     _pickedServiceImages.remove(serviceId);
@@ -635,6 +676,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               service: service.original.copyWith(
                                 name: service.name,
                                 description: service.description,
+                                duration: service.duration,
                                 price: service.price,
                               ),
                               currency: widget.currency,
@@ -642,6 +684,15 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               imageOverride: override,
                             );
                           },
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: Text(
+                            '${LocaleKeys.service_time.tr()}: ${_formatDurationValue(service.duration)}',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: kDarkWhiteColor500,
+                            ),
+                          ),
                         ),
                         if (service.description.trim().isNotEmpty)
                           Padding(
@@ -690,6 +741,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                                 service: servicesPackage.original.copyWith(
                                   name: servicesPackage.name,
                                   description: servicesPackage.description,
+                                  duration: servicesPackage.duration,
                                   price: servicesPackage.price,
                                 ),
                                 currency: widget.currency,
@@ -697,6 +749,15 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                                 imageOverride: override,
                               );
                             },
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                            child: Text(
+                              '${LocaleKeys.service_time.tr()}: ${_formatDurationValue(servicesPackage.duration)}',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: kDarkWhiteColor500,
+                              ),
+                            ),
                           ),
                           if (servicesPackage.description.trim().isNotEmpty)
                             Padding(
@@ -813,24 +874,60 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
               const Gap(12),
               Expanded(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    BorderlessTextField(
+                      controller: _serviceNameController(
+                        service.id,
+                        service.name,
+                      ),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w400,
+                      ),
+                      labelWidget: RichText(
+                        text: TextSpan(
+                          text: LocaleKeys.service_name.tr(),
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: kBlackColor900,
+                          ),
+                          children: <TextSpan>[
+                            TextSpan(
+                              text: ' *',
+                              style: textTheme.titleMedium?.copyWith(
+                                color: kRedColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      enabled: !disabled,
+                      onChanged: (String value) {
+                        if (!disabled) {
+                          _cubit.updateServiceDraft(index, name: value);
+                        }
+                      },
+                      validator: (String? value) => FormValidator.required(
+                        value,
+                        LocaleKeys.enter_service_name.tr(),
+                      ),
+                    ),
+                    const Gap(8),
                     Row(
                       spacing: 8,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Expanded(
-                          flex: 6,
                           child: BorderlessTextField(
-                            controller: _serviceNameController(
+                            controller: _serviceDurationController(
                               service.id,
-                              service.name,
+                              service.duration,
                             ),
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                             ),
                             labelWidget: RichText(
                               text: TextSpan(
-                                text: LocaleKeys.service_name.tr(),
+                                text: LocaleKeys.service_time.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
                                 ),
@@ -845,21 +942,41 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               ),
                             ),
                             enabled: !disabled,
-                            onChanged: (String value) {
-                              if (!disabled) {
-                                _cubit.updateServiceDraft(index, name: value);
+                            readOnly: true,
+                            suffixWidget: const Icon(
+                              Icons.access_time_outlined,
+                              color: kBlackColor,
+                            ),
+                            onTap: () async {
+                              if (disabled) {
+                                return;
                               }
+
+                              final Duration? pickedDuration =
+                                  await DateTimeHelper.durationDialogPicker(
+                                    context: context,
+                                    title: LocaleKeys.service_time.tr(),
+                                    initialDuration: service.duration,
+                                  );
+
+                              if (pickedDuration == null || !mounted) {
+                                return;
+                              }
+
+                              _serviceDurationController(
+                                service.id,
+                                pickedDuration,
+                              ).text = _formatDurationValue(
+                                pickedDuration,
+                              );
+                              _cubit.updateServiceDraft(
+                                index,
+                                duration: pickedDuration,
+                              );
                             },
-                            validator: (String? value) =>
-                                FormValidator.required(
-                                  value,
-                                  LocaleKeys.enter_service_name.tr(),
-                                ),
                           ),
                         ),
-
                         Expanded(
-                          flex: 4,
                           child: BorderlessTextField(
                             controller: _servicePriceController(
                               service.id,
@@ -929,7 +1046,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                         fontWeight: FontWeight.w400,
                       ),
                       labelWidget: Text(
-                        LocaleKeys.description.tr(),
+                        LocaleKeys.service_description.tr(),
                         style: textTheme.bodyLarge?.copyWith(
                           color: kBlackColor900,
                         ),
@@ -1028,23 +1145,60 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
               const Gap(12),
               Expanded(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    BorderlessTextField(
+                      controller: _packageNameController(
+                        servicesPackage.id,
+                        servicesPackage.name,
+                      ),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w400,
+                      ),
+                      labelWidget: RichText(
+                        text: TextSpan(
+                          text: LocaleKeys.package_name.tr(),
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: kBlackColor900,
+                          ),
+                          children: <TextSpan>[
+                            TextSpan(
+                              text: ' *',
+                              style: textTheme.titleMedium?.copyWith(
+                                color: kRedColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      enabled: !disabled,
+                      onChanged: (String value) {
+                        if (!disabled) {
+                          _cubit.updatePackageDraft(index, name: value);
+                        }
+                      },
+                      validator: (String? value) => FormValidator.required(
+                        value,
+                        LocaleKeys.enter_package_name.tr(),
+                      ),
+                    ),
+                    const Gap(8),
                     Row(
                       spacing: 8,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Expanded(
-                          flex: 6,
                           child: BorderlessTextField(
-                            controller: _packageNameController(
+                            controller: _packageDurationController(
                               servicesPackage.id,
-                              servicesPackage.name,
+                              servicesPackage.duration,
                             ),
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                             ),
                             labelWidget: RichText(
                               text: TextSpan(
-                                text: LocaleKeys.package_name.tr(),
+                                text: LocaleKeys.service_time.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
                                 ),
@@ -1059,21 +1213,41 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               ),
                             ),
                             enabled: !disabled,
-                            onChanged: (String value) {
-                              if (!disabled) {
-                                _cubit.updatePackageDraft(index, name: value);
+                            readOnly: true,
+                            suffixWidget: const Icon(
+                              Icons.access_time_outlined,
+                              color: kBlackColor,
+                            ),
+                            onTap: () async {
+                              if (disabled) {
+                                return;
                               }
+
+                              final Duration? pickedDuration =
+                                  await DateTimeHelper.durationDialogPicker(
+                                    context: context,
+                                    title: LocaleKeys.service_time.tr(),
+                                    initialDuration: servicesPackage.duration,
+                                  );
+
+                              if (pickedDuration == null || !mounted) {
+                                return;
+                              }
+
+                              _packageDurationController(
+                                servicesPackage.id,
+                                pickedDuration,
+                              ).text = _formatDurationValue(
+                                pickedDuration,
+                              );
+                              _cubit.updatePackageDraft(
+                                index,
+                                duration: pickedDuration,
+                              );
                             },
-                            validator: (String? value) =>
-                                FormValidator.required(
-                                  value,
-                                  LocaleKeys.enter_package_name.tr(),
-                                ),
                           ),
                         ),
-
                         Expanded(
-                          flex: 4,
                           child: BorderlessTextField(
                             controller: _packagePriceController(
                               servicesPackage.id,
@@ -1140,7 +1314,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                         fontWeight: FontWeight.w400,
                       ),
                       labelWidget: Text(
-                        LocaleKeys.description.tr(),
+                        LocaleKeys.service_description.tr(),
                         style: textTheme.bodyLarge?.copyWith(
                           color: kBlackColor900,
                         ),

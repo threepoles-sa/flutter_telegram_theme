@@ -24,12 +24,14 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     MultipartFile? image,
     String? serviceType,
     String? description,
+    Duration? duration,
     double? price,
     Service? originalService,
   }) : super(
          ServiceEditingState(
            image: image,
            price: price,
+           duration: duration,
            isActive: isActive,
            name: serviceType,
            description: description,
@@ -44,6 +46,9 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   void setDescription(String description) =>
       emit(state.copyWith(description: description));
 
+  void setDuration(Duration duration) =>
+      emit(state.copyWith(duration: duration));
+
   void setPrice(double price) => emit(state.copyWith(price: price));
 
   void setServiceStatus(bool isActive) =>
@@ -57,6 +62,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
       const ServiceEditingState(
         image: null,
         price: null,
+        duration: Duration(minutes: 30),
         isActive: true,
         name: '',
         description: '',
@@ -71,6 +77,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
       id: 'id',
       name: state.name ?? '',
       description: state.description?.trim(),
+      duration: state.duration ?? const Duration(minutes: 30),
       price: state.price ?? 0,
       orderCount: 0,
       isActive: state.isActive,
@@ -125,6 +132,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     final Service newService = service.copyWith(
       name: state.name ?? '',
       description: state.description?.trim(),
+      duration: state.duration,
       price: state.price ?? 0,
       isActive: state.isActive,
     );
@@ -134,6 +142,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
           serviceId: service.id,
           name: newService.name,
           description: newService.description,
+          duration: newService.duration,
           price: newService.price,
           isActive: newService.isActive,
           image: state.image,

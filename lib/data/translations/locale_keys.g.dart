@@ -69,6 +69,8 @@ abstract class LocaleKeys {
   static const detail = 'detail';
   static const date = 'date';
   static const duration = 'duration';
+  static const service_time = 'service_time';
+  static const service_description = 'service_description';
   static const favorite = 'favorite';
   static const from = 'from';
   static const general = 'general';

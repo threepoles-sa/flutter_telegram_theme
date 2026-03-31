@@ -64,6 +64,8 @@
   "total_payment_exceeds_price": "Tibuok Bayad (Sobra sa Presyo!)",
   "date": "Petsa",
   "duration": "Gidugayon",
+  "service_time": "Oras sa Serbisyo",
+  "service_description": "Deskripsyon sa Serbisyo",
   "favorite": "Paborito",
   "from": "Gikan",
   "general": "Kinatibuk-an",

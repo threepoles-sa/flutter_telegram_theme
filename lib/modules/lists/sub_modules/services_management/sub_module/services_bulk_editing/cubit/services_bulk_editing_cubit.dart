@@ -18,6 +18,7 @@ class BulkEditableService extends Equatable {
   final Service original;
   final String name;
   final String description;
+  final Duration duration;
   final double price;
   final bool isActive;
   final MultipartFile? image;
@@ -31,6 +32,7 @@ class BulkEditableService extends Equatable {
     required this.original,
     required this.name,
     required this.description,
+    required this.duration,
     required this.price,
     required this.isActive,
     this.image,
@@ -42,6 +44,7 @@ class BulkEditableService extends Equatable {
         original: service,
         name: service.name,
         description: service.description ?? '',
+        duration: service.duration,
         price: service.price,
         isActive: service.isActive,
         image: null,
@@ -52,6 +55,7 @@ class BulkEditableService extends Equatable {
         original: service,
         name: service.name,
         description: service.description ?? '',
+        duration: service.duration,
         price: service.price,
         isActive: service.isActive,
         isNew: true,
@@ -63,6 +67,7 @@ class BulkEditableService extends Equatable {
       isNew ||
       name.trim() != original.name.trim() ||
       description.trim() != (original.description ?? '').trim() ||
+      duration != original.duration ||
       price != original.price ||
       isActive != original.isActive ||
       image != null;
@@ -70,6 +75,7 @@ class BulkEditableService extends Equatable {
   BulkEditableService copyWith({
     String? name,
     String? description,
+    Duration? duration,
     double? price,
     bool? isActive,
     MultipartFile? image,
@@ -77,6 +83,7 @@ class BulkEditableService extends Equatable {
     original: original,
     name: name ?? this.name,
     description: description ?? this.description,
+    duration: duration ?? this.duration,
     price: price ?? this.price,
     isActive: isActive ?? this.isActive,
     image: image ?? this.image,
@@ -88,6 +95,7 @@ class BulkEditableService extends Equatable {
     original,
     name,
     description,
+    duration,
     price,
     isActive,
     image,
@@ -99,6 +107,7 @@ class BulkEditablePackage extends Equatable {
   final ServicesPackage original;
   final String name;
   final String description;
+  final Duration duration;
   final double price;
   final List<Service> services;
   final bool isActive;
@@ -113,6 +122,7 @@ class BulkEditablePackage extends Equatable {
     required this.original,
     required this.name,
     required this.description,
+    required this.duration,
     required this.price,
     required this.services,
     required this.isActive,
@@ -125,6 +135,7 @@ class BulkEditablePackage extends Equatable {
         original: servicesPackage,
         name: servicesPackage.name,
         description: servicesPackage.description ?? '',
+        duration: servicesPackage.duration,
         price: servicesPackage.price,
         services: servicesPackage.services,
         isActive: servicesPackage.isActive,
@@ -136,6 +147,7 @@ class BulkEditablePackage extends Equatable {
         original: servicesPackage,
         name: servicesPackage.name,
         description: servicesPackage.description ?? '',
+        duration: servicesPackage.duration,
         price: servicesPackage.price,
         services: servicesPackage.services,
         isActive: servicesPackage.isActive,
@@ -159,6 +171,7 @@ class BulkEditablePackage extends Equatable {
       isNew ||
       name.trim() != original.name.trim() ||
       description.trim() != (original.description ?? '').trim() ||
+      duration != original.duration ||
       price != original.price ||
       didServicesChange ||
       isActive != original.isActive ||
@@ -167,6 +180,7 @@ class BulkEditablePackage extends Equatable {
   BulkEditablePackage copyWith({
     String? name,
     String? description,
+    Duration? duration,
     double? price,
     List<Service>? services,
     bool? isActive,
@@ -175,6 +189,7 @@ class BulkEditablePackage extends Equatable {
     original: original,
     name: name ?? this.name,
     description: description ?? this.description,
+    duration: duration ?? this.duration,
     price: price ?? this.price,
     services: services ?? this.services,
     isActive: isActive ?? this.isActive,
@@ -187,6 +202,7 @@ class BulkEditablePackage extends Equatable {
     original,
     name,
     description,
+    duration,
     price,
     services,
     isActive,
@@ -357,6 +373,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                     service: service.original.copyWith(
                       name: service.name.trim(),
                       description: service.description.trim(),
+                      duration: service.duration,
                       price: service.price,
                     ),
                     image: service.image,
@@ -368,6 +385,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                     serviceId: service.id,
                     name: service.name.trim(),
                     description: service.description.trim(),
+                    duration: service.duration,
                     price: service.price,
                     isActive: service.isActive,
                     image: service.image,
@@ -380,6 +398,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                       id: p.id,
                       name: p.name.trim(),
                       description: p.description.trim(),
+                      duration: p.duration,
                       price: p.price,
                       services: p.services,
                       orderCount: 0,
@@ -393,6 +412,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                     servicesPackageId: servicesPackage.id,
                     name: servicesPackage.name.trim(),
                     description: servicesPackage.description.trim(),
+                    duration: servicesPackage.duration,
                     price: servicesPackage.price,
                     isActive: servicesPackage.isActive,
                     newServicesIds: servicesPackage.didServicesChange
@@ -449,6 +469,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     int index, {
     String? name,
     String? description,
+    Duration? duration,
     double? price,
     bool? isActive,
     MultipartFile? image,
@@ -463,6 +484,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     drafts[index] = drafts[index].copyWith(
       name: name,
       description: description,
+      duration: duration,
       price: price,
       isActive: isActive,
       image: image,
@@ -485,6 +507,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     int index, {
     String? name,
     String? description,
+    Duration? duration,
     double? price,
     List<Service>? services,
     bool? isActive,
@@ -500,6 +523,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     drafts[index] = drafts[index].copyWith(
       name: name,
       description: description,
+      duration: duration,
       price: price,
       services: services,
       isActive: isActive,

@@ -64,6 +64,8 @@
   "total_payment_exceeds_price": "Paiement total (Dépasse le prix !)",
   "date": "Date",
   "duration": "Durée",
+  "service_time": "Heure du service",
+  "service_description": "Description du service",
   "favorite": "Favori",
   "from": "De",
   "general": "Général",

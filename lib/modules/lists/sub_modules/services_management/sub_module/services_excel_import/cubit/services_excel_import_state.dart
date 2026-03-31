@@ -9,6 +9,7 @@ class ServicesExcelImportState extends Equatable {
   final List<List<dynamic>> rawRows;
   final int nameColumnIndex;
   final int descriptionColumnIndex;
+  final int durationColumnIndex;
   final int priceColumnIndex;
   final int startRowIndex;
   final List<Service> parsedServices;
@@ -22,6 +23,7 @@ class ServicesExcelImportState extends Equatable {
     this.rawRows = const <List<dynamic>>[],
     this.nameColumnIndex = 0,
     this.descriptionColumnIndex = -1,
+    this.durationColumnIndex = -1,
     this.priceColumnIndex = 1,
     this.startRowIndex = 1,
     this.parsedServices = const <Service>[],
@@ -36,6 +38,7 @@ class ServicesExcelImportState extends Equatable {
     List<List<dynamic>>? rawRows,
     int? nameColumnIndex,
     int? descriptionColumnIndex,
+    int? durationColumnIndex,
     int? priceColumnIndex,
     int? startRowIndex,
     List<Service>? parsedServices,
@@ -50,6 +53,7 @@ class ServicesExcelImportState extends Equatable {
     nameColumnIndex: nameColumnIndex ?? this.nameColumnIndex,
     descriptionColumnIndex:
         descriptionColumnIndex ?? this.descriptionColumnIndex,
+    durationColumnIndex: durationColumnIndex ?? this.durationColumnIndex,
     priceColumnIndex: priceColumnIndex ?? this.priceColumnIndex,
     startRowIndex: startRowIndex ?? this.startRowIndex,
     parsedServices: parsedServices ?? this.parsedServices,
@@ -65,6 +69,7 @@ class ServicesExcelImportState extends Equatable {
     rawRows,
     nameColumnIndex,
     descriptionColumnIndex,
+    durationColumnIndex,
     priceColumnIndex,
     startRowIndex,
     parsedServices,

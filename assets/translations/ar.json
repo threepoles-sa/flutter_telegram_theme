@@ -62,6 +62,8 @@
   "detail": "تفاصيل",
   "date": "التاريخ",
   "duration": "المدة",
+  "service_time": "وقت الخدمة",
+  "service_description": "وصف الخدمة",
   "favorite": "المفضلة",
   "from": "من",
   "general": "عام",

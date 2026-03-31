@@ -24,6 +24,7 @@ Uint8List _buildServicesXlsxFromPayload(Map<String, dynamic> payload) {
     services,
     nameHeader: payload['nameHeader'] as String? ?? 'Name',
     descriptionHeader: payload['descriptionHeader'] as String? ?? 'Description',
+    durationHeader: payload['durationHeader'] as String? ?? 'Duration',
     priceHeader: payload['priceHeader'] as String? ?? 'Price',
     sheetName: payload['sheetName'] as String?,
   );
@@ -40,6 +41,7 @@ Uint8List _buildPackagesXlsxFromPayload(Map<String, dynamic> payload) {
     packageHeader: payload['packageHeader'] as String? ?? 'Package',
     nameHeader: payload['nameHeader'] as String? ?? 'Name',
     descriptionHeader: payload['descriptionHeader'] as String? ?? 'Description',
+    durationHeader: payload['durationHeader'] as String? ?? 'Duration',
     priceHeader: payload['priceHeader'] as String? ?? 'Price',
     packagesSheetName: payload['packagesSheetName'] as String?,
     servicesSheetName: payload['servicesSheetName'] as String?,
@@ -50,6 +52,7 @@ Service _serviceFromMap(Map<dynamic, dynamic> data) => Service(
   id: 'excel_export_service',
   name: data['name'] as String? ?? '',
   description: data['description'] as String?,
+  duration: Duration(minutes: (data['duration'] as num?)?.round() ?? 0),
   price: (data['price'] as num?)?.toDouble() ?? 0,
   orderCount: 0,
   isActive: true,
@@ -59,6 +62,7 @@ ServicesPackage _packageFromMap(Map<dynamic, dynamic> data) => ServicesPackage(
   id: 'excel_export_package',
   name: data['name'] as String? ?? '',
   description: data['description'] as String?,
+  duration: Duration(minutes: (data['duration'] as num?)?.round() ?? 0),
   price: (data['price'] as num?)?.toDouble() ?? 0,
   services: (data['services'] as List<dynamic>? ?? <dynamic>[])
       .cast<Map<dynamic, dynamic>>()

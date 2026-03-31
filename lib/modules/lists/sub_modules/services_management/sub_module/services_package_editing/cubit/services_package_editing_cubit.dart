@@ -25,6 +25,7 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
     this._servicesRepository, {
     String? name,
     String? description,
+    Duration? duration,
     List<Service>? services,
     double? price,
     bool isActive = true,
@@ -33,6 +34,7 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
          ServicesPackageEditingState(
            name: name,
            description: description,
+           duration: duration,
            services: services,
            price: price,
            isActive: isActive,
@@ -44,6 +46,9 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
 
   void setDescription(String description) =>
       emit(state.copyWith(description: description));
+
+  void setDuration(Duration duration) =>
+      emit(state.copyWith(duration: duration));
 
   void setImage(MultipartFile? image) => emit(state.copyWith(image: image));
 
@@ -69,6 +74,7 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
         id: 'id',
         name: state.name ?? '',
         description: state.description?.trim(),
+        duration: state.duration ?? const Duration(minutes: 30),
         price: state.price ?? 0,
         services: state.services!,
         orderCount: 0,
@@ -131,6 +137,7 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
             servicesPackageId: servicesPackage.id,
             name: servicesPackage.name,
             description: servicesPackage.description,
+            duration: servicesPackage.duration,
             price: servicesPackage.price,
             isActive: servicesPackage.isActive,
             image: state.image,

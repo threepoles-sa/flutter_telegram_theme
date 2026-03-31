@@ -3,6 +3,7 @@ part of 'services_package_editing_cubit.dart';
 class ServicesPackageEditingState extends Equatable {
   final String? name;
   final String? description;
+  final Duration? duration;
 
   /// Image can be either [String] as url or [File].
   final MultipartFile? image;
@@ -19,6 +20,7 @@ class ServicesPackageEditingState extends Equatable {
   const ServicesPackageEditingState({
     this.name,
     this.description,
+    this.duration = const Duration(minutes: 30),
     this.image,
     this.services,
     this.price,
@@ -30,6 +32,7 @@ class ServicesPackageEditingState extends Equatable {
   ServicesPackageEditingState copyWith({
     String? name,
     String? description,
+    Duration? duration,
     MultipartFile? image,
     List<Service>? services,
     double? price,
@@ -39,6 +42,7 @@ class ServicesPackageEditingState extends Equatable {
   }) => ServicesPackageEditingState(
     name: name ?? this.name,
     description: description ?? this.description,
+    duration: duration ?? this.duration,
     image: image ?? this.image,
     services: services ?? this.services,
     price: price ?? this.price,
@@ -51,6 +55,8 @@ class ServicesPackageEditingState extends Equatable {
     if (originalPackage == null) {
       return name != null &&
           name!.isNotEmpty &&
+          duration != null &&
+          duration!.inMinutes > 0 &&
           services != null &&
           services!.isNotEmpty &&
           price != null &&
@@ -60,6 +66,7 @@ class ServicesPackageEditingState extends Equatable {
     bool hasNameChanged = name != originalPackage!.name;
     bool hasDescriptionChanged =
         (description ?? '') != (originalPackage!.description ?? '');
+    bool hasDurationChanged = duration != originalPackage!.duration;
     bool hasPriceChanged = price != originalPackage!.price;
     bool hasStatusChanged = isActive != originalPackage!.isActive;
     bool hasImageChanged = image != null;
@@ -85,6 +92,7 @@ class ServicesPackageEditingState extends Equatable {
 
     return hasNameChanged ||
         hasDescriptionChanged ||
+        hasDurationChanged ||
         hasPriceChanged ||
         hasStatusChanged ||
         hasImageChanged ||
@@ -95,6 +103,7 @@ class ServicesPackageEditingState extends Equatable {
   List<Object?> get props => <Object?>[
     name,
     description,
+    duration,
     image,
     services,
     price,

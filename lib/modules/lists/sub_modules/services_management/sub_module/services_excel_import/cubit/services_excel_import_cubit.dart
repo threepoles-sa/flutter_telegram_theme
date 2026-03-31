@@ -8,6 +8,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
+import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
@@ -94,10 +95,11 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
         .map((dynamic e) => e.toString())
         .toList();
 
-    final ({int name, int? description, int price}) detected = _detectColumns(
-      headers: headers,
-      firstDataRow: rows.length > 1 ? rows[1] : null,
-    );
+    final ({int name, int? description, int? duration, int price}) detected =
+        _detectColumns(
+          headers: headers,
+          firstDataRow: rows.length > 1 ? rows[1] : null,
+        );
 
     emit(
       state.copyWith(
@@ -107,6 +109,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
         rawRows: rows,
         nameColumnIndex: detected.name,
         descriptionColumnIndex: detected.description ?? -1,
+        durationColumnIndex: detected.duration ?? -1,
         priceColumnIndex: detected.price,
         startRowIndex: 1,
         isLoading: false,
@@ -120,6 +123,9 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
 
   void setDescriptionColumn(int index) =>
       emit(state.copyWith(descriptionColumnIndex: index, clearError: true));
+
+  void setDurationColumn(int index) =>
+      emit(state.copyWith(durationColumnIndex: index, clearError: true));
 
   void setPriceColumn(int index) =>
       emit(state.copyWith(priceColumnIndex: index, clearError: true));
@@ -151,16 +157,47 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     return double.tryParse(cleaned);
   }
 
+  /// Returns duration as a [Duration].
+  static Duration? _extractDurationNullable(String input) {
+    final String raw = input.trim();
+    if (raw.isEmpty) return null;
+
+    final String normalized = raw.replaceAll(RegExp(r'\s+'), '');
+    final Match? timeMatch = RegExp(
+      r'^(\d{1,2}):(\d{1,2})$',
+    ).firstMatch(normalized);
+    if (timeMatch != null) {
+      final int? hours = int.tryParse(timeMatch.group(1) ?? '');
+      final int? minutes = int.tryParse(timeMatch.group(2) ?? '');
+      if (hours == null || minutes == null || minutes >= 60) {
+        return null;
+      }
+      return Duration(hours: hours, minutes: minutes);
+    }
+
+    final String cleaned = normalized.replaceAll(RegExp(r'[^0-9.,-]'), '');
+    if (cleaned.isEmpty) return null;
+
+    final String numeric = cleaned.contains(',') && !cleaned.contains('.')
+        ? cleaned.replaceAll(',', '.')
+        : cleaned.replaceAll(',', '');
+
+    final double? parsedMinutes = double.tryParse(numeric);
+    if (parsedMinutes == null) {
+      return null;
+    }
+
+    return Duration(minutes: parsedMinutes.round());
+  }
+
   /// Auto-detects which column index is likely the name and which is the price.
   ///
   /// Strategy:
   /// 1. Scan headers for keywords (name/price in English and Arabic).
   /// 2. Fall back to scanning the first data row for numeric content.
   /// 3. Last resort: name=0, price=1 (or 0 if only one column).
-  static ({int name, int? description, int price}) _detectColumns({
-    required List<String> headers,
-    List<dynamic>? firstDataRow,
-  }) {
+  static ({int name, int? description, int? duration, int price})
+  _detectColumns({required List<String> headers, List<dynamic>? firstDataRow}) {
     // Keywords that suggest a name column (case-insensitive)
     const List<String> nameKeywords = <String>[
       'name',
@@ -177,6 +214,15 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
       'وصف',
       'تفاصيل',
     ];
+    const List<String> durationKeywords = <String>[
+      'duration',
+      'time',
+      'minutes',
+      'mins',
+      'مدة',
+      'وقت',
+      'دقائق',
+    ];
     // Keywords that suggest a price column
     const List<String> priceKeywords = <String>[
       'price',
@@ -191,6 +237,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
 
     int? nameIdx;
     int? descriptionIdx;
+    int? durationIdx;
     int? priceIdx;
 
     for (int i = 0; i < headers.length; i++) {
@@ -203,6 +250,10 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
           descriptionKeywords.any((String k) => lower.contains(k))) {
         descriptionIdx = i;
       }
+      if (durationIdx == null &&
+          durationKeywords.any((String k) => lower.contains(k))) {
+        durationIdx = i;
+      }
       if (priceIdx == null &&
           priceKeywords.any((String k) => lower.contains(k))) {
         priceIdx = i;
@@ -210,19 +261,28 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     }
 
     // If header scan was inconclusive, use first data row to find a numeric column
-    if ((nameIdx == null || priceIdx == null || descriptionIdx == null) &&
+    if ((nameIdx == null ||
+            priceIdx == null ||
+            descriptionIdx == null ||
+            durationIdx == null) &&
         firstDataRow != null) {
       for (int i = 0; i < firstDataRow.length; i++) {
         final String cell = firstDataRow[i].toString().trim();
         final bool isNumeric = _extractPriceNullable(cell) != null;
+        final bool isDuration = _extractDurationNullable(cell) != null;
         if (!isNumeric && nameIdx == null) {
           nameIdx = i; // first non-numeric → likely a name
         } else if (!isNumeric && descriptionIdx == null && i != nameIdx) {
           descriptionIdx = i; // next non-numeric → likely description
+        } else if (isDuration && durationIdx == null && i != priceIdx) {
+          durationIdx = i;
         } else if (isNumeric && priceIdx == null) {
           priceIdx = i; // first numeric → likely a price
         }
-        if (nameIdx != null && priceIdx != null && descriptionIdx != null) {
+        if (nameIdx != null &&
+            priceIdx != null &&
+            descriptionIdx != null &&
+            durationIdx != null) {
           break;
         }
       }
@@ -241,7 +301,18 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
       descriptionIdx = null;
     }
 
-    return (name: nameIdx, description: descriptionIdx, price: priceIdx);
+    if (durationIdx == nameIdx ||
+        durationIdx == descriptionIdx ||
+        durationIdx == priceIdx) {
+      durationIdx = null;
+    }
+
+    return (
+      name: nameIdx,
+      description: descriptionIdx,
+      duration: durationIdx,
+      price: priceIdx,
+    );
   }
 
   List<Service> parseServices() {
@@ -269,6 +340,15 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
                   : '')
               .toString()
               .trim();
+      final String rawDuration =
+          (state.durationColumnIndex >= 0 &&
+                      row.length > state.durationColumnIndex
+                  ? row[state.durationColumnIndex]
+                  : '')
+              .toString()
+              .trim();
+      final Duration duration =
+          _extractDurationNullable(rawDuration) ?? const Duration(minutes: 30);
       final double price = _extractPriceNullable(rawPrice) ?? 0.0;
 
       if (name.isNotEmpty) {
@@ -277,6 +357,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
             id: 'excel_import_$i',
             name: name,
             description: description.isEmpty ? null : description,
+            duration: duration,
             price: price,
             orderCount: 0,
             isActive: true,
@@ -325,6 +406,15 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
                   : '')
               .toString()
               .trim();
+      final String rawDuration =
+          (state.durationColumnIndex >= 0 &&
+                      row.length > state.durationColumnIndex
+                  ? row[state.durationColumnIndex]
+                  : '')
+              .toString()
+              .trim();
+      final Duration duration =
+          _extractDurationNullable(rawDuration) ?? const Duration(minutes: 30);
       final double price = _extractPriceNullable(rawPrice) ?? 0.0;
 
       if (name.isNotEmpty) {
@@ -333,6 +423,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
             id: 'excel_import_$i',
             name: name,
             description: description.isEmpty ? null : description,
+            duration: duration,
             price: price,
             services: const <Service>[],
             orderCount: 0,
@@ -365,6 +456,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     List<Service> services, {
     String nameHeader = 'Name',
     String descriptionHeader = 'Description',
+    String durationHeader = 'Duration',
     String priceHeader = 'Price',
     String? sheetName,
   }) {
@@ -377,12 +469,14 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     sheet.appendRow(<CellValue>[
       TextCellValue(nameHeader),
       TextCellValue(descriptionHeader),
+      TextCellValue(durationHeader),
       TextCellValue(priceHeader),
     ]);
     for (final Service s in services) {
       sheet.appendRow(<CellValue>[
         TextCellValue(s.name),
         TextCellValue(s.description ?? ''),
+        TextCellValue(_formatDurationForExcel(s.duration)),
         DoubleCellValue(s.price),
       ]);
     }
@@ -396,6 +490,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     String packageHeader = 'Package',
     String nameHeader = 'Name',
     String descriptionHeader = 'Description',
+    String durationHeader = 'Duration',
     String priceHeader = 'Price',
     String? packagesSheetName,
     String? servicesSheetName,
@@ -409,12 +504,14 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
     sheet.appendRow(<CellValue>[
       TextCellValue(nameHeader),
       TextCellValue(descriptionHeader),
+      TextCellValue(durationHeader),
       TextCellValue(priceHeader),
     ]);
     for (final ServicesPackage p in packages) {
       sheet.appendRow(<CellValue>[
         TextCellValue(p.name),
         TextCellValue(p.description ?? ''),
+        TextCellValue(_formatDurationForExcel(p.duration)),
         DoubleCellValue(p.price),
       ]);
     }
@@ -425,6 +522,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
       TextCellValue(packageHeader),
       TextCellValue(nameHeader),
       TextCellValue(descriptionHeader),
+      TextCellValue(durationHeader),
       TextCellValue(priceHeader),
     ]);
 
@@ -434,6 +532,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
           TextCellValue(package.name),
           TextCellValue(service.name),
           TextCellValue(service.description ?? ''),
+          TextCellValue(_formatDurationForExcel(service.duration)),
           DoubleCellValue(service.price),
         ]);
       }
@@ -441,6 +540,9 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
 
     return Uint8List.fromList(excel.encode() ?? <int>[]);
   }
+
+  static String _formatDurationForExcel(Duration duration) =>
+      DateTimeHelper.formatDuration(duration: duration);
 
   static Sheet _preparePrimarySheet(Excel excel, String targetSheetName) {
     final String? defaultSheetName = excel.getDefaultSheet();

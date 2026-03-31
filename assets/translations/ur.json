@@ -64,6 +64,8 @@
   "total_payment_exceeds_price": "کل ادائیگی (قیمت سے تجاوز!)",
   "date": "تاریخ",
   "duration": "دورانیہ",
+  "service_time": "خدمت کا وقت",
+  "service_description": "خدمت کی وضاحت",
   "favorite": "پسندیدہ",
   "from": "سے",
   "general": "عمومی",

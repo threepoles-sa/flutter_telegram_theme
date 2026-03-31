@@ -317,10 +317,17 @@ class _MapStep extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       _ColumnDropdown(
-                        label: LocaleKeys.description.tr(),
+                        label: LocaleKeys.service_description.tr(),
                         value: state.descriptionColumnIndex,
                         items: optionalColumnItems,
                         onChanged: cubit.setDescriptionColumn,
+                      ),
+                      const SizedBox(height: 10),
+                      _ColumnDropdown(
+                        label: LocaleKeys.service_time.tr(),
+                        value: state.durationColumnIndex,
+                        items: optionalColumnItems,
+                        onChanged: cubit.setDurationColumn,
                       ),
                       const SizedBox(height: 10),
                       _ColumnDropdown(
@@ -363,6 +370,7 @@ class _MapStep extends StatelessWidget {
                               .toList(),
                           nameColumnIndex: state.nameColumnIndex,
                           descriptionColumnIndex: state.descriptionColumnIndex,
+                          durationColumnIndex: state.durationColumnIndex,
                           priceColumnIndex: state.priceColumnIndex,
                         ),
                       ],
@@ -476,12 +484,14 @@ class _PreviewTable extends StatelessWidget {
   final List<List<dynamic>> rows;
   final int nameColumnIndex;
   final int descriptionColumnIndex;
+  final int durationColumnIndex;
   final int priceColumnIndex;
 
   const _PreviewTable({
     required this.rows,
     required this.nameColumnIndex,
     required this.descriptionColumnIndex,
+    required this.durationColumnIndex,
     required this.priceColumnIndex,
   });
 
@@ -501,9 +511,10 @@ class _PreviewTable extends StatelessWidget {
         ),
         columnWidths: const <int, TableColumnWidth>{
           0: FlexColumnWidth(0.5),
-          1: FlexColumnWidth(1.6),
-          2: FlexColumnWidth(2.0),
+          1: FlexColumnWidth(1.4),
+          2: FlexColumnWidth(1.9),
           3: FlexColumnWidth(1.0),
+          4: FlexColumnWidth(1.0),
         },
         children: <TableRow>[
           TableRow(
@@ -516,10 +527,11 @@ class _PreviewTable extends StatelessWidget {
                 isHeader: true,
               ),
               _tableCell(
-                LocaleKeys.description.tr(),
+                LocaleKeys.service_description.tr(),
                 textTheme,
                 isHeader: true,
               ),
+              _tableCell(LocaleKeys.service_time.tr(), textTheme, isHeader: true),
               _tableCell(
                 LocaleKeys.price_column.tr(),
                 textTheme,
@@ -544,6 +556,12 @@ class _PreviewTable extends StatelessWidget {
                   descriptionColumnIndex >= 0 &&
                           row.length > descriptionColumnIndex
                       ? row[descriptionColumnIndex].toString()
+                      : '',
+                  textTheme,
+                ),
+                _tableCell(
+                  durationColumnIndex >= 0 && row.length > durationColumnIndex
+                      ? row[durationColumnIndex].toString()
                       : '',
                   textTheme,
                 ),

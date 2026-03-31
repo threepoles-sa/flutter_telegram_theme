@@ -64,6 +64,8 @@
   "total_payment_exceeds_price": "Total Payment (Exceeds Price!)",
   "date": "Date",
   "duration": "Duration",
+  "service_time": "Service Time",
+  "service_description": "Service Description",
   "favorite": "Favorite",
   "from": "From",
   "general": "General",
