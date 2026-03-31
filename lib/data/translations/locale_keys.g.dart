@@ -68,6 +68,7 @@ abstract class  LocaleKeys {
   static const duration = 'duration';
   static const service_time = 'service_time';
   static const service_description = 'service_description';
+  static const description_max_length = 'description_max_length';
   static const favorite = 'favorite';
   static const from = 'from';
   static const general = 'general';

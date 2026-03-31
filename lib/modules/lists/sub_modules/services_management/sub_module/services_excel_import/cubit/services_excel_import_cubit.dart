@@ -333,13 +333,16 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
                   : '')
               .toString()
               .trim();
-      final String description =
+        final String description =
           (state.descriptionColumnIndex >= 0 &&
-                      row.length > state.descriptionColumnIndex
-                  ? row[state.descriptionColumnIndex]
-                  : '')
-              .toString()
-              .trim();
+                row.length > state.descriptionColumnIndex
+              ? row[state.descriptionColumnIndex]
+              : '')
+            .toString()
+            .trim();
+        final String truncatedDescription = description.length > 255
+          ? description.substring(0, 255)
+          : description;
       final String rawDuration =
           (state.durationColumnIndex >= 0 &&
                       row.length > state.durationColumnIndex
@@ -353,10 +356,10 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
 
       if (name.isNotEmpty) {
         services.add(
-          Service(
+            Service(
             id: 'excel_import_$i',
             name: name,
-            description: description.isEmpty ? null : description,
+            description: truncatedDescription.isEmpty ? null : truncatedDescription,
             duration: duration,
             price: price,
             orderCount: 0,
@@ -399,13 +402,16 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
                   : '')
               .toString()
               .trim();
-      final String description =
+        final String description =
           (state.descriptionColumnIndex >= 0 &&
-                      row.length > state.descriptionColumnIndex
-                  ? row[state.descriptionColumnIndex]
-                  : '')
-              .toString()
-              .trim();
+                row.length > state.descriptionColumnIndex
+              ? row[state.descriptionColumnIndex]
+              : '')
+            .toString()
+            .trim();
+        final String truncatedDescription = description.length > 255
+          ? description.substring(0, 255)
+          : description;
       final String rawDuration =
           (state.durationColumnIndex >= 0 &&
                       row.length > state.durationColumnIndex
@@ -419,10 +425,10 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
 
       if (name.isNotEmpty) {
         packages.add(
-          ServicesPackage(
+            ServicesPackage(
             id: 'excel_import_$i',
             name: name,
-            description: description.isEmpty ? null : description,
+            description: truncatedDescription.isEmpty ? null : truncatedDescription,
             duration: duration,
             price: price,
             services: const <Service>[],

@@ -1056,10 +1056,20 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       keyboardType: TextInputType.multiline,
                       minLines: 3,
                       maxLines: 6,
+                      maxLength: 255,
+                      inputFormatters: <TextInputFormatter>[
+                        LengthLimitingTextInputFormatter(255),
+                      ],
                       onChanged: (String value) {
                         if (!disabled) {
                           _cubit.updateServiceDraft(index, description: value);
                         }
+                      },
+                      validator: (String? value) {
+                        if (value != null && value.trim().length > 255) {
+                          return LocaleKeys.description_max_length.tr();
+                        }
+                        return null;
                       },
                     ),
                   ],
@@ -1324,10 +1334,20 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       keyboardType: TextInputType.multiline,
                       minLines: 3,
                       maxLines: 6,
+                      maxLength: 255,
+                      inputFormatters: <TextInputFormatter>[
+                        LengthLimitingTextInputFormatter(255),
+                      ],
                       onChanged: (String value) {
                         if (!disabled) {
                           _cubit.updatePackageDraft(index, description: value);
                         }
+                      },
+                      validator: (String? value) {
+                        if (value != null && value.trim().length > 255) {
+                          return LocaleKeys.description_max_length.tr();
+                        }
+                        return null;
                       },
                     ),
                     kGap14,

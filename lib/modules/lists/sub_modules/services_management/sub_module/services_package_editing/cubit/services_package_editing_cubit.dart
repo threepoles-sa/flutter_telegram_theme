@@ -44,8 +44,10 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
 
   void setName(String name) => emit(state.copyWith(name: name));
 
-  void setDescription(String description) =>
-      emit(state.copyWith(description: description));
+  void setDescription(String description) {
+    final String safe = description.length > 255 ? description.substring(0, 255) : description;
+    emit(state.copyWith(description: safe));
+  }
 
   void setDuration(Duration duration) =>
       emit(state.copyWith(duration: duration));

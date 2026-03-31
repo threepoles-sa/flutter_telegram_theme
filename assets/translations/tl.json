@@ -66,6 +66,7 @@
   "duration": "Tagal",
   "service_time": "Oras ng Serbisyo",
   "service_description": "Paglalarawan ng Serbisyo",
+  "description_max_length": "Ang paglalarawan ay dapat hindi hihigit sa 255 na mga character",
   "favorite": "Paborito",
   "from": "Mula sa",
   "general": "Pangkalahatan",

@@ -66,6 +66,7 @@
   "duration": "دورانیہ",
   "service_time": "خدمت کا وقت",
   "service_description": "خدمت کی وضاحت",
+  "description_max_length": "تفصیل 255 حروف یا اس سے کم ہونی چاہیے",
   "favorite": "پسندیدہ",
   "from": "سے",
   "general": "عمومی",

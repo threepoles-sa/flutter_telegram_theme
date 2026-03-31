@@ -66,6 +66,7 @@
   "duration": "Duration",
   "service_time": "Service Time",
   "service_description": "Service Description",
+  "description_max_length": "Description must be 255 characters or fewer",
   "favorite": "Favorite",
   "from": "From",
   "general": "General",

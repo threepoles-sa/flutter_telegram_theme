@@ -66,6 +66,7 @@
   "duration": "Gidugayon",
   "service_time": "Oras sa Serbisyo",
   "service_description": "Deskripsyon sa Serbisyo",
+  "description_max_length": "Ang deskripsyon kinahanglan dili molapas sa 255 ka karakter",
   "favorite": "Paborito",
   "from": "Gikan",
   "general": "Kinatibuk-an",

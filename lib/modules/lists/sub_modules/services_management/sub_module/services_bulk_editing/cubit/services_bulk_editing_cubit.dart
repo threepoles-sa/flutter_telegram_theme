@@ -481,9 +481,13 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     final List<BulkEditableService> drafts = List<BulkEditableService>.from(
       currentDrafts,
     );
+    final String? truncatedDescription = description != null && description.length > 255
+        ? description.substring(0, 255)
+        : description;
+
     drafts[index] = drafts[index].copyWith(
       name: name,
-      description: description,
+      description: truncatedDescription,
       duration: duration,
       price: price,
       isActive: isActive,
@@ -520,9 +524,13 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     final List<BulkEditablePackage> drafts = List<BulkEditablePackage>.from(
       currentDrafts,
     );
+    final String? truncatedDescriptionPkg = description != null && description.length > 255
+        ? description.substring(0, 255)
+        : description;
+
     drafts[index] = drafts[index].copyWith(
       name: name,
-      description: description,
+      description: truncatedDescriptionPkg,
       duration: duration,
       price: price,
       services: services,

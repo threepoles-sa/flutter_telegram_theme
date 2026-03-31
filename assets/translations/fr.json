@@ -66,6 +66,7 @@
   "duration": "Durée",
   "service_time": "Heure du service",
   "service_description": "Description du service",
+  "description_max_length": "La description doit comporter au maximum 255 caractères",
   "favorite": "Favori",
   "from": "De",
   "general": "Général",

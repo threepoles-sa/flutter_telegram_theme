@@ -66,6 +66,7 @@
   "duration": "Süre",
   "service_time": "Hizmet Süresi",
   "service_description": "Hizmet Açıklaması",
+  "description_max_length": "Açıklama en fazla 255 karakter olmalıdır",
   "favorite": "Favori",
   "from": "Başlangıç",
   "general": "Genel",

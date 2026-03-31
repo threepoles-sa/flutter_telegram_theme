@@ -64,6 +64,7 @@
   "duration": "المدة",
   "service_time": "وقت الخدمة",
   "service_description": "وصف الخدمة",
+  "description_max_length": "يجب ألا يتجاوز الوصف 255 حرفًا",
   "favorite": "المفضلة",
   "from": "من",
   "general": "عام",

@@ -632,6 +632,12 @@ class _ServicesPackageEditingViewState
                                           keyboardType: TextInputType.multiline,
                                           minLines: 3,
                                           maxLines: 6,
+                                          maxLength: 255,
+                                          inputFormatters: <TextInputFormatter>[
+                                            LengthLimitingTextInputFormatter(
+                                              255,
+                                            ),
+                                          ],
                                           style: textTheme.titleMedium
                                               ?.copyWith(
                                                 fontWeight: FontWeight.w400,
@@ -648,6 +654,13 @@ class _ServicesPackageEditingViewState
                                                 ServicesPackageEditingCubit
                                               >()
                                               .setDescription(value),
+                                          validator: (String? value) {
+                                            if (value != null &&
+                                                value.trim().length > 255) {
+                                              return LocaleKeys.description_max_length.tr();
+                                            }
+                                            return null;
+                                          },
                                           suffixWidget:
                                               (state.description ?? '').isEmpty
                                               ? null
