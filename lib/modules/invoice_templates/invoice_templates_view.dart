@@ -10,6 +10,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/modules/invoice_templates/cubit/invoice_templates_cubit.dart';
+import 'package:salon_template/modules/invoice_templates/models/invoice_template.dart';
 import 'package:salon_template/modules/invoice_templates/widgets/gradient_elevated_button.dart';
 import 'package:salon_template/modules/invoice_templates/widgets/invoice_container.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -69,43 +70,29 @@ class InvoiceTemplatesView extends StatelessWidget {
                           ),
                         ),
                       )
-                    : <Widget>[
-                        if (state.selectedTemplate != null)
-                          InvoiceContainer(
-                            width: 160,
-                            height: 220,
-                            imageBytes: state.examplePreviewImageBytes,
-                            isLoading:
-                                state.generationStatus == RequestStatus.loading,
-                            isSelected:
-                                state.selectedTemplate?.id ==
-                                state.selectedTemplateId,
-                            onTap: () {
-                              context
-                                  .read<InvoiceTemplatesCubit>()
-                                  .selectTemplateById(
-                                    state.selectedTemplate?.id,
-                                  );
-                              context
-                                  .read<InvoiceTemplatesCubit>()
-                                  .generateExampleInvoice(context);
-                            },
-                          ),
-                        ...state.exampleTemplateUrls.map(
-                          (String url) => SizedBox(
-                            width: 160,
-                            height: 220,
-                            child: Skeleton.keep(
-                              child: InvoiceContainer(
-                                url: url,
-                                isSelected:
-                                    state.selectedTemplate?.id ==
-                                    (state.selectedTemplate?.id ?? ''),
-                              ),
+                    : state.exampleTemplates
+                          .map<Widget>(
+                            (InvoiceTemplate template) => InvoiceContainer(
+                              width: 160,
+                              height: 220,
+                              imageBytes: state.templatePreviews[template.id],
+                              isLoading:
+                                  state.generationStatus ==
+                                      RequestStatus.loading &&
+                                  state.selectedTemplateId == template.id,
+                              isSelected:
+                                  state.selectedTemplateId == template.id,
+                              onTap: () {
+                                context
+                                    .read<InvoiceTemplatesCubit>()
+                                    .selectTemplateById(template.id);
+                                context
+                                    .read<InvoiceTemplatesCubit>()
+                                    .generateExampleInvoice(context, template);
+                              },
                             ),
-                          ),
-                        ),
-                      ],
+                          )
+                          .toList(),
               ),
             ),
             kGap20,

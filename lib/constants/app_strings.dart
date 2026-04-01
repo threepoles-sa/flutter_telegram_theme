@@ -193,6 +193,25 @@ final class AppStrings {
   static const String dinNextUltraLightFontPath =
       'assets/fonts/DinNext/DinNext-ULTRALIGHT.otf';
 
+  static const String invoiceTemplateAssetPath =
+      'assets/invoice_templates/invoice_template.json';
+  static const String invoiceTemplateV2AssetPath =
+      'assets/invoice_templates/invoice_template_v2.json';
+  static const String invoiceTemplateV3AssetPath =
+      'assets/invoice_templates/invoice_template_v3.json';
+
+  String getInvoiceTemplateAssetPathById(String templateId) {
+    switch (templateId) {
+      case 'invoice_template_v2':
+        return invoiceTemplateV2AssetPath;
+      case 'invoice_template_v3':
+        return invoiceTemplateV3AssetPath;
+      case 'invoice_template':
+      default:
+        return invoiceTemplateAssetPath;
+    }
+  }
+
   /*
   * Salon settings keys
   * */

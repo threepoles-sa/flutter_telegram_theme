@@ -1,0 +1,361 @@
+{
+    "id": "new-invoice-template-v3",
+    "name": "فاتورة كلاسيكية",
+    "settings": {
+        "pageFormat": "a4",
+        "language": "ar",
+        "primaryColor": "#263F38",
+        "footerLogoImage": "assets/images/Shareek_titled_logo.png"
+    },
+    "header": [
+        {
+            "type": "vertical_space",
+            "height": 4
+        },
+        {
+            "type": "row",
+            "cross_axis_alignment": "center",
+            "children": [
+                {
+                    "type": "expanded",
+                    "flex": 2,
+                    "child": {
+                        "type": "row",
+                        "cross_axis_alignment": "end",
+                        "children": [
+                            {
+                                "type": "text",
+                                "value": "فاتورة",
+                                "font_size": 26
+                            },
+                            {
+                                "type": "horizontal_space",
+                                "width": 6
+                            },
+                            {
+                                "type": "text",
+                                "value": "رقم",
+                                "font_size": 18
+                            },
+                            {
+                                "type": "horizontal_space",
+                                "width": 6
+                            },
+                            {
+                                "type": "text_value",
+                                "value": "reservation_id",
+                                "font_size": 18
+                            }
+                        ]
+                    }
+                },
+                {
+                    "type": "horizontal_space",
+                    "width": 16
+                },
+                {
+                    "type": "image",
+                    "source": "salon_logo",
+                    "width": 130,
+                    "height": 130
+                }
+            ]
+        },
+        {
+            "type": "vertical_space",
+            "height": 18
+        },
+        {
+            "type": "horizontal_line",
+            "color": "#CCCCCC",
+            "height": 0.5
+        }
+    ],
+    "content": [
+        {
+            "type": "vertical_space",
+            "height": 18
+        },
+        {
+            "type": "row",
+            "children": [
+                {
+                    "type": "expanded",
+                    "flex": 4,
+                    "child": {
+                        "type": "column",
+                        "cross_axis_alignment": "start",
+                        "children": [
+                            {
+                                "type": "text",
+                                "value": "منشئ من قبل",
+                                "font_size": 13,
+                                "color": "#6B7280"
+                            },
+                            {
+                                "type": "vertical_space",
+                                "height": 4
+                            },
+                            {
+                                "type": "text_value",
+                                "value": "specialist_name",
+                                "font_size": 16,
+                                "font_weight": "bold",
+                                "color": "#1F2937"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "type": "expanded",
+                    "flex": 2,
+                    "child": {
+                        "type": "column",
+                        "cross_axis_alignment": "start",
+                        "children": [
+                            {
+                                "type": "text",
+                                "value": "رقم الفاتورة",
+                                "font_size": 13,
+                                "color": "#6B7280"
+                            },
+                            {
+                                "type": "vertical_space",
+                                "height": 2
+                            },
+                            {
+                                "type": "text_value",
+                                "value": "reservation_id",
+                                "font_size": 13,
+                                "font_weight": "bold"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "type": "vertical_space",
+            "height": 24
+        },
+        {
+            "type": "horizontal_line",
+            "color": "#E5E7EB",
+            "height": 0.5
+        },
+        {
+            "type": "vertical_space",
+            "height": 12
+        },
+        {
+            "type": "row",
+            "children": [
+                {
+                    "type": "expanded",
+                    "flex": 4,
+                    "child": {
+                        "type": "text",
+                        "value": "service_name",
+                        "font_size": 12,
+                        "font_weight": "bold",
+                        "color": "#6B7280"
+                    }
+                },
+                {
+                    "type": "expanded",
+                    "flex": 2,
+                    "child": {
+                        "type": "text",
+                        "value": "service_price",
+                        "font_size": 12,
+                        "font_weight": "bold",
+                        "color": "#6B7280",
+                        "text_align": "end"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "vertical_space",
+            "height": 10
+        },
+        {
+            "type": "for_each_service",
+            "spacing": 0,
+            "child": {
+                "type": "column",
+                "children": [
+                    {
+                        "type": "row",
+                        "cross_axis_alignment": "center",
+                        "children": [
+                            {
+                                "type": "expanded",
+                                "flex": 4,
+                                "child": {
+                                    "type": "text_value",
+                                    "value": "item_name",
+                                    "font_size": 12,
+                                    "color": "#1F2937"
+                                }
+                            },
+                            {
+                                "type": "expanded",
+                                "flex": 2,
+                                "child": {
+                                    "type": "align",
+                                    "alignment": "center_right",
+                                    "child": {
+                                        "type": "money_text",
+                                        "amount": "item_price",
+                                        "currency": "currency",
+                                        "color": "#1F2937",
+                                        "font_size": 12
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "type": "vertical_space",
+                        "height": 10
+                    },
+                    {
+                        "type": "horizontal_line",
+                        "color": "#F3F4F6",
+                        "height": 0.5
+                    },
+                    {
+                        "type": "vertical_space",
+                        "height": 10
+                    }
+                ]
+            }
+        },
+        {
+            "type": "vertical_space",
+            "height": 16
+        },
+        {
+            "type": "container",
+            "alignment": "center_left",
+            "child": {
+                "type": "column",
+                "cross_axis_alignment": "start",
+                "children": [
+                    {
+                        "type": "financial_row",
+                        "label": "المجموع",
+                        "amount": "subtotal",
+                        "currency": "currency",
+                        "font_size": 13,
+                        "label_font_color": "#6B7280",
+                        "label_font_weight": "normal",
+                        "value_font_color": "#000000",
+                        "value_font_weight": "bold",
+                        "spacing": 12,
+                        "main_axis_alignment": "start",
+                        "cross_axis_alignment": "end",
+                        "min_width": 180,
+                        "label_expanded": false,
+                        "value_expanded": false
+                    },
+                    {
+                        "type": "vertical_space",
+                        "height": 6
+                    },
+                    {
+                        "type": "financial_row",
+                        "label": "الخصم",
+                        "amount": "discount",
+                        "currency": "currency",
+                        "font_size": 13,
+                        "label_font_color": "#6B7280",
+                        "label_font_weight": "normal",
+                        "value_font_color": "#000000",
+                        "value_font_weight": "bold",
+                        "spacing": 12,
+                        "main_axis_alignment": "start",
+                        "cross_axis_alignment": "end",
+                        "min_width": 180,
+                        "label_expanded": false,
+                        "value_expanded": false
+                    },
+                    {
+                        "type": "vertical_space",
+                        "height": 6
+                    },
+                    {
+                        "type": "financial_row",
+                        "label": "الإجمالي قبل الضريبة",
+                        "amount": "total_before_tax",
+                        "currency": "currency",
+                        "font_size": 13,
+                        "label_font_color": "#4B5563",
+                        "label_font_weight": "normal",
+                        "value_font_color": "#000000",
+                        "value_font_weight": "bold",
+                        "spacing": 12,
+                        "main_axis_alignment": "start",
+                        "cross_axis_alignment": "end",
+                        "min_width": 180,
+                        "label_expanded": false,
+                        "value_expanded": false
+                    },
+                    {
+                        "type": "vertical_space",
+                        "height": 6
+                    },
+                    {
+                        "type": "financial_row",
+                        "label": "الضريبة المضافة",
+                        "amount": "tax_amount",
+                        "currency": "currency",
+                        "font_size": 13,
+                        "label_font_color": "#4B5563",
+                        "label_font_weight": "normal",
+                        "value_font_color": "#000000",
+                        "value_font_weight": "bold",
+                        "spacing": 12,
+                        "main_axis_alignment": "start",
+                        "cross_axis_alignment": "end",
+                        "min_width": 180,
+                        "label_expanded": false,
+                        "value_expanded": false
+                    },
+                    {
+                        "type": "vertical_space",
+                        "height": 6
+                    },
+                    {
+                        "type": "financial_row",
+                        "label": "المجموع الكلي",
+                        "amount": "total_price",
+                        "currency": "currency",
+                        "font_size": 13,
+                        "label_font_weight": "bold",
+                        "label_font_color": "#1F2937",
+                        "value_font_color": "#000000",
+                        "value_font_weight": "bold",
+                        "spacing": 12,
+                        "main_axis_alignment": "start",
+                        "cross_axis_alignment": "end",
+                        "min_width": 180,
+                        "label_expanded": false,
+                        "value_expanded": false
+                    }
+                ]
+            }
+        },
+        {
+            "type": "vertical_space",
+            "height": 24
+        },
+        {
+            "type": "text_value",
+            "value": "salon_name",
+            "font_size": 22,
+            "font_weight": "bold"
+        }
+    ]
+}

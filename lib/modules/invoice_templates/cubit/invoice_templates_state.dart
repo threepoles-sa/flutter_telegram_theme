@@ -5,6 +5,7 @@ class InvoiceTemplatesState extends Equatable {
   final RequestStatus generationStatus;
   final String? errorMessage;
   final List<InvoiceTemplate> exampleTemplates;
+  final Map<String, Uint8List> templatePreviews;
   final InvoiceData? exampleInvoiceData;
   final String? exampleTemplateAssetPath;
   final Uint8List? examplePdfBytes;
@@ -30,6 +31,7 @@ class InvoiceTemplatesState extends Equatable {
     this.generationStatus = RequestStatus.initial,
     this.errorMessage,
     this.exampleTemplates = const <InvoiceTemplate>[],
+    this.templatePreviews = const <String, Uint8List>{},
     this.exampleInvoiceData,
     this.exampleTemplateAssetPath,
     this.examplePdfBytes,
@@ -44,6 +46,7 @@ class InvoiceTemplatesState extends Equatable {
     String? errorMessage,
     bool clearErrorMessage = false,
     List<InvoiceTemplate>? exampleTemplates,
+    Map<String, Uint8List>? templatePreviews,
     InvoiceData? exampleInvoiceData,
     String? exampleTemplateAssetPath,
     Uint8List? examplePdfBytes,
@@ -55,6 +58,7 @@ class InvoiceTemplatesState extends Equatable {
     generationStatus: generationStatus ?? this.generationStatus,
     errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
     exampleTemplates: exampleTemplates ?? this.exampleTemplates,
+    templatePreviews: templatePreviews ?? this.templatePreviews,
     exampleInvoiceData: exampleInvoiceData ?? this.exampleInvoiceData,
     exampleTemplateAssetPath:
         exampleTemplateAssetPath ?? this.exampleTemplateAssetPath,
@@ -71,6 +75,7 @@ class InvoiceTemplatesState extends Equatable {
     generationStatus,
     errorMessage,
     exampleTemplates,
+    templatePreviews,
     exampleInvoiceData,
     exampleTemplateAssetPath,
     examplePdfBytes,

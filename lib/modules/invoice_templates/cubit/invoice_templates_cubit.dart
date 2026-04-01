@@ -1,16 +1,20 @@
 import 'dart:convert';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/invoice_helper/invoice_helper.dart';
 import 'package:salon_template/modules/invoice_templates/models/invoice_template.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -19,8 +23,15 @@ import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 part 'invoice_templates_state.dart';
 
 class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
-  static const String _a4TemplateAssetPath =
-      'assets/templates/invoice_template_a4.json';
+  final AppServices _appServices = GetIt.I<AppServices>();
+  late final Salon? salon = _appServices.salon;
+
+
+  static const List<String> _templatesAssetPaths = <String>[
+    AppStrings.invoiceTemplateAssetPath,
+    AppStrings.invoiceTemplateV2AssetPath,
+    AppStrings.invoiceTemplateV3AssetPath,
+  ];
 
   InvoiceTemplatesCubit() : super(const InvoiceTemplatesState());
 
@@ -28,33 +39,47 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
     emit(state.copyWith(status: RequestStatus.loading));
 
     try {
-      final String rawTemplate = await rootBundle.loadString(
-        _a4TemplateAssetPath,
-      );
-      final InvoiceTemplate template = InvoiceTemplate.fromJson(
-        jsonDecode(rawTemplate) as Map<String, dynamic>,
-      );
       final InvoiceData invoiceData = _buildDummyInvoiceData();
       final InvoiceHelper helper = await InvoiceHelper.init(
         invoiceData: invoiceData,
         salonImage: const AssetImage(AppStrings.appLogo),
       );
-      final Uint8List pdfBytes = await helper.buildPdfReservationInvoice(
-        invoiceData: invoiceData,
-        template: template,
-      );
-      final Uint8List? previewImageBytes =
-          await InvoiceHelper.rasterizeFirstPage(pdfBytes, dpi: 96);
+
+      final List<InvoiceTemplate> templates = <InvoiceTemplate>[];
+      final Map<String, Uint8List> previews = <String, Uint8List>{};
+
+      for (final String assetPath in _templatesAssetPaths) {
+        final String rawTemplate = await rootBundle.loadString(assetPath);
+        final InvoiceTemplate template = InvoiceTemplate.fromJson(
+          jsonDecode(rawTemplate) as Map<String, dynamic>,
+        );
+        final Uint8List pdfBytes = await helper.buildPdfReservationInvoice(
+          invoiceData: invoiceData,
+          template: template,
+        );
+        final Uint8List? previewImageBytes =
+            await InvoiceHelper.rasterizeFirstPage(pdfBytes, dpi: 96);
+
+        templates.add(template);
+        final String? templateId = template.id;
+        if (previewImageBytes != null && templateId != null) {
+          previews[templateId] = previewImageBytes;
+        }
+      }
+
+      final InvoiceTemplate firstTemplate = templates.first;
+      final Uint8List? firstPreview = previews[firstTemplate.id];
 
       emit(
         state.copyWith(
           status: RequestStatus.success,
-          exampleTemplates: <InvoiceTemplate>[template],
+          exampleTemplates: templates,
+          templatePreviews: previews,
           exampleInvoiceData: invoiceData,
-          exampleTemplateAssetPath: _a4TemplateAssetPath,
-          examplePdfBytes: pdfBytes,
-          examplePreviewImageBytes: previewImageBytes,
-          selectedTemplateId: template.id,
+          exampleTemplateAssetPath: _templatesAssetPaths.first,
+          examplePdfBytes: null,
+          examplePreviewImageBytes: firstPreview,
+          selectedTemplateId: firstTemplate.id,
           clearErrorMessage: true,
         ),
       );
@@ -68,10 +93,12 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
     }
   }
 
-  Future<void> generateExampleInvoice(BuildContext context) async {
-    final InvoiceTemplate? template = state.selectedTemplate;
+  Future<void> generateExampleInvoice(
+    BuildContext context,
+    InvoiceTemplate template,
+  ) async {
     final InvoiceData? invoiceData = state.exampleInvoiceData;
-    if (template == null || invoiceData == null) {
+    if (invoiceData == null) {
       emit(
         state.copyWith(
           generationStatus: RequestStatus.failure,
@@ -89,16 +116,19 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
     );
 
     try {
+      final String? salonLogoUrl = salon?.imagePath;
+
       final InvoiceHelper helper = await InvoiceHelper.init(
         invoiceData: invoiceData,
-        salonImage: const AssetImage(AppStrings.appLogo),
+        salonImage:
+        salonLogoUrl != null && salonLogoUrl.isNotEmpty
+            ? CachedNetworkImageProvider(salonLogoUrl)
+            : const AssetImage(AppStrings.appLogo),
       );
-      final Uint8List pdfBytes =
-          state.examplePdfBytes ??
-          await helper.buildPdfReservationInvoice(
-            invoiceData: invoiceData,
-            template: template,
-          );
+      final Uint8List pdfBytes = await helper.buildPdfReservationInvoice(
+        invoiceData: invoiceData,
+        template: template,
+      );
 
       if (!context.mounted) {
         return;
@@ -135,10 +165,8 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
     }
   }
 
-  void selectTemplateById(String? templateId) {
-    // Allow nullable clear selection.
-    emit(state.copyWith(selectedTemplateId: templateId));
-  }
+  void selectTemplateById(String? templateId) =>
+      emit(state.copyWith(selectedTemplateId: templateId));
 
   InvoiceData _buildDummyInvoiceData() {
     final DateTime startTime = DateTime.now().copyWith(
@@ -155,14 +183,14 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
       name: 'قص وتصفيف',
       price: 170,
       orderCount: 1,
-      time: 60,
+      duration: Duration(minutes: 60),
     );
     final Service careService = Service(
       id: 'svc-care',
       name: 'عناية بالشعر',
       price: 120,
       orderCount: 1,
-      time: 45,
+      duration: Duration(minutes: 45),
     );
     final ServicesPackage bridalPackage = ServicesPackage(
       id: 'pkg-bridal',
@@ -175,7 +203,7 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
     );
 
     final Reservation reservation = Reservation(
-      id: 'INV-2026-001',
+      id: '1234',
       totalPriceCredit: 200,
       totalPriceCash: 220,
       totalTax: 63,

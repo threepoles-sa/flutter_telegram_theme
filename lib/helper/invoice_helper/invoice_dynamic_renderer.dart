@@ -50,7 +50,7 @@ Future<Uint8List> _buildDynamicTemplatePdfBytes({
 /// a [FlutterIsolate] (non-web). All data and assets must therefore be passed
 /// in as plain in-memory objects — no [rootBundle] calls are made here.
 class _DynamicInvoiceTemplateRenderer {
-  const _DynamicInvoiceTemplateRenderer({
+  _DynamicInvoiceTemplateRenderer({
     required this.invoiceData,
     required this.template,
     required this.mainFont,
@@ -69,6 +69,9 @@ class _DynamicInvoiceTemplateRenderer {
   final pw.ImageProvider? salonImage;
   final pw.ImageProvider? footerLogo;
   final String? sarIconSvg;
+
+  /// Temporary context set during [for_each_service] iteration.
+  Map<String, dynamic>? _loopItemContext;
 
   pw.TextStyle get textStyle => pw.TextStyle(
     fontFallback: <pw.Font>[mainFont, mainFontExtraBold, mainFontBold],
@@ -253,7 +256,15 @@ class _DynamicInvoiceTemplateRenderer {
               );
       case 'column':
         return pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          crossAxisAlignment: _getCrossAxisAlignment(
+            data['cross_axis_alignment'] as String?,
+          ),
+          mainAxisAlignment: _getMainAxisAlignment(
+            data['main_axis_alignment'] as String?,
+          ),
+          mainAxisSize: data['main_axis_size'] == 'min'
+              ? pw.MainAxisSize.min
+              : pw.MainAxisSize.max,
           children: node.children.map(_buildWidget).toList(growable: false),
         );
       case 'row':
@@ -261,10 +272,44 @@ class _DynamicInvoiceTemplateRenderer {
           mainAxisAlignment: _getMainAxisAlignment(
             data['main_axis_alignment'] as String?,
           ),
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          crossAxisAlignment: _getCrossAxisAlignment(
+            data['cross_axis_alignment'] as String?,
+            defaultValue: pw.CrossAxisAlignment.start,
+          ),
+          mainAxisSize: data['main_axis_size'] == 'min'
+              ? pw.MainAxisSize.min
+              : pw.MainAxisSize.max,
           children: node.children.map(_buildWidget).toList(growable: false),
         );
       case 'container':
+        final PdfColor? bgColor = _pdfColor(data['color']);
+        final double colorOpacity = _asDouble(data['color_opacity']) ?? 1.0;
+        final PdfColor? effectiveColor = bgColor != null && colorOpacity < 1.0
+            ? PdfColor(bgColor.red, bgColor.green, bgColor.blue, colorOpacity)
+            : bgColor;
+        final PdfColor? borderCol = _pdfColor(data['border_color']);
+        final dynamic borderRadiusValue = data['border_radius'];
+        final bool hasDecoration =
+            borderCol != null || borderRadiusValue != null;
+        pw.BorderRadius? borderRadius;
+        if (borderRadiusValue is num) {
+          borderRadius = pw.BorderRadius.circular(borderRadiusValue.toDouble());
+        } else if (borderRadiusValue is Map) {
+          borderRadius = pw.BorderRadius.only(
+            topLeft: pw.Radius.circular(
+              _asDouble(borderRadiusValue['top_left']) ?? 0,
+            ),
+            topRight: pw.Radius.circular(
+              _asDouble(borderRadiusValue['top_right']) ?? 0,
+            ),
+            bottomLeft: pw.Radius.circular(
+              _asDouble(borderRadiusValue['bottom_left']) ?? 0,
+            ),
+            bottomRight: pw.Radius.circular(
+              _asDouble(borderRadiusValue['bottom_right']) ?? 0,
+            ),
+          );
+        }
         return pw.Container(
           width: _asDouble(data['width']),
           height: _asDouble(data['height']),
@@ -272,7 +317,20 @@ class _DynamicInvoiceTemplateRenderer {
               ? null
               : _getAlignment(data['alignment'] as String?),
           padding: _edgeInsets(data['padding']),
-          color: _pdfColor(data['color']),
+          margin: _edgeInsets(data['margin']),
+          color: hasDecoration ? null : effectiveColor,
+          decoration: hasDecoration
+              ? pw.BoxDecoration(
+                  color: effectiveColor,
+                  border: borderCol != null
+                      ? pw.Border.all(
+                          color: borderCol,
+                          width: _asDouble(data['border_width']) ?? 1,
+                        )
+                      : null,
+                  borderRadius: borderRadius,
+                )
+              : null,
           child: node.child == null ? null : _buildWidget(node.child!),
         );
       case 'padding':
@@ -313,42 +371,168 @@ class _DynamicInvoiceTemplateRenderer {
       case 'financial_row':
         final PdfColor valueFontColor =
             _pdfColor(data['value_font_color']) ?? primaryColor;
-        return pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.start,
-          mainAxisSize: pw.MainAxisSize.max,
-          children: <pw.Widget>[
-            pw.Expanded(
-              flex: 4,
-              child: pw.Text(
-                _translate(data['label'] as String? ?? ''),
-                style: textStyle.copyWith(
-                  fontSize: _asDouble(data['font_size']) ?? 13,
-                  color: _pdfColor(data['label_font_color']),
-                  fontWeight: _getFontWeight(
-                    data['label_font_weight'] as String?,
-                  ),
-                ),
-              ),
+        final PdfColor? rowBackgroundColor = _pdfColor(
+          data['row_background_color'],
+        );
+        final PdfColor? rowBorderColor = _pdfColor(data['row_border_color']);
+        final double rowBorderWidth = _asDouble(data['row_border_width']) ?? 0;
+        final dynamic rowBorderRadiusValue = data['row_border_radius'];
+
+        pw.BorderRadius? rowBorderRadius;
+        if (rowBorderRadiusValue is num) {
+          rowBorderRadius = pw.BorderRadius.circular(
+            rowBorderRadiusValue.toDouble(),
+          );
+        } else if (rowBorderRadiusValue is Map) {
+          rowBorderRadius = pw.BorderRadius.only(
+            topLeft: pw.Radius.circular(
+              _asDouble(rowBorderRadiusValue['top_left']) ?? 0,
             ),
-            pw.Expanded(
-              flex: 2,
-              child: _buildMoneyText(
-                amount: _resolveAmountValue(data['amount']),
-                currency: _resolveTextValue(data['currency'] ?? 'currency'),
-                color: valueFontColor,
-              ),
+            topRight: pw.Radius.circular(
+              _asDouble(rowBorderRadiusValue['top_right']) ?? 0,
             ),
-          ],
+            bottomLeft: pw.Radius.circular(
+              _asDouble(rowBorderRadiusValue['bottom_left']) ?? 0,
+            ),
+            bottomRight: pw.Radius.circular(
+              _asDouble(rowBorderRadiusValue['bottom_right']) ?? 0,
+            ),
+          );
+        }
+
+        final bool labelExpanded = data['label_expanded'] as bool? ?? true;
+        final bool valueExpanded = data['value_expanded'] as bool? ?? true;
+        final int labelFlex = _asInt(data['label_flex']) ?? 4;
+        final int valueFlex = _asInt(data['value_flex']) ?? 2;
+        final double spacing = _asDouble(data['spacing']) ?? 0;
+
+        final pw.Widget labelWidget = pw.Text(
+          _translate(data['label'] as String? ?? ''),
+          style: textStyle.copyWith(
+            fontSize: _asDouble(data['font_size']) ?? 13,
+            color: _pdfColor(data['label_font_color']),
+            fontWeight: _getFontWeight(data['label_font_weight'] as String?),
+          ),
+        );
+
+        final double valueFontSize =
+            _asDouble(data['value_font_size']) ??
+            _asDouble(data['font_size']) ??
+            13;
+        final pw.FontWeight valueFontWeight = _getFontWeight(
+          data['value_font_weight'] as String?,
+        );
+
+        final pw.Widget valueWidget = _buildMoneyText(
+          amount: _resolveAmountValue(data['amount']),
+          currency: _resolveTextValue(data['currency'] ?? 'currency'),
+          color: valueFontColor,
+          fontSize: valueFontSize,
+          fontWeight: valueFontWeight,
+        );
+
+        return pw.Container(
+          width: double.maxFinite,
+          padding: _edgeInsets(data['padding']) ?? const pw.EdgeInsets.all(0),
+          constraints: data['min_width'] != null
+              ? pw.BoxConstraints.tightFor(width: _asDouble(data['min_width']))
+              : null,
+          decoration: pw.BoxDecoration(
+            color: rowBackgroundColor,
+            border: rowBorderColor != null && rowBorderWidth > 0
+                ? pw.Border.all(color: rowBorderColor, width: rowBorderWidth)
+                : null,
+            borderRadius: rowBorderRadius,
+          ),
+          child: pw.Row(
+            mainAxisAlignment: _getMainAxisAlignment(
+              data['main_axis_alignment'] as String?,
+            ),
+            crossAxisAlignment: _getCrossAxisAlignment(
+              data['cross_axis_alignment'] as String?,
+              defaultValue: pw.CrossAxisAlignment.center,
+            ),
+            mainAxisSize: pw.MainAxisSize.max,
+            children: <pw.Widget>[
+              if (labelExpanded)
+                pw.Expanded(flex: labelFlex, child: labelWidget)
+              else
+                labelWidget,
+
+              if (spacing > 0) pw.SizedBox(width: spacing),
+
+              if (valueExpanded)
+                pw.Expanded(flex: valueFlex, child: valueWidget)
+              else
+                valueWidget,
+            ],
+          ),
         );
       case 'reservation_summary_section':
         return _buildReservationSummarySection(data);
       case 'reservation_meta_section':
         return _buildReservationMetaSection(data);
+      case 'for_each_service':
+        return _buildForEachService(node, data);
+      case 'money_text':
+        return _buildMoneyText(
+          amount: _resolveAmountValue(data['amount']),
+          currency: _resolveTextValue(data['currency'] ?? 'currency'),
+          color: _pdfColor(data['color']),
+          fontSize: _asDouble(data['font_size']),
+        );
       case 'spacer':
         return pw.Spacer();
       default:
         return pw.Container();
     }
+  }
+
+  pw.Widget _buildForEachService(
+    InvoiceTemplateNode node,
+    Map<String, dynamic> data,
+  ) {
+    if (node.child == null) {
+      return pw.SizedBox();
+    }
+
+    int index = 0;
+    final List<Map<String, dynamic>> lineItems = <Map<String, dynamic>>[
+      ...invoiceData.servicesPackages.map(
+        (ServicesPackage sp) => <String, dynamic>{
+          'item_name': sp.name,
+          'item_price': sp.price,
+          'item_index': (++index).toString(),
+        },
+      ),
+      ...invoiceData.services.map(
+        (Service s) => <String, dynamic>{
+          'item_name': s.name,
+          'item_price': s.price,
+          'item_index': (++index).toString(),
+        },
+      ),
+    ];
+
+    final double spacing = _asDouble(data['spacing']) ?? 0;
+    final List<pw.Widget> children = <pw.Widget>[];
+
+    for (int i = 0; i < lineItems.length; i++) {
+      if (i > 0 && spacing > 0) {
+        children.add(pw.SizedBox(height: spacing));
+      }
+      _loopItemContext = lineItems[i];
+      children.add(_buildWidget(node.child!));
+    }
+    _loopItemContext = null;
+
+    return pw.Column(
+      crossAxisAlignment: _getCrossAxisAlignment(
+        data['cross_axis_alignment'] as String?,
+        defaultValue: pw.CrossAxisAlignment.stretch,
+      ),
+      children: children,
+    );
   }
 
   pw.Widget _buildReservationHeader(Map<String, dynamic> data) => pw.Row(
@@ -769,11 +953,28 @@ class _DynamicInvoiceTemplateRenderer {
       return rawValue.toDouble();
     }
 
+    final String key = rawValue.toString();
+    // Check loop context for numeric values (e.g. item_price).
+    if (_loopItemContext != null) {
+      final dynamic loopValue = _loopItemContext![key];
+      if (loopValue is num) {
+        return loopValue.toDouble();
+      }
+    }
+
     final String resolved = _resolveTextValue(rawValue);
     return double.tryParse(resolved.replaceAll(',', '')) ?? 0;
   }
 
   String? _getValue(String key) {
+    // Check loop context first (set during for_each_service).
+    if (_loopItemContext != null) {
+      final dynamic loopValue = _loopItemContext![key];
+      if (loopValue != null) {
+        return loopValue.toString();
+      }
+    }
+
     switch (key) {
       case 'salon_name':
         return invoiceData.salonName;
@@ -833,14 +1034,17 @@ class _DynamicInvoiceTemplateRenderer {
     required double amount,
     required String currency,
     PdfColor? color,
+    double? fontSize,
+    pw.FontWeight? fontWeight,
   }) => pw.Row(
+    mainAxisSize: pw.MainAxisSize.min,
     mainAxisAlignment: pw.MainAxisAlignment.end,
     children: <pw.Widget>[
       pw.Text(
         amount.toCurrency,
         style: textStyle.copyWith(
-          fontSize: 13,
-          fontWeight: pw.FontWeight.bold,
+          fontSize: fontSize ?? 13,
+          fontWeight: fontWeight ?? pw.FontWeight.bold,
           color: color ?? primaryColor,
         ),
       ),
@@ -855,7 +1059,7 @@ class _DynamicInvoiceTemplateRenderer {
         pw.Text(
           currency,
           style: textStyle.copyWith(
-            fontSize: 13,
+            fontSize: fontSize ?? 13,
             fontWeight: pw.FontWeight.bold,
             color: color,
           ),
@@ -919,6 +1123,24 @@ class _DynamicInvoiceTemplateRenderer {
     }
   }
 
+  pw.CrossAxisAlignment _getCrossAxisAlignment(
+    String? value, {
+    pw.CrossAxisAlignment defaultValue = pw.CrossAxisAlignment.start,
+  }) {
+    switch (value) {
+      case 'center':
+        return pw.CrossAxisAlignment.center;
+      case 'end':
+        return pw.CrossAxisAlignment.end;
+      case 'stretch':
+        return pw.CrossAxisAlignment.stretch;
+      case 'start':
+        return pw.CrossAxisAlignment.start;
+      default:
+        return defaultValue;
+    }
+  }
+
   pw.FontWeight _getFontWeight(String? fontWeight) {
     switch (fontWeight) {
       case 'bold':
@@ -945,12 +1167,29 @@ class _DynamicInvoiceTemplateRenderer {
   }
 
   pw.EdgeInsets? _edgeInsets(dynamic value) {
-    final double? padding = _asDouble(value);
-    if (padding == null) {
+    if (value == null) {
       return null;
     }
 
-    return pw.EdgeInsets.all(padding);
+    final double? singleValue = _asDouble(value);
+    if (singleValue != null) {
+      return pw.EdgeInsets.all(singleValue);
+    }
+
+    if (value is Map) {
+      final double? all = _asDouble(value['all']);
+      if (all != null) {
+        return pw.EdgeInsets.all(all);
+      }
+      return pw.EdgeInsets.only(
+        left: _asDouble(value['left']) ?? _asDouble(value['horizontal']) ?? 0,
+        right: _asDouble(value['right']) ?? _asDouble(value['horizontal']) ?? 0,
+        top: _asDouble(value['top']) ?? _asDouble(value['vertical']) ?? 0,
+        bottom: _asDouble(value['bottom']) ?? _asDouble(value['vertical']) ?? 0,
+      );
+    }
+
+    return null;
   }
 
   double? _asDouble(dynamic value) {
