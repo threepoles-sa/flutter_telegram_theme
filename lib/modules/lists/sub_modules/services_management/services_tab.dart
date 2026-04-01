@@ -702,7 +702,7 @@ class ServicesTab extends StatelessWidget {
                         controller: priceController,
                         labelWidget: RichText(
                           text: TextSpan(
-                            text: LocaleKeys.service_duration.tr(),
+                            text: LocaleKeys.service_price.tr(),
                             children: <TextSpan>[
                               TextSpan(
                                 text: ' *',
