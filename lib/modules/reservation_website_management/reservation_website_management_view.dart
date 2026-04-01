@@ -19,17 +19,25 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
+import 'package:salon_template/data/repositories/report_repository.dart';
+
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
+import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
+import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
+import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
+import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/modules/reservation_website_management/cubit/salon_path_cubit.dart';
 import 'package:salon_template/modules/reservation_website_management/cubit/salon_path_state.dart';
+import 'package:salon_template/modules/reservation_website_management/cubit/site_statistics_cubit.dart';
 import 'package:salon_template/modules/reservation_website_management/data/salon_path_repository.dart';
 import 'package:salon_template/modules/reservation_website_management/helper/path_validator.dart';
 import 'package:salon_template/modules/reservation_website_management/models/salon_path_model.dart';
 import 'package:salon_template/modules/reservation_website_management/widgets/path_input_field.dart';
 import 'package:salon_template/modules/reservation_website_management/widgets/previous_path_item.dart';
 import 'package:salon_template/modules/reservation_website_management/widgets/reservation_site_settings.dart';
+import 'package:salon_template/modules/reservation_website_management/widgets/site_statistics_section.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
@@ -68,6 +76,23 @@ class ReservationWebsiteManagementView extends StatelessWidget {
                     .get<ApiBaseHelper>();
                 return SalonPathCubit(
                   SalonPathRepository(apiBaseHelper: apiBaseHelper),
+                );
+              },
+            ),
+            BlocProvider<UserSettingsCubit>.value(
+              value: GetIt.I<UserSettingsCubit>(),
+            ),
+            BlocProvider<SiteStatisticsCubit>(
+              create: (_) {
+                final AppServices appServices = GetIt.I.get<AppServices>();
+                final ApiBaseHelper apiBaseHelper = GetIt.I
+                    .get<ApiBaseHelper>();
+                return SiteStatisticsCubit(
+                  repository: ReportRepository(
+                    apiBaseHelper: apiBaseHelper,
+                    salonId: appServices.salon?.id ?? '',
+                    userId: appServices.user?.id ?? '',
+                  ),
                 );
               },
             ),
@@ -434,84 +459,8 @@ class _ReservationWebsiteManagementBodyState
                       ),
                       kGap20,
 
-                      // Text(
-                      //   LocaleKeys.statistics.tr(),
-                      //   style: appTextStyles.title.copyWith(fontSize: 25),
-                      // ),
-                      // kGap20,
+                      const SiteStatisticsSection(),
 
-                      // SummaryStatsCard(
-                      //   moreButton: TextButton(
-                      //     onPressed: () {
-                      //       // TODO: navigate to detailed reports
-                      //     },
-                      //     style: TextButton.styleFrom(
-                      //       padding: EdgeInsets.zero,
-                      //       minimumSize: const Size(0, 60),
-                      //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      //       foregroundColor: colors.onSurface,
-                      //     ),
-                      //     child: Row(
-                      //       mainAxisSize: MainAxisSize.min,
-                      //       crossAxisAlignment: CrossAxisAlignment.start,
-                      //       children: <Widget>[
-                      //         Text(
-                      //           LocaleKeys.more_reports.tr(),
-                      //           style: theme.textTheme.bodyMedium,
-                      //         ),
-
-                      //         const Icon(Icons.chevron_right, size: 20),
-                      //       ],
-                      //     ),
-                      //   ),
-                      //   children: <SummaryStatTile>[
-                      //     SummaryStatTile(
-                      //       iconWidget: SvgPicture.asset(
-                      //         AppStrings.peopleIcon,
-                      //         width: 18,
-                      //         height: 18,
-                      //         colorFilter: ColorFilter.mode(
-                      //           appColors.onSurface,
-                      //           BlendMode.srcIn,
-                      //         ),
-                      //       ),
-                      //       value: '700',
-                      //       label: LocaleKeys
-                      //           .reservation_website_management_reservations_count
-                      //           .tr(),
-                      //     ),
-                      //     SummaryStatTile(
-                      //       iconWidget: SvgPicture.asset(
-                      //         AppStrings.calendarIcon,
-                      //         width: 18,
-                      //         height: 18,
-                      //         colorFilter: ColorFilter.mode(
-                      //           appColors.onSurface,
-                      //           BlendMode.srcIn,
-                      //         ),
-                      //       ),
-                      //       value: '200',
-                      //       label: LocaleKeys
-                      //           .reservation_website_management_visitors_count
-                      //           .tr(),
-                      //     ),
-                      //     SummaryStatTile(
-                      //       iconWidget: SvgPicture.asset(
-                      //         AppStrings.sarIcon,
-                      //         width: 18,
-                      //         height: 18,
-                      //         colorFilter: ColorFilter.mode(
-                      //           appColors.onSurface,
-                      //           BlendMode.srcIn,
-                      //         ),
-                      //       ),
-                      //       value: '1902',
-                      //       label: LocaleKeys
-                      //           .reservation_website_management_total_amount
-                      //           .tr(),
-                      //     ),
-                      //   ],
-                      // ),
                       if (isCustomSiteManagementEnabled) ...<Widget>[
                         kGap25,
                         ReservationSiteSettings(

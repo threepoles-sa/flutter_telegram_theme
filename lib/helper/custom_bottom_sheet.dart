@@ -165,6 +165,7 @@ class CustomBottomSheet {
     BuildContext context, {
     required Widget Function(BuildContext) widget,
     String? title,
+    Widget? titleWidget,
     Widget? prefixWidget,
     bool? isDismissible,
     Function(BuildContext)? onConfirm,
@@ -208,6 +209,7 @@ class CustomBottomSheet {
               widget: widget,
               borderRadius: BorderRadius.circular(kRadius),
               title: title,
+              titleWidget: titleWidget,
               prefixWidget: prefixWidget,
               onConfirm: onConfirm,
               confirmText: confirmText,
@@ -249,6 +251,7 @@ class CustomBottomSheet {
             top: Radius.circular(kRadius),
           ),
           title: title,
+          titleWidget: titleWidget,
           prefixWidget: prefixWidget,
           onConfirm: onConfirm,
           confirmText: confirmText,
@@ -268,6 +271,7 @@ class CustomBottomSheet {
     required Widget Function(BuildContext) widget,
     required BorderRadiusGeometry borderRadius,
     String? title,
+    Widget? titleWidget,
     Widget? prefixWidget,
     Function(BuildContext)? onConfirm,
     String? confirmText,
@@ -299,12 +303,13 @@ class CustomBottomSheet {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      if (title != null)
+                      if (title != null || titleWidget != null)
                         Container(
                           padding: useBodyPadding ? sheetPadding : null,
                           color: context.appColors.surfaceSheet,
                           child: SheetHeader(
                             title: title,
+                            titleWidget: titleWidget,
                             prefixWidget: prefixWidget,
                             onCancel: () {
                               if (onCancel != null) {

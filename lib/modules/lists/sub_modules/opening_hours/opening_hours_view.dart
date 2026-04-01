@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
 import 'package:expansion_tile_group/expansion_tile_group.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -16,7 +15,6 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/repositories/google_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -25,8 +23,8 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/models/place_result.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
-import 'package:salon_template/modules/lists/sub_modules/opening_hours/helper/working_hours_extractor.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/widgets/specialist_working_hours_card.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/field_container.dart';
@@ -590,7 +588,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 // Location picker skeleton
-                if (isUserAdmin && !kIsWeb)
+                if (isUserAdmin)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: Container(
@@ -619,7 +617,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             // Location picker
-            if (isUserAdmin && !kIsWeb)
+            if (isUserAdmin)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: GestureDetector(
@@ -628,31 +626,37 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                       return;
                     }
 
-                    // PlaceGeometry placeGeometry =
-                    //     state.placeGeometry ??
-                    //     PlaceGeometry(
-                    //       geohash: '',
-                    //       latitude: 24.774265,
-                    //       longitude: 46.738586,
-                    //     );
+                    final PlaceGeometry placeGeometry =
+                        state.placeGeometry ??
+                        PlaceGeometry(
+                          geohash: '',
+                          latitude: 24.774265,
+                          longitude: 46.738586,
+                        );
 
-                    // await appRouter.push(
-                    //   PlacePickerRoute(
-                    //     initialPosition: placeGeometry.getLatLng,
-                    //     isPickOpeningHours: true,
-                    //     onPlacePicked: (Map<String, dynamic> result) =>
-                    //         context.read<OpeningHoursCubit>().updateWorkHors(
-                    //           address: result['placemark'] as Placemark,
-                    //           placeGeometry:
-                    //               result['placeGeometry'] as PlaceGeometry,
-                    //           weekDays: result['opening_hours'] ?? <WeekDay>[],
-                    //         ),
-                    //   ),
-                    // );
+                    final PlaceResult? result = await context.appRouter
+                        .push<PlaceResult>(
+                          PlacePickerRoute(
+                            initialPosition: placeGeometry.getLatLng,
+                            isPickOpeningHours: true,
+                          ),
+                        );
 
-                    WorkingHoursExtractor.showGoogleTimePicker(
-                      context: context,
-                      cubit: context.read<OpeningHoursCubit>(),
+                    if (result == null || !context.mounted) {
+                      return;
+                    }
+
+                    final Placemark placemark = await result.resolvePlacemark();
+                    if (!context.mounted) {
+                      return;
+                    }
+
+                    context.read<OpeningHoursCubit>().updateWorkHors(
+                      address: placemark,
+                      placeGeometry: result.toPlaceGeometry(
+                        placemark: placemark,
+                      ),
+                      weekDays: result.toWeekDays(),
                     );
                   },
                   child: SizedBox(

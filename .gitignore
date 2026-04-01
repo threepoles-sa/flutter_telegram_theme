@@ -58,3 +58,4 @@ app.*.map.json
 /ios/build/
 android/.kotlin/
 android/build/reports/problems/problems-report.html
+android/build/reports/problems

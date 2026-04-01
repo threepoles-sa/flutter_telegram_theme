@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -18,6 +19,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/cubit/service_editing_cubit.dart';
@@ -64,9 +66,13 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   late final bool isSetupFlow = widget.isSetupFlow;
   PlatformFile? serviceImage;
   late final TextEditingController nameController;
+  late final TextEditingController descriptionController;
+  late final TextEditingController durationController;
   late final TextEditingController priceController;
   final AppServices appServices = GetIt.I<AppServices>();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final FocusNode descriptionFocusNode = FocusNode();
+  final FocusNode durationFocusNode = FocusNode();
   final FocusNode priceFocusNode = FocusNode();
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
@@ -79,10 +85,23 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
     context: context,
   );
 
+  String _formatDurationValue(Duration? duration) {
+    return DateTimeHelper.formatDuration(
+      duration: duration,
+      defaultDuration: isNewService
+          ? const Duration(minutes: 30)
+          : (duration ?? Duration.zero),
+    );
+  }
+
   void _resetFormAndState(BuildContext context) {
     formKey.currentState?.reset();
     nameController.clear();
+    descriptionController.clear();
+    durationController.text = _formatDurationValue(const Duration(minutes: 30));
     priceController.clear();
+    descriptionFocusNode.unfocus();
+    durationFocusNode.unfocus();
     priceFocusNode.unfocus();
     setState(() {
       serviceImage = null;
@@ -160,6 +179,12 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   void initState() {
     super.initState();
     nameController = TextEditingController(text: widget.service?.name);
+    descriptionController = TextEditingController(
+      text: widget.service?.description,
+    );
+    durationController = TextEditingController(
+      text: _formatDurationValue(widget.service?.duration),
+    );
     priceController = TextEditingController(
       text: widget.service?.price.toString(),
     );
@@ -168,6 +193,10 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   @override
   void dispose() {
     nameController.dispose();
+    descriptionController.dispose();
+    descriptionFocusNode.dispose();
+    durationController.dispose();
+    durationFocusNode.dispose();
     priceController.dispose();
     priceFocusNode.dispose();
     super.dispose();
@@ -205,6 +234,8 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                     apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                   ),
                   serviceType: widget.service?.name,
+                  description: widget.service?.description,
+                  duration: widget.service?.duration,
                   price: widget.service?.price,
                   isActive: widget.service?.isActive ?? true,
                   originalService: widget.service,
@@ -260,8 +291,18 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
 
                                               if (pickedFile != null) {
                                                 serviceImage = pickedFile;
+                                                final PlatformFile? compressed =
+                                                    await GetIt.I<
+                                                          ImageCompressionService
+                                                        >()
+                                                        .compressImage(
+                                                          platformFile:
+                                                              pickedFile,
+                                                          quality: 70,
+                                                        );
                                                 final MultipartFile image =
-                                                    await pickedFile
+                                                    await (compressed ??
+                                                            pickedFile)
                                                         .createMultipartFile();
                                                 if (context.mounted) {
                                                   context
@@ -413,6 +454,173 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                             value,
                                             LocaleKeys.enter_service_name.tr(),
                                           ),
+                                    ),
+                              ),
+                        ),
+
+                        // Duration
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child:
+                              BlocBuilder<
+                                ServiceEditingCubit,
+                                ServiceEditingState
+                              >(
+                                buildWhen:
+                                    (
+                                      ServiceEditingState previous,
+                                      ServiceEditingState current,
+                                    ) =>
+                                        previous.requestStatus !=
+                                            current.requestStatus ||
+                                        previous.duration != current.duration,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      ServiceEditingState state,
+                                    ) {
+                                      final String formattedDuration =
+                                          _formatDurationValue(state.duration);
+                                      if (durationController.text !=
+                                          formattedDuration) {
+                                        durationController.text =
+                                            formattedDuration;
+                                      }
+
+                                      return BorderlessTextField(
+                                        controller: durationController,
+                                        focusNode: durationFocusNode,
+                                        enabled: !state.requestStatus.isLoading,
+                                        readOnly: true,
+                                        style: textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                        labelWidget: RichText(
+                                          text: TextSpan(
+                                            text: LocaleKeys.service_duration.tr(),
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(
+                                                  color: kBlackColor900,
+                                                ),
+                                            children: <TextSpan>[
+                                              TextSpan(
+                                                text: ' *',
+                                                style: textTheme.titleMedium
+                                                    ?.copyWith(
+                                                      color: kRedColor,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        suffixWidget: const Icon(
+                                          Icons.access_time_outlined,
+                                          color: kBlackColor,
+                                        ),
+                                        onTap: () async {
+                                          if (state.requestStatus.isLoading) {
+                                            return;
+                                          }
+
+                                          final Duration? pickedDuration =
+                                              await DateTimeHelper.durationDialogPicker(
+                                                context: context,
+                                                title: LocaleKeys.service_duration
+                                                    .tr(),
+                                                initialDuration: state.duration,
+                                              );
+
+                                          if (pickedDuration == null ||
+                                              !context.mounted) {
+                                            return;
+                                          }
+
+                                          durationController.text =
+                                              _formatDurationValue(
+                                                pickedDuration,
+                                              );
+                                          context
+                                              .read<ServiceEditingCubit>()
+                                              .setDuration(pickedDuration);
+                                        },
+                                      );
+                                    },
+                              ),
+                        ),
+
+                        // Description
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child:
+                              BlocBuilder<
+                                ServiceEditingCubit,
+                                ServiceEditingState
+                              >(
+                                buildWhen:
+                                    (
+                                      ServiceEditingState previous,
+                                      ServiceEditingState current,
+                                    ) =>
+                                        previous.requestStatus !=
+                                            current.requestStatus ||
+                                        previous.description !=
+                                            current.description,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      ServiceEditingState state,
+                                    ) => BorderlessTextField(
+                                      controller: descriptionController,
+                                      focusNode: descriptionFocusNode,
+                                      enabled: !state.requestStatus.isLoading,
+                                      textInputAction: TextInputAction.newline,
+                                      keyboardType: TextInputType.multiline,
+                                      minLines: 3,
+                                      maxLines: 6,
+                                      maxLength: 255,
+                                      inputFormatters: <TextInputFormatter>[
+                                        LengthLimitingTextInputFormatter(255),
+                                      ],
+                                      style: textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      labelWidget: Text(
+                                        LocaleKeys.service_description.tr(),
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kBlackColor900,
+                                        ),
+                                      ),
+                                      onChanged: (String value) => context
+                                          .read<ServiceEditingCubit>()
+                                          .setDescription(value),
+                                      validator: (String? value) {
+                                        if (value != null &&
+                                            value.trim().length > 255) {
+                                          return LocaleKeys.description_max_length.tr();
+                                        }
+                                        return null;
+                                      },
+                                      suffixWidget:
+                                          (state.description ?? '').isEmpty
+                                          ? null
+                                          : GestureDetector(
+                                              onTap: () {
+                                                if (state
+                                                    .requestStatus
+                                                    .isLoading) {
+                                                  return;
+                                                }
+
+                                                descriptionController.clear();
+                                                context
+                                                    .read<ServiceEditingCubit>()
+                                                    .setDescription('');
+                                              },
+                                              child: const Icon(
+                                                Icons.close,
+                                                color: kBlackColor,
+                                              ),
+                                            ),
                                     ),
                               ),
                         ),

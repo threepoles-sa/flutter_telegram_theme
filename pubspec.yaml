@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 2.2.0+155
+version: 2.2.0+157
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -42,6 +42,8 @@ dependencies:
   awesome_notifications_core: ^0.10.0
   awesome_notifications: ^0.10.1
   file_picker: ^10.3.7
+  csv: ^6.0.0
+  excel: ^4.0.6
   flutter_udid: ^4.0.0
   dart_geohash: ^2.1.0
   hijri: ^3.0.0
@@ -71,6 +73,7 @@ dependencies:
   flutter_isolate: ^2.1.0
   get_thumbnail_video: ^0.7.3
   phone_numbers_parser: ^9.0.20
+  flutter_dropzone: ^4.2.1
 
   # UI Libraries
   intl_phone_field: ^3.2.0
@@ -108,7 +111,7 @@ dependencies:
     git:
       url: https://github.com/vithanichandresh/flutter-otp-autofill.git
       ref: 4d3398dc91bfc8f4204f5d4011baafa292818dc1
-  lottie: ^3.3.1
+  lottie: ^3.3.0
   quick_actions: ^1.1.0
   skeletonizer: ^2.0.1
   gap: ^3.0.1
@@ -143,19 +146,21 @@ dependencies:
   # Services
   sentry_flutter: ^9.9.1
   onesignal_flutter: ^5.3.0
-  google_maps_flutter: ^2.6.1
-  place_picker_google: ^0.0.20
-  google_maps_apis: ^4.0.0
+  google_maps_flutter: ^2.15.0
   hive_ce_flutter: ^2.3.4
   firebase_analytics: ^11.4.6
   firebase_remote_config: ^5.4.4
   firebase_core: ^3.13.1
   device_region: ^1.4.0
+  open_filex: ^4.7.0
   flutter_terminal_sdk:
     path: ../flutter-terminal-sdk
   mixpanel_flutter: ^2.4.4
   posthog_flutter: ^5.6.0
   google_maps_url_extractor: ^2.0.1
+  flutter_google_places_sdk: ^0.4.3
+  google_maps_flutter_web: ^0.6.1
+  pointer_interceptor: ^0.10.1+2
 
   # Core
   three_poles_core_app:
@@ -197,12 +202,16 @@ dependency_overrides:
   intl: ^0.19.0
   geolocator: ^13.0.2
   sealed_currencies: ^2.1.0
+  flutter_google_places_sdk_android: 0.2.0
   pinput:
     git:
       url: https://github.com/AHED200/Flutter_Pinput.git
       ref: feat/enableEditingInMiddle
   freezed_annotation: ^3.0.0
   flutter_secure_storage: ^10.0.0
+  retrofit: 4.9.0
+  flutter_google_places_sdk_web:
+    path: packages/flutter_google_places_sdk_web
 
 flutter_launcher_icons:
   android: true

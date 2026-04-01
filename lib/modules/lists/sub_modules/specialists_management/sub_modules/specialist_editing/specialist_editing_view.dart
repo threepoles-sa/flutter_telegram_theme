@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -181,11 +182,17 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
             try {
               final Uint8List? photoBytes = contact.photo?.fullSize;
               if (photoBytes != null && photoBytes.isNotEmpty) {
-                pickedImage = PlatformFile(
+                PlatformFile contactPhoto = PlatformFile(
                   name: 'contact_photo',
                   size: photoBytes.length,
                   bytes: photoBytes,
                 );
+                final PlatformFile? compressed =
+                    await GetIt.I<ImageCompressionService>().compressImage(
+                      platformFile: contactPhoto,
+                      quality: 70,
+                    );
+                pickedImage = compressed ?? contactPhoto;
 
                 if (context.mounted) {
                   context.read<SpecialistEditingCubit>().imageChanged(
@@ -655,17 +662,30 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                             context,
                                             message: l,
                                           ),
-                                          (FilePickerResult? result) {
+                                          (FilePickerResult? result) async {
                                             final PlatformFile? pickedFile =
                                                 result?.files.first;
 
                                             if (pickedFile != null) {
-                                              pickedImage = pickedFile;
-                                              context
-                                                  .read<
-                                                    SpecialistEditingCubit
-                                                  >()
-                                                  .imageChanged(pickedFile);
+                                              final PlatformFile? compressed =
+                                                  await GetIt.I<
+                                                        ImageCompressionService
+                                                      >()
+                                                      .compressImage(
+                                                        platformFile:
+                                                            pickedFile,
+                                                        quality: 70,
+                                                      );
+                                              final PlatformFile file =
+                                                  compressed ?? pickedFile;
+                                              pickedImage = file;
+                                              if (context.mounted) {
+                                                context
+                                                    .read<
+                                                      SpecialistEditingCubit
+                                                    >()
+                                                    .imageChanged(file);
+                                              }
                                             }
                                           },
                                         );

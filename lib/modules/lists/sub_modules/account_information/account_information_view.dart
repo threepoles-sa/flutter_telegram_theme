@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -723,19 +724,19 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                         if (pickedFile !=
                                                             null) {
                                                           // Skip compression on web - it uses path_provider which doesn't work
-                                                          if (!kIsWeb) {
-                                                            final PlatformFile?
-                                                            compressedImage =
-                                                                await DeviceHelper.compressImage(
-                                                                  imageFile:
-                                                                      pickedFile
-                                                                          .xFile,
-                                                                  quality: 60,
-                                                                );
-                                                            pickedFile =
-                                                                compressedImage ??
-                                                                pickedFile;
-                                                          }
+                                                          final PlatformFile?
+                                                          compressedImage =
+                                                              await GetIt.I<
+                                                                    ImageCompressionService
+                                                                  >()
+                                                                  .compressImage(
+                                                                    platformFile:
+                                                                        pickedFile,
+                                                                    quality: 60,
+                                                                  );
+                                                          pickedFile =
+                                                              compressedImage ??
+                                                              pickedFile;
                                                           if (context.mounted) {
                                                             context
                                                                 .read<

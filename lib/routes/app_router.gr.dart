@@ -2611,6 +2611,7 @@ class ServicesBulkEditingRoute
     VoidCallback? onSubmitted,
     List<Service>? initialServices,
     List<ServicesPackage>? initialPackages,
+    ImportMode? importMode,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -2620,6 +2621,7 @@ class ServicesBulkEditingRoute
            onSubmitted: onSubmitted,
            initialServices: initialServices,
            initialPackages: initialPackages,
+           importMode: importMode,
            key: key,
          ),
          initialChildren: children,
@@ -2636,6 +2638,7 @@ class ServicesBulkEditingRoute
         onSubmitted: args.onSubmitted,
         initialServices: args.initialServices,
         initialPackages: args.initialPackages,
+        importMode: args.importMode,
         key: args.key,
       );
     },
@@ -2648,6 +2651,7 @@ class ServicesBulkEditingRouteArgs {
     this.onSubmitted,
     this.initialServices,
     this.initialPackages,
+    this.importMode,
     this.key,
   });
 
@@ -2659,11 +2663,13 @@ class ServicesBulkEditingRouteArgs {
 
   final List<ServicesPackage>? initialPackages;
 
+  final ImportMode? importMode;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'ServicesBulkEditingRouteArgs{currency: $currency, onSubmitted: $onSubmitted, initialServices: $initialServices, initialPackages: $initialPackages, key: $key}';
+    return 'ServicesBulkEditingRouteArgs{currency: $currency, onSubmitted: $onSubmitted, initialServices: $initialServices, initialPackages: $initialPackages, importMode: $importMode, key: $key}';
   }
 
   @override
@@ -2680,6 +2686,7 @@ class ServicesBulkEditingRouteArgs {
           initialPackages,
           other.initialPackages,
         ) &&
+        importMode == other.importMode &&
         key == other.key;
   }
 
@@ -2689,6 +2696,7 @@ class ServicesBulkEditingRouteArgs {
       onSubmitted.hashCode ^
       const ListEquality<Service>().hash(initialServices) ^
       const ListEquality<ServicesPackage>().hash(initialPackages) ^
+      importMode.hashCode ^
       key.hashCode;
 }
 

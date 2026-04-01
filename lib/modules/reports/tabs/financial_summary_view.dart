@@ -25,12 +25,16 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
       buildWhen: (ReportsState previous, ReportsState current) =>
           previous.financialSummaryStatus != current.financialSummaryStatus ||
           previous.financialSummary != current.financialSummary ||
+          previous.siteStatisticsStatus != current.siteStatisticsStatus ||
+          previous.siteStatistics != current.siteStatistics ||
           previous.campaignStats != current.campaignStats,
       builder: (BuildContext context, ReportsState state) {
         final bool isLoading =
             state.financialSummaryStatus.isLoading ||
             state.financialSummaryStatus == RequestStatus.initial;
         final FinancialSummary? summary = state.financialSummary;
+        final SiteStatistics? siteStatistics = state.siteStatistics;
+        final bool hasSiteStatistics = siteStatistics?.hasData ?? false;
         final CampaignStats? campaignStats = state.campaignStats;
 
         // Financial summary content
@@ -43,7 +47,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
               const HeaderLocator.sliver(),
               const SliverGap(16),
 
-              if (isLoading && summary == null)
+              if (isLoading && summary == null && !hasSiteStatistics)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: sectionMargin,
@@ -51,7 +55,8 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                   ),
                 )
               else if (state.financialSummaryStatus.isFailure &&
-                  summary == null)
+                  summary == null &&
+                  !hasSiteStatistics)
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Padding(
@@ -91,6 +96,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
                       children: _buildSections(
                         context,
                         summary,
+                        siteStatistics,
                         widget.currency,
                         campaignStats,
                       ),
@@ -107,6 +113,7 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
   List<Widget> _buildSections(
     BuildContext context,
     FinancialSummary? summary,
+    SiteStatistics? siteStatistics,
     String currency,
     CampaignStats? campaignStats,
   ) {
@@ -355,6 +362,56 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
       ]);
     }
 
+    if (siteStatistics?.hasData ?? false) {
+      final List<SummaryStatTile> statisticsCards = <SummaryStatTile>[];
+
+      if (siteStatistics?.reservationsCount != null) {
+        statisticsCards.add(
+          SummaryStatTile(
+            label: LocaleKeys.reservation_website_management_reservations_count
+                .tr(),
+            value: '${siteStatistics!.reservationsCount}',
+            iconWidget: const StatIcon(FontAwesomeIcons.calendarCheck),
+          ),
+        );
+      }
+
+      if (siteStatistics?.visitorsCount != null) {
+        statisticsCards.add(
+          SummaryStatTile(
+            label: LocaleKeys.reservation_website_management_visitors_count
+                .tr(),
+            value: '${siteStatistics!.visitorsCount}',
+            iconWidget: const StatIcon(FontAwesomeIcons.peopleGroup),
+          ),
+        );
+      }
+
+      if (siteStatistics?.totalAmount != null) {
+        statisticsCards.add(
+          SummaryStatTile(
+            label: LocaleKeys.reservation_website_management_total_amount.tr(),
+            value: '',
+            valueWidget: MoneyText(
+              currency: currency,
+              value: siteStatistics!.totalAmount!,
+            ),
+            iconWidget: const StatIcon(FontAwesomeIcons.sackDollar),
+          ),
+        );
+      }
+
+      if (statisticsCards.isNotEmpty) {
+        sections.addAll(<Widget>[
+          const Gap(24),
+          _buildSectionHeader(LocaleKeys.site_statistics.tr()),
+          const Gap(12),
+          SummaryStatsCard(children: statisticsCards),
+          const Gap(24),
+        ]);
+      }
+    }
+
     return sections;
   }
 
@@ -450,6 +507,35 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
               label: LocaleKeys.monthly_clients.tr(),
               value: '1000',
               iconWidget: const StatIcon(FontAwesomeIcons.userGroup),
+            ),
+          ],
+        ),
+
+        const Gap(24),
+
+        _buildSectionHeader(LocaleKeys.site_statistics.tr()),
+        const Gap(12),
+        SummaryStatsCard(
+          children: <SummaryStatTile>[
+            SummaryStatTile(
+              label: LocaleKeys
+                  .reservation_website_management_reservations_count
+                  .tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.calendarCheck),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.reservation_website_management_visitors_count
+                  .tr(),
+              value: '1000',
+              iconWidget: const StatIcon(FontAwesomeIcons.peopleGroup),
+            ),
+            SummaryStatTile(
+              label: LocaleKeys.reservation_website_management_total_amount
+                  .tr(),
+              value: '',
+              valueWidget: MoneyText(currency: widget.currency, value: 1000.0),
+              iconWidget: const StatIcon(FontAwesomeIcons.sackDollar),
             ),
           ],
         ),

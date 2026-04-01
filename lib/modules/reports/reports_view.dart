@@ -21,6 +21,7 @@ import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
+import 'package:salon_template/data/models/reports/site_statistics_model.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -111,12 +112,7 @@ class _ReportsViewState extends State<ReportsView>
 
   List<_ReportTab> _visibleTabKeys(ReportsState state) {
     final List<_ReportTab> keys = <_ReportTab>[];
-    final bool isFinancialSummaryVisible =
-        state.financialSummaryStatus == RequestStatus.initial ||
-        state.financialSummaryStatus.isLoading ||
-        (!state.isFinancialSummaryUnauthorized &&
-            !(state.financialSummaryStatus.isFailure &&
-                state.financialSummary == null));
+    final bool isFinancialSummaryVisible = _isFinancialSummaryVisible(state);
     if (isFinancialSummaryVisible) keys.add(_ReportTab.summary);
     if (state.isGeneralTabVisible) keys.add(_ReportTab.general);
     if (state.isPurchasesTabVisible) keys.add(_ReportTab.purchases);
@@ -199,35 +195,36 @@ class _ReportsViewState extends State<ReportsView>
     }
 
     // Financial Summary tab visibility
-    bool isFinancialSummaryVisible() {
-      if (state.financialSummaryStatus == RequestStatus.initial ||
-          state.financialSummaryStatus.isLoading)
-        return true;
-      if (state.isFinancialSummaryUnauthorized) {
-        return false;
-      }
-      if (state.financialSummaryStatus.isFailure &&
-          state.financialSummary == null)
-        return false;
-      return true;
-    }
-
-    if (isFinancialSummaryVisible()) {
+    if (_isFinancialSummaryVisible(state)) {
       count++;
     }
     return count;
+  }
+
+  bool _isFinancialSummaryVisible(ReportsState state) {
+    final bool hasSiteStatistics = state.siteStatistics?.hasData ?? false;
+    if (state.financialSummaryStatus == RequestStatus.initial ||
+        state.financialSummaryStatus.isLoading ||
+        state.siteStatisticsStatus == RequestStatus.initial ||
+        state.siteStatisticsStatus.isLoading) {
+      return true;
+    }
+    if (state.isFinancialSummaryUnauthorized) {
+      return hasSiteStatistics;
+    }
+    if (state.financialSummaryStatus.isFailure &&
+        state.financialSummary == null &&
+        !hasSiteStatistics) {
+      return false;
+    }
+    return true;
   }
 
   List<String> _buildVisibleTabLabels(ReportsState state) {
     final List<String> tabs = <String>[];
 
     // Financial Summary tab first
-    final bool isFinancialSummaryVisible =
-        state.financialSummaryStatus == RequestStatus.initial ||
-        state.financialSummaryStatus.isLoading ||
-        (!state.isFinancialSummaryUnauthorized &&
-            !(state.financialSummaryStatus.isFailure &&
-                state.financialSummary == null));
+    final bool isFinancialSummaryVisible = _isFinancialSummaryVisible(state);
 
     if (isFinancialSummaryVisible) {
       tabs.add(LocaleKeys.summary);
@@ -260,12 +257,7 @@ class _ReportsViewState extends State<ReportsView>
     final List<Widget> views = <Widget>[];
 
     // Financial Summary view first if visible
-    final bool isFinancialSummaryVisible =
-        state.financialSummaryStatus == RequestStatus.initial ||
-        state.financialSummaryStatus.isLoading ||
-        (!state.isFinancialSummaryUnauthorized &&
-            !(state.financialSummaryStatus.isFailure &&
-                state.financialSummary == null));
+    final bool isFinancialSummaryVisible = _isFinancialSummaryVisible(state);
 
     if (isFinancialSummaryVisible) {
       views.add(

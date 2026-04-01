@@ -13,6 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -196,11 +197,17 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
           try {
             final Uint8List? photoBytes = contact.photo?.fullSize;
             if (photoBytes != null && photoBytes.isNotEmpty) {
-              _pickedImage = PlatformFile(
+              PlatformFile contactPhoto = PlatformFile(
                 name: 'contact_photo',
                 size: photoBytes.length,
                 bytes: photoBytes,
               );
+              final PlatformFile? compressed =
+                  await GetIt.I<ImageCompressionService>().compressImage(
+                    platformFile: contactPhoto,
+                    quality: 70,
+                  );
+              _pickedImage = compressed ?? contactPhoto;
 
               if (context.mounted) {
                 context.read<PublicRegistrationCubit>().imageChanged(
@@ -455,14 +462,24 @@ class _FormBody extends StatelessWidget {
                                   value.fold(
                                     (String l) =>
                                         CustomSnackBar.error(ctx, message: l),
-                                    (FilePickerResult? result) {
+                                    (FilePickerResult? result) async {
                                       final PlatformFile? picked =
                                           result?.files.first;
                                       if (picked != null) {
-                                        onImagePicked(picked);
+                                        final PlatformFile? compressed =
+                                            await GetIt.I<
+                                                  ImageCompressionService
+                                                >()
+                                                .compressImage(
+                                                  platformFile: picked,
+                                                  quality: 70,
+                                                );
+                                        final PlatformFile file =
+                                            compressed ?? picked;
+                                        onImagePicked(file);
                                         ctx
                                             .read<PublicRegistrationCubit>()
-                                            .imageChanged(picked);
+                                            .imageChanged(file);
                                       }
                                     },
                                   );
