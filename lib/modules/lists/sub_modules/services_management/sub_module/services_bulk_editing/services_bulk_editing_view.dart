@@ -25,6 +25,7 @@ import 'package:salon_template/modules/new_reservation/widgets/service_list_tile
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
@@ -1680,7 +1681,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
               leading: NavigationHelper.buildBackButton(context),
               actions: <Widget>[
                 // Draft count (services or packages in import mode)
-                if (isImportMode || serviceDrafts.isNotEmpty)
+                if (actionItemCount != null)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12.0),
                     child: Center(
@@ -1711,10 +1712,13 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       ? TabBarView(
                           controller: _tabController,
                           clipBehavior: Clip.none,
-                          children: <Widget>[servicesBody(), packagesBody()],
+                          children: <Widget>[
+                            servicesBody(),
+                            packagesBody().withPremiumOverlay(),
+                          ],
                         )
                       : widget.importMode == ImportMode.packages
-                      ? packagesBody()
+                      ? packagesBody().withPremiumOverlay()
                       : servicesBody(),
                 ),
                 SafeArea(
