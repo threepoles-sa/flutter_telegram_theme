@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -181,11 +182,17 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
             try {
               final Uint8List? photoBytes = contact.photo?.fullSize;
               if (photoBytes != null && photoBytes.isNotEmpty) {
-                pickedImage = PlatformFile(
+                PlatformFile contactPhoto = PlatformFile(
                   name: 'contact_photo',
                   size: photoBytes.length,
                   bytes: photoBytes,
                 );
+                final PlatformFile? compressed =
+                    await GetIt.I<ImageCompressionService>().compressImage(
+                      platformFile: contactPhoto,
+                      quality: 70,
+                    );
+                pickedImage = compressed ?? contactPhoto;
 
                 if (context.mounted) {
                   context.read<SpecialistEditingCubit>().imageChanged(
@@ -635,17 +642,30 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                             context,
                                             message: l,
                                           ),
-                                          (FilePickerResult? result) {
+                                          (FilePickerResult? result) async {
                                             final PlatformFile? pickedFile =
                                                 result?.files.first;
 
                                             if (pickedFile != null) {
-                                              pickedImage = pickedFile;
-                                              context
-                                                  .read<
-                                                    SpecialistEditingCubit
-                                                  >()
-                                                  .imageChanged(pickedFile);
+                                              final PlatformFile? compressed =
+                                                  await GetIt.I<
+                                                        ImageCompressionService
+                                                      >()
+                                                      .compressImage(
+                                                        platformFile:
+                                                            pickedFile,
+                                                        quality: 70,
+                                                      );
+                                              final PlatformFile file =
+                                                  compressed ?? pickedFile;
+                                              pickedImage = file;
+                                              if (context.mounted) {
+                                                context
+                                                    .read<
+                                                      SpecialistEditingCubit
+                                                    >()
+                                                    .imageChanged(file);
+                                              }
                                             }
                                           },
                                         );
@@ -1613,64 +1633,57 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               (
                                 BuildContext context,
                                 SpecialistEditingState state,
-                              ) {
-                                return Row(
-                                  spacing: 16,
-                                  children: <Widget>[
-                                    // Import from contacts button (hidden on web)
-                                    if (!kIsWeb)
-                                      Expanded(
-                                        child: ElevatedButton.icon(
-                                          style: kElevatedOutlinedButtonTheme,
-                                          icon: const Icon(
-                                            Icons.import_contacts,
-                                          ),
-                                          label: Row(
-                                            spacing: 8,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: <Widget>[
-                                              Flexible(
-                                                child: Text(
-                                                  LocaleKeys
-                                                      .select_from_contacts
-                                                      .tr(),
-                                                  softWrap: true,
-                                                  textAlign: TextAlign.center,
-                                                  maxLines: 2,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          onPressed:
-                                              (widget.isEditing &&
-                                                  !_isEditingSelf)
-                                              ? null
-                                              : () async => importFromContacts(
-                                                  context,
-                                                  state
-                                                      .selectedCountry
-                                                      .countryCode,
-                                                ),
-                                        ),
-                                      ),
-
-                                    // Confirm button
+                              ) => Row(
+                                spacing: 16,
+                                children: <Widget>[
+                                  // Import from contacts button (hidden on web)
+                                  if (!kIsWeb)
                                     Expanded(
-                                      child: IndicatorButton(
-                                        text: widget.isEditing
-                                            ? LocaleKeys.update.tr()
-                                            : LocaleKeys.confirm_adding.tr(),
-                                        isLoading:
-                                            state.requestStatus.isLoading,
-                                        onLoadingText: LocaleKeys.confirming
-                                            .tr(),
-                                        onPressed: () async =>
-                                            _onConfirmPressed(context, state),
+                                      child: ElevatedButton.icon(
+                                        style: kElevatedOutlinedButtonTheme,
+                                        icon: const Icon(Icons.import_contacts),
+                                        label: Row(
+                                          spacing: 8,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: <Widget>[
+                                            Flexible(
+                                              child: Text(
+                                                LocaleKeys.select_from_contacts
+                                                    .tr(),
+                                                softWrap: true,
+                                                textAlign: TextAlign.center,
+                                                maxLines: 2,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        onPressed:
+                                            (widget.isEditing &&
+                                                !_isEditingSelf)
+                                            ? null
+                                            : () async => importFromContacts(
+                                                context,
+                                                state
+                                                    .selectedCountry
+                                                    .countryCode,
+                                              ),
                                       ),
                                     ),
-                                  ],
-                                );
-                              },
+
+                                  // Confirm button
+                                  Expanded(
+                                    child: IndicatorButton(
+                                      text: widget.isEditing
+                                          ? LocaleKeys.update.tr()
+                                          : LocaleKeys.confirm_adding.tr(),
+                                      isLoading: state.requestStatus.isLoading,
+                                      onLoadingText: LocaleKeys.confirming.tr(),
+                                      onPressed: () async =>
+                                          _onConfirmPressed(context, state),
+                                    ),
+                                  ),
+                                ],
+                              ),
                         ),
                   ),
                 ],
@@ -2197,11 +2210,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
     // context.router.replace(const UsersToOrganizationJoinRequestsRoute());
 
     // Use the app-level navigator context (new route's context) to show the sheet
-    final BuildContext? navCtx =
+    final BuildContext navCtx =
         globalAppRouter.navigatorKey.currentContext ?? context;
-    if (navCtx == null) {
-      return;
-    }
 
     await _showJoinRequestSentSheet(navCtx, invitationKey: publicInvitationKey);
   }

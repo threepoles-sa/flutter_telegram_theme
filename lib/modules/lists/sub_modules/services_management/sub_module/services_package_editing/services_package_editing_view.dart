@@ -14,6 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
@@ -312,9 +313,21 @@ class _ServicesPackageEditingViewState
                                                             null) {
                                                           serviceImage =
                                                               pickedFile;
+                                                          final PlatformFile?
+                                                          compressed =
+                                                              await GetIt.I<
+                                                                    ImageCompressionService
+                                                                  >()
+                                                                  .compressImage(
+                                                                    platformFile:
+                                                                        pickedFile,
+                                                                    quality: 70,
+                                                                  );
                                                           final MultipartFile
-                                                          image = await pickedFile
-                                                              .createMultipartFile();
+                                                          image =
+                                                              await (compressed ??
+                                                                      pickedFile)
+                                                                  .createMultipartFile();
                                                           if (context.mounted) {
                                                             context
                                                                 .read<

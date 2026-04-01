@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
+import 'package:salon_template/data/models/reports/site_statistics_model.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
@@ -65,33 +66,46 @@ class ReportsCubit extends Cubit<ReportsState> {
     emit(
       state.copyWith(
         financialSummaryStatus: RequestStatus.loading,
+        siteStatisticsStatus: RequestStatus.loading,
         isFinancialSummaryUnauthorized: false,
       ),
     );
 
-    // run profile and summary requests in parallel to reduce latency
+    // Run profile, summary, and site statistics requests in parallel.
     final Future<Either<ApiException, FinancialSummary>> futureSummary =
         _reportRepository.getFinancialSummary();
+    final Future<Either<ApiException, SiteStatistics>> futureSiteStatistics =
+        _reportRepository.getSiteStatistics();
     final Future<Either<ApiException, CampaignProfile>> futureProfile =
         _campaignRepository.getProfile();
 
     final List<dynamic> results = await Future.wait<dynamic>([
       futureSummary,
+      futureSiteStatistics,
       futureProfile,
     ]);
 
     final Either<ApiException, FinancialSummary> result =
         results[0] as Either<ApiException, FinancialSummary>;
+    final Either<ApiException, SiteStatistics> siteStatisticsResult =
+        results[1] as Either<ApiException, SiteStatistics>;
     final Either<ApiException, CampaignProfile> profileResult =
-        results[1] as Either<ApiException, CampaignProfile>;
+        results[2] as Either<ApiException, CampaignProfile>;
 
-    // update UI with fetched summary immediately
+    // Update UI with fetched summary and site statistics immediately.
     emit(
       state.copyWith(
         financialSummaryStatus: result.isLeft()
             ? RequestStatus.failure
             : RequestStatus.success,
         financialSummary: result.fold((_) => null, (FinancialSummary s) => s),
+        siteStatisticsStatus: siteStatisticsResult.isLeft()
+            ? RequestStatus.failure
+            : RequestStatus.success,
+        siteStatistics: siteStatisticsResult.fold(
+          (_) => state.siteStatistics,
+          (SiteStatistics s) => s,
+        ),
         isFinancialSummaryUnauthorized: result.fold(
           _isUnauthorized,
           (_) => false,
