@@ -132,6 +132,7 @@ class _ServicesExcelImportSheetView extends StatelessWidget {
                 PatternGridTile(
                   title: LocaleKeys.export.tr(),
                   icon: Icons.upload_file_outlined,
+                  backgroundColor: kTransparent,
                   border: Border.all(color: Colors.transparent),
                   trailing: exportingServices
                       ? LoadingAnimationWidget.fourRotatingDots(
@@ -168,6 +169,7 @@ class _ServicesExcelImportSheetView extends StatelessWidget {
           PatternGridTile(
             title: LocaleKeys.import.tr(),
             icon: Icons.download_outlined,
+            backgroundColor: kTransparent,
             border: Border.all(color: Colors.transparent),
             onTap: () => _showImportSheet(context, isServices: true),
           ),
@@ -197,6 +199,7 @@ class _ServicesExcelImportSheetView extends StatelessWidget {
                 PatternGridTile(
                   title: LocaleKeys.export.tr(),
                   icon: Icons.upload_file_outlined,
+                  backgroundColor: kTransparent,
                   border: Border.all(color: Colors.transparent),
                   trailing: exportingPackages
                       ? LoadingAnimationWidget.fourRotatingDots(
@@ -233,6 +236,7 @@ class _ServicesExcelImportSheetView extends StatelessWidget {
           PatternGridTile(
             title: LocaleKeys.import.tr(),
             icon: Icons.download_outlined,
+            backgroundColor: kTransparent,
             border: Border.all(color: Colors.transparent),
             onTap: () => _showImportSheet(context, isServices: false),
           ),

@@ -565,10 +565,6 @@ class _ServicesPackageEditingViewState
                                               text: TextSpan(
                                                 text: LocaleKeys.package_duration
                                                     .tr(),
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                      color: kBlackColor900,
-                                                    ),
                                                 children: <TextSpan>[
                                                   TextSpan(
                                                     text: ' *',
@@ -582,7 +578,6 @@ class _ServicesPackageEditingViewState
                                             ),
                                             suffixWidget: const Icon(
                                               Icons.access_time_outlined,
-                                              color: kBlackColor,
                                             ),
                                             onTap: () async {
                                               if (state
@@ -666,10 +661,6 @@ class _ServicesPackageEditingViewState
                                               ),
                                           labelWidget: Text(
                                             LocaleKeys.package_description.tr(),
-                                            style: textTheme.bodyLarge
-                                                ?.copyWith(
-                                                  color: kBlackColor900,
-                                                ),
                                           ),
                                           onChanged: (String value) => context
                                               .read<

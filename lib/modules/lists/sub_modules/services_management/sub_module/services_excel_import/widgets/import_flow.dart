@@ -77,7 +77,8 @@ class _PickStepState extends State<_PickStep> {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
 
     return BlocBuilder<ServicesExcelImportCubit, ServicesExcelImportState>(
       builder: (BuildContext context, ServicesExcelImportState state) => Padding(
@@ -134,7 +135,7 @@ class _PickStepState extends State<_PickStep> {
                           borderRadius: BorderRadius.circular(kRadius),
                           color: _isDraggingOver
                               ? Colors.transparent
-                              : kInputBackgroundColor,
+                              : theme.inputDecorationTheme.fillColor,
                         ),
                         child: state.isLoading
                             ? const Center(
@@ -148,13 +149,13 @@ class _PickStepState extends State<_PickStep> {
                                     height: 44,
                                     padding: const EdgeInsets.all(10),
                                     decoration: BoxDecoration(
-                                      color: kWhiteColor,
+                                      color: theme.cardColor,
                                       borderRadius: BorderRadius.circular(
                                         kRadius,
                                       ),
                                       boxShadow: <BoxShadow>[
                                         BoxShadow(
-                                          color: kBlackColor.withValues(
+                                          color: theme.shadowColor.withValues(
                                             alpha: 0.08,
                                           ),
                                           blurRadius: 6,
@@ -164,6 +165,10 @@ class _PickStepState extends State<_PickStep> {
                                     ),
                                     child: SvgPicture.asset(
                                       AppStrings.uploadIcon,
+                                      colorFilter: const ColorFilter.mode(
+                                        kBlueColor,
+                                        BlendMode.srcIn,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(height: 12),
@@ -175,7 +180,8 @@ class _PickStepState extends State<_PickStep> {
                                         : LocaleKeys.tap_to_select_excel_file
                                               .tr(),
                                     style: textTheme.bodyMedium?.copyWith(
-                                      color: kBlackColor.withValues(alpha: 0.6),
+                                      color: theme.textTheme.bodyMedium?.color
+                                          ?.withOpacity(0.6),
                                       fontWeight: FontWeight.w500,
                                     ),
                                     textAlign: TextAlign.center,
@@ -192,9 +198,9 @@ class _PickStepState extends State<_PickStep> {
               const SizedBox(height: 12),
               Row(
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Icons.error_outline_rounded,
-                    color: Colors.red,
+                    color: theme.colorScheme.error,
                     size: 18,
                   ),
                   const SizedBox(width: 6),
@@ -203,7 +209,9 @@ class _PickStepState extends State<_PickStep> {
                       state.errorMessage == 'no_data_in_file'
                           ? LocaleKeys.no_data_in_file.tr()
                           : LocaleKeys.invalid_excel_file.tr(),
-                      style: textTheme.bodySmall?.copyWith(color: Colors.red),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
                     ),
                   ),
                 ],
@@ -426,7 +434,6 @@ class _ColumnDropdown extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(kRadius)),
       filled: true,
-      fillColor: kInputBackgroundColor,
     ),
     items: items,
     onChanged: (int? value) {
@@ -497,7 +504,8 @@ class _PreviewTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
 
     return Container(
       decoration: BoxDecoration(
@@ -518,7 +526,7 @@ class _PreviewTable extends StatelessWidget {
         },
         children: <TableRow>[
           TableRow(
-            decoration: const BoxDecoration(color: kInputBackgroundColor),
+            decoration: BoxDecoration(color: theme.inputDecorationTheme.fillColor),
             children: <Widget>[
               _tableCell('#', textTheme, isHeader: true),
               _tableCell(
@@ -531,7 +539,11 @@ class _PreviewTable extends StatelessWidget {
                 textTheme,
                 isHeader: true,
               ),
-              _tableCell(LocaleKeys.package_duration.tr(), textTheme, isHeader: true),
+              _tableCell(
+                LocaleKeys.package_duration.tr(),
+                textTheme,
+                isHeader: true,
+              ),
               _tableCell(
                 LocaleKeys.price_column.tr(),
                 textTheme,
@@ -590,7 +602,6 @@ class _PreviewTable extends StatelessWidget {
       style: isHeader
           ? textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w600,
-              color: kBlackColor900,
             )
           : textTheme.bodySmall,
       overflow: TextOverflow.ellipsis,

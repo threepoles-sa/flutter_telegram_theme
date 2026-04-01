@@ -13,7 +13,6 @@ import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/core/services/image_compression_service.dart';
-import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
@@ -651,7 +650,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
         _submitBulk();
       },
       widget: (BuildContext context) {
-        final TextTheme textTheme = Theme.of(context).textTheme;
+        final ThemeData theme = Theme.of(context);
+        final TextTheme textTheme = theme.textTheme;
         return BlocProvider<ServicesBulkEditingCubit>.value(
           value: _cubit,
           child: ListView(
@@ -697,9 +697,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                           child: Text(
                             '${LocaleKeys.service_duration.tr()}: ${_formatDurationValue(service.duration)}',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: kDarkWhiteColor500,
-                            ),
+                            style: textTheme.bodySmall,
                           ),
                         ),
                         if (service.description.trim().isNotEmpty)
@@ -707,9 +705,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                             child: Text(
                               service.description,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: kDarkWhiteColor500,
-                              ),
+                              style: textTheme.bodySmall,
                             ),
                           ),
                       ],
@@ -762,9 +758,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                             child: Text(
                               '${LocaleKeys.package_duration.tr()}: ${_formatDurationValue(servicesPackage.duration)}',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: kDarkWhiteColor500,
-                              ),
+                              style: textTheme.bodySmall
                             ),
                           ),
                           if (servicesPackage.description.trim().isNotEmpty)
@@ -796,23 +790,22 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                                         ),
                                         decoration: BoxDecoration(
                                           color: context
-                                                .appColors
-                                                .surfaceContainerHigh,
+                                              .appColors
+                                              .surfaceContainerHigh,
                                           borderRadius: BorderRadius.circular(
                                             20,
                                           ),
                                         ),
                                         child: Text(
-                                            service.name,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: context
-                                                      .appColors
-                                                      .onSurface,
-                                                ),
-                                          ),
+                                          service.name,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                color:
+                                                    context.appColors.onSurface,
+                                              ),
+                                        ),
                                       ),
                                     )
                                     .toList(),
@@ -965,7 +958,6 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             readOnly: true,
                             suffixWidget: const Icon(
                               Icons.access_time_outlined,
-                              color: kBlackColor,
                             ),
                             onTap: () async {
                               if (disabled) {
@@ -1246,7 +1238,6 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             readOnly: true,
                             suffixWidget: const Icon(
                               Icons.access_time_outlined,
-                              color: kBlackColor,
                             ),
                             onTap: () async {
                               if (disabled) {
@@ -1451,7 +1442,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
 
   // during loading we'll show the real tile greyed out via Skeletonizer
   // manually build a placeholder card matching the shape of a real service tile
-  Widget _buildServiceSkeletonTile() => Skeletonizer(
+  Widget _buildServiceSkeletonTile(BuildContext context) => Skeletonizer(
     enabled: true,
     child: Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -1472,9 +1463,16 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Container(height: 14, width: 90, color: Colors.white),
+                        Container(
+                          height: 14,
+                          width: 90,
+                          color: context.appColors.surfaceContainerLowest,
+                        ),
                         const Gap(8),
-                        Container(height: 42, color: Colors.white),
+                        Container(
+                          height: 42,
+                          color: context.appColors.surfaceContainerLowest,
+                        ),
                       ],
                     ),
                   ),
@@ -1483,9 +1481,16 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Container(height: 14, width: 48, color: Colors.white),
+                        Container(
+                          height: 14,
+                          width: 48,
+                          color: context.appColors.surfaceContainerLowest,
+                        ),
                         const Gap(8),
-                        Container(height: 42, color: Colors.white),
+                        Container(
+                          height: 42,
+                          color: context.appColors.surfaceContainerLowest,
+                        ),
                       ],
                     ),
                   ),
@@ -1498,7 +1503,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
     ),
   );
 
-  Widget _buildPackageSkeletonTile() => Skeletonizer(
+  Widget _buildPackageSkeletonTile(BuildContext context) => Skeletonizer(
     enabled: true,
     child: Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -1523,10 +1528,13 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             Container(
                               height: 14,
                               width: 100,
-                              color: Colors.white,
+                              color: context.appColors.surfaceContainerLowest,
                             ),
                             const Gap(8),
-                            Container(height: 42, color: Colors.white),
+                            Container(
+                              height: 42,
+                              color: context.appColors.surfaceContainerLowest,
+                            ),
                           ],
                         ),
                       ),
@@ -1538,10 +1546,13 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             Container(
                               height: 14,
                               width: 48,
-                              color: Colors.white,
+                              color: context.appColors.surfaceContainerLowest,
                             ),
                             const Gap(8),
-                            Container(height: 42, color: Colors.white),
+                            Container(
+                              height: 42,
+                              color: context.appColors.surfaceContainerLowest,
+                            ),
                           ],
                         ),
                       ),
@@ -1553,8 +1564,16 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Container(height: 14, width: 70, color: Colors.white),
-                      Container(height: 14, width: 28, color: Colors.white),
+                      Container(
+                        height: 14,
+                        width: 70,
+                        color: context.appColors.surfaceContainerLowest,
+                      ),
+                      Container(
+                        height: 14,
+                        width: 28,
+                        color: context.appColors.surfaceContainerLowest,
+                      ),
                     ],
                   ),
                   kGap8,
@@ -1569,7 +1588,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                           width: 80,
                           height: 28,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.appColors.surfaceContainerLowest,
                             borderRadius: BorderRadius.circular(20),
                           ),
                         ),
@@ -1577,7 +1596,10 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                     ),
                   ),
                   kGap20,
-                  Container(height: 40, color: Colors.white),
+                  Container(
+                    height: 40,
+                    color: context.appColors.surfaceContainerLowest,
+                  ),
                 ],
               ),
             ),
@@ -1592,7 +1614,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
     padding: const EdgeInsets.only(top: 12, bottom: 120),
     itemCount: 4,
     itemBuilder: (BuildContext context, int index) =>
-        _buildServiceSkeletonTile(),
+        _buildServiceSkeletonTile(context),
   );
 
   Widget _buildPackagesSkeletonList() => ListView.builder(
@@ -1600,7 +1622,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
     padding: const EdgeInsets.only(top: 12, bottom: 120),
     itemCount: 3,
     itemBuilder: (BuildContext context, int index) =>
-        _buildPackageSkeletonTile(),
+        _buildPackageSkeletonTile(context),
   );
 
   @override

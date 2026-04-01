@@ -498,10 +498,6 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         labelWidget: RichText(
                                           text: TextSpan(
                                             text: LocaleKeys.service_duration.tr(),
-                                            style: textTheme.bodyLarge
-                                                ?.copyWith(
-                                                  color: kBlackColor900,
-                                                ),
                                             children: <TextSpan>[
                                               TextSpan(
                                                 text: ' *',
@@ -515,7 +511,6 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         ),
                                         suffixWidget: const Icon(
                                           Icons.access_time_outlined,
-                                          color: kBlackColor,
                                         ),
                                         onTap: () async {
                                           if (state.requestStatus.isLoading) {
@@ -586,9 +581,6 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                       ),
                                       labelWidget: Text(
                                         LocaleKeys.service_description.tr(),
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          color: kBlackColor900,
-                                        ),
                                       ),
                                       onChanged: (String value) => context
                                           .read<ServiceEditingCubit>()
@@ -618,7 +610,6 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                               },
                                               child: const Icon(
                                                 Icons.close,
-                                                color: kBlackColor,
                                               ),
                                             ),
                                     ),
@@ -656,11 +647,6 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         text: TextSpan(
                                           text: LocaleKeys.price_including_tax
                                               .tr(),
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: context
-                                                .appColors
-                                                .onSurfaceSecondary,
-                                          ),
                                           children: <TextSpan>[
                                             TextSpan(
                                               text: ' *',

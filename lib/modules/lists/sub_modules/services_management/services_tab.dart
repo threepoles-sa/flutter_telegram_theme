@@ -703,9 +703,6 @@ class ServicesTab extends StatelessWidget {
                         labelWidget: RichText(
                           text: TextSpan(
                             text: LocaleKeys.service_duration.tr(),
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: kBlackColor900,
-                            ),
                             children: <TextSpan>[
                               TextSpan(
                                 text: ' *',
@@ -748,7 +745,6 @@ class ServicesTab extends StatelessWidget {
                         ),
                         suffixWidget: const Icon(
                           Icons.access_time_outlined,
-                          color: kBlackColor,
                         ),
                         onTap: () async {
                           final Duration? pickedDuration =
