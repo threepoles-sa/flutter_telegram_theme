@@ -366,9 +366,11 @@ class _ServicesPackageEditingViewState
                                                             .primary,
                                                         shape: BoxShape.circle,
                                                       ),
-                                                      child: const Icon(
+                                                      child: Icon(
                                                         Icons.edit_outlined,
-                                                        color: kBlackColor,
+                                                        color: context
+                                                            .appColors
+                                                            .onPrimary,
                                                         size: 18,
                                                       ),
                                                     ),
@@ -593,14 +595,13 @@ class _ServicesPackageEditingViewState
                                                                 horizontal: 8,
                                                                 vertical: 4,
                                                               ),
-                                                          decoration:
-                                                              BoxDecoration(
-                                                                color: context
-                                                                    .appColors
-                                                                    .surfaceContainerHigh,
-                                                                borderRadius:
-                                                                    kDefaultRadius,
-                                                              ),
+                                                          decoration: BoxDecoration(
+                                                            color: context
+                                                                .appColors
+                                                                .surfaceContainerHigh,
+                                                            borderRadius:
+                                                                kDefaultRadius,
+                                                          ),
                                                           child: Row(
                                                             spacing: 12,
                                                             children: <Widget>[
@@ -979,7 +980,10 @@ class _ServicesPackageEditingViewState
                                             child: MoneyText(
                                               currency: currency,
                                               value: null,
-                                              currencyStyle: context.appTextStyles.button.copyWith(
+                                              currencyStyle: context
+                                                  .appTextStyles
+                                                  .button
+                                                  .copyWith(
                                                     color: context
                                                         .appColors
                                                         .onSurfaceVariant,

@@ -25,6 +25,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/modules/public_registration/cubit/public_registration_cubit.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -32,7 +33,6 @@ import 'package:salon_template/widgets/web_content_wrapper.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
@@ -95,12 +95,19 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
   // ─── helpers ──────────────────────────────────────────────────────────────
 
   void _openCountryPicker(BuildContext context) {
+    final AppColors appColors = context.appColors;
+    final TextTheme textTheme = context.textTheme;
+
     showCountryPicker(
       context: context,
       favorite: CountryPreferencesService.instance.favoriteCountries,
       countryListTheme: CountryListThemeData(
         flagSize: 25,
-        backgroundColor: context.appColors.surfaceSheet,
+        backgroundColor: appColors.surfaceSheet,
+        textStyle: textTheme.bodyLarge?.copyWith(color: appColors.onSurface),
+        searchTextStyle: textTheme.bodyLarge?.copyWith(
+          color: appColors.onSurface,
+        ),
         bottomSheetHeight: 500,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(kRadius),
@@ -108,9 +115,26 @@ class _PublicRegistrationViewState extends State<PublicRegistrationView> {
         ),
         inputDecoration: InputDecoration(
           labelText: LocaleKeys.search.tr(),
-          prefixIcon: const Icon(Icons.search),
-          border: const OutlineInputBorder(
-            borderSide: BorderSide(color: kWhiteColor300),
+          labelStyle: textTheme.bodyLarge?.copyWith(
+            color: appColors.onSurfaceVariant,
+          ),
+          hintStyle: textTheme.bodyMedium?.copyWith(
+            color: appColors.onSurfaceHint,
+          ),
+          prefixIcon: Icon(Icons.search, color: appColors.onSurfaceVariant),
+          filled: true,
+          fillColor: appColors.surfaceContainer,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: appColors.inputBorder),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: appColors.inputBorder),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: appColors.secondary),
           ),
         ),
       ),
@@ -583,131 +607,140 @@ class _FormBody extends StatelessWidget {
                             p.requestStatus != c.requestStatus ||
                             p.selectedCountry != c.selectedCountry ||
                             p.currentFocusNode != c.currentFocusNode,
-                    builder: (BuildContext ctx, PublicRegistrationState state) {
-                      return Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: BorderlessTextField(
-                          focusNode: phoneFocusNode,
-                          controller: phoneController,
-                          enabled: !state.requestStatus.isLoading,
-                          textInputAction: TextInputAction.next,
-                          onEditingComplete: () {
-                            phoneFocusNode.unfocus();
-                            onOpenCountryPicker(ctx);
-                          },
-                          keyboardType: TextInputType.phone,
-                          maxLength: PhoneFieldHelper.maxLength,
-                          autoHideSuffix: true,
-                          inputFormatters: PhoneFieldHelper.getFormatters(
-                            state.selectedCountry.countryCode,
-                          ),
-                          isFocused: state.currentFocusNode == 'phone',
-                          errorText: LocaleKeys
-                              .you_must_enter_the_phone_number_correctly
-                              .tr(),
-                          errorTextDirection: isRtl ? TextDirection.rtl : null,
-                          onFocus: () {
-                            if (phoneFocusNode.hasPrimaryFocus) {
-                              ctx
-                                  .read<PublicRegistrationCubit>()
-                                  .updateCurrentFocusNode('phone');
-                            }
-                          },
-                          labelWidget: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              const Text(
-                                '* ',
-                                style: TextStyle(
-                                  color: kRedColor,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Text(
-                                LocaleKeys.phone_number.tr(),
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: kBlackColor900,
-                                ),
-                              ),
-                            ],
-                          ),
-                          prefixWidget: Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                            child: IntrinsicHeight(
-                              child: Row(
-                                spacing: 6,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: <Widget>[
-                                  BlocBuilder<
-                                    PublicRegistrationCubit,
-                                    PublicRegistrationState
-                                  >(
-                                    buildWhen:
-                                        (
-                                          PublicRegistrationState p,
-                                          PublicRegistrationState c,
-                                        ) =>
-                                            p.selectedCountry !=
-                                            c.selectedCountry,
-                                    builder:
-                                        (
-                                          BuildContext ctx,
-                                          PublicRegistrationState state,
-                                        ) => DialPicker(
-                                          favoriteCountries:
-                                              CountryPreferencesService
-                                                  .instance
-                                                  .favoriteCountries,
-                                          listenable: CountryPreferencesService
-                                              .instance,
-                                          selectedCountry:
-                                              state.selectedCountry,
-                                          onSelectCountry: (Country country) {
-                                            ctx
-                                                .read<PublicRegistrationCubit>()
-                                                .setSelectedCountry(country);
-                                            CountryPreferencesService.instance
-                                                .moveToTop(country.countryCode);
-                                          },
-                                        ),
+                    builder:
+                        (
+                          BuildContext ctx,
+                          PublicRegistrationState state,
+                        ) => Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: BorderlessTextField(
+                            focusNode: phoneFocusNode,
+                            controller: phoneController,
+                            enabled: !state.requestStatus.isLoading,
+                            textInputAction: TextInputAction.next,
+                            onEditingComplete: () {
+                              phoneFocusNode.unfocus();
+                              onOpenCountryPicker(ctx);
+                            },
+                            keyboardType: TextInputType.phone,
+                            maxLength: PhoneFieldHelper.maxLength,
+                            autoHideSuffix: true,
+                            inputFormatters: PhoneFieldHelper.getFormatters(
+                              state.selectedCountry.countryCode,
+                            ),
+                            isFocused: state.currentFocusNode == 'phone',
+                            errorText: LocaleKeys
+                                .you_must_enter_the_phone_number_correctly
+                                .tr(),
+                            errorTextDirection: isRtl
+                                ? TextDirection.rtl
+                                : null,
+                            onFocus: () {
+                              if (phoneFocusNode.hasPrimaryFocus) {
+                                ctx
+                                    .read<PublicRegistrationCubit>()
+                                    .updateCurrentFocusNode('phone');
+                              }
+                            },
+                            labelWidget: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Text(
+                                  '* ',
+                                  style: TextStyle(
+                                    color: kRedColor,
+                                    fontSize: 16,
                                   ),
-                                  const VerticalDivider(
-                                    width: 3,
-                                    endIndent: 2,
-                                    indent: 2,
-                                    color: kBlackColor,
+                                ),
+                                Text(
+                                  LocaleKeys.phone_number.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kBlackColor900,
                                   ),
-                                ],
+                                ),
+                              ],
+                            ),
+                            prefixWidget: Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                              child: IntrinsicHeight(
+                                child: Row(
+                                  spacing: 6,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: <Widget>[
+                                    BlocBuilder<
+                                      PublicRegistrationCubit,
+                                      PublicRegistrationState
+                                    >(
+                                      buildWhen:
+                                          (
+                                            PublicRegistrationState p,
+                                            PublicRegistrationState c,
+                                          ) =>
+                                              p.selectedCountry !=
+                                              c.selectedCountry,
+                                      builder:
+                                          (
+                                            BuildContext ctx,
+                                            PublicRegistrationState state,
+                                          ) => DialPicker(
+                                            favoriteCountries:
+                                                CountryPreferencesService
+                                                    .instance
+                                                    .favoriteCountries,
+                                            listenable:
+                                                CountryPreferencesService
+                                                    .instance,
+                                            selectedCountry:
+                                                state.selectedCountry,
+                                            onSelectCountry: (Country country) {
+                                              ctx
+                                                  .read<
+                                                    PublicRegistrationCubit
+                                                  >()
+                                                  .setSelectedCountry(country);
+                                              CountryPreferencesService.instance
+                                                  .moveToTop(
+                                                    country.countryCode,
+                                                  );
+                                            },
+                                          ),
+                                    ),
+                                    const VerticalDivider(
+                                      width: 3,
+                                      endIndent: 2,
+                                      indent: 2,
+                                      color: kBlackColor,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
+                            suffixWidget: Center(
+                              child: phoneController.text.isNotEmpty
+                                  ? GestureDetector(
+                                      onTap: () {
+                                        phoneController.clear();
+                                        ctx
+                                            .read<PublicRegistrationCubit>()
+                                            .setPhoneNumber('');
+                                      },
+                                      child: const ClearWidget(),
+                                    )
+                                  : kEmptyIcon,
+                            ),
+                            onChanged: (String v) => ctx
+                                .read<PublicRegistrationCubit>()
+                                .setPhoneNumber(v),
+                            validator: (String? value) =>
+                                PhoneFieldHelper.validate(
+                                  value: value,
+                                  isoCode: state.selectedCountry.countryCode,
+                                  errorMessage: LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr(),
+                                ),
                           ),
-                          suffixWidget: Center(
-                            child: phoneController.text.isNotEmpty
-                                ? GestureDetector(
-                                    onTap: () {
-                                      phoneController.clear();
-                                      ctx
-                                          .read<PublicRegistrationCubit>()
-                                          .setPhoneNumber('');
-                                    },
-                                    child: const ClearWidget(),
-                                  )
-                                : kEmptyIcon,
-                          ),
-                          onChanged: (String v) => ctx
-                              .read<PublicRegistrationCubit>()
-                              .setPhoneNumber(v),
-                          validator: (String? value) =>
-                              PhoneFieldHelper.validate(
-                                value: value,
-                                isoCode: state.selectedCountry.countryCode,
-                                errorMessage: LocaleKeys
-                                    .you_must_enter_the_phone_number_correctly
-                                    .tr(),
-                              ),
                         ),
-                      );
-                    },
                   ),
                 ),
 
@@ -837,40 +870,37 @@ class _FormBody extends StatelessWidget {
         SafeArea(
           top: false,
           child: BlocBuilder<PublicRegistrationCubit, PublicRegistrationState>(
-            builder: (BuildContext ctx, PublicRegistrationState state) {
-              return Row(
-                spacing: 16,
-                children: <Widget>[
-                  // Import from contacts (mobile only)
-                  if (!kIsWeb)
-                    Expanded(
-                      child: IndicatorButton(
-                        isLoading: state.requestStatus.isLoading,
-                        outlined: true,
-                        icon: const Icon(Icons.import_contacts),
-                        text: 
-                                LocaleKeys.select_from_contacts.tr(),
-                        onPressed: state.requestStatus.isLoading
-                            ? (){}
-                            : () => onImportFromContacts(
-                                ctx,
-                                state.selectedCountry.countryCode,
-                              ),
-                      ),
-                    ),
-
-                  // Submit button
+            builder: (BuildContext ctx, PublicRegistrationState state) => Row(
+              spacing: 16,
+              children: <Widget>[
+                // Import from contacts (mobile only)
+                if (!kIsWeb)
                   Expanded(
                     child: IndicatorButton(
-                      text: LocaleKeys.confirm_adding.tr(),
                       isLoading: state.requestStatus.isLoading,
-                      onLoadingText: LocaleKeys.confirming.tr(),
-                      onPressed: () => onSubmit(ctx, state),
+                      outlined: true,
+                      icon: const Icon(Icons.import_contacts),
+                      text: LocaleKeys.select_from_contacts.tr(),
+                      onPressed: state.requestStatus.isLoading
+                          ? () {}
+                          : () => onImportFromContacts(
+                              ctx,
+                              state.selectedCountry.countryCode,
+                            ),
                     ),
                   ),
-                ],
-              );
-            },
+
+                // Submit button
+                Expanded(
+                  child: IndicatorButton(
+                    text: LocaleKeys.confirm_adding.tr(),
+                    isLoading: state.requestStatus.isLoading,
+                    onLoadingText: LocaleKeys.confirming.tr(),
+                    onPressed: () => onSubmit(ctx, state),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],

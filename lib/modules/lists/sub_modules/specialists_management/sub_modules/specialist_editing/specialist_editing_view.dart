@@ -37,7 +37,7 @@ import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/role_editing/role_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/themes/v2/app_palette.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -51,7 +51,6 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/app_permission_helper.dart';
@@ -255,12 +254,19 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
   }
 
   void openCountryPicker(BuildContext context) {
+    final AppColors appColors = context.appColors;
+    final TextTheme textTheme = context.textTheme;
+
     showCountryPicker(
       context: context,
       favorite: CountryPreferencesService.instance.favoriteCountries,
       countryListTheme: CountryListThemeData(
         flagSize: 25,
-        backgroundColor: Colors.white,
+        backgroundColor: appColors.surfaceSheet,
+        textStyle: textTheme.bodyLarge?.copyWith(color: appColors.onSurface),
+        searchTextStyle: textTheme.bodyLarge?.copyWith(
+          color: appColors.onSurface,
+        ),
         bottomSheetHeight: 500,
         // Optional. Country list modal height
         //Optional. Sets the border radius for the bottomsheet.
@@ -271,9 +277,26 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
         //Optional. Styles the search field.
         inputDecoration: InputDecoration(
           labelText: LocaleKeys.search.tr(),
-          prefixIcon: const Icon(Icons.search),
-          border: const OutlineInputBorder(
-            borderSide: BorderSide(color: kWhiteColor300),
+          labelStyle: textTheme.bodyLarge?.copyWith(
+            color: appColors.onSurfaceVariant,
+          ),
+          hintStyle: textTheme.bodyMedium?.copyWith(
+            color: appColors.onSurfaceHint,
+          ),
+          prefixIcon: Icon(Icons.search, color: appColors.onSurfaceVariant),
+          filled: true,
+          fillColor: appColors.surfaceContainer,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: appColors.inputBorder),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: appColors.inputBorder),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: appColors.secondary),
           ),
         ),
       ),
@@ -701,9 +724,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                     context.appColors.primary,
                                                 shape: BoxShape.circle,
                                               ),
-                                              child: const Icon(
+                                              child: Icon(
                                                 Icons.edit_outlined,
-                                                color: AppPalette.black,
+                                                color:
+                                                    context.appColors.onPrimary,
                                                 size: 18,
                                               ),
                                             ),
@@ -840,276 +864,261 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                       (
                                         BuildContext context,
                                         SpecialistEditingState state,
-                                      ) {
-                                        final intl_countries.Country?
-                                        selectedCountrySettings =
-                                            state.selectedCountry.intlCountry;
-
-                                        return Directionality(
-                                          textDirection: TextDirection.ltr,
-                                          child: BorderlessTextField(
-                                            focusNode: phoneFocusNode,
-                                            controller: phoneController,
-                                            // Disable editing when modifying another user; keep readOnly flow for self
-                                            enabled:
-                                                !state
-                                                    .requestStatus
-                                                    .isLoading &&
-                                                (!widget.isEditing ||
-                                                    _isEditingSelf),
-                                            readOnly: _isEditingSelf,
-                                            textInputAction:
-                                                TextInputAction.next,
-                                            onEditingComplete: () {
-                                              // After phone, open nationality picker (which then sets focus to service time)
-                                              phoneFocusNode.unfocus();
-                                              openCountryPicker(context);
-                                            },
-                                            keyboardType: TextInputType.phone,
-                                            maxLength:
-                                                PhoneFieldHelper.maxLength,
-                                            autoHideSuffix: true,
-                                            inputFormatters:
-                                                PhoneFieldHelper.getFormatters(
-                                                  state
-                                                      .selectedCountry
-                                                      .countryCode,
-                                                ),
-                                            isFocused:
-                                                state.currentFocusNode ==
-                                                'phone',
-                                            errorText: LocaleKeys
-                                                .you_must_enter_the_phone_number_correctly
-                                                .tr(),
-                                            onFocus: () {
-                                              if (phoneFocusNode
-                                                  .hasPrimaryFocus) {
-                                                context
-                                                    .read<
-                                                      SpecialistEditingCubit
-                                                    >()
-                                                    .updateCurrentFocusNode(
-                                                      'phone',
-                                                    );
-                                              }
-                                            },
-                                            errorTextDirection: isRtl
-                                                ? TextDirection.rtl
-                                                : null,
-                                            labelWidget: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: <Widget>[
-                                                // Red asterisk
-                                                Text(
-                                                  '* ',
-                                                  style: TextStyle(
-                                                    color:
-                                                        context.appColors.error,
-                                                    fontSize: 16,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  LocaleKeys.phone_number.tr(),
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                        color: context
-                                                            .appColors
-                                                            .onSurfaceSecondary,
-                                                      ),
-                                                ),
-                                              ],
-                                            ),
-                                            prefixWidget: Padding(
-                                              padding:
-                                                  const EdgeInsets.fromLTRB(
-                                                    0,
-                                                    8,
-                                                    8,
-                                                    8,
-                                                  ),
-                                              child: IntrinsicHeight(
-                                                child: Row(
-                                                  spacing: 6,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.center,
-                                                  children: <Widget>[
-                                                    // Dial code
-                                                    BlocBuilder<
-                                                      SpecialistEditingCubit,
-                                                      SpecialistEditingState
-                                                    >(
-                                                      buildWhen:
-                                                          (
-                                                            SpecialistEditingState
-                                                            previous,
-                                                            SpecialistEditingState
-                                                            current,
-                                                          ) =>
-                                                              previous
-                                                                  .selectedCountry !=
-                                                              current
-                                                                  .selectedCountry,
-                                                      builder:
-                                                          (
-                                                            BuildContext
-                                                            context,
-                                                            SpecialistEditingState
-                                                            state,
-                                                          ) => AbsorbPointer(
-                                                            absorbing:
-                                                                widget
-                                                                    .isEditing &&
-                                                                !_isEditingSelf,
-                                                            child: DialPicker(
-                                                              favoriteCountries:
-                                                                  CountryPreferencesService
-                                                                      .instance
-                                                                      .favoriteCountries,
-                                                              listenable:
-                                                                  CountryPreferencesService
-                                                                      .instance,
-                                                              selectedCountry: state
-                                                                  .selectedCountry,
-                                                              onSelectCountry: (Country country) {
-                                                                context
-                                                                    .read<
-                                                                      SpecialistEditingCubit
-                                                                    >()
-                                                                    .setSelectedCountry(
-                                                                      country,
-                                                                    );
-                                                                CountryPreferencesService
-                                                                    .instance
-                                                                    .moveToTop(
-                                                                      country
-                                                                          .countryCode,
-                                                                    );
-                                                              },
-                                                            ),
-                                                          ),
-                                                    ),
-
-                                                    // Divider
-                                                    const VerticalDivider(
-                                                      width: 3,
-                                                      endIndent: 2,
-                                                      indent: 2,
-                                                      color: kBlackColor,
-                                                    ),
-                                                  ],
+                                      ) => Directionality(
+                                        textDirection: TextDirection.ltr,
+                                        child: BorderlessTextField(
+                                          focusNode: phoneFocusNode,
+                                          controller: phoneController,
+                                          // Disable editing when modifying another user; keep readOnly flow for self
+                                          enabled:
+                                              !state.requestStatus.isLoading &&
+                                              (!widget.isEditing ||
+                                                  _isEditingSelf),
+                                          readOnly: _isEditingSelf,
+                                          textInputAction: TextInputAction.next,
+                                          onEditingComplete: () {
+                                            // After phone, open nationality picker (which then sets focus to service time)
+                                            phoneFocusNode.unfocus();
+                                            openCountryPicker(context);
+                                          },
+                                          keyboardType: TextInputType.phone,
+                                          maxLength: PhoneFieldHelper.maxLength,
+                                          autoHideSuffix: true,
+                                          inputFormatters:
+                                              PhoneFieldHelper.getFormatters(
+                                                state
+                                                    .selectedCountry
+                                                    .countryCode,
+                                              ),
+                                          isFocused:
+                                              state.currentFocusNode == 'phone',
+                                          errorText: LocaleKeys
+                                              .you_must_enter_the_phone_number_correctly
+                                              .tr(),
+                                          onFocus: () {
+                                            if (phoneFocusNode
+                                                .hasPrimaryFocus) {
+                                              context
+                                                  .read<
+                                                    SpecialistEditingCubit
+                                                  >()
+                                                  .updateCurrentFocusNode(
+                                                    'phone',
+                                                  );
+                                            }
+                                          },
+                                          errorTextDirection: isRtl
+                                              ? TextDirection.rtl
+                                              : null,
+                                          labelWidget: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              // Red asterisk
+                                              Text(
+                                                '* ',
+                                                style: TextStyle(
+                                                  color:
+                                                      context.appColors.error,
+                                                  fontSize: 16,
                                                 ),
                                               ),
-                                            ),
-                                            suffixWidget: _isEditingSelf
-                                                ? InkWell(
-                                                    onTap:
-                                                        state
-                                                            .requestStatus
-                                                            .isLoading
-                                                        ? null
-                                                        : () {
-                                                            context.appRouter.push(
-                                                              UpdatePhoneNumberRoute(
-                                                                onPhoneNumberUpdated:
-                                                                    (
-                                                                      User
-                                                                      updatedUser,
-                                                                    ) {
-                                                                      phoneController
-                                                                              .text =
-                                                                          updatedUser
-                                                                              .phoneNumber ??
-                                                                          '';
-                                                                      if (context
-                                                                          .mounted) {
-                                                                        context
-                                                                            .read<
-                                                                              SpecialistEditingCubit
-                                                                            >()
-                                                                            .setPhoneNumber(
-                                                                              updatedUser.phoneNumber ??
-                                                                                  '',
-                                                                            );
-                                                                      }
-                                                                    },
-                                                              ),
-                                                            );
-                                                          },
-                                                    child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            vertical: 12.0,
-                                                          ),
-                                                      child: Row(
-                                                        spacing: 8,
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .center,
-                                                        children: <Widget>[
-                                                          Text(
-                                                            LocaleKeys.update
-                                                                .tr(),
-                                                            textAlign: TextAlign
-                                                                .center,
-                                                            style: textTheme
-                                                                .bodyLarge
-                                                                ?.copyWith(
-                                                                  color: context
-                                                                      .appColors
-                                                                      .primaryVariant,
-                                                                ),
-                                                          ),
-                                                          Icon(
-                                                            Icons.edit,
-                                                            color: context
-                                                                .appColors
-                                                                .primaryVariant,
-                                                            size: 24,
-                                                          ),
-                                                        ],
-                                                      ),
+                                              Text(
+                                                LocaleKeys.phone_number.tr(),
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                      color: context
+                                                          .appColors
+                                                          .onSurfaceSecondary,
                                                     ),
-                                                  )
-                                                : Center(
-                                                    child:
-                                                        phoneController
-                                                            .text
-                                                            .isNotEmpty
-                                                        ? GestureDetector(
-                                                            onTap: () {
-                                                              phoneController
-                                                                  .clear();
+                                              ),
+                                            ],
+                                          ),
+                                          prefixWidget: Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                              0,
+                                              8,
+                                              8,
+                                              8,
+                                            ),
+                                            child: IntrinsicHeight(
+                                              child: Row(
+                                                spacing: 6,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: <Widget>[
+                                                  // Dial code
+                                                  BlocBuilder<
+                                                    SpecialistEditingCubit,
+                                                    SpecialistEditingState
+                                                  >(
+                                                    buildWhen:
+                                                        (
+                                                          SpecialistEditingState
+                                                          previous,
+                                                          SpecialistEditingState
+                                                          current,
+                                                        ) =>
+                                                            previous
+                                                                .selectedCountry !=
+                                                            current
+                                                                .selectedCountry,
+                                                    builder:
+                                                        (
+                                                          BuildContext context,
+                                                          SpecialistEditingState
+                                                          state,
+                                                        ) => AbsorbPointer(
+                                                          absorbing:
+                                                              widget
+                                                                  .isEditing &&
+                                                              !_isEditingSelf,
+                                                          child: DialPicker(
+                                                            favoriteCountries:
+                                                                CountryPreferencesService
+                                                                    .instance
+                                                                    .favoriteCountries,
+                                                            listenable:
+                                                                CountryPreferencesService
+                                                                    .instance,
+                                                            selectedCountry: state
+                                                                .selectedCountry,
+                                                            onSelectCountry: (Country country) {
                                                               context
                                                                   .read<
                                                                     SpecialistEditingCubit
                                                                   >()
-                                                                  .setPhoneNumber(
-                                                                    '',
+                                                                  .setSelectedCountry(
+                                                                    country,
+                                                                  );
+                                                              CountryPreferencesService
+                                                                  .instance
+                                                                  .moveToTop(
+                                                                    country
+                                                                        .countryCode,
                                                                   );
                                                             },
-                                                            child:
-                                                                const ClearWidget(),
-                                                          )
-                                                        : kEmptyIcon,
+                                                          ),
+                                                        ),
                                                   ),
-                                            onChanged: (String value) => context
-                                                .read<SpecialistEditingCubit>()
-                                                .setPhoneNumber(value),
-                                            validator: (String? value) =>
-                                                PhoneFieldHelper.validate(
-                                                  value: value,
-                                                  isoCode: state
-                                                      .selectedCountry
-                                                      .countryCode,
-                                                  errorMessage: LocaleKeys
-                                                      .you_must_enter_the_phone_number_correctly
-                                                      .tr(),
-                                                ),
+
+                                                  // Divider
+                                                  VerticalDivider(
+                                                    width: 3,
+                                                    endIndent: 2,
+                                                    indent: 2,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurface,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
                                           ),
-                                        );
-                                      },
+                                          suffixWidget: _isEditingSelf
+                                              ? InkWell(
+                                                  onTap:
+                                                      state
+                                                          .requestStatus
+                                                          .isLoading
+                                                      ? null
+                                                      : () {
+                                                          context.appRouter.push(
+                                                            UpdatePhoneNumberRoute(
+                                                              onPhoneNumberUpdated: (User updatedUser) {
+                                                                phoneController
+                                                                        .text =
+                                                                    updatedUser
+                                                                        .phoneNumber ??
+                                                                    '';
+                                                                if (context
+                                                                    .mounted) {
+                                                                  context
+                                                                      .read<
+                                                                        SpecialistEditingCubit
+                                                                      >()
+                                                                      .setPhoneNumber(
+                                                                        updatedUser.phoneNumber ??
+                                                                            '',
+                                                                      );
+                                                                }
+                                                              },
+                                                            ),
+                                                          );
+                                                        },
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          vertical: 12.0,
+                                                        ),
+                                                    child: Row(
+                                                      spacing: 8,
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .center,
+                                                      children: <Widget>[
+                                                        Text(
+                                                          LocaleKeys.update
+                                                              .tr(),
+                                                          textAlign:
+                                                              TextAlign.center,
+                                                          style: textTheme
+                                                              .bodyLarge
+                                                              ?.copyWith(
+                                                                color: context
+                                                                    .appColors
+                                                                    .primaryVariant,
+                                                              ),
+                                                        ),
+                                                        Icon(
+                                                          Icons.edit,
+                                                          color: context
+                                                              .appColors
+                                                              .primaryVariant,
+                                                          size: 24,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                )
+                                              : Center(
+                                                  child:
+                                                      phoneController
+                                                          .text
+                                                          .isNotEmpty
+                                                      ? GestureDetector(
+                                                          onTap: () {
+                                                            phoneController
+                                                                .clear();
+                                                            context
+                                                                .read<
+                                                                  SpecialistEditingCubit
+                                                                >()
+                                                                .setPhoneNumber(
+                                                                  '',
+                                                                );
+                                                          },
+                                                          child:
+                                                              const ClearWidget(),
+                                                        )
+                                                      : kEmptyIcon,
+                                                ),
+                                          onChanged: (String value) => context
+                                              .read<SpecialistEditingCubit>()
+                                              .setPhoneNumber(value),
+                                          validator: (String? value) =>
+                                              PhoneFieldHelper.validate(
+                                                value: value,
+                                                isoCode: state
+                                                    .selectedCountry
+                                                    .countryCode,
+                                                errorMessage: LocaleKeys
+                                                    .you_must_enter_the_phone_number_correctly
+                                                    .tr(),
+                                              ),
+                                        ),
+                                      ),
                                 ),
 
                                 // Hint text below phone number
@@ -1190,23 +1199,27 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                             state.requestStatus.isLoading
                                             ? null
                                             : openCountryPicker(context),
-                                        suffixWidget: const Icon(
+                                        suffixWidget: Icon(
                                           Icons.keyboard_arrow_down,
-                                          color: kBlackColor,
+                                          color: context.appColors.onSurface,
                                         ),
                                         labelWidget: RichText(
                                           text: TextSpan(
                                             text: LocaleKeys.nationality.tr(),
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
-                                                  color: kBlackColor900,
+                                                  color: context
+                                                      .appColors
+                                                      .onSurfaceSecondary,
                                                 ),
                                             children: <TextSpan>[
                                               TextSpan(
                                                 text: ' *',
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
-                                                      color: kRedColor,
+                                                      color: context
+                                                          .appColors
+                                                          .error,
                                                     ),
                                               ),
                                             ],
@@ -1311,7 +1324,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                         padding: const EdgeInsets.all(16),
                                         decoration: BoxDecoration(
                                           border: Border.all(
-                                            color: kWhiteColor300,
+                                            color: context.appColors.outline,
                                           ),
                                           borderRadius: BorderRadius.circular(
                                             12,
@@ -1343,8 +1356,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                       style: textTheme
                                                           .bodyMedium
                                                           ?.copyWith(
-                                                            color:
-                                                                kDarkWhiteColor500,
+                                                            color: context
+                                                                .appColors
+                                                                .onSurfaceVariant,
                                                             fontWeight:
                                                                 FontWeight.w400,
                                                           ),
@@ -1353,10 +1367,12 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                                 ],
                                               ),
                                             ),
-                                            const Icon(
+                                            Icon(
                                               Icons.arrow_forward_ios,
                                               size: 16,
-                                              color: kDarkWhiteColor500,
+                                              color: context
+                                                  .appColors
+                                                  .onSurfaceVariant,
                                             ),
                                           ],
                                         ),
@@ -1435,7 +1451,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                             TextSpan(
                                               text: ' *',
                                               style: textTheme.bodyLarge
-                                                  ?.copyWith(color: kRedColor),
+                                                  ?.copyWith(
+                                                    color:
+                                                        context.appColors.error,
+                                                  ),
                                             ),
                                           ],
                                         ),
@@ -1595,9 +1614,12 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                             height: 60,
                                             decoration: kContainerDecoration
                                                 .copyWith(
-                                                  color: kWhiteColor,
+                                                  color:
+                                                      context.appColors.surface,
                                                   border: Border.all(
-                                                    color: kWhiteColor300,
+                                                    color: context
+                                                        .appColors
+                                                        .outline,
                                                     width: 1,
                                                   ),
                                                 ),
@@ -1606,7 +1628,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                               LocaleKeys.change_password.tr(),
                                               style: textTheme.titleMedium
                                                   ?.copyWith(
-                                                    color: kDarkWhiteColor500,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceVariant,
                                                   ),
                                             ),
                                           ),
@@ -1868,7 +1892,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                         softWrap: true,
                                         textAlign: TextAlign.center,
                                         style: textTheme.titleMedium?.copyWith(
-                                          color: kGrayColor500,
+                                          color: context
+                                              .appColors
+                                              .onSurfaceVariant,
                                           fontWeight: FontWeight.w400,
                                         ),
                                       ),
