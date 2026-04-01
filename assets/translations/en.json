@@ -387,6 +387,7 @@
   "enter_total_group_services_price": "Enter the package price",
   "package_time": "Package time",
   "package_description": "Package description",
+  "duration_must_be_at_least_1_minute": "Duration must be at least 1 minute",
   "services_package_created_successfully": "Services package created successfully",
   "service_created_successfully": "Service created successfully",
   "you_should_complete_new_package_info": "You must complete the new package information",

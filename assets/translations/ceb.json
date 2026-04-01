@@ -389,6 +389,7 @@
   "enter_total_group_services_price": "Isulod ang presyo sa pakete",
   "package_time": "Oras sa pakete",
   "package_description": "Deskripsyon sa pakete",
+  "duration_must_be_at_least_1_minute": "Kinahanglan ang gidugayon dili moubos sa 1 minuto",
   "services_package_created_successfully": "Malampuson nga nahimo ang pakete sa serbisyo",
   "service_created_successfully": "Malampuson nga nahimo ang serbisyo",
   "you_should_complete_new_package_info": "Kinahanglan nimong kompletohon ang impormasyon sa bag-ong pakete",

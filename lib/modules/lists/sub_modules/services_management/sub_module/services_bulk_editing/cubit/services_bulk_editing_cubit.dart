@@ -336,6 +336,15 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
   }
 
   Future<Either<String, void>> submitBulkChanges() async {
+    final List<BulkEditableService> serviceDrafts =
+        List<BulkEditableService>.from(
+          state.serviceDrafts ?? const <BulkEditableService>[],
+        );
+    final List<BulkEditablePackage> packageDrafts =
+        List<BulkEditablePackage>.from(
+          state.packageDrafts ?? const <BulkEditablePackage>[],
+        );
+
     // Split into services to create (imported) vs services to update (edited).
     final List<BulkEditableService> newServices =
         (state.serviceDrafts ?? const <BulkEditableService>[])
@@ -428,16 +437,73 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
       );
 
       final List<String> errors = <String>[];
-      for (final Either<ApiException, dynamic> result in results) {
-        result.fold(
+      int resultIndex = 0;
+
+      for (final BulkEditableService service in newServices) {
+        results[resultIndex++].fold(
           (ApiException error) => errors.add(error.message),
-          (_) => null,
+          (dynamic value) {
+            if (value is Service) {
+              _replaceServiceDraft(
+                serviceDrafts,
+                service.id,
+                _persistedServiceDraft(service, value),
+              );
+            }
+          },
+        );
+      }
+
+      for (final BulkEditableService service in changedServices) {
+        results[resultIndex++].fold(
+          (ApiException error) => errors.add(error.message),
+          (dynamic value) {
+            if (value is Service) {
+              _replaceServiceDraft(
+                serviceDrafts,
+                service.id,
+                _persistedServiceDraft(service, value),
+              );
+            }
+          },
+        );
+      }
+
+      for (final BulkEditablePackage servicesPackage in newPackages) {
+        results[resultIndex++].fold(
+          (ApiException error) => errors.add(error.message),
+          (dynamic value) {
+            if (value is ServicesPackage) {
+              _replacePackageDraft(
+                packageDrafts,
+                servicesPackage.id,
+                _persistedPackageDraft(servicesPackage, value),
+              );
+            }
+          },
+        );
+      }
+
+      for (final BulkEditablePackage servicesPackage in changedPackages) {
+        results[resultIndex++].fold(
+          (ApiException error) => errors.add(error.message),
+          (dynamic value) {
+            if (value is ServicesPackage) {
+              _replacePackageDraft(
+                packageDrafts,
+                servicesPackage.id,
+                _persistedPackageDraft(servicesPackage, value),
+              );
+            }
+          },
         );
       }
 
       if (errors.isNotEmpty) {
         emit(
           state.copyWith(
+            serviceDrafts: serviceDrafts,
+            packageDrafts: packageDrafts,
             requestStatus: RequestStatus.failure,
             errorMessage: errors.first,
           ),
@@ -447,6 +513,8 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
 
       emit(
         state.copyWith(
+          serviceDrafts: serviceDrafts,
+          packageDrafts: packageDrafts,
           requestStatus: RequestStatus.success,
           errorMessage: null,
         ),
@@ -481,13 +549,10 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     final List<BulkEditableService> drafts = List<BulkEditableService>.from(
       currentDrafts,
     );
-    final String? truncatedDescription = description != null && description.length > 255
-        ? description.substring(0, 255)
-        : description;
 
     drafts[index] = drafts[index].copyWith(
       name: name,
-      description: truncatedDescription,
+      description: _truncateDescription(description),
       duration: duration,
       price: price,
       isActive: isActive,
@@ -524,13 +589,10 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
     final List<BulkEditablePackage> drafts = List<BulkEditablePackage>.from(
       currentDrafts,
     );
-    final String? truncatedDescriptionPkg = description != null && description.length > 255
-        ? description.substring(0, 255)
-        : description;
 
     drafts[index] = drafts[index].copyWith(
       name: name,
-      description: truncatedDescriptionPkg,
+      description: _truncateDescription(description),
       duration: duration,
       price: price,
       services: services,
@@ -538,6 +600,75 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
       image: image,
     );
     emit(state.copyWith(packageDrafts: drafts));
+  }
+
+  static String? _truncateDescription(String? description) {
+    if (description == null || description.length <= 255) {
+      return description;
+    }
+
+    return description.substring(0, 255);
+  }
+
+  static BulkEditableService _persistedServiceDraft(
+    BulkEditableService draft,
+    Service persistedService,
+  ) {
+    final String trimmedDescription = draft.description.trim();
+
+    return BulkEditableService.fromService(
+      persistedService.copyWith(
+        name: draft.name.trim(),
+        description: trimmedDescription.isEmpty ? null : trimmedDescription,
+        duration: draft.duration,
+        price: draft.price,
+        isActive: draft.isActive,
+      ),
+    );
+  }
+
+  static BulkEditablePackage _persistedPackageDraft(
+    BulkEditablePackage draft,
+    ServicesPackage persistedPackage,
+  ) {
+    final String trimmedDescription = draft.description.trim();
+
+    return BulkEditablePackage.fromPackage(
+      persistedPackage.copyWith(
+        name: draft.name.trim(),
+        description: trimmedDescription.isEmpty ? null : trimmedDescription,
+        duration: draft.duration,
+        price: draft.price,
+        services: draft.services,
+        isActive: draft.isActive,
+      ),
+    );
+  }
+
+  static void _replaceServiceDraft(
+    List<BulkEditableService> drafts,
+    String draftId,
+    BulkEditableService replacement,
+  ) {
+    final int index = drafts.indexWhere(
+      (BulkEditableService draft) => draft.id == draftId,
+    );
+    if (index != -1) {
+      drafts[index] = replacement;
+    }
+  }
+
+  static void _replacePackageDraft(
+    List<BulkEditablePackage> drafts,
+    String draftId,
+    BulkEditablePackage replacement,
+  ) {
+    final int index = drafts.indexWhere(
+      (BulkEditablePackage draft) => draft.id == draftId,
+    );
+    if (index != -1) {
+      drafts[index] = replacement;
+    }
   }
 
   @override

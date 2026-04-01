@@ -389,6 +389,7 @@
   "enter_total_group_services_price": "Paket fiyatını girin",
   "package_time": "Paket süresi",
   "package_description": "Paket açıklaması",
+  "duration_must_be_at_least_1_minute": "Süre en az 1 dakika olmalıdır",
   "services_package_created_successfully": "Hizmet paketi başarıyla oluşturuldu",
   "service_created_successfully": "Hizmet başarıyla oluşturuldu",
   "you_should_complete_new_package_info": "Yeni paket bilgilerini tamamlamalısınız",

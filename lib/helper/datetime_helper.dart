@@ -57,6 +57,7 @@ class DateTimeHelper {
 
   static Future<Duration?> durationDialogPicker({
     required BuildContext context,
+    Duration minimumDuration = const Duration(minutes: 1),
     Duration? initialDuration,
     String? title,
   }) async {
@@ -128,9 +129,15 @@ class DateTimeHelper {
             const Spacer(),
             
             ElevatedButton(
-              onPressed: () => enableSaveButton
+              onPressed: () {
+                if(pickedDuration.inMinutes < minimumDuration.inMinutes) {
+                  context.showWarningSnackBar(message: LocaleKeys.duration_must_be_at_least_1_minute.tr());
+                  return;
+                }
+                enableSaveButton
                   ? Navigator.of(context).pop(pickedDuration)
-                  : null,
+                  : null;
+              },
               child: Text(LocaleKeys.confirm.tr()),
             ),
           ],

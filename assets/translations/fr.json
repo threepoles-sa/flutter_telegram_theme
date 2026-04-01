@@ -389,6 +389,7 @@
   "enter_total_group_services_price": "Saisir le prix du forfait",
   "package_time": "Durée du forfait",
   "package_description": "Description du forfait",
+  "duration_must_be_at_least_1_minute": "La durée doit être d'au moins une minute",
   "services_package_created_successfully": "Forfait de services créé avec succès",
   "service_created_successfully": "Service créé avec succès",
   "you_should_complete_new_package_info": "Vous devez compléter les informations du nouveau forfait",

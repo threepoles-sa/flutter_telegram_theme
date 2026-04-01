@@ -389,6 +389,7 @@
   "enter_total_group_services_price": "پیکیج کی قیمت درج کریں",
   "package_time": "پیکیج کا وقت",
   "package_description": "پیکیج کی تفصیل",
+  "duration_must_be_at_least_1_minute": "دورانیہ کم از کم ایک منٹ ہونا چاہیے",
   "services_package_created_successfully": "سروسز پیکیج کامیابی سے بن گیا۔",
   "service_created_successfully": "سروس کامیابی سے بن گئی۔",
   "you_should_complete_new_package_info": "آپ کو نئے پیکیج کی معلومات مکمل کرنی ہوگی۔",

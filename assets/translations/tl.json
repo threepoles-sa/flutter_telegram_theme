@@ -390,6 +390,7 @@
   "enter_total_group_services_price": "Ilagay ang presyo ng package",
   "package_time": "Oras ng pakete",
   "package_description": "Paglalarawan ng pakete",
+  "duration_must_be_at_least_1_minute": "Ang tagal ay dapat hindi bababa sa 1 minuto",
   "services_package_created_successfully": "Matagumpay na nagawa ang pakete ng mga serbisyo",
   "service_created_successfully": "Matagumpay na nagawa ang serbisyo",
   "you_should_complete_new_package_info": "Dapat mong kumpletuhin ang impormasyon ng bagong package",

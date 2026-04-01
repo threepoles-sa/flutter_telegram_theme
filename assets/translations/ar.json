@@ -387,6 +387,7 @@
   "enter_total_group_services_price": "ادخل سعر الباقة",
   "package_time": "وقت الباقة",
   "package_description": "وصف الباقة",
+  "duration_must_be_at_least_1_minute": "يجب أن تكون المدة دقيقة واحدة على الأقل",
   "service_duration": "مدة الخدمة",
   "package_duration": "مدة الباقة",
   "services_package_created_successfully": "تم إنشاء حزمة الخدمات بنجاح",
