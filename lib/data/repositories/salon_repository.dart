@@ -589,6 +589,7 @@ class SalonRepository extends AbstractRepository {
   }) async {
     logger.i('Updating salon with id: ${salonLogo == null}');
     try {
+      final String address = placeGeometry?.addressAr?.replaceAll(', ', ' ') ?? ''.replaceAll(',', '');
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
             endpoint: '$salonsEndpoint/$salonId',
@@ -599,7 +600,7 @@ class SalonRepository extends AbstractRepository {
               // Salon location parameters
               if (placeGeometry != null)
                 'location':
-                    '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr}',
+                    '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},$address',
 
               // Files
               if (salonLogo != null) 'image': salonLogo,

@@ -27,6 +27,7 @@ import 'package:salon_template/modules/new_reservation/widgets/service_list_tile
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
@@ -77,6 +78,11 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
   late final ImportMode? importMode = widget.importMode;
   late final bool isImportMode = widget.isImportMode;
   late final TabController _tabController;
+  late final int? actionItemCount = isImportMode
+      ? (importMode == ImportMode.packages
+            ? widget.initialPackages?.length
+            : widget.initialServices?.length)
+      : null;
   // remember which tabs user has viewed so we only validate those
   late bool _servicesTabViewed = importMode != ImportMode.packages;
   late bool _packagesTabViewed = importMode == ImportMode.packages;
@@ -1693,13 +1699,13 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
               ),
               leading: NavigationHelper.buildBackButton(context),
               actions: <Widget>[
-                // Services count
-                if (isImportMode || serviceDrafts.isNotEmpty)
+                // Draft count (services or packages in import mode)
+                if (actionItemCount != null)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12.0),
                     child: Center(
                       child: Text(
-                        '${serviceDrafts.length}',
+                        '$actionItemCount',
                         style: textTheme.titleMedium,
                       ),
                     ),
@@ -1725,10 +1731,13 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       ? TabBarView(
                           controller: _tabController,
                           clipBehavior: Clip.none,
-                          children: <Widget>[servicesBody(), packagesBody()],
+                          children: <Widget>[
+                            servicesBody(),
+                            packagesBody().withPremiumOverlay(),
+                          ],
                         )
                       : widget.importMode == ImportMode.packages
-                      ? packagesBody()
+                      ? packagesBody().withPremiumOverlay()
                       : servicesBody(),
                 ),
                 SafeArea(

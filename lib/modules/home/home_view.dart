@@ -80,7 +80,7 @@ class _HomeViewState extends State<HomeView>
             child: BlocSelector<HomeCubit, HomeState, String?>(
               selector: (HomeState s) => s.user?.imgUrl,
               builder: (BuildContext context, String? avatarUrl) => Avatar(
-                size: 32,
+                size: 28,
                 imageUrl: avatarUrl,
                 backgroundColor: context.appColors.primary.withValues(alpha: 0.66),
                 placeholder: Container(

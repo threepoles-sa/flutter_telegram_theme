@@ -11,6 +11,7 @@ import 'package:salon_template/modules/lists/sub_modules/services_management/sub
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/helper/excel_share_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/widgets/import_flow.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
+import 'package:salon_template/widgets/premium_overlay.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 
@@ -236,7 +237,7 @@ class _ServicesExcelImportSheetView extends StatelessWidget {
             onTap: () => _showImportSheet(context, isServices: false),
           ),
         ],
-      ),
+      ).withPremiumOverlay(),
     ],
   );
 }

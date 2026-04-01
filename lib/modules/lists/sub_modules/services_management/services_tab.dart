@@ -640,25 +640,34 @@ class ServicesTab extends StatelessWidget {
     String serviceName,
   ) {
     final TextEditingController priceController = TextEditingController();
+    final TextEditingController durationController = TextEditingController(
+      text: DateTimeHelper.formatDuration(
+        duration: const Duration(minutes: 30),
+      ),
+    );
+    final TextEditingController descriptionController = TextEditingController();
+    Duration selectedDuration = const Duration(minutes: 30);
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
     CustomBottomSheet.show(
       context,
       enableDrag: false,
       // useRootNavigator: true,
-      height: 400,
+      height: 680,
       title: LocaleKeys.add_new_service.tr(),
-      widget: (BuildContext context) =>
-          BlocProvider<ServicesManagementCubit>.value(
-            value: GetIt.I<ServicesManagementCubit>(),
-            child: Form(
-              key: formKey,
-              child: Column(
-                spacing: 24,
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  kGap0,
+      widget: (BuildContext context) {
+        final TextTheme textTheme = Theme.of(context).textTheme;
+        return BlocProvider<ServicesManagementCubit>.value(
+          value: GetIt.I<ServicesManagementCubit>(),
+          child: Form(
+            key: formKey,
+            child: Column(
+              spacing: 24,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                kGap0,
+     
                   Builder(
                     builder: (BuildContext context) {
                       final AppColors appColors = context.appColors;
@@ -681,98 +690,182 @@ class ServicesTab extends StatelessWidget {
                         ),
                       );
                     },
-                  ),
-                  BorderlessTextField(
-                    controller: priceController,
-                    labelWidget: Text(
-                      LocaleKeys.price.tr(),
-                      style: context.textTheme.bodyLarge,
-                    ),
-                    textInputAction: TextInputAction.done,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: <TextInputFormatter>[
-                      PriceInputFormatter(),
-                    ],
-                    validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return LocaleKeys.please_enter_the_service_price.tr();
-                      }
-                      final double? price = double.tryParse(value);
-                      if (price == null || price <= 0) {
-                        return LocaleKeys.please_enter_the_service_price.tr();
-                      }
-                      return null;
-                    },
-                    autofocus: true,
-                  ),
-                  const Spacer(),
-                  SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Row(
-                        spacing: 16,
-                        children: <Widget>[
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () => Navigator.of(context).pop(),
-                              child: Text(LocaleKeys.cancel.tr()),
+                   ),
+
+                Expanded(
+                  child: ListView(
+                    physics: const BouncingScrollPhysics(),
+                    shrinkWrap: true,
+                    children: <Widget>[
+                      // Price
+                      BorderlessTextField(
+                        controller: priceController,
+                        labelWidget: RichText(
+                          text: TextSpan(
+                            text: LocaleKeys.service_duration.tr(),
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: kBlackColor900,
                             ),
-                          ),
-                          Expanded(
-                            child:
-                                BlocBuilder<
-                                  ServicesManagementCubit,
-                                  ServicesManagementState
-                                >(
-                                  bloc: GetIt.I<ServicesManagementCubit>(),
-                                  buildWhen:
-                                      (
-                                        ServicesManagementState previous,
-                                        ServicesManagementState current,
-                                      ) =>
-                                          previous.commonServices !=
-                                              current.commonServices ||
-                                          previous.requestStatus !=
-                                              current.requestStatus,
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        ServicesManagementState state,
-                                      ) => IndicatorButton(
-                                        isLoading:
-                                            state.requestStatus.isLoading,
-                                        onPressed: () =>
-                                            state.requestStatus.isLoading
-                                            ? null
-                                            : _createServiceFromPlaceholder(
-                                                context,
-                                                context
-                                                    .read<
-                                                      ServicesManagementCubit
-                                                    >(),
-                                                formKey,
-                                                serviceKey,
-                                                serviceName,
-                                                priceController.text,
-                                              ),
-                                        text: LocaleKeys.add.tr(),
-                                        onLoadingText: LocaleKeys
-                                            .creating_service
-                                            .tr(),
-                                      ),
+                            children: <TextSpan>[
+                              TextSpan(
+                                text: ' *',
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kRedColor,
                                 ),
+                              ),
+                            ],
                           ),
+                        ),
+                        textInputAction: TextInputAction.done,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: <TextInputFormatter>[
+                          PriceInputFormatter(),
                         ],
+                        validator: (String? value) {
+                          if (value == null || value.isEmpty) {
+                            return LocaleKeys.please_enter_the_service_price
+                                .tr();
+                          }
+                          final double? price = double.tryParse(value);
+                          if (price == null || price <= 0) {
+                            return LocaleKeys.please_enter_the_service_price
+                                .tr();
+                          }
+                          return null;
+                        },
+                        autofocus: true,
                       ),
+
+                      // Duration
+                      BorderlessTextField(
+                        controller: durationController,
+                        readOnly: true,
+                        labelWidget: Text(
+                          LocaleKeys.service_duration.tr(),
+                          style: context.textTheme.bodyLarge,
+                        ),
+                        suffixWidget: const Icon(
+                          Icons.access_time_outlined,
+                          color: kBlackColor,
+                        ),
+                        onTap: () async {
+                          final Duration? pickedDuration =
+                              await DateTimeHelper.durationDialogPicker(
+                                context: context,
+                                title: LocaleKeys.service_duration.tr(),
+                                initialDuration: selectedDuration,
+                              );
+                          if (pickedDuration == null) {
+                            return;
+                          }
+                          selectedDuration = pickedDuration;
+                          durationController.text =
+                              DateTimeHelper.formatDuration(
+                                duration: pickedDuration,
+                              );
+                        },
+                      ),
+
+                      // Description
+                      BorderlessTextField(
+                        controller: descriptionController,
+                        textInputAction: TextInputAction.newline,
+                        keyboardType: TextInputType.multiline,
+                        minLines: 3,
+                        maxLines: 6,
+                        maxLength: 255,
+                        inputFormatters: <TextInputFormatter>[
+                          LengthLimitingTextInputFormatter(255),
+                        ],
+                        labelWidget: Text(
+                          LocaleKeys.service_description.tr(),
+                          style: context.textTheme.bodyLarge,
+                        ),
+                        validator: (String? value) {
+                          if (value != null && value.trim().length > 255) {
+                            return LocaleKeys.description_max_length.tr();
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Row(
+                      spacing: 16,
+                      children: <Widget>[
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: Text(LocaleKeys.cancel.tr()),
+                          ),
+                        ),
+                        Expanded(
+                          child:
+                              BlocBuilder<
+                                ServicesManagementCubit,
+                                ServicesManagementState
+                              >(
+                                bloc: GetIt.I<ServicesManagementCubit>(),
+                                buildWhen:
+                                    (
+                                      ServicesManagementState previous,
+                                      ServicesManagementState current,
+                                    ) =>
+                                        previous.commonServices !=
+                                            current.commonServices ||
+                                        previous.requestStatus !=
+                                            current.requestStatus,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      ServicesManagementState state,
+                                    ) => IndicatorButton(
+                                      isLoading: state.requestStatus.isLoading,
+                                      onPressed: () =>
+                                          state.requestStatus.isLoading
+                                          ? null
+                                          : _createServiceFromPlaceholder(
+                                              context,
+                                              context
+                                                  .read<
+                                                    ServicesManagementCubit
+                                                  >(),
+                                              formKey,
+                                              serviceKey,
+                                              serviceName,
+                                              priceController.text,
+                                              duration: selectedDuration,
+                                              description:
+                                                  descriptionController.text
+                                                      .trim()
+                                                      .isEmpty
+                                                  ? null
+                                                  : descriptionController.text
+                                                        .trim(),
+                                            ),
+                                      text: LocaleKeys.add.tr(),
+                                      onLoadingText: LocaleKeys.creating_service
+                                          .tr(),
+                                    ),
+                              ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
+        );
+      },
     );
   }
 
@@ -783,8 +876,10 @@ class ServicesTab extends StatelessWidget {
     GlobalKey<FormState> formKey,
     String serviceKey,
     String serviceName,
-    String priceText,
-  ) async {
+    String priceText, {
+    Duration? duration,
+    String? description,
+  }) async {
     if (!formKey.currentState!.validate()) {
       return;
     }
@@ -795,6 +890,8 @@ class ServicesTab extends StatelessWidget {
             id: DateTime.now().millisecondsSinceEpoch.toString(),
             name: serviceName,
             price: double.tryParse(priceText) ?? 0,
+            duration: duration ?? const Duration(minutes: 30),
+            description: description,
             orderCount: 0,
             isActive: true,
           ),
