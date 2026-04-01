@@ -75,6 +75,11 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
   late final ImportMode? importMode = widget.importMode;
   late final bool isImportMode = widget.isImportMode;
   late final TabController _tabController;
+  late final int? actionItemCount = isImportMode
+      ? (importMode == ImportMode.packages
+            ? widget.initialPackages?.length
+            : widget.initialServices?.length)
+      : null;
   // remember which tabs user has viewed so we only validate those
   late bool _servicesTabViewed = importMode != ImportMode.packages;
   late bool _packagesTabViewed = importMode == ImportMode.packages;
@@ -1674,13 +1679,13 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
               ),
               leading: NavigationHelper.buildBackButton(context),
               actions: <Widget>[
-                // Services count
+                // Draft count (services or packages in import mode)
                 if (isImportMode || serviceDrafts.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12.0),
                     child: Center(
                       child: Text(
-                        '${serviceDrafts.length}',
+                        '$actionItemCount',
                         style: textTheme.titleMedium,
                       ),
                     ),
