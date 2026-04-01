@@ -37,226 +37,233 @@ class RoleTabSelector extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Skeletonizer(
-    enabled: isLoading,
-    child: Container(
-      decoration: BoxDecoration(
-        color: kWhiteColor,
-        borderRadius: BorderRadius.circular(kRadius),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: <Widget>[
-                const Icon(
-                  Icons.security_rounded,
-                  color: kPrimaryColor,
-                  size: 24,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        LocaleKeys.team_member_role.tr(),
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        LocaleKeys.select_role_for_team_member.tr(),
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: kDarkWhiteColor500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Skeleton.leaf(
-            child: Column(
-              children: availableRoles.asMap().entries.map((
-                MapEntry<int, UserRole> entry,
-              ) {
-                final int index = entry.key;
-                final UserRole role = entry.value;
-                final bool isSelected = currentRoles.any(
-                  (UserRole r) => r.value == role.value,
-                );
-                final bool isLastSelectedRole =
-                    isSelected && currentRoles.length == 1;
-                final String? roleDescription = _getRoleDescription(
-                  role,
-                  context,
-                );
+  Widget build(BuildContext context) {
+    final AppColors appColors = context.appColors;
 
-                return TweenAnimationBuilder<double>(
-                  duration: Duration(milliseconds: 300 + (index * 50)),
-                  curve: Curves.easeOutCubic,
-                  tween: Tween<double>(begin: 0.0, end: 1.0),
-                  builder:
-                      (BuildContext context, double value, Widget? child) =>
-                          Transform.translate(
-                            offset: Offset(0, 20 * (1 - value)),
-                            child: Opacity(opacity: value, child: child),
+    return Skeletonizer(
+      enabled: isLoading,
+      child: Container(
+        decoration: BoxDecoration(
+          color: appColors.surface,
+          borderRadius: BorderRadius.circular(kRadius),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: appColors.shadow,
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.security_rounded,
+                    color: appColors.primary,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          LocaleKeys.team_member_role.tr(),
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w500,
                           ),
-                  child: AnimatedScale(
-                    scale: isSelected ? 1.02 : 1.0,
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeInOut,
-                    child: AnimatedContainer(
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          LocaleKeys.select_role_for_team_member.tr(),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: appColors.onSurfaceHint,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Skeleton.leaf(
+              child: Column(
+                children: availableRoles.asMap().entries.map((
+                  MapEntry<int, UserRole> entry,
+                ) {
+                  final int index = entry.key;
+                  final UserRole role = entry.value;
+                  final bool isSelected = currentRoles.any(
+                    (UserRole r) => r.value == role.value,
+                  );
+                  final bool isLastSelectedRole =
+                      isSelected && currentRoles.length == 1;
+                  final String? roleDescription = _getRoleDescription(
+                    role,
+                    context,
+                  );
+
+                  return TweenAnimationBuilder<double>(
+                    duration: Duration(milliseconds: 300 + (index * 50)),
+                    curve: Curves.easeOutCubic,
+                    tween: Tween<double>(begin: 0.0, end: 1.0),
+                    builder:
+                        (BuildContext context, double value, Widget? child) =>
+                            Transform.translate(
+                              offset: Offset(0, 20 * (1 - value)),
+                              child: Opacity(opacity: value, child: child),
+                            ),
+                    child: AnimatedScale(
+                      scale: isSelected ? 1.02 : 1.0,
                       duration: const Duration(milliseconds: 200),
                       curve: Curves.easeInOut,
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: isLastSelectedRole
-                              ? null
-                              : () {
-                                  PremiumHelper.wrapMethodWithPremium(() {
-                                    if (!isFunctionActionAccessible()) {
-                                      return;
-                                    }
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeInOut,
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: isLastSelectedRole
+                                ? null
+                                : () {
+                                    PremiumHelper.wrapMethodWithPremium(() {
+                                      if (!isFunctionActionAccessible()) {
+                                        return;
+                                      }
 
-                                    HapticFeedback.lightImpact();
+                                      HapticFeedback.lightImpact();
 
-                                    context
-                                        .read<SpecialistDetailsCubit>()
-                                        .changeRole(role: role)
-                                        .then(
-                                          (
-                                            Either<ApiException, User> value,
-                                          ) => value.fold(
-                                            (ApiException l) =>
-                                                context.showErrorSnackBar(
-                                                  message: l.message,
-                                                ),
-                                            (User r) {
-                                              onSpecialistUpdated?.call(r);
-                                              context.showSuccessSnackBar(
-                                                message: LocaleKeys
-                                                    .role_updated_successfully
-                                                    .tr(),
-                                              );
-                                            },
-                                          ),
-                                        );
-                                  }, context: context);
-                                },
-                          borderRadius: BorderRadius.circular(12),
-                          child: Ink(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? kPrimaryColor.withOpacity(0.1)
-                                  : kWhiteColor100,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
+                                      context
+                                          .read<SpecialistDetailsCubit>()
+                                          .changeRole(role: role)
+                                          .then(
+                                            (
+                                              Either<ApiException, User> value,
+                                            ) => value.fold(
+                                              (ApiException l) =>
+                                                  context.showErrorSnackBar(
+                                                    message: l.message,
+                                                  ),
+                                              (User r) {
+                                                onSpecialistUpdated?.call(r);
+                                                context.showSuccessSnackBar(
+                                                  message: LocaleKeys
+                                                      .role_updated_successfully
+                                                      .tr(),
+                                                );
+                                              },
+                                            ),
+                                          );
+                                    }, context: context);
+                                  },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Ink(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
                                 color: isSelected
-                                    ? kPrimaryColor
-                                    : kWhiteColor300,
-                                width: isSelected ? 2 : 1,
+                                    ? appColors.primaryContainerMuted
+                                    : appColors.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? appColors.primary
+                                      : appColors.inputBorder,
+                                  width: isSelected ? 2 : 1,
+                                ),
+                                boxShadow: isSelected
+                                    ? <BoxShadow>[
+                                        BoxShadow(
+                                          color: appColors.primaryOutlineMedium,
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ]
+                                    : null,
                               ),
-                              boxShadow: isSelected
-                                  ? <BoxShadow>[
-                                      BoxShadow(
-                                        color: kPrimaryColor.withOpacity(0.15),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            child: Row(
-                              children: <Widget>[
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  curve: Curves.easeInOut,
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? kPrimaryColor.withOpacity(0.15)
-                                        : kWhiteColor300,
-                                    borderRadius: BorderRadius.circular(8),
+                              child: Row(
+                                children: <Widget>[
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    curve: Curves.easeInOut,
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? appColors.primaryOutlineMedium
+                                          : appColors.inputBorder,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Icon(
+                                      role.icon,
+                                      color: isSelected
+                                          ? appColors.primary
+                                          : appColors.dragHandle,
+                                      size: 24,
+                                    ),
                                   ),
-                                  child: Icon(
-                                    role.icon,
-                                    color: isSelected
-                                        ? kPrimaryColor
-                                        : kGrayColor,
-                                    size: 24,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    spacing: 4,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        role.name,
-                                        style: textTheme.titleSmall?.copyWith(
-                                          color: isSelected
-                                              ? kBlackColor
-                                              : kBlackColor900,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      if (roleDescription.isNotBlank)
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      spacing: 4,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
                                         Text(
-                                          roleDescription ?? '',
-                                          style: textTheme.bodySmall?.copyWith(
-                                            color: kDarkWhiteColor500,
+                                          role.name,
+                                          style: textTheme.titleSmall?.copyWith(
+                                            color: isSelected
+                                                ? appColors.onSurface
+                                                : appColors.onSurfaceSecondary,
+                                            fontWeight: FontWeight.w500,
                                           ),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                    ],
+                                        if (roleDescription.isNotBlank)
+                                          Text(
+                                            roleDescription ?? '',
+                                            style: textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color:
+                                                      appColors.onSurfaceHint,
+                                                ),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                AnimatedScale(
-                                  scale: isSelected ? 1.1 : 1.0,
-                                  duration: const Duration(milliseconds: 200),
-                                  curve: Curves.easeInOut,
-                                  child: Checkbox(
-                                    value: isSelected,
-                                    onChanged: null, // Handled by InkWell onTap
-                                    activeColor: kPrimaryColor,
+                                  AnimatedScale(
+                                    scale: isSelected ? 1.1 : 1.0,
+                                    duration: const Duration(milliseconds: 200),
+                                    curve: Curves.easeInOut,
+                                    child: Checkbox(
+                                      value: isSelected,
+                                      onChanged:
+                                          null, // Handled by InkWell onTap
+                                      activeColor: appColors.primary,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              }).toList(),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-        ],
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -56,7 +56,7 @@ class SheetHeader extends StatelessWidget {
                         child: Text(
                           title ?? '',
                           softWrap: false,
-                          style: context.textTheme.titleLarge?.copyWith(
+                          style: context.appTextStyles.subTitle.copyWith(
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -68,11 +68,11 @@ class SheetHeader extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: kContainerCircleDecoration.copyWith(
-                    color: Colors.grey,
+                    color: context.appColors.onSurfaceTertiary,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.close_rounded,
-                    color: kWhiteColor,
+                    color: context.appColors.surface,
                     size: 20,
                   ),
                 ),

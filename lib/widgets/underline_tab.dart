@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
@@ -34,8 +33,10 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final Color tertiaryColor = colorScheme.tertiary;
-    final Color labelColor = kBlackColor;
-    final Color unselectedColor = kDarkWhiteColor;
+    final Color labelColor =
+        theme.tabBarTheme.labelColor ?? colorScheme.onSurface;
+    final Color unselectedColor =
+        theme.tabBarTheme.unselectedLabelColor ?? colorScheme.onSurfaceVariant;
     final TextStyle labelStyle = slim
         ? const TextStyle(fontSize: 18, fontWeight: FontWeight.normal)
         : const TextStyle(fontSize: 25);
@@ -62,13 +63,15 @@ class UnderlineTabs extends StatelessWidget implements PreferredSizeWidget {
         : TabBarIndicatorSize.label;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-      ),
+      value:
+          theme.appBarTheme.systemOverlayStyle ??
+          const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.dark,
+            statusBarBrightness: Brightness.light,
+          ),
       child: Material(
-        color: backgroundColor ?? theme.colorScheme.surface,
+        color: backgroundColor ?? Colors.transparent,
         child: SafeArea(
           bottom: false,
           right: false,

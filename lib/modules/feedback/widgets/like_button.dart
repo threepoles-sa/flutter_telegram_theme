@@ -2,7 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:sharik_app_core/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 
 class AnimatedLikeButton extends StatefulWidget {
   final bool initiallyLiked;
@@ -96,7 +97,7 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
         _Particle(
           angle: angle,
           velocity: velocity,
-          color: _getRandomColor(),
+          color: _getRandomColor(context),
           size: 4.0 + _random.nextDouble() * 3.0,
         ),
       );
@@ -105,70 +106,85 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
     _fireworksController.forward(from: 0.0);
   }
 
-  Color _getRandomColor() {
+  Color _getRandomColor(BuildContext context) {
     final List<Color> colors = <Color>[
-      kPrimaryColor,
-      Colors.orange,
-      Colors.yellow,
-      Colors.pink,
-      Colors.purple,
-      Colors.blue,
+      context.appColors.primary,
+      context.appColors.warning,
+      context.appColors.timelineStatusBackground,
+      context.appColors.error,
+      context.appColors.statusInProgress,
+      context.appColors.info,
     ];
     return colors[_random.nextInt(colors.length)];
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 50,
-    child: Stack(
-      alignment: AlignmentDirectional.center,
-      children: <Widget>[
-        // Fireworks particles
-        if (_particles.isNotEmpty)
-          CustomPaint(
-            painter: _FireworksPainter(
-              particles: _particles,
-              progress: _fireworksController.value,
-            ),
-          ),
-        // Like button
-        AnimatedScale(
-          scale: _scale,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-          child: InkWell(
-            onTap: _onPressed,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: kPrimaryColor100,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: kPrimaryColor),
+  Widget build(BuildContext context) {
+    final AppColors appColors = context.appColors;
+    final Brightness brightness = Theme.of(context).brightness;
+    final Color inactiveIconColor = brightness == Brightness.dark
+        ? appColors.onSurfaceSecondary
+        : appColors.disabledBackground;
+
+    return SizedBox(
+      height: 50,
+      child: Stack(
+        alignment: AlignmentDirectional.center,
+        children: <Widget>[
+          // Fireworks particles
+          if (_particles.isNotEmpty)
+            CustomPaint(
+              painter: _FireworksPainter(
+                particles: _particles,
+                progress: _fireworksController.value,
               ),
-              child: Row(
-                spacing: 8,
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Icon(
-                    _liked ? Icons.thumb_up : Icons.thumb_up_off_alt,
-                    color: _liked ? kPrimaryColor : kWhiteColor300,
-                    size: 20,
-                  ),
-                  Text(
-                    '${widget.votesCount}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).textTheme.bodySmall?.color,
+            ),
+          // Like button
+          AnimatedScale(
+            scale: _scale,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            child: InkWell(
+              onTap: _onPressed,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: appColors.infoCardHeader,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: appColors.primary),
+                ),
+                child: Row(
+                  spacing: 8,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    Icon(
+                      _liked ? Icons.thumb_up : Icons.thumb_up_off_alt,
+                      color: _liked ? appColors.primary : inactiveIconColor,
+                      size: 20,
                     ),
-                  ),
-                ],
+                    Text(
+                      '${widget.votesCount}',
+                      style:
+                          Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: appColors.onSurface,
+                          ) ??
+                          context.appTextStyles.bodySmall.copyWith(
+                            color: appColors.onSurface,
+                          ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _Particle {
@@ -206,7 +222,9 @@ class _FireworksPainter extends CustomPainter {
 
     for (_Particle particle in particles) {
       final Paint paint = Paint()
-        ..color = particle.color.withOpacity(particle.opacity * (1 - progress))
+        ..color = particle.color.withValues(
+          alpha: particle.opacity * (1 - progress),
+        )
         ..style = PaintingStyle.fill;
 
       final Offset position =

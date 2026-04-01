@@ -35,6 +35,8 @@ migrate_working_dir/
 .pub/
 /build/
 .agent/
+.agents/
+.antigravity/
 
 # Symbolication related
 app.*.symbols

@@ -76,7 +76,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
     final StackRouter appRouter = context.appRouter;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.switch_account.tr()),

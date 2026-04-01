@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 class StatusTile extends StatelessWidget {
   final String title;
@@ -18,7 +18,9 @@ class StatusTile extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 16),
     decoration: BoxDecoration(
       border: Border.all(
-        color: isSelected ? kPrimaryColor : kLighterGrayColor,
+        color: isSelected
+            ? context.appColors.primary
+            : context.appColors.outlineVariant,
         width: 1.5,
       ),
       borderRadius: BorderRadius.circular(8),

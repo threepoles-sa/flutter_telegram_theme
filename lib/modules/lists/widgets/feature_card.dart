@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
 
 /// FeatureCard — matches the SVG design:
 /// • Vertical teal gradient border (#67B8AC → #4A857C → #2E524D)
@@ -44,7 +46,6 @@ class FeatureCard extends StatelessWidget {
   static const Color _gradTop = Color(0xFF67B8AC);
   static const Color _gradMid = Color(0xFF4A857C);
   static const Color _gradBottom = Color(0xFF2E524D);
-  static const Color _textDark = Color(0xFF333333);
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -97,7 +98,7 @@ class _GradientBorder extends StatelessWidget {
     padding: const EdgeInsets.all(1),
     child: Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).extension<AppColors>()!.surface,
         borderRadius: BorderRadius.circular(15),
       ),
       child: child,
@@ -145,30 +146,35 @@ class _TextSection extends StatelessWidget {
   const _TextSection({required this.title, this.subtitle});
 
   @override
-  Widget build(BuildContext context) => Column(
-    spacing: 3,
-    mainAxisAlignment: MainAxisAlignment.center,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      Text(
-        title,
-        style: const TextStyle(fontSize: 16),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      if (subtitle != null)
+  Widget build(BuildContext context) {
+    final AppColors colors = Theme.of(context).extension<AppColors>()!;
+    final AppTextStyles textStyles = Theme.of(context).extension<AppTextStyles>()!;
+    
+    return Column(
+      spacing: 3,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
         Text(
-          subtitle!,
-          style: TextStyle(
-            color: FeatureCard._textDark.withOpacity(0.55),
-            fontSize: 11,
-            height: 1.3,
-          ),
-          maxLines: 1,
+          title,
+          style: textStyles.subTitle.copyWith(fontSize: 16, color: colors.onSurface),
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-    ],
-  );
+        if (subtitle != null)
+          Text(
+            subtitle!,
+            style: textStyles.bodySmall.copyWith(
+              color: colors.onSurfaceSecondary,
+              fontSize: 11,
+              height: 1.3,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+      ],
+    );
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -180,26 +186,30 @@ class _ProfileImage extends StatelessWidget {
   const _ProfileImage({this.image, this.imageWidget});
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(8),
-    child: SizedBox(
-      width: 78,
-      height: 78,
-      child: imageWidget != null
-          ? FittedBox(
-              fit: BoxFit.cover,
-              child: SizedBox(width: 78, height: 78, child: imageWidget),
-            )
-          : image != null
-          ? Image(image: image!, fit: BoxFit.cover)
-          : Container(
-              color: const Color(0xFFEEEEEE),
-              child: Icon(
-                Icons.person_outline_rounded,
-                color: Colors.grey[400],
-                size: 40,
+  Widget build(BuildContext context) {
+    final AppColors colors = Theme.of(context).extension<AppColors>()!;
+    
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: SizedBox(
+        width: 78,
+        height: 78,
+        child: imageWidget != null
+            ? FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox(width: 78, height: 78, child: imageWidget),
+              )
+            : image != null
+            ? Image(image: image!, fit: BoxFit.cover)
+            : Container(
+                color: colors.surfaceContainer,
+                child: Icon(
+                  Icons.person_outline_rounded,
+                  color: colors.onSurfaceDisabled,
+                  size: 40,
+                ),
               ),
-            ),
-    ),
-  );
+      ),
+    );
+  }
 }

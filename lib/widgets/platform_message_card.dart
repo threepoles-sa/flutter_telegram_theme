@@ -90,7 +90,7 @@ class PlatformMessageCard extends StatelessWidget {
           margin: margin,
           padding: padding,
           decoration: BoxDecoration(
-            color: backgroundColor ?? colors.surfaceVariant,
+            color: backgroundColor ?? (!isLoading ? colors.surfaceVariant : theme.disabledColor),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: colors.outline.withOpacity(0.5),
@@ -118,7 +118,7 @@ class PlatformMessageCard extends StatelessWidget {
                           textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w400,
                             fontSize: 19,
-                            color: colors.onSurface,
+                            color: !isLoading ? colors.onSurface : theme.disabledColor,
                           ) ??
                           const TextStyle(),
                       child: Skeletonizer(
@@ -163,7 +163,7 @@ class PlatformMessageCard extends StatelessWidget {
                                   minimumSize: const Size(60, 40),
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
-                                  foregroundColor: colors.surfaceBright,
+                                  foregroundColor: colors.secondary,
                                 ),
                                 onPressed: isLoading ? null : onSecondaryAction,
                                 child: Text(secondaryActionText!),

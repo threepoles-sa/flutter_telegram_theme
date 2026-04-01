@@ -8,6 +8,9 @@ import 'package:salon_template/data/models/reports/campaign_stats.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/campaign/cubit/campaign_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
 import 'package:salon_template/widgets/summary_stats_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
@@ -21,6 +24,8 @@ class CampaignStatsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = context.appTheme;
     final ColorScheme colorScheme = theme.colorScheme;
+    final AppColors appColors = theme.extension<AppColors>()!;
+    final AppTextStyles appTextStyles = theme.extension<AppTextStyles>()!;
 
     return BlocBuilder<CampaignCubit, CampaignState>(
       buildWhen: (CampaignState previous, CampaignState current) =>
@@ -36,7 +41,7 @@ class CampaignStatsSection extends StatelessWidget {
               spacing: 10,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Container(width: 120, height: 22, color: Colors.white),
+                Container(width: 120, height: 22, color: appColors.surface),
                 const SummaryStatsCard(
                   children: <SummaryStatTile>[
                     SummaryStatTile(
@@ -71,7 +76,10 @@ class CampaignStatsSection extends StatelessWidget {
           children: <Widget>[
             Text(
               LocaleKeys.statistics.tr(),
-              style: const TextStyle(fontSize: 25),
+              style: appTextStyles.title.copyWith(
+                fontSize: 25,
+                fontWeight: FontWeight.w400,
+              ),
             ),
             SummaryStatsCard(
               moreButton: TextButton(
@@ -102,7 +110,7 @@ class CampaignStatsSection extends StatelessWidget {
                     width: 18,
                     height: 18,
                     colorFilter: const ColorFilter.mode(
-                      Colors.black,
+                      AppPalette.black,
                       BlendMode.srcIn,
                     ),
                   ),
@@ -115,7 +123,7 @@ class CampaignStatsSection extends StatelessWidget {
                     width: 18,
                     height: 18,
                     colorFilter: const ColorFilter.mode(
-                      Colors.black,
+                      AppPalette.black,
                       BlendMode.srcIn,
                     ),
                   ),
@@ -128,7 +136,7 @@ class CampaignStatsSection extends StatelessWidget {
                     width: 18,
                     height: 18,
                     colorFilter: const ColorFilter.mode(
-                      Colors.black,
+                      AppPalette.black,
                       BlendMode.srcIn,
                     ),
                   ),

@@ -17,6 +17,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:event_tracker/event_tracking.dart';
 
@@ -802,8 +803,9 @@ class AppUpdateService {
                     // Only show "Later" button for flexible updates
                     if (!isPermanentUpdate) ...<Widget>[
                       Expanded(
-                        child: ElevatedButton(
-                          style: kElevatedOutlinedButtonTheme,
+                        child: IndicatorButton(
+                    isLoading: false,
+                          outlined: true,
                           onPressed: () {
                             // Mark that user explicitly deferred this update session.
                             _userDeferredUpdate = true;
@@ -814,7 +816,7 @@ class AppUpdateService {
                             }
                             _flowLogs.add('User deferred update');
                           },
-                          child: Text(LocaleKeys.later.tr()),
+                          text: (LocaleKeys.later.tr()),
                         ),
                       ),
                       kHorizontalSpace,

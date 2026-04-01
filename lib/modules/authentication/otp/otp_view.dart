@@ -21,6 +21,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/app_shell_route_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/salon_setup_helper.dart';
 import 'package:salon_template/helper/welcome_helper.dart';
@@ -28,6 +29,7 @@ import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/repos/subscription_repository.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/web_content_wrapper.dart';
@@ -42,7 +44,6 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:salon_template/helper/app_shell_route_helper.dart';
 
 @RoutePage()
 class OtpView extends StatefulWidget {
@@ -185,6 +186,42 @@ class _OtpViewState extends State<OtpView> {
     super.dispose();
   }
 
+  PinTheme _defaultPinTheme(AppColors colors) => PinTheme(
+    width: 56,
+    height: 56,
+    textStyle: TextStyle(
+      fontSize: 18,
+      color: colors.onSurface,
+      fontWeight: FontWeight.w600,
+    ),
+    margin: EdgeInsets.zero,
+    decoration: BoxDecoration(
+      color: colors.pinCellBackground,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
+    ),
+  );
+
+  PinTheme _focusedPinTheme(AppColors colors) =>
+      _defaultPinTheme(colors).copyWith(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.primary, width: 2),
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(12),
+        ),
+      );
+
+  PinTheme _submittedPinTheme(AppColors colors) =>
+      _defaultPinTheme(colors).copyWith(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.primary, width: 2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+      );
+
   Widget _buildWebPinput(BuildContext context) =>
       BlocBuilder<OtpCubit, OtpState>(
         buildWhen: (OtpState previous, OtpState current) =>
@@ -193,8 +230,8 @@ class _OtpViewState extends State<OtpView> {
         builder: (BuildContext blocContext, OtpState state) => Pinput(
           length: otpLength,
           controller: otpController,
-          defaultPinTheme: kDefaultPinTheme,
-          focusedPinTheme: kFocusedPinTheme,
+          defaultPinTheme: _defaultPinTheme(context.appColors),
+          focusedPinTheme: _focusedPinTheme(context.appColors),
           autofocus: true,
           showCursor: true,
           pinputAutovalidateMode: PinputAutovalidateMode.disabled,
@@ -203,7 +240,7 @@ class _OtpViewState extends State<OtpView> {
             width: 2,
             height: 20,
             decoration: BoxDecoration(
-              color: kSecondaryColor,
+              color: context.appColors.secondary,
               borderRadius: BorderRadius.circular(10),
             ),
           ),
@@ -229,15 +266,15 @@ class _OtpViewState extends State<OtpView> {
           autofocus: true,
           length: otpLength,
           controller: otpController,
-          defaultPinTheme: kDefaultPinTheme,
-          focusedPinTheme: kFocusedPinTheme,
+          defaultPinTheme: _defaultPinTheme(context.appColors),
+          focusedPinTheme: _focusedPinTheme(context.appColors),
           separatorBuilder: (int index) => const SizedBox(width: 8),
           onCompleted: (String value) => _submitForm(context),
           cursor: Container(
             width: 2,
             height: 20,
             decoration: BoxDecoration(
-              color: kSecondaryColor,
+              color: context.appColors.secondary,
               borderRadius: BorderRadius.circular(10),
             ),
           ),
@@ -507,7 +544,7 @@ class _OtpViewState extends State<OtpView> {
                 Text(
                   LocaleKeys.otp_code_sent.tr(),
                   style: textTheme.bodyLarge?.copyWith(
-                    color: kDarkWhiteColor500,
+                    color: context.appColors.onSurfaceHint,
                   ),
                 ),
 
@@ -517,7 +554,7 @@ class _OtpViewState extends State<OtpView> {
                   textDirection: TextDirection.ltr,
                   style: textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: kBlackColor,
+                    color: context.appColors.onSurface,
                   ),
                 ),
 
@@ -537,7 +574,7 @@ class _OtpViewState extends State<OtpView> {
                     style: textTheme.bodyLarge?.copyWith(
                       decoration: TextDecoration.underline,
                       fontWeight: FontWeight.w500,
-                      color: kBlackColor,
+                      color: context.appColors.onSurface,
                     ),
                   ),
                 ),
@@ -564,9 +601,13 @@ class _OtpViewState extends State<OtpView> {
                 isLoading: false,
                 text: LocaleKeys.paste.tr(),
                 outlined: true,
-                icon: const Icon(Icons.paste, size: 20, color: kBlackColor),
-                borderColor: kBlackColor,
-                textColor: kBlackColor,
+                icon: Icon(
+                  Icons.paste,
+                  size: 20,
+                  color: context.appColors.onSurface,
+                ),
+                borderColor: context.appColors.onSurface,
+                textColor: context.appColors.onSurface,
               ),
             ),
           ),
@@ -583,7 +624,7 @@ class _OtpViewState extends State<OtpView> {
               isEnabled: state.isButtonEnabled,
               text: LocaleKeys.check_otp_code.tr(),
               onLoadingText: LocaleKeys.verifying_the_code.tr(),
-              bgColor: Colors.black,
+              bgColor: context.appColors.onSurface,
             ),
           ),
 
@@ -665,8 +706,8 @@ class _OtpViewState extends State<OtpView> {
                               style: textTheme.bodyLarge?.copyWith(
                                 decoration: TextDecoration.underline,
                                 fontWeight: FontWeight.w500,
-                                color: kPrimaryColor,
-                                decorationColor: kPrimaryColor,
+                                color: context.appColors.primary,
+                                decorationColor: context.appColors.primary,
                               ),
                             ),
                           )
@@ -682,17 +723,12 @@ class _OtpViewState extends State<OtpView> {
       ),
     ).webMax();
 
-    return Container(
-      padding: kScaffoldPadding,
-      decoration: kLinearGradientDecoration,
-      child: Scaffold(
-        appBar: AppBar(
-          centerTitle: true,
-          title: Text(LocaleKeys.otp.tr(), textAlign: TextAlign.center),
-          systemOverlayStyle: SystemUiOverlayStyle.dark,
-        ),
-        body: content,
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        title: Text(LocaleKeys.otp.tr(), textAlign: TextAlign.center),
       ),
+      body: Padding(padding: kScaffoldPadding, child: content),
     );
   }
 }

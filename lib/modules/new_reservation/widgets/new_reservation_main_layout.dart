@@ -61,91 +61,96 @@ class NewReservationMainLayout extends StatelessWidget {
 
   final GlobalKey<TooltipState> cashierTooltipKey = GlobalKey<TooltipState>();
 
-  List<Widget> _getListItems(
-    BuildContext context,
-    TextTheme textTheme,
-  ) => <Widget>[
-    // POS Readiness Card
-    // Only show POS card if we have a POS profile or NearPay is being used
-    if (!kIsWeb && Platform.isAndroid)
-      Skeleton.keep(
-        child: BlocBuilder<NewReservationCubit, NewReservationState>(
-          buildWhen:
-              (NewReservationState previous, NewReservationState current) =>
-                  previous.posProfile != current.posProfile ||
-                  previous.posReadinessStatus != current.posReadinessStatus ||
-                  previous.hasNfc != current.hasNfc ||
-                  previous.hasNecessaryPermissions !=
-                      current.hasNecessaryPermissions ||
-                  previous.isDeviceActivated != current.isDeviceActivated,
-          builder: (BuildContext context, NewReservationState state) => Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
-            child: PosReadinessCard(state: state),
+  List<Widget> _getListItems(BuildContext context, TextTheme textTheme) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
+    return <Widget>[
+      // POS Readiness Card
+      // Only show POS card if we have a POS profile or NearPay is being used
+      if (!kIsWeb && Platform.isAndroid)
+        Skeleton.keep(
+          child: BlocBuilder<NewReservationCubit, NewReservationState>(
+            buildWhen:
+                (NewReservationState previous, NewReservationState current) =>
+                    previous.posProfile != current.posProfile ||
+                    previous.posReadinessStatus != current.posReadinessStatus ||
+                    previous.hasNfc != current.hasNfc ||
+                    previous.hasNecessaryPermissions !=
+                        current.hasNecessaryPermissions ||
+                    previous.isDeviceActivated != current.isDeviceActivated,
+            builder: (BuildContext context, NewReservationState state) =>
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+                  child: PosReadinessCard(state: state),
+                ),
           ),
         ),
-      ),
 
-    // Cashier mode
-    reservationAction.isCreate
-        ? Skeleton.keep(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-              child: BlocBuilder<NewReservationCubit, NewReservationState>(
-                buildWhen:
-                    (
-                      NewReservationState previous,
-                      NewReservationState current,
-                    ) =>
-                        previous.cashierMode != current.cashierMode ||
-                        previous.requestStatus != current.requestStatus,
-                builder: (BuildContext context, NewReservationState state) =>
-                    Builder(
-                      builder: (BuildContext context) => FeatureToggleCard(
-                        availabilityNotifier: ValueNotifier<bool?>(true),
-                        isContextEnabled: true,
-                        value: state.cashierMode,
-                        isLoading: state.requestStatus.isLoading,
-                        onChanged: (bool val) {
-                          context.read<NewReservationCubit>().setCashierMode(
-                            !state.cashierMode,
-                          );
-                          if (val) {
-                            cashierTooltipKey.currentState
-                                ?.ensureTooltipVisible();
-                          }
-                        },
-                        title: LocaleKeys.cashier_mode.tr(),
-                        headerSuffix: CustomTooltip(
-                          tooltipKey: cashierTooltipKey,
-                          message: LocaleKeys.cashier_mode_description.tr(),
-                          showDuration: const Duration(seconds: 2),
-                          size: 26,
+      // Cashier mode
+      reservationAction.isCreate
+          ? Skeleton.keep(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                child: BlocBuilder<NewReservationCubit, NewReservationState>(
+                  buildWhen:
+                      (
+                        NewReservationState previous,
+                        NewReservationState current,
+                      ) =>
+                          previous.cashierMode != current.cashierMode ||
+                          previous.requestStatus != current.requestStatus,
+                  builder: (BuildContext context, NewReservationState state) =>
+                      Builder(
+                        builder: (BuildContext context) => FeatureToggleCard(
+                          availabilityNotifier: ValueNotifier<bool?>(true),
+                          isContextEnabled: true,
+                          value: state.cashierMode,
+                          isLoading: state.requestStatus.isLoading,
+                          onChanged: (bool val) {
+                            context.read<NewReservationCubit>().setCashierMode(
+                              !state.cashierMode,
+                            );
+                            if (val) {
+                              cashierTooltipKey.currentState
+                                  ?.ensureTooltipVisible();
+                            }
+                          },
+                          title: LocaleKeys.cashier_mode.tr(),
+                          headerSuffix: CustomTooltip(
+                            tooltipKey: cashierTooltipKey,
+                            message: LocaleKeys.cashier_mode_description.tr(),
+                            showDuration: const Duration(seconds: 2),
+                            size: 26,
+                          ),
+                          onTap: () => context
+                              .read<NewReservationCubit>()
+                              .setCashierMode(!state.cashierMode),
+                          icon: const Icon(Icons.point_of_sale),
+                          // subtitleResolver:
+                          //     (bool canUse, bool isAvailable, bool isChecking) =>
+                          //         LocaleKeys.cashier_mode_description.tr(),
                         ),
-                        onTap: () => context
-                            .read<NewReservationCubit>()
-                            .setCashierMode(!state.cashierMode),
-                        icon: const Icon(Icons.point_of_sale),
-                        // subtitleResolver:
-                        //     (bool canUse, bool isAvailable, bool isChecking) =>
-                        //         LocaleKeys.cashier_mode_description.tr(),
                       ),
-                    ),
-              ), // close BlocBuilder
-            ),
-          )
-        : kGap14,
+                ), // close BlocBuilder
+              ),
+            )
+          : kGap14,
 
-    // Client
-    Skeleton.keep(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-        child: BlocBuilder<NewReservationCubit, NewReservationState>(
-          buildWhen:
-              (NewReservationState previous, NewReservationState current) =>
-                  previous.requestStatus != current.requestStatus,
-          builder: (BuildContext context, NewReservationState state) =>
-              InfoCard(
+      // Client
+      Skeleton.keep(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          child: BlocBuilder<NewReservationCubit, NewReservationState>(
+            buildWhen:
+                (NewReservationState previous, NewReservationState current) =>
+                    previous.requestStatus != current.requestStatus,
+            builder: (BuildContext context, NewReservationState state) {
+              final AppColors appColors = Theme.of(
+                context,
+              ).extension<AppColors>()!;
+              return InfoCard(
                 key: clientKey,
+                titleBackgroundColor: appColors.infoCardHeader,
+                backgroundColor: appColors.surface,
                 title: Text(
                   LocaleKeys.customer_information.tr(),
                   style: textTheme.titleMedium,
@@ -156,713 +161,732 @@ class NewReservationMainLayout extends StatelessWidget {
                   clientPhoneController: clientPhoneController,
                   clientPhoneFocusNode: clientPhoneFocusNode,
                 ),
-              ),
+              );
+            },
+          ),
         ),
       ),
-    ),
 
-    // Specialist selection
-    // Show specialist selector when creation isn't restricted to the creating user.
-    // Parts cannot import libraries, so this relies on the parent library
-    // (`new_reservation_view.dart`) to import `PermissionHelper`.
-    if (PermissionHelper.hasPermission(
-      PermissionKey.createAppointmentForAllUsers,
-    ))
-      Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-        child: BlocBuilder<NewReservationCubit, NewReservationState>(
-          buildWhen:
-              (NewReservationState previous, NewReservationState current) =>
-                  previous.requestStatus != current.requestStatus ||
-                  previous.moduleStatus != current.moduleStatus,
-          builder: (BuildContext context, NewReservationState state) =>
-              Skeletonizer(
-                enabled:
-                    state.moduleStatus.isLoading &&
-                    (state.availableUsers == null ||
-                        state.availableUsers.isBlank),
-                child: InfoCard(
-                  title: Skeleton.keep(
-                    child: RichText(
-                      key: specialistKey,
-                      text: TextSpan(
-                        text: LocaleKeys.select_specialist.tr(),
-                        style: textTheme.titleMedium?.copyWith(
-                          color: kBlackColor,
-                        ),
-                        children: <InlineSpan>[
-                          TextSpan(
-                            text: ' *',
-                            style: textTheme.titleMedium?.copyWith(
-                              color: kRedColor,
-                            ),
-                          ),
-                        ],
+      // Specialist selection
+      // Show specialist selector when creation isn't restricted to the creating user.
+      // Parts cannot import libraries, so this relies on the parent library
+      // (`new_reservation_view.dart`) to import `PermissionHelper`.
+      if (PermissionHelper.hasPermission(
+        PermissionKey.createAppointmentForAllUsers,
+      ))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          child: BlocBuilder<NewReservationCubit, NewReservationState>(
+            buildWhen:
+                (NewReservationState previous, NewReservationState current) =>
+                    previous.requestStatus != current.requestStatus ||
+                    previous.moduleStatus != current.moduleStatus,
+            builder: (BuildContext context, NewReservationState state) => Skeletonizer(
+              enabled:
+                  state.moduleStatus.isLoading &&
+                  (state.availableUsers == null ||
+                      state.availableUsers.isBlank),
+              child: InfoCard(
+                titleBackgroundColor: appColors.infoCardHeader,
+                backgroundColor: appColors.surface,
+                title: Skeleton.keep(
+                  child: RichText(
+                    key: specialistKey,
+                    text: TextSpan(
+                      text: LocaleKeys.select_specialist.tr(),
+                      style: textTheme.titleMedium?.copyWith(
+                        color: appColors.onSurface,
                       ),
+                      children: <InlineSpan>[
+                        TextSpan(
+                          text: ' *',
+                          style: textTheme.titleMedium?.copyWith(
+                            color: appColors.error,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  bodyPadding: const EdgeInsets.all(12),
-                  body: BlocBuilder<NewReservationCubit, NewReservationState>(
-                    buildWhen:
-                        (
-                          NewReservationState previous,
-                          NewReservationState current,
-                        ) =>
-                            previous.availableUsers != current.availableUsers ||
-                            previous.selectedSpecialistId !=
-                                current.selectedSpecialistId ||
-                            previous.moduleStatus != current.moduleStatus ||
-                            previous.requestStatus != current.requestStatus,
-                    builder: (BuildContext context, NewReservationState state) {
-                      final bool shouldShimmer =
-                          state.moduleStatus.isLoading &&
-                          (state.availableUsers == null ||
-                              state.availableUsers.isBlank);
-                      final List<User> displayUsers = shouldShimmer
-                          ? List<User>.generate(4, (_) => DummyData.users.first)
-                          : (state.availableUsers ?? const <User>[]);
-
-                      return displayUsers.isBlank
-                          ? Padding(
-                              padding: const EdgeInsets.all(8),
-                              child: Column(
-                                spacing: 16,
-                                children: <Widget>[
-                                  Text(
-                                    LocaleKeys
-                                        .you_dont_have_specialists_in_your_salon
-                                        .tr(),
-                                    softWrap: true,
-                                    maxLines: 3,
-                                    textAlign: TextAlign.center,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kGrayColor500,
-                                    ),
-                                  ),
-
-                                  // Show specialists setup sheet
-                                  BlocBuilder<
-                                    NewReservationCubit,
-                                    NewReservationState
-                                  >(
-                                    buildWhen:
-                                        (
-                                          NewReservationState previous,
-                                          NewReservationState current,
-                                        ) =>
-                                            previous.availableUsers !=
-                                                current.availableUsers ||
-                                            previous.availableServices !=
-                                                current.availableServices,
-                                    builder:
-                                        (
-                                          BuildContext context,
-                                          NewReservationState state,
-                                        ) => ElevatedButton.icon(
-                                          onPressed: () =>
-                                              SalonSetupHelper.showNewSalonSetupSheet(
-                                                context,
-                                                availableServices:
-                                                    state.availableServices,
-                                                availableUsers:
-                                                    state.availableUsers,
-                                              ),
-                                          icon: const Icon(
-                                            Icons.person_add_alt_1_outlined,
-                                          ),
-                                          label: Text(LocaleKeys.add_team.tr()),
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : ResponsiveGridList(
-                              listViewBuilderOptions: kStaticListViewOptionsRGL,
-                              minItemWidth: 120,
-                              horizontalGridMargin: 0,
-                              verticalGridMargin: 0,
-                              verticalGridSpacing: 12,
-                              horizontalGridSpacing: 12,
-                              maxItemsPerRow: 2,
-                              children: displayUsers
-                                  .map(
-                                    (User specialist) => SmallSpecialistCard(
-                                      margin: EdgeInsets.zero,
-                                      specialist: specialist,
-                                      isSelected:
-                                          state.selectedSpecialistId ==
-                                          specialist.id,
-                                      onTap: state.requestStatus.isLoading
-                                          ? null
-                                          : () => context
-                                                .read<NewReservationCubit>()
-                                                .onSelectSpecialist(
-                                                  specialist.id ?? '0',
-                                                ),
-                                    ),
-                                  )
-                                  .toList(),
-                            );
-                    },
-                  ),
                 ),
-              ),
-        ),
-      ),
-
-    // Services picker
-    if (!isTablet)
-      Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-        child: BlocBuilder<NewReservationCubit, NewReservationState>(
-          buildWhen:
-              (NewReservationState previous, NewReservationState current) =>
-                  previous.foundedServices != current.foundedServices ||
-                  previous.foundedServicesPackages !=
-                      current.foundedServicesPackages ||
-                  previous.availableServices != current.availableServices ||
-                  previous.availableServicesPackages !=
-                      current.availableServicesPackages ||
-                  previous.selectedServicesPackages !=
-                      current.selectedServicesPackages ||
-                  previous.selectedServices != current.selectedServices ||
-                  previous.requestStatus != current.requestStatus ||
-                  previous.moduleStatus != current.moduleStatus,
-          builder: (BuildContext context, NewReservationState state) {
-            final bool isLoading = state.requestStatus.isLoading;
-            final bool shouldShimmer =
-                state.moduleStatus.isLoading &&
-                (state.availableServices == null ||
-                    state.availableServices.isBlank) &&
-                (state.availableServicesPackages == null ||
-                    state.availableServicesPackages.isBlank);
-            final List<Service> dummyServices = List<Service>.generate(
-              3,
-              (int index) => DummyData.services.first,
-            );
-            final List<ServicesPackage> dummyPackages =
-                List<ServicesPackage>.generate(
-                  1,
-                  (int index) => DummyData.servicesPackages.first,
-                );
-            final List<Service> displayAvailableServices = shouldShimmer
-                ? dummyServices
-                : (state.availableServices ?? const <Service>[]);
-            final List<ServicesPackage> displayAvailablePackages = shouldShimmer
-                ? dummyPackages
-                : (state.availableServicesPackages ??
-                      const <ServicesPackage>[]);
-            final List<AbstractService> selectedServices = shouldShimmer
-                ? <AbstractService>[...dummyPackages, ...dummyServices]
-                : <AbstractService>[
-                    ...state.selectedServicesPackages,
-                    ...state.selectedServices,
-                  ];
-
-            return Skeletonizer(
-              enabled: shouldShimmer,
-              child: InfoCard(
-                key: servicesKey,
-                bodyPadding: EdgeInsets.zero,
-                title: Skeleton.keep(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Expanded(
-                        child: Row(
-                          children: <Widget>[
-                            Text(LocaleKeys.services.tr()),
-                            const Spacer(),
-                            if (reservationAction.isUpdate &&
-                                selectedServices.isNotEmpty) ...<Widget>[
-                              // Price update indicators
-                              Builder(
-                                builder: (BuildContext context) {
-                                  // Check for services with price updates
-                                  final List<Service> servicesWithPriceUpdates =
-                                      state.selectedServices.where((
-                                        Service service,
-                                      ) {
-                                        try {
-                                          final Service? availableService =
-                                              state.availableServices
-                                                  ?.firstWhere(
-                                                    (Service s) =>
-                                                        s.id == service.id,
-                                                  );
-                                          return availableService != null &&
-                                              service.price !=
-                                                  availableService.price;
-                                        } catch (_) {
-                                          return false;
-                                        }
-                                      }).toList();
-
-                                  // Check for packages with price updates
-                                  final List<ServicesPackage>
-                                  packagesWithPriceUpdates = state
-                                      .selectedServicesPackages
-                                      .where((ServicesPackage package) {
-                                        try {
-                                          final ServicesPackage?
-                                          availablePackage = state
-                                              .availableServicesPackages
-                                              ?.firstWhere(
-                                                (ServicesPackage p) =>
-                                                    p.id == package.id,
-                                              );
-                                          return availablePackage != null &&
-                                              package.price !=
-                                                  availablePackage.price;
-                                        } catch (_) {
-                                          return false;
-                                        }
-                                      })
-                                      .toList();
-
-                                  final bool hasServicesWithPriceUpdates =
-                                      servicesWithPriceUpdates.isNotEmpty;
-                                  final bool hasPackagesWithPriceUpdates =
-                                      packagesWithPriceUpdates.isNotEmpty;
-                                  final bool hasAnyPriceUpdates =
-                                      hasServicesWithPriceUpdates ||
-                                      hasPackagesWithPriceUpdates;
-
-                                  if (!hasAnyPriceUpdates) {
-                                    return const SizedBox.shrink();
-                                  }
-
-                                  return Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 4,
-                                        ),
-                                        // decoration: BoxDecoration(
-                                        //   color: kDarkGreenColor.withOpacity(0.1),
-                                        //   borderRadius: BorderRadius.circular(4),
-                                        //   border: Border.all(
-                                        //     color: kDarkGreenColor.withOpacity(0.3),
-                                        //     width: 1,
-                                        //   ),
-                                        // ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: <Widget>[
-                                            Text(
-                                              LocaleKeys
-                                                  .there_are_outdated_prices
-                                                  .tr(),
-                                              style: textTheme.labelSmall
-                                                  ?.copyWith(
-                                                    color: kDarkGreenColor,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                            ),
-                                            const SizedBox(width: 4),
-                                            CustomTooltip(
-                                              size: 18,
-                                              message: LocaleKeys
-                                                  .outdated_price_update_info
-                                                  .tr(),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
-
-                              const Spacer(),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (selectedServices.isNotEmpty)
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: isLoading
-                              ? null
-                              : () async {
-                                  await pickServices(
-                                    context: context,
-                                    state: state,
-                                    currency: currency,
-                                  );
-                                },
-                          child: RichText(
-                            text: TextSpan(
-                              children: <InlineSpan>[
-                                const WidgetSpan(
-                                  child: Padding(
-                                    padding: EdgeInsetsDirectional.only(end: 8),
-                                    child: Skeleton.keep(
-                                      child: Icon(
-                                        Icons.edit_outlined,
-                                        color: kPrimaryColor,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: LocaleKeys.edit.tr(),
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: kPrimaryColor,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                bodyPadding: const EdgeInsets.all(12),
                 body: BlocBuilder<NewReservationCubit, NewReservationState>(
                   buildWhen:
                       (
                         NewReservationState previous,
                         NewReservationState current,
                       ) =>
-                          previous.foundedServices != current.foundedServices ||
-                          previous.foundedServicesPackages !=
-                              current.foundedServicesPackages ||
-                          previous.availableServices !=
-                              current.availableServices ||
-                          previous.availableServicesPackages !=
-                              current.availableServicesPackages ||
-                          previous.selectedServicesPackages !=
-                              current.selectedServicesPackages ||
-                          previous.selectedServices !=
-                              current.selectedServices ||
+                          previous.availableUsers != current.availableUsers ||
+                          previous.selectedSpecialistId !=
+                              current.selectedSpecialistId ||
+                          previous.moduleStatus != current.moduleStatus ||
                           previous.requestStatus != current.requestStatus,
                   builder: (BuildContext context, NewReservationState state) {
-                    final String currency = this.currency;
-                    final bool isLoading = state.requestStatus.isLoading;
+                    final bool shouldShimmer =
+                        state.moduleStatus.isLoading &&
+                        (state.availableUsers == null ||
+                            state.availableUsers.isBlank);
+                    final List<User> displayUsers = shouldShimmer
+                        ? List<User>.generate(4, (_) => DummyData.users.first)
+                        : (state.availableUsers ?? const <User>[]);
 
-                    Widget child;
-                    Key childKey;
-                    if (displayAvailableServices.isBlank &&
-                        displayAvailablePackages.isBlank) {
-                      childKey = const ValueKey<String>('no-available');
-                      child = Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          spacing: 16,
-                          children: <Widget>[
-                            Text(
-                              LocaleKeys.there_are_no_services.tr(),
-                              softWrap: true,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor500,
-                              ),
-                            ),
-                            BlocBuilder<
-                              NewReservationCubit,
-                              NewReservationState
-                            >(
-                              buildWhen:
-                                  (
-                                    NewReservationState p,
-                                    NewReservationState c,
-                                  ) =>
-                                      p.availableUsers != c.availableUsers ||
-                                      p.availableServices !=
-                                          c.availableServices,
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    NewReservationState state,
-                                  ) => ElevatedButton.icon(
-                                    onPressed: () => isLoading
-                                        ? null
-                                        : SalonSetupHelper.showNewSalonSetupSheet(
-                                            context,
-                                            availableServices:
-                                                state.availableServices,
-                                            availableUsers:
-                                                state.availableUsers,
-                                            isServiceFirst: true,
-                                          ),
-                                    icon: const Icon(Icons.content_cut_rounded),
-                                    label: Text(LocaleKeys.add_services.tr()),
-                                  ),
-                            ),
-                          ],
-                        ),
-                      );
-                    } else if (selectedServices.isEmpty) {
-                      childKey = const ValueKey<String>('no-selected');
-                      child = Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 20,
-                        ),
-                        child: Column(
-                          spacing: 20,
-                          children: <Widget>[
-                            Text(
-                              LocaleKeys.there_are_no_services.tr(),
-                              softWrap: true,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor500,
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => isLoading
-                                  ? null
-                                  : pickServices(
-                                      context: context,
-                                      state: state,
-                                      currency: currency,
-                                    ),
-                              child: RichText(
-                                text: TextSpan(
-                                  children: <InlineSpan>[
-                                    const WidgetSpan(
-                                      child: Padding(
-                                        padding: EdgeInsetsDirectional.only(
-                                          end: 8,
-                                        ),
-                                        child: Icon(
-                                          Icons.add_circle_outline,
-                                          color: kDarkGreenColor,
-                                        ),
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: LocaleKeys.add_services.tr(),
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kDarkGreenColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    } else {
-                      childKey = ValueKey<String>(
-                        'selected-${selectedServices.length}',
-                      );
-                      child = Column(
-                        children: <Widget>[
-                          AnimatedSize(
-                            duration: kAnimationDuration,
-                            curve: Curves.easeInOut,
-                            child: AnimatedSwitcher(
-                              duration: kAnimationDuration,
-                              switchInCurve: Curves.easeOut,
-                              switchOutCurve: Curves.easeIn,
-                              transitionBuilder:
-                                  (Widget c, Animation<double> a) =>
-                                      FadeTransition(
-                                        opacity: a,
-                                        child: ScaleTransition(
-                                          scale:
-                                              Tween<double>(
-                                                begin: .95,
-                                                end: 1,
-                                              ).animate(
-                                                CurvedAnimation(
-                                                  parent: a,
-                                                  curve: Curves.easeOutCubic,
-                                                ),
-                                              ),
-                                          child: c,
-                                        ),
-                                      ),
-                              child: ResponsiveGridList(
-                                key: ValueKey<int>(selectedServices.length),
-                                listViewBuilderOptions:
-                                    kStaticListViewOptionsRGL,
-                                minItemWidth: 240,
-                                maxItemsPerRow: 2,
-                                horizontalGridMargin: 12,
-                                verticalGridMargin: 12,
-                                verticalGridSpacing: 12,
-                                horizontalGridSpacing: 12,
-                                children: selectedServices
-                                    .map(
-                                      (AbstractService service) =>
-                                          ConstrainedBox(
-                                            key: ValueKey<Object>(service),
-                                            constraints: const BoxConstraints(
-                                              maxWidth: 280,
-                                              minWidth: 120,
-                                            ),
-                                            child: getServiceCard(
-                                              context,
-                                              textTheme,
-                                              service,
-                                              currency,
-                                              state.requestStatus.isLoading,
-                                            ),
-                                          ),
-                                    )
-                                    .toList(),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            color: kPrimaryColor200,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    return displayUsers.isBlank
+                        ? Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Column(
+                              spacing: 16,
                               children: <Widget>[
                                 Text(
-                                  LocaleKeys.total.tr(),
+                                  LocaleKeys
+                                      .you_dont_have_specialists_in_your_salon
+                                      .tr(),
+                                  softWrap: true,
+                                  maxLines: 3,
+                                  textAlign: TextAlign.center,
                                   style: textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
+                                    color: appColors.onSurfaceDisabled,
                                   ),
                                 ),
-                                MoneyText(
-                                  currency: currency,
-                                  value: selectedServices.fold<double>(
-                                    0,
-                                    (double sum, AbstractService s) =>
-                                        sum + s.price,
-                                  ),
-                                  valueStyle: textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+
+                                // Show specialists setup sheet
+                                BlocBuilder<
+                                  NewReservationCubit,
+                                  NewReservationState
+                                >(
+                                  buildWhen:
+                                      (
+                                        NewReservationState previous,
+                                        NewReservationState current,
+                                      ) =>
+                                          previous.availableUsers !=
+                                              current.availableUsers ||
+                                          previous.availableServices !=
+                                              current.availableServices,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        NewReservationState state,
+                                      ) => ElevatedButton.icon(
+                                        onPressed: () =>
+                                            SalonSetupHelper.showNewSalonSetupSheet(
+                                              context,
+                                              availableServices:
+                                                  state.availableServices,
+                                              availableUsers:
+                                                  state.availableUsers,
+                                            ),
+                                        icon: const Icon(
+                                          Icons.person_add_alt_1_outlined,
+                                        ),
+                                        label: Text(LocaleKeys.add_team.tr()),
+                                      ),
                                 ),
                               ],
                             ),
-                          ),
-                        ],
-                      );
-                    }
-
-                    return AnimatedSize(
-                      duration: kFastAnimationDuration,
-                      curve: Curves.easeInOut,
-                      child: AnimatedSwitcher(
-                        duration: kFastAnimationDuration,
-                        switchInCurve: Curves.easeOut,
-                        switchOutCurve: Curves.easeIn,
-                        transitionBuilder: (Widget c, Animation<double> a) =>
-                            FadeTransition(
-                              opacity: a,
-                              child: SlideTransition(
-                                position:
-                                    Tween<Offset>(
-                                      begin: const Offset(0, .02),
-                                      end: Offset.zero,
-                                    ).animate(
-                                      CurvedAnimation(
-                                        parent: a,
-                                        curve: Curves.easeOutCubic,
-                                      ),
-                                    ),
-                                child: c,
-                              ),
-                            ),
-                        child: KeyedSubtree(key: childKey, child: child),
-                      ),
-                    );
+                          )
+                        : ResponsiveGridList(
+                            listViewBuilderOptions: kStaticListViewOptionsRGL,
+                            minItemWidth: 120,
+                            horizontalGridMargin: 0,
+                            verticalGridMargin: 0,
+                            verticalGridSpacing: 12,
+                            horizontalGridSpacing: 12,
+                            maxItemsPerRow: 2,
+                            children: displayUsers
+                                .map(
+                                  (User specialist) => SmallSpecialistCard(
+                                    margin: EdgeInsets.zero,
+                                    specialist: specialist,
+                                    isSelected:
+                                        state.selectedSpecialistId ==
+                                        specialist.id,
+                                    onTap: state.requestStatus.isLoading
+                                        ? null
+                                        : () => context
+                                              .read<NewReservationCubit>()
+                                              .onSelectSpecialist(
+                                                specialist.id ?? '0',
+                                              ),
+                                  ),
+                                )
+                                .toList(),
+                          );
                   },
                 ),
               ),
-            );
-          },
-        ),
-      ),
-
-    // Date & Time picker
-    Padding(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-      child: Skeleton.keep(
-        child: InfoCard(
-          title: Column(
-            spacing: 6,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(LocaleKeys.reservation_date.tr()),
-              const SalonTimezoneNotice(),
-            ],
+            ),
           ),
+        ),
 
-          bodyPadding: EdgeInsets.zero,
-          body: Column(
-            children: <Widget>[
-              // Reservation date
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    BlocBuilder<NewReservationCubit, NewReservationState>(
-                      builder:
-                          (BuildContext context, NewReservationState state) {
-                            final DateTime startDate = state.selectedTime;
-                            return BorderlessTextField(
-                              enabled: false,
-                              controller: dateFieldController,
-                              onTap: () async {
-                                if (state.requestStatus.isLoading) {
-                                  return; // Block edits while loading
-                                }
-                                final DateTime? pickedDate =
-                                    await DateTimeHelper.datePicker(
-                                      context: context,
-                                      title: LocaleKeys.reservation_date.tr(),
-                                      initialDate: startDate,
-                                    );
-                                dateFieldController.text =
-                                    pickedDate?.formatDate(
-                                      dateFormat: dateFormat,
-                                    ) ??
-                                    dateFieldController.text;
+      // Services picker
+      if (!isTablet)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          child: BlocBuilder<NewReservationCubit, NewReservationState>(
+            buildWhen:
+                (NewReservationState previous, NewReservationState current) =>
+                    previous.foundedServices != current.foundedServices ||
+                    previous.foundedServicesPackages !=
+                        current.foundedServicesPackages ||
+                    previous.availableServices != current.availableServices ||
+                    previous.availableServicesPackages !=
+                        current.availableServicesPackages ||
+                    previous.selectedServicesPackages !=
+                        current.selectedServicesPackages ||
+                    previous.selectedServices != current.selectedServices ||
+                    previous.requestStatus != current.requestStatus ||
+                    previous.moduleStatus != current.moduleStatus,
+            builder: (BuildContext context, NewReservationState state) {
+              final bool isLoading = state.requestStatus.isLoading;
+              final bool shouldShimmer =
+                  state.moduleStatus.isLoading &&
+                  (state.availableServices == null ||
+                      state.availableServices.isBlank) &&
+                  (state.availableServicesPackages == null ||
+                      state.availableServicesPackages.isBlank);
+              final List<Service> dummyServices = List<Service>.generate(
+                3,
+                (int index) => DummyData.services.first,
+              );
+              final List<ServicesPackage> dummyPackages =
+                  List<ServicesPackage>.generate(
+                    1,
+                    (int index) => DummyData.servicesPackages.first,
+                  );
+              final List<Service> displayAvailableServices = shouldShimmer
+                  ? dummyServices
+                  : (state.availableServices ?? const <Service>[]);
+              final List<ServicesPackage> displayAvailablePackages =
+                  shouldShimmer
+                  ? dummyPackages
+                  : (state.availableServicesPackages ??
+                        const <ServicesPackage>[]);
+              final List<AbstractService> selectedServices = shouldShimmer
+                  ? <AbstractService>[...dummyPackages, ...dummyServices]
+                  : <AbstractService>[
+                      ...state.selectedServicesPackages,
+                      ...state.selectedServices,
+                    ];
 
-                                if (pickedDate != null && context.mounted) {
-                                  context
-                                      .read<NewReservationCubit>()
-                                      .updateSelectedDate(
-                                        DateTime(
-                                          pickedDate.year,
-                                          pickedDate.month,
-                                          pickedDate.day,
+              return Skeletonizer(
+                enabled: shouldShimmer,
+                child: InfoCard(
+                  key: servicesKey,
+                  titleBackgroundColor: appColors.infoCardHeader,
+                  backgroundColor: appColors.surface,
+                  bodyPadding: EdgeInsets.zero,
+                  title: Skeleton.keep(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Expanded(
+                          child: Row(
+                            children: <Widget>[
+                              Text(LocaleKeys.services.tr()),
+                              const Spacer(),
+                              if (reservationAction.isUpdate &&
+                                  selectedServices.isNotEmpty) ...<Widget>[
+                                // Price update indicators
+                                Builder(
+                                  builder: (BuildContext context) {
+                                    // Check for services with price updates
+                                    final List<Service>
+                                    servicesWithPriceUpdates = state
+                                        .selectedServices
+                                        .where((Service service) {
+                                          try {
+                                            final Service? availableService =
+                                                state.availableServices
+                                                    ?.firstWhere(
+                                                      (Service s) =>
+                                                          s.id == service.id,
+                                                    );
+                                            return availableService != null &&
+                                                service.price !=
+                                                    availableService.price;
+                                          } catch (_) {
+                                            return false;
+                                          }
+                                        })
+                                        .toList();
+
+                                    // Check for packages with price updates
+                                    final List<ServicesPackage>
+                                    packagesWithPriceUpdates = state
+                                        .selectedServicesPackages
+                                        .where((ServicesPackage package) {
+                                          try {
+                                            final ServicesPackage?
+                                            availablePackage = state
+                                                .availableServicesPackages
+                                                ?.firstWhere(
+                                                  (ServicesPackage p) =>
+                                                      p.id == package.id,
+                                                );
+                                            return availablePackage != null &&
+                                                package.price !=
+                                                    availablePackage.price;
+                                          } catch (_) {
+                                            return false;
+                                          }
+                                        })
+                                        .toList();
+
+                                    final bool hasServicesWithPriceUpdates =
+                                        servicesWithPriceUpdates.isNotEmpty;
+                                    final bool hasPackagesWithPriceUpdates =
+                                        packagesWithPriceUpdates.isNotEmpty;
+                                    final bool hasAnyPriceUpdates =
+                                        hasServicesWithPriceUpdates ||
+                                        hasPackagesWithPriceUpdates;
+
+                                    if (!hasAnyPriceUpdates) {
+                                      return const SizedBox.shrink();
+                                    }
+
+                                    return Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
+                                          // decoration: BoxDecoration(
+                                          //   color: kDarkGreenColor.withOpacity(0.1),
+                                          //   borderRadius: BorderRadius.circular(4),
+                                          //   border: Border.all(
+                                          //     color: kDarkGreenColor.withOpacity(0.3),
+                                          //     width: 1,
+                                          //   ),
+                                          // ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Text(
+                                                LocaleKeys
+                                                    .there_are_outdated_prices
+                                                    .tr(),
+                                                style: textTheme.labelSmall
+                                                    ?.copyWith(
+                                                      color: appColors.success,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              CustomTooltip(
+                                                size: 18,
+                                                message: LocaleKeys
+                                                    .outdated_price_update_info
+                                                    .tr(),
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      );
-                                }
-                              },
-                              labelWidget: RichText(
-                                text: TextSpan(
-                                  text: LocaleKeys.reservation_date.tr(),
-                                  style: textTheme.titleSmall?.copyWith(
-                                    color: kBlackColor900,
+                                      ],
+                                    );
+                                  },
+                                ),
+
+                                const Spacer(),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (selectedServices.isNotEmpty)
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: isLoading
+                                ? null
+                                : () async {
+                                    await pickServices(
+                                      context: context,
+                                      state: state,
+                                      currency: currency,
+                                    );
+                                  },
+                            child: RichText(
+                              text: TextSpan(
+                                children: <InlineSpan>[
+                                  WidgetSpan(
+                                    child: Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        end: 8,
+                                      ),
+                                      child: Skeleton.keep(
+                                        child: Icon(
+                                          Icons.edit_outlined,
+                                          color: appColors.primary,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  children: const <InlineSpan>[kMandatoryField],
-                                ),
+                                  TextSpan(
+                                    text: LocaleKeys.edit.tr(),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: appColors.primary,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              suffixWidget: const Skeleton.keep(
-                                child: Icon(
-                                  Icons.calendar_today_rounded,
-                                  color: kBlackColor,
-                                ),
-                              ),
-                              validator: (String? value) => value.isBlank
-                                  ? LocaleKeys.add_purchase_date.tr()
-                                  : null,
-                            );
-                          },
+                            ),
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
+                  body: BlocBuilder<NewReservationCubit, NewReservationState>(
+                    buildWhen:
+                        (
+                          NewReservationState previous,
+                          NewReservationState current,
+                        ) =>
+                            previous.foundedServices !=
+                                current.foundedServices ||
+                            previous.foundedServicesPackages !=
+                                current.foundedServicesPackages ||
+                            previous.availableServices !=
+                                current.availableServices ||
+                            previous.availableServicesPackages !=
+                                current.availableServicesPackages ||
+                            previous.selectedServicesPackages !=
+                                current.selectedServicesPackages ||
+                            previous.selectedServices !=
+                                current.selectedServices ||
+                            previous.requestStatus != current.requestStatus,
+                    builder: (BuildContext context, NewReservationState state) {
+                      final String currency = this.currency;
+                      final bool isLoading = state.requestStatus.isLoading;
+
+                      Widget child;
+                      Key childKey;
+                      if (displayAvailableServices.isBlank &&
+                          displayAvailablePackages.isBlank) {
+                        childKey = const ValueKey<String>('no-available');
+                        child = Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            spacing: 16,
+                            children: <Widget>[
+                              Text(
+                                LocaleKeys.there_are_no_services.tr(),
+                                softWrap: true,
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: appColors.onSurfaceDisabled,
+                                ),
+                              ),
+                              BlocBuilder<
+                                NewReservationCubit,
+                                NewReservationState
+                              >(
+                                buildWhen:
+                                    (
+                                      NewReservationState p,
+                                      NewReservationState c,
+                                    ) =>
+                                        p.availableUsers != c.availableUsers ||
+                                        p.availableServices !=
+                                            c.availableServices,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      NewReservationState state,
+                                    ) => ElevatedButton.icon(
+                                      onPressed: () => isLoading
+                                          ? null
+                                          : SalonSetupHelper.showNewSalonSetupSheet(
+                                              context,
+                                              availableServices:
+                                                  state.availableServices,
+                                              availableUsers:
+                                                  state.availableUsers,
+                                              isServiceFirst: true,
+                                            ),
+                                      icon: const Icon(
+                                        Icons.content_cut_rounded,
+                                      ),
+                                      label: Text(LocaleKeys.add_services.tr()),
+                                    ),
+                              ),
+                            ],
+                          ),
+                        );
+                      } else if (selectedServices.isEmpty) {
+                        childKey = const ValueKey<String>('no-selected');
+                        child = Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 20,
+                          ),
+                          child: Column(
+                            spacing: 20,
+                            children: <Widget>[
+                              Text(
+                                LocaleKeys.there_are_no_services.tr(),
+                                softWrap: true,
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: appColors.onSurfaceDisabled,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () => isLoading
+                                    ? null
+                                    : pickServices(
+                                        context: context,
+                                        state: state,
+                                        currency: currency,
+                                      ),
+                                child: RichText(
+                                  text: TextSpan(
+                                    children: <InlineSpan>[
+                                      WidgetSpan(
+                                        child: Padding(
+                                          padding:
+                                              const EdgeInsetsDirectional.only(
+                                                end: 8,
+                                              ),
+                                          child: Icon(
+                                            Icons.add_circle_outline,
+                                            color: appColors.success,
+                                          ),
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: LocaleKeys.add_services.tr(),
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: appColors.success,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      } else {
+                        childKey = ValueKey<String>(
+                          'selected-${selectedServices.length}',
+                        );
+                        child = Column(
+                          children: <Widget>[
+                            AnimatedSize(
+                              duration: kAnimationDuration,
+                              curve: Curves.easeInOut,
+                              child: AnimatedSwitcher(
+                                duration: kAnimationDuration,
+                                switchInCurve: Curves.easeOut,
+                                switchOutCurve: Curves.easeIn,
+                                transitionBuilder:
+                                    (Widget c, Animation<double> a) =>
+                                        FadeTransition(
+                                          opacity: a,
+                                          child: ScaleTransition(
+                                            scale:
+                                                Tween<double>(
+                                                  begin: .95,
+                                                  end: 1,
+                                                ).animate(
+                                                  CurvedAnimation(
+                                                    parent: a,
+                                                    curve: Curves.easeOutCubic,
+                                                  ),
+                                                ),
+                                            child: c,
+                                          ),
+                                        ),
+                                child: ResponsiveGridList(
+                                  key: ValueKey<int>(selectedServices.length),
+                                  listViewBuilderOptions:
+                                      kStaticListViewOptionsRGL,
+                                  minItemWidth: 240,
+                                  maxItemsPerRow: 2,
+                                  horizontalGridMargin: 12,
+                                  verticalGridMargin: 12,
+                                  verticalGridSpacing: 12,
+                                  horizontalGridSpacing: 12,
+                                  children: selectedServices
+                                      .map(
+                                        (AbstractService service) =>
+                                            ConstrainedBox(
+                                              key: ValueKey<Object>(service),
+                                              constraints: const BoxConstraints(
+                                                maxWidth: 280,
+                                                minWidth: 120,
+                                              ),
+                                              child: getServiceCard(
+                                                context,
+                                                textTheme,
+                                                service,
+                                                currency,
+                                                state.requestStatus.isLoading,
+                                              ),
+                                            ),
+                                      )
+                                      .toList(),
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              color: appColors.primaryContainer,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Text(
+                                    LocaleKeys.total.tr(),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  MoneyText(
+                                    currency: currency,
+                                    value: selectedServices.fold<double>(
+                                      0,
+                                      (double sum, AbstractService s) =>
+                                          sum + s.price,
+                                    ),
+                                    valueStyle: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+
+                      return AnimatedSize(
+                        duration: kFastAnimationDuration,
+                        curve: Curves.easeInOut,
+                        child: AnimatedSwitcher(
+                          duration: kFastAnimationDuration,
+                          switchInCurve: Curves.easeOut,
+                          switchOutCurve: Curves.easeIn,
+                          transitionBuilder: (Widget c, Animation<double> a) =>
+                              FadeTransition(
+                                opacity: a,
+                                child: SlideTransition(
+                                  position:
+                                      Tween<Offset>(
+                                        begin: const Offset(0, .02),
+                                        end: Offset.zero,
+                                      ).animate(
+                                        CurvedAnimation(
+                                          parent: a,
+                                          curve: Curves.easeOutCubic,
+                                        ),
+                                      ),
+                                  child: c,
+                                ),
+                              ),
+                          child: KeyedSubtree(key: childKey, child: child),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const TimePickerSection(),
-            ],
+              );
+            },
+          ),
+        ),
+
+      // Date & Time picker
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+        child: Skeleton.keep(
+          child: InfoCard(
+            titleBackgroundColor: appColors.infoCardHeader,
+            backgroundColor: appColors.surface,
+            title: Column(
+              spacing: 6,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(LocaleKeys.reservation_date.tr()),
+                const SalonTimezoneNotice(),
+              ],
+            ),
+
+            bodyPadding: EdgeInsets.zero,
+            body: Column(
+              children: <Widget>[
+                // Reservation date
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      BlocBuilder<NewReservationCubit, NewReservationState>(
+                        builder:
+                            (BuildContext context, NewReservationState state) {
+                              final DateTime startDate = state.selectedTime;
+                              return BorderlessTextField(
+                                enabled: false,
+                                controller: dateFieldController,
+                                onTap: () async {
+                                  if (state.requestStatus.isLoading) {
+                                    return; // Block edits while loading
+                                  }
+                                  final DateTime? pickedDate =
+                                      await DateTimeHelper.datePicker(
+                                        context: context,
+                                        title: LocaleKeys.reservation_date.tr(),
+                                        initialDate: startDate,
+                                      );
+                                  dateFieldController.text =
+                                      pickedDate?.formatDate(
+                                        dateFormat: dateFormat,
+                                      ) ??
+                                      dateFieldController.text;
+
+                                  if (pickedDate != null && context.mounted) {
+                                    context
+                                        .read<NewReservationCubit>()
+                                        .updateSelectedDate(
+                                          DateTime(
+                                            pickedDate.year,
+                                            pickedDate.month,
+                                            pickedDate.day,
+                                          ),
+                                        );
+                                  }
+                                },
+                                labelWidget: RichText(
+                                  text: TextSpan(
+                                    text: LocaleKeys.reservation_date.tr(),
+                                    style: textTheme.titleSmall?.copyWith(
+                                      color: appColors.onSurfaceSecondary,
+                                    ),
+                                    children: const <InlineSpan>[
+                                      kMandatoryField,
+                                    ],
+                                  ),
+                                ),
+                                suffixWidget: Skeleton.keep(
+                                  child: Icon(
+                                    Icons.calendar_today_rounded,
+                                    color: appColors.onSurface,
+                                  ),
+                                ),
+                                validator: (String? value) => value.isBlank
+                                    ? LocaleKeys.add_purchase_date.tr()
+                                    : null,
+                              );
+                            },
+                      ),
+                    ],
+                  ),
+                ),
+                const TimePickerSection(),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  ];
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1093,7 +1117,7 @@ class NewReservationMainLayout extends StatelessWidget {
                                 text: LocaleKeys.complete_and_pay.tr(),
                                 isLoading:
                                     state.completeRequestStatus.isLoading,
-                                isOutlined: true,
+                                outlined: true,
                                 onLoadingText: LocaleKeys.confirming.tr(),
                                 onPressed: () async {
                                   // Early return if already loading
@@ -1410,7 +1434,7 @@ class NewReservationMainLayout extends StatelessWidget {
     service: service,
     isSelected: true,
     trailing: IconButton(
-      icon: const Icon(Icons.remove_circle, color: kRedColor),
+      icon: Icon(Icons.remove_circle, color: context.appColors.error),
       onPressed: readOnly
           ? null
           : () => service is Service

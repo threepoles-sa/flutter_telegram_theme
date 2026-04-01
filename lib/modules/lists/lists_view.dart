@@ -1,7 +1,6 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:banner_widget/banner_widget.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/data/analytics_event.dart';
 import 'package:event_tracker/helper/event_sender.dart';
@@ -18,9 +17,11 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/app_features_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -32,9 +33,12 @@ import 'package:salon_template/modules/base_view/cubit/base_view_cubit.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/modules/lists/widgets/feature_card.dart';
+import 'package:salon_template/modules/lists/widgets/theme_toggle_button.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
 import 'package:salon_template/widgets/compact_setup_card.dart';
 import 'package:salon_template/widgets/empty_state.dart';
 import 'package:salon_template/widgets/entity_card.dart';
@@ -55,11 +59,10 @@ import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/subscription_record.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -67,7 +70,6 @@ import 'package:three_poles_core_app/data/models/enums/request_status.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:salon_template/core/refresh/stale_key.dart';
 
 @RoutePage()
 class ListsView extends StatelessWidget {
@@ -242,7 +244,10 @@ class ListsView extends StatelessWidget {
       useRootNavigator: true,
       height: 800,
       widget: (BuildContext sheetContext) {
-        final TextTheme textTheme = Theme.of(context).textTheme;
+        final AppColors colors = Theme.of(context).extension<AppColors>()!;
+        final AppTextStyles textStyles = Theme.of(
+          context,
+        ).extension<AppTextStyles>()!;
         return BlocProvider.value(
           value: listsCubit,
           child: BlocBuilder<ListsCubit, ListsState>(
@@ -282,7 +287,7 @@ class ListsView extends StatelessWidget {
                         child: isLoading && branches == null
                             ? EntityGrid<Salon>(
                                 isLoading: true,
-                                itemBuilder: (BuildContext _, Salon __) =>
+                                itemBuilder: (BuildContext _, Salon _) =>
                                     const SizedBox.shrink(),
                               )
                             : (branches == null || branches.isEmpty)
@@ -306,7 +311,7 @@ class ListsView extends StatelessWidget {
                                   if (!hasBranches) ...<Widget>[
                                     Text(
                                       LocaleKeys.your_other_salons.tr(),
-                                      style: textTheme.headlineMedium,
+                                      style: textStyles.title,
                                     ),
 
                                     // Organization list
@@ -388,9 +393,10 @@ class ListsView extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           state.branchesErrorMessage ?? '',
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodySmall?.copyWith(color: kRedColor),
+                          style: Theme.of(context)
+                              .extension<AppTextStyles>()!
+                              .bodySmall
+                              .copyWith(color: colors.error),
                         ),
                       ),
 
@@ -417,21 +423,24 @@ class ListsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final ColorScheme colorScheme = theme.colorScheme;
-    final TextTheme textTheme = theme.textTheme;
-    final TextStyle? versionTitleStyle = textTheme.bodyLarge?.copyWith(
-      color: kDarkWhiteColor500,
+    final AppColors colors = theme.extension<AppColors>()!;
+    final AppTextStyles textStyles = theme.extension<AppTextStyles>()!;
+    final TextStyle versionTitleStyle = textStyles.bodyLarge.copyWith(
+      color: colors.onSurfaceSecondary,
     );
     // Unified style for section titles used throughout this view
-    final TextStyle sectionTitleStyle = const TextStyle(fontSize: 16);
+    final TextStyle sectionTitleStyle = textStyles.subTitle.copyWith(
+      fontSize: 16,
+      color: colors.onSurface,
+    );
     final StackRouter appRouter = context.appRouter;
 
     const BoxConstraints toggleButtonConstraints = BoxConstraints(
       maxHeight: 36.0,
     );
-    const OutlineInputBorder dropDownDecoration = OutlineInputBorder(
+    OutlineInputBorder dropDownDecoration = OutlineInputBorder(
       borderRadius: kDefaultRadius,
-      borderSide: BorderSide(width: 1, color: kWhiteColor200),
+      borderSide: BorderSide(width: 1, color: colors.outlineVariant),
     );
 
     final Set<PatternGridTileBorderSide> borderSides =
@@ -451,12 +460,13 @@ class ListsView extends StatelessWidget {
     );
 
     return GradientBackground(
-      color: kPrimaryColor.withAlpha(100),
+      color: Color.lerp(colors.surface, colors.primaryVariant, 0.18)!,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(LocaleKeys.settings.tr()),
           backgroundColor: Colors.transparent,
+          systemOverlayStyle: theme.appBarTheme.systemOverlayStyle,
           actions: <Widget>[
             // Switch Salon/Branch
             InkWell(
@@ -467,16 +477,19 @@ class ListsView extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainer,
+                  color: colors.surfaceContainer,
                   borderRadius: BorderRadius.circular(1000),
-                  border: Border.all(color: colorScheme.outline),
+                  border: Border.all(color: colors.outline),
                 ),
                 child: Row(
                   spacing: 8,
                   children: <Widget>[
                     Text(
                       LocaleKeys.switch_salon.tr(),
-                      style: textTheme.titleMedium?.copyWith(height: 1),
+                      style: textStyles.subTitle.copyWith(
+                        fontSize: 16,
+                        height: 1,
+                      ),
                     ),
 
                     const Icon(Icons.arrow_forward_ios_rounded, size: 16),
@@ -551,7 +564,7 @@ class ListsView extends StatelessWidget {
                     children: <Widget>[
                       // User image
                       CustomListTile(
-                        backgroundColor: kWhiteColor.withAlpha(100),
+                        backgroundColor: colors.surface,
                         selectable: false,
                         margin: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -583,7 +596,7 @@ class ListsView extends StatelessWidget {
                                         softWrap: true,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: textTheme.titleLarge?.copyWith(
+                                        style: textStyles.title.copyWith(
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
@@ -632,14 +645,14 @@ class ListsView extends StatelessWidget {
                                   children: <Widget>[
                                     Text(
                                       LocaleKeys.edit.tr(),
-                                      style: textTheme.bodyLarge?.copyWith(
-                                        color: colorScheme.tertiary,
+                                      style: textStyles.bodyLarge.copyWith(
+                                        color: colors.primary,
                                       ),
                                     ),
                                     Icon(
                                       FontAwesomeIcons.penToSquare,
                                       size: 16,
-                                      color: colorScheme.tertiary,
+                                      color: colors.primary,
                                     ),
                                   ],
                                 ),
@@ -664,9 +677,9 @@ class ListsView extends StatelessWidget {
                                     )
                                 ? Text(
                                     '${LocaleKeys.subscription_end_date.tr()}: ${subscriptionRecord.endDate.formatDate(dateFormat: dateFormat)} (${LocaleKeys.subscription_remaining_days.plural(subscriptionRecord.remainingDays())})',
-                                    style: textTheme.bodyMedium?.copyWith(
+                                    style: textStyles.bodyMedium.copyWith(
                                       fontWeight: FontWeight.w500,
-                                      color: kDarkWhiteColor400,
+                                      color: colors.onSurfaceTertiary,
                                     ),
                                   )
                                 : kEmptyWidget,
@@ -788,7 +801,8 @@ class ListsView extends StatelessWidget {
                                                         isQuickLoginEnabled
                                                         ? kPrimaryColor
                                                               .withOpacity(0.2)
-                                                        : kDarkWhiteColor400
+                                                        : colors
+                                                              .onSurfaceTertiary
                                                               .withOpacity(0.2),
                                                     borderRadius:
                                                         const BorderRadius.all(
@@ -802,7 +816,8 @@ class ListsView extends StatelessWidget {
                                                                   .withOpacity(
                                                                     0.3,
                                                                   )
-                                                            : kDarkWhiteColor400
+                                                            : colors
+                                                                  .onSurfaceTertiary
                                                                   .withOpacity(
                                                                     0.2,
                                                                   ),
@@ -819,19 +834,21 @@ class ListsView extends StatelessWidget {
                                                       ToggleStyle(
                                                         indicatorColor: value
                                                             ? kPrimaryColor
-                                                            : kDarkWhiteColor400,
+                                                            : colors
+                                                                  .onSurfaceTertiary,
                                                         backgroundColor: value
                                                             ? kPrimaryColor
-                                                            : kDarkWhiteColor400,
+                                                            : colors
+                                                                  .onSurfaceTertiary,
                                                       ),
                                                   iconBuilder: (bool value) =>
                                                       Container(
                                                         width: 24,
                                                         height: 24,
                                                         decoration:
-                                                            const BoxDecoration(
-                                                              color:
-                                                                  kWhiteColor,
+                                                            BoxDecoration(
+                                                              color: colors
+                                                                  .surface,
                                                               shape: BoxShape
                                                                   .circle,
                                                             ),
@@ -848,14 +865,15 @@ class ListsView extends StatelessWidget {
                                                           bool
                                                         >
                                                         global,
-                                                      ) => const Padding(
-                                                        padding: EdgeInsets.all(
-                                                          6,
-                                                        ),
+                                                      ) => Padding(
+                                                        padding:
+                                                            const EdgeInsets.all(
+                                                              6,
+                                                            ),
                                                         child:
                                                             CircularProgressIndicator(
-                                                              color:
-                                                                  kWhiteColor,
+                                                              color: colors
+                                                                  .surface,
                                                             ),
                                                       ),
                                                   onChanged:
@@ -1063,10 +1081,10 @@ class ListsView extends StatelessWidget {
                               ),
                               indicatorActiveColor: Theme.of(
                                 ctx,
-                              ).colorScheme.onTertiary,
+                              ).extension<AppColors>()!.onSurface,
                               indicatorInactiveColor: Theme.of(ctx)
-                                  .colorScheme
-                                  .tertiaryContainer
+                                  .extension<AppColors>()!
+                                  .unselectedIndicatorColor
                                   .withValues(alpha: 0.53),
                             ),
                           );
@@ -1237,9 +1255,13 @@ class ListsView extends StatelessWidget {
                                 title: LocaleKeys.pos_management.tr(),
                                 badgeLabel: LocaleKeys.setup_now.tr(),
                                 image: Image.asset(
-                                  context.isRtl
-                                      ? AppStrings.shareekPayArDarkImage
-                                      : AppStrings.shareekPayEnDarkImage,
+                                  !context.isDarkMode
+                                      ? (context.isRtl
+                                            ? AppStrings.shareekPayArDarkImage
+                                            : AppStrings.shareekPayEnDarkImage)
+                                      : (context.isRtl
+                                            ? AppStrings.shareekPayArImage
+                                            : AppStrings.shareekPayEnImage),
                                   width: 46,
                                 ).image,
                                 onTap: () =>
@@ -1300,16 +1322,15 @@ class ListsView extends StatelessWidget {
                             //   ),
                             PatternGridTile(
                               icon: Icons.share_outlined,
-                              iconColor: kWhiteColor100,
+                              iconColor: Colors.white,
                               backgroundColor: kBlackColor,
-                              iconBackgroundColor: kLightGrayF2.withValues(
-                                alpha: 0.22,
+                              iconBackgroundColor: Colors.white.withValues(
+                                alpha: 0.1,
                               ),
-                              // trailingIconColor: kWhiteColor,
                               textStyle: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.normal,
-                                color: kWhiteColor,
+                                color: Colors.white,
                               ),
                               title: LocaleKeys.share_app_earn_reward.tr(),
                               onTap: () async =>
@@ -1370,6 +1391,16 @@ class ListsView extends StatelessWidget {
                                     title: LocaleKeys.time_format.tr(),
                                     trailing: ToggleButtons(
                                       constraints: toggleButtonConstraints,
+                                      renderBorder: true,
+                                      borderColor: colors.outline,
+                                      selectedBorderColor: colors.primary,
+                                      selectedColor: colors.onSelected,
+                                      fillColor: Colors
+                                          .transparent, // ToggleOption handles fill
+                                      splashColor: colors.primary.withValues(
+                                        alpha: 0.1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
                                       onPressed: (int index) {
                                         final String oldValue =
                                             state.userPreferences.timeFormat;
@@ -1405,6 +1436,10 @@ class ListsView extends StatelessWidget {
                                                   .userPreferences
                                                   .timeFormat ==
                                               'h:mm a',
+                                          borderRadius:
+                                              const BorderRadiusDirectional.horizontal(
+                                                start: Radius.circular(8),
+                                              ),
                                         ),
                                         ToggleOption(
                                           title: LocaleKeys.h_24.tr(),
@@ -1414,6 +1449,10 @@ class ListsView extends StatelessWidget {
                                                   .userPreferences
                                                   .timeFormat ==
                                               'HH:mm',
+                                          borderRadius:
+                                              const BorderRadiusDirectional.horizontal(
+                                                end: Radius.circular(8),
+                                              ),
                                         ),
                                       ],
                                     ),
@@ -1429,22 +1468,22 @@ class ListsView extends StatelessWidget {
                                           isExpanded: true,
                                           initialValue:
                                               state.userPreferences.dateFormat,
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kWhiteColor200,
+                                          style: textStyles.bodyLarge.copyWith(
+                                            color: colors.onSurface,
                                           ),
-                                          icon: const Icon(
+                                          icon: Icon(
                                             Icons.expand_more_outlined,
-                                            color: kBlackColor,
+                                            color: colors.onSurface,
                                           ),
                                           decoration: kTimeTextFieldDecoration
                                               .copyWith(
-                                                fillColor:
-                                                    kInputBackgroundColor,
-                                                prefixIcon: const Icon(
+                                                fillColor: colors.surface,
+                                                prefixIcon: Icon(
                                                   Icons.calendar_today_outlined,
-                                                  color: kBlackColor,
+                                                  color: colors.onSurface,
                                                 ),
-                                                labelStyle: textTheme.bodyLarge,
+                                                labelStyle:
+                                                    textStyles.bodyLarge,
                                                 disabledBorder:
                                                     dropDownDecoration,
                                                 focusedBorder:
@@ -1485,13 +1524,39 @@ class ListsView extends StatelessWidget {
                                                       value,
                                                       kEnLocale.languageCode,
                                                     ).format(DateTime.now()),
-                                                    style: textTheme.bodyLarge,
+                                                    style: textStyles.bodyLarge,
                                                   ),
                                                 ),
                                               )
                                               .toList(),
                                         ),
                                       ),
+                                    ),
+                                  ),
+
+                                  // UI mode (dark / light)
+                                  PatternGridTile(
+                                    icon: Icons.brightness_6,
+                                    title: LocaleKeys.ui_mode.tr(),
+                                    trailing: ThemeToggleButton(
+                                      isDarkMode: state
+                                          .userPreferences
+                                          .isDarkModeEnabled,
+                                      onToggle: (bool newValue) {
+                                        _trackSettingChange(
+                                          settingType: 'ui_mode',
+                                          oldValue: !newValue,
+                                          newValue: newValue,
+                                          updateFn: () async {
+                                            context
+                                                .read<AppSettingsCubit>()
+                                                .updateDarkMode(
+                                                  context,
+                                                  newValue,
+                                                );
+                                          },
+                                        );
+                                      },
                                     ),
                                   ),
                                 ],
@@ -1605,9 +1670,9 @@ class ListsView extends StatelessWidget {
                               title: LocaleKeys.sign_out.tr(),
                               danger: true,
                               onTap: () async {
-                                final TextTheme textTheme = Theme.of(
+                                final AppTextStyles textStyles = Theme.of(
                                   context,
-                                ).textTheme;
+                                ).extension<AppTextStyles>()!;
                                 CustomBottomSheet.show(
                                   context
                                           .router
@@ -1627,7 +1692,9 @@ class ListsView extends StatelessWidget {
                                       Text(
                                         LocaleKeys.logout_confirmation_message
                                             .tr(),
-                                        style: textTheme.titleLarge,
+                                        style: textStyles.subTitle.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                         softWrap: true,
                                         maxLines: 4,
                                       ),
@@ -1640,8 +1707,9 @@ class ListsView extends StatelessWidget {
                                             Expanded(
                                               child: ElevatedButton(
                                                 style: ElevatedButton.styleFrom(
-                                                  backgroundColor: kRedColor,
-                                                  foregroundColor: kWhiteColor,
+                                                  backgroundColor: colors.error,
+                                                  foregroundColor:
+                                                      colors.surface,
                                                   side: BorderSide.none,
                                                 ),
                                                 onPressed: () async {
@@ -1717,9 +1785,14 @@ class ListsView extends StatelessWidget {
                                             ),
                                             kHorizontalSpace,
                                             Expanded(
-                                              child: ElevatedButton(
-                                                style:
-                                                    kElevatedOutlinedButtonTheme,
+                                              child: OutlinedButton(
+                                                style: OutlinedButton.styleFrom(
+                                                  side: BorderSide(
+                                                    color: colors.onSurface,
+                                                  ),
+                                                  foregroundColor:
+                                                      colors.onSurface,
+                                                ),
                                                 onPressed: () => context
                                                     .router
                                                     .root
@@ -1781,7 +1854,9 @@ class ListsView extends StatelessWidget {
                               children: <Widget>[
                                 Text(
                                   'User Data: ',
-                                  style: textTheme.titleLarge,
+                                  style: textStyles.title.copyWith(
+                                    fontSize: 20,
+                                  ),
                                 ),
                                 kVerticalSpace,
                                 SelectableText(
@@ -1794,13 +1869,17 @@ class ListsView extends StatelessWidget {
                                       )
                                       .join('\n'),
                                   textDirection: TextDirection.ltr,
-                                  style: textTheme.titleMedium,
+                                  style: textStyles.subTitle.copyWith(
+                                    fontSize: 16,
+                                  ),
                                 ),
                                 kVerticalSpace,
                                 kVerticalSpace,
                                 Text(
                                   'Salon Data: ',
-                                  style: textTheme.titleLarge,
+                                  style: textStyles.title.copyWith(
+                                    fontSize: 20,
+                                  ),
                                 ),
                                 kVerticalSpace,
                                 SelectableText(
@@ -1813,7 +1892,9 @@ class ListsView extends StatelessWidget {
                                       )
                                       .join('\n'),
                                   textDirection: TextDirection.ltr,
-                                  style: textTheme.titleMedium,
+                                  style: textStyles.subTitle.copyWith(
+                                    fontSize: 16,
+                                  ),
                                 ),
                               ],
                             ),

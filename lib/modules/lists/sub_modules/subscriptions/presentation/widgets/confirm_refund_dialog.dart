@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
@@ -56,9 +57,7 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
               Text(
                 LocaleKeys.refund_confirmation_subtitle.tr(),
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+                style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 32),
               Align(
@@ -76,24 +75,25 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
                 maxLines: 3,
                 style: theme.textTheme.bodyLarge,
                 decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.all(12),
                   hintText: LocaleKeys.refund_reason_hint.tr(),
                   hintStyle: theme.textTheme.bodyLarge?.copyWith(
-                    color: Colors.grey.shade400,
+                    color: theme.hintColor,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(kBorderRadius / 2),
-                    borderSide: BorderSide(color: Colors.grey.shade300),
+                    borderSide: BorderSide(color: theme.dividerColor),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(kBorderRadius / 2),
-                    borderSide: BorderSide(color: Colors.grey.shade300),
+                    borderSide: BorderSide(color: theme.dividerColor),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(kBorderRadius / 2),
                     borderSide: BorderSide(color: theme.primaryColor),
                   ),
                   filled: true,
-                  fillColor: Colors.grey.shade50,
+                  fillColor: theme.cardColor,
                 ),
               ),
               const SizedBox(height: 32),
@@ -104,9 +104,9 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
                       onPressed: () => Navigator.pop(context),
                       isLoading: false,
                       text: LocaleKeys.cancel.tr(),
-                      bgColor: Colors.transparent,
-                      textColor: kBlackColor,
-                      borderColor: kBlackColor,
+                      bgColor: kTransparent,
+                      textColor: context.appColors.onSurface,
+                      borderColor: kTransparent,
                       alignment: Alignment.center,
                     ),
                   ),
@@ -117,8 +117,6 @@ class _ConfirmRefundDialogState extends State<ConfirmRefundDialog> {
                           widget.onConfirm(_reasonController.text.trim()),
                       isLoading: widget.isLoading,
                       text: LocaleKeys.request_refund.tr(),
-                      bgColor: kBlackColor,
-                      textColor: kWhiteColor,
                       alignment: Alignment.center,
                     ),
                   ),

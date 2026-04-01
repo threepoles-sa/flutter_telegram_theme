@@ -55,7 +55,6 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
   final SizedBox verticalSpace = const SizedBox(height: 12);
   final FocusNode valueFocusNode = FocusNode();
   final FocusNode descriptionFocusNode = FocusNode();
-  final Color black04 = Colors.black.withValues(alpha: 0.04);
 
   @override
   void dispose() {
@@ -96,7 +95,9 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
     required VoidCallback onTap,
     required TextTheme textTheme,
   }) {
-    final Color optionColor = isIncentive ? kPrimaryColor : kRedColor;
+    final Color optionColor = isIncentive
+        ? context.appColors.primary
+        : context.appColors.error;
 
     return GestureDetector(
       onTap: isLoading ? null : onTap,
@@ -106,17 +107,23 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
           color: isSelected
-              ? optionColor.withOpacity(0.12)
-              : Colors.grey.withOpacity(0.05),
+              ? optionColor.withValues(alpha: 0.12)
+              : context.appColors.unselectedIndicatorColor.withValues(
+                  alpha: 0.05,
+                ),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? optionColor : Colors.grey.withOpacity(0.3),
+            color: isSelected
+                ? optionColor
+                : context.appColors.unselectedIndicatorColor.withValues(
+                    alpha: 0.3,
+                  ),
             width: isSelected ? 1.5 : 1,
           ),
           boxShadow: isSelected
               ? <BoxShadow>[
                   BoxShadow(
-                    color: optionColor.withOpacity(0.2),
+                    color: optionColor.withValues(alpha: 0.2),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -134,7 +141,9 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
               child: Icon(
                 isSelected ? Icons.check_circle : icon,
                 size: 32,
-                color: isSelected ? optionColor : Colors.grey,
+                color: isSelected
+                    ? optionColor
+                    : context.appColors.unselectedIndicatorColor,
               ),
             ),
 
@@ -142,7 +151,9 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
             Text(
               label,
               style: textTheme.titleMedium?.copyWith(
-                color: isSelected ? optionColor : Colors.grey.shade700,
+                color: isSelected
+                    ? optionColor
+                    : context.appColors.onSurfaceHint,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                 fontSize: 15,
               ),
@@ -157,15 +168,18 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
+    final Color shimmerFillColor = context.appColors.onSurface.withValues(
+      alpha: 0.04,
+    );
     final TextStyle? textFiledLabelStyle = context.textTheme.labelLarge
         ?.copyWith(
-          color: kBlackColor900,
+          color: context.appColors.onSurfaceSecondary,
           fontWeight: FontWeight.w400,
           fontSize: 16,
         );
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.new_incentive.tr()),
@@ -242,13 +256,13 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                             text: TextSpan(
                               text: LocaleKeys.select_specialist.tr(),
                               style: textTheme.titleMedium?.copyWith(
-                                color: kBlackColor,
+                                color: context.appColors.onSurface,
                               ),
                               children: <InlineSpan>[
                                 TextSpan(
                                   text: ' *',
                                   style: textTheme.titleMedium?.copyWith(
-                                    color: kRedColor,
+                                    color: context.appColors.error,
                                   ),
                                 ),
                               ],
@@ -290,11 +304,12 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                             height: 110,
                                             margin: const EdgeInsets.all(8),
                                             padding: const EdgeInsets.all(16),
-                                            decoration: const ShapeDecoration(
+                                            decoration: ShapeDecoration(
                                               shape: RoundedRectangleBorder(
                                                 side: BorderSide(
                                                   width: 1,
-                                                  color: kWhiteColor200,
+                                                  color:
+                                                      context.appColors.outline,
                                                 ),
                                                 borderRadius: kDefaultRadius,
                                               ),
@@ -308,14 +323,17 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                               children: <Widget>[
                                                 // Image & country flag
                                                 Shimmer.fromColors(
-                                                  baseColor: kBlackColor,
-                                                  highlightColor: Colors.white,
+                                                  baseColor:
+                                                      context.appColors.surface,
+                                                  highlightColor: context
+                                                      .appColors
+                                                      .onSurface,
                                                   child: Container(
                                                     width: 40,
                                                     height: 40,
                                                     decoration: BoxDecoration(
                                                       shape: BoxShape.circle,
-                                                      color: black04,
+                                                      color: shimmerFillColor,
                                                     ),
                                                   ),
                                                 ),
@@ -328,14 +346,18 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                                           top: 6,
                                                         ),
                                                     child: Shimmer.fromColors(
-                                                      baseColor: kBlackColor,
-                                                      highlightColor:
-                                                          Colors.white,
+                                                      baseColor: context
+                                                          .appColors
+                                                          .surface,
+                                                      highlightColor: context
+                                                          .appColors
+                                                          .onSurface,
                                                       child: Container(
                                                         width: 80,
                                                         height: 16,
                                                         decoration: BoxDecoration(
-                                                          color: black04,
+                                                          color:
+                                                              shimmerFillColor,
                                                           borderRadius:
                                                               const BorderRadius.all(
                                                                 Radius.circular(
@@ -561,9 +583,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                         suffixWidget: MoneyText(
                                           currency: currency,
                                           value: null,
-                                          currencyStyle: textTheme.headlineLarge
-                                              ?.copyWith(
-                                                color: kDarkWhiteColor500,
+                                          currencyStyle: context.appTextStyles.button.copyWith(
+                                                color: context
+                                                    .appColors
+                                                    .onSurfaceHint,
                                               ),
                                         ),
                                         onChanged: (String value) => context
@@ -616,9 +639,9 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                             ],
                                           ),
                                         ),
-                                        suffixWidget: const Icon(
+                                        suffixWidget: Icon(
                                           Icons.calendar_today_outlined,
-                                          color: kBlackColor,
+                                          color: context.appColors.onSurface,
                                         ),
                                         onTap: () async =>
                                             state.requestStatus.isLoading

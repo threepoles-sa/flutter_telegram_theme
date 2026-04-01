@@ -82,10 +82,9 @@ class _ReportsViewState extends State<ReportsView>
       ? GetIt.I<EventSender>()
       : null;
   // User can only view own reports if they don't have viewAllAppointments permission
-  late final bool isForSpecialist = !PermissionHelper.hasAnyPermission([
-    PermissionKey.viewSalonRevenue,
-    PermissionKey.viewTeamReports,
-  ]);
+  late final bool isForSpecialist = !PermissionHelper.hasAnyPermission(
+    <Object?>[PermissionKey.viewSalonRevenue, PermissionKey.viewTeamReports],
+  );
   late final bool showSalonPurchases =
       appServices.user?.roles.any(
         (UserRole role) =>
@@ -334,6 +333,7 @@ class _ReportsViewState extends State<ReportsView>
     required int x,
     required List<double> yValues,
     required int currentShowingTooltip,
+    required Color barColor,
     double? barWidth,
   }) => BarChartGroupData(
     x: x,
@@ -344,7 +344,7 @@ class _ReportsViewState extends State<ReportsView>
         .map(
           (double y) => BarChartRodData(
             toY: y,
-            color: kPrimaryColor,
+            color: barColor,
             width: barWidth,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
           ),
@@ -355,6 +355,7 @@ class _ReportsViewState extends State<ReportsView>
   List<BarChartGroupData> buildBarGroups({
     required Map<DateTime, double>? report,
     required int showingTooltip,
+    required Color barColor,
   }) {
     final int reportLength = report?.length ?? 0;
     final List<BarChartGroupData> barGroups = <BarChartGroupData>[];
@@ -373,6 +374,7 @@ class _ReportsViewState extends State<ReportsView>
             x: (i ~/ groupSize) + 1,
             yValues: yValues,
             currentShowingTooltip: showingTooltip,
+            barColor: barColor,
           ),
         );
       }
@@ -386,6 +388,7 @@ class _ReportsViewState extends State<ReportsView>
             x: (report?.keys.toList().indexOf(key) ?? 0) + 1,
             yValues: <double>[value],
             currentShowingTooltip: showingTooltip,
+            barColor: barColor,
             barWidth: reportLength < 14 ? 28 : null,
           ),
         );
@@ -399,6 +402,7 @@ class _ReportsViewState extends State<ReportsView>
   buildBarGroupsWithDates({
     required Map<DateTime, double>? report,
     required int showingTooltip,
+    required Color barColor,
   }) {
     final int reportLength = report?.length ?? 0;
     final List<BarChartGroupData> barGroups = <BarChartGroupData>[];
@@ -422,6 +426,7 @@ class _ReportsViewState extends State<ReportsView>
             x: x,
             yValues: yValues,
             currentShowingTooltip: showingTooltip,
+            barColor: barColor,
           ),
         );
         groupToDates[x] = groupDates;
@@ -442,6 +447,7 @@ class _ReportsViewState extends State<ReportsView>
             x: i + 1,
             yValues: <double>[value],
             currentShowingTooltip: showingTooltip,
+            barColor: barColor,
             barWidth: reportLength < 14 ? 28 : null,
           ),
         );
@@ -452,6 +458,7 @@ class _ReportsViewState extends State<ReportsView>
   }
 
   Widget getItem({
+    required BuildContext context,
     required TextTheme textTheme,
     required String title,
     String? value,
@@ -464,7 +471,9 @@ class _ReportsViewState extends State<ReportsView>
       Skeleton.keep(
         child: Text(
           title,
-          style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor400),
+          style: textTheme.bodyMedium?.copyWith(
+            color: context.appColors.secondary,
+          ),
         ),
       ),
       if (amount != null && currency != null)
@@ -597,12 +606,12 @@ class _ReportsViewState extends State<ReportsView>
       horizontal: 12,
     );
     final TextStyle? chartsTextStyle = textTheme.bodyMedium?.copyWith(
-      color: kDarkWhiteColor500,
+      color: context.appColors.onSurfaceHint,
     );
     final TextDirection textDirection = context.direction;
 
     return GradientBackground(
-      color: kBlue100,
+      color: context.appColors.infoContainer,
       child: MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<ReportsCubit>(

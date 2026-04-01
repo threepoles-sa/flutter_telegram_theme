@@ -207,11 +207,11 @@ class _ServicesPackageEditingViewState
     final TextTheme textTheme = context.textTheme;
 
     final TextStyle? tableBodyTextStyle = textTheme.titleMedium?.copyWith(
-      color: kDarkWhiteColor500,
+      color: context.appColors.onSurfaceVariant,
       fontWeight: FontWeight.w400,
     );
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -346,8 +346,9 @@ class _ServicesPackageEditingViewState
                                                 children: <Widget>[
                                                   CircleAvatar(
                                                     radius: 40,
-                                                    backgroundColor:
-                                                        kWhiteColor200,
+                                                    backgroundColor: context
+                                                        .appColors
+                                                        .outline,
                                                     backgroundImage:
                                                         serviceImage == null
                                                         ? widget
@@ -380,11 +381,12 @@ class _ServicesPackageEditingViewState
                                                                     .isBlank ??
                                                                 true) &&
                                                             serviceImage == null
-                                                        ? const Icon(
+                                                        ? Icon(
                                                             Icons
                                                                 .add_photo_alternate_outlined,
-                                                            color:
-                                                                kDarkWhiteColor500,
+                                                            color: context
+                                                                .appColors
+                                                                .onSurfaceVariant,
                                                           )
                                                         : null,
                                                   ),
@@ -398,16 +400,17 @@ class _ServicesPackageEditingViewState
                                                           const EdgeInsets.all(
                                                             4,
                                                           ),
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                            color:
-                                                                kPrimaryColor,
-                                                            shape:
-                                                                BoxShape.circle,
-                                                          ),
-                                                      child: const Icon(
+                                                      decoration: BoxDecoration(
+                                                        color: context
+                                                            .appColors
+                                                            .primary,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                      child: Icon(
                                                         Icons.edit_outlined,
-                                                        color: kBlackColor,
+                                                        color: context
+                                                            .appColors
+                                                            .onPrimary,
                                                         size: 18,
                                                       ),
                                                     ),
@@ -457,14 +460,18 @@ class _ServicesPackageEditingViewState
                                                   .tr(),
                                               style: textTheme.bodyLarge
                                                   ?.copyWith(
-                                                    color: kBlackColor900,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceSecondary,
                                                   ),
                                               children: <TextSpan>[
                                                 TextSpan(
                                                   text: ' *',
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
-                                                        color: kRedColor,
+                                                        color: context
+                                                            .appColors
+                                                            .error,
                                                       ),
                                                 ),
                                               ],
@@ -490,9 +497,11 @@ class _ServicesPackageEditingViewState
                                                         >()
                                                         .setName('');
                                                   },
-                                                  child: const Icon(
+                                                  child: Icon(
                                                     Icons.close,
-                                                    color: kBlackColor,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurface,
                                                   ),
                                                 )
                                               : null,
@@ -764,20 +773,22 @@ class _ServicesPackageEditingViewState
                                                       style: textTheme
                                                           .titleLarge
                                                           ?.copyWith(
-                                                            color:
-                                                                kDarkGreenColor,
+                                                            color: context
+                                                                .appColors
+                                                                .primaryVariant,
                                                           ),
                                                       children: <InlineSpan>[
-                                                        const WidgetSpan(
+                                                        WidgetSpan(
                                                           child: Padding(
                                                             padding:
-                                                                EdgeInsetsDirectional.only(
+                                                                const EdgeInsetsDirectional.only(
                                                                   end: 6.0,
                                                                 ),
                                                             child: Icon(
                                                               Icons.add,
-                                                              color:
-                                                                  kDarkGreenColor,
+                                                              color: context
+                                                                  .appColors
+                                                                  .primaryVariant,
                                                               size: 20,
                                                             ),
                                                           ),
@@ -818,20 +829,22 @@ class _ServicesPackageEditingViewState
                                                                 horizontal: 8,
                                                                 vertical: 4,
                                                               ),
-                                                          decoration:
-                                                              const BoxDecoration(
-                                                                color: Colors
-                                                                    .white,
-                                                                borderRadius:
-                                                                    kDefaultRadius,
-                                                              ),
+                                                          decoration: BoxDecoration(
+                                                            color: context
+                                                                .appColors
+                                                                .surfaceContainerHigh,
+                                                            borderRadius:
+                                                                kDefaultRadius,
+                                                          ),
                                                           child: Row(
                                                             spacing: 12,
                                                             children: <Widget>[
                                                               CircleAvatar(
                                                                 radius: 20,
                                                                 backgroundColor:
-                                                                    kWhiteColor200,
+                                                                    context
+                                                                        .appColors
+                                                                        .outline,
                                                                 backgroundImage:
                                                                     service.imgUrl ==
                                                                         null
@@ -875,24 +888,25 @@ class _ServicesPackageEditingViewState
                                                                         currency,
                                                                     value: service
                                                                         .price,
-                                                                    valueStyle: textTheme
-                                                                        .titleMedium
-                                                                        ?.copyWith(
-                                                                          color:
-                                                                              kBlackColor900,
-                                                                          fontWeight:
-                                                                              FontWeight.w400,
-                                                                        ),
+                                                                    valueStyle: textTheme.titleMedium?.copyWith(
+                                                                      color: context
+                                                                          .appColors
+                                                                          .onSurfaceSecondary,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w400,
+                                                                    ),
                                                                   ),
                                                                 ],
                                                               ),
                                                               kGap8,
                                                               IconButton(
-                                                                icon: const Icon(
+                                                                icon: Icon(
                                                                   Icons
                                                                       .delete_outline_outlined,
-                                                                  color:
-                                                                      kRedColor,
+                                                                  color: context
+                                                                      .appColors
+                                                                      .error,
                                                                 ),
                                                                 onPressed: () {
                                                                   if (state
@@ -964,7 +978,7 @@ class _ServicesPackageEditingViewState
                                 vertical: 14.0,
                               ),
                               padding: const EdgeInsets.all(12.0),
-                              decoration: kContainerDecoration,
+                              decoration: containerDecoration(context),
                               child:
                                   BlocBuilder<
                                     ServicesPackageEditingCubit,
@@ -1029,14 +1043,14 @@ class _ServicesPackageEditingViewState
                                                         LocaleKeys.discount
                                                             .tr(),
                                                         style:
-                                                            tableBodyTextStyle
-                                                                ?.copyWith(
-                                                                  color:
-                                                                      hasNegativeDiscount
-                                                                      ? Colors
-                                                                            .orange
-                                                                      : null,
-                                                                ) ??
+                                                            tableBodyTextStyle?.copyWith(
+                                                              color:
+                                                                  hasNegativeDiscount
+                                                                  ? context
+                                                                        .appColors
+                                                                        .warning
+                                                                  : null,
+                                                            ) ??
                                                             tableBodyTextStyle,
                                                       ),
                                                       if (hasNegativeDiscount) ...<
@@ -1045,9 +1059,11 @@ class _ServicesPackageEditingViewState
                                                         const SizedBox(
                                                           width: 8,
                                                         ),
-                                                        const Icon(
+                                                        Icon(
                                                           Icons.warning_rounded,
-                                                          color: Colors.orange,
+                                                          color: context
+                                                              .appColors
+                                                              .warning,
                                                           size: 16,
                                                         ),
                                                       ],
@@ -1064,14 +1080,14 @@ class _ServicesPackageEditingViewState
                                                               state.price ?? 0,
                                                         ),
                                                     valueStyle:
-                                                        tableBodyTextStyle
-                                                            ?.copyWith(
-                                                              color:
-                                                                  hasNegativeDiscount
-                                                                  ? Colors
-                                                                        .orange
-                                                                  : null,
-                                                            ) ??
+                                                        tableBodyTextStyle?.copyWith(
+                                                          color:
+                                                              hasNegativeDiscount
+                                                              ? context
+                                                                    .appColors
+                                                                    .warning
+                                                              : null,
+                                                        ) ??
                                                         tableBodyTextStyle,
                                                   ),
                                                 ],
@@ -1085,7 +1101,8 @@ class _ServicesPackageEditingViewState
                                                     ),
                                                 child: DashedLine(
                                                   path: Path()..lineTo(500, -1),
-                                                  color: kWhiteColor200,
+                                                  color:
+                                                      context.appColors.outline,
                                                 ),
                                               ),
 
@@ -1160,14 +1177,18 @@ class _ServicesPackageEditingViewState
                                                   .tr(),
                                               style: textTheme.bodyLarge
                                                   ?.copyWith(
-                                                    color: kBlackColor900,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceSecondary,
                                                   ),
                                               children: <TextSpan>[
                                                 TextSpan(
                                                   text: ' *',
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
-                                                        color: kRedColor,
+                                                        color: context
+                                                            .appColors
+                                                            .error,
                                                       ),
                                                 ),
                                               ],
@@ -1193,10 +1214,13 @@ class _ServicesPackageEditingViewState
                                             child: MoneyText(
                                               currency: currency,
                                               value: null,
-                                              currencyStyle: textTheme
-                                                  .headlineLarge
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
+                                              currencyStyle: context
+                                                  .appTextStyles
+                                                  .button
+                                                  .copyWith(
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceVariant,
                                                   ),
                                             ),
                                           ),
@@ -1217,9 +1241,11 @@ class _ServicesPackageEditingViewState
                                                         >()
                                                         .setPrice(0);
                                                   },
-                                                  child: const Icon(
+                                                  child: Icon(
                                                     Icons.close,
-                                                    color: kBlackColor,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurface,
                                                   ),
                                                 )
                                               : null,

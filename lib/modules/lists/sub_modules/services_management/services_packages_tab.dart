@@ -45,6 +45,7 @@ class ServicesPackagesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final AppColors appColors = context.appColors;
     final bool hasPackagesWithNegativeDiscount = servicesPackages.any(
       (ServicesPackage package) => package.hasNegativeDiscount,
     );
@@ -64,7 +65,7 @@ class ServicesPackagesTab extends StatelessWidget {
               Text(
                 '(${servicesPackages.length})',
                 style: textTheme.titleSmall?.copyWith(
-                  color: kDarkWhiteColor500,
+                  color: appColors.onSurfaceHint,
                 ),
               ),
             ],
@@ -76,22 +77,19 @@ class ServicesPackagesTab extends StatelessWidget {
             margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.orange.withOpacity(0.1),
+              color: appColors.warningContainer,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: Colors.orange.withOpacity(0.3),
-                width: 1,
-              ),
+              border: Border.all(color: appColors.warningBorder, width: 1),
             ),
             child: Row(
               children: <Widget>[
-                const Icon(Icons.info_outline, color: Colors.orange, size: 20),
+                Icon(Icons.info_outline, color: appColors.warning, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     LocaleKeys.packages_negative_discount_warning.tr(),
                     style: textTheme.bodySmall?.copyWith(
-                      color: Colors.orange.shade700,
+                      color: appColors.warning,
                     ),
                   ),
                 ),
@@ -141,8 +139,8 @@ class ServicesPackagesTab extends StatelessWidget {
                                 margin: cardPadding,
                                 elevation: 0,
                                 borderColor: servicePackage.hasNegativeDiscount
-                                    ? Colors.orange
-                                    : kCardBorderColor,
+                                    ? appColors.warning
+                                    : appColors.cardBorderSubtle,
                                 title: ConstrainedBox(
                                   constraints: titleConstraints,
                                   child: Text(
@@ -167,17 +165,18 @@ class ServicesPackagesTab extends StatelessWidget {
                                               color:
                                                   servicePackage
                                                       .hasNegativeDiscount
-                                                  ? Colors.orange
-                                                  : kBlackColor900,
+                                                  ? appColors.warning
+                                                  : appColors
+                                                        .onSurfaceSecondary,
                                               fontWeight: FontWeight.w400,
                                             ),
                                       ),
                                       if (servicePackage
                                           .hasNegativeDiscount) ...<Widget>[
                                         const SizedBox(width: 8),
-                                        const Icon(
+                                        Icon(
                                           Icons.warning_rounded,
-                                          color: Colors.orange,
+                                          color: appColors.warning,
                                           size: 16,
                                         ),
                                       ],
@@ -210,6 +209,8 @@ class ServicesPackagesTab extends StatelessWidget {
                                                           .id]
                                                       ?.isLoading ??
                                                   false,
+                                              activeColor: kPrimaryColor,
+                                              inactiveColor: appColors.outline,
                                               onChanged: (bool value) {
                                                 eventSender?.addEvent(
                                                   AnalyticsEvent(

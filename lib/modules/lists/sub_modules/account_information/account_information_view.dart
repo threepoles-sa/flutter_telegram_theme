@@ -20,8 +20,9 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/password_requirements_widget.dart';
@@ -136,13 +137,13 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                         text: TextSpan(
                           text: LocaleKeys.new_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
-                            color: kBlackColor900,
+                            color: context.appColors.onSurfaceSecondary,
                           ),
                           children: <TextSpan>[
                             TextSpan(
                               text: ' *',
                               style: textTheme.bodyMedium?.copyWith(
-                                color: kRedColor,
+                                color: context.appColors.error,
                               ),
                             ),
                           ],
@@ -158,7 +159,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           isNewPasswordVisible
                               ? Icons.visibility
                               : Icons.visibility_off,
-                          color: kBlackColor,
+                          color: context.appColors.onSurface,
                         ),
                       ),
                       validator: (String? value) => FormValidator.password(
@@ -180,13 +181,13 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                         text: TextSpan(
                           text: LocaleKeys.confirm_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
-                            color: kBlackColor900,
+                            color: context.appColors.onSurfaceSecondary,
                           ),
                           children: <TextSpan>[
                             TextSpan(
                               text: ' *',
                               style: textTheme.bodyMedium?.copyWith(
-                                color: kRedColor,
+                                color: context.appColors.error,
                               ),
                             ),
                           ],
@@ -203,7 +204,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           isConfirmPasswordVisible
                               ? Icons.visibility
                               : Icons.visibility_off,
-                          color: kBlackColor,
+                          color: context.appColors.onSurface,
                         ),
                       ),
                       validator: (String? value) => FormValidator.equalTo(
@@ -327,15 +328,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
 
                       // Cancel button
                       Expanded(
-                        child: ElevatedButton(
-                          style: kElevatedOutlinedButtonTheme,
-                          child: Text(
-                            LocaleKeys.cancel.tr(),
-                            textAlign: TextAlign.center,
-                            style: kElevatedOutlinedButtonTheme.textStyle
-                                ?.resolve(WidgetState.values.toSet())
-                                ?.copyWith(color: kBlackColor),
-                          ),
+                        child: IndicatorButton(
+                          isLoading: false,
+                          outlined: true,
+                          text: LocaleKeys.cancel.tr(),
                           onPressed: () =>
                               Navigator.of(sheetContext).maybePop(),
                         ),
@@ -396,7 +392,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                       LocaleKeys.delete_account_confirmation_message.tr(),
                       maxLines: 3,
                       style: textTheme.headlineSmall?.copyWith(
-                        color: kBlackColor,
+                        color: context.appColors.onSurface,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -407,7 +403,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                       LocaleKeys.delete_account_message.tr(),
                       // maxLines: 3,
                       style: textTheme.bodyLarge?.copyWith(
-                        color: kDarkWhiteColor500,
+                        color: context.appColors.onSurfaceHint,
                       ),
                     ),
 
@@ -459,7 +455,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 onLoadingText: LocaleKeys
                                     .sending_verification_code
                                     .tr(),
-                                bgColor: kRedColor,
+                                bgColor: context.appColors.error,
                                 onPressed: () async {
                                   if (state.loginStatus.isLoading) {
                                     return;
@@ -541,10 +537,11 @@ class _AccountInformationViewState extends State<AccountInformationView> {
 
                   // Close button
                   Expanded(
-                    child: ElevatedButton(
-                      style: kElevatedOutlinedButtonTheme,
+                    child: IndicatorButton(
+                      isLoading: false,
+                      outlined: false,
+                      text: LocaleKeys.cancel.tr(),
                       onPressed: () => Navigator.of(context).pop(),
-                      child: Text(LocaleKeys.cancel.tr()),
                     ),
                   ),
                 ],
@@ -565,7 +562,17 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const <double>[0.1, 1],
+          colors: <Color>[
+            context.appColors.pageGradientStart,
+            context.appColors.pageGradientEnd,
+          ],
+        ),
+      ),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.account_data.tr()),
@@ -835,7 +842,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                         return CircleAvatar(
                                                           radius: 36,
                                                           backgroundColor:
-                                                              kWhiteColor200,
+                                                              context
+                                                                  .appColors
+                                                                  .outline,
                                                           backgroundImage:
                                                               backgroundImage,
                                                         );
@@ -849,15 +858,15 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                   child: Container(
                                                     padding:
                                                         const EdgeInsets.all(4),
-                                                    decoration:
-                                                        const BoxDecoration(
-                                                          color: kPrimaryColor,
-                                                          shape:
-                                                              BoxShape.circle,
-                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: context
+                                                          .appColors
+                                                          .primary,
+                                                      shape: BoxShape.circle,
+                                                    ),
                                                     child: const Icon(
                                                       Icons.edit_outlined,
-                                                      color: kBlackColor,
+                                                      color: AppPalette.black,
                                                       size: 18,
                                                     ),
                                                   ),
@@ -913,14 +922,18 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                 text: LocaleKeys.name.tr(),
                                                 style: textTheme.bodyMedium
                                                     ?.copyWith(
-                                                      color: kBlackColor900,
+                                                      color: context
+                                                          .appColors
+                                                          .onSurfaceSecondary,
                                                     ),
                                                 children: <TextSpan>[
                                                   TextSpan(
                                                     text: ' *',
                                                     style: textTheme.bodyMedium
                                                         ?.copyWith(
-                                                          color: kRedColor,
+                                                          color: context
+                                                              .appColors
+                                                              .error,
                                                         ),
                                                   ),
                                                 ],
@@ -955,12 +968,15 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     controller: phoneController,
                                     readOnly: true,
                                     style: textTheme.bodyLarge?.copyWith(
-                                      color: kBlackColor900,
+                                      color:
+                                          context.appColors.onSurfaceSecondary,
                                     ),
                                     labelWidget: Text(
                                       LocaleKeys.phone_number.tr(),
                                       style: textTheme.bodyLarge?.copyWith(
-                                        color: kBlackColor900,
+                                        color: context
+                                            .appColors
+                                            .onSurfaceSecondary,
                                       ),
                                     ),
                                     suffixWidget:
@@ -1030,13 +1046,16 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                         style: textTheme
                                                             .bodyLarge
                                                             ?.copyWith(
-                                                              color:
-                                                                  kDarkGreenColor,
+                                                              color: context
+                                                                  .appColors
+                                                                  .primaryVariant,
                                                             ),
                                                       ),
-                                                      const Icon(
+                                                      Icon(
                                                         Icons.edit,
-                                                        color: kDarkGreenColor,
+                                                        color: context
+                                                            .appColors
+                                                            .primaryVariant,
                                                         size: 24,
                                                       ),
                                                     ],
@@ -1085,21 +1104,25 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                               errorTextDirection: isRtl
                                                   ? TextDirection.rtl
                                                   : null,
-                                              prefixWidget: const Padding(
+                                              prefixWidget: Padding(
                                                 padding:
-                                                    EdgeInsetsDirectional.only(
+                                                    const EdgeInsetsDirectional.only(
                                                       end: 12.0,
                                                     ),
                                                 child: Icon(
                                                   Icons.email_outlined,
-                                                  color: kBlackColor,
+                                                  color: context
+                                                      .appColors
+                                                      .onSurface,
                                                 ),
                                               ),
                                               labelWidget: Text(
                                                 LocaleKeys.email.tr(),
                                                 style: textTheme.bodyMedium
                                                     ?.copyWith(
-                                                      color: kBlackColor900,
+                                                      color: context
+                                                          .appColors
+                                                          .onSurfaceSecondary,
                                                     ),
                                               ),
                                               enabled: !state
@@ -1154,9 +1177,13 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                               height: 60,
                                               decoration: kContainerDecoration
                                                   .copyWith(
-                                                    color: kWhiteColor,
+                                                    color: context
+                                                        .appColors
+                                                        .surface,
                                                     border: Border.all(
-                                                      color: kWhiteColor300,
+                                                      color: context
+                                                          .appColors
+                                                          .inputBorder,
                                                       width: 1,
                                                     ),
                                                   ),
@@ -1165,7 +1192,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                 LocaleKeys.change_password.tr(),
                                                 style: textTheme.titleMedium
                                                     ?.copyWith(
-                                                      color: kDarkWhiteColor500,
+                                                      color: context
+                                                          .appColors
+                                                          .onSurfaceHint,
                                                     ),
                                               ),
                                             ),
@@ -1185,10 +1214,11 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     child: Text(
                                       LocaleKeys.delete_account.tr(),
                                       style: textTheme.titleMedium?.copyWith(
-                                        color: kRedColor,
+                                        color: context.appColors.error,
                                         fontWeight: FontWeight.w500,
                                         decoration: TextDecoration.underline,
-                                        decorationColor: kRedColor,
+                                        decorationColor:
+                                            context.appColors.error,
                                         height: 1.5,
                                       ),
                                     ),

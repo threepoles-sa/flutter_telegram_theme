@@ -4,6 +4,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 @immutable
@@ -49,28 +50,29 @@ class IndicatorButton extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
 
     // Determine colors from theme when not explicitly provided
+    final bool effectivelyEnabled = isEnabled && !isLoading;
+
     final Color resolvedBg =
         bgColor ??
         (outlined
             ? (theme.outlinedButtonTheme.style?.backgroundColor?.resolve(
                     <WidgetState>{},
                   ) ??
-                  theme.colorScheme.primary)
-            : kBlackColor);
-    final Color resolvedBorder =
-        borderColor ??
-        theme.outlinedButtonTheme.style?.side
-            ?.resolve(<WidgetState>{})
-            ?.color ??
-        theme.colorScheme.primary;
-    final Color resolvedOnBg =
-        textColor ??
-        (resolvedBg.computeLuminance() > 0.5 ? Colors.black : Colors.white);
+                  AppPalette.transparent)
+            : context.appColors.onSurface);
+    final Color resolvedBorder = borderColor ?? (outlined ? (bgColor ?? context.appColors.onSurface) : resolvedBg);
+    final Color resolvedOnBg = textColor ?? context.appColors.surface;
     final Color resolvedOutlinedText = textColor ?? resolvedBorder;
 
-    final TextStyle textStyle = context.textTheme.titleMedium!.copyWith(
-      color: outlined ? resolvedOutlinedText : resolvedOnBg,
-      fontWeight: FontWeight.w500,
+    // Apply dimming for disabled or loading states
+    final Color currentBg = effectivelyEnabled ? resolvedBg : resolvedBg.withValues(alpha: 0.5);
+    final Color currentBorder = effectivelyEnabled ? resolvedBorder : resolvedBorder.withValues(alpha: 0.5);
+    final Color currentTextColor = effectivelyEnabled 
+        ? (outlined ? resolvedOutlinedText : resolvedOnBg)
+        : (outlined ? resolvedOutlinedText : resolvedOnBg).withValues(alpha: 0.7);
+
+    final TextStyle textStyle = context.appTextStyles.titleMedium.copyWith(
+      color: currentTextColor,
     );
 
     // When outlined, render a native OutlinedButton for consistent fallback styling
@@ -82,8 +84,8 @@ class IndicatorButton extends StatelessWidget {
             height: kButtonHeight,
             child: OutlinedButton(
               style: OutlinedButton.styleFrom(
-                side: BorderSide(color: resolvedBorder, width: 2),
-                backgroundColor: Colors.transparent,
+                side: BorderSide(color: currentBorder, width: 2),
+                backgroundColor: AppPalette.transparent,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(buttonRadius),
                 ),
@@ -116,15 +118,21 @@ class IndicatorButton extends StatelessWidget {
                           count: 5,
                           dotSize: 6,
                           gap: 5,
-                          color: resolvedOutlinedText,
-                          textColor: resolvedOutlinedText,
+                          color: currentTextColor,
+                          textColor: currentTextColor,
                         )
                       : Row(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: <Widget>[
                             if (icon != null) ...<Widget>[
-                              icon!,
+                              IconTheme(
+                                data: IconThemeData(
+                                  color: textStyle.color,
+                                  size: 20,
+                                ),
+                                child: icon!,
+                              ),
                               const SizedBox(width: 8),
                             ],
                             Flexible(
@@ -133,9 +141,7 @@ class IndicatorButton extends StatelessWidget {
                                 text,
                                 textAlign: TextAlign.center,
                                 overflow: TextOverflow.ellipsis,
-                                style: textStyle.copyWith(
-                                  color: textColor ?? resolvedOutlinedText,
-                                ),
+                                style: textStyle,
                                 maxLines: 2,
                                 softWrap: true,
                                 minFontSize: 10,
@@ -160,9 +166,11 @@ class IndicatorButton extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeInOut,
           decoration: BoxDecoration(
-            color: (isEnabled ? resolvedBg : resolvedBg.withValues(alpha: 0.5)),
+            color: currentBg,
             borderRadius: BorderRadius.circular(buttonRadius),
-            border: Border.all(color: resolvedBg, width: 2),
+            border: currentBorder == currentBg
+                ? null
+                : Border.all(color: currentBorder, width: 2),
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -194,15 +202,21 @@ class IndicatorButton extends StatelessWidget {
                           count: 5,
                           dotSize: 6,
                           gap: 5,
-                          color: resolvedOnBg,
-                          textColor: resolvedOnBg,
+                          color: currentTextColor,
+                          textColor: currentTextColor,
                         )
                       : Row(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: <Widget>[
                             if (icon != null) ...<Widget>[
-                              icon!,
+                              IconTheme(
+                                data: IconThemeData(
+                                  color: textStyle.color,
+                                  size: 20,
+                                ),
+                                child: icon!,
+                              ),
                               const SizedBox(width: 8),
                             ],
                             Flexible(
@@ -243,7 +257,7 @@ class DotsLoader extends StatefulWidget {
     this.count = 5,
     this.dotSize = 6,
     this.gap = 5,
-    this.color = kWhiteColor,
+    this.color = AppPalette.white,
   });
 
   @override

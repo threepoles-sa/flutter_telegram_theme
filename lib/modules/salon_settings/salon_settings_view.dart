@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -215,7 +216,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
         .read<AccountInformationCubit>()
         .state;
     final String trimmedName = st.name.trim();
-    final result = await context
+    final Either<String, Tuple2<Salon, User>> result = await context
         .read<AccountInformationCubit>()
         .updateSalonInformation(
           salonName: (st.salon?.name ?? '') != trimmedName ? trimmedName : null,
@@ -271,7 +272,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
     );
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.salon_settings.tr()),
@@ -335,7 +336,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
                       // Salon settings list
                       Container(
-                        decoration: kContainerDecoration,
+                        decoration: containerDecoration(context),
                         margin: const EdgeInsets.symmetric(horizontal: 12.0),
                         padding: const EdgeInsets.all(14),
                         child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
@@ -383,12 +384,16 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                                   )
                                             : null,
                                         style: textTheme.bodyLarge?.copyWith(
-                                          color: kBlackColor900,
+                                          color: context
+                                              .appColors
+                                              .onSurfaceSecondary,
                                         ),
                                         prefixWidget: Text(
                                           '%',
                                           style: textTheme.bodyLarge?.copyWith(
-                                            color: kBlackColor900,
+                                            color: context
+                                                .appColors
+                                                .onSurfaceSecondary,
                                           ),
                                         ),
                                       ),
@@ -592,9 +597,11 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                             !canEditSettings,
                                         singleSelect: true,
                                         preventUnselect: true,
-                                        suffixWidget: const Icon(
+                                        suffixWidget: Icon(
                                           Icons.expand_more_outlined,
-                                          color: kBlackColor800,
+                                          color: context
+                                              .appColors
+                                              .onSurfaceTertiary,
                                         ),
                                         hint: LocaleKeys.select_currency.tr(),
                                         options: FiatCurrency.list
@@ -625,8 +632,12 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                                         fontWeight:
                                                             FontWeight.bold,
                                                         color: isSelected
-                                                            ? kWhiteColor
-                                                            : kBlackColor,
+                                                            ? context
+                                                                  .appColors
+                                                                  .onPrimary
+                                                            : context
+                                                                  .appColors
+                                                                  .onSurface,
                                                       ),
                                                 ),
                                                 Text(
@@ -638,8 +649,12 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                                   style: textTheme.bodyLarge
                                                       ?.copyWith(
                                                         color: isSelected
-                                                            ? kWhiteColor
-                                                            : kBlackColor,
+                                                            ? context
+                                                                  .appColors
+                                                                  .onPrimary
+                                                            : context
+                                                                  .appColors
+                                                                  .onSurface,
                                                       ),
                                                 ),
                                               ],
@@ -757,7 +772,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                         // Submit only sections that have changes,
                                         // in parallel via Future.wait.
                                         final List<dynamic>
-                                        results = await Future.wait<dynamic>([
+                                        results = await Future.wait<dynamic>(<
+                                          Future<dynamic>
+                                        >[
                                           dataHasChanges
                                               ? _submitSalonData(context)
                                               : Future<String?>.value(null),

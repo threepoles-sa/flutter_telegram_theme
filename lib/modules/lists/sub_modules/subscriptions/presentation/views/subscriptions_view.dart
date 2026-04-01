@@ -17,7 +17,7 @@ class SubscriptionsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: kLinearGradientDecoration,
+    decoration: linearGradientDecoration(context),
     child: Scaffold(
       appBar: AppBar(
         title: Text(

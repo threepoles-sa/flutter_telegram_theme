@@ -121,7 +121,7 @@ class _RegisterViewState extends State<RegisterView> {
     final StackRouter appRouter = context.appRouter;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         body: BlocProvider<RegisterCubit>(
           create: (BuildContext context) => RegisterCubit(

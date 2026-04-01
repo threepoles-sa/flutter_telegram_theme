@@ -127,6 +127,13 @@ class PurchasesQuickFilter extends StatelessWidget {
     child: BlocBuilder<PurchasesManagementCubit, PurchasesManagementState>(
       builder: (BuildContext context, PurchasesManagementState state) {
         final QuickDateFilter? quickMatch = _matchQuickFilter(state.filterData);
+        final ThemeData theme = Theme.of(context);
+        final ChipThemeData chipTheme = ChipTheme.of(context);
+        final bool isAllSelected = quickMatch == QuickDateFilter.all;
+        final Color allIconColor = isAllSelected
+            ? (chipTheme.secondaryLabelStyle?.color ??
+                  theme.colorScheme.onPrimary)
+            : (chipTheme.labelStyle?.color ?? theme.colorScheme.onSurface);
 
         return Row(
           spacing: 8,
@@ -136,8 +143,9 @@ class PurchasesQuickFilter extends StatelessWidget {
                 AppStrings.listFilledIcon,
                 width: 18,
                 height: 18,
+                colorFilter: ColorFilter.mode(allIconColor, BlendMode.srcIn),
               ),
-              selected: quickMatch == QuickDateFilter.all,
+              selected: isAllSelected,
               onSelected: (bool selected) {
                 if (selected) {
                   final PurchaseDataFilter newFilter = state.filterData

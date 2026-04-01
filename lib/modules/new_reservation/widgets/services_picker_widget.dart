@@ -72,6 +72,7 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget>
           previous.foundedServicesPackages != current.foundedServicesPackages ||
           previous.servicesPageIndex != current.servicesPageIndex,
       builder: (BuildContext context, NewReservationState state) {
+        final AppColors appColors = Theme.of(context).extension<AppColors>()!;
         final bool isLoading = state.requestStatus.isLoading;
         final List<Service> selectedService = state.selectedServices.toList();
         final List<ServicesPackage> selectedServicesPackages = state
@@ -123,7 +124,7 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget>
                 labelWidget: Text(
                   LocaleKeys.search_by_service_or_package_name.tr(),
                   style: textTheme.bodyLarge?.copyWith(
-                    color: kDarkWhiteColor400,
+                    color: appColors.onSurfaceTertiary,
                     fontSize: 17,
                   ),
                 ),
@@ -138,9 +139,9 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget>
                           );
                           searchController.clear();
                         },
-                        icon: const Icon(Icons.close, color: kBlackColor),
+                        icon: Icon(Icons.close, color: appColors.onSurface),
                       )
-                    : const Icon(Icons.search, color: kBlackColor),
+                    : Icon(Icons.search, color: appColors.onSurface),
               ),
             ),
 

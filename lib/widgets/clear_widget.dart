@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 class ClearWidget extends StatelessWidget {
   final double iconSize;
@@ -16,16 +16,16 @@ class ClearWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onPressed,
-        child: Container(
-          padding: EdgeInsets.all(iconPadding),
-          margin: EdgeInsets.zero,
-          child: Icon(
-            Icons.clear,
-            color: kDarkWhiteColor500,
-            size: iconSize,
-          ),
-        ),
-      );
+    behavior: HitTestBehavior.opaque,
+    onTap: onPressed,
+    child: Container(
+      padding: EdgeInsets.all(iconPadding),
+      margin: EdgeInsets.zero,
+      child: Icon(
+        Icons.clear,
+        color: context.appColors.onSurfaceHint,
+        size: iconSize,
+      ),
+    ),
+  );
 }

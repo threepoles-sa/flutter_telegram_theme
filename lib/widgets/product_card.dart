@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/data/models/product.dart';
+import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 /// The [ProductCard] widget represents a product card of purchased products.
@@ -27,8 +27,9 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme appTextTheme = context.textTheme;
-    final TextStyle? smallTitleStyle =
-        appTextTheme.titleSmall?.copyWith(color: kGrayColor);
+    final TextStyle? smallTitleStyle = appTextTheme.titleSmall?.copyWith(
+      color: context.appColors.onSurfaceTertiary,
+    );
 
     return CustomListTile(
       selectable: false,
@@ -39,10 +40,7 @@ class ProductCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Text(
-            product.name,
-            style: appTextTheme.titleMedium,
-          ),
+          Text(product.name, style: appTextTheme.titleMedium),
           Text.rich(
             TextSpan(
               children: <InlineSpan>[
@@ -74,16 +72,17 @@ class ProductCard extends StatelessWidget {
             onTap: onRemove,
             child: onRemove == null
                 ? kEmptyIcon
-                : const Icon(
+                : Icon(
                     Icons.delete_outline,
-                    color: kDarkWhiteColor400,
+                    color: context.appColors.onSurfaceSecondary,
                   ),
           ),
           MoneyText(
             currency: currency,
             value: product.totalCost,
-            valueStyle:
-                appTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            valueStyle: appTextTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),

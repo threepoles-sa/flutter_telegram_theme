@@ -13,6 +13,8 @@ import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/core/services/image_compression_service.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -793,12 +795,24 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                                           vertical: 6,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: kWhiteColor100,
+                                          color: context
+                                                .appColors
+                                                .surfaceContainerHigh,
                                           borderRadius: BorderRadius.circular(
                                             20,
                                           ),
                                         ),
-                                        child: Text(service.name),
+                                        child: Text(
+                                            service.name,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                  color: context
+                                                      .appColors
+                                                      .onSurface,
+                                                ),
+                                          ),
                                       ),
                                     )
                                     .toList(),
@@ -1018,7 +1032,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               child: MoneyText(
                                 currency: widget.currency,
                                 value: null,
-                                currencyStyle: textTheme.headlineLarge,
+                                currencyStyle: context.appTextStyles.button,
                               ),
                             ),
                             enabled: !disabled,
@@ -1299,7 +1313,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               child: MoneyText(
                                 currency: widget.currency,
                                 value: null,
-                                currencyStyle: textTheme.headlineLarge,
+                                currencyStyle: context.appTextStyles.button,
                               ),
                             ),
                             enabled: !disabled,
@@ -1395,10 +1409,15 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: kWhiteColor100,
+                                  color: context.appColors.surfaceContainerHigh,
                                   borderRadius: BorderRadius.circular(20),
                                 ),
-                                child: Text(service.name),
+                                child: Text(
+                                  service.name,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: context.appColors.onSurface,
+                                  ),
+                                ),
                               ),
                             )
                             .toList(),

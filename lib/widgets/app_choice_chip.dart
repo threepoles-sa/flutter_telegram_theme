@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 /// A lightweight, animated choice chip that animates radius, colors, and size
 /// when selected / disabled. It respects the surrounding `ChipTheme` for
@@ -44,15 +44,14 @@ class AppChoiceChip extends StatelessWidget {
 
     // Resolve background color using provided overrides, chip theme, or sensible defaults
     final Color resolvedBackground = disabled
-        ? (this.disabledColor ??
+        ? (disabledColor ??
               chipTheme.disabledColor ??
-              chipTheme.backgroundColor ??
-              Colors.grey.shade300)
+              context.appColors.disabledBackground)
         : selected
-        ? (this.selectedColor ??
+        ? (selectedColor ??
               chipTheme.selectedColor ??
               Theme.of(context).colorScheme.primary)
-        : (this.backgroundColor ??
+        : (backgroundColor ??
               chipTheme.backgroundColor ??
               Theme.of(context).colorScheme.surface);
 
@@ -72,7 +71,7 @@ class AppChoiceChip extends StatelessWidget {
     );
 
     // Compute a square icon box size based on the resolved label font size.
-    final double _iconBoxSize =
+    final double iconBoxSize =
         (labelStyle.fontSize ??
             Theme.of(context).textTheme.bodyMedium?.fontSize ??
             14.0) *
@@ -121,7 +120,7 @@ class AppChoiceChip extends StatelessWidget {
                           size: labelStyle.fontSize,
                         ),
                         child: SizedBox.square(
-                          dimension: _iconBoxSize,
+                          dimension: iconBoxSize,
                           child: Center(child: icon!),
                         ),
                       ),

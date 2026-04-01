@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_model.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -67,34 +68,34 @@ class SubscriptionStatusBadge extends StatelessWidget {
   }
 
   Color _backgroundColor(BuildContext context) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     switch (status) {
       case SubscriptionStatus.active:
-        return Colors.green.shade50;
+        return context.appColors.successIndicatorContainer;
       case SubscriptionStatus.cancelled:
-        return colorScheme.error.withValues(alpha: 0.1);
+        return context.appColors.errorContainer;
       case SubscriptionStatus.expired:
-        return Colors.orange.shade50;
+        return context.appColors.warningContainer;
       case SubscriptionStatus.pending:
-        return Colors.amber.shade50;
+        return context.appColors.timelineStatusBackground.withValues(
+          alpha: 0.15,
+        );
       case SubscriptionStatus.inactive:
-        return Colors.grey.shade100;
+        return context.appColors.surfaceContainerHigh;
     }
   }
 
   Color _foregroundColor(BuildContext context) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     switch (status) {
       case SubscriptionStatus.active:
-        return Colors.green.shade700;
+        return context.appColors.statusSuccess;
       case SubscriptionStatus.cancelled:
-        return colorScheme.error;
+        return context.appColors.error;
       case SubscriptionStatus.expired:
-        return Colors.orange.shade700;
+        return context.appColors.warning;
       case SubscriptionStatus.pending:
-        return Colors.amber.shade800;
+        return context.appColors.warning;
       case SubscriptionStatus.inactive:
-        return Colors.grey.shade600;
+        return context.appColors.onSurfaceVariant;
     }
   }
 }

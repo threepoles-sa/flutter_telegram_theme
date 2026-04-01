@@ -20,21 +20,23 @@ import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_bulk_editing/services_bulk_editing_view.dart';
-import 'package:sharik_app_core/data/models/permission.dart';
-import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/premium_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_excel_import/services_excel_import_sheet.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/premium_overlay.dart';
+import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -49,8 +51,6 @@ import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
-import 'package:salon_template/widgets/animated_switch.dart';
-import 'package:salon_template/widgets/underline_tab.dart';
 import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';
 import 'package:salon_template/core/refresh/stale_key.dart';
 
@@ -114,10 +114,15 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
 
   Widget reorderLines(int index) => ReorderableDragStartListener(
     index: index,
-    child: const Padding(
-      padding: EdgeInsetsDirectional.only(start: 12),
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(start: 12),
       child: Center(
-        child: Icon(Icons.drag_handle_rounded, color: kBlackColor900),
+        child: Builder(
+          builder: (BuildContext context) => Icon(
+            Icons.drag_handle_rounded,
+            color: context.appColors.dragHandle,
+          ),
+        ),
       ),
     ),
   );
@@ -145,15 +150,17 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     double width = 80,
     double height = 20,
     BorderRadius radius = const BorderRadius.all(Radius.circular(6)),
-  }) => Shimmer.fromColors(
-    baseColor: kBlackColor,
-    highlightColor: Colors.white,
-    child: Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: kWhiteColor.withOpacity(0.04),
-        borderRadius: radius,
+  }) => Builder(
+    builder: (BuildContext context) => Shimmer.fromColors(
+      baseColor: context.appColors.surface,
+      highlightColor: context.appColors.onSurface,
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: context.appColors.onSurface.withOpacity(0.04),
+          borderRadius: radius,
+        ),
       ),
     ),
   );
@@ -195,7 +202,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     );
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: MultiBlocProvider(
         providers: <BlocProvider>[
           BlocProvider<ServicesManagementCubit>(
@@ -622,7 +629,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                     ),
                                   ),
                                   Expanded(
-                                    child: ElevatedButton(
+                                    child: IndicatorButton(
+                                    isLoading: false,
                                       onPressed: () async {
                                         // Analytics: add button click
                                         _eventSender?.addEvent(
@@ -685,21 +693,12 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                           }
                                         }
                                       },
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 8,
-                                        ),
-                                        child: Text(
+                                      text: 
                                           isServicesTab
                                               ? LocaleKeys.add_new_service.tr()
                                               : LocaleKeys
                                                     .add_new_services_package
                                                     .tr(),
-                                          style: textTheme.titleMedium
-                                              ?.copyWith(color: kWhiteColor),
-                                        ),
-                                      ),
                                     ),
                                   ),
                                 ],

@@ -104,8 +104,8 @@ class ReservationCard extends StatelessWidget {
       referenceTime: currentSalonTime,
     );
 
-    const TextStyle servicesTextStyle = TextStyle(
-      color: kDarkWhiteColor500,
+    final TextStyle servicesTextStyle = TextStyle(
+      color: context.appColors.onSurfaceTertiary,
       fontSize: 11,
       fontWeight: FontWeight.normal,
     );
@@ -113,7 +113,7 @@ class ReservationCard extends StatelessWidget {
     final Widget separator = Container(
       width: 2,
       height: 20,
-      color: isReservationInNextDays ? kPrimaryColorAlt : kWhiteColor,
+      color: isReservationInNextDays ? context.appColors.primaryContainer : context.appColors.surface,
     );
 
     return GestureDetector(
@@ -121,8 +121,8 @@ class ReservationCard extends StatelessWidget {
       // Note: Using Container instead of AnimatedContainer because
       child: Container(
         padding: const EdgeInsets.all(18),
-        decoration: const BoxDecoration(
-          color: kWhiteColor,
+        decoration: BoxDecoration(
+          color: context.appColors.surface,
           borderRadius: radius,
         ),
         foregroundDecoration: BoxDecoration(
@@ -132,8 +132,8 @@ class ReservationCard extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: isSelected
-                  ? <Color>[kPrimaryColor, kPrimaryColor]
-                  : <Color>[kPrimaryColor, kPrimaryColor200],
+                  ? <Color>[context.appColors.primary, context.appColors.primary]
+                  : <Color>[context.appColors.primary, context.appColors.primary.withOpacity(0.6)],
             ),
             // Thicker border when selected
             width: isSelected ? 2 : 1,
@@ -165,7 +165,7 @@ class ReservationCard extends StatelessWidget {
                                     ? BoxDecoration(
                                         color: isReservationInNextDays
                                             ? kTransparent
-                                            : kPrimaryColorAlt,
+                                            : context.appColors.primaryContainer,
                                         borderRadius: const BorderRadius.only(
                                           topLeft: Radius.circular(8),
                                           topRight: Radius.circular(0),
@@ -174,14 +174,14 @@ class ReservationCard extends StatelessWidget {
                                         ),
 
                                         border: Border.all(
-                                          color: kPrimaryColorAlt,
+                                          color: context.appColors.primaryContainer,
                                           width: 1,
                                         ),
                                       )
                                     : BoxDecoration(
                                         color: isReservationInNextDays
                                             ? kTransparent
-                                            : kPrimaryColorAlt,
+                                            : context.appColors.primaryContainer,
                                         borderRadius: const BorderRadius.only(
                                           topLeft: Radius.circular(0),
                                           topRight: Radius.circular(8),
@@ -189,17 +189,17 @@ class ReservationCard extends StatelessWidget {
                                           bottomRight: Radius.circular(8),
                                         ),
                                         border: Border.all(
-                                          color: kPrimaryColorAlt,
+                                          color: context.appColors.primaryContainer,
                                           width: 1,
                                         ),
                                       )
                               : BoxDecoration(
                                   color: isReservationInNextDays
                                       ? kTransparent
-                                      : kPrimaryColorAlt,
+                                      : context.appColors.primaryContainer,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
-                                    color: kPrimaryColorAlt,
+                                    color: context.appColors.primaryContainer,
                                     width: 1,
                                   ),
                                 ),
@@ -208,10 +208,10 @@ class ReservationCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: <Widget>[
                               if (requestState.isFailure)
-                                const Icon(
+                                Icon(
                                   Icons.error_outline_rounded,
                                   size: 30,
-                                  color: kOrangeColor,
+                                  color: context.appColors.warning,
                                 )
                               else ...<Widget>[
                                 Text(
@@ -274,7 +274,7 @@ class ReservationCard extends StatelessWidget {
                                   horizontal: 10,
                                 ),
                                 decoration: isLtr
-                                    ? const BoxDecoration(
+                                    ? BoxDecoration(
                                         // color: kPrimaryColor.withValues(alpha: 0.25),
                                         borderRadius: BorderRadius.only(
                                           topLeft: Radius.circular(0),
@@ -284,20 +284,20 @@ class ReservationCard extends StatelessWidget {
                                         ),
                                         border: Border(
                                           bottom: BorderSide(
-                                            color: kPrimaryColorAlt,
+                                            color: context.appColors.primaryContainer,
                                             width: 1,
                                           ),
                                           top: BorderSide(
-                                            color: kPrimaryColorAlt,
+                                            color: context.appColors.primaryContainer,
                                             width: 1,
                                           ),
-                                          right: BorderSide(
-                                            color: kPrimaryColorAlt,
+                                           right: BorderSide(
+                                            color: context.appColors.primaryContainer,
                                             width: 1,
                                           ),
                                         ),
                                       )
-                                    : const BoxDecoration(
+                                    : BoxDecoration(
                                         // color: kPrimaryColor.withValues(alpha: 0.25),
                                         borderRadius: BorderRadius.only(
                                           topLeft: Radius.circular(8),
@@ -307,15 +307,15 @@ class ReservationCard extends StatelessWidget {
                                         ),
                                         border: Border(
                                           bottom: BorderSide(
-                                            color: kPrimaryColorAlt,
+                                            color: context.appColors.primaryContainer,
                                             width: 1,
                                           ),
                                           top: BorderSide(
-                                            color: kPrimaryColorAlt,
+                                            color: context.appColors.primaryContainer,
                                             width: 1,
                                           ),
                                           left: BorderSide(
-                                            color: kPrimaryColorAlt,
+                                            color: context.appColors.primaryContainer,
                                             width: 1,
                                           ),
                                         ),
@@ -386,15 +386,15 @@ class ReservationCard extends StatelessWidget {
                                     ),
                                     child: TextButton.icon(
                                       onPressed: onPress,
-                                      icon: const Icon(
+                                      icon: Icon(
                                         Icons.refresh_rounded,
                                         size: 16,
-                                        color: kOrangeColor,
+                                        color: context.appColors.warning,
                                       ),
                                       label: Text(
                                         LocaleKeys.retry.tr(),
                                         style: textTheme.labelSmall?.copyWith(
-                                          color: kOrangeColor,
+                                          color: context.appColors.warning,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -407,7 +407,7 @@ class ReservationCard extends StatelessWidget {
                                         tapTargetSize:
                                             MaterialTapTargetSize.shrinkWrap,
                                         visualDensity: VisualDensity.compact,
-                                        foregroundColor: kOrangeColor,
+                                        foregroundColor: context.appColors.warning,
                                       ),
                                     ),
                                   )
@@ -443,7 +443,7 @@ class ReservationCard extends StatelessWidget {
                                         height: 8,
                                         decoration: BoxDecoration(
                                           color: requestState.isFailure
-                                              ? kOrangeColor
+                                              ? context.appColors.warning
                                               : badgeColor,
                                           shape: BoxShape.circle,
                                         ),
@@ -466,7 +466,7 @@ class ReservationCard extends StatelessWidget {
                 // Client Image
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: kWhiteColor100,
+                  backgroundColor: context.appColors.surfaceContainer,
                   backgroundImage: reservation.client?.avatarUrl.isBlank ?? true
                       ? kPersonPlaceholder.image
                       : CachedNetworkImageProvider(
@@ -510,7 +510,7 @@ class ReservationCard extends StatelessWidget {
                   padding: horizontalPadding,
                   child: CircleAvatar(
                     radius: 22,
-                    backgroundColor: kWhiteColor100,
+                    backgroundColor: context.appColors.surfaceContainer,
                     backgroundImage: specialist.imgUrl.isBlank
                         ? kPersonPlaceholder.image
                         : CachedNetworkImageProvider(specialist.imgUrl!),
@@ -528,7 +528,7 @@ class ReservationCard extends StatelessWidget {
     if (reservation.client == null) {
       return Text(
         LocaleKeys.no_client_data.tr(),
-        style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor400),
+        style: textTheme.bodyMedium?.copyWith(color: context.appColors.onSurfaceTertiary),
       );
     }
 
@@ -542,7 +542,7 @@ class ReservationCard extends StatelessWidget {
         if (reservation.client?.phoneNumber.isNotBlank ?? false)
           Text(
             reservation.client?.fullPhoneNumber.formatPhoneNumber ?? '',
-            style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor400),
+            style: textTheme.bodyMedium?.copyWith(color: context.appColors.onSurfaceTertiary),
             textDirection: TextDirection.ltr,
           ),
       ],
@@ -564,7 +564,7 @@ class ReservationCard extends StatelessWidget {
                 (AbstractService service) => Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: kWhiteColor100,
+                    color: context.appColors.surfaceContainer,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Center(
@@ -577,7 +577,7 @@ class ReservationCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(50),
-              border: Border.all(color: kWhiteColor100, width: 1),
+              border: Border.all(color: context.appColors.surfaceContainer, width: 1),
             ),
             child: Text('+$remainingItemCount', style: servicesTextStyle),
           ),
@@ -589,7 +589,7 @@ class ReservationCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(50),
-        border: Border.all(color: kWhiteColor100, width: 1),
+        border: Border.all(color: context.appColors.surfaceContainer, width: 1),
       ),
       child: Text(
         LocaleKeys.no_services_selected.tr(),

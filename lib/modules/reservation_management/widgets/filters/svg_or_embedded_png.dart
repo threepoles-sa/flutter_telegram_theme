@@ -8,11 +8,13 @@ class SvgOrEmbeddedPng extends StatelessWidget {
   final String assetPath;
   final double? width;
   final double? height;
+  final Color? color;
 
   const SvgOrEmbeddedPng({
     required this.assetPath,
     this.width,
     this.height,
+    this.color,
     super.key,
   });
 
@@ -21,34 +23,44 @@ class SvgOrEmbeddedPng extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<String>(
-    future: DefaultAssetBundle.of(context).loadString(assetPath),
-    builder: (BuildContext context, AsyncSnapshot<String> snapshot) {
-      if (snapshot.hasData) {
-        final String data = snapshot.data!;
-        final RegExpMatch? match = _embeddedPngRegex.firstMatch(data);
+  Widget build(BuildContext context) {
+    final Color? effectiveColor = color ?? IconTheme.of(context).color;
+    final ColorFilter? effectiveColorFilter = effectiveColor == null
+        ? null
+        : ColorFilter.mode(effectiveColor, BlendMode.srcIn);
 
-        if (match != null) {
-          final Uint8List bytes = base64Decode(match.group(1)!);
-          return Image.memory(
-            bytes,
-            width: width,
-            height: height,
-            fit: BoxFit.contain,
-          );
+    return FutureBuilder<String>(
+      future: DefaultAssetBundle.of(context).loadString(assetPath),
+      builder: (BuildContext context, AsyncSnapshot<String> snapshot) {
+        if (snapshot.hasData) {
+          final String data = snapshot.data!;
+          final RegExpMatch? match = _embeddedPngRegex.firstMatch(data);
+
+          if (match != null) {
+            final Uint8List bytes = base64Decode(match.group(1)!);
+            return Image.memory(
+              bytes,
+              width: width,
+              height: height,
+              fit: BoxFit.contain,
+              color: effectiveColor,
+              colorBlendMode: effectiveColor == null ? null : BlendMode.srcIn,
+            );
+          }
         }
-      }
 
-      if (snapshot.hasError) {
-        return const SizedBox.shrink();
-      }
+        if (snapshot.hasError) {
+          return const SizedBox.shrink();
+        }
 
-      return SvgPicture.asset(
-        assetPath,
-        width: width,
-        height: height,
-        fit: BoxFit.contain,
-      );
-    },
-  );
+        return SvgPicture.asset(
+          assetPath,
+          width: width,
+          height: height,
+          fit: BoxFit.contain,
+          colorFilter: effectiveColorFilter,
+        );
+      },
+    );
+  }
 }

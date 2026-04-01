@@ -134,6 +134,7 @@ dependencies:
   fluentui_system_icons: ^1.1.273
   iconsax_plus: ^1.0.0
   external_app_launcher: ^4.0.3
+  circular_theme_reveal: ^1.0.1
 
   # Networking Libraries
   dio: ^5.7.0

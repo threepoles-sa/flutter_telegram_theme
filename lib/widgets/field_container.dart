@@ -36,10 +36,14 @@ class FieldContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color borderColor = hasError ? kRedColor : kWhiteColor200;
+    final Color borderColor = hasError
+        ? context.appColors.error
+        : context.appColors.outline;
     final Color background = isDisabled
-        ? kBlackColor750
-        : (hasError ? kRedColor.withAlpha(20) : kInputBackgroundColor);
+        ? context.appColors.disabledBackground
+        : (hasError
+              ? context.appColors.errorContainer
+              : context.appColors.surfaceContainer);
 
     return Column(
       spacing: 12,
@@ -49,7 +53,7 @@ class FieldContainer extends StatelessWidget {
         Text(
           isFrom ? LocaleKeys.from.tr() : LocaleKeys.to.tr(),
           style: context.textTheme.titleSmall?.copyWith(
-            color: kDarkWhiteColor500,
+            color: context.appColors.onSurfaceSecondary,
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -78,7 +82,7 @@ class FieldContainer extends StatelessWidget {
                 child: Text(
                   text,
                   style: context.textTheme.titleSmall?.copyWith(
-                    color: kBlackColor900,
+                    color: context.appColors.onSurface,
                     fontWeight: FontWeight.w400,
                   ),
                 ),

@@ -150,7 +150,7 @@ class _CreatePostViewContentState extends State<_CreatePostViewContent> {
     final ColorScheme colorScheme = theme.colorScheme;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.create_post_title.tr()),
