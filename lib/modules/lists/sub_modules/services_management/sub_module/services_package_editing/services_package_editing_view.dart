@@ -541,7 +541,7 @@ class _ServicesPackageEditingViewState
                                                 ),
                                             labelWidget: RichText(
                                               text: TextSpan(
-                                                text: LocaleKeys.package_time
+                                                text: LocaleKeys.package_duration
                                                     .tr(),
                                                 style: textTheme.bodyLarge
                                                     ?.copyWith(
@@ -573,7 +573,7 @@ class _ServicesPackageEditingViewState
                                                   await DateTimeHelper.durationDialogPicker(
                                                     context: context,
                                                     title: LocaleKeys
-                                                        .service_time
+                                                        .package_duration
                                                         .tr(),
                                                     initialDuration:
                                                         state.duration,

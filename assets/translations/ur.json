@@ -1786,5 +1786,7 @@
   "no_data_in_file": "فائل میں کوئی ڈیٹا نہیں ملا",
   "imported_services_preview": "درآمد کی گئی خدمات",
   "add_services_count": "{} خدمات شامل کریں",
-  "select_column": "کالم منتخب کریں"
+  "select_column": "کالم منتخب کریں",
+  "service_duration": "سروس کی مدت",
+  "package_duration": "پیکیج کی مدت"
 }

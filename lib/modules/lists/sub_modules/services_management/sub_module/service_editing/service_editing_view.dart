@@ -475,7 +475,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         ),
                                         labelWidget: RichText(
                                           text: TextSpan(
-                                            text: LocaleKeys.service_time.tr(),
+                                            text: LocaleKeys.service_duration.tr(),
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
                                                   color: kBlackColor900,
@@ -503,7 +503,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                           final Duration? pickedDuration =
                                               await DateTimeHelper.durationDialogPicker(
                                                 context: context,
-                                                title: LocaleKeys.service_time
+                                                title: LocaleKeys.service_duration
                                                     .tr(),
                                                 initialDuration: state.duration,
                                               );

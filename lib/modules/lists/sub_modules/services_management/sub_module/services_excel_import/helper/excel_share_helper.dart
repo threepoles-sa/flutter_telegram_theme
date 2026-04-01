@@ -127,7 +127,7 @@ class ExcelShareHelper {
         'sheetName': LocaleKeys.services.tr(),
         'nameHeader': LocaleKeys.name.tr(),
         'descriptionHeader': LocaleKeys.service_description.tr(),
-        'durationHeader': LocaleKeys.service_time.tr(),
+        'durationHeader': LocaleKeys.service_duration.tr(),
         'priceHeader': LocaleKeys.price.tr(),
         'rows': services.map(_serializeService).toList(),
       };
@@ -140,8 +140,8 @@ class ExcelShareHelper {
     'servicesSheetName': LocaleKeys.services.tr(),
     'packageHeader': LocaleKeys.package.tr(),
     'nameHeader': LocaleKeys.name.tr(),
-    'descriptionHeader': LocaleKeys.service_description.tr(),
-    'durationHeader': LocaleKeys.service_time.tr(),
+    'descriptionHeader': LocaleKeys.package_description.tr(),
+    'durationHeader': LocaleKeys.package_duration.tr(),
     'priceHeader': LocaleKeys.price.tr(),
     'rows': packages.map(_serializePackage).toList(),
   };

@@ -387,6 +387,8 @@ abstract class  LocaleKeys {
   static const enter_total_group_services_price = 'enter_total_group_services_price';
   static const package_time = 'package_time';
   static const package_description = 'package_description';
+  static const service_duration = 'service_duration';
+  static const package_duration = 'package_duration';
   static const services_package_created_successfully = 'services_package_created_successfully';
   static const service_created_successfully = 'service_created_successfully';
   static const you_should_complete_new_package_info = 'you_should_complete_new_package_info';

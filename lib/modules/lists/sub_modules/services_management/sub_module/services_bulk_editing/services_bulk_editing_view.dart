@@ -688,7 +688,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                           child: Text(
-                            '${LocaleKeys.service_time.tr()}: ${_formatDurationValue(service.duration)}',
+                            '${LocaleKeys.service_duration.tr()}: ${_formatDurationValue(service.duration)}',
                             style: textTheme.bodySmall?.copyWith(
                               color: kDarkWhiteColor500,
                             ),
@@ -753,7 +753,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                           Padding(
                             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                             child: Text(
-                              '${LocaleKeys.service_time.tr()}: ${_formatDurationValue(servicesPackage.duration)}',
+                              '${LocaleKeys.package_duration.tr()}: ${_formatDurationValue(servicesPackage.duration)}',
                               style: textTheme.bodySmall?.copyWith(
                                 color: kDarkWhiteColor500,
                               ),
@@ -927,7 +927,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             ),
                             labelWidget: RichText(
                               text: TextSpan(
-                                text: LocaleKeys.service_time.tr(),
+                                text: LocaleKeys.service_duration.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
                                 ),
@@ -955,7 +955,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               final Duration? pickedDuration =
                                   await DateTimeHelper.durationDialogPicker(
                                     context: context,
-                                    title: LocaleKeys.service_time.tr(),
+                                    title: LocaleKeys.service_duration.tr(),
                                     initialDuration: service.duration,
                                   );
 
@@ -1208,7 +1208,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             ),
                             labelWidget: RichText(
                               text: TextSpan(
-                                text: LocaleKeys.package_time.tr(),
+                                text: LocaleKeys.package_duration.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
                                 ),
@@ -1236,7 +1236,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               final Duration? pickedDuration =
                                   await DateTimeHelper.durationDialogPicker(
                                     context: context,
-                                    title: LocaleKeys.service_time.tr(),
+                                    title: LocaleKeys.package_duration.tr(),
                                     initialDuration: servicesPackage.duration,
                                   );
 

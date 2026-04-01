@@ -1846,5 +1846,7 @@
   "no_data_in_file": "No data found in file",
   "imported_services_preview": "Imported Services",
   "add_services_count": "Add {} Services",
-  "select_column": "Select column"
+  "select_column": "Select column",
+  "service_duration": "Service Duration",
+  "package_duration": "Package Duration"
 }

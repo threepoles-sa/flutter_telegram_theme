@@ -1786,5 +1786,7 @@
   "no_data_in_file": "Aucune donnée trouvée dans le fichier",
   "imported_services_preview": "Services importés",
   "add_services_count": "Ajouter {} services",
-  "select_column": "Sélectionner une colonne"
+  "select_column": "Sélectionner une colonne",
+  "service_duration": "Durée du service",
+  "package_duration": "Durée du forfait"
 }

@@ -324,7 +324,7 @@ class _MapStep extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       _ColumnDropdown(
-                        label: LocaleKeys.service_time.tr(),
+                        label: LocaleKeys.service_duration.tr(),
                         value: state.durationColumnIndex,
                         items: optionalColumnItems,
                         onChanged: cubit.setDurationColumn,
@@ -527,11 +527,11 @@ class _PreviewTable extends StatelessWidget {
                 isHeader: true,
               ),
               _tableCell(
-                LocaleKeys.service_description.tr(),
+                LocaleKeys.package_description.tr(),
                 textTheme,
                 isHeader: true,
               ),
-              _tableCell(LocaleKeys.service_time.tr(), textTheme, isHeader: true),
+              _tableCell(LocaleKeys.package_duration.tr(), textTheme, isHeader: true),
               _tableCell(
                 LocaleKeys.price_column.tr(),
                 textTheme,

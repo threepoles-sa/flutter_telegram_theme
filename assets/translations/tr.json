@@ -1783,5 +1783,7 @@
   "no_data_in_file": "Dosyada veri bulunamadı",
   "imported_services_preview": "İçe Aktarılan Hizmetler",
   "add_services_count": "{} Hizmet Ekle",
-  "select_column": "Sütun Seç"
+  "select_column": "Sütun Seç",
+  "service_duration": "Hizmet Süresi",
+  "package_duration": "Paket Süresi"
 }

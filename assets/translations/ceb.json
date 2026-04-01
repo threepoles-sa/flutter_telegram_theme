@@ -1784,5 +1784,7 @@
   "no_data_in_file": "Walay data sa file",
   "imported_services_preview": "Mga Na-import nga Serbisyo",
   "add_services_count": "Idugang ang {} Serbisyo",
-  "select_column": "Pilia ang Kolum"
+  "select_column": "Pilia ang Kolum",
+  "service_duration": "Gidugayon sa Serbisyo",
+  "package_duration": "Gidugayon sa Pakete"
 }
