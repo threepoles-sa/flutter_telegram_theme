@@ -69,6 +69,9 @@ abstract class LocaleKeys {
   static const detail = 'detail';
   static const date = 'date';
   static const duration = 'duration';
+  static const service_time = 'service_time';
+  static const service_description = 'service_description';
+  static const description_max_length = 'description_max_length';
   static const favorite = 'favorite';
   static const from = 'from';
   static const general = 'general';
@@ -101,6 +104,8 @@ abstract class LocaleKeys {
   static const previous = 'previous';
   static const phone_number = 'phone_number';
   static const remove = 'remove';
+  static const confirm_imported_packages = 'confirm_imported_packages';
+  static const confirm_imported_services = 'confirm_imported_services';
   static const service = 'service';
   static const the_services = 'the_services';
   static const services = 'services';
@@ -269,12 +274,10 @@ abstract class LocaleKeys {
   static const the_specialist = 'the_specialist';
   static const message = 'message';
   static const fail_to_book_an_appointment = 'fail_to_book_an_appointment';
-  static const you_have_to_add_at_least_service =
-      'you_have_to_add_at_least_service';
-  static const you_have_to_add_at_least_specialist =
-      'you_have_to_add_at_least_specialist';
-  static const this_place_doesnt_have_opening_hours =
-      'this_place_doesnt_have_opening_hours';
+  static const you_have_to_add_at_least_service = 'you_have_to_add_at_least_service';
+  static const you_have_to_add_at_least_service_to_package = 'you_have_to_add_at_least_service_to_package';
+  static const you_have_to_add_at_least_specialist = 'you_have_to_add_at_least_specialist';
+  static const this_place_doesnt_have_opening_hours = 'this_place_doesnt_have_opening_hours';
   static const successfully_confirmed = 'successfully_confirmed';
   static const choose_service = 'choose_service';
   static const created_at = 'created_at';
@@ -406,10 +409,12 @@ abstract class LocaleKeys {
   static const edit_services_package = 'edit_services_package';
   static const enter_ar_package_name = 'enter_ar_package_name';
   static const enter_en_package_name = 'enter_en_package_name';
-  static const enter_total_group_services_price =
-      'enter_total_group_services_price';
-  static const services_package_created_successfully =
-      'services_package_created_successfully';
+  static const enter_total_group_services_price = 'enter_total_group_services_price';
+  static const package_time = 'package_time';
+  static const package_description = 'package_description';
+  static const service_duration = 'service_duration';
+  static const package_duration = 'package_duration';
+  static const services_package_created_successfully = 'services_package_created_successfully';
   static const service_created_successfully = 'service_created_successfully';
   static const you_should_complete_new_package_info =
       'you_should_complete_new_package_info';
@@ -2093,6 +2098,25 @@ abstract class LocaleKeys {
   static const edit_services_and_packages = 'edit_services_and_packages';
   static const edit_all = 'edit_all';
   static const bulk_edit = 'bulk_edit';
-  static const bulk_edit_services_and_packages =
-      'bulk_edit_services_and_packages';
+  static const bulk_edit_services_and_packages = 'bulk_edit_services_and_packages';
+  static const import_from_excel = 'import_from_excel';
+  static const export_to_excel = 'export_to_excel';
+  static const export = 'export';
+  static const import = 'import';
+  static const export_services = 'export_services';
+  static const import_services = 'import_services';
+  static const export_packages = 'export_packages';
+  static const import_packages = 'import_packages';
+  static const tap_to_select_excel_file = 'tap_to_select_excel_file';
+  static const tap_or_drag_to_select_excel_file = 'tap_or_drag_to_select_excel_file';
+  static const column_mapping = 'column_mapping';
+  static const name_column = 'name_column';
+  static const price_column = 'price_column';
+  static const start_from_row = 'start_from_row';
+  static const invalid_excel_file = 'invalid_excel_file';
+  static const no_data_in_file = 'no_data_in_file';
+  static const imported_services_preview = 'imported_services_preview';
+  static const add_services_count = 'add_services_count';
+  static const select_column = 'select_column';
+
 }

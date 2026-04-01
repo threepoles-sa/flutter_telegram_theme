@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -8,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geocoding_platform_interface/src/models/placemark.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -16,6 +16,7 @@ import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/dialog_helper.dart';
+import 'package:salon_template/models/place_result.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -161,12 +162,11 @@ class SalonDataCardState extends State<SalonDataCard> {
                     ),
                   ),
 
-                  // ── 4. Location picker (mobile/desktop only) ────────────
-                  if (!kIsWeb)
-                    const Padding(
-                      padding: itemPadding,
-                      child: _SalonLocationPicker(),
-                    ),
+                  // ── 4. Location picker ───────────────────────────────────
+                  const Padding(
+                    padding: itemPadding,
+                    child: _SalonLocationPicker(),
+                  ),
 
                   // // ── 4b. City / Neighborhood pickers ────────────────────
                   // if (!kIsWeb)
@@ -284,43 +284,48 @@ class _SalonLocationPicker extends StatelessWidget {
   const _SalonLocationPicker();
 
   @override
-  Widget build(BuildContext context) {
-    final StackRouter appRouter = context.appRouter;
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<AccountInformationCubit, AccountInformationState>(
+    buildWhen: (AccountInformationState prev, AccountInformationState curr) =>
+        prev.placeGeometry != curr.placeGeometry ||
+        prev.placemark != curr.placemark ||
+        prev.salon != curr.salon ||
+        prev.requestStatus != curr.requestStatus,
+    builder: (BuildContext context, AccountInformationState state) =>
+        GestureDetector(
+          onTap: () async {
+            if (state.requestStatus.isLoading) return;
+            final PlaceGeometry placeGeometry =
+                state.placeGeometry ??
+                state.salon?.placeGeometry ??
+                PlaceGeometry(
+                  geohash: '',
+                  latitude: 24.774265,
+                  longitude: 46.738586,
+                );
+            final PlaceResult? result = await context.appRouter
+                .push<PlaceResult>(
+                  PlacePickerRoute(initialPosition: placeGeometry.getLatLng),
+                );
 
-    return BlocBuilder<AccountInformationCubit, AccountInformationState>(
-      buildWhen: (AccountInformationState prev, AccountInformationState curr) =>
-          prev.placeGeometry != curr.placeGeometry ||
-          prev.placemark != curr.placemark ||
-          prev.salon != curr.salon ||
-          prev.requestStatus != curr.requestStatus,
-      builder: (BuildContext context, AccountInformationState state) =>
-          GestureDetector(
-            onTap: () async {
-              if (state.requestStatus.isLoading) return;
-              final PlaceGeometry placeGeometry =
-                  state.placeGeometry ??
-                  state.salon?.placeGeometry ??
-                  PlaceGeometry(
-                    geohash: '',
-                    latitude: 24.774265,
-                    longitude: 46.738586,
-                  );
-              await appRouter.push(
-                PlacePickerRoute(
-                  initialPosition: placeGeometry.getLatLng,
-                  onPlacePicked: (Map<String, dynamic> result) {
-                    context.read<AccountInformationCubit>().addressChanged(
-                      placemark: result['placemark'] as Placemark,
-                      placeGeometry: result['placeGeometry'] as PlaceGeometry,
-                    );
-                  },
-                ),
-              );
-            },
-            child: _LocationPickerDisplay(state: state),
-          ),
-    );
-  }
+            if (result == null || !context.mounted) {
+              return;
+            }
+
+            final Placemark placemark = await result.resolvePlacemark();
+            if (!context.mounted) {
+              return;
+            }
+
+            context.read<AccountInformationCubit>().addressChanged(
+              placemark: placemark,
+              placeGeometry: result.toPlaceGeometry(placemark: placemark),
+            );
+          },
+          child: _LocationPickerDisplay(state: state),
+        ),
+  );
 }
 
 /// Pure display widget for the location picker tile.
