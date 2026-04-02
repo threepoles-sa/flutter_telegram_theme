@@ -45,6 +45,7 @@ import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/max_length_formatter.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -563,7 +564,8 @@ class _ServicesPackageEditingViewState
                                                 ),
                                             labelWidget: RichText(
                                               text: TextSpan(
-                                                text: LocaleKeys.package_duration
+                                                text: LocaleKeys
+                                                    .package_duration
                                                     .tr(),
                                                 children: <TextSpan>[
                                                   TextSpan(
@@ -651,9 +653,7 @@ class _ServicesPackageEditingViewState
                                           maxLines: 6,
                                           maxLength: 255,
                                           inputFormatters: <TextInputFormatter>[
-                                            LengthLimitingTextInputFormatter(
-                                              255,
-                                            ),
+                                            MaxLengthFormatter(255),
                                           ],
                                           style: textTheme.titleMedium
                                               ?.copyWith(
@@ -670,7 +670,9 @@ class _ServicesPackageEditingViewState
                                           validator: (String? value) {
                                             if (value != null &&
                                                 value.trim().length > 255) {
-                                              return LocaleKeys.description_max_length.tr();
+                                              return LocaleKeys
+                                                  .description_max_length
+                                                  .tr();
                                             }
                                             return null;
                                           },
@@ -1336,7 +1338,6 @@ class _ServicesPackageEditingViewState
                         builder: (BuildContext context, ServicesPackageEditingState state) => Padding(
                           padding: const EdgeInsets.symmetric(
                             vertical: 8,
-                            horizontal: 12,
                           ),
                           child: IndicatorButton(
                             alignment: Alignment.bottomCenter,

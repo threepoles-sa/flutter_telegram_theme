@@ -37,6 +37,7 @@ import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/max_length_formatter.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 enum ImportMode { services, packages }
@@ -1073,7 +1074,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       maxLines: 6,
                       maxLength: 255,
                       inputFormatters: <TextInputFormatter>[
-                        LengthLimitingTextInputFormatter(255),
+                        MaxLengthFormatter(255),
                       ],
                       onChanged: (String value) {
                         if (!disabled) {
@@ -1356,7 +1357,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       maxLines: 6,
                       maxLength: 255,
                       inputFormatters: <TextInputFormatter>[
-                        LengthLimitingTextInputFormatter(255),
+                        MaxLengthFormatter(255),
                       ],
                       onChanged: (String value) {
                         if (!disabled) {

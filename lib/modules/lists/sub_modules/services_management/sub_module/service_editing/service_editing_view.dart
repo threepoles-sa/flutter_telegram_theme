@@ -36,6 +36,7 @@ import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/max_length_formatter.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -245,675 +246,682 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                 value: GetIt.I<UserSettingsCubit>(),
               ),
             ],
-            child: Stack(
+            child: Column(
               children: <Widget>[
-                SingleChildScrollView(
-                  padding: EdgeInsets.only(
-                    top: 16,
-                    bottom: isSetupFlow ? 120 : 16,
-                  ),
-                  child: Form(
-                    key: formKey,
-                    child: Column(
-                      children: <Widget>[
-                        // Service image
-                        Padding(
-                          padding: const EdgeInsets.only(top: 20.0, bottom: 12),
-                          child: BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
-                            buildWhen:
-                                (
-                                  ServiceEditingState previous,
-                                  ServiceEditingState current,
-                                ) =>
-                                    previous.requestStatus !=
-                                        current.requestStatus ||
-                                    previous.image != current.image,
-                            builder:
-                                (
-                                  BuildContext context,
-                                  ServiceEditingState state,
-                                ) => GestureDetector(
-                                  onTap: () async =>
-                                      state.requestStatus.isLoading
-                                      ? null
-                                      : DeviceHelper.pickImage().then(
-                                          (
-                                            Either<String, FilePickerResult?>
-                                            value,
-                                          ) => value.fold(
-                                            (String l) => CustomSnackBar.error(
-                                              context,
-                                              message: l,
-                                            ),
-                                            (FilePickerResult? result) async {
-                                              final PlatformFile? pickedFile =
-                                                  result?.files.first;
-
-                                              if (pickedFile != null) {
-                                                serviceImage = pickedFile;
-                                                final PlatformFile? compressed =
-                                                    await GetIt.I<
-                                                          ImageCompressionService
-                                                        >()
-                                                        .compressImage(
-                                                          platformFile:
-                                                              pickedFile,
-                                                          quality: 70,
-                                                        );
-                                                final MultipartFile image =
-                                                    await (compressed ??
-                                                            pickedFile)
-                                                        .createMultipartFile();
-                                                if (context.mounted) {
-                                                  context
-                                                      .read<
-                                                        ServiceEditingCubit
-                                                      >()
-                                                      .setImage(image);
-                                                }
-                                              }
-                                            },
-                                          ),
-                                        ),
-                                  child: Stack(
-                                    children: <Widget>[
-                                      CircleAvatar(
-                                        radius: 40,
-                                        backgroundColor:
-                                            context.appColors.outline,
-                                        backgroundImage: serviceImage == null
-                                            ? widget
-                                                          .service
-                                                          ?.imgUrl
-                                                          .isNotBlank ??
-                                                      false
-                                                  ? CachedNetworkImageProvider(
-                                                      widget.service?.imgUrl ??
-                                                          '',
-                                                    )
-                                                  : null
-                                            : kIsWeb
-                                            ? MemoryImage(serviceImage!.bytes!)
-                                            : Image.file(
-                                                File(serviceImage!.path!),
-                                              ).image,
-                                        child:
-                                            (widget.service?.imgUrl.isBlank ??
-                                                    true) &&
-                                                serviceImage == null
-                                            ? Icon(
-                                                Icons
-                                                    .add_photo_alternate_outlined,
-                                                color: context
-                                                    .appColors
-                                                    .onSurfaceHint,
-                                              )
-                                            : null,
-                                      ),
-
-                                      // Edit image icon
-                                      Positioned(
-                                        bottom: 0,
-                                        right: 0,
-                                        child: Container(
-                                          padding: const EdgeInsets.all(4),
-                                          decoration: BoxDecoration(
-                                            color: context.appColors.primary,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: const Icon(
-                                            Icons.edit_outlined,
-                                            color: AppPalette.black,
-                                            size: 18,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                          ),
-                        ),
-
-                        // Service type
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child:
-                              BlocBuilder<
-                                ServiceEditingCubit,
-                                ServiceEditingState
-                              >(
-                                buildWhen:
-                                    (
-                                      ServiceEditingState previous,
-                                      ServiceEditingState current,
-                                    ) =>
-                                        previous.requestStatus !=
-                                            current.requestStatus ||
-                                        previous.name != current.name,
-                                builder:
-                                    (
-                                      BuildContext context,
-                                      ServiceEditingState state,
-                                    ) => BorderlessTextField(
-                                      controller: nameController,
-                                      textInputAction: TextInputAction.next,
-                                      enabled: !state.requestStatus.isLoading,
-                                      autofocus: true,
-                                      style: textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                      labelWidget: RichText(
-                                        text: TextSpan(
-                                          text: LocaleKeys.service_name.tr(),
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: context
-                                                .appColors
-                                                .onSurfaceSecondary,
-                                          ),
-                                          children: <TextSpan>[
-                                            TextSpan(
-                                              text: ' *',
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                    color:
-                                                        context.appColors.error,
-                                                  ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      onChanged: (String value) => context
-                                          .read<ServiceEditingCubit>()
-                                          .setServiceName(value.trim()),
-                                      onEditingComplete: () => FocusScope.of(
-                                        context,
-                                      ).requestFocus(priceFocusNode),
-                                      suffixWidget: state.name.isBlank
-                                          ? null
-                                          : GestureDetector(
-                                              onTap: () {
-                                                if (state
-                                                    .requestStatus
-                                                    .isLoading) {
-                                                  return;
-                                                }
-
-                                                nameController.clear();
-                                                context
-                                                    .read<ServiceEditingCubit>()
-                                                    .setServiceName('');
-                                              },
-                                              child: Icon(
-                                                Icons.close,
-                                                color:
-                                                    context.appColors.onSurface,
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.only(
+                      top: 16,
+                      bottom: isSetupFlow ? 120 : 16,
+                    ),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        children: <Widget>[
+                          // Service image
+                          Padding(
+                            padding: const EdgeInsets.only(top: 20.0, bottom: 12),
+                            child: BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
+                              buildWhen:
+                                  (
+                                    ServiceEditingState previous,
+                                    ServiceEditingState current,
+                                  ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
+                                      previous.image != current.image,
+                              builder:
+                                  (
+                                    BuildContext context,
+                                    ServiceEditingState state,
+                                  ) => GestureDetector(
+                                    onTap: () async =>
+                                        state.requestStatus.isLoading
+                                        ? null
+                                        : DeviceHelper.pickImage().then(
+                                            (
+                                              Either<String, FilePickerResult?>
+                                              value,
+                                            ) => value.fold(
+                                              (String l) => CustomSnackBar.error(
+                                                context,
+                                                message: l,
                                               ),
+                                              (FilePickerResult? result) async {
+                                                final PlatformFile? pickedFile =
+                                                    result?.files.first;
+                  
+                                                if (pickedFile != null) {
+                                                  serviceImage = pickedFile;
+                                                  final PlatformFile? compressed =
+                                                      await GetIt.I<
+                                                            ImageCompressionService
+                                                          >()
+                                                          .compressImage(
+                                                            platformFile:
+                                                                pickedFile,
+                                                            quality: 70,
+                                                          );
+                                                  final MultipartFile image =
+                                                      await (compressed ??
+                                                              pickedFile)
+                                                          .createMultipartFile();
+                                                  if (context.mounted) {
+                                                    context
+                                                        .read<
+                                                          ServiceEditingCubit
+                                                        >()
+                                                        .setImage(image);
+                                                  }
+                                                }
+                                              },
                                             ),
-                                      validator: (String? value) =>
-                                          FormValidator.required(
-                                            value,
-                                            LocaleKeys.enter_service_name.tr(),
                                           ),
+                                    child: Stack(
+                                      children: <Widget>[
+                                        CircleAvatar(
+                                          radius: 40,
+                                          backgroundColor:
+                                              context.appColors.outline,
+                                          backgroundImage: serviceImage == null
+                                              ? widget
+                                                            .service
+                                                            ?.imgUrl
+                                                            .isNotBlank ??
+                                                        false
+                                                    ? CachedNetworkImageProvider(
+                                                        widget.service?.imgUrl ??
+                                                            '',
+                                                      )
+                                                    : null
+                                              : kIsWeb
+                                              ? MemoryImage(serviceImage!.bytes!)
+                                              : Image.file(
+                                                  File(serviceImage!.path!),
+                                                ).image,
+                                          child:
+                                              (widget.service?.imgUrl.isBlank ??
+                                                      true) &&
+                                                  serviceImage == null
+                                              ? Icon(
+                                                  Icons
+                                                      .add_photo_alternate_outlined,
+                                                  color: context
+                                                      .appColors
+                                                      .onSurfaceHint,
+                                                )
+                                              : null,
+                                        ),
+                  
+                                        // Edit image icon
+                                        Positioned(
+                                          bottom: 0,
+                                          right: 0,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: BoxDecoration(
+                                              color: context.appColors.primary,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(
+                                              Icons.edit_outlined,
+                                              color: AppPalette.black,
+                                              size: 18,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                              ),
-                        ),
-
-                        // Duration
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child:
-                              BlocBuilder<
-                                ServiceEditingCubit,
-                                ServiceEditingState
-                              >(
-                                buildWhen:
-                                    (
-                                      ServiceEditingState previous,
-                                      ServiceEditingState current,
-                                    ) =>
-                                        previous.requestStatus !=
-                                            current.requestStatus ||
-                                        previous.duration != current.duration,
-                                builder:
-                                    (
-                                      BuildContext context,
-                                      ServiceEditingState state,
-                                    ) {
-                                      final String formattedDuration =
-                                          _formatDurationValue(state.duration);
-                                      if (durationController.text !=
-                                          formattedDuration) {
-                                        durationController.text =
-                                            formattedDuration;
-                                      }
-
-                                      return BorderlessTextField(
-                                        controller: durationController,
-                                        focusNode: durationFocusNode,
+                                  ),
+                            ),
+                          ),
+                  
+                          // Service type
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child:
+                                BlocBuilder<
+                                  ServiceEditingCubit,
+                                  ServiceEditingState
+                                >(
+                                  buildWhen:
+                                      (
+                                        ServiceEditingState previous,
+                                        ServiceEditingState current,
+                                      ) =>
+                                          previous.requestStatus !=
+                                              current.requestStatus ||
+                                          previous.name != current.name,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        ServiceEditingState state,
+                                      ) => BorderlessTextField(
+                                        controller: nameController,
+                                        textInputAction: TextInputAction.next,
                                         enabled: !state.requestStatus.isLoading,
-                                        readOnly: true,
+                                        autofocus: true,
                                         style: textTheme.titleMedium?.copyWith(
                                           fontWeight: FontWeight.w400,
                                         ),
                                         labelWidget: RichText(
                                           text: TextSpan(
-                                            text: LocaleKeys.service_duration.tr(),
+                                            text: LocaleKeys.service_name.tr(),
+                                            style: textTheme.bodyLarge?.copyWith(
+                                              color: context
+                                                  .appColors
+                                                  .onSurfaceSecondary,
+                                            ),
                                             children: <TextSpan>[
                                               TextSpan(
                                                 text: ' *',
                                                 style: textTheme.titleMedium
                                                     ?.copyWith(
-                                                      color: kRedColor,
+                                                      color:
+                                                          context.appColors.error,
                                                     ),
                                               ),
                                             ],
                                           ),
                                         ),
-                                        suffixWidget: const Icon(
-                                          Icons.access_time_outlined,
-                                        ),
-                                        onTap: () async {
-                                          if (state.requestStatus.isLoading) {
-                                            return;
-                                          }
-
-                                          final Duration? pickedDuration =
-                                              await DateTimeHelper.durationDialogPicker(
-                                                context: context,
-                                                title: LocaleKeys.service_duration
-                                                    .tr(),
-                                                initialDuration: state.duration,
-                                              );
-
-                                          if (pickedDuration == null ||
-                                              !context.mounted) {
-                                            return;
-                                          }
-
-                                          durationController.text =
-                                              _formatDurationValue(
-                                                pickedDuration,
-                                              );
-                                          context
-                                              .read<ServiceEditingCubit>()
-                                              .setDuration(pickedDuration);
-                                        },
-                                      );
-                                    },
-                              ),
-                        ),
-
-                        // Description
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child:
-                              BlocBuilder<
-                                ServiceEditingCubit,
-                                ServiceEditingState
-                              >(
-                                buildWhen:
-                                    (
-                                      ServiceEditingState previous,
-                                      ServiceEditingState current,
-                                    ) =>
-                                        previous.requestStatus !=
-                                            current.requestStatus ||
-                                        previous.description !=
-                                            current.description,
-                                builder:
-                                    (
-                                      BuildContext context,
-                                      ServiceEditingState state,
-                                    ) => BorderlessTextField(
-                                      controller: descriptionController,
-                                      focusNode: descriptionFocusNode,
-                                      enabled: !state.requestStatus.isLoading,
-                                      textInputAction: TextInputAction.newline,
-                                      keyboardType: TextInputType.multiline,
-                                      minLines: 3,
-                                      maxLines: 6,
-                                      maxLength: 255,
-                                      inputFormatters: <TextInputFormatter>[
-                                        LengthLimitingTextInputFormatter(255),
-                                      ],
-                                      style: textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                      labelWidget: Text(
-                                        LocaleKeys.service_description.tr(),
-                                      ),
-                                      onChanged: (String value) => context
-                                          .read<ServiceEditingCubit>()
-                                          .setDescription(value),
-                                      validator: (String? value) {
-                                        if (value != null &&
-                                            value.trim().length > 255) {
-                                          return LocaleKeys.description_max_length.tr();
-                                        }
-                                        return null;
-                                      },
-                                      suffixWidget:
-                                          (state.description ?? '').isEmpty
-                                          ? null
-                                          : GestureDetector(
-                                              onTap: () {
-                                                if (state
-                                                    .requestStatus
-                                                    .isLoading) {
-                                                  return;
-                                                }
-
-                                                descriptionController.clear();
-                                                context
-                                                    .read<ServiceEditingCubit>()
-                                                    .setDescription('');
-                                              },
-                                              child: const Icon(
-                                                Icons.close,
+                                        onChanged: (String value) => context
+                                            .read<ServiceEditingCubit>()
+                                            .setServiceName(value.trim()),
+                                        onEditingComplete: () => FocusScope.of(
+                                          context,
+                                        ).requestFocus(priceFocusNode),
+                                        suffixWidget: state.name.isBlank
+                                            ? null
+                                            : GestureDetector(
+                                                onTap: () {
+                                                  if (state
+                                                      .requestStatus
+                                                      .isLoading) {
+                                                    return;
+                                                  }
+                  
+                                                  nameController.clear();
+                                                  context
+                                                      .read<ServiceEditingCubit>()
+                                                      .setServiceName('');
+                                                },
+                                                child: Icon(
+                                                  Icons.close,
+                                                  color:
+                                                      context.appColors.onSurface,
+                                                ),
                                               ),
-                                            ),
-                                    ),
-                              ),
-                        ),
-
-                        // Price
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child:
-                              BlocBuilder<
-                                ServiceEditingCubit,
-                                ServiceEditingState
-                              >(
-                                buildWhen:
-                                    (
-                                      ServiceEditingState previous,
-                                      ServiceEditingState current,
-                                    ) =>
-                                        previous.requestStatus !=
-                                            current.requestStatus ||
-                                        previous.price != current.price,
-                                builder:
-                                    (
-                                      BuildContext context,
-                                      ServiceEditingState state,
-                                    ) => BorderlessTextField(
-                                      controller: priceController,
-                                      focusNode: priceFocusNode,
-                                      enabled: !state.requestStatus.isLoading,
-                                      style: textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                      labelWidget: RichText(
-                                        text: TextSpan(
-                                          text: LocaleKeys.price_including_tax
-                                              .tr(),
-                                          children: <TextSpan>[
-                                            TextSpan(
-                                              text: ' *',
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                    color:
-                                                        context.appColors.error,
-                                                  ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      keyboardType: TextInputType.number,
-                                      inputFormatters: <TextInputFormatter>[
-                                        PriceInputFormatter(),
-                                      ],
-                                      prefixWidget: Padding(
-                                        padding:
-                                            const EdgeInsetsDirectional.only(
-                                              end: 12.0,
-                                            ),
-                                        child:
-                                            BlocSelector<
-                                              UserSettingsCubit,
-                                              UserSettingsState,
-                                              Currency?
-                                            >(
-                                              selector:
-                                                  (UserSettingsState state) =>
-                                                      state
-                                                          .salonSettings
-                                                          ?.currency,
-                                              builder:
-                                                  (
-                                                    BuildContext context,
-                                                    Currency? currency,
-                                                  ) => MoneyText(
-                                                    currency:
-                                                        currency?.code ?? '',
-                                                    value: null,
-                                                    currencyStyle: context.appTextStyles.button
-                                                        .copyWith(
-                                                          color: context
-                                                              .appColors
-                                                              .onSurfaceVariant,
-                                                        ),
-                                                  ),
+                                        validator: (String? value) =>
+                                            FormValidator.required(
+                                              value,
+                                              LocaleKeys.enter_service_name.tr(),
                                             ),
                                       ),
-                                      suffixWidget:
-                                          priceController.text.isNotEmpty
-                                          ? GestureDetector(
-                                              onTap: () {
-                                                if (state
-                                                    .requestStatus
-                                                    .isLoading) {
-                                                  return;
-                                                }
-
-                                                priceController.clear();
-                                                context
-                                                    .read<ServiceEditingCubit>()
-                                                    .setPrice(0);
-                                              },
-                                              child: Icon(
-                                                Icons.close,
-                                                color:
-                                                    context.appColors.onSurface,
-                                              ),
-                                            )
-                                          : null,
-                                      onChanged: (String value) => context
-                                          .read<ServiceEditingCubit>()
-                                          .setPrice(
-                                            double.tryParse(value) ?? 0,
-                                          ),
-                                      validator: (String? value) =>
-                                          FormValidator.required(
-                                            value,
-                                            LocaleKeys
-                                                .please_enter_the_service_price
-                                                .tr(),
-                                          ),
-                                    ),
-                              ),
-                        ),
-
-                        // Status
-                        BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
-                          buildWhen:
-                              (
-                                ServiceEditingState previous,
-                                ServiceEditingState current,
-                              ) => previous.isActive != current.isActive,
-                          builder:
-                              (
-                                BuildContext context,
-                                ServiceEditingState state,
-                              ) => Padding(
-                                padding: const EdgeInsets.only(top: 8.0),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: <Widget>[
-                                    Text(
-                                      LocaleKeys.service_status.tr(),
-                                      style: textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-
-                                    // Switch
-                                    Switch(
-                                      value: state.isActive,
-                                      onChanged: (bool value) => context
-                                          .read<ServiceEditingCubit>()
-                                          .setServiceStatus(value),
-                                    ),
-                                  ],
                                 ),
-                              ),
-                        ),
-
-                        // Placeholder services section (shown only in setup flow)
-                        if (isSetupFlow && widget.existingServices != null)
+                          ),
+                          kGap100,
+                  
+                          // Duration
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child:
+                                BlocBuilder<
+                                  ServiceEditingCubit,
+                                  ServiceEditingState
+                                >(
+                                  buildWhen:
+                                      (
+                                        ServiceEditingState previous,
+                                        ServiceEditingState current,
+                                      ) =>
+                                          previous.requestStatus !=
+                                              current.requestStatus ||
+                                          previous.duration != current.duration,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        ServiceEditingState state,
+                                      ) {
+                                        final String formattedDuration =
+                                            _formatDurationValue(state.duration);
+                                        if (durationController.text !=
+                                            formattedDuration) {
+                                          durationController.text =
+                                              formattedDuration;
+                                        }
+                  
+                                        return BorderlessTextField(
+                                          controller: durationController,
+                                          focusNode: durationFocusNode,
+                                          enabled: !state.requestStatus.isLoading,
+                                          readOnly: true,
+                                          style: textTheme.titleMedium?.copyWith(
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                          labelWidget: RichText(
+                                            text: TextSpan(
+                                              text: LocaleKeys.service_duration
+                                                  .tr(),
+                                              children: <TextSpan>[
+                                                TextSpan(
+                                                  text: ' *',
+                                                  style: textTheme.titleMedium
+                                                      ?.copyWith(
+                                                        color: kRedColor,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          suffixWidget: const Icon(
+                                            Icons.access_time_outlined,
+                                          ),
+                                          onTap: () async {
+                                            if (state.requestStatus.isLoading) {
+                                              return;
+                                            }
+                  
+                                            final Duration? pickedDuration =
+                                                await DateTimeHelper.durationDialogPicker(
+                                                  context: context,
+                                                  title: LocaleKeys
+                                                      .service_duration
+                                                      .tr(),
+                                                  initialDuration: state.duration,
+                                                );
+                  
+                                            if (pickedDuration == null ||
+                                                !context.mounted) {
+                                              return;
+                                            }
+                  
+                                            durationController.text =
+                                                _formatDurationValue(
+                                                  pickedDuration,
+                                                );
+                                            context
+                                                .read<ServiceEditingCubit>()
+                                                .setDuration(pickedDuration);
+                                          },
+                                        );
+                                      },
+                                ),
+                          ),
+                  
+                          // Description
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child:
+                                BlocBuilder<
+                                  ServiceEditingCubit,
+                                  ServiceEditingState
+                                >(
+                                  buildWhen:
+                                      (
+                                        ServiceEditingState previous,
+                                        ServiceEditingState current,
+                                      ) =>
+                                          previous.requestStatus !=
+                                              current.requestStatus ||
+                                          previous.description !=
+                                              current.description,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        ServiceEditingState state,
+                                      ) => BorderlessTextField(
+                                        controller: descriptionController,
+                                        focusNode: descriptionFocusNode,
+                                        enabled: !state.requestStatus.isLoading,
+                                        textInputAction: TextInputAction.newline,
+                                        keyboardType: TextInputType.multiline,
+                                        minLines: 3,
+                                        maxLines: 6,
+                                        maxLength: 255,
+                                        inputFormatters: <TextInputFormatter>[
+                                          MaxLengthFormatter(255),
+                                        ],
+                                        style: textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                        labelWidget: Text(
+                                          LocaleKeys.service_description.tr(),
+                                        ),
+                                        onChanged: (String value) => context
+                                            .read<ServiceEditingCubit>()
+                                            .setDescription(value),
+                                        validator: (String? value) {
+                                          if (value != null &&
+                                              value.trim().length > 255) {
+                                            return LocaleKeys
+                                                .description_max_length
+                                                .tr();
+                                          }
+                                          return null;
+                                        },
+                                        suffixWidget:
+                                            (state.description ?? '').isEmpty
+                                            ? null
+                                            : GestureDetector(
+                                                onTap: () {
+                                                  if (state
+                                                      .requestStatus
+                                                      .isLoading) {
+                                                    return;
+                                                  }
+                  
+                                                  descriptionController.clear();
+                                                  context
+                                                      .read<ServiceEditingCubit>()
+                                                      .setDescription('');
+                                                },
+                                                child: const Icon(Icons.close),
+                                              ),
+                                      ),
+                                ),
+                          ),
+                  
+                          // Price
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child:
+                                BlocBuilder<
+                                  ServiceEditingCubit,
+                                  ServiceEditingState
+                                >(
+                                  buildWhen:
+                                      (
+                                        ServiceEditingState previous,
+                                        ServiceEditingState current,
+                                      ) =>
+                                          previous.requestStatus !=
+                                              current.requestStatus ||
+                                          previous.price != current.price,
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        ServiceEditingState state,
+                                      ) => BorderlessTextField(
+                                        controller: priceController,
+                                        focusNode: priceFocusNode,
+                                        enabled: !state.requestStatus.isLoading,
+                                        style: textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                        labelWidget: RichText(
+                                          text: TextSpan(
+                                            text: LocaleKeys.price_including_tax
+                                                .tr(),
+                                            children: <TextSpan>[
+                                              TextSpan(
+                                                text: ' *',
+                                                style: textTheme.titleMedium
+                                                    ?.copyWith(
+                                                      color:
+                                                          context.appColors.error,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        keyboardType: TextInputType.number,
+                                        inputFormatters: <TextInputFormatter>[
+                                          PriceInputFormatter(),
+                                        ],
+                                        prefixWidget: Padding(
+                                          padding:
+                                              const EdgeInsetsDirectional.only(
+                                                end: 12.0,
+                                              ),
+                                          child:
+                                              BlocSelector<
+                                                UserSettingsCubit,
+                                                UserSettingsState,
+                                                Currency?
+                                              >(
+                                                selector:
+                                                    (UserSettingsState state) =>
+                                                        state
+                                                            .salonSettings
+                                                            ?.currency,
+                                                builder:
+                                                    (
+                                                      BuildContext context,
+                                                      Currency? currency,
+                                                    ) => MoneyText(
+                                                      currency:
+                                                          currency?.code ?? '',
+                                                      value: null,
+                                                      currencyStyle: context
+                                                          .appTextStyles
+                                                          .button
+                                                          .copyWith(
+                                                            color: context
+                                                                .appColors
+                                                                .onSurfaceVariant,
+                                                          ),
+                                                    ),
+                                              ),
+                                        ),
+                                        suffixWidget:
+                                            priceController.text.isNotEmpty
+                                            ? GestureDetector(
+                                                onTap: () {
+                                                  if (state
+                                                      .requestStatus
+                                                      .isLoading) {
+                                                    return;
+                                                  }
+                  
+                                                  priceController.clear();
+                                                  context
+                                                      .read<ServiceEditingCubit>()
+                                                      .setPrice(0);
+                                                },
+                                                child: Icon(
+                                                  Icons.close,
+                                                  color:
+                                                      context.appColors.onSurface,
+                                                ),
+                                              )
+                                            : null,
+                                        onChanged: (String value) => context
+                                            .read<ServiceEditingCubit>()
+                                            .setPrice(
+                                              double.tryParse(value) ?? 0,
+                                            ),
+                                        validator: (String? value) =>
+                                            FormValidator.required(
+                                              value,
+                                              LocaleKeys
+                                                  .please_enter_the_service_price
+                                                  .tr(),
+                                            ),
+                                      ),
+                                ),
+                          ),
+                  
+                          // Status
                           BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
                             buildWhen:
                                 (
                                   ServiceEditingState previous,
                                   ServiceEditingState current,
-                                ) =>
-                                    previous.selectedPlaceholderKey !=
-                                    current.selectedPlaceholderKey,
-                            builder: (BuildContext context, ServiceEditingState state) {
-                              final List<String> availablePlaceholders =
-                                  _getAvailablePlaceholderServices(state);
-
-                              if (availablePlaceholders.isEmpty) {
-                                return const SizedBox.shrink();
-                              }
-
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  const SizedBox(height: 16),
-                                  const Divider(height: 1),
-                                  const SizedBox(height: 16),
-
-                                  // Header
-                                  Row(
+                                ) => previous.isActive != current.isActive,
+                            builder:
+                                (
+                                  BuildContext context,
+                                  ServiceEditingState state,
+                                ) => Padding(
+                                  padding: const EdgeInsets.only(top: 8.0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: <Widget>[
-                                      Container(
-                                        padding: const EdgeInsets.all(8.0),
-                                        decoration: BoxDecoration(
-                                          color: context.appColors.primary,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Builder(
-                                          builder: (BuildContext context) =>
-                                              Icon(
-                                                Icons.add_business,
-                                                color:
-                                                    context.appColors.onPrimary,
-                                                size: 20,
-                                              ),
+                                      Text(
+                                        LocaleKeys.service_status.tr(),
+                                        style: textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w400,
                                         ),
                                       ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: <Widget>[
-                                            Text(
-                                              LocaleKeys.common_services.tr(),
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                            ),
-                                            Text(
-                                              LocaleKeys.tap_to_set_price.tr(),
-                                              style: textTheme.bodySmall
-                                                  ?.copyWith(
-                                                    color: context
-                                                        .appColors
-                                                        .onSurfaceVariant,
-                                                  ),
-                                            ),
-                                          ],
-                                        ),
+                  
+                                      // Switch
+                                      Switch(
+                                        value: state.isActive,
+                                        onChanged: (bool value) => context
+                                            .read<ServiceEditingCubit>()
+                                            .setServiceStatus(value),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 12),
-
-                                  // Placeholder services grid
-                                  Wrap(
-                                    spacing: 8,
-                                    runSpacing: 8,
-                                    children: availablePlaceholders.map<Widget>((
-                                      String serviceKey,
-                                    ) {
-                                      final String serviceName =
-                                          _getServiceName(serviceKey);
-
-                                      // Tap to populate the service name in the form
-                                      // Use Builder to get context that includes the provider
-                                      return Builder(
-                                        builder: (BuildContext innerContext) =>
-                                            GestureDetector(
-                                              onTap: () =>
-                                                  _onPlaceholderServiceTapped(
-                                                    innerContext,
-                                                    serviceKey,
-                                                  ),
-                                              child: Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 12,
-                                                      vertical: 8,
-                                                    ),
-                                                decoration: BoxDecoration(
+                                ),
+                          ),
+                  
+                          // Placeholder services section (shown only in setup flow)
+                          if (isSetupFlow && widget.existingServices != null)
+                            BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
+                              buildWhen:
+                                  (
+                                    ServiceEditingState previous,
+                                    ServiceEditingState current,
+                                  ) =>
+                                      previous.selectedPlaceholderKey !=
+                                      current.selectedPlaceholderKey,
+                              builder: (BuildContext context, ServiceEditingState state) {
+                                final List<String> availablePlaceholders =
+                                    _getAvailablePlaceholderServices(state);
+                  
+                                if (availablePlaceholders.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+                  
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    const SizedBox(height: 16),
+                                    const Divider(height: 1),
+                                    const SizedBox(height: 16),
+                  
+                                    // Header
+                                    Row(
+                                      children: <Widget>[
+                                        Container(
+                                          padding: const EdgeInsets.all(8.0),
+                                          decoration: BoxDecoration(
+                                            color: context.appColors.primary,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Builder(
+                                            builder: (BuildContext context) =>
+                                                Icon(
+                                                  Icons.add_business,
                                                   color:
-                                                      context.appColors.outline,
-                                                  borderRadius:
-                                                      BorderRadius.circular(20),
-                                                  border: Border.all(
-                                                    color: context
-                                                        .appColors
-                                                        .primaryOutlineMedium,
-                                                  ),
+                                                      context.appColors.onPrimary,
+                                                  size: 20,
                                                 ),
-                                                child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: <Widget>[
-                                                    Text(
-                                                      serviceName,
-                                                      style: textTheme
-                                                          .bodyMedium
-                                                          ?.copyWith(
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                          ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: <Widget>[
+                                              Text(
+                                                LocaleKeys.common_services.tr(),
+                                                style: textTheme.titleMedium
+                                                    ?.copyWith(
+                                                      fontWeight: FontWeight.bold,
                                                     ),
-                                                    const SizedBox(width: 4),
-                                                    Icon(
-                                                      Icons.add_circle_outline,
-                                                      size: 16,
+                                              ),
+                                              Text(
+                                                LocaleKeys.tap_to_set_price.tr(),
+                                                style: textTheme.bodySmall
+                                                    ?.copyWith(
                                                       color: context
                                                           .appColors
-                                                          .primary,
+                                                          .onSurfaceVariant,
                                                     ),
-                                                  ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                  
+                                    // Placeholder services grid
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: availablePlaceholders.map<Widget>((
+                                        String serviceKey,
+                                      ) {
+                                        final String serviceName =
+                                            _getServiceName(serviceKey);
+                  
+                                        // Tap to populate the service name in the form
+                                        // Use Builder to get context that includes the provider
+                                        return Builder(
+                                          builder: (BuildContext innerContext) =>
+                                              GestureDetector(
+                                                onTap: () =>
+                                                    _onPlaceholderServiceTapped(
+                                                      innerContext,
+                                                      serviceKey,
+                                                    ),
+                                                child: Container(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 12,
+                                                        vertical: 8,
+                                                      ),
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        context.appColors.outline,
+                                                    borderRadius:
+                                                        BorderRadius.circular(20),
+                                                    border: Border.all(
+                                                      color: context
+                                                          .appColors
+                                                          .primaryOutlineMedium,
+                                                    ),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: <Widget>[
+                                                      Text(
+                                                        serviceName,
+                                                        style: textTheme
+                                                            .bodyMedium
+                                                            ?.copyWith(
+                                                              fontWeight:
+                                                                  FontWeight.w500,
+                                                            ),
+                                                      ),
+                                                      const SizedBox(width: 4),
+                                                      Icon(
+                                                        Icons.add_circle_outline,
+                                                        size: 16,
+                                                        color: context
+                                                            .appColors
+                                                            .primary,
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
                                               ),
-                                            ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                  const SizedBox(height: 16),
-                                ],
-                              );
-                            },
-                          ),
-                      ],
+                                        );
+                                      }).toList(),
+                                    ),
+                                    const SizedBox(height: 16),
+                                  ],
+                                );
+                              },
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -925,7 +933,6 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                     builder: (BuildContext context, ServiceEditingState state) => Padding(
                       padding: const EdgeInsets.symmetric(
                         vertical: 8,
-                        horizontal: 12,
                       ),
                       child: IndicatorButton(
                         alignment: Alignment.bottomCenter,
