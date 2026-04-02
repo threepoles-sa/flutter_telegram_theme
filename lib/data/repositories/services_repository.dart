@@ -392,17 +392,26 @@ class ServicesRepository extends AbstractRepository {
 
   /// Delete service.
   /// - [serviceId] is the id of the service to be deleted.
+  /// Returns a list of affected package names if any packages depend on this service.
   ///
-  Future<Either<ApiException, void>> deleteService(int serviceId) async {
+  Future<Either<ApiException, List<String>>> deleteService(
+    int serviceId,
+  ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .delete(endpoint: '$servicesEndpoint/$serviceId')
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
+        // Extract affected packages list from response
+        final List<dynamic> affectedPackages =
+            response['data']['affected_packages'] ?? <dynamic>[];
+        final List<String> packageNames = affectedPackages
+            .map((item) => item.toString())
+            .toList();
+        return Right<ApiException, List<String>>(packageNames);
       } else {
-        return Left<ApiException, void>(
+        return Left<ApiException, List<String>>(
           UnknownException(
             message: response['message'],
             url: '$servicesEndpoint/$serviceId',
@@ -415,17 +424,61 @@ class ServicesRepository extends AbstractRepository {
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, void>(error);
+      return Left<ApiException, List<String>>(error);
     } catch (error, stackTrace) {
       logger.e(
         'Error while deleting service',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, void>(
+      return Left<ApiException, List<String>>(
         UnknownException(
           message: error.toString(),
           url: '$servicesEndpoint/$serviceId',
+        ),
+      );
+    }
+  }
+
+  /// Delete services package.
+  /// - [servicesPackageId] is the id of the package to be deleted.
+  ///
+  Future<Either<ApiException, List<String>>> deletePackage(
+    String servicesPackageId,
+  ) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .delete(endpoint: '$packagesEndpoint/$servicesPackageId')
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      if (response['data'] != null) {
+        // For packages, we return empty list as structure for future support
+        return const Right<ApiException, List<String>>(<String>[]);
+      } else {
+        return Left<ApiException, List<String>>(
+          UnknownException(
+            message: response['message'],
+            url: '$packagesEndpoint/$servicesPackageId',
+          ),
+        );
+      }
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<String>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<String>>(
+        UnknownException(
+          message: error.toString(),
+          url: '$packagesEndpoint/$servicesPackageId',
         ),
       );
     }

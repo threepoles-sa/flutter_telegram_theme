@@ -167,4 +167,32 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
           ),
         );
   }
+
+  /// Delete service and return list of affected packages.
+  /// Returns list of affected package names if any, empty list if none.
+  Future<Either<String, List<String>>> deleteService({
+    required Service service,
+  }) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    return _servicesRepository.deleteService(int.parse(service.id)).then(
+      (Either<ApiException, List<String>> value) => value.fold(
+        (ApiException l) {
+          emit(state.copyWith(requestStatus: RequestStatus.failure));
+          return Left<String, List<String>>(l.message);
+        },
+        (List<String> affectedPackages) {
+          emit(state.copyWith(requestStatus: RequestStatus.success));
+          GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+            StaleKey.services,
+            StaleKey.packages,
+            StaleKey.home,
+            StaleKey.reservationManagement,
+          ]);
+          return Right<String, List<String>>(affectedPackages);
+        },
+      ),
+    );
+  }
 }
+
