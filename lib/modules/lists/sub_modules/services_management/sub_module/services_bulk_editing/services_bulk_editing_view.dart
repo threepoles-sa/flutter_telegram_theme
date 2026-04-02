@@ -11,10 +11,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
+import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -758,7 +761,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                             child: Text(
                               '${LocaleKeys.package_duration.tr()}: ${_formatDurationValue(servicesPackage.duration)}',
-                              style: textTheme.bodySmall
+                              style: textTheme.bodySmall,
                             ),
                           ),
                           if (servicesPackage.description.trim().isNotEmpty)
@@ -1035,15 +1038,18 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                                 _cubit.updateServiceDraft(index, price: parsed);
                               }
                             },
-                            validator: (String? value) {
-                              logger.i(
-                                'Validating service price input: "$value"',
-                              );
-                              return FormValidator.required(
-                                value,
-                                LocaleKeys.please_enter_the_service_price.tr(),
-                              );
-                            },
+                            validator: (String? value) =>
+                                FormValidator.minValue(
+                                  value,
+                                  0,
+                                  LocaleKeys.please_enter_the_service_price
+                                      .tr(),
+                                ) ??
+                                FormValidator.required(
+                                  value,
+                                  LocaleKeys.please_enter_the_service_price
+                                      .tr(),
+                                ),
                           ),
                         ),
                       ],
@@ -1316,6 +1322,12 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               }
                             },
                             validator: (String? value) =>
+                                FormValidator.minValue(
+                                  value,
+                                  0,
+                                  LocaleKeys.please_enter_the_service_price
+                                      .tr(),
+                                ) ??
                                 FormValidator.required(
                                   value,
                                   LocaleKeys.please_enter_the_service_price

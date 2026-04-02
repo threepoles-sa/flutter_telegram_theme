@@ -608,220 +608,233 @@ class _InvoiceDataState extends State<InvoiceData>
                                   previous.selectedSupplier?.phoneNumber !=
                                       current.selectedSupplier?.phoneNumber ||
                                   previous.suppliers != current.suppliers,
-                          builder: (BuildContext context, NewPurchaseState state) {
-                            return CustomAutoCompleteTextField<Supplier?>(
-                              // autoCompleteFieldKey: autoCompleteFieldKey,
-                              enabled: !state.requestStatus.isLoading,
-                              maxLength: PhoneFieldHelper.maxLength,
-                              errorText: LocaleKeys.add_supplier_phone_number
-                                  .tr(),
-                              controller: supplierPhoneController,
-                              errorTextDirection: isRtl
-                                  ? TextDirection.rtl
-                                  : null,
-                              suggestions: state.suppliers,
-                              textChanged: (String value) {
-                                // Do not update cubit on every keystroke. We'll
-                                // sync the controller value to the cubit when
-                                // the user taps the Next button.
-                                if (_isSelectingSupplier) return;
-                                logger.i(
-                                  'Supplier phone edited (local): $value',
-                                );
-                              },
-                              focusNode: widget.supplierPhoneFocusNode,
-                              textInputAction: TextInputAction.next,
-                              keyboardType: TextInputType.phone,
-                              inputFormatters: PhoneFieldHelper.getFormatters(
-                                state.selectedCountry.countryCode,
-                              ),
-                              validator: (String? value) =>
-                                  PhoneFieldHelper.validate(
-                                    value: value,
-                                    isoCode: state.selectedCountry.countryCode,
-                                    errorMessage: LocaleKeys
-                                        .you_must_enter_the_phone_number_correctly
-                                        .tr(),
-                                  ),
-                              itemSorter: (Supplier? a, Supplier? b) =>
-                                  a?.name == b?.name
-                                  ? 0
-                                  : (a?.name.length ?? 0) >
-                                        (b?.name.length ?? 0)
-                                  ? -1
-                                  : 1,
-                              itemSubmitted: (Supplier? value) {
-                                _isSelectingSupplier = true;
-                                supplierPhoneController.text =
-                                    value?.phoneNumber ?? '';
-                                supplierNameController.text = value?.name ?? '';
+                          builder:
+                              (
+                                BuildContext context,
+                                NewPurchaseState state,
+                              ) => CustomAutoCompleteTextField<Supplier?>(
+                                // autoCompleteFieldKey: autoCompleteFieldKey,
+                                enabled: !state.requestStatus.isLoading,
+                                maxLength: PhoneFieldHelper.maxLength,
+                                errorText: LocaleKeys.add_supplier_phone_number
+                                    .tr(),
+                                controller: supplierPhoneController,
+                                errorTextDirection: isRtl
+                                    ? TextDirection.rtl
+                                    : null,
+                                suggestions: state.suppliers,
+                                textChanged: (String value) {
+                                  // Do not update cubit on every keystroke. We'll
+                                  // sync the controller value to the cubit when
+                                  // the user taps the Next button.
+                                  if (_isSelectingSupplier) {
+                                    return;
+                                  }
+                                },
+                                focusNode: widget.supplierPhoneFocusNode,
+                                textInputAction: TextInputAction.next,
+                                keyboardType: TextInputType.phone,
+                                inputFormatters: PhoneFieldHelper.getFormatters(
+                                  state.selectedCountry.countryCode,
+                                ),
+                                validator: (String? value) =>
+                                    PhoneFieldHelper.validate(
+                                      value: value,
+                                      isoCode:
+                                          state.selectedCountry.countryCode,
+                                      errorMessage: LocaleKeys
+                                          .you_must_enter_the_phone_number_correctly
+                                          .tr(),
+                                    ),
+                                itemSorter: (Supplier? a, Supplier? b) =>
+                                    a?.name == b?.name
+                                    ? 0
+                                    : (a?.name.length ?? 0) >
+                                          (b?.name.length ?? 0)
+                                    ? -1
+                                    : 1,
+                                itemSubmitted: (Supplier? value) {
+                                  _isSelectingSupplier = true;
+                                  supplierPhoneController.text =
+                                      value?.phoneNumber ?? '';
+                                  supplierNameController.text =
+                                      value?.name ?? '';
 
-                                final Country? extractedCountry =
-                                    CountryParser.tryParsePhoneCode(
-                                      value?.dialCode ?? '',
-                                    );
+                                  final Country? extractedCountry =
+                                      CountryParser.tryParsePhoneCode(
+                                        value?.dialCode ?? '',
+                                      );
 
-                                if (extractedCountry != null) {
-                                  context
-                                      .read<NewPurchaseCubit>()
-                                      .setSupplierDialCode(extractedCountry);
-                                }
+                                  if (extractedCountry != null) {
+                                    context
+                                        .read<NewPurchaseCubit>()
+                                        .setSupplierDialCode(extractedCountry);
+                                  }
 
-                                context.read<NewPurchaseCubit>().setSupplier(
-                                  value,
-                                );
+                                  context.read<NewPurchaseCubit>().setSupplier(
+                                    value,
+                                  );
 
-                                // Reset flag after a short delay to allow for any pending callbacks
-                                Future<void>.delayed(
-                                  const Duration(milliseconds: 100),
-                                  () => _isSelectingSupplier = false,
-                                );
+                                  // Reset flag after a short delay to allow for any pending callbacks
+                                  Future<void>.delayed(
+                                    const Duration(milliseconds: 100),
+                                    () => _isSelectingSupplier = false,
+                                  );
 
-                                widget.invoiceNumberFocusNode.requestFocus();
+                                  widget.invoiceNumberFocusNode.requestFocus();
 
-                                return value;
-                              },
-                              itemFilter: (Supplier? suggestion, String input) {
-                                final String namePattern =
-                                    (suggestion?.name ?? '').toLowerCase();
-                                final String phoneNumberPattern =
-                                    (suggestion?.phoneNumber ?? '')
-                                        .toLowerCase();
-                                input = input.toLowerCase();
+                                  return value;
+                                },
+                                itemFilter:
+                                    (Supplier? suggestion, String input) {
+                                      final String namePattern =
+                                          (suggestion?.name ?? '')
+                                              .toLowerCase();
+                                      final String phoneNumberPattern =
+                                          (suggestion?.phoneNumber ?? '')
+                                              .toLowerCase();
+                                      input = input.toLowerCase();
 
-                                return namePattern.contains(input) ||
-                                    phoneNumberPattern.contains(input);
-                              },
-                              itemBuilder:
-                                  (
-                                    BuildContext context,
-                                    Supplier? suggestion,
-                                  ) => Directionality(
-                                    textDirection: TextDirection.ltr,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                        horizontal: 18,
-                                      ),
-                                      child: RichText(
-                                        textDirection: TextDirection.ltr,
-                                        textAlign: TextAlign.left,
-                                        text: TextSpan(
-                                          style: textTheme.bodyLarge,
-                                          children: <TextSpan>[
-                                            TextSpan(
-                                              text:
-                                                  suggestion
-                                                      ?.fullPhoneNumber
-                                                      .formatPhoneNumber ??
-                                                  '',
-                                            ),
-                                            TextSpan(
-                                              text:
-                                                  (suggestion
-                                                          ?.phoneNumber
-                                                          .isNotBlank ??
-                                                      false)
-                                                  ? ' | '
-                                                  : '',
-                                            ),
-                                            TextSpan(
-                                              text: suggestion?.name ?? '',
-                                            ),
-                                          ],
+                                      return namePattern.contains(input) ||
+                                          phoneNumberPattern.contains(input);
+                                    },
+                                itemBuilder:
+                                    (
+                                      BuildContext context,
+                                      Supplier? suggestion,
+                                    ) => Directionality(
+                                      textDirection: TextDirection.ltr,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                          horizontal: 18,
+                                        ),
+                                        child: RichText(
+                                          textDirection: TextDirection.ltr,
+                                          textAlign: TextAlign.left,
+                                          text: TextSpan(
+                                            style: textTheme.bodyLarge,
+                                            children: <TextSpan>[
+                                              TextSpan(
+                                                text:
+                                                    suggestion
+                                                        ?.fullPhoneNumber
+                                                        .formatPhoneNumber ??
+                                                    '',
+                                              ),
+                                              TextSpan(
+                                                text:
+                                                    (suggestion
+                                                            ?.phoneNumber
+                                                            .isNotBlank ??
+                                                        false)
+                                                    ? ' | '
+                                                    : '',
+                                              ),
+                                              TextSpan(
+                                                text: suggestion?.name ?? '',
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                              labelWidget: RichText(
-                                text: TextSpan(
-                                  text: LocaleKeys.supplier_phone_number.tr(),
-                                  style: fieldLabelTextStyle,
-                                  children: const <InlineSpan>[kMandatoryField],
-                                ),
-                              ),
-                              prefixWidget: Padding(
-                                padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                                child: IntrinsicHeight(
-                                  child: Row(
-                                    spacing: 6,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: <Widget>[
-                                      // Dial code
-                                      BlocBuilder<
-                                        NewPurchaseCubit,
-                                        NewPurchaseState
-                                      >(
-                                        buildWhen:
-                                            (
-                                              NewPurchaseState previous,
-                                              NewPurchaseState current,
-                                            ) =>
-                                                previous.selectedCountry !=
-                                                current.selectedCountry,
-                                        builder:
-                                            (
-                                              BuildContext context,
-                                              NewPurchaseState state,
-                                            ) => DialPicker(
-                                              favoriteCountries:
-                                                  CountryPreferencesService
-                                                      .instance
-                                                      .favoriteCountries,
-                                              listenable:
-                                                  CountryPreferencesService
-                                                      .instance,
-                                              selectedCountry:
-                                                  state.selectedCountry,
-                                              onSelectCountry:
-                                                  (Country country) {
-                                                    context
-                                                        .read<
-                                                          NewPurchaseCubit
-                                                        >()
-                                                        .setSupplierDialCode(
-                                                          country,
-                                                        );
-                                                    CountryPreferencesService
-                                                        .instance
-                                                        .moveToTop(
-                                                          country.countryCode,
-                                                        );
-                                                  },
-                                            ),
-                                      ),
-
-                                      // Divider
-                                      VerticalDivider(
-                                        width: 3,
-                                        endIndent: 2,
-                                        indent: 2,
-                                        color: context
-                                            .appColors
-                                            .onSurfaceSecondary,
-                                      ),
+                                labelWidget: RichText(
+                                  text: TextSpan(
+                                    text: LocaleKeys.supplier_phone_number.tr(),
+                                    style: fieldLabelTextStyle,
+                                    children: const <InlineSpan>[
+                                      kMandatoryField,
                                     ],
                                   ),
                                 ),
-                              ),
-                              suffixWidget:
-                                  (state.selectedSupplier?.phoneNumber).isBlank
-                                  ? null
-                                  : IconButton(
-                                      onPressed: () {
-                                        context
-                                            .read<NewPurchaseCubit>()
-                                            .setSupplierPhoneNumber('');
-                                        supplierPhoneController.clear();
-                                      },
-                                      icon: const Icon(
-                                        Icons.close,
-                                        color: kBlackColor900,
-                                      ),
+                                prefixWidget: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    0,
+                                    8,
+                                    8,
+                                    8,
+                                  ),
+                                  child: IntrinsicHeight(
+                                    child: Row(
+                                      spacing: 6,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        // Dial code
+                                        BlocBuilder<
+                                          NewPurchaseCubit,
+                                          NewPurchaseState
+                                        >(
+                                          buildWhen:
+                                              (
+                                                NewPurchaseState previous,
+                                                NewPurchaseState current,
+                                              ) =>
+                                                  previous.selectedCountry !=
+                                                  current.selectedCountry,
+                                          builder:
+                                              (
+                                                BuildContext context,
+                                                NewPurchaseState state,
+                                              ) => DialPicker(
+                                                favoriteCountries:
+                                                    CountryPreferencesService
+                                                        .instance
+                                                        .favoriteCountries,
+                                                listenable:
+                                                    CountryPreferencesService
+                                                        .instance,
+                                                selectedCountry:
+                                                    state.selectedCountry,
+                                                onSelectCountry:
+                                                    (Country country) {
+                                                      context
+                                                          .read<
+                                                            NewPurchaseCubit
+                                                          >()
+                                                          .setSupplierDialCode(
+                                                            country,
+                                                          );
+                                                      CountryPreferencesService
+                                                          .instance
+                                                          .moveToTop(
+                                                            country.countryCode,
+                                                          );
+                                                    },
+                                              ),
+                                        ),
+
+                                        // Divider
+                                        VerticalDivider(
+                                          width: 3,
+                                          endIndent: 2,
+                                          indent: 2,
+                                          color: context
+                                              .appColors
+                                              .onSurfaceSecondary,
+                                        ),
+                                      ],
                                     ),
-                            );
-                          },
+                                  ),
+                                ),
+                                suffixWidget:
+                                    (state.selectedSupplier?.phoneNumber)
+                                        .isBlank
+                                    ? null
+                                    : IconButton(
+                                        onPressed: () {
+                                          context
+                                              .read<NewPurchaseCubit>()
+                                              .setSupplierPhoneNumber('');
+                                          supplierPhoneController.clear();
+                                        },
+                                        icon: const Icon(
+                                          Icons.close,
+                                          color: kBlackColor900,
+                                        ),
+                                      ),
+                              ),
                         ),
                       ),
                     ),
