@@ -1,5 +1,5 @@
 {
-    "id": "new-invoice-template-v3",
+    "id": "invoice_template_v2",
     "name": "فاتورة كلاسيكية",
     "settings": {
         "pageFormat": "a4",

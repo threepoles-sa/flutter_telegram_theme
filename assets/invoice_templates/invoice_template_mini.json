@@ -1,8 +1,8 @@
 {
-    "id": "new-invoice-template-v3",
+    "id": "invoice_template_mini",
     "name": "فاتورة كلاسيكية",
     "settings": {
-        "pageFormat": "a4",
+        "pageFormat": "small",
         "language": "ar",
         "primaryColor": "#263F38",
         "footerLogoImage": "assets/images/Shareek_titled_logo.png"

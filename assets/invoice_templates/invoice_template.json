@@ -1,5 +1,5 @@
 {
-    "id": "reservation-invoice-a4",
+    "id": "invoice_template",
     "name": "Reservation Invoice A4",
     "settings": {
         "pageFormat": "a4",

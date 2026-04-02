@@ -8,6 +8,8 @@ Future<Uint8List> _buildDynamicTemplatePdfBytes({
   Uint8List? salonImageBytes,
   Uint8List? footerLogoBytes,
 }) async {
+  await _ensureInvoiceDateFormattingInitialized();
+
   final pw.Font mainFont = pw.Font.ttf(
     await rootBundle.load(AppStrings.dinNextRegularFontPath),
   );

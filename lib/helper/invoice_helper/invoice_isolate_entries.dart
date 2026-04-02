@@ -63,6 +63,8 @@ void _reservationInvoiceFromPayloadIsolateEntry(
 Future<Uint8List> _buildDynamicTemplatePdfBytesFromPayload(
   Map<String, dynamic> payload,
 ) async {
+  await _ensureInvoiceDateFormattingInitialized();
+
   Uint8List _toBytes(Object? value, String key) {
     if (value is Uint8List) return value;
     if (value is List<int>) return Uint8List.fromList(value);
@@ -79,10 +81,9 @@ Future<Uint8List> _buildDynamicTemplatePdfBytesFromPayload(
     payload['font_extra_bold_bytes'],
     'font_extra_bold_bytes',
   );
-  final Uint8List footerLogoBytes = _toBytes(
-    payload['footer_logo_bytes'],
-    'footer_logo_bytes',
-  );
+  final Uint8List? footerLogoBytes = payload['footer_logo_bytes'] != null
+      ? _toBytes(payload['footer_logo_bytes'], 'footer_logo_bytes')
+      : null;
   final Uint8List? salonImageBytes = payload['salon_image_bytes'] != null
       ? _toBytes(payload['salon_image_bytes'], 'salon_image_bytes')
       : null;
@@ -168,7 +169,9 @@ Future<Uint8List> _buildDynamicTemplatePdfBytesFromPayload(
         salonImage: salonImageBytes == null
             ? null
             : pw.MemoryImage(salonImageBytes),
-        footerLogo: pw.MemoryImage(footerLogoBytes),
+        footerLogo: footerLogoBytes == null
+            ? null
+            : pw.MemoryImage(footerLogoBytes),
         sarIconSvg: sarIconSvg,
         mainFont: mainFont,
         mainFontBold: mainFontBold,

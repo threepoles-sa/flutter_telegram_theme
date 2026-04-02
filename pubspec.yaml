@@ -228,7 +228,7 @@ flutter:
     - assets/images/
     - assets/images/icons/
     - assets/images/eid/
-    - assets/templates/
+    - assets/invoice_templates/
     - assets/lottie/
     - onboarding_response.json
 

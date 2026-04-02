@@ -18,6 +18,7 @@ class SalonAttribute extends Equatable {
   static const String slugKey = 'slug';
   static const String primaryColorKey = 'salon_primary_color';
   static const String googlePlaceIdKey = 'google_place_id';
+  static const String invoiceTemplateIdKey = 'invoice_template_id';
 
   static String colorToHex(Color color) =>
       '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
@@ -69,5 +70,10 @@ extension SalonAttributeListX on List<SalonAttribute> {
   SalonAttribute? get primaryColor => where(
     (SalonAttribute attr) =>
         attr.attributeName == SalonAttribute.primaryColorKey,
+  ).firstOrNull;
+
+  SalonAttribute? get invoiceTemplateId => where(
+    (SalonAttribute attr) =>
+        attr.attributeName == SalonAttribute.invoiceTemplateIdKey,
   ).firstOrNull;
 }

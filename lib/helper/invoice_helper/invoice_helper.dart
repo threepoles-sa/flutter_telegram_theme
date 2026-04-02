@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_isolate/flutter_isolate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -36,6 +37,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:uuid/uuid.dart';
 part './invoice_dynamic_renderer.dart';
 part './invoice_isolate_entries.dart';
 part './invoice_pdf_renderer.dart';
@@ -55,6 +57,14 @@ class _InvoicePdfAssets {
     required this.sarIconSvg,
   });
 }
+
+Future<void>? _invoiceDateFormattingInitialization;
+
+Future<void> _ensureInvoiceDateFormattingInitialized() =>
+    _invoiceDateFormattingInitialization ??= Future.wait<void>(<Future<void>>[
+      initializeDateFormatting('en'),
+      initializeDateFormatting('ar'),
+    ]).then((_) {});
 
 class InvoiceHelper {
   static Future<_InvoicePdfAssets>? _cachedAssets;
@@ -130,55 +140,40 @@ class InvoiceHelper {
   final pw.SizedBox smallHorizontalSpace = pw.SizedBox(width: 8);
 
   // Translations map moved to class level
-  static const Map<String, Map<String, String>> translations =
-      <String, Map<String, String>>{
-          'service_price': <String, String>{'en': 'Price', 'ar': 'السعر'},
-          'service_name': <String, String>{'en': 'Service', 'ar': 'الخدمة'},
-        'service_counter': <String, String>{'en': '#', 'ar': '#'},
-        'date_time': <String, String>{
-          'en': 'Date & Time',
-            'ar': 'التاريخ والوقت',
-        },
-        'invoice_number': <String, String>{
-          'en': 'Invoice Number',
-            'ar': 'فاتورة رقم',
-        },
-        'actual_price': <String, String>{
-          'en': 'Actual Price',
-            'ar': 'السعر الفعلي',
-        },
-          'discount': <String, String>{'en': 'Discount', 'ar': 'الخصم'},
-        'total_credit': <String, String>{
-          'en': 'Total Credit',
-            'ar': 'مجموع البطاقة',
-        },
-        'total_cash': <String, String>{
-          'en': 'Total Cash',
-            'ar': 'مجموع النقد',
-        },
-          'tax': <String, String>{'en': 'Tax', 'ar': 'الضريبة'},
-        'total_price': <String, String>{
-          'en': 'Total Price',
-            'ar': 'الإجمالي',
-        },
-        'created_by': <String, String>{
-          'en': 'Specialist',
-            'ar': 'الأخصائي',
-        },
-        'payment_method': <String, String>{
-          'en': 'Payment Method',
-            'ar': 'طريقة الدفع',
-        },
-          'cash': <String, String>{'en': 'Cash', 'ar': 'نقدي'},
-        'credit_card': <String, String>{
-          'en': 'Credit Card',
-            'ar': 'بطاقة ائتمان',
-        },
-        'credit_card_cash': <String, String>{
-          'en': 'Credit Card & Cash',
-            'ar': 'بطاقة ائتمان ونقدي',
-        },
-      };
+  static const Map<String, Map<String, String>>
+  translations = <String, Map<String, String>>{
+    'service_price': <String, String>{'en': 'Price', 'ar': 'السعر'},
+    'service_name': <String, String>{'en': 'Service', 'ar': 'الخدمة'},
+    'service_counter': <String, String>{'en': '#', 'ar': '#'},
+    'date_time': <String, String>{'en': 'Date & Time', 'ar': 'التاريخ والوقت'},
+    'invoice_number': <String, String>{
+      'en': 'Invoice Number',
+      'ar': 'فاتورة رقم',
+    },
+    'actual_price': <String, String>{
+      'en': 'Actual Price',
+      'ar': 'السعر الفعلي',
+    },
+    'discount': <String, String>{'en': 'Discount', 'ar': 'الخصم'},
+    'total_credit': <String, String>{
+      'en': 'Total Credit',
+      'ar': 'مجموع البطاقة',
+    },
+    'total_cash': <String, String>{'en': 'Total Cash', 'ar': 'مجموع النقد'},
+    'tax': <String, String>{'en': 'Tax', 'ar': 'الضريبة'},
+    'total_price': <String, String>{'en': 'Total Price', 'ar': 'الإجمالي'},
+    'created_by': <String, String>{'en': 'Specialist', 'ar': 'الأخصائي'},
+    'payment_method': <String, String>{
+      'en': 'Payment Method',
+      'ar': 'طريقة الدفع',
+    },
+    'cash': <String, String>{'en': 'Cash', 'ar': 'نقدي'},
+    'credit_card': <String, String>{'en': 'Credit Card', 'ar': 'بطاقة ائتمان'},
+    'credit_card_cash': <String, String>{
+      'en': 'Credit Card & Cash',
+      'ar': 'بطاقة ائتمان ونقدي',
+    },
+  };
 
   InvoiceHelper._({
     required this.invoiceData,
@@ -342,6 +337,59 @@ class InvoiceHelper {
     return _loadImageBytesFromSource(logoSource);
   }
 
+  static Map<String, dynamic> _buildDynamicTemplatePayload({
+    required InvoiceData invoiceData,
+    required InvoiceTemplate template,
+    required _InvoicePdfAssets assets,
+    Uint8List? salonImageBytes,
+    Uint8List? footerLogoBytes,
+    String? sarIconSvg,
+  }) => <String, dynamic>{
+    'template_json': jsonEncode(template.toJson()),
+    'salon_name': invoiceData.salonName,
+    'creator_name': invoiceData.creatorName,
+    'currency': invoiceData.currency,
+    'reservation_id': invoiceData.reservation.id.toString(),
+    'reservation_start_time': invoiceData.reservation.startTime
+        .toIso8601String(),
+    'reservation_finish_time': invoiceData.reservation.finishTime
+        .toIso8601String(),
+    'reservation_time_created': invoiceData.reservation.timeCreated
+        .toIso8601String(),
+    'total_price_credit': invoiceData.reservation.totalPriceCredit,
+    'total_price_cash': invoiceData.reservation.totalPriceCash,
+    'total_tax': invoiceData.reservation.totalTax,
+    'payment_method': invoiceData.reservation.paymentMethod.name,
+    'total_price': invoiceData.reservation.totalPrice,
+    'actual_price': invoiceData.reservation.actualPrice,
+    'discount': invoiceData.reservation.discount,
+    'tax': invoiceData.reservation.tax,
+    'created_by': invoiceData.reservation.createdBy,
+    'status': invoiceData.reservation.status.name,
+    'services': invoiceData.services
+        .map(
+          (Service service) => <String, dynamic>{
+            'name': service.name,
+            'price': service.price,
+          },
+        )
+        .toList(growable: false),
+    'services_packages': invoiceData.servicesPackages
+        .map(
+          (ServicesPackage package) => <String, dynamic>{
+            'name': package.name,
+            'price': package.price,
+          },
+        )
+        .toList(growable: false),
+    'font_bytes': assets.fontBytes,
+    'font_bold_bytes': assets.fontBoldBytes,
+    'font_extra_bold_bytes': assets.fontExtraBoldBytes,
+    'sar_icon_svg': assets.sarIconSvg ?? sarIconSvg,
+    if (salonImageBytes != null) 'salon_image_bytes': salonImageBytes,
+    if (footerLogoBytes != null) 'footer_logo_bytes': footerLogoBytes,
+  };
+
   /// Generates a PDF invoice matching the blade template design (invoice.blade.php)
   /// Always outputs in Arabic to match the blade template
   Future<Uint8List> buildPdfReservationInvoice({
@@ -355,12 +403,44 @@ class InvoiceHelper {
       );
       final Uint8List? templateFooterLogoBytes =
           await _resolveTemplateFooterLogoBytes(template);
-      final Uint8List pdfBytes = await _buildDynamicTemplatePdfBytes(
-        invoiceData: invoiceData,
-        template: template,
-        salonImageBytes: salonImageBytes ?? templateLogoBytes,
-        footerLogoBytes: templateFooterLogoBytes,
-      );
+      final Uint8List? effectiveSalonImageBytes =
+          salonImageBytes ?? templateLogoBytes;
+
+      Uint8List pdfBytes;
+      if (kIsWeb) {
+        pdfBytes = await _buildDynamicTemplatePdfBytes(
+          invoiceData: invoiceData,
+          template: template,
+          salonImageBytes: effectiveSalonImageBytes,
+          footerLogoBytes: templateFooterLogoBytes,
+        );
+      } else {
+        final _InvoicePdfAssets assets = await _loadPdfAssets();
+        final Map<String, dynamic> payload = _buildDynamicTemplatePayload(
+          invoiceData: invoiceData,
+          template: template,
+          assets: assets,
+          salonImageBytes: effectiveSalonImageBytes,
+          footerLogoBytes: templateFooterLogoBytes,
+          sarIconSvg: sarIconSvg,
+        );
+
+        try {
+          pdfBytes = await _buildReservationInvoiceInIsolate(payload);
+        } catch (error, stackTrace) {
+          logger.w(
+            'Falling back to main isolate dynamic template PDF generation: '
+            '$error',
+            stackTrace: stackTrace,
+          );
+          pdfBytes = await _buildDynamicTemplatePdfBytes(
+            invoiceData: invoiceData,
+            template: template,
+            salonImageBytes: effectiveSalonImageBytes,
+            footerLogoBytes: templateFooterLogoBytes,
+          );
+        }
+      }
 
       if (printDirectly) {
         await Printing.layoutPdf(
@@ -445,7 +525,9 @@ class InvoiceHelper {
     payload['fontExtraBoldBytes'] = assets.fontExtraBoldBytes;
     payload['sarIconSvg'] = assets.sarIconSvg;
 
-    final ReceivePort port = ReceivePort('InvoicePdfGenerationPort');
+    final ReceivePort port = ReceivePort(
+      'InvoicePdfGenerationPort-${const Uuid().v4()}',
+    );
     try {
       final Map<String, dynamic> message = <String, dynamic>{
         'sendPort': port.sendPort,
