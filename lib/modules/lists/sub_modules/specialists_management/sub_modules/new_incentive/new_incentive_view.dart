@@ -252,8 +252,8 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                         // Specialist Selection Card
                         Padding(
                           padding: kScaffoldPadding,
-                          child: RichText(
-                            text: TextSpan(
+                          child: Text.rich(
+                            TextSpan(
                               text: LocaleKeys.select_specialist.tr(),
                               style: textTheme.titleMedium?.copyWith(
                                 color: context.appColors.onSurface,
@@ -439,8 +439,8 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                               CrossAxisAlignment.start,
                                           children: <Widget>[
                                             // Label
-                                            RichText(
-                                              text: TextSpan(
+                                            Text.rich(
+                                              TextSpan(
                                                 text: LocaleKeys
                                                     .select_request_type
                                                     .tr(),
@@ -571,8 +571,8 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                           );
                                           FocusScope.of(context).unfocus();
                                         },
-                                        labelWidget: RichText(
-                                          text: TextSpan(
+                                        labelWidget: Text.rich(
+                                          TextSpan(
                                             style: textFiledLabelStyle,
                                             text: LocaleKeys.the_amount.tr(),
                                             children: const <TextSpan>[
@@ -583,7 +583,10 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                         suffixWidget: MoneyText(
                                           currency: currency,
                                           value: null,
-                                          currencyStyle: context.appTextStyles.button.copyWith(
+                                          currencyStyle: context
+                                              .appTextStyles
+                                              .button
+                                              .copyWith(
                                                 color: context
                                                     .appColors
                                                     .onSurfaceHint,
@@ -630,8 +633,8 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                         controller: dateController,
                                         enabled: false,
                                         textInputAction: TextInputAction.next,
-                                        labelWidget: RichText(
-                                          text: TextSpan(
+                                        labelWidget: Text.rich(
+                                          TextSpan(
                                             text: LocaleKeys.exchange_date.tr(),
                                             style: textFiledLabelStyle,
                                             children: const <TextSpan>[

@@ -638,8 +638,8 @@ class _PaymentsState extends State<Payments> {
                                       focusNode: cashFocusNode,
                                       controller: widget.cashController,
                                       inputFormatters: kPriceFormatter,
-                                      labelWidget: RichText(
-                                        text: TextSpan(
+                                      labelWidget: Text.rich(
+                                        TextSpan(
                                           children: <InlineSpan>[
                                             TextSpan(
                                               text: LocaleKeys.cash.tr(),
@@ -707,8 +707,8 @@ class _PaymentsState extends State<Payments> {
                                       focusNode: widget.creditNode,
                                       inputFormatters: kPriceFormatter,
                                       controller: widget.creditController,
-                                      labelWidget: RichText(
-                                        text: TextSpan(
+                                      labelWidget: Text.rich(
+                                        TextSpan(
                                           children: <InlineSpan>[
                                             TextSpan(
                                               text: LocaleKeys.credit.tr(),

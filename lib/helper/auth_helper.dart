@@ -179,8 +179,8 @@ class AuthHelper {
                         // or send verification code button (if the password is not exist)
                         child: isPasswordExist
                             ? IndicatorButton(
-                              isLoading: false,
-                              outlined: true,
+                                isLoading: false,
+                                outlined: true,
                                 onPressed: () async {
                                   // Track login by password clicked
                                   _eventSender?.addEvent(
@@ -205,8 +205,8 @@ class AuthHelper {
                                 text: LocaleKeys.using_password.tr(),
                               )
                             : IndicatorButton(
-                              isLoading: false,
-                              outlined: true,
+                                isLoading: false,
+                                outlined: true,
                                 onPressed: () async {
                                   // Track login by OTP clicked
                                   _eventSender?.addEvent(
@@ -332,8 +332,8 @@ class AuthHelper {
                         enabled:
                             !(requestStatus.isLoading ||
                                 otpRequestStatus.isLoading),
-                        labelWidget: RichText(
-                          text: TextSpan(
+                        labelWidget: Text.rich(
+                          TextSpan(
                             text: LocaleKeys.password.tr(),
                             style: textTheme.bodyMedium?.copyWith(
                               color: kBlackColor900,
@@ -394,7 +394,8 @@ class AuthHelper {
                                       otpRequestStatus.isLoading) {
                                     return;
                                   }
-                                  if (!(formKey.currentState?.validate() ?? false)) {
+                                  if (!(formKey.currentState?.validate() ??
+                                      false)) {
                                     return;
                                   }
                                   handleSubmit();
@@ -403,12 +404,14 @@ class AuthHelper {
                             ),
                             Expanded(
                               child: IndicatorButton(
-                                isLoading: otpRequestStatus.isLoading || requestStatus.isLoading,
+                                isLoading:
+                                    otpRequestStatus.isLoading ||
+                                    requestStatus.isLoading,
                                 outlined: true,
                                 onPressed:
                                     otpRequestStatus.isLoading ||
                                         requestStatus.isLoading
-                                    ? (){}
+                                    ? () {}
                                     : () async {
                                         // Track login by OTP clicked
                                         _eventSender?.addEvent(
@@ -437,11 +440,9 @@ class AuthHelper {
                                           );
                                         }
                                       },
-                                text: 
-                                  otpRequestStatus.isLoading
-                                      ? LocaleKeys.sending_verification_code
-                                            .tr()
-                                      : LocaleKeys.confirm_by_otp.tr(),
+                                text: otpRequestStatus.isLoading
+                                    ? LocaleKeys.sending_verification_code.tr()
+                                    : LocaleKeys.confirm_by_otp.tr(),
                               ),
                             ),
                           ],

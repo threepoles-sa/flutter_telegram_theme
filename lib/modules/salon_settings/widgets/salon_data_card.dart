@@ -131,8 +131,8 @@ class SalonDataCardState extends State<SalonDataCard> {
                       controller: _nameController,
                       textInputAction: TextInputAction.done,
                       enabled: !state.requestStatus.isLoading,
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.salon_name.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: context.appColors.onSurfaceSecondary,

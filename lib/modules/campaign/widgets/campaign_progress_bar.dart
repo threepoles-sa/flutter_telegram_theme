@@ -86,9 +86,9 @@ class CampaignProgressBar extends StatelessWidget {
                     Flexible(
                       child: Align(
                         alignment: AlignmentDirectional.centerEnd,
-                        child: RichText(
+                        child: Text.rich(
                           softWrap: true,
-                          text: TextSpan(
+                          TextSpan(
                             children: <TextSpan>[
                               TextSpan(
                                 text: '${LocaleKeys.campaign_time_left.tr()} ',

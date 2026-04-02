@@ -190,9 +190,9 @@ class NewReservationMainLayout extends StatelessWidget {
                 titleBackgroundColor: appColors.infoCardHeader,
                 backgroundColor: appColors.surface,
                 title: Skeleton.keep(
-                  child: RichText(
+                  child: Text.rich(
                     key: specialistKey,
-                    text: TextSpan(
+                    TextSpan(
                       text: LocaleKeys.select_specialist.tr(),
                       style: textTheme.titleMedium?.copyWith(
                         color: appColors.onSurface,
@@ -506,8 +506,8 @@ class NewReservationMainLayout extends StatelessWidget {
                                       currency: currency,
                                     );
                                   },
-                            child: RichText(
-                              text: TextSpan(
+                            child: Text.rich(
+                              TextSpan(
                                 children: <InlineSpan>[
                                   WidgetSpan(
                                     child: Padding(
@@ -636,8 +636,8 @@ class NewReservationMainLayout extends StatelessWidget {
                                         state: state,
                                         currency: currency,
                                       ),
-                                child: RichText(
-                                  text: TextSpan(
+                                child: Text.rich(
+                                  TextSpan(
                                     children: <InlineSpan>[
                                       WidgetSpan(
                                         child: Padding(
@@ -853,8 +853,8 @@ class NewReservationMainLayout extends StatelessWidget {
                                         );
                                   }
                                 },
-                                labelWidget: RichText(
-                                  text: TextSpan(
+                                labelWidget: Text.rich(
+                                  TextSpan(
                                     text: LocaleKeys.reservation_date.tr(),
                                     style: textTheme.titleSmall?.copyWith(
                                       color: appColors.onSurfaceSecondary,

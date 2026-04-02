@@ -377,8 +377,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                       onEditingComplete: () =>
                           confirmPasswordFocusNode.requestFocus(),
                       onChanged: (_) => setState(() {}),
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.new_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: context.appColors.onSurfaceSecondary,
@@ -417,8 +417,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                       controller: passwordVerificationController,
                       enabled: !isLoading,
                       isTextObscure: !isConfirmPasswordVisible,
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.confirm_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: context.appColors.onSurfaceSecondary,
@@ -793,8 +793,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                           nameFocusNode.unfocus();
                                           phoneFocusNode.requestFocus();
                                         },
-                                        labelWidget: RichText(
-                                          text: TextSpan(
+                                        labelWidget: Text.rich(
+                                          TextSpan(
                                             text: LocaleKeys.name.tr(),
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
@@ -1223,8 +1223,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                           Icons.keyboard_arrow_down,
                                           color: context.appColors.onSurface,
                                         ),
-                                        labelWidget: RichText(
-                                          text: TextSpan(
+                                        labelWidget: Text.rich(
+                                          TextSpan(
                                             text: LocaleKeys.nationality.tr(),
                                             style: textTheme.bodyLarge
                                                 ?.copyWith(
@@ -1457,8 +1457,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                           'serviceTime',
                                       onEditingComplete: () =>
                                           emailFocusNode.requestFocus(),
-                                      labelWidget: RichText(
-                                        text: TextSpan(
+                                      labelWidget: Text.rich(
+                                        TextSpan(
                                           text: LocaleKeys
                                               .ave_service_time_per_client
                                               .tr(),

@@ -569,8 +569,8 @@ class _FormBody extends StatelessWidget {
                                   .updateCurrentFocusNode('name');
                             }
                           },
-                          labelWidget: RichText(
-                            text: TextSpan(
+                          labelWidget: Text.rich(
+                            TextSpan(
                               text: LocaleKeys.name.tr(),
                               style: textTheme.bodyLarge?.copyWith(
                                 color: kBlackColor900,
@@ -790,8 +790,8 @@ class _FormBody extends StatelessWidget {
                                     Icons.keyboard_arrow_down,
                                     color: kBlackColor,
                                   ),
-                                  labelWidget: RichText(
-                                    text: TextSpan(
+                                  labelWidget: Text.rich(
+                                    TextSpan(
                                       text: LocaleKeys.nationality.tr(),
                                       style: textTheme.bodyLarge?.copyWith(
                                         color: kBlackColor900,

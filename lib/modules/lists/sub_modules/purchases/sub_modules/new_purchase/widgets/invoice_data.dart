@@ -276,8 +276,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                         }
                                       }
                                     },
-                                    labelWidget: RichText(
-                                      text: TextSpan(
+                                    labelWidget: Text.rich(
+                                      TextSpan(
                                         text: LocaleKeys.purchase_date.tr(),
                                         style: fieldLabelTextStyle,
                                         children: const <InlineSpan>[
@@ -322,8 +322,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                         }
                                       }
                                     },
-                                    labelWidget: RichText(
-                                      text: TextSpan(
+                                    labelWidget: Text.rich(
+                                      TextSpan(
                                         text: LocaleKeys.purchase_time.tr(),
                                         style: fieldLabelTextStyle,
                                         children: const <InlineSpan>[
@@ -364,8 +364,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                   controller: invoiceNumberController,
                                   focusNode: widget.invoiceNumberFocusNode,
                                   enabled: !state.requestStatus.isLoading,
-                                  labelWidget: RichText(
-                                    text: TextSpan(
+                                  labelWidget: Text.rich(
+                                    TextSpan(
                                       text: LocaleKeys
                                           .invoice_number_from_the_supplier
                                           .tr(),
@@ -402,8 +402,8 @@ class _InvoiceDataState extends State<InvoiceData>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          RichText(
-                            text: TextSpan(
+                          Text.rich(
+                            TextSpan(
                               text: LocaleKeys.the_supplier.tr(),
                               style: textTheme.titleMedium,
                               children: const <InlineSpan>[kMandatoryField],
@@ -520,10 +520,10 @@ class _InvoiceDataState extends State<InvoiceData>
                                         vertical: 12,
                                         horizontal: 18,
                                       ),
-                                      child: RichText(
+                                      child: Text.rich(
                                         textDirection: TextDirection.ltr,
                                         textAlign: TextAlign.left,
-                                        text: TextSpan(
+                                        TextSpan(
                                           style: textTheme.bodyLarge,
                                           children: <TextSpan>[
                                             TextSpan(
@@ -557,8 +557,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                         (b?.name.length ?? 0)
                                   ? -1
                                   : 1,
-                              labelWidget: RichText(
-                                text: TextSpan(
+                              labelWidget: Text.rich(
+                                TextSpan(
                                   text: LocaleKeys.supplier_name.tr(),
                                   style: fieldLabelTextStyle,
                                   children: const <InlineSpan>[kMandatoryField],
@@ -709,10 +709,10 @@ class _InvoiceDataState extends State<InvoiceData>
                                           vertical: 12,
                                           horizontal: 18,
                                         ),
-                                        child: RichText(
+                                        child: Text.rich(
                                           textDirection: TextDirection.ltr,
                                           textAlign: TextAlign.left,
-                                          text: TextSpan(
+                                          TextSpan(
                                             style: textTheme.bodyLarge,
                                             children: <TextSpan>[
                                               TextSpan(
@@ -739,8 +739,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                         ),
                                       ),
                                     ),
-                                labelWidget: RichText(
-                                  text: TextSpan(
+                                labelWidget: Text.rich(
+                                  TextSpan(
                                     text: LocaleKeys.supplier_phone_number.tr(),
                                     style: fieldLabelTextStyle,
                                     children: const <InlineSpan>[
@@ -842,8 +842,8 @@ class _InvoiceDataState extends State<InvoiceData>
                     // Invoice category.
                     Padding(
                       padding: rowPadding.copyWith(top: 16),
-                      child: RichText(
-                        text: TextSpan(
+                      child: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.invoice_category.tr(),
                           style: textTheme.titleMedium,
                           children: const <InlineSpan>[kMandatoryField],
@@ -962,8 +962,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                               context.appColors.infoCardHeader,
                                           backgroundColor:
                                               context.appColors.surface,
-                                          title: RichText(
-                                            text: TextSpan(
+                                          title: Text.rich(
+                                            TextSpan(
                                               text: LocaleKeys
                                                   .beneficiary_of_purchases
                                                   .tr(),
@@ -1045,8 +1045,8 @@ class _InvoiceDataState extends State<InvoiceData>
                                   enabled: shouldShimmer,
                                   child: InfoCard(
                                     title: Skeleton.keep(
-                                      child: RichText(
-                                        text: TextSpan(
+                                      child: Text.rich(
+                                        TextSpan(
                                           text: LocaleKeys
                                               .beneficiary_of_purchases
                                               .tr(),

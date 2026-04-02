@@ -260,7 +260,10 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                         children: <Widget>[
                           // Service image
                           Padding(
-                            padding: const EdgeInsets.only(top: 20.0, bottom: 12),
+                            padding: const EdgeInsets.only(
+                              top: 20.0,
+                              bottom: 12,
+                            ),
                             child: BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
                               buildWhen:
                                   (
@@ -283,17 +286,19 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                               Either<String, FilePickerResult?>
                                               value,
                                             ) => value.fold(
-                                              (String l) => CustomSnackBar.error(
-                                                context,
-                                                message: l,
-                                              ),
+                                              (String l) =>
+                                                  CustomSnackBar.error(
+                                                    context,
+                                                    message: l,
+                                                  ),
                                               (FilePickerResult? result) async {
                                                 final PlatformFile? pickedFile =
                                                     result?.files.first;
-                  
+
                                                 if (pickedFile != null) {
                                                   serviceImage = pickedFile;
-                                                  final PlatformFile? compressed =
+                                                  final PlatformFile?
+                                                  compressed =
                                                       await GetIt.I<
                                                             ImageCompressionService
                                                           >()
@@ -330,12 +335,16 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                             .isNotBlank ??
                                                         false
                                                     ? CachedNetworkImageProvider(
-                                                        widget.service?.imgUrl ??
+                                                        widget
+                                                                .service
+                                                                ?.imgUrl ??
                                                             '',
                                                       )
                                                     : null
                                               : kIsWeb
-                                              ? MemoryImage(serviceImage!.bytes!)
+                                              ? MemoryImage(
+                                                  serviceImage!.bytes!,
+                                                )
                                               : Image.file(
                                                   File(serviceImage!.path!),
                                                 ).image,
@@ -352,7 +361,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                 )
                                               : null,
                                         ),
-                  
+
                                         // Edit image icon
                                         Positioned(
                                           bottom: 0,
@@ -375,7 +384,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                   ),
                             ),
                           ),
-                  
+
                           // Service type
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -404,21 +413,23 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         style: textTheme.titleMedium?.copyWith(
                                           fontWeight: FontWeight.w400,
                                         ),
-                                        labelWidget: RichText(
-                                          text: TextSpan(
+                                        labelWidget: Text.rich(
+                                          TextSpan(
                                             text: LocaleKeys.service_name.tr(),
-                                            style: textTheme.bodyLarge?.copyWith(
-                                              color: context
-                                                  .appColors
-                                                  .onSurfaceSecondary,
-                                            ),
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(
+                                                  color: context
+                                                      .appColors
+                                                      .onSurfaceSecondary,
+                                                ),
                                             children: <TextSpan>[
                                               TextSpan(
                                                 text: ' *',
                                                 style: textTheme.titleMedium
                                                     ?.copyWith(
-                                                      color:
-                                                          context.appColors.error,
+                                                      color: context
+                                                          .appColors
+                                                          .error,
                                                     ),
                                               ),
                                             ],
@@ -439,28 +450,31 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                       .isLoading) {
                                                     return;
                                                   }
-                  
+
                                                   nameController.clear();
                                                   context
-                                                      .read<ServiceEditingCubit>()
+                                                      .read<
+                                                        ServiceEditingCubit
+                                                      >()
                                                       .setServiceName('');
                                                 },
                                                 child: Icon(
                                                   Icons.close,
-                                                  color:
-                                                      context.appColors.onSurface,
+                                                  color: context
+                                                      .appColors
+                                                      .onSurface,
                                                 ),
                                               ),
                                         validator: (String? value) =>
                                             FormValidator.required(
                                               value,
-                                              LocaleKeys.enter_service_name.tr(),
+                                              LocaleKeys.enter_service_name
+                                                  .tr(),
                                             ),
                                       ),
                                 ),
                           ),
-                          kGap100,
-                  
+
                           // Duration
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -483,23 +497,27 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         ServiceEditingState state,
                                       ) {
                                         final String formattedDuration =
-                                            _formatDurationValue(state.duration);
+                                            _formatDurationValue(
+                                              state.duration,
+                                            );
                                         if (durationController.text !=
                                             formattedDuration) {
                                           durationController.text =
                                               formattedDuration;
                                         }
-                  
+
                                         return BorderlessTextField(
                                           controller: durationController,
                                           focusNode: durationFocusNode,
-                                          enabled: !state.requestStatus.isLoading,
+                                          enabled:
+                                              !state.requestStatus.isLoading,
                                           readOnly: true,
-                                          style: textTheme.titleMedium?.copyWith(
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                          labelWidget: RichText(
-                                            text: TextSpan(
+                                          style: textTheme.titleMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                          labelWidget: Text.rich(
+                                            TextSpan(
                                               text: LocaleKeys.service_duration
                                                   .tr(),
                                               children: <TextSpan>[
@@ -520,21 +538,22 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                             if (state.requestStatus.isLoading) {
                                               return;
                                             }
-                  
+
                                             final Duration? pickedDuration =
                                                 await DateTimeHelper.durationDialogPicker(
                                                   context: context,
                                                   title: LocaleKeys
                                                       .service_duration
                                                       .tr(),
-                                                  initialDuration: state.duration,
+                                                  initialDuration:
+                                                      state.duration,
                                                 );
-                  
+
                                             if (pickedDuration == null ||
                                                 !context.mounted) {
                                               return;
                                             }
-                  
+
                                             durationController.text =
                                                 _formatDurationValue(
                                                   pickedDuration,
@@ -547,7 +566,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                       },
                                 ),
                           ),
-                  
+
                           // Description
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -573,7 +592,8 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         controller: descriptionController,
                                         focusNode: descriptionFocusNode,
                                         enabled: !state.requestStatus.isLoading,
-                                        textInputAction: TextInputAction.newline,
+                                        textInputAction:
+                                            TextInputAction.newline,
                                         keyboardType: TextInputType.multiline,
                                         minLines: 3,
                                         maxLines: 6,
@@ -609,10 +629,12 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                       .isLoading) {
                                                     return;
                                                   }
-                  
+
                                                   descriptionController.clear();
                                                   context
-                                                      .read<ServiceEditingCubit>()
+                                                      .read<
+                                                        ServiceEditingCubit
+                                                      >()
                                                       .setDescription('');
                                                 },
                                                 child: const Icon(Icons.close),
@@ -620,7 +642,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                       ),
                                 ),
                           ),
-                  
+
                           // Price
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -648,8 +670,8 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         style: textTheme.titleMedium?.copyWith(
                                           fontWeight: FontWeight.w400,
                                         ),
-                                        labelWidget: RichText(
-                                          text: TextSpan(
+                                        labelWidget: Text.rich(
+                                          TextSpan(
                                             text: LocaleKeys.price_including_tax
                                                 .tr(),
                                             children: <TextSpan>[
@@ -657,8 +679,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                 text: ' *',
                                                 style: textTheme.titleMedium
                                                     ?.copyWith(
-                                                      color:
-                                                          context.appColors.error,
+                                                      color: context
+                                                          .appColors
+                                                          .error,
                                                     ),
                                               ),
                                             ],
@@ -712,16 +735,19 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                       .isLoading) {
                                                     return;
                                                   }
-                  
+
                                                   priceController.clear();
                                                   context
-                                                      .read<ServiceEditingCubit>()
+                                                      .read<
+                                                        ServiceEditingCubit
+                                                      >()
                                                       .setPrice(0);
                                                 },
                                                 child: Icon(
                                                   Icons.close,
-                                                  color:
-                                                      context.appColors.onSurface,
+                                                  color: context
+                                                      .appColors
+                                                      .onSurface,
                                                 ),
                                               )
                                             : null,
@@ -740,7 +766,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                       ),
                                 ),
                           ),
-                  
+
                           // Status
                           BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
                             buildWhen:
@@ -764,7 +790,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                           fontWeight: FontWeight.w400,
                                         ),
                                       ),
-                  
+
                                       // Switch
                                       Switch(
                                         value: state.isActive,
@@ -776,10 +802,13 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                   ),
                                 ),
                           ),
-                  
+
                           // Placeholder services section (shown only in setup flow)
                           if (isSetupFlow && widget.existingServices != null)
-                            BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
+                            BlocBuilder<
+                              ServiceEditingCubit,
+                              ServiceEditingState
+                            >(
                               buildWhen:
                                   (
                                     ServiceEditingState previous,
@@ -790,18 +819,18 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                               builder: (BuildContext context, ServiceEditingState state) {
                                 final List<String> availablePlaceholders =
                                     _getAvailablePlaceholderServices(state);
-                  
+
                                 if (availablePlaceholders.isEmpty) {
                                   return const SizedBox.shrink();
                                 }
-                  
+
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     const SizedBox(height: 16),
                                     const Divider(height: 1),
                                     const SizedBox(height: 16),
-                  
+
                                     // Header
                                     Row(
                                       children: <Widget>[
@@ -815,8 +844,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                             builder: (BuildContext context) =>
                                                 Icon(
                                                   Icons.add_business,
-                                                  color:
-                                                      context.appColors.onPrimary,
+                                                  color: context
+                                                      .appColors
+                                                      .onPrimary,
                                                   size: 20,
                                                 ),
                                           ),
@@ -831,11 +861,13 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                 LocaleKeys.common_services.tr(),
                                                 style: textTheme.titleMedium
                                                     ?.copyWith(
-                                                      fontWeight: FontWeight.bold,
+                                                      fontWeight:
+                                                          FontWeight.bold,
                                                     ),
                                               ),
                                               Text(
-                                                LocaleKeys.tap_to_set_price.tr(),
+                                                LocaleKeys.tap_to_set_price
+                                                    .tr(),
                                                 style: textTheme.bodySmall
                                                     ?.copyWith(
                                                       color: context
@@ -849,7 +881,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                       ],
                                     ),
                                     const SizedBox(height: 12),
-                  
+
                                     // Placeholder services grid
                                     Wrap(
                                       spacing: 8,
@@ -859,12 +891,14 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                       ) {
                                         final String serviceName =
                                             _getServiceName(serviceKey);
-                  
+
                                         // Tap to populate the service name in the form
                                         // Use Builder to get context that includes the provider
                                         return Builder(
-                                          builder: (BuildContext innerContext) =>
-                                              GestureDetector(
+                                          builder:
+                                              (
+                                                BuildContext innerContext,
+                                              ) => GestureDetector(
                                                 onTap: () =>
                                                     _onPlaceholderServiceTapped(
                                                       innerContext,
@@ -877,10 +911,13 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                         vertical: 8,
                                                       ),
                                                   decoration: BoxDecoration(
-                                                    color:
-                                                        context.appColors.outline,
+                                                    color: context
+                                                        .appColors
+                                                        .outline,
                                                     borderRadius:
-                                                        BorderRadius.circular(20),
+                                                        BorderRadius.circular(
+                                                          20,
+                                                        ),
                                                     border: Border.all(
                                                       color: context
                                                           .appColors
@@ -897,12 +934,14 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                                             .bodyMedium
                                                             ?.copyWith(
                                                               fontWeight:
-                                                                  FontWeight.w500,
+                                                                  FontWeight
+                                                                      .w500,
                                                             ),
                                                       ),
                                                       const SizedBox(width: 4),
                                                       Icon(
-                                                        Icons.add_circle_outline,
+                                                        Icons
+                                                            .add_circle_outline,
                                                         size: 16,
                                                         color: context
                                                             .appColors
@@ -931,9 +970,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                   top: false,
                   child: BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
                     builder: (BuildContext context, ServiceEditingState state) => Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 8,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
                       child: IndicatorButton(
                         alignment: Alignment.bottomCenter,
                         isLoading: state.requestStatus.isLoading,

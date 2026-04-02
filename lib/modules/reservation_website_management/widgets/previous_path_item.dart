@@ -36,9 +36,9 @@ class PreviousPathItem extends StatelessWidget {
           Icon(Icons.history, color: context.appColors.warning),
 
           Expanded(
-            child: RichText(
+            child: Text.rich(
               softWrap: true,
-              text: TextSpan(
+              TextSpan(
                 text: LocaleKeys.previous_path.tr(),
                 children: <InlineSpan>[
                   const TextSpan(text: ' :'),

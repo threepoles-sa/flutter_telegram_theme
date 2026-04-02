@@ -898,8 +898,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w400,
                       ),
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.service_name.tr(),
                           style: textTheme.bodyLarge?.copyWith(
                             color: kBlackColor900,
@@ -939,8 +939,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                             ),
-                            labelWidget: RichText(
-                              text: TextSpan(
+                            labelWidget: Text.rich(
+                              TextSpan(
                                 text: LocaleKeys.service_duration.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
@@ -998,8 +998,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                             ),
-                            labelWidget: RichText(
-                              text: TextSpan(
+                            labelWidget: Text.rich(
+                              TextSpan(
                                 text: LocaleKeys.price.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
@@ -1181,8 +1181,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w400,
                       ),
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.package_name.tr(),
                           style: textTheme.bodyLarge?.copyWith(
                             color: kBlackColor900,
@@ -1222,8 +1222,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                             ),
-                            labelWidget: RichText(
-                              text: TextSpan(
+                            labelWidget: Text.rich(
+                              TextSpan(
                                 text: LocaleKeys.package_duration.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
@@ -1281,8 +1281,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                             ),
-                            labelWidget: RichText(
-                              text: TextSpan(
+                            labelWidget: Text.rich(
+                              TextSpan(
                                 text: LocaleKeys.price.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,

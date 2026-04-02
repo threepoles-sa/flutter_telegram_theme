@@ -700,8 +700,8 @@ class ServicesTab extends StatelessWidget {
                       // Price
                       BorderlessTextField(
                         controller: priceController,
-                        labelWidget: RichText(
-                          text: TextSpan(
+                        labelWidget: Text.rich(
+                          TextSpan(
                             text: LocaleKeys.service_price.tr(),
                             children: <TextSpan>[
                               TextSpan(

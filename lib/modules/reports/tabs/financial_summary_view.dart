@@ -175,9 +175,9 @@ class _FinancialSummaryViewState extends State<FinancialSummaryView> {
 
                     final String formattedDuration = formatDuration(remaining);
 
-                    return RichText(
+                    return Text.rich(
                       softWrap: true,
-                      text: TextSpan(
+                      TextSpan(
                         children: <TextSpan>[
                           TextSpan(
                             text: '${LocaleKeys.campaign_time_left.tr()} ',

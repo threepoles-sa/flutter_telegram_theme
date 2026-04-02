@@ -455,8 +455,8 @@ class _ServicesPackageEditingViewState
                                               ?.copyWith(
                                                 fontWeight: FontWeight.w400,
                                               ),
-                                          labelWidget: RichText(
-                                            text: TextSpan(
+                                          labelWidget: Text.rich(
+                                            TextSpan(
                                               text: LocaleKeys.package_name
                                                   .tr(),
                                               style: textTheme.bodyLarge
@@ -562,8 +562,8 @@ class _ServicesPackageEditingViewState
                                                 ?.copyWith(
                                                   fontWeight: FontWeight.w400,
                                                 ),
-                                            labelWidget: RichText(
-                                              text: TextSpan(
+                                            labelWidget: Text.rich(
+                                              TextSpan(
                                                 text: LocaleKeys
                                                     .package_duration
                                                     .tr(),
@@ -761,8 +761,8 @@ class _ServicesPackageEditingViewState
                                                                 .setPrice(0);
                                                           },
                                                         ),
-                                                  child: RichText(
-                                                    text: TextSpan(
+                                                  child: Text.rich(
+                                                    TextSpan(
                                                       style: textTheme
                                                           .titleLarge
                                                           ?.copyWith(
@@ -1163,8 +1163,8 @@ class _ServicesPackageEditingViewState
                                               ?.copyWith(
                                                 fontWeight: FontWeight.w400,
                                               ),
-                                          labelWidget: RichText(
-                                            text: TextSpan(
+                                          labelWidget: Text.rich(
+                                            TextSpan(
                                               text: LocaleKeys
                                                   .price_including_tax
                                                   .tr(),
@@ -1336,9 +1336,7 @@ class _ServicesPackageEditingViewState
                       top: false,
                       child: BlocBuilder<ServicesPackageEditingCubit, ServicesPackageEditingState>(
                         builder: (BuildContext context, ServicesPackageEditingState state) => Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 8,
-                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
                           child: IndicatorButton(
                             alignment: Alignment.bottomCenter,
                             isLoading: state.requestStatus.isLoading,
