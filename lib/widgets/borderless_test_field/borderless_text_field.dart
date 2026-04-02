@@ -229,6 +229,9 @@ class BorderlessTextField extends StatelessWidget {
                                                       .appColors
                                                       .onSurface,
                                                 ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            softWrap: false,
                                             child: labelWidget!,
                                           )
                                         : null,
