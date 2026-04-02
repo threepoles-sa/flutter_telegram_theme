@@ -86,11 +86,11 @@ class _ReservationCalendarLegendState extends State<ReservationCalendarLegend>
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: kWhiteColor,
+                color: context.appColors.surface,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: kBlackColor.withOpacity(0.05),
+                    color: context.appColors.shadow,
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -102,10 +102,10 @@ class _ReservationCalendarLegendState extends State<ReservationCalendarLegend>
                   // Title
                   Row(
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Icons.info_outline,
                         size: 20,
-                        color: kPrimaryColor,
+                        color: context.appColors.primary,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -190,7 +190,7 @@ class _LegendItem extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: textTheme.bodyMedium?.copyWith(color: kGrayColor500),
+          style: textTheme.bodyMedium?.copyWith(color: context.appColors.onSurfaceTertiary),
         ),
       ],
     );

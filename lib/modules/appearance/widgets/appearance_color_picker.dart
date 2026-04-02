@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 
@@ -161,8 +162,12 @@ class _ColorCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color iconColor =
-        color.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
+    final bool useLightForeground = color.computeLuminance() <= 0.5;
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final Color iconColor = useLightForeground
+        ? (isDarkMode ? appColors.onSurface : appColors.surface)
+        : (isDarkMode ? appColors.surface : appColors.onSurface);
 
     return Skeleton.leaf(
       child: GestureDetector(
@@ -175,7 +180,7 @@ class _ColorCircle extends StatelessWidget {
             color: color,
             shape: BoxShape.circle,
             border: Border.all(
-              color: Colors.black.withValues(alpha: 0.1),
+              color: appColors.onSurface.withValues(alpha: 0.1),
               width: 1.2,
             ),
           ),
@@ -198,17 +203,21 @@ class _ShimmerCircle extends StatelessWidget {
   const _ShimmerCircle();
 
   @override
-  Widget build(BuildContext context) => Skeletonizer(
-    enabled: true,
-    child: Skeleton.leaf(
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: const BoxDecoration(
-          color: Colors.grey,
-          shape: BoxShape.circle,
+  Widget build(BuildContext context) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
+
+    return Skeletonizer(
+      enabled: true,
+      child: Skeleton.leaf(
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: appColors.disabledBackground,
+            shape: BoxShape.circle,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

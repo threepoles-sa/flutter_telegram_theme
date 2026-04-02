@@ -37,7 +37,8 @@ final class AppStrings {
   /*
   * Assets paths
   * */
-  static const String appLogo = 'assets/images/Shareek_Light.png';
+  static String appLogo(bool isDarkMode) =>
+      isDarkMode ? 'assets/images/Shareek_Dark.png' : 'assets/images/Shareek_Light.png';
   static const String shareekTitledLogo =
       'assets/images/Shareek_titled_logo.png';
 

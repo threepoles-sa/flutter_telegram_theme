@@ -154,7 +154,7 @@ class _FinancialHistoryIncentivesPageState
                         child: Text(
                           text,
                           style: textTheme.titleMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                            color: context.appColors.onSurfaceHint,
                           ),
                         ),
                       ),
@@ -185,7 +185,7 @@ class _FinancialHistoryIncentivesPageState
                             Text(
                               text ?? '',
                               style: textTheme.titleMedium?.copyWith(
-                                color: kDarkWhiteColor500,
+                                color: context.appColors.onSurfaceHint,
                               ),
                             ),
                             if (lastUpdated != null)
@@ -194,7 +194,7 @@ class _FinancialHistoryIncentivesPageState
                                 child: Text(
                                   '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime(timeFormat: widget.timeFormat)}',
                                   style: textTheme.bodyMedium?.copyWith(
-                                    color: kGrayColor500,
+                                    color: context.appColors.onSurfaceVariant,
                                   ),
                                 ),
                               ),
@@ -211,7 +211,7 @@ class _FinancialHistoryIncentivesPageState
                         child: Text(
                           text,
                           style: textTheme.titleMedium?.copyWith(
-                            color: kDarkWhiteColor500,
+                            color: context.appColors.onSurfaceHint,
                           ),
                         ),
                       ),
@@ -462,7 +462,7 @@ class _FinancialHistoryIncentivesPageState
                       isLoading: isLoading,
                       text: LocaleKeys.yes_delete.tr(),
                       onLoadingText: LocaleKeys.deleting.tr(),
-                      bgColor: kRedColor,
+                      bgColor: context.appColors.error,
                       onPressed: () {
                         setState(() => isLoading = true);
                         context
@@ -498,7 +498,9 @@ class _FinancialHistoryIncentivesPageState
                         shape: WidgetStateProperty.all(
                           RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(kRadius),
-                            side: const BorderSide(color: kWhiteColor300),
+                            side: BorderSide(
+                              color: context.appColors.inputBorder,
+                            ),
                           ),
                         ),
                         backgroundColor: WidgetStateProperty.all(kTransparent),
@@ -507,7 +509,7 @@ class _FinancialHistoryIncentivesPageState
                         LocaleKeys.undo.tr(),
                         style: elevatedButtonStyle?.textStyle
                             ?.resolve(WidgetState.values.toSet())
-                            ?.copyWith(color: kDarkWhiteColor500),
+                            ?.copyWith(color: context.appColors.onSurfaceHint),
                       ),
                     ),
                   ),

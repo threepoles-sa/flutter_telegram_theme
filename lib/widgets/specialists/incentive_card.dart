@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:sharik_app_core/constants/app_constants.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -33,7 +35,9 @@ class IncentiveCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final AppColors appColors = theme.extension<AppColors>()!;
     final TextTheme textTheme = context.textTheme;
     final bool isIncentive = incentive.isIncentive;
     final bool isActive = !incentive.isExchanged;
@@ -57,7 +61,10 @@ class IncentiveCard extends StatelessWidget {
                                 .join())
                             ?.toUpperCase() ??
                         '',
-                    style: const TextStyle(fontSize: 12),
+                    style: textTheme.labelSmall?.copyWith(
+                      fontSize: 12,
+                      color: AppPalette.black,
+                    ),
                   )
                 : null,
           ),
@@ -72,9 +79,9 @@ class IncentiveCard extends StatelessWidget {
         margin: padding,
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: kWhiteColor,
+          color: appColors.surface,
           borderRadius: radius,
-          border: Border.all(color: kCardBorderColor, width: 1),
+          border: Border.all(color: appColors.tooltipBorder, width: 1),
         ),
         child: Column(
           spacing: 16,
@@ -94,9 +101,14 @@ class IncentiveCard extends StatelessWidget {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: isActive ? kPrimaryColorAlt : kTransparent,
+                      color: isActive
+                          ? appColors.primaryContainer
+                          : kTransparent,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: kPrimaryColorAlt, width: 1),
+                      border: Border.all(
+                        color: appColors.primaryContainer,
+                        width: 1,
+                      ),
                     ),
                     child: Row(
                       spacing: 8,
@@ -113,7 +125,9 @@ class IncentiveCard extends StatelessWidget {
                         Container(
                           width: 2,
                           height: 20,
-                          color: isActive ? kWhiteColor : kPrimaryColorAlt,
+                          color: isActive
+                              ? appColors.onPrimary
+                              : appColors.primaryContainer,
                         ),
 
                         Text(
@@ -197,7 +211,7 @@ class IncentiveCard extends StatelessWidget {
                 Text(
                   '${isIncentive ? LocaleKeys.exchange_date.tr() : LocaleKeys.deduction_date.tr()}: ${incentive.exchangeDate.formatDate(dateFormat: dateFormat)}',
                   style: textTheme.bodyMedium?.copyWith(
-                    color: kDarkWhiteColor400,
+                    color: appColors.secondary,
                   ),
                 ),
               ],
@@ -211,13 +225,13 @@ class IncentiveCard extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: kWhiteColor100,
+                  color: appColors.pageGradientEnd,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   '${LocaleKeys.note.tr()}: ${incentive.note!}',
                   style: textTheme.bodySmall?.copyWith(
-                    color: kDarkWhiteColor500,
+                    color: appColors.onSurfaceHint,
                   ),
                 ),
               ),

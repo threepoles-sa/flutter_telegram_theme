@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 
 class QuickTimePicker extends StatefulWidget {
   final DateTime selected;
@@ -232,7 +233,7 @@ class _QuickTimePickerState extends State<QuickTimePicker> {
             ),
           );
         },
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemCount: columns.length,
       ),
     );
@@ -256,7 +257,10 @@ class _FilledChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color fill = isSelected ? scheme.primary : const Color(0xFFE7E7E7);
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
+    final Color fill = isSelected
+        ? scheme.primary
+        : appColors.unselectedBackground;
     final Color text = isSelected ? scheme.onPrimary : scheme.onSurface;
     return Material(
       color: fill,

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:event_tracker/event_tracking.dart';
-import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,7 +14,6 @@ import 'package:otp_autofill/otp_autofill.dart';
 import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/constants/remote_config_keys.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
@@ -23,6 +21,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -71,9 +70,11 @@ class CustomBottomSheet {
         final TextTheme textTheme = sheetContext.textTheme;
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
+          decoration: BoxDecoration(
+            color: sheetContext.appColors.surfaceSheet,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(kRadius),
+            ),
           ),
           child: SafeArea(
             top: false,
@@ -129,7 +130,7 @@ class CustomBottomSheet {
                 Text(
                   LocaleKeys.nearpay_not_connected_hint.tr(),
                   style: textTheme.bodySmall?.copyWith(
-                    color: kDarkWhiteColor500,
+                    color: sheetContext.appColors.onSurfaceTertiary,
                     height: 1.3,
                   ),
                   textAlign: TextAlign.center,
@@ -166,6 +167,7 @@ class CustomBottomSheet {
     BuildContext context, {
     required Widget Function(BuildContext) widget,
     String? title,
+    Widget? titleWidget,
     Widget? prefixWidget,
     bool? isDismissible,
     Function(BuildContext)? onConfirm,
@@ -209,6 +211,7 @@ class CustomBottomSheet {
               widget: widget,
               borderRadius: BorderRadius.circular(kRadius),
               title: title,
+              titleWidget: titleWidget,
               prefixWidget: prefixWidget,
               onConfirm: onConfirm,
               confirmText: confirmText,
@@ -250,6 +253,7 @@ class CustomBottomSheet {
             top: Radius.circular(kRadius),
           ),
           title: title,
+          titleWidget: titleWidget,
           prefixWidget: prefixWidget,
           onConfirm: onConfirm,
           confirmText: confirmText,
@@ -269,6 +273,7 @@ class CustomBottomSheet {
     required Widget Function(BuildContext) widget,
     required BorderRadiusGeometry borderRadius,
     String? title,
+    Widget? titleWidget,
     Widget? prefixWidget,
     Function(BuildContext)? onConfirm,
     String? confirmText,
@@ -283,7 +288,7 @@ class CustomBottomSheet {
     return Container(
       padding: useBodyPadding ? null : sheetPadding,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appColors.surfaceSheet,
         borderRadius: borderRadius,
       ),
       child: SafeArea(
@@ -300,12 +305,13 @@ class CustomBottomSheet {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      if (title != null)
+                      if (title != null || titleWidget != null)
                         Container(
                           padding: useBodyPadding ? sheetPadding : null,
-                          color: kWhiteColor,
+                          color: context.appColors.surfaceSheet,
                           child: SheetHeader(
                             title: title,
+                            titleWidget: titleWidget,
                             prefixWidget: prefixWidget,
                             onCancel: () {
                               if (onCancel != null) {
@@ -379,7 +385,7 @@ class CustomBottomSheet {
             constraints: const BoxConstraints(maxWidth: 500),
             child: Container(
               decoration: BoxDecoration(
-                color: backgroundColor ?? Colors.white,
+                color: backgroundColor ?? context.appColors.surfaceSheet,
                 borderRadius: BorderRadius.circular(kRadius),
               ),
               child: widget.call(context),
@@ -950,6 +956,9 @@ class CustomBottomSheet {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16.0),
                         child: InfoCard(
+                          titleBackgroundColor:
+                              context.appColors.infoCardHeader,
+                          backgroundColor: context.appColors.surface,
                           bodyPadding: EdgeInsets.zero,
                           title: Text(LocaleKeys.details.tr()),
                           body: Column(
@@ -1000,8 +1009,8 @@ class CustomBottomSheet {
                                       readOnly: isLoading,
                                       focusNode: cashFocusNode,
                                       controller: cashController,
-                                      labelWidget: RichText(
-                                        text: TextSpan(
+                                      labelWidget: Text.rich(
+                                        TextSpan(
                                           children: <InlineSpan>[
                                             TextSpan(
                                               text: LocaleKeys.cash.tr(),
@@ -1134,8 +1143,8 @@ class CustomBottomSheet {
                                       readOnly: isLoading,
                                       focusNode: creditFocusNode,
                                       controller: creditController,
-                                      labelWidget: RichText(
-                                        text: TextSpan(
+                                      labelWidget: Text.rich(
+                                        TextSpan(
                                           children: <InlineSpan>[
                                             TextSpan(
                                               text: LocaleKeys.credit.tr(),
@@ -1269,8 +1278,8 @@ class CustomBottomSheet {
                                 controller: selectedPaymentMethod.isCash
                                     ? cashController
                                     : creditController,
-                                labelWidget: RichText(
-                                  text: TextSpan(
+                                labelWidget: Text.rich(
+                                  TextSpan(
                                     children: <InlineSpan>[
                                       TextSpan(
                                         text: LocaleKeys.amount_paid.tr(),
@@ -1709,6 +1718,7 @@ class CustomBottomSheet {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: RadioListTile<PeriodFilter>(
+                                  tileColor: AppPalette.transparent,
                                   value: PeriodFilter.currentMonth,
                                   groupValue: currentPeriodFilter,
                                   onChanged: (PeriodFilter? val) {
@@ -1740,6 +1750,7 @@ class CustomBottomSheet {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: RadioListTile<PeriodFilter>(
+                                  tileColor: AppPalette.transparent,
                                   value: PeriodFilter.lastThirtyDays,
                                   groupValue: currentPeriodFilter,
                                   onChanged: (PeriodFilter? val) {
@@ -1771,6 +1782,7 @@ class CustomBottomSheet {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: RadioListTile<PeriodFilter>(
+                                  tileColor: AppPalette.transparent,
                                   value: PeriodFilter.lastThreeMonths,
                                   groupValue: currentPeriodFilter,
                                   onChanged: (PeriodFilter? val) {
@@ -2026,7 +2038,8 @@ class CustomBottomSheet {
                   // Apply button
                   Expanded(
                     flex: 4,
-                    child: ElevatedButton(
+                    child: IndicatorButton(
+                      isLoading: false,
                       onPressed: () async {
                         await context.appRouter.maybePop();
                         if (onConfirm != null) {
@@ -2060,7 +2073,7 @@ class CustomBottomSheet {
                           );
                         }
                       },
-                      child: Text(LocaleKeys.show_results.tr()),
+                      text: (LocaleKeys.show_results.tr()),
                     ),
                   ),
                   kHorizontalSpace,
@@ -2068,7 +2081,8 @@ class CustomBottomSheet {
                   // Reset button
                   Expanded(
                     flex: 2,
-                    child: ElevatedButton(
+                    child: IndicatorButton(
+                      isLoading: false,
                       onPressed: () => setState(() {
                         // Clear or restore defaults
                         if (defaultStartDate != null ||
@@ -2101,19 +2115,8 @@ class CustomBottomSheet {
                           curve: Curves.easeInOut,
                         );
                       }),
-                      style: kElevatedOutlinedButtonTheme,
-                      child: FittedBox(
-                        child: Text(
-                          LocaleKeys.reset.tr(),
-                          style: context
-                              .appTheme
-                              .elevatedButtonTheme
-                              .style
-                              ?.textStyle
-                              ?.resolve(WidgetState.values.toSet())
-                              ?.copyWith(color: kDarkWhiteColor500),
-                        ),
-                      ),
+                      outlined: true,
+                      text: LocaleKeys.reset.tr(),
                     ),
                   ),
                 ],
@@ -2527,10 +2530,11 @@ class CustomBottomSheet {
                       children: <Widget>[
                         // Button to close the sheet
                         Expanded(
-                          child: ElevatedButton(
-                            style: kElevatedOutlinedButtonTheme,
+                          child: IndicatorButton(
+                            isLoading: false,
+                            outlined: false,
                             onPressed: () => Navigator.of(context).pop(),
-                            child: Text(LocaleKeys.close.tr()),
+                            text: (LocaleKeys.close.tr()),
                           ),
                         ),
                         kGap15,

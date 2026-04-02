@@ -6,12 +6,12 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_services_data_source.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/service_type.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -45,9 +45,9 @@ class ServicesRepository extends AbstractRepository {
               'salon_id': salonId,
               'name': service.name,
               'price': service.price,
-              'avg_time': service.time,
+              'duration': service.duration.inMinutes,
               'status': service.isActive ? 'active' : 'inactive',
-              'desc': 'desc',
+              'description': service.description?.trim(),
               if (image != null) 'image': image,
             }),
           )
@@ -87,8 +87,9 @@ class ServicesRepository extends AbstractRepository {
               'salon_id': salonId,
               'name': servicePackage.name,
               'packages_price': servicePackage.price,
+              'duration': servicePackage.duration.inMinutes,
               'status': 'active',
-              'desc': 'desc',
+              'description': servicePackage.description?.trim(),
               if (image != null) 'image': image,
             }),
           )
@@ -275,6 +276,8 @@ class ServicesRepository extends AbstractRepository {
   Future<Either<ApiException, Service>> updateService({
     required String serviceId,
     String? name,
+    String? description,
+    Duration? duration,
     double? price,
     bool? isActive,
     MultipartFile? image,
@@ -286,6 +289,8 @@ class ServicesRepository extends AbstractRepository {
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
+              if (description != null) 'description': description.trim(),
+              if (duration != null) 'duration': duration.inMinutes,
               if (price != null) 'price': price,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (image != null) 'image': image,
@@ -334,6 +339,8 @@ class ServicesRepository extends AbstractRepository {
   Future<Either<ApiException, ServicesPackage>> updateServicesPackage({
     required String servicesPackageId,
     String? name,
+    String? description,
+    Duration? duration,
     double? price,
     bool? isActive,
     // List<String>? newServicesIds,
@@ -348,6 +355,8 @@ class ServicesRepository extends AbstractRepository {
             endpoint: '$packagesEndpoint/$servicesPackageId',
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
+              if (description != null) 'description': description.trim(),
+              if (duration != null) 'duration': duration.inMinutes,
               if (price != null) 'packages_price': price,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (image != null) 'image': image,

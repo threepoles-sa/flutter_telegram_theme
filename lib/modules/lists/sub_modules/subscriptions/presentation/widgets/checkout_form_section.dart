@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/subscription_plan_model.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/presentation/cubit/subscription_management_cubit.dart';
@@ -45,9 +46,9 @@ class _CheckoutFormSectionState extends State<CheckoutFormSection> {
             Container(
               padding: const EdgeInsets.all(32),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.appColors.surface,
                 borderRadius: BorderRadius.circular(kBorderRadius),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: context.appColors.outline),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,7 +99,7 @@ class _PlanDetailsCard extends StatelessWidget {
               Text(
                 LocaleKeys.plan_details.tr(),
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey.shade600,
+                  color: context.appColors.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 4),
@@ -115,11 +116,11 @@ class _PlanDetailsCard extends StatelessWidget {
                     value: plan.price,
                     currency: plan.currency,
                     valueStyle: theme.textTheme.headlineSmall?.copyWith(
-                      color: kDarkGreenColor,
+                      color: context.appColors.primaryVariant,
                       fontWeight: FontWeight.bold,
                     ),
                     currencyStyle: theme.textTheme.titleMedium?.copyWith(
-                      color: kDarkGreenColor,
+                      color: context.appColors.primaryVariant,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -129,7 +130,7 @@ class _PlanDetailsCard extends StatelessWidget {
                         ? LocaleKeys.per_year.tr()
                         : LocaleKeys.per_month.tr(),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.grey.shade600,
+                      color: context.appColors.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -142,7 +143,7 @@ class _PlanDetailsCard extends StatelessWidget {
                       Text(
                         '~ ',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey.shade500,
+                          color: context.appColors.unselectedIndicatorColor,
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -150,12 +151,12 @@ class _PlanDetailsCard extends StatelessWidget {
                         value: monthlyEquivalent,
                         currency: plan.currency,
                         valueStyle: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey.shade500,
+                          color: context.appColors.unselectedIndicatorColor,
                           fontStyle: FontStyle.italic,
                           fontWeight: FontWeight.bold,
                         ),
                         currencyStyle: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey.shade500,
+                          color: context.appColors.unselectedIndicatorColor,
                           fontStyle: FontStyle.italic,
                           fontWeight: FontWeight.bold,
                         ),
@@ -163,7 +164,7 @@ class _PlanDetailsCard extends StatelessWidget {
                       Text(
                         ' / ${LocaleKeys.month.tr().toLowerCase()}',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey.shade500,
+                          color: context.appColors.unselectedIndicatorColor,
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -177,14 +178,16 @@ class _PlanDetailsCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: isFree
-                ? Colors.grey.shade100
-                : kDarkGreenColor.withValues(alpha: 0.1),
+                ? context.appColors.surfaceContainerHigh
+                : context.appColors.primaryVariant.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             isFree ? LocaleKeys.free_plan.tr() : LocaleKeys.premium_plan.tr(),
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: isFree ? Colors.grey.shade700 : kDarkGreenColor,
+              color: isFree
+                  ? context.appColors.onSurfaceHint
+                  : context.appColors.primaryVariant,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -226,7 +229,7 @@ class _CouponSection extends StatelessWidget {
                   labelWidget: Text(
                     LocaleKeys.enter_promo_code.tr(),
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: Colors.grey.shade600,
+                      color: context.appColors.onSurfaceVariant,
                     ),
                   ),
                   onChanged: (String value) => context
@@ -265,22 +268,22 @@ class _CouponSection extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: kDarkGreenColor.withValues(alpha: 0.1),
+                color: context.appColors.primaryVariant.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Icons.check_circle,
-                    color: kDarkGreenColor,
+                    color: context.appColors.primaryVariant,
                     size: 16,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     LocaleKeys.coupon_applied_successfully.tr(),
-                    style: const TextStyle(
-                      color: kDarkGreenColor,
+                    style: context.appTextStyles.labelLarge.copyWith(
+                      color: context.appColors.primaryVariant,
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
@@ -292,7 +295,9 @@ class _CouponSection extends StatelessWidget {
                         .clearCoupon(),
                     child: Icon(
                       Icons.close,
-                      color: kDarkGreenColor.withValues(alpha: 0.7),
+                      color: context.appColors.primaryVariant.withValues(
+                        alpha: 0.7,
+                      ),
                       size: 16,
                     ),
                   ),

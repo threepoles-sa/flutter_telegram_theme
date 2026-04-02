@@ -23,7 +23,7 @@ class AppearanceView extends StatelessWidget {
     create: (BuildContext context) =>
         AppearanceCubit(AppearanceRepository())..init(),
     child: Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.appearance.tr()),

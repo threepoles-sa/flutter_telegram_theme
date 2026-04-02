@@ -596,13 +596,14 @@ class _SpecialistWorkingHoursCardState extends State<SpecialistWorkingHoursCard>
               spacing: 16,
               children: <Widget>[
                 Expanded(
-                  child: ElevatedButton(
+                  child: IndicatorButton(
+                    isLoading: false,
                     onPressed: () {
                       context.read<OpeningHoursCubit>().cancelForceUpdate();
                       Navigator.of(sheetContext).pop();
                     },
-                    style: kElevatedOutlinedButtonTheme,
-                    child: Text(LocaleKeys.cancel.tr()),
+                    outlined: true,
+                    text: (LocaleKeys.cancel.tr()),
                   ),
                 ),
                 Expanded(

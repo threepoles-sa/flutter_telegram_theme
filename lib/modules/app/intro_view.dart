@@ -307,6 +307,16 @@ class _IntroViewState extends State<IntroView>
     _loadWatchdogTimer?.cancel();
   }
 
+  void _clearSalonIdHeader() {
+    try {
+      if (GetIt.I.isRegistered<ApiBaseHelper>()) {
+        GetIt.I<ApiBaseHelper>().setHeader(AppStrings.xSalonIdHeader, null);
+      }
+    } catch (_) {
+      // Non-critical — proceed with navigation even if header clearing fails
+    }
+  }
+
   Future<void> _fallbackToLogin(
     String reason, {
     Object? error,
@@ -327,6 +337,7 @@ class _IntroViewState extends State<IntroView>
     }
     try {
       _markNavigatedAway();
+      _clearSalonIdHeader();
       context.appRouter.replaceAll(<PageRouteInfo<Object?>>[OnboardingRoute()]);
     } catch (navError, navStack) {
       logger.e(
@@ -815,6 +826,7 @@ class _IntroViewState extends State<IntroView>
       // Fallback: navigate to login
       if (context.mounted) {
         if (flavor.isProduction) {
+          _clearSalonIdHeader();
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
             OnboardingRoute(),
           ]);
@@ -840,6 +852,7 @@ class _IntroViewState extends State<IntroView>
         if (!context.mounted) {
           return;
         }
+        _clearSalonIdHeader();
         context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
           OnboardingRoute(isLoginMode: true),
         ]);
@@ -889,6 +902,7 @@ class _IntroViewState extends State<IntroView>
       // Fallback: try to navigate to login
       if (context.mounted) {
         if (flavor.isProduction) {
+          _clearSalonIdHeader();
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
             OnboardingRoute(),
           ]);
@@ -969,8 +983,8 @@ class _IntroViewState extends State<IntroView>
                                 .please_enter_a_password_that_is_not_less_than_8_characters
                                 .tr()
                           : null,
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.new_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: kBlackColor900,
@@ -1018,8 +1032,8 @@ class _IntroViewState extends State<IntroView>
                                 .please_enter_a_password_that_is_not_less_than_8_characters
                                 .tr()
                           : null,
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.confirm_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: kBlackColor900,
@@ -1176,6 +1190,7 @@ class _IntroViewState extends State<IntroView>
         // If user is logged out, redirect to login
         if (appServices.user == null && appServices.salon == null) {
           if (context.mounted) {
+            _clearSalonIdHeader();
             context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
               OnboardingRoute(),
             ]);
@@ -1493,6 +1508,7 @@ class _IntroViewState extends State<IntroView>
         if (flavor.isProduction) {
           try {
             _markNavigatedAway();
+            _clearSalonIdHeader();
             context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
               OnboardingRoute(),
             ]);
@@ -1539,6 +1555,7 @@ class _IntroViewState extends State<IntroView>
             statusName == 'onboardingIncompleteAfterReg' ||
             cachedStatus == 'onboardingIncompleteBeforeReg' ||
             cachedStatus == 'onboardingIncompleteAfterReg';
+        _clearSalonIdHeader();
         context.appRouter.replace(
           OnboardingRoute(isCompleteAccount: isIncompleteOnboarding),
         );
@@ -1578,6 +1595,7 @@ class _IntroViewState extends State<IntroView>
           final String? salonCode = Uri.parse(
             routeTo,
           ).queryParameters['salon_code'];
+          _clearSalonIdHeader();
           context.appRouter.replace(OnboardingRoute(isLoginMode: true));
           if (salonCode != null && salonCode.isNotEmpty) {
             context.appRouter.push(
@@ -1617,11 +1635,12 @@ class _IntroViewState extends State<IntroView>
                 'Failed to navigate to the next screen: ${failure.toString()}',
               );
               if (context.mounted) {
-                context.appRouter.replace(
-                  isUserLoggedIn
-                      ? NavigationBarRoute() as PageRouteInfo
-                      : OnboardingRoute(),
-                );
+                if (isUserLoggedIn) {
+                  context.appRouter.replace(NavigationBarRoute());
+                } else {
+                  _clearSalonIdHeader();
+                  context.appRouter.replace(OnboardingRoute());
+                }
               }
             },
           );
@@ -1631,11 +1650,12 @@ class _IntroViewState extends State<IntroView>
           return;
         }
 
-        context.appRouter.replace(
-          isUserLoggedIn
-              ? NavigationBarRoute() as PageRouteInfo
-              : OnboardingRoute(),
-        );
+        if (isUserLoggedIn) {
+          context.appRouter.replace(NavigationBarRoute());
+        } else {
+          _clearSalonIdHeader();
+          context.appRouter.replace(OnboardingRoute());
+        }
       }
     } catch (e, s) {
       logger.e('Error in routeToNextScreen', error: e, stackTrace: s);
@@ -1652,6 +1672,7 @@ class _IntroViewState extends State<IntroView>
       // Fallback navigation
       if (context.mounted) {
         if (flavor.isProduction) {
+          _clearSalonIdHeader();
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
             OnboardingRoute(),
           ]);
@@ -1665,7 +1686,8 @@ class _IntroViewState extends State<IntroView>
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData theme = context.appTheme;
+    final TextTheme textTheme = theme.textTheme;
     final TextStyle? versionTitleStyle = textTheme.bodyMedium?.copyWith(
       color: kDarkWhiteColor500,
     );
@@ -1689,7 +1711,12 @@ class _IntroViewState extends State<IntroView>
                         alignment: _positionAnimation,
                         child: Transform.scale(
                           scale: _scaleAnimation.value,
-                          child: Image.asset(AppStrings.appLogo, width: 170),
+                          child: Image.asset(
+                            AppStrings.appLogo(
+                              theme.brightness == Brightness.dark,
+                            ),
+                            width: 170,
+                          ),
                         ),
                       ),
                 ),
@@ -1770,6 +1797,7 @@ class _IntroViewState extends State<IntroView>
                                     child: ElevatedButton(
                                       onPressed: () {
                                         _markNavigatedAway();
+                                        _clearSalonIdHeader();
                                         if (context.mounted) {
                                           context.appRouter.replaceAll(
                                             <PageRouteInfo<Object?>>[

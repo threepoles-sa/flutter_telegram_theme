@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/helper/phone_field_helper.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
@@ -120,7 +121,7 @@ class _RegisterViewState extends State<RegisterView> {
     final StackRouter appRouter = context.appRouter;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         body: BlocProvider<RegisterCubit>(
           create: (BuildContext context) => RegisterCubit(
@@ -258,17 +259,17 @@ class _RegisterViewState extends State<RegisterView> {
                                               result?.files.first;
 
                                           if (pickedFile != null) {
-                                            // Skip compression on web - it uses path_provider which doesn't work
-                                            if (!kIsWeb) {
-                                              final PlatformFile?
-                                              compressedImage =
-                                                  await DeviceHelper.compressImage(
-                                                    imageFile: pickedFile.xFile,
-                                                    quality: 60,
-                                                  );
-                                              pickedFile =
-                                                  compressedImage ?? pickedFile;
-                                            }
+                                            final PlatformFile?
+                                            compressedImage =
+                                                await GetIt.I<
+                                                      ImageCompressionService
+                                                    >()
+                                                    .compressImage(
+                                                      platformFile: pickedFile,
+                                                      quality: 60,
+                                                    );
+                                            pickedFile =
+                                                compressedImage ?? pickedFile;
                                             if (context.mounted) {
                                               context
                                                   .read<RegisterCubit>()
@@ -392,142 +393,146 @@ class _RegisterViewState extends State<RegisterView> {
 
                     // Phone number
                     BlocBuilder<RegisterCubit, RegisterState>(
-                      builder: (BuildContext context, RegisterState state) {
-                        return Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: BorderlessTextField(
-                            focusNode: _phoneFocusNode,
-                            controller: _phoneController,
-                            textInputAction: TextInputAction.next,
-                            keyboardType: TextInputType.phone,
-                            maxLength: PhoneFieldHelper.maxLength,
-                            enabled: !state.requestStatus.isLoading,
-                            autoHideSuffix: true,
-                            inputFormatters: PhoneFieldHelper.getFormatters(
-                              state.selectedCountry.countryCode,
-                            ),
-                            isFocused: state.currentFocusNode == 'phone',
-                            errorText: LocaleKeys
-                                .you_must_enter_the_phone_number_correctly
-                                .tr(),
-                            onFocus: () {
-                              if (_phoneFocusNode.hasPrimaryFocus) {
-                                context
-                                    .read<RegisterCubit>()
-                                    .updateCurrentFocusNode('phone');
-                              }
-                            },
-                            errorTextDirection: context.isRtl
-                                ? TextDirection.rtl
-                                : null,
-                            labelWidget: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                // Red asterisk
-                                const Text(
-                                  '* ',
-                                  style: TextStyle(
-                                    color: kRedColor,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                Text(
-                                  LocaleKeys.phone_number.tr(),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: kBlackColor900,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            prefixWidget: Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                              child: IntrinsicHeight(
-                                child: Row(
-                                  spacing: 6,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: <Widget>[
-                                    // Dial code
-                                    BlocBuilder<RegisterCubit, RegisterState>(
-                                      buildWhen:
-                                          (
-                                            RegisterState previous,
-                                            RegisterState current,
-                                          ) =>
-                                              previous.selectedCountry !=
-                                              current.selectedCountry,
-                                      builder:
-                                          (
-                                            BuildContext context,
-                                            RegisterState state,
-                                          ) => DialPicker(
-                                            listenable:
-                                                CountryPreferencesService
-                                                    .instance,
-                                            favoriteCountries:
-                                                CountryPreferencesService
-                                                    .instance
-                                                    .favoriteCountries,
-                                            selectedCountry:
-                                                state.selectedCountry,
-                                            onSelectCountry: (Country country) {
-                                              context
-                                                  .read<RegisterCubit>()
-                                                  .setSelectedCountry(country);
-                                              CountryPreferencesService.instance
-                                                  .moveToTop(
-                                                    country.countryCode,
-                                                  );
-                                            },
-                                          ),
+                      builder: (BuildContext context, RegisterState state) =>
+                          Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: BorderlessTextField(
+                              focusNode: _phoneFocusNode,
+                              controller: _phoneController,
+                              textInputAction: TextInputAction.next,
+                              keyboardType: TextInputType.phone,
+                              maxLength: PhoneFieldHelper.maxLength,
+                              enabled: !state.requestStatus.isLoading,
+                              autoHideSuffix: true,
+                              inputFormatters: PhoneFieldHelper.getFormatters(
+                                state.selectedCountry.countryCode,
+                              ),
+                              isFocused: state.currentFocusNode == 'phone',
+                              errorText: LocaleKeys
+                                  .you_must_enter_the_phone_number_correctly
+                                  .tr(),
+                              onFocus: () {
+                                if (_phoneFocusNode.hasPrimaryFocus) {
+                                  context
+                                      .read<RegisterCubit>()
+                                      .updateCurrentFocusNode('phone');
+                                }
+                              },
+                              errorTextDirection: context.isRtl
+                                  ? TextDirection.rtl
+                                  : null,
+                              labelWidget: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  // Red asterisk
+                                  const Text(
+                                    '* ',
+                                    style: TextStyle(
+                                      color: kRedColor,
+                                      fontSize: 16,
                                     ),
+                                  ),
+                                  Text(
+                                    LocaleKeys.phone_number.tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kBlackColor900,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              prefixWidget: Padding(
+                                padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                                child: IntrinsicHeight(
+                                  child: Row(
+                                    spacing: 6,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: <Widget>[
+                                      // Dial code
+                                      BlocBuilder<RegisterCubit, RegisterState>(
+                                        buildWhen:
+                                            (
+                                              RegisterState previous,
+                                              RegisterState current,
+                                            ) =>
+                                                previous.selectedCountry !=
+                                                current.selectedCountry,
+                                        builder:
+                                            (
+                                              BuildContext context,
+                                              RegisterState state,
+                                            ) => DialPicker(
+                                              listenable:
+                                                  CountryPreferencesService
+                                                      .instance,
+                                              favoriteCountries:
+                                                  CountryPreferencesService
+                                                      .instance
+                                                      .favoriteCountries,
+                                              selectedCountry:
+                                                  state.selectedCountry,
+                                              onSelectCountry:
+                                                  (Country country) {
+                                                    context
+                                                        .read<RegisterCubit>()
+                                                        .setSelectedCountry(
+                                                          country,
+                                                        );
+                                                    CountryPreferencesService
+                                                        .instance
+                                                        .moveToTop(
+                                                          country.countryCode,
+                                                        );
+                                                  },
+                                            ),
+                                      ),
 
-                                    // Divider
-                                    const VerticalDivider(
-                                      width: 3,
-                                      endIndent: 2,
-                                      indent: 2,
-                                      color: kBlackColor,
-                                    ),
-                                  ],
+                                      // Divider
+                                      const VerticalDivider(
+                                        width: 3,
+                                        endIndent: 2,
+                                        indent: 2,
+                                        color: kBlackColor,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                            suffixWidget: Center(
-                              child: _phoneController.text.isNotEmpty
-                                  ? GestureDetector(
-                                      onTap: () {
-                                        _phoneController.clear();
-                                        // context
-                                        //     .read<RegisterCubit>()
-                                        //     .validatePhoneNumber('');
-                                      },
-                                      child: const ClearWidget(),
-                                    )
-                                  : kEmptyIcon,
-                            ),
-                            onChanged: (String value) => context
-                                .read<RegisterCubit>()
-                                .validatePhoneNumber(value),
-                            validator: (String? value) {
-                              if (value == null || value.isEmpty) {
-                                return LocaleKeys
-                                    .you_must_enter_the_phone_number_correctly
-                                    .tr();
-                              }
-                              // Let the RegisterCubit handle complex phone validation
-                              final RegisterState state = context
+                              suffixWidget: Center(
+                                child: _phoneController.text.isNotEmpty
+                                    ? GestureDetector(
+                                        onTap: () {
+                                          _phoneController.clear();
+                                          // context
+                                          //     .read<RegisterCubit>()
+                                          //     .validatePhoneNumber('');
+                                        },
+                                        child: const ClearWidget(),
+                                      )
+                                    : kEmptyIcon,
+                              ),
+                              onChanged: (String value) => context
                                   .read<RegisterCubit>()
-                                  .state;
-                              if (!state.isPhoneNumberValid) {
-                                return LocaleKeys
-                                    .you_must_enter_the_phone_number_correctly
-                                    .tr();
-                              }
-                              return null;
-                            },
+                                  .validatePhoneNumber(value),
+                              validator: (String? value) {
+                                if (value == null || value.isEmpty) {
+                                  return LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr();
+                                }
+                                // Let the RegisterCubit handle complex phone validation
+                                final RegisterState state = context
+                                    .read<RegisterCubit>()
+                                    .state;
+                                if (!state.isPhoneNumberValid) {
+                                  return LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr();
+                                }
+                                return null;
+                              },
+                            ),
                           ),
-                        );
-                      },
                     ),
 
                     // // Location picker

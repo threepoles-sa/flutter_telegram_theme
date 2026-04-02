@@ -58,7 +58,7 @@ class _CompleteAccountViewState extends State<CompleteAccountView> {
     final TextTheme textTheme = context.appTheme.textTheme;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.complete_salon_profile.tr()),

@@ -678,10 +678,10 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
   ) => Container(
     height: 80,
     decoration: BoxDecoration(
-      color: kWhiteColor,
+      color: context.appColors.surface,
       boxShadow: <BoxShadow>[
         BoxShadow(
-          color: kBlackColor.withOpacity(0.05),
+          color: context.appColors.shadow,
           blurRadius: 4,
           offset: const Offset(0, 2),
         ),
@@ -897,9 +897,9 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
 
     return Container(
       decoration: BoxDecoration(
-        color: kWhiteColor,
+        color: context.appColors.surface,
         border: Border(
-          right: BorderSide(color: kGrayColor.withOpacity(0.2), width: 1),
+          right: BorderSide(color: context.appColors.outlineVariant, width: 1),
         ),
       ),
       child: SizedBox(
@@ -929,7 +929,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: kGrayColor.withOpacity(0.2),
+                      color: context.appColors.outlineVariant,
                       width: 1,
                     ),
                   ),
@@ -948,7 +948,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                           textAlign: TextAlign.center,
                           softWrap: true,
                           style: context.textTheme.labelSmall?.copyWith(
-                            color: kGrayColor500,
+                            color: context.appColors.onSurfaceTertiary,
                             fontSize: 10,
                           ),
                         )
@@ -959,7 +959,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                             languageCode: context.languageCode,
                           ),
                           style: context.textTheme.labelSmall?.copyWith(
-                            color: kGrayColor500,
+                            color: context.appColors.onSurfaceTertiary,
                             fontSize: widget.isExpanded ? 11 : 10,
                           ),
                         ),
@@ -1139,11 +1139,11 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                   decoration: BoxDecoration(
                     border: Border(
                       bottom: BorderSide(
-                        color: kGrayColor.withOpacity(0.2),
+                        color: context.appColors.outlineVariant,
                         width: 1,
                       ),
                       right: BorderSide(
-                        color: kGrayColor.withOpacity(0.1),
+                        color: context.appColors.timelineGridDivider,
                         width: 0.5,
                       ),
                     ),
@@ -1257,14 +1257,14 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
         transparent: true,
         child: Row(
           children: <Widget>[
-            const FaIcon(
+            FaIcon(
               FontAwesomeIcons.clock,
               size: 12,
-              color: Colors.red,
+              color: context.appColors.timelineNowIndicator,
               fontWeight: FontWeight.bold,
             ),
             Expanded(
-              child: Container(height: 2, color: Colors.red.withOpacity(0.7)),
+              child: Container(height: 2, color: context.appColors.timelineNowIndicator.withOpacity(0.7)),
             ),
           ],
         ),
@@ -1459,10 +1459,10 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
           padding: EdgeInsets.all(height < 44 ? 2 : 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: kWhiteColor,
+            color: context.appColors.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: kPrimaryColor.withValues(alpha: 0.8),
+              color: context.appColors.timelineGroupBorder,
               width: 2,
             ),
           ),
@@ -1471,7 +1471,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                   child: Text(
                     '${reservations.length}',
                     style: context.textTheme.labelSmall?.copyWith(
-                      color: kPrimaryColor,
+                      color: context.appColors.primary,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1500,7 +1500,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                                 ),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: Colors.white,
+                                  color: context.appColors.surface,
                                   width: 1,
                                 ),
                               ),
@@ -1513,7 +1513,7 @@ class _ReservationThreeDaysViewState extends State<ReservationThreeDaysView>
                       Text(
                         '${earliestStart.formatDateToTimeWithLatinDigits(timeFormat: _userTimeFormat, languageCode: context.languageCode)} - ${latestEnd.formatDateToTimeWithLatinDigits(timeFormat: _userTimeFormat, languageCode: context.languageCode)}',
                         style: context.textTheme.labelSmall?.copyWith(
-                          color: kGrayColor500,
+                          color: context.appColors.onSurfaceTertiary,
                           fontSize: 9,
                         ),
                       ),

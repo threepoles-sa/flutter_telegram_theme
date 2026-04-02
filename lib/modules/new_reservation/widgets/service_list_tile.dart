@@ -49,9 +49,12 @@ class ServiceListTile extends StatelessWidget {
       margin: EdgeInsets.zero,
       elevation: 0,
       onPress: onTap,
+      backgroundColor: Colors.transparent,
       borderColor: removeBorder
           ? Colors.transparent
-          : (isSelected == true ? kPrimaryColor : kCardBorderColor),
+          : (isSelected == true
+                ? context.appColors.primary
+                : context.appColors.outline),
       trailingMargin: 0,
       title: Flexible(
         child: Align(
@@ -60,14 +63,14 @@ class ServiceListTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               service is ServicesPackage
-                  ? const Icon(
+                  ? Icon(
                       Icons.redeem_rounded,
-                      color: kPrimaryColor,
+                      color: context.appColors.primary,
                       size: 24,
                     )
-                  : const Icon(
+                  : Icon(
                       Icons.content_cut_rounded,
-                      color: kBlueColor,
+                      color: context.appColors.info,
                       size: 24,
                     ),
               const SizedBox(width: 8),
@@ -89,7 +92,7 @@ class ServiceListTile extends StatelessWidget {
         currency: currency,
         value: service.price,
         valueStyle: textTheme.titleMedium?.copyWith(
-          color: kDarkWhiteColor400,
+          color: context.appColors.onSurfaceSecondary,
           fontWeight: FontWeight.w400,
         ),
       ),

@@ -170,6 +170,9 @@ mixin _CampaignViewHelpers on State<CampaignView> {
               previous.status != current.status,
           builder: (BuildContext context, CampaignState state) {
             final TextTheme textTheme = context.textTheme;
+            final AppColors appColors = Theme.of(
+              context,
+            ).extension<AppColors>()!;
             final List<CampaignOrganizationBranch> branches = _branchCandidates(
               state,
               showOnlyMissingProfiles: false,
@@ -191,7 +194,9 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                       Text(
                         state.organizationBranchesErrorMessage ??
                             LocaleKeys.error_happened.tr(),
-                        style: textTheme.bodyMedium?.copyWith(color: kRedColor),
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: appColors.error,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
@@ -230,7 +235,7 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                     child: Text(
                       state.organizationBranchesErrorMessage!,
                       style: textTheme.bodyMedium?.copyWith(
-                        color: kOrangeColor,
+                        color: appColors.warning,
                       ),
                     ),
                   ),
@@ -238,7 +243,7 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                   child: ListView.separated(
                     physics: const BouncingScrollPhysics(),
                     itemCount: branches.length,
-                    separatorBuilder: (_, __) => kGap14,
+                    separatorBuilder: (_, _) => kGap14,
                     itemBuilder: (BuildContext context, int index) {
                       final CampaignOrganizationBranch branch = branches[index];
                       final bool isLoading =
@@ -273,9 +278,11 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                             decoration: BoxDecoration(
                               borderRadius: kDefaultRadius,
                               border: Border.all(
-                                color: kBlackColor700.withValues(alpha: 0.2),
+                                color: appColors.disabledBackground.withValues(
+                                  alpha: 0.2,
+                                ),
                               ),
-                              color: kWhiteColor,
+                              color: appColors.surface,
                             ),
                             child: Row(
                               spacing: 12,
@@ -283,7 +290,7 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                               children: <Widget>[
                                 CircleAvatar(
                                   radius: 24,
-                                  backgroundColor: kLighterGrayColor,
+                                  backgroundColor: appColors.pinCellBackground,
                                   backgroundImage:
                                       branch.salon.imagePath.isNotBlank
                                       ? CachedNetworkImageProvider(
@@ -291,9 +298,9 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                                         )
                                       : null,
                                   child: branch.salon.imagePath.isBlank
-                                      ? const Icon(
+                                      ? Icon(
                                           Icons.storefront,
-                                          color: kBlackColor,
+                                          color: appColors.onSurface,
                                         )
                                       : null,
                                 ),
@@ -315,7 +322,8 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                                             branchAddress,
                                             style: textTheme.bodyMedium
                                                 ?.copyWith(
-                                                  color: kDarkWhiteColor500,
+                                                  color:
+                                                      appColors.onSurfaceHint,
                                                 ),
                                           ),
                                         ),
@@ -329,7 +337,9 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                                           child: Text(
                                             branch.errorMessage!,
                                             style: textTheme.bodySmall
-                                                ?.copyWith(color: kRedColor),
+                                                ?.copyWith(
+                                                  color: appColors.error,
+                                                ),
                                           ),
                                         ),
                                     ],
@@ -349,8 +359,8 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                                             ? Icons.check_circle
                                             : Icons.chevron_right,
                                         color: branch.hasCampaignProfile
-                                            ? kPrimaryColor
-                                            : kBlackColor,
+                                            ? appColors.primary
+                                            : appColors.onSurface,
                                       )
                                     : const SetAddressFlag(),
                               ],
@@ -371,6 +381,7 @@ mixin _CampaignViewHelpers on State<CampaignView> {
 
   Future<void> _onCancel(BuildContext context) async {
     final TextTheme textTheme = context.textTheme;
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
 
     CustomBottomSheet.show(
       context,
@@ -381,22 +392,26 @@ mixin _CampaignViewHelpers on State<CampaignView> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
           const Spacer(),
-          const Center(
-            child: Icon(Icons.error_outline, size: 80, color: kOrangeColor),
+          Center(
+            child: Icon(
+              Icons.error_outline,
+              size: 80,
+              color: appColors.warning,
+            ),
           ),
           const Spacer(),
           Text(
             LocaleKeys.campaign_are_you_sure_to_cancel.tr(),
             maxLines: 3,
             style: textTheme.headlineSmall?.copyWith(
-              color: kBlackColor,
+              color: appColors.onSurface,
               fontWeight: FontWeight.w500,
             ),
           ),
           const Spacer(),
           Text(
             LocaleKeys.campaign_cancel_sub_note.tr(),
-            style: textTheme.titleMedium?.copyWith(color: kDarkWhiteColor400),
+            style: textTheme.titleMedium?.copyWith(color: appColors.secondary),
             textAlign: TextAlign.start,
           ),
           const Spacer(),
@@ -440,15 +455,10 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                   ),
                   kHorizontalSpace,
                   Expanded(
-                    child: ElevatedButton(
-                      style: kElevatedOutlinedButtonTheme,
-                      child: Text(
-                        LocaleKeys.cancel.tr(),
-                        textAlign: TextAlign.center,
-                        style: kElevatedOutlinedButtonTheme.textStyle
-                            ?.resolve(WidgetState.values.toSet())
-                            ?.copyWith(color: kBlackColor),
-                      ),
+                    child: IndicatorButton(
+                      isLoading: false,
+                      outlined: true,
+                      text: LocaleKeys.cancel.tr(),
                       onPressed: () => sheetContext.appRouter.maybePop(),
                     ),
                   ),
@@ -511,6 +521,9 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                     previous.highlightsErrorMessage !=
                         current.highlightsErrorMessage,
                 builder: (BuildContext _, CampaignState state) {
+                  final AppColors appColors = Theme.of(
+                    context,
+                  ).extension<AppColors>()!;
                   final List<Service> availableServices =
                       state.availableServices ?? const <Service>[];
                   final String normalizedQuery = searchQuery
@@ -534,7 +547,7 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                         labelWidget: Text(
                           LocaleKeys.search_by_service_or_package_name.tr(),
                           style: context.textTheme.bodyLarge?.copyWith(
-                            color: kDarkWhiteColor400,
+                            color: appColors.secondary,
                           ),
                         ),
                         onChanged: (String value) {
@@ -548,7 +561,7 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                                 },
                                 icon: const Icon(Icons.close),
                               )
-                            : const Icon(Icons.search, color: kBlackColor),
+                            : Icon(Icons.search, color: appColors.onSurface),
                       ),
                       const SizedBox(height: 16),
                       if (state.highlightsStatus.isLoading)
@@ -560,7 +573,7 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                           child: Text(
                             state.highlightsErrorMessage!,
                             style: context.textTheme.bodyMedium?.copyWith(
-                              color: kRedColor,
+                              color: appColors.error,
                             ),
                           ),
                         ),
@@ -658,6 +671,9 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                     previous.highlightsErrorMessage !=
                         current.highlightsErrorMessage,
                 builder: (BuildContext context, CampaignState state) {
+                  final AppColors appColors = Theme.of(
+                    context,
+                  ).extension<AppColors>()!;
                   final List<Service> availableServices =
                       state.availableServices ?? const <Service>[];
                   final bool canPickHighlights = availableServices.isNotEmpty;
@@ -681,7 +697,9 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                                     Text(
                                       LocaleKeys.salon_highlight_services.tr(),
                                       style: context.textTheme.bodyLarge
-                                          ?.copyWith(color: kBlackColor900),
+                                          ?.copyWith(
+                                            color: appColors.onSurfaceSecondary,
+                                          ),
                                     ),
                                     OutlinedButton.icon(
                                       onPressed:
@@ -727,7 +745,7 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                                       Text(
                                         state.highlightsErrorMessage!,
                                         style: context.textTheme.bodyMedium
-                                            ?.copyWith(color: kRedColor),
+                                            ?.copyWith(color: appColors.error),
                                       ),
                                     if (state.highlightsStatus.isLoading)
                                       const LinearProgressIndicator(),
@@ -758,7 +776,7 @@ mixin _CampaignViewHelpers on State<CampaignView> {
                                     LocaleKeys.salon_short_description_hint
                                         .tr(),
                                     style: context.textTheme.bodyLarge
-                                        ?.copyWith(color: kDarkWhiteColor400),
+                                        ?.copyWith(color: appColors.secondary),
                                   ),
                                   validator: (String? value) {
                                     if (value == null || value.trim().isEmpty) {
@@ -822,7 +840,7 @@ mixin _CampaignViewHelpers on State<CampaignView> {
               ),
         ),
       ),
-    ).then((dynamic value) {
+    ).then((value) {
       try {
         Future.delayed(const Duration(seconds: 2), () {
           controller.dispose();

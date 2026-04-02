@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/modules/lists/sub_modules/subscriptions/data/models/benefit_category.dart';
 
 class CategorizedBenefitsSection extends StatefulWidget {
@@ -44,7 +45,9 @@ class _CategorizedBenefitsSectionState
 
   void _onSectionSized(int index, Size size) {
     final Size? old = _sectionSizes[index];
-    if (old == size) return;
+    if (old == size) {
+      return;
+    }
     setState(() => _sectionSizes[index] = size);
   }
 
@@ -113,12 +116,15 @@ class _CategorizedBenefitsSectionState
                                   widget.categories[i].assetIcon!,
                                   width: _iconSize,
                                   height: _iconSize,
-                                  color: Colors.white,
+                                  colorFilter: ColorFilter.mode(
+                                    context.appColors.onOnboardingCard,
+                                    BlendMode.srcIn,
+                                  ),
                                 )
                               : Icon(
                                   widget.categories[i].icon,
                                   size: _iconSize,
-                                  color: Colors.white,
+                                  color: context.appColors.onOnboardingCard,
                                 ),
                         ),
                     ],
@@ -157,7 +163,9 @@ class _BenefitSection extends StatelessWidget {
     children: <Widget>[
       Text(
         category.title,
-        style: TextStyle(fontSize: 17, color: category.color),
+        style: Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(fontSize: 17, color: category.color),
       ),
       const SizedBox(height: 8),
       ...category.benefits.map(
@@ -173,7 +181,7 @@ class _BenefitSection extends StatelessWidget {
 class MeasureSize extends SingleChildRenderObjectWidget {
   final ValueChanged<Size> onChange;
 
-  const MeasureSize({super.key, required this.onChange, required Widget child})
+  const MeasureSize({required this.onChange, required Widget child, super.key})
     : super(child: child);
 
   @override
@@ -191,7 +199,9 @@ class _MeasureSizeRenderObject extends RenderProxyBox {
   void performLayout() {
     super.performLayout();
     final Size? newSize = child?.size;
-    if (newSize == null || newSize == _oldSize) return;
+    if (newSize == null || newSize == _oldSize) {
+      return;
+    }
     _oldSize = newSize;
     WidgetsBinding.instance.addPostFrameCallback((_) => onChange(newSize));
   }

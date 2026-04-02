@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 
 class SimpleTableRow extends StatelessWidget {
@@ -33,14 +32,14 @@ class SimpleTableRow extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     return Container(
       padding: const EdgeInsets.all(12),
-      color: isDark ? kWhiteColor100 : kWhiteColor,
+      color: isDark ? context.appColors.surfaceContainerHigh : context.appColors.surface,
       child: DefaultTextStyle(
         style: textTheme.titleMedium?.copyWith(
-              color: kDarkWhiteColor500,
+              color: context.appColors.onSurfaceSecondary,
               fontWeight: FontWeight.w400,
             ) ??
-            const TextStyle(
-              color: kDarkWhiteColor500,
+            TextStyle(
+              color: context.appColors.onSurfaceSecondary,
               fontWeight: FontWeight.w400,
               fontSize: 16,
             ),

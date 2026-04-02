@@ -5,7 +5,6 @@ import 'package:event_tracker/event_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
@@ -145,20 +144,23 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
     final bool isRtl = context.isRtl;
     final bool isExtended = context.isLargerThanTablet;
 
+    final colors = context.appColors;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: kWhiteColor,
+        color: colors.surface,
         border: Border(
           right: isRtl
               ? BorderSide.none
-              : const BorderSide(color: kWhiteColor200),
+              : BorderSide(color: isDark ? colors.outlineVariant : colors.outline),
           left: isRtl
-              ? const BorderSide(color: kWhiteColor200)
+              ? BorderSide(color: isDark ? colors.outlineVariant : colors.outline)
               : BorderSide.none,
         ),
       ),
       child: NavigationRail(
-        backgroundColor: kWhiteColor,
+        backgroundColor: colors.surface,
         selectedIndex: _currentIndex,
         extended: isExtended,
         minWidth: 80,
@@ -166,19 +168,19 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
         labelType: isExtended
             ? NavigationRailLabelType.none
             : NavigationRailLabelType.all,
-        selectedIconTheme: const IconThemeData(color: kPrimaryColor),
-        unselectedIconTheme: const IconThemeData(color: kDarkWhiteColor),
-        selectedLabelTextStyle: const TextStyle(
-          color: kBlackColor,
+        selectedIconTheme: IconThemeData(color: colors.primary),
+        unselectedIconTheme: IconThemeData(color: colors.unselectedIndicatorColor),
+        selectedLabelTextStyle: TextStyle(
+          color: colors.onSurface,
           fontWeight: FontWeight.w600,
           fontSize: 12,
         ),
-        unselectedLabelTextStyle: const TextStyle(
-          color: kDarkWhiteColor,
+        unselectedLabelTextStyle: TextStyle(
+          color: colors.onSurfaceSecondary,
           fontSize: 12,
         ),
         useIndicator: true,
-        indicatorColor: kPrimaryColor.withValues(alpha: 0.15),
+        indicatorColor: colors.primary.withValues(alpha: 0.15),
         leading: _buildLeading(),
         trailing: _shouldShowActionButton ? _buildTrailing(isRtl) : null,
         destinations: _buildDestinations(),
@@ -249,25 +251,29 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
 
   Widget _buildLeading() => const SizedBox(height: 16);
 
-  Widget _buildTrailing(bool isRtl) => Expanded(
-    child: Column(
+  Widget _buildTrailing(bool isRtl) {
+    final colors = context.appColors;
+    return Expanded(
+      child: Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: <Widget>[
         // Add new reservation FAB
         FloatingActionButton(
           heroTag: 'nav_rail_fab',
           onPressed: _onAddNewReservation,
-          backgroundColor: kPrimaryColor,
-          foregroundColor: kBlackColor,
+          backgroundColor: colors.primary,
+          foregroundColor: colors.onPrimary,
           elevation: 2,
           child: const Icon(Icons.add_rounded, size: 28),
         ),
         const SizedBox(height: 16),
       ],
-    ),
-  );
+      ),
+    );
+  }
 
   List<NavigationRailDestination> _buildDestinations() {
+    final colors = context.appColors;
     final List<NavigationRailDestination> list = <NavigationRailDestination>[];
 
     // Home
@@ -286,8 +292,8 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
             AppStrings.calendarMonthOutlineIcon,
             width: 24,
             height: 24,
-            colorFilter: const ColorFilter.mode(
-              kDarkWhiteColor,
+            colorFilter: ColorFilter.mode(
+              colors.unselectedIndicatorColor,
               BlendMode.srcIn,
             ),
           ),
@@ -295,7 +301,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
             AppStrings.clarityDateSolidIcon,
             width: 24,
             height: 24,
-            colorFilter: const ColorFilter.mode(kPrimaryColor, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(colors.primary, BlendMode.srcIn),
           ),
           label: Text(LocaleKeys.bookings.tr()),
         ),
@@ -309,8 +315,8 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
             AppStrings.storeOutlinedIcon,
             width: 22,
             height: 22,
-            colorFilter: const ColorFilter.mode(
-              kDarkWhiteColor,
+            colorFilter: ColorFilter.mode(
+              colors.unselectedIndicatorColor,
               BlendMode.srcIn,
             ),
           ),
@@ -318,7 +324,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
             AppStrings.streamlinePlumpStore2SolidIcon,
             width: 24,
             height: 24,
-            colorFilter: const ColorFilter.mode(kPrimaryColor, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(colors.primary, BlendMode.srcIn),
           ),
           label: Text(LocaleKeys.purchases.tr()),
         ),
@@ -350,19 +356,19 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: isSelected ? kPrimaryColor : Colors.transparent,
+          color: isSelected ? context.appColors.primary : Colors.transparent,
           width: 2,
         ),
       ),
       child: imageUrl.isBlank
-          ? const CircleAvatar(
+          ? CircleAvatar(
               radius: 12,
-              backgroundColor: kWhiteColor100,
-              child: Icon(Icons.person, color: kDarkWhiteColor),
+              backgroundColor: context.appColors.surfaceContainerHigh,
+              child: Icon(Icons.person, color: context.appColors.onSurfaceTertiary),
             )
           : CircleAvatar(
               radius: 12,
-              backgroundColor: kWhiteColor100,
+              backgroundColor: context.appColors.surfaceContainerHigh,
               backgroundImage: CachedNetworkImageProvider(imageUrl ?? ''),
             ),
     );

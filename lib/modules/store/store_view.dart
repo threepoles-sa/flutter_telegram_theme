@@ -15,7 +15,7 @@ class StoreView extends StatelessWidget {
     final ThemeData theme = context.appTheme;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.the_store.tr()),

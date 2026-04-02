@@ -178,8 +178,9 @@ class AuthHelper {
                         // Use password button (if the password is exist)
                         // or send verification code button (if the password is not exist)
                         child: isPasswordExist
-                            ? ElevatedButton(
-                                style: kElevatedOutlinedButtonTheme,
+                            ? IndicatorButton(
+                                isLoading: false,
+                                outlined: true,
                                 onPressed: () async {
                                   // Track login by password clicked
                                   _eventSender?.addEvent(
@@ -201,9 +202,11 @@ class AuthHelper {
                                     onSubmitForm: onSubmitForm,
                                   );
                                 },
-                                child: Text(LocaleKeys.using_password.tr()),
+                                text: LocaleKeys.using_password.tr(),
                               )
-                            : ElevatedButton(
+                            : IndicatorButton(
+                                isLoading: false,
+                                outlined: true,
                                 onPressed: () async {
                                   // Track login by OTP clicked
                                   _eventSender?.addEvent(
@@ -218,11 +221,7 @@ class AuthHelper {
                                   // Login via OTP - generate_otp events tracked at call site
                                   await onMoveToOTP.call();
                                 },
-                                style: kElevatedOutlinedButtonTheme,
-                                child: Text(
-                                  LocaleKeys.send_verification_code.tr(),
-                                  style: const TextStyle(color: Colors.grey),
-                                ),
+                                text: LocaleKeys.send_verification_code.tr(),
                               ),
                       ),
                     ],
@@ -333,8 +332,8 @@ class AuthHelper {
                         enabled:
                             !(requestStatus.isLoading ||
                                 otpRequestStatus.isLoading),
-                        labelWidget: RichText(
-                          text: TextSpan(
+                        labelWidget: Text.rich(
+                          TextSpan(
                             text: LocaleKeys.password.tr(),
                             style: textTheme.bodyMedium?.copyWith(
                               color: kBlackColor900,
@@ -395,7 +394,8 @@ class AuthHelper {
                                       otpRequestStatus.isLoading) {
                                     return;
                                   }
-                                  if (!(formKey.currentState?.validate() ?? false)) {
+                                  if (!(formKey.currentState?.validate() ??
+                                      false)) {
                                     return;
                                   }
                                   handleSubmit();
@@ -403,12 +403,15 @@ class AuthHelper {
                               ),
                             ),
                             Expanded(
-                              child: ElevatedButton(
-                                style: kElevatedOutlinedButtonTheme,
+                              child: IndicatorButton(
+                                isLoading:
+                                    otpRequestStatus.isLoading ||
+                                    requestStatus.isLoading,
+                                outlined: true,
                                 onPressed:
                                     otpRequestStatus.isLoading ||
                                         requestStatus.isLoading
-                                    ? null
+                                    ? () {}
                                     : () async {
                                         // Track login by OTP clicked
                                         _eventSender?.addEvent(
@@ -437,13 +440,9 @@ class AuthHelper {
                                           );
                                         }
                                       },
-                                child: Text(
-                                  otpRequestStatus.isLoading
-                                      ? LocaleKeys.sending_verification_code
-                                            .tr()
-                                      : LocaleKeys.confirm_by_otp.tr(),
-                                  textAlign: TextAlign.center,
-                                ),
+                                text: otpRequestStatus.isLoading
+                                    ? LocaleKeys.sending_verification_code.tr()
+                                    : LocaleKeys.confirm_by_otp.tr(),
                               ),
                             ),
                           ],

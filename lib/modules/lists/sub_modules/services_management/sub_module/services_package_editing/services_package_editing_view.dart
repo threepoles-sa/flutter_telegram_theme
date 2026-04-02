@@ -14,6 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
@@ -23,6 +24,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -43,6 +45,7 @@ import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/max_length_formatter.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -80,10 +83,13 @@ class _ServicesPackageEditingViewState
   PlatformFile? serviceImage;
   late final TextEditingController priceController;
   late final TextEditingController nameController;
+  late final TextEditingController descriptionController;
+  late final TextEditingController durationController;
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  final FocusNode nameFocusNode = FocusNode();
   final FocusNode priceFocusNode = FocusNode();
+  final FocusNode descriptionFocusNode = FocusNode();
+  final FocusNode durationFocusNode = FocusNode();
 
   final ShareekEventTags _eventTags = ShareekEventTags.instance;
   final EventSender? _eventSender = GetIt.I.isRegistered<EventSender>()
@@ -95,6 +101,16 @@ class _ServicesPackageEditingViewState
     showSheet: true,
     context: context,
   );
+
+  String _formatDurationValue(Duration? duration) {
+    return DateTimeHelper.formatDuration(
+      duration: duration,
+      defaultDuration: isNewServicesPackage
+          ? const Duration(minutes: 30)
+          : (duration ?? Duration.zero),
+    );
+  }
+
   void showSuccessfulSnackBar() => CustomSnackBar.successful(
     context,
     message: isNewServicesPackage
@@ -113,12 +129,23 @@ class _ServicesPackageEditingViewState
       text: widget.servicesPackage?.price.toString(),
     );
     nameController = TextEditingController(text: widget.servicesPackage?.name);
+    descriptionController = TextEditingController(
+      text: widget.servicesPackage?.description,
+    );
+    durationController = TextEditingController(
+      text: _formatDurationValue(widget.servicesPackage?.duration),
+    );
   }
 
   @override
   void dispose() {
     priceController.dispose();
     nameController.dispose();
+    descriptionController.dispose();
+    durationController.dispose();
+    priceFocusNode.dispose();
+    descriptionFocusNode.dispose();
+    durationFocusNode.dispose();
     super.dispose();
   }
 
@@ -181,11 +208,11 @@ class _ServicesPackageEditingViewState
     final TextTheme textTheme = context.textTheme;
 
     final TextStyle? tableBodyTextStyle = textTheme.titleMedium?.copyWith(
-      color: kDarkWhiteColor500,
+      color: context.appColors.onSurfaceVariant,
       fontWeight: FontWeight.w400,
     );
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -207,6 +234,8 @@ class _ServicesPackageEditingViewState
                     apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                   ),
                   name: widget.servicesPackage?.name,
+                  description: widget.servicesPackage?.description,
+                  duration: widget.servicesPackage?.duration,
                   services: widget.servicesPackage?.services,
                   price: widget.servicesPackage?.price,
                   isActive: widget.servicesPackage?.isActive ?? true,
@@ -285,9 +314,21 @@ class _ServicesPackageEditingViewState
                                                             null) {
                                                           serviceImage =
                                                               pickedFile;
+                                                          final PlatformFile?
+                                                          compressed =
+                                                              await GetIt.I<
+                                                                    ImageCompressionService
+                                                                  >()
+                                                                  .compressImage(
+                                                                    platformFile:
+                                                                        pickedFile,
+                                                                    quality: 70,
+                                                                  );
                                                           final MultipartFile
-                                                          image = await pickedFile
-                                                              .createMultipartFile();
+                                                          image =
+                                                              await (compressed ??
+                                                                      pickedFile)
+                                                                  .createMultipartFile();
                                                           if (context.mounted) {
                                                             context
                                                                 .read<
@@ -306,8 +347,9 @@ class _ServicesPackageEditingViewState
                                                 children: <Widget>[
                                                   CircleAvatar(
                                                     radius: 40,
-                                                    backgroundColor:
-                                                        kWhiteColor200,
+                                                    backgroundColor: context
+                                                        .appColors
+                                                        .outline,
                                                     backgroundImage:
                                                         serviceImage == null
                                                         ? widget
@@ -340,11 +382,12 @@ class _ServicesPackageEditingViewState
                                                                     .isBlank ??
                                                                 true) &&
                                                             serviceImage == null
-                                                        ? const Icon(
+                                                        ? Icon(
                                                             Icons
                                                                 .add_photo_alternate_outlined,
-                                                            color:
-                                                                kDarkWhiteColor500,
+                                                            color: context
+                                                                .appColors
+                                                                .onSurfaceVariant,
                                                           )
                                                         : null,
                                                   ),
@@ -358,16 +401,17 @@ class _ServicesPackageEditingViewState
                                                           const EdgeInsets.all(
                                                             4,
                                                           ),
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                            color:
-                                                                kPrimaryColor,
-                                                            shape:
-                                                                BoxShape.circle,
-                                                          ),
-                                                      child: const Icon(
+                                                      decoration: BoxDecoration(
+                                                        color: context
+                                                            .appColors
+                                                            .primary,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                      child: Icon(
                                                         Icons.edit_outlined,
-                                                        color: kBlackColor,
+                                                        color: context
+                                                            .appColors
+                                                            .onPrimary,
                                                         size: 18,
                                                       ),
                                                     ),
@@ -411,20 +455,24 @@ class _ServicesPackageEditingViewState
                                               ?.copyWith(
                                                 fontWeight: FontWeight.w400,
                                               ),
-                                          labelWidget: RichText(
-                                            text: TextSpan(
+                                          labelWidget: Text.rich(
+                                            TextSpan(
                                               text: LocaleKeys.package_name
                                                   .tr(),
                                               style: textTheme.bodyLarge
                                                   ?.copyWith(
-                                                    color: kBlackColor900,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceSecondary,
                                                   ),
                                               children: <TextSpan>[
                                                 TextSpan(
                                                   text: ' *',
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
-                                                        color: kRedColor,
+                                                        color: context
+                                                            .appColors
+                                                            .error,
                                                       ),
                                                 ),
                                               ],
@@ -433,7 +481,7 @@ class _ServicesPackageEditingViewState
                                           onEditingComplete: () =>
                                               FocusScope.of(
                                                 context,
-                                              ).requestFocus(nameFocusNode),
+                                              ).requestFocus(priceFocusNode),
                                           onChanged: (String value) => context
                                               .read<
                                                 ServicesPackageEditingCubit
@@ -450,9 +498,11 @@ class _ServicesPackageEditingViewState
                                                         >()
                                                         .setName('');
                                                   },
-                                                  child: const Icon(
+                                                  child: Icon(
                                                     Icons.close,
-                                                    color: kBlackColor,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurface,
                                                   ),
                                                 )
                                               : null,
@@ -464,6 +514,192 @@ class _ServicesPackageEditingViewState
                                                       .tr(),
                                                 )
                                               : null,
+                                        ),
+                                  ),
+                            ),
+
+                            // Duration
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8.0,
+                              ),
+                              child:
+                                  BlocBuilder<
+                                    ServicesPackageEditingCubit,
+                                    ServicesPackageEditingState
+                                  >(
+                                    buildWhen:
+                                        (
+                                          ServicesPackageEditingState previous,
+                                          ServicesPackageEditingState current,
+                                        ) =>
+                                            previous.requestStatus !=
+                                                current.requestStatus ||
+                                            previous.duration !=
+                                                current.duration,
+                                    builder:
+                                        (
+                                          BuildContext context,
+                                          ServicesPackageEditingState state,
+                                        ) {
+                                          final String formattedDuration =
+                                              _formatDurationValue(
+                                                state.duration,
+                                              );
+                                          if (durationController.text !=
+                                              formattedDuration) {
+                                            durationController.text =
+                                                formattedDuration;
+                                          }
+
+                                          return BorderlessTextField(
+                                            controller: durationController,
+                                            focusNode: durationFocusNode,
+                                            enabled:
+                                                !state.requestStatus.isLoading,
+                                            readOnly: true,
+                                            style: textTheme.titleMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                            labelWidget: Text.rich(
+                                              TextSpan(
+                                                text: LocaleKeys
+                                                    .package_duration
+                                                    .tr(),
+                                                children: <TextSpan>[
+                                                  TextSpan(
+                                                    text: ' *',
+                                                    style: textTheme.titleMedium
+                                                        ?.copyWith(
+                                                          color: kRedColor,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            suffixWidget: const Icon(
+                                              Icons.access_time_outlined,
+                                            ),
+                                            onTap: () async {
+                                              if (state
+                                                  .requestStatus
+                                                  .isLoading) {
+                                                return;
+                                              }
+
+                                              final Duration? pickedDuration =
+                                                  await DateTimeHelper.durationDialogPicker(
+                                                    context: context,
+                                                    title: LocaleKeys
+                                                        .package_duration
+                                                        .tr(),
+                                                    initialDuration:
+                                                        state.duration,
+                                                  );
+
+                                              if (pickedDuration == null ||
+                                                  !context.mounted) {
+                                                return;
+                                              }
+
+                                              durationController.text =
+                                                  _formatDurationValue(
+                                                    pickedDuration,
+                                                  );
+                                              context
+                                                  .read<
+                                                    ServicesPackageEditingCubit
+                                                  >()
+                                                  .setDuration(pickedDuration);
+                                            },
+                                          );
+                                        },
+                                  ),
+                            ),
+
+                            // Description
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8.0,
+                              ),
+                              child:
+                                  BlocBuilder<
+                                    ServicesPackageEditingCubit,
+                                    ServicesPackageEditingState
+                                  >(
+                                    buildWhen:
+                                        (
+                                          ServicesPackageEditingState previous,
+                                          ServicesPackageEditingState current,
+                                        ) =>
+                                            previous.requestStatus !=
+                                                current.requestStatus ||
+                                            previous.description !=
+                                                current.description,
+                                    builder:
+                                        (
+                                          BuildContext context,
+                                          ServicesPackageEditingState state,
+                                        ) => BorderlessTextField(
+                                          controller: descriptionController,
+                                          focusNode: descriptionFocusNode,
+                                          enabled:
+                                              !state.requestStatus.isLoading,
+                                          textInputAction:
+                                              TextInputAction.newline,
+                                          keyboardType: TextInputType.multiline,
+                                          minLines: 3,
+                                          maxLines: 6,
+                                          maxLength: 255,
+                                          inputFormatters: <TextInputFormatter>[
+                                            MaxLengthFormatter(255),
+                                          ],
+                                          style: textTheme.titleMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                          labelWidget: Text(
+                                            LocaleKeys.package_description.tr(),
+                                          ),
+                                          onChanged: (String value) => context
+                                              .read<
+                                                ServicesPackageEditingCubit
+                                              >()
+                                              .setDescription(value),
+                                          validator: (String? value) {
+                                            if (value != null &&
+                                                value.trim().length > 255) {
+                                              return LocaleKeys
+                                                  .description_max_length
+                                                  .tr();
+                                            }
+                                            return null;
+                                          },
+                                          suffixWidget:
+                                              (state.description ?? '').isEmpty
+                                              ? null
+                                              : GestureDetector(
+                                                  onTap: () {
+                                                    if (state
+                                                        .requestStatus
+                                                        .isLoading) {
+                                                      return;
+                                                    }
+
+                                                    descriptionController
+                                                        .clear();
+                                                    context
+                                                        .read<
+                                                          ServicesPackageEditingCubit
+                                                        >()
+                                                        .setDescription('');
+                                                  },
+                                                  child: const Icon(
+                                                    Icons.close,
+                                                    color: kBlackColor,
+                                                  ),
+                                                ),
                                         ),
                                   ),
                             ),
@@ -525,25 +761,27 @@ class _ServicesPackageEditingViewState
                                                                 .setPrice(0);
                                                           },
                                                         ),
-                                                  child: RichText(
-                                                    text: TextSpan(
+                                                  child: Text.rich(
+                                                    TextSpan(
                                                       style: textTheme
                                                           .titleLarge
                                                           ?.copyWith(
-                                                            color:
-                                                                kDarkGreenColor,
+                                                            color: context
+                                                                .appColors
+                                                                .primaryVariant,
                                                           ),
                                                       children: <InlineSpan>[
-                                                        const WidgetSpan(
+                                                        WidgetSpan(
                                                           child: Padding(
                                                             padding:
-                                                                EdgeInsetsDirectional.only(
+                                                                const EdgeInsetsDirectional.only(
                                                                   end: 6.0,
                                                                 ),
                                                             child: Icon(
                                                               Icons.add,
-                                                              color:
-                                                                  kDarkGreenColor,
+                                                              color: context
+                                                                  .appColors
+                                                                  .primaryVariant,
                                                               size: 20,
                                                             ),
                                                           ),
@@ -584,20 +822,22 @@ class _ServicesPackageEditingViewState
                                                                 horizontal: 8,
                                                                 vertical: 4,
                                                               ),
-                                                          decoration:
-                                                              const BoxDecoration(
-                                                                color: Colors
-                                                                    .white,
-                                                                borderRadius:
-                                                                    kDefaultRadius,
-                                                              ),
+                                                          decoration: BoxDecoration(
+                                                            color: context
+                                                                .appColors
+                                                                .surfaceContainerHigh,
+                                                            borderRadius:
+                                                                kDefaultRadius,
+                                                          ),
                                                           child: Row(
                                                             spacing: 12,
                                                             children: <Widget>[
                                                               CircleAvatar(
                                                                 radius: 20,
                                                                 backgroundColor:
-                                                                    kWhiteColor200,
+                                                                    context
+                                                                        .appColors
+                                                                        .outline,
                                                                 backgroundImage:
                                                                     service.imgUrl ==
                                                                         null
@@ -641,24 +881,25 @@ class _ServicesPackageEditingViewState
                                                                         currency,
                                                                     value: service
                                                                         .price,
-                                                                    valueStyle: textTheme
-                                                                        .titleMedium
-                                                                        ?.copyWith(
-                                                                          color:
-                                                                              kBlackColor900,
-                                                                          fontWeight:
-                                                                              FontWeight.w400,
-                                                                        ),
+                                                                    valueStyle: textTheme.titleMedium?.copyWith(
+                                                                      color: context
+                                                                          .appColors
+                                                                          .onSurfaceSecondary,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w400,
+                                                                    ),
                                                                   ),
                                                                 ],
                                                               ),
                                                               kGap8,
                                                               IconButton(
-                                                                icon: const Icon(
+                                                                icon: Icon(
                                                                   Icons
                                                                       .delete_outline_outlined,
-                                                                  color:
-                                                                      kRedColor,
+                                                                  color: context
+                                                                      .appColors
+                                                                      .error,
                                                                 ),
                                                                 onPressed: () {
                                                                   if (state
@@ -730,7 +971,7 @@ class _ServicesPackageEditingViewState
                                 vertical: 14.0,
                               ),
                               padding: const EdgeInsets.all(12.0),
-                              decoration: kContainerDecoration,
+                              decoration: containerDecoration(context),
                               child:
                                   BlocBuilder<
                                     ServicesPackageEditingCubit,
@@ -795,14 +1036,14 @@ class _ServicesPackageEditingViewState
                                                         LocaleKeys.discount
                                                             .tr(),
                                                         style:
-                                                            tableBodyTextStyle
-                                                                ?.copyWith(
-                                                                  color:
-                                                                      hasNegativeDiscount
-                                                                      ? Colors
-                                                                            .orange
-                                                                      : null,
-                                                                ) ??
+                                                            tableBodyTextStyle?.copyWith(
+                                                              color:
+                                                                  hasNegativeDiscount
+                                                                  ? context
+                                                                        .appColors
+                                                                        .warning
+                                                                  : null,
+                                                            ) ??
                                                             tableBodyTextStyle,
                                                       ),
                                                       if (hasNegativeDiscount) ...<
@@ -811,9 +1052,11 @@ class _ServicesPackageEditingViewState
                                                         const SizedBox(
                                                           width: 8,
                                                         ),
-                                                        const Icon(
+                                                        Icon(
                                                           Icons.warning_rounded,
-                                                          color: Colors.orange,
+                                                          color: context
+                                                              .appColors
+                                                              .warning,
                                                           size: 16,
                                                         ),
                                                       ],
@@ -830,14 +1073,14 @@ class _ServicesPackageEditingViewState
                                                               state.price ?? 0,
                                                         ),
                                                     valueStyle:
-                                                        tableBodyTextStyle
-                                                            ?.copyWith(
-                                                              color:
-                                                                  hasNegativeDiscount
-                                                                  ? Colors
-                                                                        .orange
-                                                                  : null,
-                                                            ) ??
+                                                        tableBodyTextStyle?.copyWith(
+                                                          color:
+                                                              hasNegativeDiscount
+                                                              ? context
+                                                                    .appColors
+                                                                    .warning
+                                                              : null,
+                                                        ) ??
                                                         tableBodyTextStyle,
                                                   ),
                                                 ],
@@ -851,7 +1094,8 @@ class _ServicesPackageEditingViewState
                                                     ),
                                                 child: DashedLine(
                                                   path: Path()..lineTo(500, -1),
-                                                  color: kWhiteColor200,
+                                                  color:
+                                                      context.appColors.outline,
                                                 ),
                                               ),
 
@@ -919,21 +1163,25 @@ class _ServicesPackageEditingViewState
                                               ?.copyWith(
                                                 fontWeight: FontWeight.w400,
                                               ),
-                                          labelWidget: RichText(
-                                            text: TextSpan(
+                                          labelWidget: Text.rich(
+                                            TextSpan(
                                               text: LocaleKeys
                                                   .price_including_tax
                                                   .tr(),
                                               style: textTheme.bodyLarge
                                                   ?.copyWith(
-                                                    color: kBlackColor900,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceSecondary,
                                                   ),
                                               children: <TextSpan>[
                                                 TextSpan(
                                                   text: ' *',
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
-                                                        color: kRedColor,
+                                                        color: context
+                                                            .appColors
+                                                            .error,
                                                       ),
                                                 ),
                                               ],
@@ -959,10 +1207,13 @@ class _ServicesPackageEditingViewState
                                             child: MoneyText(
                                               currency: currency,
                                               value: null,
-                                              currencyStyle: textTheme
-                                                  .headlineLarge
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
+                                              currencyStyle: context
+                                                  .appTextStyles
+                                                  .button
+                                                  .copyWith(
+                                                    color: context
+                                                        .appColors
+                                                        .onSurfaceVariant,
                                                   ),
                                             ),
                                           ),
@@ -983,9 +1234,11 @@ class _ServicesPackageEditingViewState
                                                         >()
                                                         .setPrice(0);
                                                   },
-                                                  child: const Icon(
+                                                  child: Icon(
                                                     Icons.close,
-                                                    color: kBlackColor,
+                                                    color: context
+                                                        .appColors
+                                                        .onSurface,
                                                   ),
                                                 )
                                               : null,
@@ -1083,10 +1336,7 @@ class _ServicesPackageEditingViewState
                       top: false,
                       child: BlocBuilder<ServicesPackageEditingCubit, ServicesPackageEditingState>(
                         builder: (BuildContext context, ServicesPackageEditingState state) => Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 8,
-                            horizontal: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
                           child: IndicatorButton(
                             alignment: Alignment.bottomCenter,
                             isLoading: state.requestStatus.isLoading,
@@ -1216,6 +1466,8 @@ class _ServicesPackageEditingViewState
                                         servicesPackage: widget.servicesPackage!
                                             .copyWith(
                                               name: state.name,
+                                              description: state.description,
+                                              duration: state.duration,
                                               price: state.price,
                                               services: state.services,
                                               isActive: state.isActive,

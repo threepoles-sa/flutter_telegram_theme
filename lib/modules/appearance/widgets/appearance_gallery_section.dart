@@ -9,7 +9,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -18,6 +17,7 @@ import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 import 'package:salon_template/modules/appearance/model/salon_attribute.dart';
 import 'package:salon_template/modules/appearance/widgets/appearance_image_order_sheet.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
@@ -31,6 +31,7 @@ class AppearanceGallerySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
 
     return BlocBuilder<AppearanceCubit, AppearanceState>(
       buildWhen: (AppearanceState previous, AppearanceState current) =>
@@ -69,10 +70,10 @@ class AppearanceGallerySection extends StatelessWidget {
                 onTap: () => _pickImages(context),
                 child: Skeleton.shade(
                   child: DottedBorder(
-                    options: const RoundedRectDottedBorderOptions(
-                      radius: Radius.circular(8),
+                    options: RoundedRectDottedBorderOptions(
+                      radius: const Radius.circular(8),
                       strokeWidth: 1.5,
-                      color: kBlueColor,
+                      color: appColors.outline,
                       dashPattern: <double>[8, 8],
                     ),
                     child: Container(
@@ -80,7 +81,7 @@ class AppearanceGallerySection extends StatelessWidget {
                       height: 140,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
-                        color: kInputBackgroundColor,
+                        color: appColors.surfaceContainer,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -91,17 +92,23 @@ class AppearanceGallerySection extends StatelessWidget {
                               height: 30,
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: kWhiteColor,
+                                color: appColors.surface,
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: SvgPicture.asset(AppStrings.uploadIcon),
+                              child: SvgPicture.asset(
+                                AppStrings.uploadIcon,
+                                colorFilter: ColorFilter.mode(
+                                  appColors.onSurface,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 12),
                           Text(
                             LocaleKeys.chooseOrDragImage.tr(),
                             style: textTheme.bodyLarge?.copyWith(
-                              color: kBlackColor.withValues(alpha: 0.6),
+                              color: appColors.onSurface.withValues(alpha: 0.6),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -109,7 +116,7 @@ class AppearanceGallerySection extends StatelessWidget {
                           Text(
                             LocaleKeys.maxUploadSize.tr(),
                             style: textTheme.bodySmall?.copyWith(
-                              color: kGrayColor,
+                              color: appColors.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -196,6 +203,7 @@ class AppearanceGallerySection extends StatelessWidget {
     PlatformFile? file,
     VoidCallback? onRemove,
   }) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
     ImageProvider? imageProvider;
 
     if (file != null) {
@@ -213,7 +221,7 @@ class AppearanceGallerySection extends StatelessWidget {
       height: 120,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kWhiteColor200, width: 1),
+        border: Border.all(color: appColors.outline, width: 1),
       ),
       child: Skeleton.replace(
         child: ClipRRect(
@@ -225,8 +233,8 @@ class AppearanceGallerySection extends StatelessWidget {
                 Image(image: imageProvider, fit: BoxFit.cover)
               else
                 Container(
-                  color: kWhiteColor200,
-                  child: const Icon(Icons.image, color: kBlackColor800),
+                  color: appColors.outline,
+                  child: Icon(Icons.image, color: appColors.onSurfaceTertiary),
                 ),
 
               // Delete icon at top-end
@@ -239,9 +247,9 @@ class AppearanceGallerySection extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
-                        color: kGreenColor100,
+                        color: appColors.successIndicatorContainer,
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: kBlackColor),
+                        border: Border.all(color: appColors.onSurface),
                       ),
                       child: const Icon(Icons.close, size: 16),
                     ),
@@ -258,36 +266,48 @@ class AppearanceGallerySection extends StatelessWidget {
     BuildContext context, {
     required List<SalonAttribute> existingImages,
     required List<PlatformFile> pendingImages,
-  }) => GestureDetector(
-    onTap: () => AppearanceImageOrderSheet.show(
-      context,
-      existingImages: existingImages,
-      pendingImages: pendingImages,
-    ),
-    child: Container(
-      height: 120,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kDarkGreenColor, width: 1),
-        color: kInputBackgroundColor,
+  }) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
+
+    return GestureDetector(
+      onTap: () => AppearanceImageOrderSheet.show(
+        context,
+        existingImages: existingImages,
+        pendingImages: pendingImages,
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          SvgPicture.asset(AppStrings.orderIcon, width: 20, height: 20),
-          const SizedBox(height: 8),
-          Text(
-            LocaleKeys.gallery_order.tr(),
-            style: context.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w600,
+      child: Container(
+        height: 120,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: appColors.primaryVariant, width: 1),
+          color: appColors.surfaceContainer,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            SvgPicture.asset(
+              AppStrings.orderIcon,
+              width: 20,
+              height: 20,
+              colorFilter: ColorFilter.mode(
+                context.textTheme.bodyLarge?.color ?? appColors.onSurface,
+                BlendMode.srcIn,
+              ),
             ),
-            textAlign: TextAlign.center,
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              LocaleKeys.gallery_order.tr(),
+              style: context.textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Future<void> _pickImages(BuildContext context) async {
     final Either<String, FilePickerResult?> result =

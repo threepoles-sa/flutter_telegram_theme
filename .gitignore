@@ -35,6 +35,8 @@ migrate_working_dir/
 .pub/
 /build/
 .agent/
+.agents/
+.antigravity/
 
 # Symbolication related
 app.*.symbols
@@ -56,3 +58,4 @@ app.*.map.json
 /ios/build/
 android/.kotlin/
 android/build/reports/problems/problems-report.html
+android/build/reports/problems

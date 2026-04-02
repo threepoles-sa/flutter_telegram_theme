@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 
@@ -25,7 +24,9 @@ class SortTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         border: Border.all(
-          color: groupValue == value ? kPrimaryColor : kLighterGrayColor,
+          color: groupValue == value
+              ? context.appColors.primary
+              : context.appColors.outlineVariant,
           width: 1.5,
         ),
         borderRadius: BorderRadius.circular(8),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/constants/app_strings.dart';
-import 'package:salon_template/constants/app_constants.dart';
 
 /// Reusable empty state widget used across lists/pages
 class EmptyState extends StatelessWidget {
@@ -52,7 +52,9 @@ class EmptyState extends StatelessWidget {
               description!,
               style:
                   descriptionStyle ??
-                  textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor500),
+                  textTheme.bodyMedium?.copyWith(
+                    color: context.appColors.onSurfaceHint,
+                  ),
               textAlign: TextAlign.center,
             ),
           ),

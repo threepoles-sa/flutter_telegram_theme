@@ -235,7 +235,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             const Duration(milliseconds: 450),
                             backFromValueProp,
                           ),
-                          child: Image.asset(AppStrings.appLogo, width: 150),
+                          child: Image.asset(
+                            AppStrings.appLogo(
+                              appTheme.brightness == Brightness.dark,
+                            ),
+                            width: 150,
+                          ),
                         ),
                         const SizedBox(height: 40),
 

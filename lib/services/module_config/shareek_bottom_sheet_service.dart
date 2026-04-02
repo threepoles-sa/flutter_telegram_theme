@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:module_config/module_config.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 
 /// ShareekMobile implementation of [BottomSheetService]
@@ -82,7 +83,7 @@ class ShareekBottomSheetService extends BottomSheetService {
               margin: margin ?? const EdgeInsets.fromLTRB(0, 8, 0, 0),
               padding: sheetPadding,
               decoration: BoxDecoration(
-                color: backgroundColor ?? Colors.white,
+                color: backgroundColor ?? context.appColors.surfaceSheet,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(kRadius),
                 ),
@@ -103,7 +104,7 @@ class ShareekBottomSheetService extends BottomSheetService {
                       children: <Widget>[
                         if (title != null)
                           Container(
-                            color: kWhiteColor,
+                            color: context.appColors.surfaceSheet,
                             child: SheetHeader(
                               title: title,
                               prefixWidget: prefixWidget,

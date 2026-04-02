@@ -11,6 +11,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/appearance_repository.dart';
+import 'package:salon_template/data/repositories/appearance_repository.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -18,19 +19,32 @@ import 'package:salon_template/helper/permission_helper.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
 import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
+import 'package:salon_template/data/repositories/report_repository.dart';
+
+import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
+import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
+import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
+import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
+import 'package:salon_template/modules/appearance/model/appearance_settings.dart';
+import 'package:salon_template/modules/appearance/widgets/appearance_google_place_section.dart';
+import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/modules/reservation_website_management/cubit/salon_path_cubit.dart';
 import 'package:salon_template/modules/reservation_website_management/cubit/salon_path_state.dart';
+import 'package:salon_template/modules/reservation_website_management/cubit/site_statistics_cubit.dart';
 import 'package:salon_template/modules/reservation_website_management/data/salon_path_repository.dart';
 import 'package:salon_template/modules/reservation_website_management/helper/path_validator.dart';
 import 'package:salon_template/modules/reservation_website_management/models/salon_path_model.dart';
 import 'package:salon_template/modules/reservation_website_management/widgets/path_input_field.dart';
 import 'package:salon_template/modules/reservation_website_management/widgets/previous_path_item.dart';
 import 'package:salon_template/modules/reservation_website_management/widgets/reservation_site_settings.dart';
+import 'package:salon_template/modules/reservation_website_management/widgets/site_statistics_section.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/feature_control.dart';
 import 'package:salon_template/services/remote_config_service.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
 import 'package:salon_template/widgets/pattern_grid.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -44,12 +58,12 @@ class ReservationWebsiteManagementView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
     value: const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
+      statusBarColor: kTransparent,
       statusBarIconBrightness: Brightness.dark,
       statusBarBrightness: Brightness.light,
     ),
     child: Scaffold(
-      backgroundColor: kWhiteColor,
+      backgroundColor: context.appColors.surface,
       appBar: AppBar(
         title: Text(LocaleKeys.reservation_website_management_title.tr()),
       ),
@@ -62,6 +76,23 @@ class ReservationWebsiteManagementView extends StatelessWidget {
                     .get<ApiBaseHelper>();
                 return SalonPathCubit(
                   SalonPathRepository(apiBaseHelper: apiBaseHelper),
+                );
+              },
+            ),
+            BlocProvider<UserSettingsCubit>.value(
+              value: GetIt.I<UserSettingsCubit>(),
+            ),
+            BlocProvider<SiteStatisticsCubit>(
+              create: (_) {
+                final AppServices appServices = GetIt.I.get<AppServices>();
+                final ApiBaseHelper apiBaseHelper = GetIt.I
+                    .get<ApiBaseHelper>();
+                return SiteStatisticsCubit(
+                  repository: ReportRepository(
+                    apiBaseHelper: apiBaseHelper,
+                    salonId: appServices.salon?.id ?? '',
+                    userId: appServices.user?.id ?? '',
+                  ),
                 );
               },
             ),
@@ -169,6 +200,8 @@ class _ReservationWebsiteManagementBodyState
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
+    final AppColors appColors = context.appColors;
+    final AppTextStyles appTextStyles = context.appTextStyles;
     final String base = RemoteConfigService().getClientSiteBaseUrl();
     final bool canEditSettings = PermissionHelper.canEditSalonSettings;
     final bool isCustomSiteManagementEnabled =
@@ -252,7 +285,9 @@ class _ReservationWebsiteManagementBodyState
                                 vertical: 22,
                               ),
                               decoration: BoxDecoration(
-                                color: kTealColor100.withValues(alpha: 0.50),
+                                color: appColors.onTertiary.withValues(
+                                  alpha: 0.50,
+                                ),
                                 borderRadius: const BorderRadius.only(
                                   topLeft: Radius.circular(14),
                                   topRight: Radius.circular(14),
@@ -270,12 +305,16 @@ class _ReservationWebsiteManagementBodyState
                                   Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: kBlueColor.withValues(alpha: 0.15),
+                                      color: appColors.info.withValues(
+                                        alpha: 0.15,
+                                      ),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Icon(
                                       Icons.link,
-                                      color: kBlueColor.withValues(alpha: 0.85),
+                                      color: appColors.info.withValues(
+                                        alpha: 0.85,
+                                      ),
                                       size: 20,
                                     ),
                                   ),
@@ -284,9 +323,12 @@ class _ReservationWebsiteManagementBodyState
                                     LocaleKeys
                                         .reservation_website_management_current_link
                                         .tr(),
-                                    style: const TextStyle(
+                                    style: appTextStyles.subTitle.copyWith(
                                       fontSize: 17,
-                                      color: Colors.black87,
+                                      fontWeight: FontWeight.w500,
+                                      color: appColors.onSurface.withValues(
+                                        alpha: 0.87,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -344,6 +386,10 @@ class _ReservationWebsiteManagementBodyState
                                     AppStrings.eyeIcon,
                                     width: 18,
                                     height: 18,
+                                    colorFilter: ColorFilter.mode(
+                                      appColors.onSurface,
+                                      BlendMode.srcIn,
+                                    ),
                                   ),
                                   label: LocaleKeys
                                       .reservation_website_management_open_link
@@ -357,6 +403,10 @@ class _ReservationWebsiteManagementBodyState
                                     AppStrings.copyIcon,
                                     width: 18,
                                     height: 18,
+                                    colorFilter: ColorFilter.mode(
+                                      appColors.onSurface,
+                                      BlendMode.srcIn,
+                                    ),
                                   ),
                                   label: LocaleKeys
                                       .reservation_website_management_copy_link
@@ -409,84 +459,8 @@ class _ReservationWebsiteManagementBodyState
                       ),
                       kGap20,
 
-                      // Text(
-                      //   LocaleKeys.statistics.tr(),
-                      //   style: const TextStyle(fontSize: 25),
-                      // ),
-                      // kGap20,
+                      const SiteStatisticsSection(),
 
-                      // SummaryStatsCard(
-                      //   moreButton: TextButton(
-                      //     onPressed: () {
-                      //       // TODO: navigate to detailed reports
-                      //     },
-                      //     style: TextButton.styleFrom(
-                      //       padding: EdgeInsets.zero,
-                      //       minimumSize: const Size(0, 60),
-                      //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      //       foregroundColor: colors.onSurface,
-                      //     ),
-                      //     child: Row(
-                      //       mainAxisSize: MainAxisSize.min,
-                      //       crossAxisAlignment: CrossAxisAlignment.start,
-                      //       children: <Widget>[
-                      //         Text(
-                      //           LocaleKeys.more_reports.tr(),
-                      //           style: theme.textTheme.bodyMedium,
-                      //         ),
-
-                      //         const Icon(Icons.chevron_right, size: 20),
-                      //       ],
-                      //     ),
-                      //   ),
-                      //   children: <SummaryStatTile>[
-                      //     SummaryStatTile(
-                      //       iconWidget: SvgPicture.asset(
-                      //         AppStrings.peopleIcon,
-                      //         width: 18,
-                      //         height: 18,
-                      //         colorFilter: const ColorFilter.mode(
-                      //           Colors.black,
-                      //           BlendMode.srcIn,
-                      //         ),
-                      //       ),
-                      //       value: '700',
-                      //       label: LocaleKeys
-                      //           .reservation_website_management_reservations_count
-                      //           .tr(),
-                      //     ),
-                      //     SummaryStatTile(
-                      //       iconWidget: SvgPicture.asset(
-                      //         AppStrings.calendarIcon,
-                      //         width: 18,
-                      //         height: 18,
-                      //         colorFilter: const ColorFilter.mode(
-                      //           Colors.black,
-                      //           BlendMode.srcIn,
-                      //         ),
-                      //       ),
-                      //       value: '200',
-                      //       label: LocaleKeys
-                      //           .reservation_website_management_visitors_count
-                      //           .tr(),
-                      //     ),
-                      //     SummaryStatTile(
-                      //       iconWidget: SvgPicture.asset(
-                      //         AppStrings.sarIcon,
-                      //         width: 18,
-                      //         height: 18,
-                      //         colorFilter: const ColorFilter.mode(
-                      //           Colors.black,
-                      //           BlendMode.srcIn,
-                      //         ),
-                      //       ),
-                      //       value: '1902',
-                      //       label: LocaleKeys
-                      //           .reservation_website_management_total_amount
-                      //           .tr(),
-                      //     ),
-                      //   ],
-                      // ),
                       if (isCustomSiteManagementEnabled) ...<Widget>[
                         kGap25,
                         ReservationSiteSettings(
@@ -633,7 +607,7 @@ class _LinkAction extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          border: Border.all(color: kWhiteColor200),
+          border: Border.all(color: context.appColors.outline),
           borderRadius: BorderRadius.only(
             bottomLeft: Radius.circular(
               context.isLtr ? (isLeft ? 16 : 0) : (isLeft ? 0 : 16),
@@ -648,7 +622,12 @@ class _LinkAction extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             icon,
-            Text(label, style: const TextStyle(fontSize: 12)),
+            Text(
+              label,
+              style: context.appTextStyles.bodyMedium.copyWith(
+                color: context.appColors.onSurface,
+              ),
+            ),
           ],
         ),
       ),

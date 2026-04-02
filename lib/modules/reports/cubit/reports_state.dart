@@ -12,6 +12,8 @@ class ReportsState extends Equatable {
   // Financial Summary
   final FinancialSummary? financialSummary;
   final RequestStatus financialSummaryStatus;
+  final SiteStatistics? siteStatistics;
+  final RequestStatus siteStatisticsStatus;
   final bool isFinancialSummaryUnauthorized;
 
   // Campaign statistics shown on summary tab
@@ -56,6 +58,8 @@ class ReportsState extends Equatable {
     // Financial Summary
     this.financialSummary,
     this.financialSummaryStatus = RequestStatus.initial,
+    this.siteStatistics,
+    this.siteStatisticsStatus = RequestStatus.initial,
     this.isFinancialSummaryUnauthorized = false,
     // Campaign stats
     this.campaignStats,
@@ -97,6 +101,8 @@ class ReportsState extends Equatable {
     // Financial Summary
     FinancialSummary? financialSummary,
     RequestStatus? financialSummaryStatus,
+    SiteStatistics? siteStatistics,
+    RequestStatus? siteStatisticsStatus,
     bool? isFinancialSummaryUnauthorized,
     // Campaign stats
     CampaignStats? campaignStats,
@@ -137,6 +143,8 @@ class ReportsState extends Equatable {
     financialSummary: financialSummary ?? this.financialSummary,
     financialSummaryStatus:
         financialSummaryStatus ?? this.financialSummaryStatus,
+    siteStatistics: siteStatistics ?? this.siteStatistics,
+    siteStatisticsStatus: siteStatisticsStatus ?? this.siteStatisticsStatus,
     isFinancialSummaryUnauthorized:
         isFinancialSummaryUnauthorized ?? this.isFinancialSummaryUnauthorized,
     campaignStats: campaignStats ?? this.campaignStats,
@@ -271,6 +279,8 @@ class ReportsState extends Equatable {
     // Financial Summary
     financialSummary,
     financialSummaryStatus,
+    siteStatistics,
+    siteStatisticsStatus,
     isFinancialSummaryUnauthorized,
     // Campaign stats
     campaignStats,

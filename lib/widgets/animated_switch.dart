@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
+import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 
 /// A compact, customizable two-state switch with smooth animations and
 /// built-in loading state. Intended as a lightweight replacement for
@@ -39,6 +41,7 @@ class AnimatedSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final BorderRadius resolvedRadius =
         borderRadius ?? BorderRadius.circular(32.0);
+    final AppColors appColors = context.appColors;
 
     final List<BoxShadow> resolvedBoxShadow =
         boxShadow ??
@@ -46,7 +49,7 @@ class AnimatedSwitch extends StatelessWidget {
           BoxShadow(
             color: value
                 ? activeColor.withOpacity(0.3)
-                : kDarkWhiteColor400.withOpacity(0.2),
+                : inactiveColor.withOpacity(0.2),
             spreadRadius: 0,
             blurRadius: 3,
             offset: const Offset(0, 1),
@@ -63,21 +66,19 @@ class AnimatedSwitch extends StatelessWidget {
       indicatorSize: Size(indicatorSize, indicatorSize),
       style: ToggleStyle(
         borderColor: Colors.transparent,
-        backgroundColor: value
-            ? activeColor.withOpacity(0.2)
-            : inactiveColor.withOpacity(0.2),
+        backgroundColor: value ? kPrimaryColor : inactiveColor.withOpacity(0.2),
         borderRadius: resolvedRadius,
         boxShadow: resolvedBoxShadow,
       ),
       styleBuilder: (bool v) => ToggleStyle(
-        indicatorColor: v ? activeColor : inactiveColor,
-        backgroundColor: v ? activeColor : inactiveColor,
+        indicatorColor: v ? kPrimaryColor : inactiveColor,
+        backgroundColor: v ? kPrimaryColor : inactiveColor,
       ),
       iconBuilder: (bool v) => Container(
         width: indicatorSize - 8,
         height: indicatorSize - 8,
-        decoration: const BoxDecoration(
-          color: kWhiteColor,
+        decoration: BoxDecoration(
+          color: appColors.surface,
           shape: BoxShape.circle,
         ),
       ),
@@ -90,9 +91,11 @@ class AnimatedSwitch extends StatelessWidget {
                 child: SizedBox(
                   width: indicatorSize * 0.6,
                   height: indicatorSize * 0.6,
-                  child: const CircularProgressIndicator(
+                  child: CircularProgressIndicator(
                     strokeWidth: 2.0,
-                    valueColor: AlwaysStoppedAnimation<Color>(kWhiteColor),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      appColors.onSurface,
+                    ),
                   ),
                 ),
               ),
