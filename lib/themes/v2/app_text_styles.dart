@@ -88,34 +88,34 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
   }
 
   static AppTextStyles light = AppTextStyles(
-    title: AppTypo.w700_24.copyWith(fontFamily: AppTypo.defaultFont),
-    subTitle: AppTypo.w500_18.copyWith(fontFamily: AppTypo.defaultFont),
-    bodyLarge: AppTypo.w400_14.copyWith(fontFamily: AppTypo.defaultFont),
-    bodyMedium: AppTypo.w400_12.copyWith(fontFamily: AppTypo.defaultFont),
-    bodySmall: AppTypo.w400_10.copyWith(fontFamily: AppTypo.defaultFont),
-    labelLarge: AppTypo.w500_14.copyWith(fontFamily: AppTypo.defaultFont),
-    labelMedium: AppTypo.w500_12.copyWith(fontFamily: AppTypo.defaultFont),
-    labelSmall: AppTypo.w500_10.copyWith(fontFamily: AppTypo.defaultFont),
-    button: AppTypo.w700_16.copyWith(fontFamily: AppTypo.defaultFont),
-    caption: AppTypo.w400_12.copyWith(fontFamily: AppTypo.defaultFont),
+    title: AppTypo.w700_24,
+    subTitle: AppTypo.w500_18,
+    bodyLarge: AppTypo.w400_14,
+    bodyMedium: AppTypo.w400_12,
+    bodySmall: AppTypo.w400_10,
+    labelLarge: AppTypo.w500_14,
+    labelMedium: AppTypo.w500_12,
+    labelSmall: AppTypo.w500_10,
+    button: AppTypo.w700_16,
+    caption: AppTypo.w400_12,
     // Semantic Refinement
-    headlineSmall: AppTypo.w400_20.copyWith(fontFamily: AppTypo.defaultFont),
-    titleMedium: AppTypo.w500_16.copyWith(fontFamily: AppTypo.defaultFont),
+    headlineSmall: AppTypo.w400_20,
+    titleMedium: AppTypo.w500_16,
   );
 
   static AppTextStyles dark = AppTextStyles(
-    title: AppTypo.w700_24.copyWith(fontFamily: AppTypo.defaultFont),
-    subTitle: AppTypo.w500_18.copyWith(fontFamily: AppTypo.defaultFont),
-    bodyLarge: AppTypo.w400_14.copyWith(fontFamily: AppTypo.defaultFont),
-    bodyMedium: AppTypo.w400_12.copyWith(fontFamily: AppTypo.defaultFont),
-    bodySmall: AppTypo.w400_10.copyWith(fontFamily: AppTypo.defaultFont),
-    labelLarge: AppTypo.w500_14.copyWith(fontFamily: AppTypo.defaultFont),
-    labelMedium: AppTypo.w500_12.copyWith(fontFamily: AppTypo.defaultFont),
-    labelSmall: AppTypo.w500_10.copyWith(fontFamily: AppTypo.defaultFont),
-    button: AppTypo.w700_16.copyWith(fontFamily: AppTypo.defaultFont),
-    caption: AppTypo.w400_12.copyWith(fontFamily: AppTypo.defaultFont),
+    title: AppTypo.w700_24,
+    subTitle: AppTypo.w500_18,
+    bodyLarge: AppTypo.w400_14,
+    bodyMedium: AppTypo.w400_12,
+    bodySmall: AppTypo.w400_10,
+    labelLarge: AppTypo.w500_14,
+    labelMedium: AppTypo.w500_12,
+    labelSmall: AppTypo.w500_10,
+    button: AppTypo.w700_16,
+    caption: AppTypo.w400_12,
     // Semantic Refinement
-    headlineSmall: AppTypo.w400_20.copyWith(fontFamily: AppTypo.defaultFont),
-    titleMedium: AppTypo.w500_16.copyWith(fontFamily: AppTypo.defaultFont),
+    headlineSmall: AppTypo.w400_20,
+    titleMedium: AppTypo.w500_16,
   );
 }

@@ -66,10 +66,28 @@ final PageTransitionsTheme pageTransitionsTheme = PageTransitionsTheme(
 );
 
 abstract class AppTheme {
+  // static final TextTheme _lightTextTheme = Typography.material2021(
+  //   platform: TargetPlatform.android,
+  // ).black.apply(
+  //   fontFamily: AppTypo.defaultFont,
+  //   displayColor: AppPalette.black,
+  //   bodyColor: AppPalette.black,
+  // );
+
+  // static final TextTheme _darkTextTheme = Typography.material2021(
+  //   platform: TargetPlatform.android,
+  // ).white.apply(
+  //   fontFamily: AppTypo.defaultFont,
+  //   displayColor: AppPalette.darkTextPrimary,
+  //   bodyColor: AppPalette.darkTextPrimary,
+  // );
+
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    fontFamily: 'DinNext',
+    fontFamily: AppTypo.defaultFont,
+    // textTheme: _lightTextTheme,
+    // primaryTextTheme: _lightTextTheme,
     scaffoldBackgroundColor: AppPalette.white,
     primaryColor: AppPalette.legacyPrimary,
     primarySwatch: kPrimarySwatch,
@@ -241,12 +259,12 @@ abstract class AppTheme {
       disabledColor: AppPalette.gray100,
       labelStyle: const TextStyle(
         color: AppPalette.black,
-        fontFamily: 'DinNext',
+        fontFamily: AppTypo.defaultFont,
         fontWeight: FontWeight.w500,
       ),
       secondaryLabelStyle: const TextStyle(
         color: AppPalette.black,
-        fontFamily: 'DinNext',
+        fontFamily: AppTypo.defaultFont,
         fontWeight: FontWeight.w600,
       ),
       side: BorderSide.none,
@@ -284,7 +302,9 @@ abstract class AppTheme {
   static ThemeData darkTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    fontFamily: 'DinNext',
+    fontFamily: AppTypo.defaultFont,
+    // textTheme: _darkTextTheme,
+    // primaryTextTheme: _darkTextTheme,
     scaffoldBackgroundColor: AppPalette.darkBackground,
     primaryColor: AppPalette.legacyPrimary,
     primarySwatch: kPrimarySwatch,
@@ -477,12 +497,12 @@ abstract class AppTheme {
       disabledColor: AppPalette.darkCard,
       labelStyle: const TextStyle(
         color: AppPalette.white,
-        fontFamily: 'DinNext',
+        fontFamily: AppTypo.defaultFont,
         fontWeight: FontWeight.w500,
       ),
       secondaryLabelStyle: const TextStyle(
         color: AppPalette.darkSurface,
-        fontFamily: 'DinNext',
+        fontFamily: AppTypo.defaultFont,
         fontWeight: FontWeight.w600,
       ),
       side: BorderSide.none,
