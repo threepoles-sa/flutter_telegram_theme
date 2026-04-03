@@ -31,6 +31,8 @@ class RemoteHelpCenterDataSource extends AbstractRepository {
 
         return Right<ApiException, List<WidgetData>>(widgets);
       }
+    } on ApiException catch (e) {
+      return Left<ApiException, List<WidgetData>>(e);
     } catch (e) {
       return Left<ApiException, List<WidgetData>>(
         UnknownException(message: e.toString()),
