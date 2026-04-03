@@ -6,6 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/remote_config_keys.dart';
@@ -13,6 +14,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/models/reports/home_monthly_reports_chart_data.dart';
 import 'package:salon_template/data/models/reports/users_salon_orders_totals_result.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
@@ -32,7 +34,6 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/query_list.dart';
@@ -64,6 +65,7 @@ class HomeCubit extends Cubit<HomeState> {
   late ServicesRepository _servicesRepository;
 
   String? _activeAccountContextKey;
+  Future<Box<dynamic>>? _homeReportsCacheBoxFuture;
 
   HomeCubit() : super(const HomeState()) {
     _activeAccountContextKey = _buildAccountContextKey();
@@ -99,6 +101,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void _reloadModuleForAccountContext() {
+    _homeReportsCacheBoxFuture = null;
     emit(const HomeState());
   }
 
