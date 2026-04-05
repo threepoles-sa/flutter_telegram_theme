@@ -21,6 +21,7 @@ class InvoiceContainer extends StatefulWidget {
     this.url,
     this.file,
     this.imageBytes,
+    this.secondaryImageBytes,
     this.onTap,
     this.isLoading = false,
     this.isSelected = false,
@@ -39,6 +40,9 @@ class InvoiceContainer extends StatefulWidget {
 
   /// In-memory preview image bytes.
   final Uint8List? imageBytes;
+
+  /// Optional secondary in-memory preview image bytes shown as a smaller card.
+  final Uint8List? secondaryImageBytes;
 
   /// Optional tap callback for the whole card.
   final VoidCallback? onTap;
@@ -109,7 +113,9 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
     }
 
     final bool isPdf = InvoiceColorExtractor.isPdfSource(_source);
-    if (mounted) setState(() => _isPdf = isPdf);
+    if (mounted) {
+      setState(() => _isPdf = isPdf);
+    }
 
     if (!isPdf) {
       await _extractFromImage();
@@ -137,19 +143,26 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
   }
 
   Future<void> _extractFromPdfFrame() async {
-    if (_pdfCaptured || !mounted) return;
+    if (_pdfCaptured || !mounted) {
+      return;
+    }
+
     _pdfCaptured = true;
 
     // Give the PDF viewer a moment to fully paint its first page.
     await Future<void>.delayed(const Duration(milliseconds: 400));
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
 
     final RenderRepaintBoundary? boundary =
         _pdfBoundaryKey.currentContext?.findRenderObject()
             as RenderRepaintBoundary?;
 
     if (boundary == null) {
-      if (mounted) setState(() => _isExtracting = false);
+      if (mounted) {
+        setState(() => _isExtracting = false);
+      }
       return;
     }
 
@@ -190,7 +203,7 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
             boxShadow: widget.isSelected
                 ? <BoxShadow>[
                     BoxShadow(
-                      color: kPrimaryColor.withOpacity(0.2),
+                      color: kPrimaryColor.withValues(alpha: 0.2),
                       blurRadius: 12,
                       offset: const Offset(0, 6),
                     ),
@@ -199,22 +212,9 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
           ),
           child: Stack(
             children: <Widget>[
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: const <BoxShadow>[
-                    BoxShadow(
-                      color: Color(0x12000000),
-                      blurRadius: 14,
-                      offset: Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: _isExtracting ? _buildShimmer() : _buildContent(),
-                ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: _isExtracting ? _buildShimmer() : _buildContent(),
               ),
               if (widget.isLoading)
                 Positioned.fill(
@@ -302,13 +302,28 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
 
   Widget _buildImageViewer() {
     if (widget.imageBytes != null) {
-      return Image.memory(
-        widget.imageBytes!,
-        fit: BoxFit.contain,
-        alignment: Alignment.topCenter,
-        filterQuality: FilterQuality.medium,
-        errorBuilder: (_, __, ___) => _buildErrorPlaceholder(),
-      );
+      if (widget.secondaryImageBytes != null) {
+        return Row(
+          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            Expanded(flex: 5, child: _buildMemoryImage(widget.imageBytes!)),
+
+            Expanded(
+              flex: 3,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: _buildMemoryImage(
+                  widget.secondaryImageBytes!,
+                  compact: true,
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+
+      return _buildMemoryImage(widget.imageBytes!);
     }
 
     if (widget.url != null) {
@@ -318,16 +333,43 @@ class _InvoiceContainerState extends State<InvoiceContainer> {
         progressIndicatorBuilder:
             (BuildContext context, String url, DownloadProgress progress) =>
                 _buildLoadingProgressFromDownloadProgress(progress),
-        errorWidget: (_, __, ___) => _buildErrorPlaceholder(),
+        errorWidget: (BuildContext context, String url, Object error) =>
+            _buildErrorPlaceholder(),
       );
     }
 
     return Image.file(
       widget.file!,
       fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => _buildErrorPlaceholder(),
+      errorBuilder:
+          (BuildContext context, Object error, StackTrace? stackTrace) =>
+              _buildErrorPlaceholder(),
     );
   }
+
+  Widget _buildMemoryImage(Uint8List bytes, {bool compact = false}) =>
+      Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: kDefaultRadius,
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Color(0x12000000),
+              blurRadius: 14,
+              offset: Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Image.memory(
+          bytes,
+          fit: BoxFit.contain,
+          alignment: compact ? Alignment.topCenter : Alignment.center,
+          filterQuality: FilterQuality.medium,
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stackTrace) =>
+                  _buildErrorPlaceholder(),
+        ),
+      );
 
   Widget _buildLoadingProgressFromDownloadProgress(DownloadProgress progress) =>
       _buildLoadingProgress(

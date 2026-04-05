@@ -157,7 +157,7 @@ class AppearanceRepository {
   }
 
   Future<Either<ApiException, bool>> deleteAttributes({
-    required List<int> ids,
+    required List<String> ids,
   }) async {
     try {
       if (ids.isEmpty) {
@@ -175,6 +175,73 @@ class AppearanceRepository {
     } catch (e, s) {
       logger.e('Unexpected error deleting attributes', error: e, stackTrace: s);
       return Left<ApiException, bool>(UnknownException(message: e.toString()));
+    }
+  }
+
+  Future<Either<ApiException, void>> updateSalonAttribute({
+    SalonAttribute? attribute,
+  }) async {
+    try {
+      if (attribute == null) {
+        return const Right<ApiException, void>(null);
+      }
+
+      final Map<String, dynamic> body = attribute.toJson();
+
+      await _api.patch(
+        endpoint: Endpoints.salonAttributes,
+        body: <String, List<Map<String, dynamic>>>{
+          'attributes': <Map<String, dynamic>>[body],
+        },
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (e) {
+      logger.e('Error updating salon attribute', error: e);
+
+      return Left<ApiException, void>(e);
+    } catch (e, s) {
+      logger.e(
+        'Unexpected error updating salon attribute',
+        error: e,
+        stackTrace: s,
+      );
+      return Left<ApiException, void>(UnknownException(message: e.toString()));
+    }
+  }
+
+  Future<Either<ApiException, SalonAttribute>> createSalonAttribute({
+    required String name,
+    required String value,
+  }) async {
+    try {
+      final Map<String, dynamic> body = <String, dynamic>{
+        'attributes': <Map<String, dynamic>>[
+          <String, dynamic>{'attribute_name': name, 'attribute_value': value},
+        ],
+      };
+
+      final Response<dynamic> response = await _api.post(endpoint: Endpoints.salonAttributes, body: body);
+
+      final List<dynamic> attributesJson =
+          (response.data['attributes'] as List<dynamic>?) ?? <dynamic>[];
+
+      final List<SalonAttribute> createdAttributes = attributesJson
+          .map((json) => SalonAttribute.fromJson(json as Map<String, dynamic>))
+          .toList();
+
+      return Right<ApiException, SalonAttribute>(createdAttributes.first);
+    } on ApiException catch (e) {
+      logger.e('Error creating salon attribute', error: e);
+
+      return Left<ApiException, SalonAttribute>(e);
+    } catch (e, s) {
+      logger.e(
+        'Unexpected error creating salon attribute',
+        error: e,
+        stackTrace: s,
+      );
+      return Left<ApiException, SalonAttribute>(UnknownException(message: e.toString()));
     }
   }
 }

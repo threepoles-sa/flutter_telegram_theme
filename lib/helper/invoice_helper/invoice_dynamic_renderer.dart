@@ -351,6 +351,11 @@ class _DynamicInvoiceTemplateRenderer {
           height: _asDouble(data['height']) ?? 0,
           child: node.child == null ? null : _buildWidget(node.child!),
         );
+      case 'space':
+        return pw.SizedBox(
+          width: _asDouble(data['size']) ?? 0,
+          height: _asDouble(data['size']) ?? 0,
+        );
       case 'expanded':
         return pw.Expanded(
           flex: _asInt(data['flex']) ?? 1,

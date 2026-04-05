@@ -24,7 +24,7 @@ enum InvoiceTemplatePageFormat {
 
   PdfPageFormat get pdfPageFormat => switch (this) {
     InvoiceTemplatePageFormat.a4 => PdfPageFormat.a4,
-    InvoiceTemplatePageFormat.small => PdfPageFormat.roll57,
+    InvoiceTemplatePageFormat.small => PdfPageFormat.roll80,
   };
 }
 

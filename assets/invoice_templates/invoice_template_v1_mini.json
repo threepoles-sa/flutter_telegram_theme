@@ -1,0 +1,291 @@
+{
+    "id": "invoice_template_v1_mini",
+    "name": "فاتورة كلاسيكية صغيرة",
+    "settings": {
+        "pageFormat": "small",
+        "language": "ar",
+        "primaryColor": "#263F38",
+        "footerLogoImage": "assets/images/Shareek_titled_logo.png"
+    },
+    "header": [
+        {
+            "type": "row",
+            "cross_axis_alignment": "center",
+            "children": [
+                {
+                    "type": "expanded",
+                    "flex": 3,
+                    "child": {
+                        "type": "column",
+                        "cross_axis_alignment": "start",
+                        "children": [
+                            {
+                                "type": "row",
+                                "main_axis_size": "min",
+                                "children": [
+                                    {
+                                        "type": "text",
+                                        "value": "فاتورة رقم",
+                                        "font_size": 12,
+                                        "color": "#6B7280"
+                                    },
+                                    {
+                                        "type": "space",
+                                        "size": 4
+                                    },
+                                    {
+                                        "type": "text_value",
+                                        "value": "reservation_id",
+                                        "font_size": 12,
+                                        "color": "#1F2937"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "space",
+                                "size": 4
+                            },
+                            {
+                                "type": "row",
+                                "main_axis_size": "min",
+                                "children": [
+                                    {
+                                        "type": "text",
+                                        "value": "التاريخ",
+                                        "font_size": 12,
+                                        "color": "#6B7280"
+                                    },
+                                    {
+                                        "type": "space",
+                                        "size": 4
+                                    },
+                                    {
+                                        "type": "text_value",
+                                        "value": "start_date",
+                                        "font_size": 12,
+                                        "color": "#1F2937"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "space",
+                                "size": 4
+                            },
+                            {
+                                "type": "row",
+                                "main_axis_size": "min",
+                                "children": [
+                                    {
+                                        "type": "text",
+                                        "value": "الوفت",
+                                        "font_size": 12,
+                                        "color": "#6B7280"
+                                    },
+                                    {
+                                        "type": "space",
+                                        "size": 4
+                                    },
+                                    {
+                                        "type": "text_value",
+                                        "value": "start_time",
+                                        "font_size": 12,
+                                        "color": "#1F2937"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                {
+                    "type": "space",
+                    "size": 12
+                },
+                {
+                    "type": "image",
+                    "source": "salon_logo",
+                    "width": 40,
+                    "height": 40
+                }
+            ]
+        }
+    ],
+    "content": [
+        {
+            "type": "space",
+            "size": 8
+        },
+        {
+            "type": "horizontal_line",
+            "color": "#000000",
+            "height": 1
+        },
+        {
+            "type": "space",
+            "size": 8
+        },
+        {
+            "type": "row",
+            "children": [
+                {
+                    "type": "expanded",
+                    "flex": 3,
+                    "child": {
+                        "type": "text",
+                        "value": "service_name",
+                        "font_size": 10,
+                        "font_weight": "bold"
+                    }
+                },
+                {
+                    "type": "expanded",
+                    "flex": 2,
+                    "child": {
+                        "type": "text",
+                        "value": "service_price",
+                        "font_size": 10,
+                        "font_weight": "bold",
+                        "text_align": "end"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "space",
+            "size": 8
+        },
+        {
+            "type": "horizontal_line",
+            "color": "#000000",
+            "height": 1
+        },
+        {
+            "type": "space",
+            "size": 8
+        },
+        {
+            "type": "for_each_service",
+            "spacing": 8,
+            "child": {
+                "type": "column",
+                "children": [
+                    {
+                        "type": "row",
+                        "cross_axis_alignment": "center",
+                        "children": [
+                            {
+                                "type": "expanded",
+                                "flex": 3,
+                                "child": {
+                                    "type": "text_value",
+                                    "value": "item_name",
+                                    "font_size": 10
+                                }
+                            },
+                            {
+                                "type": "expanded",
+                                "flex": 2,
+                                "child": {
+                                    "type": "align",
+                                    "alignment": "center_right",
+                                    "child": {
+                                        "type": "money_text",
+                                        "amount": "item_price",
+                                        "currency": "currency",
+                                        "font_size": 10,
+                                        "color": "#000000"
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "type": "space",
+            "size": 8
+        },
+        {
+            "type": "horizontal_line",
+            "color": "#000000",
+            "height": 1
+        },
+        {
+            "type": "space",
+            "size": 8
+        },
+        {
+            "type": "container",
+            "width": 140,
+            "child": {
+                "type": "column",
+                "children": [
+                    {
+                        "type": "financial_row",
+                        "label": "المجموع",
+                        "amount": "subtotal",
+                        "currency": "currency",
+                        "font_size": 10,
+                        "value_expanded": false,
+                        "value_color": "#000000"
+                    },
+                    {
+                        "type": "vertical_space",
+                        "height": 6
+                    },
+                    {
+                        "type": "financial_row",
+                        "label": "الخصم",
+                        "amount": "discount",
+                        "currency": "currency",
+                        "font_size": 10,
+                        "value_expanded": false,
+                        "value_color": "#000000"
+                    },
+                    {
+                        "type": "vertical_space",
+                        "height": 6
+                    },
+                    {
+                        "type": "financial_row",
+                        "label": "الإجمالي",
+                        "amount": "total_amount",
+                        "currency": "currency",
+                        "font_size": 10,
+                        "label_font_weight": "bold",
+                        "value_font_weight": "bold",
+                        "value_expanded": false,
+                        "value_color": "#000000"
+                    }
+                ]
+            }
+        }
+    ],
+    "footer": [
+        {
+            "type": "vertical_space",
+            "height": 24
+        },
+        {
+            "type": "align",
+            "alignment": "center",
+            "child": {
+                "type": "column",
+                "children": [
+                    {
+                        "type": "text",
+                        "value": "شكراً  لزيارتكم.",
+                        "font_size": 12,
+                        "text_align": "center"
+                    },
+                    {
+                        "type": "text",
+                        "value": "منشئ من قبل شريك",
+                        "font_size": 10,
+                        "text_align": "center"
+                    }
+                ]
+            }
+        }
+    ]
+}

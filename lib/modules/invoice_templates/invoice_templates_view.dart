@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:auto_route/annotations.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -26,8 +28,7 @@ class InvoiceTemplatesView extends StatelessWidget {
           (InvoiceTemplatesState previous, InvoiceTemplatesState current) =>
               previous.status != current.status ||
               previous.generationStatus != current.generationStatus ||
-              previous.selectedTemplateId != current.selectedTemplateId ||
-              previous.appearanceSettings != current.appearanceSettings,
+              previous.salonInvoiceConfig != current.salonInvoiceConfig,
       listener: (BuildContext context, InvoiceTemplatesState state) {
         if (state.generationStatus == RequestStatus.failure &&
             state.errorMessage != null) {
@@ -80,14 +81,25 @@ class InvoiceTemplatesView extends StatelessWidget {
                           : state.exampleTemplates.map<Widget>((
                               InvoiceTemplate template,
                             ) {
+                              final String? templateId = template.id;
+                              if (templateId == null) {
+                                return const SizedBox.shrink();
+                              }
+
+                              final Uint8List? previewBytes =
+                                  state.templatePreviews[templateId];
+                              if (previewBytes == null) {
+                                return const SizedBox.shrink();
+                              }
+
                               final bool isSelected =
-                                  state.selectedTemplateId == template.id;
+                                  state.selectedTemplateFamilyId == templateId;
                               return Center(
                                 child: InvoiceContainer(
-                                  width: 160,
                                   height: 220,
-                                  imageBytes:
-                                      state.templatePreviews[template.id],
+                                  imageBytes: previewBytes,
+                                  secondaryImageBytes:
+                                      state.templateMiniPreviews[templateId],
                                   isLoading:
                                       state.generationStatus.isLoading &&
                                       isSelected,
@@ -96,7 +108,7 @@ class InvoiceTemplatesView extends StatelessWidget {
                                       ? null
                                       : context
                                             .read<InvoiceTemplatesCubit>()
-                                            .selectTemplateById(template.id),
+                                            .selectTemplateById(templateId),
                                 ),
                               );
                             }).toList(),

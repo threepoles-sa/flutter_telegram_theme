@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,9 +23,9 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/models/enums/request_status.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'invoice_templates_state.dart';
 
@@ -35,9 +34,8 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
   final AppServices _appServices = GetIt.I<AppServices>();
   late final Salon? salon = _appServices.salon;
 
-  static final List<String> _templatesAssetPaths = InvoiceTemplateType.values
-      .map((InvoiceTemplateType type) => type.assetPath)
-      .toList(growable: false);
+  static const List<InvoiceTemplateType> _templateFamilies =
+      InvoiceTemplateType.familyVariants;
 
   InvoiceTemplatesCubit() : super(const InvoiceTemplatesState());
 
@@ -46,35 +44,68 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
 
     try {
       loadSelectedTemplate();
-      final InvoiceData invoiceData = _buildDummyInvoiceData();
+      final InvoiceData invoiceData = _buildPreviewInvoiceData();
       final InvoiceHelper helper = await InvoiceHelper.init(
         invoiceData: invoiceData,
-        salonImage: const AssetImage(AppStrings.appLogo),
+        salonImage: _buildSalonImageProvider(),
       );
 
       final List<InvoiceTemplate> templates = <InvoiceTemplate>[];
       final Map<String, Uint8List> previews = <String, Uint8List>{};
+      final Map<String, Uint8List> miniPreviews = <String, Uint8List>{};
 
-      await Future.wait(
-        _templatesAssetPaths.map((String assetPath) async {
-          final String rawTemplate = await rootBundle.loadString(assetPath);
-          final InvoiceTemplate template = InvoiceTemplate.fromJson(
-            jsonDecode(rawTemplate) as Map<String, dynamic>,
-          );
-          final Uint8List pdfBytes = await helper.buildPdfReservationInvoice(
-            invoiceData: invoiceData,
-            template: template,
-          );
-          final Uint8List? previewImageBytes =
-              await InvoiceHelper.rasterizeFirstPage(pdfBytes, dpi: 96);
+      for (final InvoiceTemplateType templateType in _templateFamilies) {
+        final InvoiceTemplate template = await _loadTemplate(
+          templateType.familyAssetPath,
+        );
+        final InvoiceTemplate miniTemplate = await _loadTemplate(
+          templateType.familyMiniAssetPath,
+        );
 
-          templates.add(template);
-          final String? templateId = template.id;
-          if (previewImageBytes != null && templateId != null) {
+        // final List<Uint8List> pdfBytes =
+        //     await Future.wait<Uint8List>(<Future<Uint8List>>[
+        //       helper.buildPdfReservationInvoice(
+        //         invoiceData: invoiceData,
+        //         template: template,
+        //       ),
+        //       helper.buildPdfReservationInvoice(
+        //         invoiceData: invoiceData,
+        //         template: miniTemplate,
+        //       ),
+        //     ]);
+
+        final Uint8List first = await helper.buildPdfReservationInvoice(
+          invoiceData: invoiceData,
+          template: template,
+        );
+        final Uint8List second = await helper.buildPdfReservationInvoice(
+          invoiceData: invoiceData,
+          template: miniTemplate,
+        );
+
+        final List<Uint8List?> previewBytes =
+            await Future.wait<Uint8List?>(<Future<Uint8List?>>[
+              InvoiceHelper.rasterizeFirstPage(first, dpi: 96),
+              InvoiceHelper.rasterizeFirstPage(second, dpi: 96),
+            ]);
+
+        logger.i(
+          'Generated preview for template ${template.id} (${templateType.familyId})',
+        );
+
+        templates.add(template);
+        final String? templateId = template.id;
+        if (templateId != null) {
+          final Uint8List? previewImageBytes = previewBytes[0];
+          final Uint8List? miniPreviewImageBytes = previewBytes[1];
+          if (previewImageBytes != null) {
             previews[templateId] = previewImageBytes;
           }
-        }),
-      );
+          if (miniPreviewImageBytes != null) {
+            miniPreviews[templateId] = miniPreviewImageBytes;
+          }
+        }
+      }
 
       final InvoiceTemplate firstTemplate = templates.first;
       final Uint8List? firstPreview = previews[firstTemplate.id];
@@ -84,14 +115,20 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
           status: RequestStatus.success,
           exampleTemplates: templates,
           templatePreviews: previews,
+          templateMiniPreviews: miniPreviews,
           exampleInvoiceData: invoiceData,
-          exampleTemplateAssetPath: _templatesAssetPaths.first,
+          exampleTemplateAssetPath: _templateFamilies.first.familyAssetPath,
           examplePdfBytes: null,
           examplePreviewImageBytes: firstPreview,
           clearErrorMessage: true,
         ),
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error initializing invoice templates',
+        error: error,
+        stackTrace: stackTrace,
+      );
       emit(
         state.copyWith(
           status: RequestStatus.failure,
@@ -111,28 +148,35 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
               errorMessage: failure.toString(),
             ),
           ),
-          (AppearanceSettings settings) => emit(
-            state.copyWith(
-              appearanceSettings: settings,
-              selectedTemplateId:
-                  settings.invoiceTemplateId ??
-                  InvoiceTemplateType.invoiceTemplate.id,
-              clearErrorMessage: true,
-            ),
-          ),
+          (AppearanceSettings settings) {
+            final String selectedId =
+                settings.invoiceTemplate?.attributeValue ??
+                InvoiceTemplateType.invoiceTemplate.id;
+
+            final SalonAttribute invoiceAttr =
+                settings.invoiceTemplate ??
+                SalonAttribute(
+                  attributeName: SalonAttribute.invoiceTemplateIdKey,
+                  attributeValue: selectedId,
+                );
+
+            logger.i(
+              'Loaded selected invoice template: ${invoiceAttr.id} with value: ${invoiceAttr.attributeValue}',
+            );
+
+            emit(
+              state.copyWith(
+                salonInvoiceConfig: invoiceAttr,
+                clearErrorMessage: true,
+              ),
+            );
+          },
         );
       });
 
   Future<Either<String, void>> saveSelectedTemplate() async {
     if (state.saveStatus.isLoading) {
       return const Left<String, void>('Save operation is already in progress.');
-    }
-
-    final AppearanceSettings? currentSettings = state.appearanceSettings
-        ?.copyWith(invoiceTemplateId: state.selectedTemplateId);
-
-    if (currentSettings == null || state.selectedTemplateId == null) {
-      return Left<String, void>(LocaleKeys.error_happened.tr());
     }
 
     emit(
@@ -142,18 +186,54 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
       ),
     );
 
-    final Either<ApiException, AppearanceSettings> result =
-        await _appearanceRepository.replaceAppearanceSettings(
-          attributes: <SalonAttribute>[
-            SalonAttribute(
-              attributeName: SalonAttribute.invoiceTemplateIdKey,
-              attributeValue: state.selectedTemplateId ?? '',
-            ),
-          ],
+    final Either<ApiException, void> result = await _appearanceRepository
+        .updateSalonAttribute(
+          attribute: state.salonInvoiceConfig?.copyWith(
+            attributeName: SalonAttribute.invoiceTemplateIdKey,
+            attributeValue: state.selectedTemplate?.id ?? '',
+          ),
         );
 
     return result.fold(
-      (ApiException failure) {
+      (ApiException failure) async {
+        // Fallback send a create request if the attribute was not found (e.g. 422 Unprocessable Entity)
+        if (failure.statusNumber == 422) {
+          final Either<ApiException, SalonAttribute> createResult =
+              await _appearanceRepository.createSalonAttribute(
+                name: SalonAttribute.invoiceTemplateIdKey,
+                value: state.selectedTemplate?.id ?? '',
+              );
+
+          return createResult.fold(
+            (ApiException createFailure) {
+              emit(
+                state.copyWith(
+                  saveStatus: RequestStatus.failure,
+                  errorMessage: createFailure.toString(),
+                ),
+              );
+              return Left<String, void>(createFailure.toString());
+            },
+            (SalonAttribute createdAttribute) {
+              final String selectedId =
+                  state.selectedTemplate?.id ??
+                  InvoiceTemplateType.invoiceTemplate.id;
+              final SalonAttribute invoiceAttr = createdAttribute.copyWith(
+                attributeName: SalonAttribute.invoiceTemplateIdKey,
+                attributeValue: selectedId,
+              );
+
+              emit(
+                state.copyWith(
+                  salonInvoiceConfig: invoiceAttr,
+                  saveStatus: RequestStatus.success,
+                ),
+              );
+              return const Right<String, void>(null);
+            },
+          );
+        }
+
         emit(
           state.copyWith(
             saveStatus: RequestStatus.failure,
@@ -162,10 +242,18 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
         );
         return Left<String, void>(failure.toString());
       },
-      (AppearanceSettings settings) {
+      (_) {
+        final String selectedId =
+            state.selectedTemplate?.id ??
+            InvoiceTemplateType.invoiceTemplate.id;
+        final SalonAttribute invoiceAttr = SalonAttribute(
+          attributeName: SalonAttribute.invoiceTemplateIdKey,
+          attributeValue: selectedId,
+        );
+
         emit(
           state.copyWith(
-            appearanceSettings: settings,
+            salonInvoiceConfig: invoiceAttr,
             saveStatus: RequestStatus.success,
           ),
         );
@@ -228,7 +316,13 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
         state.copyWith(
           generationStatus: RequestStatus.success,
           examplePdfBytes: pdfBytes,
-          selectedTemplateId: template.id,
+          salonInvoiceConfig: SalonAttribute(
+            attributeName: SalonAttribute.invoiceTemplateIdKey,
+            attributeValue:
+                template.id ??
+                state.salonInvoiceConfig?.attributeValue ??
+                InvoiceTemplateType.invoiceTemplate.id,
+          ),
         ),
       );
     } catch (error) {
@@ -245,10 +339,37 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
     }
   }
 
-  void selectTemplateById(String? templateId) =>
-      emit(state.copyWith(selectedTemplateId: templateId));
+  void selectTemplateById(String? templateId) => emit(
+    state.copyWith(
+      salonInvoiceConfig:
+          state.salonInvoiceConfig?.copyWith(
+            attributeName: SalonAttribute.invoiceTemplateIdKey,
+            attributeValue: templateId ?? '',
+          ) ??
+          SalonAttribute(
+            attributeName: SalonAttribute.invoiceTemplateIdKey,
+            attributeValue: templateId ?? '',
+          ),
+    ),
+  );
 
-  InvoiceData _buildDummyInvoiceData() {
+  Future<InvoiceTemplate> _loadTemplate(String assetPath) async {
+    final String rawTemplate = await rootBundle.loadString(assetPath);
+    return InvoiceTemplate.fromJson(
+      jsonDecode(rawTemplate) as Map<String, dynamic>,
+    );
+  }
+
+  ImageProvider<Object> _buildSalonImageProvider() {
+    final String? salonLogoUrl = salon?.imagePath;
+    if (salonLogoUrl != null && salonLogoUrl.isNotEmpty) {
+      return CachedNetworkImageProvider(salonLogoUrl);
+    }
+
+    return const AssetImage(AppStrings.appLogo);
+  }
+
+  InvoiceData _buildPreviewInvoiceData() {
     final DateTime startTime = DateTime.now().copyWith(
       hour: 15,
       minute: 30,
@@ -297,17 +418,27 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
       actualPrice: 450,
       discount: 30,
       tax: 0.15,
-      createdBy: 'demo-specialist',
+      createdBy: _appServices.user?.id ?? _appServices.user?.name ?? 'preview',
       status: ElementStatus.completed,
     );
 
+    final String salonName = salon?.name.trim().isNotEmpty == true
+        ? salon!.name
+        : 'صالون شريك';
+    final String creatorName = _appServices.user?.name.trim().isNotEmpty == true
+        ? _appServices.user!.name
+        : 'أخصائية شريك';
+    final String salonLogo = salon?.imagePath?.trim().isNotEmpty == true
+        ? salon!.imagePath!
+        : AppStrings.appLogo;
+
     return InvoiceData(
-      salonName: 'صالون شريك التجريبي',
-      salonLogo: AppStrings.appLogo,
-      creatorName: 'أخصائية تجريبية',
+      salonName: salonName,
+      salonLogo: salonLogo,
+      creatorName: creatorName,
       currency: 'SAR',
       reservation: reservation,
-      user: User(name: 'أخصائية تجريبية'),
+      user: _appServices.user ?? User(name: creatorName),
     );
   }
 }

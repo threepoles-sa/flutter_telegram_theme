@@ -11,7 +11,7 @@ class AppearanceSettings extends Equatable {
     this.welcomeText,
     this.galleryAttributes = const <SalonAttribute>[],
     this.googlePlaceId,
-    this.invoiceTemplateId,
+    this.invoiceTemplate,
   });
 
   final SalonAttribute? logoAttribute;
@@ -20,8 +20,8 @@ class AppearanceSettings extends Equatable {
   final List<SalonAttribute> galleryAttributes;
   final String? googlePlaceId;
 
-  /// The ID of the invoice template currently in use, if any.
-  final String? invoiceTemplateId;
+  /// The invoice template attribute currently in use, if any.
+  final SalonAttribute? invoiceTemplate;
 
   String? get logoUrl => logoAttribute?.attributeValue;
 
@@ -35,7 +35,7 @@ class AppearanceSettings extends Equatable {
     String? welcomeText,
     List<SalonAttribute>? galleryAttributes,
     String? googlePlaceId,
-    String? invoiceTemplateId,
+    SalonAttribute? invoiceTemplate,
     bool clearLogo = false,
     bool clearGooglePlaceId = false,
   }) => AppearanceSettings(
@@ -43,7 +43,7 @@ class AppearanceSettings extends Equatable {
     themeColor: themeColor ?? this.themeColor,
     welcomeText: welcomeText ?? this.welcomeText,
     galleryAttributes: galleryAttributes ?? this.galleryAttributes,
-    invoiceTemplateId: invoiceTemplateId ?? this.invoiceTemplateId,
+    invoiceTemplate: invoiceTemplate ?? this.invoiceTemplate,
     googlePlaceId: clearGooglePlaceId
         ? null
         : (googlePlaceId ?? this.googlePlaceId),
@@ -85,7 +85,7 @@ class AppearanceSettings extends Equatable {
       welcomeText: slug?.attributeValue,
       galleryAttributes: gallery,
       googlePlaceId: googlePlaceUrl,
-      invoiceTemplateId: invoiceTemplateId?.attributeValue,
+      invoiceTemplate: invoiceTemplateId,
     );
   }
 
@@ -107,7 +107,7 @@ class AppearanceSettings extends Equatable {
     welcomeText: 'Welcome to our salon!',
     galleryAttributes: <SalonAttribute>[],
     googlePlaceId: null,
-    invoiceTemplateId: null,
+    invoiceTemplate: null,
   );
 
   @override
@@ -117,6 +117,6 @@ class AppearanceSettings extends Equatable {
     welcomeText,
     galleryAttributes,
     googlePlaceId,
-    invoiceTemplateId,
+    invoiceTemplate,
   ];
 }

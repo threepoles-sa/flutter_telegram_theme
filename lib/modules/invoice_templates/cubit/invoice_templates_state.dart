@@ -4,21 +4,34 @@ class InvoiceTemplatesState extends Equatable {
   final RequestStatus status;
   final RequestStatus generationStatus;
   final RequestStatus saveStatus;
-  final AppearanceSettings? appearanceSettings;
+  final SalonAttribute? salonInvoiceConfig;
   final String? errorMessage;
   final List<InvoiceTemplate> exampleTemplates;
   final Map<String, Uint8List> templatePreviews;
+  final Map<String, Uint8List> templateMiniPreviews;
   final InvoiceData? exampleInvoiceData;
   final String? exampleTemplateAssetPath;
   final Uint8List? examplePdfBytes;
   final Uint8List? examplePreviewImageBytes;
   final List<String> exampleTemplateUrls;
-  final String? selectedTemplateId;
+
+  String? get selectedTemplateFamilyId {
+    final String? templateId = salonInvoiceConfig?.attributeValue;
+    if (templateId == null) {
+      return null;
+    }
+
+    return InvoiceTemplateType.fromId(templateId).familyId;
+  }
 
   InvoiceTemplate? get selectedTemplate {
-    if (selectedTemplateId == null) return null;
+    final String? familyId = selectedTemplateFamilyId;
+    if (familyId == null) {
+      return null;
+    }
+
     final List<InvoiceTemplate> matches = exampleTemplates
-        .where((InvoiceTemplate template) => template.id == selectedTemplateId)
+        .where((InvoiceTemplate template) => template.id == familyId)
         .toList(growable: false);
     return matches.isNotEmpty ? matches.first : null;
   }
@@ -35,13 +48,13 @@ class InvoiceTemplatesState extends Equatable {
     this.errorMessage,
     this.exampleTemplates = const <InvoiceTemplate>[],
     this.templatePreviews = const <String, Uint8List>{},
+    this.templateMiniPreviews = const <String, Uint8List>{},
     this.exampleInvoiceData,
     this.exampleTemplateAssetPath,
     this.examplePdfBytes,
     this.examplePreviewImageBytes,
     this.exampleTemplateUrls = const <String>[],
-    this.selectedTemplateId,
-    this.appearanceSettings,
+    this.salonInvoiceConfig,
   });
 
   InvoiceTemplatesState copyWith({
@@ -52,13 +65,13 @@ class InvoiceTemplatesState extends Equatable {
     bool clearErrorMessage = false,
     List<InvoiceTemplate>? exampleTemplates,
     Map<String, Uint8List>? templatePreviews,
+    Map<String, Uint8List>? templateMiniPreviews,
     InvoiceData? exampleInvoiceData,
     String? exampleTemplateAssetPath,
     Uint8List? examplePdfBytes,
     Uint8List? examplePreviewImageBytes,
     List<String>? exampleTemplateUrls,
-    String? selectedTemplateId,
-    AppearanceSettings? appearanceSettings,
+    SalonAttribute? salonInvoiceConfig,
   }) => InvoiceTemplatesState(
     status: status ?? this.status,
     generationStatus: generationStatus ?? this.generationStatus,
@@ -66,6 +79,7 @@ class InvoiceTemplatesState extends Equatable {
     errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
     exampleTemplates: exampleTemplates ?? this.exampleTemplates,
     templatePreviews: templatePreviews ?? this.templatePreviews,
+    templateMiniPreviews: templateMiniPreviews ?? this.templateMiniPreviews,
     exampleInvoiceData: exampleInvoiceData ?? this.exampleInvoiceData,
     exampleTemplateAssetPath:
         exampleTemplateAssetPath ?? this.exampleTemplateAssetPath,
@@ -73,8 +87,7 @@ class InvoiceTemplatesState extends Equatable {
     examplePreviewImageBytes:
         examplePreviewImageBytes ?? this.examplePreviewImageBytes,
     exampleTemplateUrls: exampleTemplateUrls ?? this.exampleTemplateUrls,
-    selectedTemplateId: selectedTemplateId ?? this.selectedTemplateId,
-    appearanceSettings: appearanceSettings ?? this.appearanceSettings,
+    salonInvoiceConfig: salonInvoiceConfig ?? this.salonInvoiceConfig,
   );
 
   @override
@@ -85,12 +98,12 @@ class InvoiceTemplatesState extends Equatable {
     errorMessage,
     exampleTemplates,
     templatePreviews,
+    templateMiniPreviews,
     exampleInvoiceData,
     exampleTemplateAssetPath,
     examplePdfBytes,
     examplePreviewImageBytes,
     exampleTemplateUrls,
-    selectedTemplateId,
-    appearanceSettings,
+    salonInvoiceConfig,
   ];
 }
