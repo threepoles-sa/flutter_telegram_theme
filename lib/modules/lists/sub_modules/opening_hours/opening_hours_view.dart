@@ -511,7 +511,7 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                     // Cancel Button
                     Expanded(
                       child: IndicatorButton(
-                    isLoading: false,
+                        isLoading: false,
                         onPressed: () {
                           context
                               .read<OpeningHoursCubit>()
@@ -1220,8 +1220,8 @@ class _OpeningHoursViewState extends State<OpeningHoursView>
                           },
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 8),
-                            child: RichText(
-                              text: TextSpan(
+                            child: Text.rich(
+                              TextSpan(
                                 style: textTheme.titleMedium?.copyWith(
                                   color: context.appColors.primary,
                                   fontWeight: FontWeight.w400,

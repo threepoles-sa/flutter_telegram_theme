@@ -4,13 +4,17 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 
 part 'services_bulk_editing_state.dart';
 
@@ -437,6 +441,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
       );
 
       final List<String> errors = <String>[];
+      final List<Service> createdServices = <Service>[];
       int resultIndex = 0;
 
       for (final BulkEditableService service in newServices) {
@@ -449,6 +454,7 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
                 service.id,
                 _persistedServiceDraft(service, value),
               );
+              createdServices.add(value);
             }
           },
         );
@@ -519,6 +525,46 @@ class ServicesBulkEditingCubit extends Cubit<ServicesBulkEditingState> {
           errorMessage: null,
         ),
       );
+
+      // If services were created, update setup and other modules similar
+      // to the behavior in `ServiceEditingView`'s callback.
+      if (createdServices.isNotEmpty) {
+        final AppServices? appServices = GetIt.I.getSafe<AppServices>();
+        if (appServices != null &&
+            appServices.isAbleToCompleteSetupProcess &&
+            !(appServices.salon?.hasServices ?? false)) {
+          final List<String> currentIds =
+              appServices.salon?.services ?? <String>[];
+          final List<String> newIds = createdServices
+              .map((Service s) => s.id)
+              .where((String id) => !currentIds.contains(id))
+              .toList();
+
+          if (newIds.isNotEmpty) {
+            appServices
+              ..updateSalon(
+                GetIt.I<AppServices>().salon!.copyWith(
+                  services: <String>[...currentIds, ...newIds],
+                ),
+              )
+              ..updateSetupProgress(isServicesCompleted: true);
+          }
+        }
+      }
+
+      // Mark relevant areas as stale so other screens refresh.
+      final List<StaleKey> keys = <StaleKey>[];
+      if (newServices.isNotEmpty) {
+        keys.add(StaleKey.services);
+      }
+      if (newPackages.isNotEmpty) {
+        keys.add(StaleKey.packages);
+      }
+      if (keys.isNotEmpty) {
+        keys.addAll(<StaleKey>[StaleKey.home, StaleKey.reservationManagement]);
+        GetIt.I<RefreshManager>().markMultipleStale(keys);
+      }
+
       return const Right<String, void>(null);
     } catch (_) {
       final String fallbackMessage = LocaleKeys.something_went_wrong.tr();

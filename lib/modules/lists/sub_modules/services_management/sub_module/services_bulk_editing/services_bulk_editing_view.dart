@@ -37,6 +37,7 @@ import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/max_length_formatter.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
 enum ImportMode { services, packages }
@@ -758,7 +759,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                             child: Text(
                               '${LocaleKeys.package_duration.tr()}: ${_formatDurationValue(servicesPackage.duration)}',
-                              style: textTheme.bodySmall
+                              style: textTheme.bodySmall,
                             ),
                           ),
                           if (servicesPackage.description.trim().isNotEmpty)
@@ -897,8 +898,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w400,
                       ),
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.service_name.tr(),
                           style: textTheme.bodyLarge?.copyWith(
                             color: kBlackColor900,
@@ -938,8 +939,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                             ),
-                            labelWidget: RichText(
-                              text: TextSpan(
+                            labelWidget: Text.rich(
+                              TextSpan(
                                 text: LocaleKeys.service_duration.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
@@ -997,8 +998,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                             ),
-                            labelWidget: RichText(
-                              text: TextSpan(
+                            labelWidget: Text.rich(
+                              TextSpan(
                                 text: LocaleKeys.price.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
@@ -1035,15 +1036,18 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                                 _cubit.updateServiceDraft(index, price: parsed);
                               }
                             },
-                            validator: (String? value) {
-                              logger.i(
-                                'Validating service price input: "$value"',
-                              );
-                              return FormValidator.required(
-                                value,
-                                LocaleKeys.please_enter_the_service_price.tr(),
-                              );
-                            },
+                            validator: (String? value) =>
+                                FormValidator.minValue(
+                                  value,
+                                  0,
+                                  LocaleKeys.please_enter_the_service_price
+                                      .tr(),
+                                ) ??
+                                FormValidator.required(
+                                  value,
+                                  LocaleKeys.please_enter_the_service_price
+                                      .tr(),
+                                ),
                           ),
                         ),
                       ],
@@ -1070,7 +1074,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       maxLines: 6,
                       maxLength: 255,
                       inputFormatters: <TextInputFormatter>[
-                        LengthLimitingTextInputFormatter(255),
+                        MaxLengthFormatter(255),
                       ],
                       onChanged: (String value) {
                         if (!disabled) {
@@ -1177,8 +1181,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w400,
                       ),
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.package_name.tr(),
                           style: textTheme.bodyLarge?.copyWith(
                             color: kBlackColor900,
@@ -1218,8 +1222,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                             ),
-                            labelWidget: RichText(
-                              text: TextSpan(
+                            labelWidget: Text.rich(
+                              TextSpan(
                                 text: LocaleKeys.package_duration.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
@@ -1277,8 +1281,8 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w400,
                             ),
-                            labelWidget: RichText(
-                              text: TextSpan(
+                            labelWidget: Text.rich(
+                              TextSpan(
                                 text: LocaleKeys.price.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kBlackColor900,
@@ -1316,6 +1320,12 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                               }
                             },
                             validator: (String? value) =>
+                                FormValidator.minValue(
+                                  value,
+                                  0,
+                                  LocaleKeys.please_enter_the_service_price
+                                      .tr(),
+                                ) ??
                                 FormValidator.required(
                                   value,
                                   LocaleKeys.please_enter_the_service_price
@@ -1347,7 +1357,7 @@ class _ServicesBulkEditingViewState extends State<ServicesBulkEditingView>
                       maxLines: 6,
                       maxLength: 255,
                       inputFormatters: <TextInputFormatter>[
-                        LengthLimitingTextInputFormatter(255),
+                        MaxLengthFormatter(255),
                       ],
                       onChanged: (String value) {
                         if (!disabled) {

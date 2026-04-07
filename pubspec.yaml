@@ -1,10 +1,10 @@
 name: salon_template
-description: A new Flutter project.
+description: Shareek helps salons digitize bookings, payments, WhatsApp invoicing, and performance reports.
 
 # Prevent accidental publishing to pub.dev.
 publish_to: "none"
 
-version: 2.2.0+159
+version: 2.3.0+159
 
 environment:
   sdk: ">=3.10.0 <4.0.0"

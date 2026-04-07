@@ -741,8 +741,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     );
                                   }
                                 },
-                                child: RichText(
-                                  text: TextSpan(
+                                child: Text.rich(
+                                  TextSpan(
                                     children: <InlineSpan>[
                                       WidgetSpan(
                                         child: Padding(
@@ -844,8 +844,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   // Reservation number
                                   SimpleTableRow(
                                     title: LocaleKeys.reservation_number.tr(),
-                                    valueWidget: RichText(
-                                      text: TextSpan(
+                                    valueWidget: Text.rich(
+                                      TextSpan(
                                         children: <InlineSpan>[
                                           if (isSmartPaid)
                                             WidgetSpan(

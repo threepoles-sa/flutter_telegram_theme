@@ -521,8 +521,8 @@ class _SpecialistWorkingHoursCardState
                     disableActions ? null : widget.onAddPeriod?.call(dayIndex),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: RichText(
-                    text: TextSpan(
+                  child: Text.rich(
+                    TextSpan(
                       style: textTheme.titleMedium?.copyWith(
                         color: context.appColors.primary,
                         fontWeight: FontWeight.w400,

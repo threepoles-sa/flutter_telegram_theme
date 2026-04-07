@@ -45,6 +45,7 @@ import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/helper/max_length_formatter.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -453,8 +454,8 @@ class _ServicesPackageEditingViewState
                                               ?.copyWith(
                                                 fontWeight: FontWeight.w400,
                                               ),
-                                          labelWidget: RichText(
-                                            text: TextSpan(
+                                          labelWidget: Text.rich(
+                                            TextSpan(
                                               text: LocaleKeys.package_name
                                                   .tr(),
                                               style: textTheme.bodyLarge
@@ -560,8 +561,8 @@ class _ServicesPackageEditingViewState
                                                 ?.copyWith(
                                                   fontWeight: FontWeight.w400,
                                                 ),
-                                            labelWidget: RichText(
-                                              text: TextSpan(
+                                            labelWidget: Text.rich(
+                                              TextSpan(
                                                 text: LocaleKeys
                                                     .package_duration
                                                     .tr(),
@@ -651,9 +652,7 @@ class _ServicesPackageEditingViewState
                                           maxLines: 6,
                                           maxLength: 255,
                                           inputFormatters: <TextInputFormatter>[
-                                            LengthLimitingTextInputFormatter(
-                                              255,
-                                            ),
+                                            MaxLengthFormatter(255),
                                           ],
                                           style: textTheme.titleMedium
                                               ?.copyWith(
@@ -761,8 +760,8 @@ class _ServicesPackageEditingViewState
                                                                 .setPrice(0);
                                                           },
                                                         ),
-                                                  child: RichText(
-                                                    text: TextSpan(
+                                                  child: Text.rich(
+                                                    TextSpan(
                                                       style: textTheme
                                                           .titleLarge
                                                           ?.copyWith(
@@ -1163,8 +1162,8 @@ class _ServicesPackageEditingViewState
                                               ?.copyWith(
                                                 fontWeight: FontWeight.w400,
                                               ),
-                                          labelWidget: RichText(
-                                            text: TextSpan(
+                                          labelWidget: Text.rich(
+                                            TextSpan(
                                               text: LocaleKeys
                                                   .price_including_tax
                                                   .tr(),

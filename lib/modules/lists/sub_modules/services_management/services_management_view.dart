@@ -49,6 +49,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/helper/max_length_formatter.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 import 'package:salon_template/core/refresh/refresh_on_visibility_extension.dart';

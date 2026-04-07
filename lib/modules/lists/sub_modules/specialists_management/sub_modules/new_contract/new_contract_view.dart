@@ -315,8 +315,8 @@ class _NewContractViewState extends State<NewContractView> {
                                                   color: kDarkWhiteColor500,
                                                 ),
                                               ),
-                                        labelWidget: RichText(
-                                          text: TextSpan(
+                                        labelWidget: Text.rich(
+                                          TextSpan(
                                             text: LocaleKeys.salary.tr(),
                                             style: textTheme.titleMedium
                                                 ?.copyWith(
@@ -351,7 +351,10 @@ class _NewContractViewState extends State<NewContractView> {
                                                       currency:
                                                           currency?.code ?? '',
                                                       value: null,
-                                                      currencyStyle: context.appTextStyles.button.copyWith(
+                                                      currencyStyle: context
+                                                          .appTextStyles
+                                                          .button
+                                                          .copyWith(
                                                             color:
                                                                 kDarkWhiteColor500,
                                                           ),
@@ -422,8 +425,8 @@ class _NewContractViewState extends State<NewContractView> {
                                                   color: kDarkWhiteColor500,
                                                 ),
                                               ),
-                                        labelWidget: RichText(
-                                          text: TextSpan(
+                                        labelWidget: Text.rich(
+                                          TextSpan(
                                             text: LocaleKeys.percentage_only
                                                 .tr(),
                                             style: textTheme.titleMedium

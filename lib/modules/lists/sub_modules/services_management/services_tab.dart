@@ -667,30 +667,30 @@ class ServicesTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 kGap0,
-     
-                  Builder(
-                    builder: (BuildContext context) {
-                      final AppColors appColors = context.appColors;
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: appColors.primary,
-                          borderRadius: kDefaultRadius,
+
+                Builder(
+                  builder: (BuildContext context) {
+                    final AppColors appColors = context.appColors;
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: appColors.primary,
+                        borderRadius: kDefaultRadius,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        serviceName,
+                        style: context.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: appColors.onPrimary,
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: Text(
-                          serviceName,
-                          style: context.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: appColors.onPrimary,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      );
-                    },
-                   ),
+                        textAlign: TextAlign.center,
+                      ),
+                    );
+                  },
+                ),
 
                 Expanded(
                   child: ListView(
@@ -700,8 +700,8 @@ class ServicesTab extends StatelessWidget {
                       // Price
                       BorderlessTextField(
                         controller: priceController,
-                        labelWidget: RichText(
-                          text: TextSpan(
+                        labelWidget: Text.rich(
+                          TextSpan(
                             text: LocaleKeys.service_price.tr(),
                             children: <TextSpan>[
                               TextSpan(
@@ -743,9 +743,7 @@ class ServicesTab extends StatelessWidget {
                           LocaleKeys.service_duration.tr(),
                           style: context.textTheme.bodyLarge,
                         ),
-                        suffixWidget: const Icon(
-                          Icons.access_time_outlined,
-                        ),
+                        suffixWidget: const Icon(Icons.access_time_outlined),
                         onTap: () async {
                           final Duration? pickedDuration =
                               await DateTimeHelper.durationDialogPicker(
@@ -773,7 +771,7 @@ class ServicesTab extends StatelessWidget {
                         maxLines: 6,
                         maxLength: 255,
                         inputFormatters: <TextInputFormatter>[
-                          LengthLimitingTextInputFormatter(255),
+                          MaxLengthFormatter(255),
                         ],
                         labelWidget: Text(
                           LocaleKeys.service_description.tr(),

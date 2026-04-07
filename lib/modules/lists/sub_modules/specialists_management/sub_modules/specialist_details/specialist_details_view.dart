@@ -480,8 +480,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                 spacing: 8,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  RichText(
-                                    text: TextSpan(
+                                  Text.rich(
+                                    TextSpan(
                                       style: textTheme.bodyLarge?.copyWith(
                                         color: appColors.onSurface,
                                       ),
@@ -864,8 +864,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                         latestContract,
                                                     user:
                                                         detailsState.specialist,
-                                                    onContractAdded:
-                                                        (Contract contract) {
+                                                    onContractAdded: (Contract contract) {
                                                       GetIt.I<RefreshManager>()
                                                           .markMultipleStale(<
                                                             StaleKey
@@ -874,12 +873,12 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                             StaleKey.home,
                                                           ]);
                                                       _onRefreshContracts();
-                                                          context.showSuccessSnackBar(
-                                                            message: LocaleKeys
-                                                                .updated_successfully
-                                                                .tr(),
-                                                          );
-                                                        },
+                                                      context.showSuccessSnackBar(
+                                                        message: LocaleKeys
+                                                            .updated_successfully
+                                                            .tr(),
+                                                      );
+                                                    },
                                                   ),
                                                 );
                                               },

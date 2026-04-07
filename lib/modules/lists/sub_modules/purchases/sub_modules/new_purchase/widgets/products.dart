@@ -144,8 +144,8 @@ class _ProductsState extends State<Products> {
               children: <Widget>[
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: RichText(
-                    text: TextSpan(
+                  child: Text.rich(
+                    TextSpan(
                       text: LocaleKeys.product_type.tr(),
                       style: textTheme.titleMedium,
                       children: const <InlineSpan>[kMandatoryField],
@@ -246,8 +246,8 @@ class _ProductsState extends State<Products> {
                     focusNode: nameNode,
                     textInputAction: TextInputAction.next,
                     onEditingComplete: () => priceNode.requestFocus(),
-                    labelWidget: RichText(
-                      text: TextSpan(
+                    labelWidget: Text.rich(
+                      TextSpan(
                         text: LocaleKeys.product_name.tr(),
                         style: fieldLabelTextStyle,
                         children: const <InlineSpan>[kMandatoryField],
@@ -295,8 +295,8 @@ class _ProductsState extends State<Products> {
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          labelWidget: RichText(
-                            text: TextSpan(
+                          labelWidget: Text.rich(
+                            TextSpan(
                               text: LocaleKeys.price.tr(),
                               style: fieldLabelTextStyle,
                               children: const <InlineSpan>[kMandatoryField],
@@ -323,8 +323,8 @@ class _ProductsState extends State<Products> {
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          labelWidget: RichText(
-                            text: TextSpan(
+                          labelWidget: Text.rich(
+                            TextSpan(
                               text: LocaleKeys.quantity.tr(),
                               style: fieldLabelTextStyle,
                               children: const <InlineSpan>[kMandatoryField],

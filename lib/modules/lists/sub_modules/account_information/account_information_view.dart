@@ -133,8 +133,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           // Trigger rebuild to update password requirements
                         });
                       },
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.new_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: context.appColors.onSurfaceSecondary,
@@ -177,8 +177,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                       controller: passwordVerificationController,
                       enabled: !isLoading,
                       isTextObscure: !isConfirmPasswordVisible,
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.confirm_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: context.appColors.onSurfaceSecondary,
@@ -917,8 +917,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                 TextInputAction.next,
                                             onEditingComplete: () =>
                                                 emailFocusNode.requestFocus(),
-                                            labelWidget: RichText(
-                                              text: TextSpan(
+                                            labelWidget: Text.rich(
+                                              TextSpan(
                                                 text: LocaleKeys.name.tr(),
                                                 style: textTheme.bodyMedium
                                                     ?.copyWith(

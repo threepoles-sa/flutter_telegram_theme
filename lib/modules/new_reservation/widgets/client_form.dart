@@ -108,10 +108,10 @@ class _ClientFormState extends State<ClientForm> {
                           vertical: 12,
                           horizontal: 18,
                         ),
-                        child: RichText(
+                        child: Text.rich(
                           textDirection: TextDirection.ltr,
                           textAlign: TextAlign.left,
-                          text: TextSpan(
+                          TextSpan(
                             style: context.textTheme.bodyLarge,
                             children: <TextSpan>[
                               TextSpan(
@@ -134,8 +134,8 @@ class _ClientFormState extends State<ClientForm> {
                         ),
                       ),
                     ),
-                labelWidget: RichText(
-                  text: TextSpan(
+                labelWidget: Text.rich(
+                  TextSpan(
                     text: LocaleKeys.client_name.tr(),
                     style: fieldLabelTextStyle,
                   ),
@@ -240,10 +240,10 @@ class _ClientFormState extends State<ClientForm> {
                             vertical: 12,
                             horizontal: 18,
                           ),
-                          child: RichText(
+                          child: Text.rich(
                             textDirection: TextDirection.ltr,
                             textAlign: TextAlign.left,
-                            text: TextSpan(
+                            TextSpan(
                               style: context.textTheme.bodyLarge,
                               children: <TextSpan>[
                                 TextSpan(
@@ -266,8 +266,8 @@ class _ClientFormState extends State<ClientForm> {
                           ),
                         ),
                       ),
-                  labelWidget: RichText(
-                    text: TextSpan(
+                  labelWidget: Text.rich(
+                    TextSpan(
                       text: LocaleKeys.phone_number.tr(),
                       style: fieldLabelTextStyle,
                       children: <InlineSpan>[

@@ -171,6 +171,15 @@ class ServicesRepository extends AbstractRepository {
 
       return Right<ApiException, List<Service>>(services);
     } on ApiException catch (error) {
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, List<Service>> cachedData =
+            await _localServicesDataSource.getCachedServices();
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, List<Service>>(error),
+          (List<Service> cached) => Right<ApiException, List<Service>>(cached),
+        );
+      }
+
       return Left<ApiException, List<Service>>(error);
     } catch (error) {
       logger.e('error: $error');
@@ -240,6 +249,17 @@ class ServicesRepository extends AbstractRepository {
         error: error,
         stackTrace: stackTrace,
       );
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, List<ServicesPackage>> cachedData =
+            await _localServicesDataSource.getCachedServicesPackages();
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, List<ServicesPackage>>(error),
+          (List<ServicesPackage> cached) =>
+              Right<ApiException, List<ServicesPackage>>(cached),
+        );
+      }
+
       return Left<ApiException, List<ServicesPackage>>(error);
     } catch (error, stackTrace) {
       logger.e(

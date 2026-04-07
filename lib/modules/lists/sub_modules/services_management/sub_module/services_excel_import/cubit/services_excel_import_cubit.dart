@@ -136,6 +136,15 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
   }
 
   /// Returns null when the cell has no meaningful value (empty / unparseable).
+  /// Tries to parse a numeric price value from free-form text.
+  ///
+  /// Examples:
+  /// - "100" -> 100.0
+  /// - "-100" -> 100.0 (leading minus is ignored)
+  /// - "SAR 100" -> 100.0 (non-numeric chars are stripped)
+  /// - "1,000.50" -> 1000.5
+  /// - "20,5" -> 20.5
+  /// - "" -> null
   static double? _extractPriceNullable(String input) {
     final String raw = input.trim();
     if (raw.isEmpty) return null;
@@ -154,18 +163,34 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
       }
     }
 
-    return double.tryParse(cleaned);
+    final double? parsed = double.tryParse(cleaned);
+    if (parsed == null) return null;
+    return parsed.abs();
   }
 
   /// Returns duration as a [Duration].
+  /// Parses a duration value from text. Supports several formats and treats
+  /// negative values as positive durations.
+  ///
+  /// Supported examples:
+  /// - "00:20" -> Duration(minutes: 20)
+  /// - "-00:20" -> Duration(minutes: 20) (leading minus is ignored)
+  /// - "20" -> Duration(minutes: 20)
+  /// - "-20" -> Duration(minutes: 20)
+  /// - "1:30" -> Duration(hours: 1, minutes: 30)
+  /// - "20.5" -> Duration(minutes: 21) (numeric values are rounded)
+  /// - invalid examples: "1:60" -> null
   static Duration? _extractDurationNullable(String input) {
     final String raw = input.trim();
     if (raw.isEmpty) return null;
 
     final String normalized = raw.replaceAll(RegExp(r'\s+'), '');
+    // Allow negative inputs like "-00:20" or "-20" by stripping a leading
+    // minus for time parsing, and using absolute value for numeric minutes.
+    final String normalizedForTime = normalized.replaceFirst(RegExp(r'^-'), '');
     final Match? timeMatch = RegExp(
       r'^(\d{1,2}):(\d{1,2})$',
-    ).firstMatch(normalized);
+    ).firstMatch(normalizedForTime);
     if (timeMatch != null) {
       final int? hours = int.tryParse(timeMatch.group(1) ?? '');
       final int? minutes = int.tryParse(timeMatch.group(2) ?? '');
@@ -187,7 +212,7 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
       return null;
     }
 
-    return Duration(minutes: parsedMinutes.round());
+    return Duration(minutes: parsedMinutes.abs().round());
   }
 
   /// Auto-detects which column index is likely the name and which is the price.
@@ -333,14 +358,14 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
                   : '')
               .toString()
               .trim();
-        final String description =
+      final String description =
           (state.descriptionColumnIndex >= 0 &&
-                row.length > state.descriptionColumnIndex
-              ? row[state.descriptionColumnIndex]
-              : '')
-            .toString()
-            .trim();
-        final String truncatedDescription = description.length > 255
+                      row.length > state.descriptionColumnIndex
+                  ? row[state.descriptionColumnIndex]
+                  : '')
+              .toString()
+              .trim();
+      final String truncatedDescription = description.length > 255
           ? description.substring(0, 255)
           : description;
       final String rawDuration =
@@ -356,10 +381,12 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
 
       if (name.isNotEmpty) {
         services.add(
-            Service(
+          Service(
             id: 'excel_import_$i',
             name: name,
-            description: truncatedDescription.isEmpty ? null : truncatedDescription,
+            description: truncatedDescription.isEmpty
+                ? null
+                : truncatedDescription,
             duration: duration,
             price: price,
             orderCount: 0,
@@ -402,14 +429,14 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
                   : '')
               .toString()
               .trim();
-        final String description =
+      final String description =
           (state.descriptionColumnIndex >= 0 &&
-                row.length > state.descriptionColumnIndex
-              ? row[state.descriptionColumnIndex]
-              : '')
-            .toString()
-            .trim();
-        final String truncatedDescription = description.length > 255
+                      row.length > state.descriptionColumnIndex
+                  ? row[state.descriptionColumnIndex]
+                  : '')
+              .toString()
+              .trim();
+      final String truncatedDescription = description.length > 255
           ? description.substring(0, 255)
           : description;
       final String rawDuration =
@@ -425,10 +452,12 @@ class ServicesExcelImportCubit extends Cubit<ServicesExcelImportState> {
 
       if (name.isNotEmpty) {
         packages.add(
-            ServicesPackage(
+          ServicesPackage(
             id: 'excel_import_$i',
             name: name,
-            description: truncatedDescription.isEmpty ? null : truncatedDescription,
+            description: truncatedDescription.isEmpty
+                ? null
+                : truncatedDescription,
             duration: duration,
             price: price,
             services: const <Service>[],

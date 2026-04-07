@@ -479,7 +479,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
                                   //   // 1.6 Enable book without service
                                   //   getSettingItem(
-                                  //     titleWidget: RichText(
+                                  //     titleWidget: Text.rich(
                                   //       maxLines: 2,
                                   //       text: TextSpan(
                                   //         text: LocaleKeys
@@ -518,9 +518,9 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
                                 // 1.7 The way to order services
                                 getSettingItem(
-                                  titleWidget: RichText(
+                                  titleWidget: Text.rich(
                                     maxLines: 2,
-                                    text: TextSpan(
+                                    TextSpan(
                                       text: LocaleKeys.way_to_arrange_services
                                           .tr(),
                                       style: textTheme.bodyLarge,

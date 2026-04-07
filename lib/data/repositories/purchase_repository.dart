@@ -173,28 +173,32 @@ class PurchasesRepository extends AbstractRepository {
     QueryList<Purchase>? oldQueryList,
     PurchaseDataFilter? filterData,
   }) async {
+    Future<Either<ApiException, QueryList<Purchase>>>
+    loadCachedPurchases() async {
+      final Either<ApiException, QueryList<Purchase>> cachedResult =
+          await localPurchaseDataSource.getCachedPurchases();
+
+      return cachedResult.fold(
+        (ApiException error) => Left<ApiException, QueryList<Purchase>>(error),
+        (QueryList<Purchase> cachedData) {
+          final List<Purchase> filteredPurchases = filterData != null
+              ? cachedData.data.filterBy(filterData: filterData)
+              : cachedData.data;
+
+          final QueryList<Purchase> filteredQueryList = cachedData.copyWith(
+            data: filteredPurchases,
+          );
+
+          return Right<ApiException, QueryList<Purchase>>(filteredQueryList);
+        },
+      );
+    }
+
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
       if (!isConnected) {
-        final Either<ApiException, QueryList<Purchase>> cachedResult =
-            await localPurchaseDataSource.getCachedPurchases();
-
-        return cachedResult.fold(
-          (ApiException error) =>
-              Left<ApiException, QueryList<Purchase>>(error),
-          (QueryList<Purchase> cachedData) {
-            final List<Purchase> filteredPurchases = filterData != null
-                ? cachedData.data.filterBy(filterData: filterData)
-                : cachedData.data;
-
-            final QueryList<Purchase> filteredQueryList = cachedData.copyWith(
-              data: filteredPurchases,
-            );
-
-            return Right<ApiException, QueryList<Purchase>>(filteredQueryList);
-          },
-        );
+        return await loadCachedPurchases();
       }
 
       QueryList<Purchase> newQueryList =
@@ -279,6 +283,11 @@ class PurchasesRepository extends AbstractRepository {
       return Right<ApiException, QueryList<Purchase>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
       logger.e('getPurchases error', error: error, stackTrace: stackTrace);
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        return loadCachedPurchases();
+      }
+
       return Left<ApiException, QueryList<Purchase>>(error);
     } catch (error, stackTrace) {
       logger.e('getPurchases error', error: error, stackTrace: stackTrace);
@@ -389,6 +398,16 @@ class PurchasesRepository extends AbstractRepository {
       }
       return Right<ApiException, List<Supplier>>(suppliers.data);
     } on ApiException catch (error) {
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, List<Supplier>> cachedData =
+            await localPurchaseDataSource.getCachedSuppliers();
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, List<Supplier>>(error),
+          (List<Supplier> cached) =>
+              Right<ApiException, List<Supplier>>(cached),
+        );
+      }
+
       return Left<ApiException, List<Supplier>>(error);
     } catch (error) {
       return Left<ApiException, List<Supplier>>(
@@ -452,6 +471,24 @@ class PurchasesRepository extends AbstractRepository {
         QueryList<Supplier>(data: <Supplier>[]),
       );
     } on ApiException catch (error) {
+      if (error is NoInternetConnection || error is TimeoutException) {
+        if (page == 1) {
+          final Either<ApiException, List<Supplier>> cached =
+              await localPurchaseDataSource.getCachedSuppliers();
+          return cached.fold(
+            (ApiException _) => Left<ApiException, QueryList<Supplier>>(error),
+            (List<Supplier> suppliers) =>
+                Right<ApiException, QueryList<Supplier>>(
+                  QueryList<Supplier>(
+                    data: suppliers,
+                    currentPage: 1,
+                    lastPage: 1,
+                  ),
+                ),
+          );
+        }
+      }
+
       return Left<ApiException, QueryList<Supplier>>(error);
     } catch (error) {
       return Left<ApiException, QueryList<Supplier>>(

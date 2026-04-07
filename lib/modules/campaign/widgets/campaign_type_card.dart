@@ -46,15 +46,15 @@ class CampaignTypeCard extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.center,
     crossAxisAlignment: CrossAxisAlignment.center,
     children: <Widget>[
-      RichText(
-        text: TextSpan(
+      Text.rich(
+        TextSpan(
           style: textTheme.titleLarge?.copyWith(color: colorScheme.tertiary),
           text: LocaleKeys.campaign_discount.tr(),
           children: <TextSpan>[TextSpan(text: ' ${type.discountPercentage}%')],
         ),
       ), // Maximum discount note
-      RichText(
-        text: TextSpan(
+      Text.rich(
+        TextSpan(
           style: textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
@@ -117,8 +117,8 @@ class CampaignTypeCard extends StatelessWidget {
           children: <Widget>[
             Icon(Icons.check, size: 16, color: colorScheme.tertiary),
             Expanded(
-              child: RichText(
-                text: TextSpan(
+              child: Text.rich(
+                TextSpan(
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface,
                   ),

@@ -72,7 +72,9 @@ class CustomBottomSheet {
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
           decoration: BoxDecoration(
             color: sheetContext.appColors.surfaceSheet,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(kRadius)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(kRadius),
+            ),
           ),
           child: SafeArea(
             top: false,
@@ -954,10 +956,9 @@ class CustomBottomSheet {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16.0),
                         child: InfoCard(
-                                          titleBackgroundColor:
-                                              context.appColors.infoCardHeader,
-                                          backgroundColor:
-                                              context.appColors.surface,
+                          titleBackgroundColor:
+                              context.appColors.infoCardHeader,
+                          backgroundColor: context.appColors.surface,
                           bodyPadding: EdgeInsets.zero,
                           title: Text(LocaleKeys.details.tr()),
                           body: Column(
@@ -1008,8 +1009,8 @@ class CustomBottomSheet {
                                       readOnly: isLoading,
                                       focusNode: cashFocusNode,
                                       controller: cashController,
-                                      labelWidget: RichText(
-                                        text: TextSpan(
+                                      labelWidget: Text.rich(
+                                        TextSpan(
                                           children: <InlineSpan>[
                                             TextSpan(
                                               text: LocaleKeys.cash.tr(),
@@ -1142,8 +1143,8 @@ class CustomBottomSheet {
                                       readOnly: isLoading,
                                       focusNode: creditFocusNode,
                                       controller: creditController,
-                                      labelWidget: RichText(
-                                        text: TextSpan(
+                                      labelWidget: Text.rich(
+                                        TextSpan(
                                           children: <InlineSpan>[
                                             TextSpan(
                                               text: LocaleKeys.credit.tr(),
@@ -1277,8 +1278,8 @@ class CustomBottomSheet {
                                 controller: selectedPaymentMethod.isCash
                                     ? cashController
                                     : creditController,
-                                labelWidget: RichText(
-                                  text: TextSpan(
+                                labelWidget: Text.rich(
+                                  TextSpan(
                                     children: <InlineSpan>[
                                       TextSpan(
                                         text: LocaleKeys.amount_paid.tr(),
@@ -2115,8 +2116,7 @@ class CustomBottomSheet {
                         );
                       }),
                       outlined: true,
-                      text: 
-                          LocaleKeys.reset.tr(),
+                      text: LocaleKeys.reset.tr(),
                     ),
                   ),
                 ],
