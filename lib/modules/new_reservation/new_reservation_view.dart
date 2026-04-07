@@ -32,6 +32,7 @@ import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_package_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/invoice_template_type.dart';
 import 'package:salon_template/data/repositories/pos_repository.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';

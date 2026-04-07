@@ -1761,7 +1761,9 @@
     "title": "Fatura şablonları",
     "description": "Fatura şablonları oluşturun ve yönetin",
     "empty": "Henüz fatura şablonu yok",
-    "create": "Fatura şablonu oluştur"
+    "create": "Fatura şablonu oluştur",
+    "example_not_ready": "Fatura şablonu örneği henüz hazır değil",
+    "saved_success": "Fatura şablonu başarıyla kaydedildi"
   },
   "custom_templates": {
     "title": "Özel şablonlar",

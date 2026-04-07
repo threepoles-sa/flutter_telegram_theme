@@ -34,6 +34,16 @@ class InvoiceTemplatesView extends StatelessWidget {
             state.errorMessage != null) {
           context.showErrorSnackBar(message: state.errorMessage!);
         }
+
+        if (state.saveStatus == RequestStatus.success &&
+            state.successMessage != null) {
+          context.showSuccessSnackBar(message: state.successMessage!);
+        }
+
+        if (state.saveStatus == RequestStatus.failure &&
+            state.errorMessage != null) {
+          context.showErrorSnackBar(message: state.errorMessage!);
+        }
       },
       builder: (BuildContext context, InvoiceTemplatesState state) => Scaffold(
         appBar: AppBar(

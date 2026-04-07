@@ -1196,6 +1196,19 @@ class ListsView extends StatelessWidget {
                                   appRouter.push(const ReportsRoute());
                                 },
                               ),
+
+                              // Invoice templates quick access
+                              if (canViewSettings)
+                                PatternGridTile(
+                                  title: LocaleKeys.invoice_templates_title
+                                      .tr(),
+                                  icon: Icons.description_outlined,
+                                  onTap: () {
+                                    context.router.push(
+                                      const InvoiceTemplatesRoute(),
+                                    );
+                                  },
+                                ),
                             ],
                           ),
                         ),

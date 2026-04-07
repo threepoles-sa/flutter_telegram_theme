@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/invoice_template_type.dart';
 import 'package:salon_template/data/repositories/appearance_repository.dart';
@@ -227,6 +228,7 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
                 state.copyWith(
                   salonInvoiceConfig: invoiceAttr,
                   saveStatus: RequestStatus.success,
+                  successMessage: 'invoice_templates.saved_success'.tr(),
                 ),
               );
               return const Right<String, void>(null);
@@ -255,6 +257,7 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
           state.copyWith(
             salonInvoiceConfig: invoiceAttr,
             saveStatus: RequestStatus.success,
+            successMessage: 'invoice_templates.saved_success'.tr(),
           ),
         );
         return const Right<String, void>(null);
@@ -271,7 +274,7 @@ class InvoiceTemplatesCubit extends Cubit<InvoiceTemplatesState> {
       emit(
         state.copyWith(
           generationStatus: RequestStatus.failure,
-          errorMessage: 'Invoice template example is not ready yet.',
+          errorMessage: 'invoice_templates.example_not_ready'.tr(),
         ),
       );
       return;

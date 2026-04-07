@@ -328,21 +328,6 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                   child: ListView(
                     padding: const EdgeInsets.only(top: 30, bottom: 120),
                     children: <Widget>[
-                      // Invoice templates quick access
-                      if (canViewSettings &&
-                          isFunctionActionAccessible())
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(14.0, 0, 14.0, 20),
-                          child: PatternGridTile(
-                            title: LocaleKeys.invoice_templates_title.tr(),
-                            position: PatternGridTilePosition.single,
-                            icon: Icons.description_outlined,
-                            onTap: () {
-                              context.router.push(const InvoiceTemplatesRoute());
-                            },
-                          ),
-                        ),
-
                       // Salon identity (name, logo, location, commercial register)
                       SalonDataCard(
                         key: _salonDataCardKey,

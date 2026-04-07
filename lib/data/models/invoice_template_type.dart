@@ -1,3 +1,9 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:salon_template/data/repositories/appearance_repository.dart';
+import 'package:salon_template/modules/invoice_templates/models/invoice_template.dart';
+
 enum InvoiceTemplateType {
   /// The default invoice template.
   invoiceTemplate(
@@ -67,4 +73,28 @@ enum InvoiceTemplateType {
 
   String path({bool mini = false}) =>
       mini ? familyMiniAssetPath : familyAssetPath;
+
+  /// Loads the [InvoiceTemplate] JSON for this template type from the bundle.
+  Future<InvoiceTemplate> load({bool mini = false}) async {
+    final String raw = await rootBundle.loadString(path(mini: mini));
+    return InvoiceTemplate.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  }
+
+  /// Fetches the salon's saved appearance settings, resolves the selected
+  /// [InvoiceTemplateType], and returns the loaded [InvoiceTemplate].
+  /// Falls back to [InvoiceTemplateType.invoiceTemplate] if nothing is saved
+  /// or if any error occurs.
+  static Future<InvoiceTemplate> loadSelectedTemplate() async {
+    try {
+      final result = await AppearanceRepository().getAppearanceSettings();
+      final templateId = result.fold(
+        (_) => null,
+        (s) => s.invoiceTemplate?.attributeValue,
+      );
+      final type = InvoiceTemplateType.fromId(templateId);
+      return type.load();
+    } catch (_) {
+      return InvoiceTemplateType.invoiceTemplate.load();
+    }
+  }
 }

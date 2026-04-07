@@ -6,6 +6,7 @@ class InvoiceTemplatesState extends Equatable {
   final RequestStatus saveStatus;
   final SalonAttribute? salonInvoiceConfig;
   final String? errorMessage;
+  final String? successMessage;
   final List<InvoiceTemplate> exampleTemplates;
   final Map<String, Uint8List> templatePreviews;
   final Map<String, Uint8List> templateMiniPreviews;
@@ -46,6 +47,7 @@ class InvoiceTemplatesState extends Equatable {
     this.generationStatus = RequestStatus.initial,
     this.saveStatus = RequestStatus.initial,
     this.errorMessage,
+    this.successMessage,
     this.exampleTemplates = const <InvoiceTemplate>[],
     this.templatePreviews = const <String, Uint8List>{},
     this.templateMiniPreviews = const <String, Uint8List>{},
@@ -62,7 +64,9 @@ class InvoiceTemplatesState extends Equatable {
     RequestStatus? generationStatus,
     RequestStatus? saveStatus,
     String? errorMessage,
+    String? successMessage,
     bool clearErrorMessage = false,
+    bool clearSuccessMessage = false,
     List<InvoiceTemplate>? exampleTemplates,
     Map<String, Uint8List>? templatePreviews,
     Map<String, Uint8List>? templateMiniPreviews,
@@ -77,6 +81,9 @@ class InvoiceTemplatesState extends Equatable {
     generationStatus: generationStatus ?? this.generationStatus,
     saveStatus: saveStatus ?? this.saveStatus,
     errorMessage: clearErrorMessage ? null : errorMessage ?? this.errorMessage,
+    successMessage: clearSuccessMessage
+        ? null
+        : successMessage ?? this.successMessage,
     exampleTemplates: exampleTemplates ?? this.exampleTemplates,
     templatePreviews: templatePreviews ?? this.templatePreviews,
     templateMiniPreviews: templateMiniPreviews ?? this.templateMiniPreviews,
@@ -96,6 +103,7 @@ class InvoiceTemplatesState extends Equatable {
     generationStatus,
     saveStatus,
     errorMessage,
+    successMessage,
     exampleTemplates,
     templatePreviews,
     templateMiniPreviews,

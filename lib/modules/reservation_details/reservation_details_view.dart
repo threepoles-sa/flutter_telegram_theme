@@ -27,6 +27,8 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/permission_helper.dart';
+import 'package:salon_template/data/models/invoice_template_type.dart';
+import 'package:salon_template/modules/invoice_templates/models/invoice_template.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
@@ -97,10 +99,21 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
   final UserSettingsCubit userSettingsCubit = GetIt.I<UserSettingsCubit>();
 
+  InvoiceTemplate? _selectedInvoiceTemplate;
+
   @override
   void initState() {
     super.initState();
     currentUser = appServices.user ?? kNullUser;
+    _loadSelectedInvoiceTemplate();
+  }
+
+  Future<void> _loadSelectedInvoiceTemplate() async {
+    final InvoiceTemplate template =
+        await InvoiceTemplateType.loadSelectedTemplate();
+    if (mounted) {
+      setState(() => _selectedInvoiceTemplate = template);
+    }
   }
 
   void _markReservationStale() {
@@ -442,6 +455,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         specialist: state.specialist ?? kNullUser,
                         currency: currency,
                         reservation: completedReservation,
+                        invoiceTemplate: _selectedInvoiceTemplate,
                       );
 
                       // Reload reservation details
@@ -510,6 +524,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                           specialist: state.specialist ?? kNullUser,
                           currency: currency,
                           reservation: completedReservation,
+                          invoiceTemplate: _selectedInvoiceTemplate,
                         );
 
                         // Reload reservation details
@@ -1471,6 +1486,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     child: reservation.status.isCompleted
                                         ? InvoiceDownloadButton(
                                             reservationId: reservation.id ?? '',
+                                            template: _selectedInvoiceTemplate,
                                             invoiceData: InvoiceData(
                                               salonName:
                                                   appServices.salon?.name ?? '',

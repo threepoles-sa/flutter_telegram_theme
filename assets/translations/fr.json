@@ -1764,7 +1764,9 @@
     "title": "Modèles de factures",
     "description": "Créer et gérer des modèles de factures",
     "empty": "Aucun modèle de facture pour le moment",
-    "create": "Créer un modèle de facture"
+    "create": "Créer un modèle de facture",
+    "example_not_ready": "L'exemple du modèle de facture n'est pas encore prêt",
+    "saved_success": "Le modèle de facture a été enregistré avec succès"
   },
   "custom_templates": {
     "title": "Modèles personnalisés",

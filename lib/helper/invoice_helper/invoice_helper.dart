@@ -190,36 +190,38 @@ class InvoiceHelper {
     required InvoiceData invoiceData,
     ImageProvider? salonImage,
   }) async {
-    final pw.ImageProvider? imageProvider = salonImage == null
-        ? null
-        : await flutterImageProvider(salonImage);
-    final Uint8List? salonBytes = salonImage == null
-        ? null
-        : await _loadImageBytes(salonImage);
+    // Load cached PDF assets and resolve the salon image concurrently.
+    // flutterImageProvider and _loadImageBytes work on the same source but
+    // produce different representations; both are I/O-bound and independent.
+    final (
+      _InvoicePdfAssets assets,
+      pw.ImageProvider? imageProvider,
+      Uint8List? salonBytes,
+    ) = await (
+      _loadPdfAssets(),
+      salonImage == null
+          ? Future<pw.ImageProvider?>.value(null)
+          : flutterImageProvider(salonImage),
+      salonImage == null
+          ? Future<Uint8List?>.value(null)
+          : _loadImageBytes(salonImage),
+    ).wait;
 
-    // Load materials
+    // Build pw.Font from the already-loaded bytes (zero-copy sublist view).
     final pw.Font mainFont = pw.Font.ttf(
-      await rootBundle.load(AppStrings.dinNextRegularFontPath),
+      ByteData.sublistView(assets.fontBytes),
     );
     final pw.Font mainFontBold = pw.Font.ttf(
-      await rootBundle.load(AppStrings.dinNextBoldFontPath),
+      ByteData.sublistView(assets.fontBoldBytes),
     );
     final pw.Font mainFontExtraBold = pw.Font.ttf(
-      await rootBundle.load(AppStrings.dinNextBoldFontPath),
+      ByteData.sublistView(assets.fontExtraBoldBytes),
     );
     final pw.TextStyle textStyle = pw.TextStyle(
       fontFallback: <pw.Font>[mainFont, mainFontExtraBold, mainFontBold],
       font: mainFont,
       fontSize: 6,
     );
-
-    // Try to load SAR icon SVG (optional)
-    String? sarSvg;
-    try {
-      sarSvg = await rootBundle.loadString(AppStrings.sarIcon);
-    } catch (_) {
-      sarSvg = null;
-    }
 
     return InvoiceHelper._(
       salonImage: imageProvider,
@@ -229,7 +231,7 @@ class InvoiceHelper {
       mainFontBold: mainFontBold,
       mainFontExtraBold: mainFontExtraBold,
       textStyle: textStyle,
-      sarIconSvg: sarSvg,
+      sarIconSvg: assets.sarIconSvg,
     );
   }
 
@@ -398,11 +400,14 @@ class InvoiceHelper {
     bool printDirectly = false,
   }) async {
     if (template != null) {
-      final Uint8List? templateLogoBytes = await _resolveTemplateLogoBytes(
-        template,
-      );
-      final Uint8List? templateFooterLogoBytes =
-          await _resolveTemplateFooterLogoBytes(template);
+      // Resolve both logo sources concurrently — they are independent fetches.
+      final (
+        Uint8List? templateLogoBytes,
+        Uint8List? templateFooterLogoBytes,
+      ) = await (
+        _resolveTemplateLogoBytes(template),
+        _resolveTemplateFooterLogoBytes(template),
+      ).wait;
       final Uint8List? effectiveSalonImageBytes =
           salonImageBytes ?? templateLogoBytes;
 
@@ -492,14 +497,23 @@ class InvoiceHelper {
   static Future<Uint8List> _buildReservationInvoiceInIsolate(
     Map<String, dynamic> payload,
   ) async {
-    final ReceivePort port = ReceivePort();
+    final ReceivePort port = ReceivePort('InvoicePdfPort-${const Uuid().v4()}');
+    FlutterIsolate? isolate;
     try {
       final Map<String, dynamic> message = <String, dynamic>{
         ...payload,
         'sendPort': port.sendPort,
       };
-      await FlutterIsolate.spawn(_reservationInvoiceIsolateEntry, message);
-      final dynamic result = await port.first;
+      isolate = await FlutterIsolate.spawn(
+        _reservationInvoiceIsolateEntry,
+        message,
+      );
+      final dynamic result = await port.first.timeout(
+        const Duration(seconds: 60),
+        onTimeout: () => <String, String>{
+          'error': 'Invoice PDF generation timed out',
+        },
+      );
       if (result is Uint8List) {
         return result;
       }
@@ -509,6 +523,7 @@ class InvoiceHelper {
       throw Exception('Failed to generate invoice PDF in isolate');
     } finally {
       port.close();
+      isolate?.kill();
     }
   }
 
@@ -528,17 +543,23 @@ class InvoiceHelper {
     final ReceivePort port = ReceivePort(
       'InvoicePdfGenerationPort-${const Uuid().v4()}',
     );
+    FlutterIsolate? isolate;
     try {
       final Map<String, dynamic> message = <String, dynamic>{
         'sendPort': port.sendPort,
         'payload': payload,
         'salonLogoUrl': salonLogoUrl,
       };
-      await FlutterIsolate.spawn(
+      isolate = await FlutterIsolate.spawn(
         _reservationInvoiceFromPayloadIsolateEntry,
         message,
       );
-      final dynamic result = await port.first;
+      final dynamic result = await port.first.timeout(
+        const Duration(seconds: 60),
+        onTimeout: () => <String, String>{
+          'error': 'Invoice PDF generation timed out',
+        },
+      );
       if (result is Uint8List) {
         return result;
       }
@@ -548,6 +569,7 @@ class InvoiceHelper {
       throw Exception('Failed to generate invoice PDF in isolate');
     } finally {
       port.close();
+      isolate?.kill();
     }
   }
 

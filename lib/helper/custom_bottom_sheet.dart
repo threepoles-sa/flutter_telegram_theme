@@ -24,6 +24,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:salon_template/modules/invoice_templates/models/invoice_template.dart';
 import 'package:salon_template/widgets/animated_switch.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -2370,6 +2371,7 @@ class CustomBottomSheet {
     BuildContext context, {
     required Uint8List pdfBytes,
     required String reservationId,
+    Uint8List? miniPdfBytes,
   }) => show(
     context,
     title: LocaleKeys.invoice.tr(),
@@ -2377,6 +2379,7 @@ class CustomBottomSheet {
     isScrollControlled: true,
     widget: (BuildContext sheetContext) => InvoiceActionsBottomSheet(
       pdfBytes: pdfBytes,
+      miniPdfBytes: miniPdfBytes,
       reservationId: reservationId,
     ),
   );
@@ -2469,6 +2472,7 @@ class CustomBottomSheet {
     required String currency,
     required Reservation reservation,
     required bool isEdit,
+    InvoiceTemplate? invoiceTemplate,
   }) async {
     reservation.status.isCompleted ||
             reservation.paymentStatus == PaymentStatus.succeeded
@@ -2541,6 +2545,7 @@ class CustomBottomSheet {
                           Expanded(
                             child: InvoiceDownloadButton(
                               reservationId: reservation.id ?? '',
+                              template: invoiceTemplate,
                               invoiceData: InvoiceData(
                                 salonName: appServices.salon?.name ?? '',
                                 salonLogo: appServices.salon?.imagePath ?? '',

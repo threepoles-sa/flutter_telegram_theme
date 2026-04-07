@@ -1762,7 +1762,9 @@
     "title": "Mga template sa invoice",
     "description": "Paghimo ug pagdumala sa mga template sa invoice",
     "empty": "Walay mga template sa invoice karon",
-    "create": "Paghimo og template sa invoice"
+    "create": "Paghimo og template sa invoice",
+    "example_not_ready": "Ang pananglitan sa invoice template wala pa maandam",
+    "saved_success": "Malampusong na-save ang invoice template"
   },
   "custom_templates": {
     "title": "Mga pasadyang template",

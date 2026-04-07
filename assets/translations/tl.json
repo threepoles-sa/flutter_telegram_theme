@@ -1761,7 +1761,9 @@
     "title": "Mga template ng invoice",
     "description": "Lumikha at pamahalaan ang mga template ng invoice",
     "empty": "Walang mga template ng invoice pa",
-    "create": "Lumikha ng template ng invoice"
+    "create": "Lumikha ng template ng invoice",
+    "example_not_ready": "Hindi pa handa ang halimbawa ng invoice template",
+    "saved_success": "Matagumpay na na-save ang invoice template"
   },
   "custom_templates": {
     "title": "Mga pasadyang template",

@@ -8,22 +8,25 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/data/models/invoice_template_type.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/invoice_helper/invoice_helper.dart';
+import 'package:salon_template/modules/invoice_templates/models/invoice_template.dart';
 import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/global.dart';
 
 class InvoiceDownloadButton extends StatefulWidget {
   final String reservationId;
   final InvoiceData? invoiceData;
+  final InvoiceTemplate? template;
   final VoidCallback? onPressed;
   final VoidCallback? onSuccess;
 
   const InvoiceDownloadButton({
     required this.reservationId,
     this.invoiceData,
+    this.template,
     this.onPressed,
     this.onSuccess,
     super.key,
@@ -63,30 +66,27 @@ class _InvoiceDownloadButtonState extends State<InvoiceDownloadButton> {
       final String? salonLogoUrl = (invoice.salonLogo?.isNotEmpty ?? false)
           ? invoice.salonLogo
           : null;
+      final ImageProvider? salonImg = salonLogoUrl != null
+          ? NetworkImage(salonLogoUrl)
+          : null;
 
-      final Map<String, dynamic> payload =
-          InvoiceHelper.buildReservationInvoicePayload(invoice);
+      // Phase 1: init helper and load mini template concurrently
+      final (InvoiceHelper helper, InvoiceTemplate miniTemplate) = await (
+        InvoiceHelper.init(invoiceData: invoice, salonImage: salonImg),
+        InvoiceTemplateType.fromId(widget.template?.id).load(mini: true),
+      ).wait;
 
-      Uint8List pdfBytes;
-      try {
-        pdfBytes =
-            await InvoiceHelper.buildPdfReservationInvoiceInFlutterIsolate(
-              payload: payload,
-              salonLogoUrl: salonLogoUrl,
-            );
-      } catch (error) {
-        logger.e('Error generating invoice PDF in isolate', error: error);
-        final ImageProvider? salonImg = salonLogoUrl == null
-            ? null
-            : NetworkImage(salonLogoUrl);
-        final InvoiceHelper helper = await InvoiceHelper.init(
+      // Phase 2: generate both PDFs concurrently — each spawns its own FlutterIsolate
+      final (Uint8List pdfBytes, Uint8List miniPdfBytes) = await (
+        helper.buildPdfReservationInvoice(
           invoiceData: invoice,
-          salonImage: salonImg,
-        );
-        pdfBytes = await helper.buildPdfReservationInvoice(
+          template: widget.template,
+        ),
+        helper.buildPdfReservationInvoice(
           invoiceData: invoice,
-        );
-      }
+          template: miniTemplate,
+        ),
+      ).wait;
 
       if (!mounted) {
         return;
@@ -97,6 +97,7 @@ class _InvoiceDownloadButtonState extends State<InvoiceDownloadButton> {
       await CustomBottomSheet.showInvoiceActions(
         context,
         pdfBytes: pdfBytes,
+        miniPdfBytes: miniPdfBytes,
         reservationId: widget.reservationId,
       );
 
