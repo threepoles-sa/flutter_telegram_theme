@@ -107,8 +107,6 @@ class ReservationRepository extends AbstractRepository {
   /// - [filterData] is an optional parameter to filter the reservations.
   ///
   Future<Either<ApiException, QueryList<Reservation>>> getReservations({
-    required List<Service> services,
-    required List<ServicesPackage> servicesPackages,
     bool loadAll = false,
     QueryList<Reservation>? oldQueryList,
     FilterData? filterData,
@@ -128,11 +126,15 @@ class ReservationRepository extends AbstractRepository {
             for (final Reservation element in r.data) {
               newReservationList.add(
                 element.copyWith(
-                  services: services.getServicesByOrderItems(
+                  services: element.services.getServicesByOrderItems(
                     element.orderItems,
+                    fallbackServices: element.services,
                   ),
-                  servicesPackage: servicesPackages
-                      .getServicesPackagesByOrderItems(element.orderItems),
+                  servicesPackage: element.servicesPackage
+                      .getServicesPackagesByOrderItems(
+                        element.orderItems,
+                        fallbackPackages: element.servicesPackage,
+                      ),
                 ),
               );
             }
@@ -409,10 +411,15 @@ class ReservationRepository extends AbstractRepository {
               List<ReferenceableOrderItem>.from(element.orderItems);
           newReservationList.add(
             element.copyWith(
-              services: services.getServicesByOrderItems(orderItemsCopy),
-              servicesPackage: servicesPackages.getServicesPackagesByOrderItems(
+              services: element.services.getServicesByOrderItems(
                 orderItemsCopy,
+                fallbackServices: element.services,
               ),
+              servicesPackage: element.servicesPackage
+                  .getServicesPackagesByOrderItems(
+                    orderItemsCopy,
+                    fallbackPackages: element.servicesPackage,
+                  ),
             ),
           );
         }
@@ -423,10 +430,15 @@ class ReservationRepository extends AbstractRepository {
               List<ReferenceableOrderItem>.from(element.orderItems);
           newReservationList.add(
             element.copyWith(
-              services: services.getServicesByOrderItems(orderItemsCopy),
-              servicesPackage: servicesPackages.getServicesPackagesByOrderItems(
+              services: element.services.getServicesByOrderItems(
                 orderItemsCopy,
+                fallbackServices: element.services,
               ),
+              servicesPackage: element.servicesPackage
+                  .getServicesPackagesByOrderItems(
+                    orderItemsCopy,
+                    fallbackPackages: element.servicesPackage,
+                  ),
             ),
           );
         }

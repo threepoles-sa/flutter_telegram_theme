@@ -521,6 +521,43 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ]);
     }
 
+    final List<Service> selectedServicesForEdit =
+        reservationId != null && fetchedReservation != null
+        ? services.getServicesByOrderItems(
+            fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
+            fallbackServices: fetchedReservation?.services ?? const <Service>[],
+          )
+        : <Service>[];
+
+    final List<ServicesPackage> selectedPackagesForEdit =
+        reservationId != null && fetchedReservation != null
+        ? servicesPackages.getServicesPackagesByOrderItems(
+            fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
+            fallbackPackages:
+                fetchedReservation?.servicesPackage ??
+                const <ServicesPackage>[],
+          )
+        : <ServicesPackage>[];
+
+    final List<Service> mergedAvailableServices = List<Service>.from(services);
+    for (final Service selectedService in selectedServicesForEdit) {
+      if (!mergedAvailableServices.any(
+        (Service s) => s.id == selectedService.id,
+      )) {
+        mergedAvailableServices.add(selectedService);
+      }
+    }
+
+    final List<ServicesPackage> mergedAvailablePackages =
+        List<ServicesPackage>.from(servicesPackages);
+    for (final ServicesPackage selectedPackage in selectedPackagesForEdit) {
+      if (!mergedAvailablePackages.any(
+        (ServicesPackage p) => p.id == selectedPackage.id,
+      )) {
+        mergedAvailablePackages.add(selectedPackage);
+      }
+    }
+
     // Update data on reservation management cubit
     final ReservationManagementCubit? reservationManagementCubit =
         GetIt.I.isRegistered<ReservationManagementCubit>()
@@ -545,28 +582,22 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         reservationId != null && fetchedReservation != null
             ? state.copyWith(
                 moduleStatus: RequestStatus.ready,
-                availableServices: services,
-                availableServicesPackages: servicesPackages,
+                availableServices: mergedAvailableServices,
+                availableServicesPackages: mergedAvailablePackages,
                 availableUsers: specialists,
                 reservation: fetchedReservation,
                 selectedTime: fetchedReservation?.startTime,
                 selectedSpecialistId: fetchedReservation?.specialistId,
-                selectedServices: services.getServicesByOrderItems(
-                  fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
-                ),
-                selectedServicesPackages: servicesPackages
-                    .getServicesPackagesByOrderItems(
-                      fetchedReservation?.orderItems ??
-                          <ReferenceableOrderItem>[],
-                    ),
+                selectedServices: selectedServicesForEdit,
+                selectedServicesPackages: selectedPackagesForEdit,
                 client: fetchedReservation?.client,
                 isDone: fetchedReservation?.startTime.isPast,
                 foundedServices: state.searchQuery.isEmpty
-                    ? services
-                    : services.search(state.searchQuery),
+                    ? mergedAvailableServices
+                    : mergedAvailableServices.search(state.searchQuery),
                 foundedServicesPackages: state.searchQuery.isEmpty
-                    ? servicesPackages
-                    : servicesPackages.search(state.searchQuery),
+                    ? mergedAvailablePackages
+                    : mergedAvailablePackages.search(state.searchQuery),
                 posProfile: posProfile,
               )
             : state.copyWith(

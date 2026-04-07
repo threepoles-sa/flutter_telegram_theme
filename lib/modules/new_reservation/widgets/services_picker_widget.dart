@@ -78,11 +78,48 @@ class _ServicesPickerWidgetState extends State<ServicesPickerWidget>
         final List<ServicesPackage> selectedServicesPackages = state
             .selectedServicesPackages
             .toList();
-        final List<Service> foundedServices = List<Service>.from(
-          state.foundedServices,
+        final List<Service> availableServices = List<Service>.from(
+          state.availableServices ?? const <Service>[],
         );
+        for (final Service service in selectedService) {
+          if (!availableServices.any((Service item) => item.id == service.id)) {
+            availableServices.add(service);
+          }
+        }
+        for (final Service service
+            in state.reservation?.services ?? <Service>[]) {
+          if (!availableServices.any((Service item) => item.id == service.id)) {
+            availableServices.add(service);
+          }
+        }
+
+        final List<ServicesPackage> availableServicesPackages =
+            List<ServicesPackage>.from(
+              state.availableServicesPackages ?? const <ServicesPackage>[],
+            );
+        for (final ServicesPackage servicePackage in selectedServicesPackages) {
+          if (!availableServicesPackages.any(
+            (ServicesPackage item) => item.id == servicePackage.id,
+          )) {
+            availableServicesPackages.add(servicePackage);
+          }
+        }
+        for (final ServicesPackage servicePackage
+            in state.reservation?.servicesPackage ?? <ServicesPackage>[]) {
+          if (!availableServicesPackages.any(
+            (ServicesPackage item) => item.id == servicePackage.id,
+          )) {
+            availableServicesPackages.add(servicePackage);
+          }
+        }
+
+        final List<Service> foundedServices = state.searchQuery.isEmpty
+            ? availableServices
+            : availableServices.search(state.searchQuery);
         final List<ServicesPackage> foundedServicesPackages =
-            List<ServicesPackage>.from(state.foundedServicesPackages);
+            state.searchQuery.isEmpty
+            ? availableServicesPackages
+            : availableServicesPackages.search(state.searchQuery);
         final int servicesPageIndex = state.servicesPageIndex;
 
         // Keep TabController in sync with current cubit page index
