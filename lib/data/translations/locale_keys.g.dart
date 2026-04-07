@@ -545,6 +545,7 @@ abstract class LocaleKeys {
   static const are_want_to_update_package_cost =
       'are_want_to_update_package_cost';
   static const packages_depends_on_service = 'packages_depends_on_service';
+  static const affected_packages = 'affected_packages';
   static const are_sure_to_remove_service = 'are_sure_to_remove_service';
   static const are_sure_to_remove_package = 'are_sure_to_remove_package';
   static const yes_im_sure = 'yes_im_sure';
@@ -554,7 +555,6 @@ abstract class LocaleKeys {
   static const delete_package_confirmation = 'delete_package_confirmation';
   static const delete_service_warning = 'delete_service_warning';
   static const delete_package_warning = 'delete_package_warning';
-  static const service_used_in_packages = 'service_used_in_packages';
   static const package_successfully_deleted = 'package_successfully_deleted';
   static const service_successfully_deleted = 'service_successfully_deleted';
   static const select_your_birthday = 'select_your_birthday';

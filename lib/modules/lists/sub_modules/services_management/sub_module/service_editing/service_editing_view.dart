@@ -11,16 +11,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/delete_confirmation_sheet.dart';
 import 'package:salon_template/helper/navigation_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -943,10 +943,8 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                 onLoadingText: LocaleKeys.deleting.tr(),
                                 text: LocaleKeys.delete.tr(),
                                 outlined: true,
-                                textColor: Theme.of(context).colorScheme.error,
-                                borderColor: Theme.of(
-                                  context,
-                                ).colorScheme.error,
+                                textColor: context.appColors.error,
+                                borderColor: context.appColors.error,
                                 onPressed: () async {
                                   if (state.requestStatus.isLoading) {
                                     return;
@@ -1217,147 +1215,126 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
           BlocBuilder<ServiceEditingCubit, ServiceEditingState>(
             bloc:
                 cubit, // Pass cubit explicitly to avoid provider lookup issues
-            builder: (BuildContext sheetContext, ServiceEditingState state) =>
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            builder: (BuildContext sheetContext, ServiceEditingState state) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // Warning icon
+                const Spacer(),
+                Center(
+                  child: Icon(
+                    Icons.warning_outlined,
+                    size: 80,
+                    color: sheetContext.appColors.error,
+                  ),
+                ),
+                const Spacer(),
+
+                // Confirmation message
+                Text(
+                  LocaleKeys.delete_service_warning.tr(),
+                  maxLines: 3,
+                  style: textTheme.headlineSmall,
+                ),
+                const Spacer(),
+
+                // Action buttons
+                Row(
                   children: <Widget>[
-                    // Warning icon
-                    const Spacer(),
-                    const Center(
-                      child: Icon(
-                        Icons.warning_outlined,
-                        size: 80,
-                        color: Color(0xFFFF6B6B),
-                      ),
-                    ),
-                    const Spacer(),
+                    // Confirm delete button
+                    Expanded(
+                      child: IndicatorButton(
+                        text: LocaleKeys.delete.tr(),
+                        onLoadingText: LocaleKeys.deleting.tr(),
+                        isLoading: state.requestStatus.isLoading,
+                        onPressed: () async {
+                          if (state.requestStatus.isLoading) {
+                            return;
+                          }
 
-                    // Confirmation message
-                    Text(
-                      LocaleKeys.delete_service_warning.tr(),
-                      maxLines: 3,
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: const Color(0xFF1A1A1A),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+                          await cubit
+                              .deleteService(service: widget.service!)
+                              .then(
+                                (
+                                  Either<String, DeleteServiceResult> value,
+                                ) => value.fold(
+                                  (String errorMessage) {
+                                    // Error: show snackbar and stay on screen
+                                    if (sheetContext.mounted) {
+                                      sheetContext.showErrorSnackBar(
+                                        message: errorMessage,
+                                      );
+                                    }
+                                  },
+                                  (DeleteServiceResult result) {
+                                    final List<String> affectedPackages =
+                                        result.deletedPackages;
+                                    // Success: close sheet and handle result
+                                    if (sheetContext.mounted) {
+                                      sheetContext.appRouter.maybePop();
+                                    }
 
-                    // Service name
-                    Text(
-                      widget.service?.name ?? '',
-                      style: textTheme.titleMedium?.copyWith(
-                        color: const Color(0xFF6C757D),
-                        fontWeight: FontWeight.w400,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const Spacer(),
-
-                    // Action buttons
-                    Row(
-                      children: <Widget>[
-                        // Confirm delete button
-                        Expanded(
-                          child: IndicatorButton(
-                            text: LocaleKeys.delete.tr(),
-                            onLoadingText: LocaleKeys.deleting.tr(),
-                            isLoading: state.requestStatus.isLoading,
-                            onPressed: () async {
-                              if (state.requestStatus.isLoading) {
-                                return;
-                              }
-
-                              await cubit
-                                  .deleteService(service: widget.service!)
-                                  .then(
-                                    (
-                                      Either<String, List<String>> value,
-                                    ) => value.fold(
-                                      (String errorMessage) {
-                                        // Error: show snackbar and stay on screen
-                                        if (sheetContext.mounted) {
-                                          sheetContext.showErrorSnackBar(
-                                            message: errorMessage,
-                                          );
-                                        }
-                                      },
-                                      (List<String> affectedPackages) {
-                                        // Success: close sheet and handle result
-                                        if (sheetContext.mounted) {
-                                          sheetContext.appRouter.maybePop();
-                                        }
-
-                                        if (affectedPackages.isNotEmpty) {
-                                          // Show affected packages sheet
+                                    if (affectedPackages.isNotEmpty) {
+                                      // Show affected packages sheet
+                                      Future<void>.delayed(
+                                        const Duration(milliseconds: 250),
+                                        () {
+                                          if (!context.mounted) {
+                                            return;
+                                          }
                                           AffectedPackagesSheet.show(
                                             context: context,
+                                            message: result.message,
                                             affectedPackages: affectedPackages,
                                             onDismiss: () async {
-                                              // Pop back to previous screen
+                                              // Pop back to previous screen (services list)
                                               if (context.mounted) {
                                                 await context.appRouter
                                                     .maybePop();
                                               }
                                             },
                                           );
-                                        } else {
-                                          // Show success snackbar and pop
-                                          if (context.mounted) {
-                                            context.showSuccessSnackBar(
-                                              message: LocaleKeys
-                                                  .service_successfully_deleted
-                                                  .tr(),
-                                            );
-                                            Future.delayed(
-                                              const Duration(
-                                                milliseconds: 1500,
-                                              ),
-                                              () {
-                                                if (context.mounted) {
-                                                  context.appRouter.maybePop();
-                                                }
-                                              },
-                                            );
-                                          }
-                                        }
-                                      },
-                                    ),
-                                  );
-                            },
-                          ),
-                        ),
-                        kHorizontalSpace,
-
-                        // Cancel button
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              side: const BorderSide(color: Color(0xFFDEDEDE)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  kBorderRadius,
+                                        },
+                                      );
+                                    } else {
+                                      // Show success snackbar and pop
+                                      if (context.mounted) {
+                                        context.showSuccessSnackBar(
+                                          message: LocaleKeys
+                                              .service_successfully_deleted
+                                              .tr(),
+                                        );
+                                        Future.delayed(
+                                          const Duration(milliseconds: 400),
+                                          () {
+                                            if (context.mounted) {
+                                              context.appRouter.maybePop();
+                                            }
+                                          },
+                                        );
+                                      }
+                                    }
+                                  },
                                 ),
-                              ),
-                            ),
-                            onPressed: () => sheetContext.appRouter.maybePop(),
-                            child: Text(
-                              LocaleKeys.cancel.tr(),
-                              textAlign: TextAlign.center,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: const Color(0xFF1A1A1A),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                              );
+                        },
+                      ),
+                    ),
+                    kHorizontalSpace,
+
+                    // Cancel button
+                    Expanded(
+                      child: IndicatorButton(
+                        onPressed: () => sheetContext.appRouter.maybePop(),
+                        isLoading: false,
+                        text: LocaleKeys.cancel.tr(),
+                        outlined: true,
+                      ),
                     ),
                   ],
                 ),
+              ],
+            ),
           ),
     );
   }

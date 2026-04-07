@@ -1351,12 +1351,8 @@ class _ServicesPackageEditingViewState
                                     onLoadingText: LocaleKeys.deleting.tr(),
                                     text: LocaleKeys.delete.tr(),
                                     outlined: true,
-                                    textColor: Theme.of(
-                                      context,
-                                    ).colorScheme.error,
-                                    borderColor: Theme.of(
-                                      context,
-                                    ).colorScheme.error,
+                                    textColor: context.appColors.error,
+                                    borderColor: context.appColors.error,
                                     onPressed: () async {
                                       if (state.requestStatus.isLoading) {
                                         return;
@@ -1632,11 +1628,11 @@ class _ServicesPackageEditingViewState
                   children: <Widget>[
                     // Warning icon
                     const Spacer(),
-                    const Center(
+                    Center(
                       child: Icon(
                         Icons.warning_outlined,
                         size: 80,
-                        color: Color(0xFFFF6B6B),
+                        color: sheetContext.appColors.error,
                       ),
                     ),
                     const Spacer(),
@@ -1645,22 +1641,7 @@ class _ServicesPackageEditingViewState
                     Text(
                       LocaleKeys.delete_package_warning.tr(),
                       maxLines: 3,
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: const Color(0xFF1A1A1A),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Package name
-                    Text(
-                      widget.servicesPackage?.name ?? '',
-                      style: textTheme.titleMedium?.copyWith(
-                        color: const Color(0xFF6C757D),
-                        fontWeight: FontWeight.w400,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.headlineSmall,
                     ),
                     const Spacer(),
 
@@ -1725,25 +1706,11 @@ class _ServicesPackageEditingViewState
 
                         // Cancel button
                         Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              side: const BorderSide(color: Color(0xFFDEDEDE)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  kBorderRadius,
-                                ),
-                              ),
-                            ),
+                          child: IndicatorButton(
                             onPressed: () => sheetContext.appRouter.maybePop(),
-                            child: Text(
-                              LocaleKeys.cancel.tr(),
-                              textAlign: TextAlign.center,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: const Color(0xFF1A1A1A),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                            isLoading: false,
+                            text: LocaleKeys.cancel.tr(),
+                            outlined: true,
                           ),
                         ),
                       ],
