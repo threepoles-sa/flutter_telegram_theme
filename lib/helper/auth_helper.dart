@@ -5,11 +5,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
+import 'package:salon_template/themes/v2/app_theme.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
@@ -25,6 +29,14 @@ class AuthHelper {
   static final ShareekEventTags _eventTags = ShareekEventTags();
   static EventSender? get _eventSender =>
       GetIt.I.isRegistered<EventSender>() ? GetIt.I<EventSender>() : null;
+
+  static ThemeData _authSheetTheme(BuildContext context) {
+    final bool isDarkMode = GetIt.I.isRegistered<UserSettingsCubit>()
+        ? GetIt.I<UserSettingsCubit>().state.userPreferences.isDarkModeEnabled
+        : context.isDarkMode;
+
+    return isDarkMode ? AppTheme.darkTheme : AppTheme.lightTheme;
+  }
 
   static Future<void> _isBioAuthorized({
     required BuildContext context,
@@ -84,7 +96,10 @@ class AuthHelper {
     dynamic Function(BuildContext context)? onCancel,
     AuthSettings? authSettings,
   }) async {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData authSheetTheme = _authSheetTheme(context);
+    final AppColors appColors = authSheetTheme.extension<AppColors>()!;
+    final AppTextStyles appTextStyles = authSheetTheme
+        .extension<AppTextStyles>()!;
     final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
     final StackRouter appRouter = context.router;
 
@@ -94,6 +109,7 @@ class AuthHelper {
 
       await CustomBottomSheet.show(
         context,
+        themeData: authSheetTheme,
         height: 350,
         isDismissible: false,
         enableDrag: false,
@@ -116,8 +132,8 @@ class AuthHelper {
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 18),
                   padding: const EdgeInsets.all(20),
-                  decoration: const BoxDecoration(
-                    color: kWhiteColor100,
+                  decoration: BoxDecoration(
+                    color: appColors.surfaceContainerHigh,
                     shape: BoxShape.circle,
                   ),
                   child: SvgPicture.asset(
@@ -136,8 +152,9 @@ class AuthHelper {
                     ? LocaleKeys.use_face_id_to_login.tr()
                     : LocaleKeys.use_fingerprint_to_login.tr(),
                 textAlign: TextAlign.center,
-                style: textTheme.headlineSmall?.copyWith(
+                style: appTextStyles.headlineSmall.copyWith(
                   fontWeight: FontWeight.w500,
+                  color: appColors.onSurface,
                 ),
                 maxLines: 4,
               ),
@@ -260,8 +277,11 @@ class AuthHelper {
     onSubmitForm,
     dynamic Function(BuildContext context)? onCancel,
   }) async {
-    final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.router;
+    final ThemeData authSheetTheme = _authSheetTheme(context);
+    final AppTextStyles appTextStyles = authSheetTheme
+        .extension<AppTextStyles>()!;
+    final AppColors appColors = authSheetTheme.extension<AppColors>()!;
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
 
     // Open the password bottom sheet
@@ -279,6 +299,7 @@ class AuthHelper {
 
     CustomBottomSheet.show(
       context,
+      themeData: authSheetTheme,
       title: LocaleKeys.login_by_password.tr(),
       height: 320,
       isDismissible: false,
@@ -335,13 +356,13 @@ class AuthHelper {
                         labelWidget: Text.rich(
                           TextSpan(
                             text: LocaleKeys.password.tr(),
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: kBlackColor900,
+                            style: appTextStyles.bodyMedium.copyWith(
+                              color: appColors.onSurface,
                             ),
                             children: <TextSpan>[
                               TextSpan(
                                 text: ' *',
-                                style: textTheme.bodyMedium?.copyWith(
+                                style: appTextStyles.bodyMedium.copyWith(
                                   color: kRedColor,
                                 ),
                               ),
@@ -358,7 +379,7 @@ class AuthHelper {
                             isPasswordVisible
                                 ? Icons.visibility
                                 : Icons.visibility_off,
-                            color: kBlackColor,
+                            color: appColors.onSurface,
                           ),
                         ),
                         validator: (String? value) {
