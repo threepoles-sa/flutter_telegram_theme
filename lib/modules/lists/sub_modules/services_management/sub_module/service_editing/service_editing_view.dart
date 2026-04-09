@@ -11,10 +11,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/core/services/image_compression_service.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
@@ -86,14 +86,13 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
     context: context,
   );
 
-  String _formatDurationValue(Duration? duration) {
-    return DateTimeHelper.formatDuration(
-      duration: duration,
-      defaultDuration: isNewService
-          ? const Duration(minutes: 30)
-          : (duration ?? Duration.zero),
-    );
-  }
+  String _formatDurationValue(Duration? duration) =>
+      DateTimeHelper.formatDuration(
+        duration: duration,
+        defaultDuration: isNewService
+            ? const Duration(minutes: 30)
+            : (duration ?? Duration.zero),
+      );
 
   void _resetFormAndState(BuildContext context) {
     formKey.currentState?.reset();
@@ -409,7 +408,6 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                         controller: nameController,
                                         textInputAction: TextInputAction.next,
                                         enabled: !state.requestStatus.isLoading,
-                                        autofocus: true,
                                         style: textTheme.titleMedium?.copyWith(
                                           fontWeight: FontWeight.w400,
                                         ),
