@@ -99,6 +99,19 @@ class InvoiceHelper {
           .then((ByteData d) => d.buffer.asUint8List()),
     ]);
 
+    // Log loaded asset sizes to help debug heavy payloads
+    try {
+      logger.i(
+        'Loaded PDF assets: footerLogo=${(assets[0] as Uint8List).length} bytes, '
+        'font=${(assets[1] as Uint8List).length} bytes, '
+        'fontBold=${(assets[2] as Uint8List).length} bytes, '
+        'fontExtraBold=${(assets[3] as Uint8List).length} bytes, '
+        'sarIconLoaded=${sarIconSvg != null}',
+      );
+    } catch (_) {
+      // ignore logging errors
+    }
+
     return _InvoicePdfAssets(
       footerLogoBytes: assets[0] as Uint8List,
       fontBytes: assets[1] as Uint8List,
@@ -106,6 +119,30 @@ class InvoiceHelper {
       fontExtraBoldBytes: assets[3] as Uint8List,
       sarIconSvg: sarIconSvg,
     );
+  }
+
+  /// Estimate the approximate byte-size of a payload map to aid debugging.
+  static int _estimatePayloadByteSize(Map<String, dynamic> payload) {
+    int total = 0;
+    payload.forEach((_, dynamic value) {
+      if (value == null) return;
+      if (value is Uint8List) {
+        total += value.length;
+      } else if (value is List<int>) {
+        total += value.length;
+      } else if (value is ByteData) {
+        total += value.lengthInBytes;
+      } else if (value is String) {
+        total += value.length;
+      } else {
+        try {
+          total += jsonEncode(value).length;
+        } catch (_) {
+          // ignore
+        }
+      }
+    });
+    return total;
   }
 
   final pw.ImageProvider? salonImage;
@@ -193,6 +230,10 @@ class InvoiceHelper {
     // Load cached PDF assets and resolve the salon image concurrently.
     // flutterImageProvider and _loadImageBytes work on the same source but
     // produce different representations; both are I/O-bound and independent.
+    final bool assetsCachedBefore = _cachedAssets != null;
+    logger.i(
+      'InvoiceHelper.init start: reservation=${invoiceData.reservation.id} salonImageProvided=${salonImage != null} assetsCachedBefore=$assetsCachedBefore',
+    );
     final (
       _InvoicePdfAssets assets,
       pw.ImageProvider? imageProvider,
@@ -222,6 +263,12 @@ class InvoiceHelper {
       font: mainFont,
       fontSize: 6,
     );
+
+    try {
+      logger.i(
+        'InvoiceHelper.init fonts built: main=${assets.fontBytes.length} bold=${assets.fontBoldBytes.length} extra=${assets.fontExtraBoldBytes.length} salonBytes=${salonBytes?.length ?? 0}',
+      );
+    } catch (_) {}
 
     return InvoiceHelper._(
       salonImage: imageProvider,
@@ -304,7 +351,9 @@ class InvoiceHelper {
     final Uri? uri = Uri.tryParse(source);
     if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
       try {
-        final ByteData data = await NetworkAssetBundle(uri).load(source);
+        final ByteData data = await NetworkAssetBundle(
+          uri,
+        ).load(source).timeout(const Duration(seconds: 15));
         return data.buffer.asUint8List();
       } catch (_) {
         return null;
@@ -399,6 +448,9 @@ class InvoiceHelper {
     InvoiceTemplate? template,
     bool printDirectly = false,
   }) async {
+    logger.i(
+      'buildPdfReservationInvoice start: reservation=${invoiceData.reservation.id} template=${template?.id ?? 'none'} printDirectly=$printDirectly',
+    );
     if (template != null) {
       // Resolve both logo sources concurrently — they are independent fetches.
       final (
@@ -430,6 +482,11 @@ class InvoiceHelper {
           sarIconSvg: sarIconSvg,
         );
 
+        final int payloadSize = _estimatePayloadByteSize(payload);
+        logger.i(
+          'Prepared dynamic template payload (template=${template.id}) size=${payloadSize} bytes',
+        );
+
         try {
           pdfBytes = await _buildReservationInvoiceInIsolate(payload);
         } catch (error, stackTrace) {
@@ -446,6 +503,10 @@ class InvoiceHelper {
           );
         }
       }
+
+      logger.i(
+        'buildPdfReservationInvoice finished (template=${template.id}) output=${pdfBytes.length} bytes',
+      );
 
       if (printDirectly) {
         await Printing.layoutPdf(
@@ -473,6 +534,8 @@ class InvoiceHelper {
     if (kIsWeb) {
       pdfBytes = await _buildReservationInvoicePdfBytes(payload);
     } else {
+      final int payloadSize = _estimatePayloadByteSize(payload);
+      logger.i('Prepared static A4 payload size=${payloadSize} bytes');
       try {
         pdfBytes = await _buildReservationInvoiceInIsolate(payload);
       } catch (error, stackTrace) {
@@ -482,6 +545,9 @@ class InvoiceHelper {
         );
         pdfBytes = await _buildReservationInvoicePdfBytes(payload);
       }
+      logger.i(
+        'buildPdfReservationInvoice finished (A4) output=${pdfBytes.length} bytes',
+      );
     }
 
     if (printDirectly) {
@@ -499,6 +565,14 @@ class InvoiceHelper {
   ) async {
     final ReceivePort port = ReceivePort('InvoicePdfPort-${const Uuid().v4()}');
     FlutterIsolate? isolate;
+    final int payloadSize = _estimatePayloadByteSize(payload);
+    final String reservationId =
+        (payload['reservation_id'] ?? payload['reservationId'] ?? '')
+            .toString();
+    logger.i(
+      'Spawning FlutterIsolate for invoice (reservation=$reservationId, payloadBytes=$payloadSize)',
+    );
+    final Stopwatch sw = Stopwatch()..start();
     try {
       final Map<String, dynamic> message = <String, dynamic>{
         ...payload,
@@ -509,21 +583,37 @@ class InvoiceHelper {
         message,
       );
       final dynamic result = await port.first.timeout(
-        const Duration(seconds: 60),
+        const Duration(seconds: 90),
         onTimeout: () => <String, String>{
           'error': 'Invoice PDF generation timed out',
         },
       );
+      sw.stop();
       if (result is Uint8List) {
+        logger.i(
+          'Isolate finished (reservation=$reservationId) in ${sw.elapsedMilliseconds}ms, outputBytes=${result.length}',
+        );
         return result;
       }
       if (result is Map && result['error'] != null) {
+        logger.e(
+          'Isolate returned error for reservation=$reservationId: ${result['error']}',
+        );
         throw Exception(result['error']);
       }
+      logger.e(
+        'Isolate returned unexpected result for reservation=$reservationId: $result',
+      );
       throw Exception('Failed to generate invoice PDF in isolate');
     } finally {
-      port.close();
-      isolate?.kill();
+      try {
+        port.close();
+      } catch (_) {}
+      try {
+        isolate?.kill();
+      } catch (e, st) {
+        logger.w('Failed to kill isolate: $e', error: e, stackTrace: st);
+      }
     }
   }
 
@@ -544,6 +634,11 @@ class InvoiceHelper {
       'InvoicePdfGenerationPort-${const Uuid().v4()}',
     );
     FlutterIsolate? isolate;
+    final int payloadSize = _estimatePayloadByteSize(payload);
+    logger.i(
+      'Spawning FlutterIsolate (from payload entry) payloadBytes=$payloadSize salonLogoUrl=${salonLogoUrl ?? 'none'}',
+    );
+    final Stopwatch sw = Stopwatch()..start();
     try {
       final Map<String, dynamic> message = <String, dynamic>{
         'sendPort': port.sendPort,
@@ -555,21 +650,37 @@ class InvoiceHelper {
         message,
       );
       final dynamic result = await port.first.timeout(
-        const Duration(seconds: 60),
+        const Duration(seconds: 90),
         onTimeout: () => <String, String>{
           'error': 'Invoice PDF generation timed out',
         },
       );
+      sw.stop();
       if (result is Uint8List) {
+        logger.i(
+          'Payload isolate finished in ${sw.elapsedMilliseconds}ms outputBytes=${result.length}',
+        );
         return result;
       }
       if (result is Map && result['error'] != null) {
+        logger.e('Payload isolate returned error: ${result['error']}');
         throw Exception(result['error']);
       }
+      logger.e('Payload isolate returned unexpected result: $result');
       throw Exception('Failed to generate invoice PDF in isolate');
     } finally {
-      port.close();
-      isolate?.kill();
+      try {
+        port.close();
+      } catch (_) {}
+      try {
+        isolate?.kill();
+      } catch (e, st) {
+        logger.w(
+          'Failed to kill payload isolate: $e',
+          error: e,
+          stackTrace: st,
+        );
+      }
     }
   }
 
@@ -577,12 +688,19 @@ class InvoiceHelper {
     Uint8List pdfBytes, {
     double dpi = 72,
   }) async {
-    await for (final PdfRaster page in Printing.raster(
-      pdfBytes,
-      pages: const <int>[0],
-      dpi: dpi,
-    )) {
-      return page.toPng();
+    logger.i('rasterizeFirstPage start: pdfBytes=${pdfBytes.length} dpi=$dpi');
+    try {
+      await for (final PdfRaster page in Printing.raster(
+        pdfBytes,
+        pages: const <int>[0],
+        dpi: dpi,
+      )) {
+        final Uint8List png = await page.toPng();
+        logger.i('rasterizeFirstPage produced pngBytes=${png.length}');
+        return png;
+      }
+    } catch (e, st) {
+      logger.w('rasterizeFirstPage failed: $e', error: e, stackTrace: st);
     }
 
     return null;
