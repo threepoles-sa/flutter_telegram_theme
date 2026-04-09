@@ -136,7 +136,7 @@ dependencies:
   external_app_launcher: ^4.0.3
   circular_theme_reveal:
     git:
-      url: https://github.com/ahmedzayan7920/flutter_telegram_theme.git
+      url: https://github.com/threepoles-sa/flutter_telegram_theme.git
       ref: fix-release-mode-snapshot-check
 
   # Networking Libraries
