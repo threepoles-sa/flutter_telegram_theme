@@ -101,8 +101,14 @@ extension ServicesListX on List<Service> {
 
       if (matchingService != null) {
         final double price = orderItem.total ?? matchingService.price;
+        final String? imgUrl =
+            matchingService.imgUrl ??
+            catalogService?.imgUrl ??
+            fallbackService?.imgUrl;
 
-        matchedServices.add(matchingService.copyWith(price: price));
+        matchedServices.add(
+          matchingService.copyWith(price: price, imgUrl: imgUrl),
+        );
         continue;
       }
 

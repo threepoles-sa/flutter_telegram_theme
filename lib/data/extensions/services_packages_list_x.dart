@@ -101,8 +101,14 @@ extension ServicesPackagesX on List<ServicesPackage> {
 
       if (matchingPackage != null) {
         final double price = orderItem.total ?? matchingPackage.price;
+        final String? imgUrl =
+            matchingPackage.imgUrl ??
+            catalogPackage?.imgUrl ??
+            fallbackPackage?.imgUrl;
 
-        matchedPackages.add(matchingPackage.copyWith(price: price));
+        matchedPackages.add(
+          matchingPackage.copyWith(price: price, imgUrl: imgUrl),
+        );
         continue;
       }
 
