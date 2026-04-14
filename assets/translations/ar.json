@@ -510,7 +510,7 @@
   "deleted": "محذوف",
   "delete_service_confirmation": "حذف هذه الخدمة؟",
   "delete_package_confirmation": "حذف هذه الباقة؟",
-  "delete_service_warning": "هل أنت متأكد من أنك تريد حذف هذه الخدمة؟",
+  "delete_service_warning": "هل أنت متأكد أنك تريد حذف هذه الخدمة؟ سيتم أيضًا حذف أي باقة تتضمنها.",
   "delete_package_warning": "هل أنت متأكد من أنك تريد حذف هذه الباقة؟",
   "package_successfully_deleted": "تم حذف الباقة بنجاح",
   "service_successfully_deleted": "تم حذف الخدمة بنجاح",

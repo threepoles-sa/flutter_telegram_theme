@@ -509,7 +509,7 @@
   "yes_im_sure": "Evet, eminim",
   "delete": "Sil",
   "deleted": "Silindi",
-  "delete_service_warning": "Bu hizmeti silmek istediğinizden emin misiniz?",
+  "delete_service_warning": "Bu hizmeti silmek istediğinizden emin misiniz? Bu hizmeti içeren tüm paketler de silinecektir.",
   "delete_package_warning": "Bu paketi silmek istediğinizden emin misiniz?",
   "package_successfully_deleted": "Paket başarıyla silindi",
   "service_successfully_deleted": "Hizmet başarıyla silindi",

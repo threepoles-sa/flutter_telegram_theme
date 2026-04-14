@@ -509,7 +509,7 @@
   "yes_im_sure": "Oui, je suis sûr",
   "delete": "Supprimer",
   "deleted": "Supprimé",
-  "delete_service_warning": "Êtes-vous sûr de vouloir supprimer ce service ?",
+  "delete_service_warning": "Êtes-vous sûr de vouloir supprimer ce service ? Tout forfait qui l'inclut sera également supprimé.",
   "delete_package_warning": "Êtes-vous sûr de vouloir supprimer ce forfait ?",
   "package_successfully_deleted": "Forfait supprimé avec succès",
   "service_successfully_deleted": "Service supprimé avec succès",

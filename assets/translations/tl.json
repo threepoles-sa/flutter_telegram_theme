@@ -510,7 +510,7 @@
   "yes_im_sure": "Oo, sigurado ako",
   "delete": "Tanggalin",
   "deleted": "Tinanggal",
-  "delete_service_warning": "Sigurado ka bang gusto mong tanggalin ang serbisyong ito?",
+  "delete_service_warning": "Sigurado ka bang gusto mong tanggalin ang serbisyong ito? Tatanggalin din ang anumang package na naglalaman nito.",
   "delete_package_warning": "Sigurado ka bang gusto mong tanggalin ang package na ito?",
   "package_successfully_deleted": "Matagumpay na natanggal ang package",
   "service_successfully_deleted": "Matagumpay na natanggal ang serbisyo",

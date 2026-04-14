@@ -509,7 +509,7 @@
   "yes_im_sure": "ہاں، مجھے یقین ہے",
   "delete": "حذف کریں",
   "deleted": "حذف شدہ",
-  "delete_service_warning": "کیا آپ واقعی اس سروس کو حذف کرنا چاہتے ہیں؟",
+  "delete_service_warning": "کیا آپ واقعی اس سروس کو حذف کرنا چاہتے ہیں؟ اس میں شامل کوئی بھی پیکیج بھی حذف کر دیا جائے گا۔",
   "delete_package_warning": "کیا آپ واقعی اس پیکیج کو حذف کرنا چاہتے ہیں؟",
   "package_successfully_deleted": "پیکیج کامیابی سے حذف ہو گیا۔",
   "service_successfully_deleted": "سروس کامیابی سے حذف ہو گئی۔",

@@ -509,7 +509,7 @@
   "yes_im_sure": "Oo, sigurado ko",
   "delete": "Papasa",
   "deleted": "Napapas",
-  "delete_service_warning": "Sigurado ka bang papason kini nga serbisyo?",
+  "delete_service_warning": "Sigurado ka bang gusto nimo papason kini nga serbisyo? Ang bisan unsang pakete nga naglakip niini mapapas usab.",
   "delete_package_warning": "Sigurado ka bang papason kini nga pakete?",
   "package_successfully_deleted": "Malampuson nga napapas ang pakete",
   "service_successfully_deleted": "Malampuson nga napapas ang serbisyo",

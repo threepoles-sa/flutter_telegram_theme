@@ -589,13 +589,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       elevation: 0,
       leadingHeight: 80,
       trailingMargin: 0,
-      imageWidget: CircleAvatar(
-        radius: 24,
-        backgroundColor: context.appColors.surfaceContainerHigh,
-        backgroundImage: service.imgUrl != null
-            ? CachedNetworkImageProvider(service.imgUrl ?? '')
-            : kServicePlaceholder.image,
-      ),
+      image: (service.imgUrl?.trim().isNotEmpty ?? false)
+          ? CachedNetworkImageProvider(service.imgUrl!.trim())
+          : kServicePlaceholder.image,
       title: Flexible(
         child: Row(
           spacing: 8,
