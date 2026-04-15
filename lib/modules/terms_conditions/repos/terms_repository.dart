@@ -12,11 +12,11 @@ class TermsRepository {
   TermsRepository({
     required LocalTermsDataSource localDataSource,
     required RemoteTermsDataSource remoteDataSource,
-  })  : _localDataSource = localDataSource,
-        _remoteDataSource = remoteDataSource;
+  }) : _localDataSource = localDataSource,
+       _remoteDataSource = remoteDataSource;
 
   Future<Either<ApiException, List<WidgetData>>>
-      fetchTermsAndConditionsItems() async {
+  fetchTermsAndConditionsItems() async {
     try {
       final bool isConnected = await ConnectivityHelper.instance.isConnected();
 
@@ -31,18 +31,23 @@ class TermsRepository {
   }
 
   Future<Either<ApiException, List<WidgetData>>> _fetchOnlineData() async {
-    final result = await _remoteDataSource.getTermsAndConditionsWidgets();
+    final Either<ApiException, List<WidgetData>> result =
+        await _remoteDataSource.getTermsAndConditionsWidgets();
 
     return result.fold(
-      (error) => Left<ApiException, List<WidgetData>>(error),
-      (widgets) async {
+      (ApiException error) {
+        if (error is NoInternetConnection || error is TimeoutException) {
+          return _fetchOfflineData();
+        }
+        return Left<ApiException, List<WidgetData>>(error);
+      },
+      (List<WidgetData> widgets) async {
         await _localDataSource.cacheTermsAndConditionsWidgets(widgets);
         return Right<ApiException, List<WidgetData>>(widgets);
       },
     );
   }
 
-  Future<Either<ApiException, List<WidgetData>>> _fetchOfflineData() {
-    return _localDataSource.getCachedTermsAndConditionsWidgets();
-  }
+  Future<Either<ApiException, List<WidgetData>>> _fetchOfflineData() =>
+      _localDataSource.getCachedTermsAndConditionsWidgets();
 }

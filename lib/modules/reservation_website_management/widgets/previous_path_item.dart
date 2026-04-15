@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
@@ -26,31 +25,34 @@ class PreviousPathItem extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        color: kOrangeColor100,
-        border: Border.all(color: kOrangeColor, width: 1),
+        color: context.appColors.warningContainer,
+        border: Border.all(color: context.appColors.warning, width: 1),
       ),
       child: Row(
         spacing: 6,
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          const Icon(Icons.history, color: kOrangeColor),
+          Icon(Icons.history, color: context.appColors.warning),
 
           Expanded(
-            child: RichText(
+            child: Text.rich(
               softWrap: true,
-              text: TextSpan(
+              TextSpan(
                 text: LocaleKeys.previous_path.tr(),
                 children: <InlineSpan>[
                   const TextSpan(text: ' :'),
                   TextSpan(
                     text: path,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: context.appTextStyles.bodyLarge.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
-                style: const TextStyle(color: kOrangeColor),
+                style: context.appTextStyles.bodyLarge.copyWith(
+                  color: context.appColors.warning,
+                ),
               ),
-              // style: const TextStyle(fontSize: 17, color: Colors.black87),
             ),
           ),
 
@@ -69,19 +71,27 @@ class PreviousPathItem extends StatelessWidget {
                       isLoading
                           ? LoadingAnimationWidget.fourRotatingDots(
                               size: 18,
-                              color: context.appTheme.primaryColor,
+                              color: context.appColors.primary,
                             )
-                          : const Icon(Icons.refresh, size: 18),
+                          : Icon(
+                              Icons.refresh,
+                              size: 18,
+                              color: context.appColors.onSurface,
+                            ),
                       Text(
                         LocaleKeys.recovery.tr(),
-                        style: const TextStyle(color: kBlackColor),
+                        style: context.appTextStyles.bodyLarge.copyWith(
+                          color: context.appColors.onSurface,
+                        ),
                       ),
                     ],
                   ),
 
                   Text(
                     LocaleKeys.expires_in_days.plural(remaining.inDays),
-                    style: const TextStyle(color: kOrangeColor),
+                    style: context.appTextStyles.bodyLarge.copyWith(
+                      color: context.appColors.warning,
+                    ),
                   ),
                 ],
               ),

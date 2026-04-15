@@ -19,6 +19,7 @@ import 'package:salon_template/modules/onboarding/presentation/screens/onboardin
 import 'package:salon_template/modules/setup_salon_complete/cubit/complete_account_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/one_signal_service.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/constants/shareek_event_tags.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -353,10 +354,11 @@ class OnboardingNavigationHandler {
                   ),
                   kHorizontalSpace,
                   Expanded(
-                    child: ElevatedButton(
-                      style: kElevatedOutlinedButtonTheme,
+                    child: IndicatorButton(
+                    isLoading: false,
+                      outlined: true,
                       onPressed: () => context.router.root.maybePop(),
-                      child: Text(LocaleKeys.cancel.tr()),
+                      text: (LocaleKeys.cancel.tr()),
                     ),
                   ),
                 ],

@@ -48,12 +48,14 @@ import 'package:salon_template/modules/new_reservation/widgets/service_list_tile
 import 'package:salon_template/modules/new_reservation/widgets/time_picker_section.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/payment_service.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/feature_toggle_card.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/payment_retry_bottom_sheet.dart';
 import 'package:salon_template/widgets/salon_timezone_notice.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
@@ -74,7 +76,6 @@ import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_role.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
-import 'package:sharik_app_core/widgets/indicator_button.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:super_animations/super_animations.dart';
@@ -228,7 +229,7 @@ class _NewReservationViewState extends State<NewReservationView>
     final Size size = context.mediaQuery.size;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(

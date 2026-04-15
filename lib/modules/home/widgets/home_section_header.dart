@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 class HomeSectionHeader extends StatelessWidget {
   final String title;
@@ -19,9 +19,7 @@ class HomeSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
-    final ColorScheme colors = theme.colorScheme;
+
 
     return Row(
       spacing: 8,
@@ -35,16 +33,16 @@ class HomeSectionHeader extends StatelessWidget {
           children: <Widget>[
             Text(
               title,
-              style: textTheme.headlineSmall?.copyWith(
+              style: context.appTextStyles.headlineSmall.copyWith(
                 fontWeight: FontWeight.normal,
-                color: colors.onSurface,
+                color: context.appColors.onSurface,
               ),
             ),
             if (description != null)
               Text(
                 description!,
-                style: textTheme.bodyLarge?.copyWith(
-                  color: kDarkWhiteColor500,
+                style: context.textTheme.bodyLarge?.copyWith(
+                  color: context.appColors.onSurfaceSecondary,
                 ),
               ),
           ],
@@ -56,7 +54,10 @@ class HomeSectionHeader extends StatelessWidget {
             onPressed: onAction,
             child: Text(
               actionText!,
-              style: TextStyle(fontSize: 16, color: colors.surfaceBright),
+                style: context.appTextStyles.titleMedium.copyWith(
+                  color: context.appColors.secondary,
+                ),
+
             ),
           ),
         if (children != null)

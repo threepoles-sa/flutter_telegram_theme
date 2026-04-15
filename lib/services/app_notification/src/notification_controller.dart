@@ -7,6 +7,7 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/notification_channels.dart';
+import 'package:open_filex/open_filex.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -90,6 +91,20 @@ final class NotificationController {
           );
         }
       }
+    }
+
+    // If notification payload contains a filePath, attempt to open it.
+    try {
+      final String? filePath = payload?['filePath'];
+      if (filePath != null && filePath.isNotEmpty) {
+        await OpenFilex.open(filePath);
+      }
+    } catch (e, s) {
+      logger.e(
+        'Failed to open file from notification payload',
+        error: e,
+        stackTrace: s,
+      );
     }
   }
 }

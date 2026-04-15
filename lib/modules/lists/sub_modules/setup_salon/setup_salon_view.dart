@@ -108,7 +108,7 @@ class SetupSalonView extends StatelessWidget {
     );
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.complete_your_data.tr()),

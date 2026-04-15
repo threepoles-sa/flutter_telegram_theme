@@ -98,7 +98,7 @@ class _NewContractViewState extends State<NewContractView> {
     final TextTheme textTheme = context.textTheme;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           leading: NavigationHelper.buildBackButton(context),
@@ -315,8 +315,8 @@ class _NewContractViewState extends State<NewContractView> {
                                                   color: kDarkWhiteColor500,
                                                 ),
                                               ),
-                                        labelWidget: RichText(
-                                          text: TextSpan(
+                                        labelWidget: Text.rich(
+                                          TextSpan(
                                             text: LocaleKeys.salary.tr(),
                                             style: textTheme.titleMedium
                                                 ?.copyWith(
@@ -351,9 +351,10 @@ class _NewContractViewState extends State<NewContractView> {
                                                       currency:
                                                           currency?.code ?? '',
                                                       value: null,
-                                                      currencyStyle: textTheme
-                                                          .headlineLarge
-                                                          ?.copyWith(
+                                                      currencyStyle: context
+                                                          .appTextStyles
+                                                          .button
+                                                          .copyWith(
                                                             color:
                                                                 kDarkWhiteColor500,
                                                           ),
@@ -424,8 +425,8 @@ class _NewContractViewState extends State<NewContractView> {
                                                   color: kDarkWhiteColor500,
                                                 ),
                                               ),
-                                        labelWidget: RichText(
-                                          text: TextSpan(
+                                        labelWidget: Text.rich(
+                                          TextSpan(
                                             text: LocaleKeys.percentage_only
                                                 .tr(),
                                             style: textTheme.titleMedium

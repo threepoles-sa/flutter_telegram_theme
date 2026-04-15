@@ -23,14 +23,18 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     required bool isActive,
     MultipartFile? image,
     String? serviceType,
+    String? description,
+    Duration? duration,
     double? price,
     Service? originalService,
   }) : super(
          ServiceEditingState(
            image: image,
            price: price,
+           duration: duration,
            isActive: isActive,
            name: serviceType,
+           description: description,
            originalService: originalService,
          ),
        );
@@ -38,6 +42,16 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   void setImage(MultipartFile? image) => emit(state.copyWith(image: image));
 
   void setServiceName(String name) => emit(state.copyWith(name: name));
+
+  void setDescription(String description) {
+    final String safe = description.length > 255
+        ? description.substring(0, 255)
+        : description;
+    emit(state.copyWith(description: safe));
+  }
+
+  void setDuration(Duration duration) =>
+      emit(state.copyWith(duration: duration));
 
   void setPrice(double price) => emit(state.copyWith(price: price));
 
@@ -52,8 +66,10 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
       const ServiceEditingState(
         image: null,
         price: null,
+        duration: Duration(minutes: 30),
         isActive: true,
         name: '',
+        description: '',
         originalService: null,
       ),
     );
@@ -64,6 +80,8 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     Service newService = Service(
       id: 'id',
       name: state.name ?? '',
+      description: state.description?.trim(),
+      duration: state.duration ?? const Duration(minutes: 30),
       price: state.price ?? 0,
       orderCount: 0,
       isActive: state.isActive,
@@ -117,6 +135,8 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     final Service newService = service.copyWith(
       name: state.name ?? '',
+      description: state.description?.trim(),
+      duration: state.duration,
       price: state.price ?? 0,
       isActive: state.isActive,
     );
@@ -125,6 +145,8 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
         .updateService(
           serviceId: service.id,
           name: newService.name,
+          description: newService.description,
+          duration: newService.duration,
           price: newService.price,
           isActive: newService.isActive,
           image: state.image,
@@ -143,6 +165,35 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
                 StaleKey.reservationManagement,
               ]);
               return Right<String, Service>(r);
+            },
+          ),
+        );
+  }
+
+  /// Delete service and return list of affected packages.
+  /// Returns backend message and package names if any, empty list if none.
+  Future<Either<String, DeleteServiceResult>> deleteService({
+    required Service service,
+  }) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    return _servicesRepository
+        .deleteService(int.parse(service.id))
+        .then(
+          (Either<ApiException, DeleteServiceResult> value) => value.fold(
+            (ApiException l) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              return Left<String, DeleteServiceResult>(l.message);
+            },
+            (DeleteServiceResult result) {
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+                StaleKey.services,
+                StaleKey.packages,
+                StaleKey.home,
+                StaleKey.reservationManagement,
+              ]);
+              return Right<String, DeleteServiceResult>(result);
             },
           ),
         );

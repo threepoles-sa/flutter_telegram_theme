@@ -14,6 +14,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 
 /// The [PurchaseCard] widget represents a purchase card of a purchased invoice.
 class PurchaseCard extends StatelessWidget {
@@ -47,22 +48,23 @@ class PurchaseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
+    final AppColors colors = context.appColors;
     const BorderRadius radius = BorderRadius.all(Radius.circular(12));
     final ElementStatus requestState = purchase.status;
     final DateTime boughtAt = purchase.boughtAt;
 
     // badge variables
-    Color badgeColor = kLightGreenColor;
+    Color badgeColor = colors.success;
     String badgeString = LocaleKeys.confirmed.tr();
 
     // Check the purchase status
     if (requestState.isCanceled) {
-      badgeColor = kRed300;
+      badgeColor = colors.error;
       badgeString = LocaleKeys.cancelled.tr();
     }
 
-    const TextStyle productsTextStyle = TextStyle(
-      color: kDarkWhiteColor500,
+    final TextStyle productsTextStyle = TextStyle(
+      color: colors.onSurfaceSecondary,
       fontSize: 11,
       fontWeight: FontWeight.normal,
     );
@@ -70,15 +72,15 @@ class PurchaseCard extends StatelessWidget {
     final Widget separator = Container(
       width: 2,
       height: 20,
-      color: kWhiteColor,
+      color: colors.outlineVariant,
     );
 
     return GestureDetector(
       onTap: onTap ?? () {},
       child: Container(
         padding: const EdgeInsets.all(18),
-        decoration: const BoxDecoration(
-          color: kWhiteColor,
+        decoration: BoxDecoration(
+          color: colors.surface,
           borderRadius: radius,
         ),
         foregroundDecoration: BoxDecoration(
@@ -87,8 +89,8 @@ class PurchaseCard extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: isSelected
-                  ? <Color>[kPrimaryColor, kPrimaryColor]
-                  : <Color>[kPrimaryColor, kPrimaryColor200],
+                  ? <Color>[colors.primary, colors.primary]
+                  : <Color>[colors.outline, colors.outlineVariant],
             ),
             width: isSelected ? 2 : 1,
           ),
@@ -112,9 +114,9 @@ class PurchaseCard extends StatelessWidget {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: kPrimaryColorAlt,
+                      color: colors.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: kPrimaryColorAlt, width: 1),
+                      border: Border.all(color: colors.surfaceContainerHigh, width: 1),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -211,13 +213,13 @@ class PurchaseCard extends StatelessWidget {
               spacing: 12,
               children: <Widget>[
                 // Supplier Avatar
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 18,
-                  backgroundColor: kWhiteColor100,
+                  backgroundColor: colors.surfaceContainerHigh,
                   child: Icon(
                     Icons.store_outlined,
                     size: 18,
-                    color: kPrimaryColor,
+                    color: colors.primary,
                   ),
                 ),
 
@@ -255,7 +257,7 @@ class PurchaseCard extends StatelessWidget {
                 // User image
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: kWhiteColor100,
+                  backgroundColor: colors.surfaceContainerHigh,
                   backgroundImage: user.imgUrl.isBlank
                       ? kPersonPlaceholder.image
                       : CachedNetworkImageProvider(user.imgUrl!),
@@ -272,7 +274,7 @@ class PurchaseCard extends StatelessWidget {
     if (purchase.supplier == null) {
       return Text(
         LocaleKeys.no_supplier_data.tr(),
-        style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor400),
+        style: textTheme.bodyMedium?.copyWith(color: context.appColors.onSurfaceTertiary),
       );
     }
 
@@ -283,7 +285,7 @@ class PurchaseCard extends StatelessWidget {
         if (purchase.supplier!.phoneNumber.isNotBlank)
           Text(
             purchase.supplier!.fullPhoneNumber.formatPhoneNumber,
-            style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor400),
+            style: textTheme.bodyMedium?.copyWith(color: context.appColors.onSurfaceTertiary),
             textDirection: TextDirection.ltr,
           ),
       ],
@@ -305,7 +307,7 @@ class PurchaseCard extends StatelessWidget {
                 (Product product) => Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: kWhiteColor100,
+                    color: context.appColors.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Center(
@@ -321,7 +323,7 @@ class PurchaseCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(50),
-              border: Border.all(color: kWhiteColor100, width: 1),
+              border: Border.all(color: context.appColors.surfaceContainerHigh, width: 1),
             ),
             child: Text('+$remainingItemCount', style: productsTextStyle),
           ),
@@ -333,7 +335,7 @@ class PurchaseCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(50),
-        border: Border.all(color: kWhiteColor100, width: 1),
+        border: Border.all(color: context.appColors.surfaceContainerHigh, width: 1),
       ),
       child: Text(LocaleKeys.no_products_added.tr(), style: productsTextStyle),
     );

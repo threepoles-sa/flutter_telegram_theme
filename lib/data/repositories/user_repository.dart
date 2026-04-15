@@ -384,7 +384,9 @@ class UserRepository extends AbstractRepository {
       } else {
         final Response<Map<String, dynamic>> result = await apiBaseHelper.get(
           endpoint: Endpoints.me,
-          headers: salonId != null ? {'X-Salon-Id': salonId} : null,
+          headers: salonId != null
+              ? <String, dynamic>{'X-Salon-Id': salonId}
+              : null,
         );
 
         logger.i('Get current user response: ${result.data}');
@@ -486,6 +488,17 @@ class UserRepository extends AbstractRepository {
       }
     } on ApiException catch (error) {
       logger.e('Error: $error');
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, Tuple2<Salon?, User>> cachedData =
+            await _localUserDataSource.getCachedUserData();
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, Tuple2<Salon?, User>>(error),
+          (Tuple2<Salon?, User> cached) =>
+              Right<ApiException, Tuple2<Salon?, User>>(cached),
+        );
+      }
+
       return Left<ApiException, Tuple2<Salon?, User>>(error);
     } catch (error, stackTrace) {
       logger.e('Error: $error', error: error, stackTrace: stackTrace);
@@ -628,6 +641,19 @@ class UserRepository extends AbstractRepository {
       );
     } on ApiException catch (error, stackTrace) {
       logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, List<User>> cachedData =
+            await _localUserDataSource.getCachedFilteredUsers(
+              statuses: statuses,
+              roles: roles,
+            );
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, List<User>>(error),
+          (List<User> cached) => Right<ApiException, List<User>>(cached),
+        );
+      }
+
       return Left<ApiException, List<User>>(error);
     } catch (error, stackTrace) {
       logger.e('Error', error: error, stackTrace: stackTrace);
@@ -1285,6 +1311,35 @@ class UserRepository extends AbstractRepository {
       return Right<ApiException, QueryList<Contract>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
       logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, QueryList<Contract>> cachedResult =
+            await _localUserDataSource.getCachedContracts(
+              userId: userId ?? 'all',
+            );
+
+        return cachedResult.fold(
+          (ApiException _) => Left<ApiException, QueryList<Contract>>(error),
+          (QueryList<Contract> contracts) {
+            if (pickedDateRange?.startDate != null &&
+                pickedDateRange?.endDate != null) {
+              final List<Contract> filteredContracts = contracts.data
+                  .filterByDate(
+                    pickedDateRange?.startDate,
+                    pickedDateRange?.endDate,
+                  );
+              final QueryList<Contract> filteredQueryList = contracts.copyWith(
+                data: filteredContracts,
+              );
+              return Right<ApiException, QueryList<Contract>>(
+                filteredQueryList,
+              );
+            }
+            return Right<ApiException, QueryList<Contract>>(contracts);
+          },
+        );
+      }
+
       return Left<ApiException, QueryList<Contract>>(error);
     } catch (error, stackTrace) {
       logger.e(
@@ -1381,6 +1436,34 @@ class UserRepository extends AbstractRepository {
       return Right<ApiException, QueryList<Incentive>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
       logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, QueryList<Incentive>> cachedResult =
+            await _localUserDataSource.getCachedIncentives(
+              userId: userId ?? 'all',
+            );
+
+        return cachedResult.fold(
+          (ApiException _) => Left<ApiException, QueryList<Incentive>>(error),
+          (QueryList<Incentive> incentives) {
+            if (pickedDateRange?.startDate != null &&
+                pickedDateRange?.endDate != null) {
+              final List<Incentive> filteredIncentives = incentives.data
+                  .filterByDate(
+                    pickedDateRange?.startDate,
+                    pickedDateRange?.endDate,
+                  );
+              final QueryList<Incentive> filteredQueryList = incentives
+                  .copyWith(data: filteredIncentives);
+              return Right<ApiException, QueryList<Incentive>>(
+                filteredQueryList,
+              );
+            }
+            return Right<ApiException, QueryList<Incentive>>(incentives);
+          },
+        );
+      }
+
       return Left<ApiException, QueryList<Incentive>>(error);
     } catch (error, stackTrace) {
       logger.e('Error', error: error, stackTrace: stackTrace);

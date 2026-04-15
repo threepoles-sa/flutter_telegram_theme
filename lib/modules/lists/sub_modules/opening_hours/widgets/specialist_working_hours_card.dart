@@ -162,13 +162,18 @@ class _SpecialistWorkingHoursCardState
     // Different visual styles based on whether specialist has custom hours
     final List<Color> borderColors = hasCustomHours
         ? (_isExpanded
-              ? <Color>[kPrimaryColor, kPrimaryColor200]
-              : <Color>[kPrimaryColor200, kPrimaryColor200])
-        : <Color>[kWhiteColor200, kWhiteColor200];
+              ? <Color>[
+                  context.appColors.primary,
+                  context.appColors.primaryOutline,
+                ]
+              : <Color>[
+                  context.appColors.primaryOutline,
+                  context.appColors.primaryOutline,
+                ])
+        : <Color>[context.appColors.outline, context.appColors.outline];
 
-    final Color? backgroundColor = hasCustomHours
-        ? kWhiteColor
-        : kWhiteColor100;
+    // Always use white background (surface) for all cards
+    final Color backgroundColor = context.appColors.surface;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -205,7 +210,7 @@ class _SpecialistWorkingHoursCardState
           title: _buildHeader(context, theme, textTheme),
           children: <Widget>[
             // Divider
-            const Divider(color: kWhiteColor200, height: 1),
+            Divider(color: context.appColors.outline, height: 1),
             const SizedBox(height: 12),
 
             // Week days list (includes excluded salon shifts rendered inline)
@@ -228,7 +233,7 @@ class _SpecialistWorkingHoursCardState
         children: <Widget>[
           CircleAvatar(
             radius: 24,
-            backgroundColor: kWhiteColor100,
+            backgroundColor: context.appColors.surfaceContainer,
             backgroundImage: widget.specialist.imgUrl.isBlank
                 ? kPersonPlaceholder.image
                 : CachedNetworkImageProvider(widget.specialist.imgUrl!),
@@ -242,9 +247,14 @@ class _SpecialistWorkingHoursCardState
               width: 14,
               height: 14,
               decoration: ShapeDecoration(
-                color: widget.specialist.isActivated ? kGreenColor : kGrayColor,
-                shape: const OvalBorder(
-                  side: BorderSide(width: 2, color: kWhiteColor),
+                color: widget.specialist.isActivated
+                    ? context.appColors.statusSuccess
+                    : context.appColors.unselectedIndicatorColor,
+                shape: OvalBorder(
+                  side: BorderSide(
+                    width: 2,
+                    color: context.appColors.surfaceContainerLowest,
+                  ),
                 ),
               ),
             ),
@@ -337,8 +347,12 @@ class _SpecialistWorkingHoursCardState
           // store expansion state without forcing a parent rebuild
           _dayExpanded[dayIndex] = expanded;
         },
-        expendedBorderColor: hasError ? kRedColor : kPrimaryColor,
-        collapsedBorderColor: hasError ? kRedColor : kWhiteColor200,
+        expendedBorderColor: hasError
+            ? context.appColors.error
+            : context.appColors.primary,
+        collapsedBorderColor: hasError
+            ? context.appColors.error
+            : context.appColors.outline,
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         expandedAlignment: context.isRtl
             ? Alignment.centerRight
@@ -370,10 +384,10 @@ class _SpecialistWorkingHoursCardState
                             });
                             widget.onResetDayToSalonDefaults?.call(dayIndex);
                           },
-                    icon: const FaIcon(
+                    icon: FaIcon(
                       FontAwesomeIcons.clockRotateLeft,
                       size: 18,
-                      color: kPrimaryColor,
+                      color: context.appColors.primary,
                     ),
                   ),
 
@@ -507,10 +521,10 @@ class _SpecialistWorkingHoursCardState
                     disableActions ? null : widget.onAddPeriod?.call(dayIndex),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: RichText(
-                    text: TextSpan(
+                  child: Text.rich(
+                    TextSpan(
                       style: textTheme.titleMedium?.copyWith(
-                        color: kPrimaryColor,
+                        color: context.appColors.primary,
                         fontWeight: FontWeight.w400,
                       ),
                       children: <InlineSpan>[
@@ -553,13 +567,15 @@ class _SpecialistWorkingHoursCardState
                         .join(' . '),
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodyLarge?.copyWith(
-                      color: kDarkWhiteColor400,
+                      color: context.appColors.onSurfaceVariant,
                     ),
                   );
                 }())
         : Text(
             LocaleKeys.closed.tr(),
-            style: textTheme.bodyLarge?.copyWith(color: kRedColor),
+            style: textTheme.bodyLarge?.copyWith(
+              color: context.appColors.error,
+            ),
           );
 
     return Column(
@@ -590,7 +606,7 @@ class _SpecialistWorkingHoursCardState
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         border: Border.all(
-          color: hasError ? kRedColor : kTransparent,
+          color: hasError ? context.appColors.error : kTransparent,
           width: 1,
         ),
         borderRadius: BorderRadius.circular(8),
@@ -712,7 +728,9 @@ class _SpecialistWorkingHoursCardState
                 isExcluded
                     ? FontAwesomeIcons.arrowRotateLeft
                     : FontAwesomeIcons.trashCan,
-                color: isExcluded ? kPrimaryColor : kRedColor,
+                color: isExcluded
+                    ? context.appColors.primary
+                    : context.appColors.error,
                 size: 20,
               ),
             ),

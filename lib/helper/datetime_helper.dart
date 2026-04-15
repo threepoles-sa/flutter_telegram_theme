@@ -16,6 +16,136 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 class DateTimeHelper {
   DateTimeHelper._();
 
+  static DateTime durationToDateTime(
+    Duration? duration, {
+    Duration defaultDuration = const Duration(minutes: 30),
+  }) {
+    final int totalMinutes = (duration ?? defaultDuration).inMinutes;
+    final int safeMinutes = totalMinutes < 0
+        ? defaultDuration.inMinutes
+        : totalMinutes;
+    final int normalizedMinutes =
+        safeMinutes % (Duration.hoursPerDay * Duration.minutesPerHour);
+
+    return DateTime(
+      2000,
+      1,
+      1,
+      normalizedMinutes ~/ Duration.minutesPerHour,
+      normalizedMinutes % Duration.minutesPerHour,
+    );
+  }
+
+  static Duration dateTimeToDuration(DateTime dateTime) =>
+      Duration(hours: dateTime.hour, minutes: dateTime.minute);
+
+  static String formatDuration({
+    required Duration? duration,
+    Duration defaultDuration = const Duration(minutes: 30),
+  }) {
+    final Duration effectiveDuration = duration ?? defaultDuration;
+    final int totalMinutes = effectiveDuration.inMinutes < 0
+        ? defaultDuration.inMinutes
+        : effectiveDuration.inMinutes;
+    final int normalizedMinutes =
+        totalMinutes % (Duration.hoursPerDay * Duration.minutesPerHour);
+    final int hours = normalizedMinutes ~/ Duration.minutesPerHour;
+    final int minutes = normalizedMinutes % Duration.minutesPerHour;
+
+    return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}';
+  }
+
+  static Future<Duration?> durationDialogPicker({
+    required BuildContext context,
+    Duration minimumDuration = const Duration(minutes: 1),
+    Duration? initialDuration,
+    String? title,
+  }) async {
+    final TextTheme textTheme = context.textTheme;
+    Duration pickedDuration = initialDuration ?? const Duration(minutes: 30);
+    bool enableSaveButton = true;
+
+    return await CustomBottomSheet.show(
+      context,
+      height: 430,
+      title: title ?? LocaleKeys.duration.tr(),
+      widget: (BuildContext sheetContext) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter stater) => Column(
+          children: <Widget>[
+            Theme(
+              data: ThemeData(
+                cupertinoOverrideTheme: CupertinoThemeData(
+                  primaryColor: kPrimaryColor,
+                  brightness: Brightness.light,
+                  textTheme: CupertinoTextThemeData(
+                    textStyle: textTheme.titleLarge?.copyWith(color: kRedColor),
+                    dateTimePickerTextStyle: textTheme.titleLarge?.copyWith(
+                      color: kPrimaryColor,
+                      decorationColor: kPrimaryColor,
+                    ),
+                  ),
+                ),
+              ),
+              child: Localizations(
+                locale: kEnLocale,
+                delegates: const <LocalizationsDelegate<dynamic>>[
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                child: SizedBox(
+                  height: 300,
+                  child: ScrollConfiguration(
+                    behavior: kIsWeb
+                        ? const ScrollBehavior().copyWith(
+                            dragDevices: <PointerDeviceKind>{
+                              PointerDeviceKind.mouse,
+                            },
+                          )
+                        : const ScrollBehavior(),
+                    child: NotificationListener<ScrollNotification>(
+                      child: CupertinoDatePicker(
+                        initialDateTime: durationToDateTime(initialDuration),
+                        use24hFormat: true,
+                        mode: CupertinoDatePickerMode.time,
+                        onDateTimeChanged: (DateTime dateTime) {
+                          pickedDuration = dateTimeToDuration(dateTime);
+                        },
+                      ),
+                      onNotification: (ScrollNotification value) {
+                        stater(() {
+                          enableSaveButton =
+                              value is! ScrollUpdateNotification &&
+                              value is! ScrollStartNotification &&
+                              value is! OverscrollNotification;
+                        });
+                        return false;
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const Spacer(),
+            
+            ElevatedButton(
+              onPressed: () {
+                if(pickedDuration.inMinutes < minimumDuration.inMinutes) {
+                  context.showWarningSnackBar(message: LocaleKeys.duration_must_be_at_least_1_minute.tr());
+                  return;
+                }
+                enableSaveButton
+                  ? Navigator.of(context).pop(pickedDuration)
+                  : null;
+              },
+              child: Text(LocaleKeys.confirm.tr()),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Show dialog to pick date.
   static Future<DateTime?> timeDialogPicker({
     required BuildContext context,

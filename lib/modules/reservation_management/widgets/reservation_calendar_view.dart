@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:sharik_app_core/data/extensions/reservation_x.dart';
@@ -172,14 +173,15 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
   /// Build month and year header with horizontal scrollable months
   Widget _buildMonthHeader() {
     final TextTheme textTheme = context.textTheme;
+    final AppColors colors = context.appColors;
 
     return Container(
       key: _monthHeaderKey,
       decoration: BoxDecoration(
-        color: kWhiteColor,
+        color: colors.surface,
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: kBlackColor.withOpacity(0.05),
+            color: colors.shadow,
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -246,17 +248,17 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                                       vertical: 8,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: kPrimaryColor.withOpacity(0.1),
+                                      color: colors.primaryContainer,
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                        color: kPrimaryColor.withOpacity(0.3),
+                                        color: colors.primary.withOpacity(0.3),
                                         width: 1,
                                       ),
                                     ),
                                     child: Text(
                                       month.year.toString(),
                                       style: textTheme.titleMedium?.copyWith(
-                                        color: kPrimaryColor,
+                                        color: colors.primary,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -286,21 +288,21 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: isSelected
-                                            ? kPrimaryColor
+                                            ? colors.primary
                                             : isCurrentMonth
-                                            ? kPrimaryColor.withOpacity(0.1)
+                                            ? colors.primaryContainer
                                             : kTransparent,
                                         borderRadius: BorderRadius.circular(8),
                                         border: Border.all(
                                           color: isSelected || isCurrentMonth
-                                              ? kPrimaryColor
-                                              : kLighterGrayColor,
+                                              ? colors.primary
+                                              : colors.outlineVariant,
                                           width: isSelected ? 2 : 1,
                                         ),
                                         boxShadow: isSelected
                                             ? <BoxShadow>[
                                                 BoxShadow(
-                                                  color: kPrimaryColor
+                                                  color: colors.primary
                                                       .withOpacity(0.3),
                                                   blurRadius: 8,
                                                   offset: const Offset(0, 2),
@@ -316,10 +318,10 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                                         style:
                                             textTheme.titleSmall?.copyWith(
                                               color: isSelected
-                                                  ? kWhiteColor
+                                                  ? colors.onPrimary
                                                   : isCurrentMonth
-                                                  ? kPrimaryColor
-                                                  : kBlackColor,
+                                                  ? colors.primary
+                                                  : colors.onSurface,
                                               fontWeight:
                                                   isSelected || isCurrentMonth
                                                   ? FontWeight.bold
@@ -365,9 +367,9 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                             begin: Alignment.centerLeft,
                             end: Alignment.centerRight,
                             colors: <Color>[
-                              kWhiteColor.withOpacity(0.0),
-                              kWhiteColor.withOpacity(0.8),
-                              kWhiteColor,
+                              colors.surface.withOpacity(0.0),
+                              colors.surface.withOpacity(0.8),
+                              colors.surface,
                             ],
                             stops: const <double>[0.0, 0.3, 1.0],
                           ),
@@ -382,7 +384,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                             icon: const Icon(Icons.today, size: 16),
                             label: Text(LocaleKeys.back.tr()),
                             style: ElevatedButton.styleFrom(
-                              shadowColor: kPrimaryColor.withOpacity(0.4),
+                              shadowColor: colors.primary.withOpacity(0.4),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 16,
                                 vertical: 10,
@@ -435,7 +437,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                   child: Text(
                     weekdayName,
                     style: textTheme.titleSmall?.copyWith(
-                      color: kGrayColor500,
+                      color: context.appColors.onSurfaceTertiary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -497,7 +499,9 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
     List<Reservation> reservations,
     bool isToday,
     TextTheme textTheme,
-  ) => GestureDetector(
+  ) {
+    final AppColors colors = context.appColors;
+    return GestureDetector(
     onTap: reservations.isEmpty
         ? null
         : () => widget.onDayTap(date, reservations),
@@ -525,21 +529,21 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
         child: Container(
           margin: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: reservations.isEmpty ? kTransparent : kWhiteColor,
+            color: reservations.isEmpty ? kTransparent : colors.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: isToday
-                  ? kPrimaryColor
+                  ? colors.primary
                   : reservations.isEmpty
                   ? kTransparent
-                  : kLighterGrayColor,
+                  : colors.outlineVariant,
               width: isToday ? 2 : 1,
             ),
             boxShadow: reservations.isEmpty
                 ? null
                 : <BoxShadow>[
                     BoxShadow(
-                      color: kBlackColor.withOpacity(0.05),
+                      color: colors.shadow,
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -554,7 +558,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
                 date.day.toString(),
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                  color: reservations.isEmpty ? kGrayColor500 : kBlackColor,
+                  color: reservations.isEmpty ? colors.onSurfaceTertiary : colors.onSurface,
                 ),
               ),
 
@@ -573,6 +577,7 @@ class _ReservationCalendarViewState extends State<ReservationCalendarView> {
       ),
     ),
   );
+  }
 
   /// Build reservation status dots with counts
   List<Widget> _buildReservationDots(List<Reservation> reservations) {

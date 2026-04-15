@@ -1,8 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/text_direction_x.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
 
 extension BuildContextX on BuildContext {
   ThemeData get appTheme => Theme.of(this);
@@ -10,6 +12,10 @@ extension BuildContextX on BuildContext {
   TextTheme get textTheme => Theme.of(this).textTheme;
 
   MediaQueryData get mediaQuery => MediaQuery.of(this);
+
+  AppColors get appColors => Theme.of(this).extension<AppColors>()!;
+
+  AppTextStyles get appTextStyles => Theme.of(this).extension<AppTextStyles>()!;
 
   String get languageCode => Localizations.localeOf(this).languageCode;
 

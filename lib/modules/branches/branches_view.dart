@@ -215,10 +215,10 @@ class _BranchesViewState extends State<BranchesView> {
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
-                      boxShadow: const <BoxShadow>[
+                      boxShadow: <BoxShadow>[
                         BoxShadow(
-                          color: Color(0x26000000),
-                          offset: Offset(0, -4),
+                          color: context.appColors.shadow,
+                          offset: const Offset(0, -4),
                           blurRadius: 50,
                           spreadRadius: 0,
                         ),
@@ -264,7 +264,7 @@ class _BranchesViewState extends State<BranchesView> {
     final bool canPop = context.appRouter.canPop();
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.your_salons.tr()),
@@ -353,10 +353,10 @@ class _BranchesViewState extends State<BranchesView> {
                                 // Main title
                                 Text(
                                   LocaleKeys.invitation_request_message.tr(),
-                                  style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                                  style: context.appTextStyles.titleMedium
+                                      .copyWith(
+                                        color: context.appColors.onSurface,
+                                      ),
                                   textAlign: TextAlign.center,
                                 ),
 
@@ -398,9 +398,9 @@ class _BranchesViewState extends State<BranchesView> {
                                                 return effectiveSubtitle != null
                                                     ? Text(
                                                         effectiveSubtitle,
-                                                        style: const TextStyle(
-                                                          fontSize: 13,
-                                                        ),
+                                                        style: context
+                                                            .appTextStyles
+                                                            .labelMedium,
                                                       )
                                                     : kEmptyWidget;
                                               },
@@ -594,9 +594,12 @@ class _BranchesViewState extends State<BranchesView> {
                                   ),
                                   child: Text(
                                     text,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kDarkWhiteColor500,
-                                    ),
+                                    style: context.appTextStyles.titleMedium
+                                        .copyWith(
+                                          color: context
+                                              .appColors
+                                              .onSurfaceSecondary,
+                                        ),
                                   ),
                                 ),
                             dragText: LocaleKeys.pull_to_refresh.tr(),
@@ -651,6 +654,7 @@ class _BranchesViewState extends State<BranchesView> {
                                           AppStrings.mingCutInviteIcon,
                                           width: 20,
                                           height: 20,
+                                          color: context.appColors.onSurface,
                                         ),
                                       ),
                                       title: LocaleKeys.join_requests_received
@@ -800,9 +804,12 @@ class _BranchesViewState extends State<BranchesView> {
                                     ),
                                     child: Text(
                                       LocaleKeys.there_is_no_data.tr(),
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kDarkWhiteColor500,
-                                      ),
+                                      style: context.appTextStyles.titleMedium
+                                          .copyWith(
+                                            color: context
+                                                .appColors
+                                                .onSurfaceSecondary,
+                                          ),
                                     ),
                                   ),
                                 )

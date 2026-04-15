@@ -5,6 +5,9 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/subscription_badge.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
+import 'package:salon_template/themes/v2/app_text_styles.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/organization.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/widgets/avatar.dart';
@@ -42,6 +45,8 @@ class OrganizationCard extends StatelessWidget {
     final ThemeData theme = context.appTheme;
     final ColorScheme colorScheme = theme.colorScheme;
     final List<Salon> branches = organization.salons.toList();
+    final AppColors appColors = theme.extension<AppColors>()!;
+    final AppTextStyles appTextStyles = theme.extension<AppTextStyles>()!;
     final Salon? salon =
         organization.defaultSalon ??
         (branches.isNotEmpty ? branches.first : null);
@@ -53,9 +58,10 @@ class OrganizationCard extends StatelessWidget {
     return Skeletonizer(
       enabled: isLoading,
       child: Container(
-        // padding: const EdgeInsets.all(14),
-        decoration: kContainerDecoration.copyWith(
+        decoration: BoxDecoration(
+          borderRadius: kDefaultRadius,
           border: Border.all(color: colorScheme.primary.withValues(alpha: 30)),
+          color: appColors.surface,
         ),
         child: Column(
           children: <Widget>[
@@ -117,9 +123,8 @@ class OrganizationCard extends StatelessWidget {
                         alignment: Alignment.center,
                         child: Text(
                           LocaleKeys.salon_branches.tr(),
-                          style: TextStyle(
-                            fontSize: 17,
-                            color: colorScheme.surfaceBright,
+                          style: appTextStyles.titleMedium.copyWith(
+                            color: appColors.onSurface,
                           ),
                         ),
                       ),
@@ -146,7 +151,7 @@ class OrganizationCard extends StatelessWidget {
                               },
                             ),
                           ),
-                          const Divider(height: 1, color: kLighterGrayColor),
+                          Divider(height: 1, color: appColors.outlineVariant),
                         ],
                       ),
                     ),
@@ -158,9 +163,11 @@ class OrganizationCard extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-                        child: OutlinedButton(
-                          onPressed: onAddBranch,
-                          child: Text(LocaleKeys.add_branch.tr()),
+                        child: IndicatorButton(
+                          outlined: true,
+                          isLoading: false,
+                          onPressed: () {onAddBranch?.call();},
+                          text: LocaleKeys.add_branch.tr(),
                         ),
                       ),
                     ),
@@ -203,6 +210,8 @@ class _OrganizationRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = context.appTheme;
     final ColorScheme colorScheme = theme.colorScheme;
+    final AppColors appColors = theme.extension<AppColors>()!;
+    final AppTextStyles appTextStyles = theme.extension<AppTextStyles>()!;
 
     return Row(
       spacing: 12,
@@ -215,8 +224,8 @@ class _OrganizationRow extends StatelessWidget {
           border: hasSubscription ?? false
               ? Border.all(color: kOrangeColor200, width: 2)
               : null,
-          backgroundColor: kWhiteColor100,
-          placeholder: const Icon(Icons.storefront, color: kDarkWhiteColor),
+          backgroundColor: appColors.surfaceContainer,
+          placeholder: Icon(Icons.storefront, color: appColors.onSurface),
         ),
 
         Expanded(
@@ -235,7 +244,9 @@ class _OrganizationRow extends StatelessWidget {
                     child: Text(
                       salon?.name ?? '',
                       textAlign: TextAlign.start,
-                      style: const TextStyle(fontSize: 17),
+                      style: appTextStyles.titleMedium.copyWith(
+                    color: appColors.onSurface,
+                  ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -256,7 +267,9 @@ class _OrganizationRow extends StatelessWidget {
                   child: Text(
                     address,
                     textAlign: TextAlign.start,
-                    style: const TextStyle(fontSize: 10),
+                    style: appTextStyles.labelSmall.copyWith(
+                      color: appColors.onSurfaceSecondary,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -279,13 +292,29 @@ class _OrganizationRow extends StatelessWidget {
                   alignment: AlignmentDirectional.bottomEnd,
                   child: actionType == OrganizationRowAction.expand
                       ? Skeleton.ignore(
-                          child: OutlinedButton(
-                            onPressed: onSelect,
-                            style: OutlinedButton.styleFrom(
-                              // fixedSize: const Size.fromHeight(100),
-                              minimumSize: const Size(100, 36),
+                          child: ClipRRect(
+                            borderRadius: kDefaultRadius,
+                            child: Material(
+                              color: appColors.selectedCardBackground,
+                              child: InkWell(
+                                onTap: onSelect,
+                                overlayColor: WidgetStatePropertyAll(
+                                  appColors.onSelectedCard.withValues(alpha: 0.1),
+                                ),
+                                child: SizedBox(
+                                  width: 100,
+                                  height: 36,
+                                  child: Center(
+                                    child: Text(
+                                      LocaleKeys.enter.tr(),
+                                      style: appTextStyles.labelLarge.copyWith(
+                                        color: appColors.onSelectedCard,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
-                            child: Text(LocaleKeys.choose_branch.tr()),
                           ),
                         )
                       : isActiveBranch
@@ -300,37 +329,50 @@ class _OrganizationRow extends StatelessWidget {
                           ),
                           child: Text(
                             LocaleKeys.active.tr(),
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w500,
+                            style: appTextStyles.titleMedium.copyWith(
+                              color: appColors.onPrimaryContainer,
                             ),
                             textAlign: TextAlign.center,
                           ),
                         )
                       : Skeleton.ignore(
-                          child: ElevatedButton(
-                            onPressed: switchingBranchId != null
-                                ? null
-                                : onSelect,
-                            style: ElevatedButton.styleFrom(
-                              fixedSize: const Size(100, 36),
-                              minimumSize: const Size(100, 36),
-                            ),
-                            child: SuperAnimatedListSwitcher(
-                              currentIndex: switchingBranchId == salon?.id
-                                  ? 1
-                                  : 0,
-                              items: <Widget>[
-                                Text(
-                                  LocaleKeys.enter.tr(),
-                                  key: const ValueKey<int>(0),
+                          child: ClipRRect(
+                            borderRadius: kDefaultRadius,
+                            child: Material(
+                              color: switchingBranchId != null
+                                  ? appColors.selectedCardBackground.withValues(alpha: 0.5)
+                                  : appColors.selectedCardBackground,
+                              child: InkWell(
+                                onTap: switchingBranchId != null ? null : onSelect,
+                                overlayColor: WidgetStatePropertyAll(
+                                  appColors.onSelectedCard.withValues(alpha: 0.1),
                                 ),
-                                LoadingAnimationWidget.staggeredDotsWave(
-                                  key: const ValueKey<int>(1),
-                                  size: 26,
-                                  color: colorScheme.onSecondary,
+                                child: SizedBox(
+                                  width: 100,
+                                  height: 36,
+                                  child: Center(
+                                    child: SuperAnimatedListSwitcher(
+                                      currentIndex: switchingBranchId == salon?.id
+                                          ? 1
+                                          : 0,
+                                      items: <Widget>[
+                                        Text(
+                                          LocaleKeys.enter.tr(),
+                                          key: const ValueKey<int>(0),
+                                          style: appTextStyles.labelLarge.copyWith(
+                                            color: appColors.onSelectedCard,
+                                          ),
+                                        ),
+                                        LoadingAnimationWidget.staggeredDotsWave(
+                                          key: const ValueKey<int>(1),
+                                          size: 26,
+                                          color: appColors.onSelectedCard,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ),

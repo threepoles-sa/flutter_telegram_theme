@@ -10,10 +10,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_terminal_sdk/models/data/purchase_response.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
-import 'package:salon_template/core/refresh/stale_key.dart';
-import 'package:salon_template/core/refresh/refresh_manager.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/core/refresh/refresh_manager.dart';
+import 'package:salon_template/core/refresh/stale_key.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
@@ -21,7 +21,6 @@ import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -48,13 +47,13 @@ import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
@@ -128,8 +127,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         children: <Widget>[
           // Warning image.
           const Spacer(),
-          const Center(
-            child: Icon(Icons.error_outline, size: 80, color: kOrangeColor),
+          Center(
+            child: Icon(
+              Icons.error_outline,
+              size: 80,
+              color: context.appColors.warning,
+            ),
           ),
           const Spacer(),
 
@@ -138,7 +141,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
             LocaleKeys.are_you_sure_to_cancel_reservation.tr(),
             maxLines: 3,
             style: textTheme.headlineSmall?.copyWith(
-              color: kBlackColor,
+              color: context.appColors.onSurface,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -147,7 +150,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           // Note
           Text(
             LocaleKeys.cancel_reservation_note.tr(),
-            style: textTheme.titleMedium?.copyWith(color: kDarkWhiteColor400),
+            style: textTheme.titleMedium?.copyWith(
+              color: context.appColors.onSurfaceTertiary,
+            ),
             textAlign: TextAlign.start,
           ),
           const Spacer(),
@@ -198,15 +203,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
                   // Cancel button
                   Expanded(
-                    child: ElevatedButton(
-                      style: kElevatedOutlinedButtonTheme,
-                      child: Text(
-                        LocaleKeys.cancel.tr(),
-                        textAlign: TextAlign.center,
-                        style: kElevatedOutlinedButtonTheme.textStyle
-                            ?.resolve(WidgetState.values.toSet())
-                            ?.copyWith(color: kBlackColor),
-                      ),
+                    child: IndicatorButton(
+                      isLoading: false,
+                      outlined: true,
+                      text: LocaleKeys.cancel.tr(),
                       onPressed: () => sheetContext.appRouter.maybePop(),
                     ),
                   ),
@@ -589,13 +589,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
       elevation: 0,
       leadingHeight: 80,
       trailingMargin: 0,
-      imageWidget: CircleAvatar(
-        radius: 24,
-        backgroundColor: kWhiteColor200,
-        backgroundImage: service.imgUrl != null
-            ? CachedNetworkImageProvider(service.imgUrl ?? '')
-            : kServicePlaceholder.image,
-      ),
+      image: (service.imgUrl?.trim().isNotEmpty ?? false)
+          ? CachedNetworkImageProvider(service.imgUrl!.trim())
+          : kServicePlaceholder.image,
       title: Flexible(
         child: Row(
           spacing: 8,
@@ -629,7 +625,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         currency: currency,
         value: service.price,
         valueStyle: textTheme.titleMedium?.copyWith(
-          color: kDarkWhiteColor400,
+          color: context.appColors.onSurfaceTertiary,
           fontWeight: FontWeight.w400,
         ),
       ),
@@ -644,7 +640,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     final StackRouter appRouter = context.appRouter;
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: MultiBlocProvider(
         // KEY: Force rebuild when ID changes to reinitialize the cubit
         key: ValueKey<String>(widget.id),
@@ -658,11 +654,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                     apiBaseHelper: apiBaseHelper,
                   ),
                   UserRepository(
-                    salonId: appServices.salon?.id,
-                    userId: appServices.user?.id,
-                    apiBaseHelper: apiBaseHelper,
-                  ),
-                  ServicesRepository(
                     salonId: appServices.salon?.id,
                     userId: appServices.user?.id,
                     apiBaseHelper: apiBaseHelper,
@@ -746,24 +737,29 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     );
                                   }
                                 },
-                                child: RichText(
-                                  text: TextSpan(
+                                child: Text.rich(
+                                  TextSpan(
                                     children: <InlineSpan>[
-                                      const WidgetSpan(
+                                      WidgetSpan(
                                         child: Padding(
-                                          padding: EdgeInsetsDirectional.only(
-                                            end: 8.0,
-                                          ),
+                                          padding:
+                                              const EdgeInsetsDirectional.only(
+                                                end: 8.0,
+                                              ),
                                           child: Icon(
                                             Icons.edit_outlined,
-                                            color: kDarkWhiteColor500,
+                                            color: context
+                                                .appColors
+                                                .onSurfaceSecondary,
                                           ),
                                         ),
                                       ),
                                       TextSpan(
                                         text: LocaleKeys.edit.tr(),
                                         style: textTheme.bodyLarge?.copyWith(
-                                          color: kDarkWhiteColor500,
+                                          color: context
+                                              .appColors
+                                              .onSurfaceSecondary,
                                         ),
                                       ),
                                     ],
@@ -823,8 +819,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         return ListView(
                           padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
                           children: <Widget>[
-                            // Reservation details
                             InfoCard(
+                              titleBackgroundColor:
+                                  context.appColors.infoCardHeader,
+                              backgroundColor: context.appColors.surface,
                               bodyPadding: EdgeInsets.zero,
                               title: Row(
                                 children: <Widget>[
@@ -842,8 +840,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   // Reservation number
                                   SimpleTableRow(
                                     title: LocaleKeys.reservation_number.tr(),
-                                    valueWidget: RichText(
-                                      text: TextSpan(
+                                    valueWidget: Text.rich(
+                                      TextSpan(
                                         children: <InlineSpan>[
                                           if (isSmartPaid)
                                             WidgetSpan(
@@ -878,7 +876,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                           TextSpan(text: '${reservation.id}#'),
                                         ],
                                         style: textTheme.titleMedium?.copyWith(
-                                          color: kBlackColor,
+                                          color: context.appColors.onSurface,
                                         ),
                                       ),
                                     ),
@@ -886,7 +884,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
                                   // Salon timezone notice
                                   Container(
-                                    color: kWhiteColor100,
+                                    color:
+                                        context.appColors.surfaceContainerHigh,
                                     alignment: AlignmentDirectional.centerStart,
                                     child: const SalonTimezoneNotice(
                                       padding: EdgeInsets.fromLTRB(8, 14, 8, 0),
@@ -971,12 +970,16 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             // Specialist details
                             if (state.specialist != null)
                               InfoCard(
+                                titleBackgroundColor:
+                                    context.appColors.infoCardHeader,
+                                backgroundColor: context.appColors.surface,
                                 bodyPadding: EdgeInsets.zero,
                                 title: Text(LocaleKeys.specialist_details.tr()),
                                 body: ListTile(
                                   leading: CircleAvatar(
                                     radius: 24,
-                                    backgroundColor: kWhiteColor200,
+                                    backgroundColor:
+                                        context.appColors.surfaceContainerHigh,
                                     backgroundImage:
                                         state.specialist!.imgUrl != null
                                         ? CachedNetworkImageProvider(
@@ -987,7 +990,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   title: Text(
                                     state.specialist!.name,
                                     style: textTheme.titleLarge!.copyWith(
-                                      color: kBlackColor,
+                                      color: context.appColors.onSurface,
                                     ),
                                   ),
                                   subtitle: Padding(
@@ -1005,6 +1008,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             // Clint details (if available)
                             if (client != null) ...<Widget>[
                               InfoCard(
+                                titleBackgroundColor:
+                                    context.appColors.infoCardHeader,
+                                backgroundColor: context.appColors.surface,
                                 bodyPadding: EdgeInsets.zero,
                                 title: Text(LocaleKeys.clint.tr()),
                                 body: Column(
@@ -1034,8 +1040,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                               kVerticalSpace,
                             ],
 
-                            // Services
                             InfoCard(
+                              titleBackgroundColor:
+                                  context.appColors.infoCardHeader,
+                              backgroundColor: context.appColors.surface,
                               bodyPadding: EdgeInsets.zero,
                               title:
                                   GetIt.I
@@ -1154,15 +1162,19 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                           vertical: 4,
                                                         ),
                                                     decoration: BoxDecoration(
-                                                      color: kDarkGreenColor
-                                                          .withOpacity(0.1),
+                                                      color: context
+                                                          .appColors
+                                                          .primary
+                                                          .withAlpha(25),
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                             4,
                                                           ),
                                                       border: Border.all(
-                                                        color: kDarkGreenColor
-                                                            .withOpacity(0.3),
+                                                        color: context
+                                                            .appColors
+                                                            .primary
+                                                            .withAlpha(76),
                                                         width: 1,
                                                       ),
                                                     ),
@@ -1177,8 +1189,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                           style: textTheme
                                                               .labelSmall
                                                               ?.copyWith(
-                                                                color:
-                                                                    kDarkGreenColor,
+                                                                color: context
+                                                                    .appColors
+                                                                    .primary,
                                                                 fontWeight:
                                                                     FontWeight
                                                                         .w600,
@@ -1214,7 +1227,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       child: Text(
                                         LocaleKeys.there_are_no_services.tr(),
                                         style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor500,
+                                          color: context
+                                              .appColors
+                                              .onSurfaceSecondary,
                                         ),
                                       ),
                                     )
@@ -1248,8 +1263,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             ),
                             kVerticalSpace,
 
-                            // Payments and discounts
                             InfoCard(
+                              titleBackgroundColor:
+                                  context.appColors.infoCardHeader,
+                              backgroundColor: context.appColors.surface,
                               bodyPadding: EdgeInsets.zero,
                               title: Text(
                                 LocaleKeys.payments.tr(),
@@ -1262,7 +1279,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                         LocaleKeys.reservation_not_completed
                                             .tr(),
                                         style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor500,
+                                          color: context
+                                              .appColors
+                                              .onSurfaceSecondary,
                                         ),
                                       ),
                                     )
@@ -1300,8 +1319,12 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                     style: textTheme.titleMedium
                                                         ?.copyWith(
                                                           color: isSmartPaid
-                                                              ? kPrimaryColor
-                                                              : kBlackColor800,
+                                                              ? context
+                                                                    .appColors
+                                                                    .primary
+                                                              : context
+                                                                    .appColors
+                                                                    .onSurface,
                                                           fontWeight:
                                                               FontWeight.w400,
                                                         ),
@@ -1443,23 +1466,16 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                     reservation.status.isActive)
                                   Expanded(
                                     flex: 2,
-                                    child: ElevatedButton(
-                                      style: kRedElevatedOutlinedButtonTheme,
-                                      onPressed: state.requestStatus.isLoading
-                                          ? null
-                                          : () {
-                                              if (isFunctionActionAccessible()) {
-                                                onCancel(context);
-                                              }
-                                            },
-                                      child: Text(
-                                        LocaleKeys.cancel_reservation.tr(),
-                                        textAlign: TextAlign.center,
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kRedColor,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
+                                    child: IndicatorButton(
+                                      outlined: true,
+                                      isLoading: state.requestStatus.isLoading,
+                                      borderColor: context.appColors.error,
+                                      onPressed: () {
+                                        if (isFunctionActionAccessible()) {
+                                          onCancel(context);
+                                        }
+                                      },
+                                      text: LocaleKeys.cancel_reservation.tr(),
                                     ),
                                   ),
 

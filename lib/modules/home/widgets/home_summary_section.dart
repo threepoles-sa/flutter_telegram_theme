@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/themes/v2/app_palette.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -20,6 +21,7 @@ class HomeSummarySection extends StatelessWidget {
   String _formatInt(int? value) => value?.toString() ?? '--';
 
   List<SummaryStatTile> _buildTiles(
+    BuildContext context,
     FinancialSummary? summary,
     String currency,
   ) {
@@ -38,7 +40,7 @@ class HomeSummarySection extends StatelessWidget {
             AppStrings.calendarIcon,
             width: 18,
             height: 18,
-            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(AppPalette.black, BlendMode.srcIn),
           ),
           value: _formatInt(todayAppointments),
           label: LocaleKeys.today_appointments.tr(),
@@ -53,7 +55,7 @@ class HomeSummarySection extends StatelessWidget {
             AppStrings.peopleIcon,
             width: 18,
             height: 18,
-            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(AppPalette.black, BlendMode.srcIn),
           ),
           value: _formatInt(summary.todayTotalClients),
           label: LocaleKeys.today_clients.tr(),
@@ -68,7 +70,7 @@ class HomeSummarySection extends StatelessWidget {
             AppStrings.sarIcon,
             width: 18,
             height: 18,
-            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(AppPalette.black, BlendMode.srcIn),
           ),
           value: '',
           valueWidget: MoneyText(currency: currency, value: summary.todaySale!),
@@ -84,7 +86,7 @@ class HomeSummarySection extends StatelessWidget {
             AppStrings.packageReceiveIcon,
             width: 18,
             height: 18,
-            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(AppPalette.black, BlendMode.srcIn),
           ),
           value: '',
           valueWidget: MoneyText(currency: currency, value: summary.netIncome!),
@@ -98,7 +100,7 @@ class HomeSummarySection extends StatelessWidget {
             AppStrings.packageReceiveIcon,
             width: 18,
             height: 18,
-            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(AppPalette.black, BlendMode.srcIn),
           ),
           value: '',
           valueWidget: MoneyText(
@@ -115,8 +117,6 @@ class HomeSummarySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
 
     return BlocBuilder<HomeCubit, HomeState>(
       buildWhen: (HomeState previous, HomeState current) =>
@@ -135,6 +135,7 @@ class HomeSummarySection extends StatelessWidget {
             '';
 
         final List<SummaryStatTile> tiles = _buildTiles(
+          context,
           state.financialSummary,
           currency,
         );
@@ -157,25 +158,25 @@ class HomeSummarySection extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   minimumSize: const Size(0, 0),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  foregroundColor: colors.onSurface,
+                  foregroundColor: context.appColors.onSurface,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: context.isLtr
                       ? <Widget>[
-                          const Icon(Icons.chevron_left, size: 20),
+                          Icon(Icons.chevron_left, size: 20, color: context.appColors.onSurface),
                           Text(
                             LocaleKeys.more_reports.tr(),
-                            style: theme.textTheme.bodyMedium,
+                            style: context.textTheme.bodyMedium,
                           ),
                         ]
                       : <Widget>[
                           Text(
                             LocaleKeys.more_reports.tr(),
-                            style: theme.textTheme.bodyMedium,
+                            style: context.textTheme.bodyMedium,
                           ),
-                          const Icon(Icons.chevron_right, size: 20),
+                          Icon(Icons.chevron_right, size: 20, color: context.appColors.onSurface),
                         ],
                 ),
               ),

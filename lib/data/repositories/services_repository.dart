@@ -6,15 +6,17 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/data_sources/local_services_data_source.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/helper/connectivity_helper.dart';
 import 'package:salon_template/modules/env_management/env_management_service.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/service_type.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
+
+typedef DeleteServiceResult = ({String message, List<String> deletedPackages});
 
 class ServicesRepository extends AbstractRepository {
   final String servicesEndpoint = Endpoints.services;
@@ -46,9 +48,9 @@ class ServicesRepository extends AbstractRepository {
               'salon_id': salonId,
               'name': service.name,
               'price': service.price,
-              'avg_time': service.time,
+              'duration': service.duration.inMinutes,
               'status': service.isActive ? 'active' : 'inactive',
-              'desc': 'desc',
+              'description': service.description?.trim(),
               if (image != null) 'image': image,
             }),
           )
@@ -88,8 +90,9 @@ class ServicesRepository extends AbstractRepository {
               'salon_id': salonId,
               'name': servicePackage.name,
               'packages_price': servicePackage.price,
+              'duration': servicePackage.duration.inMinutes,
               'status': 'active',
-              'desc': 'desc',
+              'description': servicePackage.description?.trim(),
               if (image != null) 'image': image,
             }),
           )
@@ -181,6 +184,15 @@ class ServicesRepository extends AbstractRepository {
 
       return Right<ApiException, List<Service>>(services);
     } on ApiException catch (error) {
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, List<Service>> cachedData =
+            await _localServicesDataSource.getCachedServices();
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, List<Service>>(error),
+          (List<Service> cached) => Right<ApiException, List<Service>>(cached),
+        );
+      }
+
       return Left<ApiException, List<Service>>(error);
     } catch (error) {
       logger.e('error: $error');
@@ -264,6 +276,17 @@ class ServicesRepository extends AbstractRepository {
         error: error,
         stackTrace: stackTrace,
       );
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, List<ServicesPackage>> cachedData =
+            await _localServicesDataSource.getCachedServicesPackages();
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, List<ServicesPackage>>(error),
+          (List<ServicesPackage> cached) =>
+              Right<ApiException, List<ServicesPackage>>(cached),
+        );
+      }
+
       return Left<ApiException, List<ServicesPackage>>(error);
     } catch (error, stackTrace) {
       logger.e(
@@ -282,6 +305,8 @@ class ServicesRepository extends AbstractRepository {
   Future<Either<ApiException, Service>> updateService({
     required String serviceId,
     String? name,
+    String? description,
+    Duration? duration,
     double? price,
     bool? isActive,
     MultipartFile? image,
@@ -293,6 +318,8 @@ class ServicesRepository extends AbstractRepository {
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
+              if (description != null) 'description': description.trim(),
+              if (duration != null) 'duration': duration.inMinutes,
               if (price != null) 'price': price,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (image != null) 'image': image,
@@ -341,6 +368,8 @@ class ServicesRepository extends AbstractRepository {
   Future<Either<ApiException, ServicesPackage>> updateServicesPackage({
     required String servicesPackageId,
     String? name,
+    String? description,
+    Duration? duration,
     double? price,
     bool? isActive,
     // List<String>? newServicesIds,
@@ -355,6 +384,8 @@ class ServicesRepository extends AbstractRepository {
             endpoint: '$packagesEndpoint/$servicesPackageId',
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
+              if (description != null) 'description': description.trim(),
+              if (duration != null) 'duration': duration.inMinutes,
               if (price != null) 'packages_price': price,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (image != null) 'image': image,
@@ -410,40 +441,96 @@ class ServicesRepository extends AbstractRepository {
 
   /// Delete service.
   /// - [serviceId] is the id of the service to be deleted.
+  /// Returns a backend message and list of deleted/affected package names.
   ///
-  Future<Either<ApiException, void>> deleteService(int serviceId) async {
+  Future<Either<ApiException, DeleteServiceResult>> deleteService(
+    int serviceId,
+  ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .delete(endpoint: '$servicesEndpoint/$serviceId')
           .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
-      if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
-      } else {
-        return Left<ApiException, void>(
-          UnknownException(
-            message: response['message'],
-            url: '$servicesEndpoint/$serviceId',
-          ),
-        );
-      }
+      // Some backends return delete payload under `data`, others at top-level.
+      final Map<String, dynamic> payload =
+          response['data'] is Map<String, dynamic>
+          ? response['data'] as Map<String, dynamic>
+          : response;
+
+      final dynamic affectedPackagesRaw =
+          payload['affected_packages'] ??
+          payload['deletedPackages'] ??
+          payload['deleted_packages'] ??
+          <dynamic>[];
+
+      final String successMessage =
+          (payload['message'] ?? response['message'] ?? '').toString().trim();
+
+      final List<String> packageNames = affectedPackagesRaw is List<dynamic>
+          ? affectedPackagesRaw.map((item) {
+              if (item is Map<String, dynamic>) {
+                return (item['name'] ?? item['title'] ?? item['id']).toString();
+              }
+              return item.toString();
+            }).toList()
+          : <String>[];
+
+      return Right<ApiException, DeleteServiceResult>((
+        message: successMessage,
+        deletedPackages: packageNames,
+      ));
     } on ApiException catch (error, stackTrace) {
       logger.e(
         'Error while deleting service',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, void>(error);
+      return Left<ApiException, DeleteServiceResult>(error);
     } catch (error, stackTrace) {
       logger.e(
         'Error while deleting service',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, void>(
+      return Left<ApiException, DeleteServiceResult>(
         UnknownException(
           message: error.toString(),
           url: '$servicesEndpoint/$serviceId',
+        ),
+      );
+    }
+  }
+
+  /// Delete services package.
+  /// - [servicesPackageId] is the id of the package to be deleted.
+  ///
+  Future<Either<ApiException, List<String>>> deletePackage(
+    String servicesPackageId,
+  ) async {
+    try {
+      await apiBaseHelper
+          .delete(endpoint: '$packagesEndpoint/$servicesPackageId')
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
+
+      // A successful HTTP delete is enough for package deletion flow.
+      return const Right<ApiException, List<String>>(<String>[]);
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<String>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<String>>(
+        UnknownException(
+          message: error.toString(),
+          url: '$packagesEndpoint/$servicesPackageId',
         ),
       );
     }

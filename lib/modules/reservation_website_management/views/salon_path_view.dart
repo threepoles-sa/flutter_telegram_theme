@@ -27,7 +27,7 @@ class SalonPathView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: kLinearGradientDecoration,
+    decoration: linearGradientDecoration(context),
     child: Scaffold(
       appBar: AppBar(
         title: Text(LocaleKeys.salon_path.tr()),

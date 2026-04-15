@@ -14,6 +14,7 @@ import 'package:salon_template/modules/lists/sub_modules/invitation/data/repos/i
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/cubit/invitation_cubit.dart';
 import 'package:salon_template/modules/lists/sub_modules/invitation/presentation/ui/widgets/benefits_section.dart';
 import 'package:salon_template/widgets/error_state_widget.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:super_animations/super_animations.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -115,15 +116,16 @@ class _InvitationContentState extends State<InvitationContent> {
                     spacing: 14,
                     children: <Widget>[
                       Expanded(
-                        child: ElevatedButton.icon(
-                          style: kElevatedOutlinedButtonTheme,
+                        child: IndicatorButton(
+                          isLoading: false,
+                          outlined: true,
                           onPressed: () {
                             context.read<InvitationCubit>().shareApp(
                               title: LocaleKeys.share_app.tr(),
                             );
                           },
                           icon: const Icon(Icons.share),
-                          label: Text(LocaleKeys.share_app.tr()),
+                          text: LocaleKeys.share_app.tr(),
                         ),
                       ),
                   

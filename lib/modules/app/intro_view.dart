@@ -151,6 +151,7 @@ class _IntroViewState extends State<IntroView>
     // Also, update appVersion as soon as PackageInfo is available so the
     // UI doesn't wait for the longer loadData() process to finish.
     _packageInfo.then((PackageInfo info) {
+      packageInfo = info;
       if (mounted) {
         setState(() {
           appVersion = info.version;
@@ -307,6 +308,16 @@ class _IntroViewState extends State<IntroView>
     _loadWatchdogTimer?.cancel();
   }
 
+  void _clearSalonIdHeader() {
+    try {
+      if (GetIt.I.isRegistered<ApiBaseHelper>()) {
+        GetIt.I<ApiBaseHelper>().setHeader(AppStrings.xSalonIdHeader, null);
+      }
+    } catch (_) {
+      // Non-critical — proceed with navigation even if header clearing fails
+    }
+  }
+
   Future<void> _fallbackToLogin(
     String reason, {
     Object? error,
@@ -327,6 +338,7 @@ class _IntroViewState extends State<IntroView>
     }
     try {
       _markNavigatedAway();
+      _clearSalonIdHeader();
       context.appRouter.replaceAll(<PageRouteInfo<Object?>>[OnboardingRoute()]);
     } catch (navError, navStack) {
       logger.e(
@@ -469,7 +481,7 @@ class _IntroViewState extends State<IntroView>
         : await getApplicationSupportDirectory().then((Directory d) => d.path);
 
     final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
-      cacheOptions: CacheOptions(
+       cacheOptions: CacheOptions(
         // 24 hours: ensures stale cached user/salon data is served on broken-
         // network startup even if the user hasn't opened the app for a while.
         maxStale: const Duration(hours: 24),
@@ -523,65 +535,81 @@ class _IntroViewState extends State<IntroView>
           // Get user data & salon data
           userRepository.getCurrentUser().then(
             (Either<ApiException, Tuple2<Salon?, User>> value) => value.fold(
-              (ApiException l) async => userRepository.refreshToken().then(
-                (Either<ApiException, String> value) => value.fold(
-                  (ApiException l) async {
-                    // Close old token - Updating auth settings
-                    final Map<String, UserToken> authUserData =
-                        Map<String, UserToken>.from(
-                          authSettings!.loggedUserData,
-                        );
-                    authUserData[user?.id ?? '1'] = UserToken(
-                      salonId: authSettings.activeSalonId ?? '',
-                      token: user?.token ?? '',
-                      isAbleToRefresh: false,
-                      lastUpdated: DateTime.now(),
-                    );
-                    final AuthSettings updated = authSettings.copyWith(
-                      activeUserId: user?.id,
-                      loggedUserData: authUserData,
-                    );
-                    await authCache.putAuthSettings(updated);
-                    return false;
-                  },
-                  (String r) async {
-                    logger.i('Token refreshed successfully: $r');
-                    apiBaseHelper.updateToken(AppStrings.tokenKey(r));
+              (ApiException l) async {
+                if (l is! UnauthorizedException) {
+                  logger.e(
+                    'Error occurred while loading user data: ${l.message}',
+                  );
+                  Sentry.captureException(
+                    l,
+                    hint: Hint.withMap(<String, dynamic>{
+                      'context':
+                          'IntroView._loadUserAndSalonData.getCurrentUser',
+                    }),
+                  );
+                  return false;
+                }
 
-                    authSettings?.loggedUserData[authSettings.activeUserId ??
-                        ''] = activeToken.copyWith(
-                      token: r,
-                    );
-                    await authCache.putAuthSettings(authSettings!);
+                return userRepository.refreshToken().then(
+                  (Either<ApiException, String> value) => value.fold(
+                    (ApiException l) async {
+                      // Close old token - Updating auth settings
+                      final Map<String, UserToken> authUserData =
+                          Map<String, UserToken>.from(
+                            authSettings!.loggedUserData,
+                          );
+                      authUserData[user?.id ?? '1'] = UserToken(
+                        salonId: authSettings.activeSalonId ?? '',
+                        token: user?.token ?? '',
+                        isAbleToRefresh: false,
+                        lastUpdated: DateTime.now(),
+                      );
+                      final AuthSettings updated = authSettings.copyWith(
+                        activeUserId: user?.id,
+                        loggedUserData: authUserData,
+                      );
+                      await authCache.putAuthSettings(updated);
+                      return false;
+                    },
+                    (String r) async {
+                      logger.i('Token refreshed successfully: $r');
+                      apiBaseHelper.updateToken(AppStrings.tokenKey(r));
 
-                    // Retry the request
-                    return userRepository.getCurrentUser().then(
-                      (
-                        Either<ApiException, Tuple2<Salon?, User>> value,
-                      ) => value.fold(
-                        (ApiException l) {
-                          logger.e(
-                            'Error occurred while loading user data: ${l.message}',
-                          );
-                          Sentry.captureException(
-                            l,
-                            hint: Hint.withMap(<String, dynamic>{
-                              'context':
-                                  'IntroView._loadUserAndSalonData.retryGetCurrentUser',
-                            }),
-                          );
-                          return false;
-                        },
-                        (Tuple2<Salon?, User> r) {
-                          salon = r.value1;
-                          user = r.value2;
-                          return true;
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
+                      authSettings?.loggedUserData[authSettings.activeUserId ??
+                          ''] = activeToken.copyWith(
+                        token: r,
+                      );
+                      await authCache.putAuthSettings(authSettings!);
+
+                      // Retry the request
+                      return userRepository.getCurrentUser().then(
+                        (
+                          Either<ApiException, Tuple2<Salon?, User>> value,
+                        ) => value.fold(
+                          (ApiException l) {
+                            logger.e(
+                              'Error occurred while loading user data: ${l.message}',
+                            );
+                            Sentry.captureException(
+                              l,
+                              hint: Hint.withMap(<String, dynamic>{
+                                'context':
+                                    'IntroView._loadUserAndSalonData.retryGetCurrentUser',
+                              }),
+                            );
+                            return false;
+                          },
+                          (Tuple2<Salon?, User> r) {
+                            salon = r.value1;
+                            user = r.value2;
+                            return true;
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
               (Tuple2<Salon?, User> r) {
                 salon = r.value1;
                 user = r.value2;
@@ -808,6 +836,7 @@ class _IntroViewState extends State<IntroView>
       // Fallback: navigate to login
       if (context.mounted) {
         if (flavor.isProduction) {
+          _clearSalonIdHeader();
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
             OnboardingRoute(),
           ]);
@@ -833,6 +862,7 @@ class _IntroViewState extends State<IntroView>
         if (!context.mounted) {
           return;
         }
+        _clearSalonIdHeader();
         context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
           OnboardingRoute(isLoginMode: true),
         ]);
@@ -882,6 +912,7 @@ class _IntroViewState extends State<IntroView>
       // Fallback: try to navigate to login
       if (context.mounted) {
         if (flavor.isProduction) {
+          _clearSalonIdHeader();
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
             OnboardingRoute(),
           ]);
@@ -962,8 +993,8 @@ class _IntroViewState extends State<IntroView>
                                 .please_enter_a_password_that_is_not_less_than_8_characters
                                 .tr()
                           : null,
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.new_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: kBlackColor900,
@@ -1011,8 +1042,8 @@ class _IntroViewState extends State<IntroView>
                                 .please_enter_a_password_that_is_not_less_than_8_characters
                                 .tr()
                           : null,
-                      labelWidget: RichText(
-                        text: TextSpan(
+                      labelWidget: Text.rich(
+                        TextSpan(
                           text: LocaleKeys.confirm_password.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: kBlackColor900,
@@ -1169,6 +1200,7 @@ class _IntroViewState extends State<IntroView>
         // If user is logged out, redirect to login
         if (appServices.user == null && appServices.salon == null) {
           if (context.mounted) {
+            _clearSalonIdHeader();
             context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
               OnboardingRoute(),
             ]);
@@ -1501,6 +1533,7 @@ class _IntroViewState extends State<IntroView>
         if (flavor.isProduction) {
           try {
             _markNavigatedAway();
+            _clearSalonIdHeader();
             context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
               OnboardingRoute(),
             ]);
@@ -1547,6 +1580,7 @@ class _IntroViewState extends State<IntroView>
             statusName == 'onboardingIncompleteAfterReg' ||
             cachedStatus == 'onboardingIncompleteBeforeReg' ||
             cachedStatus == 'onboardingIncompleteAfterReg';
+        _clearSalonIdHeader();
         context.appRouter.replace(
           OnboardingRoute(isCompleteAccount: isIncompleteOnboarding),
         );
@@ -1586,6 +1620,7 @@ class _IntroViewState extends State<IntroView>
           final String? salonCode = Uri.parse(
             routeTo,
           ).queryParameters['salon_code'];
+          _clearSalonIdHeader();
           context.appRouter.replace(OnboardingRoute(isLoginMode: true));
           if (salonCode != null && salonCode.isNotEmpty) {
             context.appRouter.push(
@@ -1625,11 +1660,12 @@ class _IntroViewState extends State<IntroView>
                 'Failed to navigate to the next screen: ${failure.toString()}',
               );
               if (context.mounted) {
-                context.appRouter.replace(
-                  isUserLoggedIn
-                      ? NavigationBarRoute() as PageRouteInfo
-                      : OnboardingRoute(),
-                );
+                if (isUserLoggedIn) {
+                  context.appRouter.replace(NavigationBarRoute());
+                } else {
+                  _clearSalonIdHeader();
+                  context.appRouter.replace(OnboardingRoute());
+                }
               }
             },
           );
@@ -1639,11 +1675,12 @@ class _IntroViewState extends State<IntroView>
           return;
         }
 
-        context.appRouter.replace(
-          isUserLoggedIn
-              ? NavigationBarRoute() as PageRouteInfo
-              : OnboardingRoute(),
-        );
+        if (isUserLoggedIn) {
+          context.appRouter.replace(NavigationBarRoute());
+        } else {
+          _clearSalonIdHeader();
+          context.appRouter.replace(OnboardingRoute());
+        }
       }
     } catch (e, s) {
       logger.e('Error in routeToNextScreen', error: e, stackTrace: s);
@@ -1660,6 +1697,7 @@ class _IntroViewState extends State<IntroView>
       // Fallback navigation
       if (context.mounted) {
         if (flavor.isProduction) {
+          _clearSalonIdHeader();
           context.appRouter.replaceAll(<PageRouteInfo<Object?>>[
             OnboardingRoute(),
           ]);
@@ -1673,7 +1711,8 @@ class _IntroViewState extends State<IntroView>
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData theme = context.appTheme;
+    final TextTheme textTheme = theme.textTheme;
     final TextStyle? versionTitleStyle = textTheme.bodyMedium?.copyWith(
       color: kDarkWhiteColor500,
     );
@@ -1697,7 +1736,12 @@ class _IntroViewState extends State<IntroView>
                         alignment: _positionAnimation,
                         child: Transform.scale(
                           scale: _scaleAnimation.value,
-                          child: Image.asset(AppStrings.appLogo, width: 170),
+                          child: Image.asset(
+                            AppStrings.appLogo(
+                              theme.brightness == Brightness.dark,
+                            ),
+                            width: 170,
+                          ),
                         ),
                       ),
                 ),
@@ -1778,6 +1822,7 @@ class _IntroViewState extends State<IntroView>
                                     child: ElevatedButton(
                                       onPressed: () {
                                         _markNavigatedAway();
+                                        _clearSalonIdHeader();
                                         if (context.mounted) {
                                           context.appRouter.replaceAll(
                                             <PageRouteInfo<Object?>>[

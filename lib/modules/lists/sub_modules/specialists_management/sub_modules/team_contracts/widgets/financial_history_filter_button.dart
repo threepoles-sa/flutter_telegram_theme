@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/widgets/app_choice_chip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 class FinancialHistoryFilterButton extends StatelessWidget {
   final int activeCount;
@@ -24,12 +24,13 @@ class FinancialHistoryFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool disabled = onTap == null;
     final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
     final ChipThemeData chipTheme = ChipTheme.of(context);
 
     final Color backgroundColor = disabled
         ? (chipTheme.disabledColor ??
               chipTheme.backgroundColor ??
-              Colors.grey.shade300)
+              context.appColors.disabledBackground)
         : (chipTheme.backgroundColor ?? theme.colorScheme.surface);
 
     return InkWell(
@@ -59,7 +60,7 @@ class FinancialHistoryFilterButton extends StatelessWidget {
                 ),
                 child: Text(
                   activeCount.toString(),
-                  style: TextStyle(
+                  style: textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onPrimary,
                     fontSize: 12,
                     height: 0.5,
@@ -120,7 +121,7 @@ class FinancialHistoryFiltersSheet {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: kTransparent,
       builder: (BuildContext sheetContext) => Padding(
         padding: EdgeInsets.fromLTRB(
           0,
@@ -129,9 +130,11 @@ class FinancialHistoryFiltersSheet {
           MediaQuery.of(sheetContext).viewInsets.bottom,
         ),
         child: Container(
-          decoration: const BoxDecoration(
-            color: kWhiteColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
+          decoration: BoxDecoration(
+            color: context.appColors.surfaceSheet,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(kRadius),
+            ),
           ),
           child: StatefulBuilder(
             builder:
@@ -197,8 +200,8 @@ class FinancialHistoryFiltersSheet {
                                   decoration: BoxDecoration(
                                     border: Border.all(
                                       color: isSelected
-                                          ? kPrimaryColor
-                                          : kLighterGrayColor,
+                                          ? context.appColors.primary
+                                          : context.appColors.outlineVariant,
                                       width: 1.5,
                                     ),
                                     borderRadius: BorderRadius.circular(8),
@@ -319,7 +322,7 @@ class FinancialHistoryFiltersSheet {
                                     Text(
                                       sections[pageIndex].title,
                                       style: textTheme.titleSmall?.copyWith(
-                                        color: kDarkWhiteColor500,
+                                        color: context.appColors.onSurfaceHint,
                                       ),
                                     ),
                                     sections[pageIndex].builder(),
@@ -339,7 +342,7 @@ class FinancialHistoryFiltersSheet {
                           scrollDirection: Axis.horizontal,
                           clipBehavior: Clip.none,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
-                          separatorBuilder: (_, __) => kGap8,
+                          separatorBuilder: (_, _) => kGap8,
                           itemCount: sections.length,
                           itemBuilder: (BuildContext context, int index) {
                             final bool isSelected = pageIndex == index;
@@ -362,10 +365,7 @@ class FinancialHistoryFiltersSheet {
                               iconWidget = const Icon(
                                 FluentIcons.people_audience_32_regular,
                               );
-                              activeCount =
-                                  selectedUserId != null
-                                  ? 1
-                                  : 0;
+                              activeCount = selectedUserId != null ? 1 : 0;
                             }
 
                             return Stack(
@@ -394,7 +394,7 @@ class FinancialHistoryFiltersSheet {
                                       ),
                                       child: Text(
                                         activeCount.toString(),
-                                        style: TextStyle(
+                                        style: textTheme.labelSmall?.copyWith(
                                           color: theme.colorScheme.onSecondary,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
@@ -410,7 +410,10 @@ class FinancialHistoryFiltersSheet {
                       ),
 
                       kGap14,
-                      const Divider(height: 1, color: kLighterGrayColor),
+                      Divider(
+                        height: 1,
+                        color: context.appColors.outlineVariant,
+                      ),
                       kGap14,
 
                       SafeArea(
@@ -423,7 +426,7 @@ class FinancialHistoryFiltersSheet {
                               return StatefulBuilder(
                                 builder:
                                     (
-                                      BuildContext __,
+                                      BuildContext _,
                                       void Function(void Function())
                                       setLocalState,
                                     ) => IndicatorButton(

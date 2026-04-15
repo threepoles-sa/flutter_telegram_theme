@@ -168,7 +168,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
     );
 
     return Container(
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.app_settings.tr()),

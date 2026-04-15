@@ -49,7 +49,7 @@ class SalonRepository extends AbstractRepository {
     required super.userId,
   });
 
-  bool _parseIsActive(dynamic v) {
+  bool _parseIsActive(v) {
     if (v == null) {
       return false;
     }
@@ -601,6 +601,7 @@ class SalonRepository extends AbstractRepository {
   }) async {
     logger.i('Updating salon with id: ${salonLogo == null}');
     try {
+      final String address = placeGeometry?.addressAr?.replaceAll(', ', ' ') ?? ''.replaceAll(',', '');
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
             endpoint: '$salonsEndpoint/$salonId',
@@ -611,7 +612,7 @@ class SalonRepository extends AbstractRepository {
               // Salon location parameters
               if (placeGeometry != null)
                 'location':
-                    '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr}',
+                    '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},$address',
 
               // Files
               if (salonLogo != null) 'image': salonLogo,
@@ -873,7 +874,7 @@ class SalonRepository extends AbstractRepository {
         for (final Period period in day.periods) {
           final String dayName = _dayNameFromDateTime(period.from);
           logger.i(
-            'Updating working hours: periodId=${period.id}, day=${dayName}, '
+            'Updating working hours: periodId=${period.id}, day=$dayName, '
             'from=${period.from}, to=${period.to}, isOpen=${day.isOpen}',
           );
 
@@ -1463,6 +1464,16 @@ class SalonRepository extends AbstractRepository {
         error: error,
         stackTrace: stackTrace,
       );
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, List<WeekDay>> cachedData =
+            await _localSalonDataSource.getCachedWorkingHours();
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, List<WeekDay>>(error),
+          (List<WeekDay> cached) => Right<ApiException, List<WeekDay>>(cached),
+        );
+      }
+
       return Left<ApiException, List<WeekDay>>(error);
     } catch (error, stackTrace) {
       logger.e(
@@ -1851,6 +1862,20 @@ class SalonRepository extends AbstractRepository {
         error: error,
         stackTrace: stackTrace,
       );
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, List<WeekDay>> cachedData =
+            await _localSalonDataSource.getCachedWorkingHours();
+        return cachedData.fold(
+          (ApiException _) =>
+              Left<ApiException, Map<String, List<WeekDay>>>(error),
+          (List<WeekDay> cached) =>
+              Right<ApiException, Map<String, List<WeekDay>>>(
+                <String, List<WeekDay>>{'': cached},
+              ),
+        );
+      }
+
       return Left<ApiException, Map<String, List<WeekDay>>>(error);
     } catch (error, stackTrace) {
       logger.e(
@@ -1973,6 +1998,16 @@ class SalonRepository extends AbstractRepository {
       }
     } on ApiException catch (error) {
       logger.e('ApiException: $error');
+
+      if (error is NoInternetConnection || error is TimeoutException) {
+        final Either<ApiException, SalonSettings> cachedData =
+            await _localSalonDataSource.getCachedSalonSettings();
+        return cachedData.fold(
+          (ApiException _) => Left<ApiException, SalonSettings>(error),
+          (SalonSettings cached) => Right<ApiException, SalonSettings>(cached),
+        );
+      }
+
       return Left<ApiException, SalonSettings>(error);
     } catch (error) {
       logger.e('UnknownException: $error');
@@ -2263,10 +2298,7 @@ class SalonRepository extends AbstractRepository {
       }
 
       final List<InvitationRequest> invitations = data
-          .map(
-            (dynamic e) =>
-                InvitationRequest.fromResponse(e as Map<String, dynamic>),
-          )
+          .map((e) => InvitationRequest.fromResponse(e as Map<String, dynamic>))
           .toList();
 
       return Right<ApiException, List<InvitationRequest>>(invitations);
@@ -2306,10 +2338,7 @@ class SalonRepository extends AbstractRepository {
       }
 
       final List<InvitationRequest> invitations = data
-          .map(
-            (dynamic e) =>
-                InvitationRequest.fromResponse(e as Map<String, dynamic>),
-          )
+          .map((e) => InvitationRequest.fromResponse(e as Map<String, dynamic>))
           .toList();
 
       return Right<ApiException, List<InvitationRequest>>(invitations);

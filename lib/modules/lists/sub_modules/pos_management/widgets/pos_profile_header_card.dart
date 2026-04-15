@@ -197,9 +197,9 @@ class PosProfileHeaderCard extends StatelessWidget {
                                 color: kPrimaryColor,
                               ),
                               Flexible(
-                                child: RichText(
+                                child: Text.rich(
                                   softWrap: true,
-                                  text: TextSpan(
+                                  TextSpan(
                                     children: <InlineSpan>[
                                       WidgetSpan(
                                         child: Directionality(

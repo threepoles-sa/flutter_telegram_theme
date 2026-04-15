@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/fider/fider_comment.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 
 class CommentCard extends StatelessWidget {
@@ -20,7 +19,7 @@ class CommentCard extends StatelessWidget {
     final ThemeData theme = context.appTheme;
     final TextTheme textTheme = theme.textTheme;
     final Color secondaryColor =
-        textTheme.bodySmall?.color ?? Colors.grey.shade600;
+        textTheme.bodySmall?.color ?? context.appColors.onSurfaceVariant;
 
     return Skeletonizer(
       enabled: isShimmering,
@@ -30,7 +29,7 @@ class CommentCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.cardColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: theme.dividerColor.withOpacity(0.1)),
+          border: Border.all(color: theme.dividerColor.withValues(alpha: 0.1)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,13 +39,13 @@ class CommentCard extends StatelessWidget {
               children: <Widget>[
                 CircleAvatar(
                   radius: 16,
-                  backgroundColor: kPrimaryColor.withOpacity(0.2),
+                  backgroundColor: context.appColors.primaryOutline,
                   child: Text(
                     comment.user.name.isNotEmpty
                         ? comment.user.name[0].toUpperCase()
                         : '?',
                     style: textTheme.bodyMedium?.copyWith(
-                      color: kPrimaryColor,
+                      color: context.appColors.primary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -78,7 +77,7 @@ class CommentCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: secondaryColor.withOpacity(0.1),
+                      color: secondaryColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(

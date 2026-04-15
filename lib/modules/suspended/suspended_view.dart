@@ -17,7 +17,7 @@ class SuspendedView extends StatelessWidget {
 
     return Container(
       padding: kScaffoldPadding,
-      decoration: kLinearGradientDecoration,
+      decoration: linearGradientDecoration(context),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,

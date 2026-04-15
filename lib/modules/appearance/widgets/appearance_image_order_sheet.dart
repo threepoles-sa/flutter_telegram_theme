@@ -12,6 +12,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/appearance/cubit/appearance_cubit.dart';
 import 'package:salon_template/modules/appearance/model/salon_attribute.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 
 /// Represents a single item in the reorderable list, wrapping either
 /// an existing [SalonAttribute] or a pending [PlatformFile].
@@ -204,7 +205,7 @@ class _OrderSheetContentState extends State<_OrderSheetContent> {
                     return ConstrainedBox(
                       constraints: constraints,
                       child: Material(
-                        color: Colors.transparent,
+                        color: kTransparent,
                         elevation: 0,
                         child: inner,
                       ),
@@ -242,24 +243,29 @@ class _OrderListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColors appColors = Theme.of(context).extension<AppColors>()!;
     final ImageProvider? provider = item.imageProvider;
 
     return Container(
       height: 88,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: kWhiteColor,
+        color: appColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+        border: Border.all(color: appColors.cardBorderSubtle),
       ),
       child: Row(
         children: <Widget>[
           // Drag handle — instant drag via ReorderableDragStartListener
           ReorderableDragStartListener(
             index: index,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Icon(Icons.drag_indicator, color: kGrayColor, size: 30),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Icon(
+                Icons.drag_indicator,
+                color: appColors.onSurfaceVariant,
+                size: 30,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -286,11 +292,11 @@ class _OrderListTile extends StatelessWidget {
               child: provider != null
                   ? Image(image: provider, fit: BoxFit.cover)
                   : Container(
-                      color: kWhiteColor200,
-                      child: const Icon(
+                      color: appColors.outline,
+                      child: Icon(
                         Icons.image,
                         size: 30,
-                        color: kGrayColor,
+                        color: appColors.onSurfaceVariant,
                       ),
                     ),
             ),
@@ -303,11 +309,11 @@ class _OrderListTile extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
-                color: kGreenColor100,
+                color: appColors.successIndicatorContainer,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: kBlackColor),
+                border: Border.all(color: appColors.onSurface),
               ),
-              child: const Icon(Icons.close, size: 16),
+              child: Icon(Icons.close, size: 16, color: appColors.onSurface),
             ),
           ),
         ],

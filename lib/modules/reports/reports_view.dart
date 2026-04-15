@@ -21,6 +21,7 @@ import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/financial_summary.dart';
 import 'package:salon_template/data/models/reports/campaign_stats.dart';
+import 'package:salon_template/data/models/reports/site_statistics_model.dart';
 import 'package:salon_template/data/repositories/campaign_repository.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -81,10 +82,9 @@ class _ReportsViewState extends State<ReportsView>
       ? GetIt.I<EventSender>()
       : null;
   // User can only view own reports if they don't have viewAllAppointments permission
-  late final bool isForSpecialist = !PermissionHelper.hasAnyPermission([
-    PermissionKey.viewSalonRevenue,
-    PermissionKey.viewTeamReports,
-  ]);
+  late final bool isForSpecialist = !PermissionHelper.hasAnyPermission(
+    <Object?>[PermissionKey.viewSalonRevenue, PermissionKey.viewTeamReports],
+  );
   late final bool showSalonPurchases =
       appServices.user?.roles.any(
         (UserRole role) =>
@@ -112,12 +112,7 @@ class _ReportsViewState extends State<ReportsView>
 
   List<_ReportTab> _visibleTabKeys(ReportsState state) {
     final List<_ReportTab> keys = <_ReportTab>[];
-    final bool isFinancialSummaryVisible =
-        state.financialSummaryStatus == RequestStatus.initial ||
-        state.financialSummaryStatus.isLoading ||
-        (!state.isFinancialSummaryUnauthorized &&
-            !(state.financialSummaryStatus.isFailure &&
-                state.financialSummary == null));
+    final bool isFinancialSummaryVisible = _isFinancialSummaryVisible(state);
     if (isFinancialSummaryVisible) keys.add(_ReportTab.summary);
     if (state.isGeneralTabVisible) keys.add(_ReportTab.general);
     if (state.isPurchasesTabVisible) keys.add(_ReportTab.purchases);
@@ -200,35 +195,36 @@ class _ReportsViewState extends State<ReportsView>
     }
 
     // Financial Summary tab visibility
-    bool isFinancialSummaryVisible() {
-      if (state.financialSummaryStatus == RequestStatus.initial ||
-          state.financialSummaryStatus.isLoading)
-        return true;
-      if (state.isFinancialSummaryUnauthorized) {
-        return false;
-      }
-      if (state.financialSummaryStatus.isFailure &&
-          state.financialSummary == null)
-        return false;
-      return true;
-    }
-
-    if (isFinancialSummaryVisible()) {
+    if (_isFinancialSummaryVisible(state)) {
       count++;
     }
     return count;
+  }
+
+  bool _isFinancialSummaryVisible(ReportsState state) {
+    final bool hasSiteStatistics = state.siteStatistics?.hasData ?? false;
+    if (state.financialSummaryStatus == RequestStatus.initial ||
+        state.financialSummaryStatus.isLoading ||
+        state.siteStatisticsStatus == RequestStatus.initial ||
+        state.siteStatisticsStatus.isLoading) {
+      return true;
+    }
+    if (state.isFinancialSummaryUnauthorized) {
+      return hasSiteStatistics;
+    }
+    if (state.financialSummaryStatus.isFailure &&
+        state.financialSummary == null &&
+        !hasSiteStatistics) {
+      return false;
+    }
+    return true;
   }
 
   List<String> _buildVisibleTabLabels(ReportsState state) {
     final List<String> tabs = <String>[];
 
     // Financial Summary tab first
-    final bool isFinancialSummaryVisible =
-        state.financialSummaryStatus == RequestStatus.initial ||
-        state.financialSummaryStatus.isLoading ||
-        (!state.isFinancialSummaryUnauthorized &&
-            !(state.financialSummaryStatus.isFailure &&
-                state.financialSummary == null));
+    final bool isFinancialSummaryVisible = _isFinancialSummaryVisible(state);
 
     if (isFinancialSummaryVisible) {
       tabs.add(LocaleKeys.summary);
@@ -261,12 +257,7 @@ class _ReportsViewState extends State<ReportsView>
     final List<Widget> views = <Widget>[];
 
     // Financial Summary view first if visible
-    final bool isFinancialSummaryVisible =
-        state.financialSummaryStatus == RequestStatus.initial ||
-        state.financialSummaryStatus.isLoading ||
-        (!state.isFinancialSummaryUnauthorized &&
-            !(state.financialSummaryStatus.isFailure &&
-                state.financialSummary == null));
+    final bool isFinancialSummaryVisible = _isFinancialSummaryVisible(state);
 
     if (isFinancialSummaryVisible) {
       views.add(
@@ -342,6 +333,7 @@ class _ReportsViewState extends State<ReportsView>
     required int x,
     required List<double> yValues,
     required int currentShowingTooltip,
+    required Color barColor,
     double? barWidth,
   }) => BarChartGroupData(
     x: x,
@@ -352,7 +344,7 @@ class _ReportsViewState extends State<ReportsView>
         .map(
           (double y) => BarChartRodData(
             toY: y,
-            color: kPrimaryColor,
+            color: barColor,
             width: barWidth,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
           ),
@@ -363,6 +355,7 @@ class _ReportsViewState extends State<ReportsView>
   List<BarChartGroupData> buildBarGroups({
     required Map<DateTime, double>? report,
     required int showingTooltip,
+    required Color barColor,
   }) {
     final int reportLength = report?.length ?? 0;
     final List<BarChartGroupData> barGroups = <BarChartGroupData>[];
@@ -381,6 +374,7 @@ class _ReportsViewState extends State<ReportsView>
             x: (i ~/ groupSize) + 1,
             yValues: yValues,
             currentShowingTooltip: showingTooltip,
+            barColor: barColor,
           ),
         );
       }
@@ -394,6 +388,7 @@ class _ReportsViewState extends State<ReportsView>
             x: (report?.keys.toList().indexOf(key) ?? 0) + 1,
             yValues: <double>[value],
             currentShowingTooltip: showingTooltip,
+            barColor: barColor,
             barWidth: reportLength < 14 ? 28 : null,
           ),
         );
@@ -407,6 +402,7 @@ class _ReportsViewState extends State<ReportsView>
   buildBarGroupsWithDates({
     required Map<DateTime, double>? report,
     required int showingTooltip,
+    required Color barColor,
   }) {
     final int reportLength = report?.length ?? 0;
     final List<BarChartGroupData> barGroups = <BarChartGroupData>[];
@@ -430,6 +426,7 @@ class _ReportsViewState extends State<ReportsView>
             x: x,
             yValues: yValues,
             currentShowingTooltip: showingTooltip,
+            barColor: barColor,
           ),
         );
         groupToDates[x] = groupDates;
@@ -450,6 +447,7 @@ class _ReportsViewState extends State<ReportsView>
             x: i + 1,
             yValues: <double>[value],
             currentShowingTooltip: showingTooltip,
+            barColor: barColor,
             barWidth: reportLength < 14 ? 28 : null,
           ),
         );
@@ -460,6 +458,7 @@ class _ReportsViewState extends State<ReportsView>
   }
 
   Widget getItem({
+    required BuildContext context,
     required TextTheme textTheme,
     required String title,
     String? value,
@@ -472,7 +471,9 @@ class _ReportsViewState extends State<ReportsView>
       Skeleton.keep(
         child: Text(
           title,
-          style: textTheme.bodyMedium?.copyWith(color: kDarkWhiteColor400),
+          style: textTheme.bodyMedium?.copyWith(
+            color: context.appColors.secondary,
+          ),
         ),
       ),
       if (amount != null && currency != null)
@@ -605,12 +606,12 @@ class _ReportsViewState extends State<ReportsView>
       horizontal: 12,
     );
     final TextStyle? chartsTextStyle = textTheme.bodyMedium?.copyWith(
-      color: kDarkWhiteColor500,
+      color: context.appColors.onSurfaceHint,
     );
     final TextDirection textDirection = context.direction;
 
     return GradientBackground(
-      color: kBlue100,
+      color: context.appColors.infoContainer,
       child: MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<ReportsCubit>(

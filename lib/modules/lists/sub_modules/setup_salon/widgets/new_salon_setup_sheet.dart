@@ -15,7 +15,9 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/service.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/extensions/get_it_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
@@ -314,12 +316,9 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
       if (didPop) {
         return;
       }
-      // Centralized navigation logic
       if (_currentPage > 0) {
-        // Go back to previous page
         _previousPage();
       } else {
-        // Show confirmation dialog before allowing the user to exit
         final bool shouldPop = await _showExitConfirmationDialog(context);
         if (shouldPop && context.mounted) {
           Navigator.of(context).pop();
@@ -327,9 +326,9 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
       }
     },
     child: Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      decoration: BoxDecoration(
+        color: context.appColors.surfaceSheet,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Column(
         spacing: 16,
@@ -341,10 +340,10 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
               // Progress indicator
               PageViewDotIndicator(
                 currentItem:
-                    _currentPage ~/ 2, // Map pages 0-1 to step 0, 2-3 to step 1
+                    _currentPage ~/ 2,
                 count: 2,
-                unselectedColor: kGrayColor.withAlpha(77),
-                selectedColor: kPrimaryColor,
+                unselectedColor: context.appColors.dragHandleMuted,
+                selectedColor: context.appColors.primary,
                 duration: kAnimationDuration,
                 boxShape: BoxShape.rectangle,
                 borderRadius: BorderRadius.circular(8),
@@ -396,10 +395,10 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: kPrimaryColor.withOpacity(0.1),
+                        color: context.appColors.primaryContainerMuted,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: kPrimaryColor.withAlpha(77), // 30% opacity
+                          color: context.appColors.primaryOutlineMedium,
                           width: 1,
                         ),
                       ),
@@ -440,7 +439,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                               style: context.appTheme.textTheme.titleMedium
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
-                                    color: kPrimaryColor,
+                                    color: context.appColors.primary,
                                   ),
                             ),
                             const SizedBox(height: 4),
@@ -448,14 +447,14 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                               LocaleKeys.step_of.tr(
                                 namedArgs: <String, String>{
                                   'current': ((_currentPage ~/ 2) + 1)
-                                      .toString(), // Map pages to steps
+                                      .toString(),
                                   'total': '2',
                                 },
                               ),
                               textAlign: TextAlign.center,
                               style: context.appTheme.textTheme.bodySmall
                                   ?.copyWith(
-                                    color: kGrayColor500,
+                                    color: context.appColors.onSurfaceVariant,
                                     fontSize: 10,
                                   ),
                             ),
@@ -471,6 +470,10 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                       scale: _pulseAnimation,
                       child: ElevatedButton(
                         statesController: _nextButtonStatesController,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: context.appColors.onSurface,
+                          foregroundColor: context.appColors.surface,
+                        ),
                         onPressed:
                             (_currentPage < 2 &&
                                 (widget.isServiceFirst
@@ -482,7 +485,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                                       ? _hasAddedSpecialist
                                       : _hasAddedService))
                             ? _completeSetup
-                            : null,
+                            : (){},
                         child: Row(
                           spacing: 4,
                           mainAxisSize: MainAxisSize.min,
@@ -602,10 +605,10 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: kPrimaryColor.withAlpha(25),
+                        color: context.appColors.primaryContainerMuted,
                         borderRadius: BorderRadius.circular(50),
                         border: Border.all(
-                          color: kPrimaryColor.withAlpha(25),
+                          color: context.appColors.primaryContainerMuted,
                           width: 1,
                         ),
                       ),
@@ -613,7 +616,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                         child: Text(
                           specialist.name,
                           style: context.textTheme.labelLarge!.copyWith(
-                            color: kPrimaryColor,
+                            color: context.appColors.primary,
                           ),
                         ),
                       ),
@@ -660,10 +663,10 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: kPrimaryColor.withAlpha(25),
+                        color: context.appColors.primaryContainerMuted,
                         borderRadius: BorderRadius.circular(50),
                         border: Border.all(
-                          color: kPrimaryColor.withAlpha(25),
+                          color: context.appColors.primaryContainerMuted,
                           width: 1,
                         ),
                       ),
@@ -671,7 +674,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                         child: Text(
                           service.name,
                           style: context.textTheme.labelLarge!.copyWith(
-                            color: kPrimaryColor,
+                            color: context.appColors.primary,
                           ),
                         ),
                       ),
@@ -701,7 +704,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: kGreenColor.withOpacity(0.1),
+            color: context.appColors.successIndicatorContainer,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -711,12 +714,12 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                 height: 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: kGreenColor.withOpacity(0.2),
+                  color: context.appColors.successIndicatorContainerHigh,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.check_circle,
                   size: 32,
-                  color: kGreenColor,
+                  color: context.appColors.statusSuccess,
                 ),
               ),
               const SizedBox(height: 16),
@@ -724,7 +727,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                 LocaleKeys.specialist_added_successfully.tr(),
                 style: context.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: kBlackColor900,
+                  color: context.appColors.onSurfaceSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -732,7 +735,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
               Text(
                 '${createdSpecialists.length} ${LocaleKeys.specialists.tr()}',
                 style: context.textTheme.bodyMedium?.copyWith(
-                  color: kGrayColor500,
+                  color: context.appColors.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -752,10 +755,10 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
               return Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.appColors.surfaceSheet,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: kGrayColor.withOpacity(0.2),
+                    color: context.appColors.cardBorderSubtle,
                     width: 1,
                   ),
                 ),
@@ -766,11 +769,11 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                       height: 48,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: kPrimaryColor.withOpacity(0.1),
+                        color: context.appColors.primaryContainerMuted,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.person,
-                        color: kPrimaryColor,
+                        color: context.appColors.primary,
                         size: 24,
                       ),
                     ),
@@ -783,22 +786,22 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                             specialist.name,
                             style: context.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: kBlackColor900,
+                              color: context.appColors.onSurfaceSecondary,
                             ),
                           ),
                           if (specialist.email?.isNotEmpty ?? false)
                             Text(
                               specialist.email!,
                               style: context.textTheme.bodySmall?.copyWith(
-                                color: kGrayColor500,
+                                color: context.appColors.onSurfaceVariant,
                               ),
                             ),
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.check_circle,
-                      color: kGreenColor,
+                      color: context.appColors.statusSuccess,
                       size: 24,
                     ),
                   ],
@@ -865,7 +868,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: kGreenColor.withOpacity(0.1),
+            color: context.appColors.successIndicatorContainer,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -875,12 +878,12 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                 height: 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: kGreenColor.withOpacity(0.2),
+                  color: context.appColors.successIndicatorContainerHigh,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.check_circle,
                   size: 32,
-                  color: kGreenColor,
+                  color: context.appColors.statusSuccess,
                 ),
               ),
               const SizedBox(height: 16),
@@ -888,7 +891,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                 LocaleKeys.congratulations_added_successfully.tr(),
                 style: context.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: kBlackColor900,
+                  color: context.appColors.onSurfaceSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -896,7 +899,7 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
               Text(
                 '${createdServices.length} ${LocaleKeys.services.tr()}',
                 style: context.textTheme.bodyMedium?.copyWith(
-                  color: kGrayColor500,
+                  color: context.appColors.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -916,10 +919,10 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
               return Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.appColors.surfaceSheet,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: kGrayColor.withOpacity(0.2),
+                    color: context.appColors.cardBorderSubtle,
                     width: 1,
                   ),
                 ),
@@ -930,11 +933,11 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                       height: 48,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: kPrimaryColor.withOpacity(0.1),
+                        color: context.appColors.primaryContainerMuted,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.content_cut,
-                        color: kPrimaryColor,
+                        color: context.appColors.primary,
                         size: 24,
                       ),
                     ),
@@ -947,21 +950,21 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
                             service.name,
                             style: context.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: kBlackColor900,
+                              color: context.appColors.onSurfaceSecondary,
                             ),
                           ),
                           Text(
                             '${service.price}',
                             style: context.textTheme.bodySmall?.copyWith(
-                              color: kGrayColor500,
+                              color: context.appColors.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.check_circle,
-                      color: kGreenColor,
+                      color: context.appColors.statusSuccess,
                       size: 24,
                     ),
                   ],
@@ -979,35 +982,22 @@ class _NewSalonSetupSheetState extends State<NewSalonSetupSheet>
           children: <Widget>[
             // Add another service button
             Expanded(
-              child: OutlinedButton(
+              child: IndicatorButton(
+                outlined: true,
+                isLoading: false,
                 onPressed: () => _goToPage(2),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 8,
-                  children: <Widget>[
-                    const Icon(Icons.add, size: 20),
-                    Flexible(
-                      child: Text(LocaleKeys.add_services.tr(), softWrap: true),
-                    ),
-                  ],
-                ),
+                icon: const Icon(Icons.add, size: 20),
+                text: LocaleKeys.add_services.tr(),
               ),
             ),
 
             // Complete setup button
             Expanded(
-              child: ElevatedButton(
+              child: IndicatorButton(
+                isLoading: false,
                 onPressed: _completeSetup,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 8,
-                  children: <Widget>[
-                    Flexible(
-                      child: Text(LocaleKeys.complete.tr(), softWrap: true),
-                    ),
-                    const Icon(Icons.check_circle, size: 20),
-                  ],
-                ),
+                icon: const Icon(Icons.check_circle, size: 20),
+                text: LocaleKeys.complete.tr(),
               ),
             ),
           ],

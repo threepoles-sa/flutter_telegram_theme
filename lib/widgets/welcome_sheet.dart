@@ -6,6 +6,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 
 /// A welcome sheet for new users that introduces them to the app's main features
 class WelcomeSheet extends StatefulWidget {
@@ -131,9 +132,9 @@ class _WelcomeSheetState extends State<WelcomeSheet>
     final TextTheme textTheme = appTheme.textTheme;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      decoration: BoxDecoration(
+        color: context.appColors.surfaceSheet,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
         spacing: 20,
@@ -150,7 +151,11 @@ class _WelcomeSheetState extends State<WelcomeSheet>
               spacing: 12,
               children: <Widget>[
                 // App logo
-                Image.asset(AppStrings.appLogo, width: 40, height: 40),
+                Image.asset(
+                  AppStrings.appLogo(appTheme.brightness == Brightness.dark),
+                  width: 40,
+                  height: 40,
+                ),
 
                 // Welcome title
                 Expanded(
@@ -202,21 +207,21 @@ class _WelcomeSheetState extends State<WelcomeSheet>
               child: Column(
                 children: <Widget>[
                   // Page indicator
-                  if( _totalPages > 1 )
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: PageViewDotIndicator(
-                      currentItem: _currentPage,
-                      count: _pages.length,
-                      duration: kAnimationDuration,
-                      unselectedColor: kLightGrayColor,
-                      selectedColor: kPrimaryColor,
-                      size: const Size(24, 8),
-                      unselectedSize: const Size(8, 8),
-                      boxShape: BoxShape.rectangle,
-                      borderRadius: BorderRadius.circular(4),
+                  if (_totalPages > 1)
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      child: PageViewDotIndicator(
+                        currentItem: _currentPage,
+                        count: _pages.length,
+                        duration: kAnimationDuration,
+                        unselectedColor: kLightGrayColor,
+                        selectedColor: kPrimaryColor,
+                        size: const Size(24, 8),
+                        unselectedSize: const Size(8, 8),
+                        boxShape: BoxShape.rectangle,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
                     ),
-                  ),
 
                   // PageView
                   Expanded(
@@ -295,14 +300,13 @@ class _WelcomeSheetState extends State<WelcomeSheet>
                   // Previous button
                   if (_currentPage > 0 || _totalPages < 2)
                     Expanded(
-                      child: ElevatedButton(
-                        style: kElevatedOutlinedButtonTheme,
+                      child: IndicatorButton(
+                        isLoading: false,
+                        outlined: true,
                         onPressed: _previousPage,
-                        child: Text(
-                          _totalPages < 2
-                              ? LocaleKeys.not_now.tr()
-                              : LocaleKeys.previous.tr(),
-                        ),
+                        text: (_totalPages < 2
+                            ? LocaleKeys.not_now.tr()
+                            : LocaleKeys.previous.tr()),
                       ),
                     ),
 

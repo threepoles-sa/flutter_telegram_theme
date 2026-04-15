@@ -131,7 +131,7 @@ final class DialogHelper {
                     margin: const EdgeInsets.all(24),
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
+                      color: context.appColors.surfaceSheet,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: SingleChildScrollView(

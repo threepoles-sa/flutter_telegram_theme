@@ -24,21 +24,33 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
   ServicesPackageEditingCubit(
     this._servicesRepository, {
     String? name,
+    String? description,
+    Duration? duration,
     List<Service>? services,
     double? price,
     bool isActive = true,
     ServicesPackage? originalPackage,
   }) : super(
-          ServicesPackageEditingState(
-            name: name,
-            services: services,
-            price: price,
-            isActive: isActive,
-            originalPackage: originalPackage,
-          ),
-        );
+         ServicesPackageEditingState(
+           name: name,
+           description: description,
+           duration: duration,
+           services: services,
+           price: price,
+           isActive: isActive,
+           originalPackage: originalPackage,
+         ),
+       );
 
   void setName(String name) => emit(state.copyWith(name: name));
+
+  void setDescription(String description) {
+    final String safe = description.length > 255 ? description.substring(0, 255) : description;
+    emit(state.copyWith(description: safe));
+  }
+
+  void setDuration(Duration duration) =>
+      emit(state.copyWith(duration: duration));
 
   void setImage(MultipartFile? image) => emit(state.copyWith(image: image));
 
@@ -63,6 +75,8 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
       ServicesPackage servicesPackage = ServicesPackage(
         id: 'id',
         name: state.name ?? '',
+        description: state.description?.trim(),
+        duration: state.duration ?? const Duration(minutes: 30),
         price: state.price ?? 0,
         services: state.services!,
         orderCount: 0,
@@ -110,17 +124,22 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
     //
     if (state.originalPackage != null &&
         state.originalPackage!.services.isNotEmpty &&
-        !state.originalPackage!.services.deepEquals(state.services ?? <Service>[])) {
-      newServicesIds =
-          state.services!.map((Service service) => service.id).toList();
+        !state.originalPackage!.services.deepEquals(
+          state.services ?? <Service>[],
+        )) {
+      newServicesIds = state.services!
+          .map((Service service) => service.id)
+          .toList();
     }
-    
+
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
       return await _servicesRepository
           .updateServicesPackage(
             servicesPackageId: servicesPackage.id,
             name: servicesPackage.name,
+            description: servicesPackage.description,
+            duration: servicesPackage.duration,
             price: servicesPackage.price,
             isActive: servicesPackage.isActive,
             image: state.image,
@@ -155,5 +174,31 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
       logger.e('Error while updating package: $e');
       return Left<String, ServicesPackage>(LocaleKeys.error_happened.tr());
     }
+  }
+
+  /// Delete services package and return list of affected items.
+  /// Returns empty list as packages don't have dependents (for future support).
+  Future<Either<String, List<String>>> deletePackage({
+    required ServicesPackage servicesPackage,
+  }) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    return _servicesRepository.deletePackage(servicesPackage.id).then(
+      (Either<ApiException, List<String>> value) => value.fold(
+        (ApiException l) {
+          emit(state.copyWith(requestStatus: RequestStatus.failure));
+          return Left<String, List<String>>(l.message);
+        },
+        (List<String> affectedItems) {
+          emit(state.copyWith(requestStatus: RequestStatus.success));
+          GetIt.I<RefreshManager>().markMultipleStale(<StaleKey>[
+            StaleKey.packages,
+            StaleKey.home,
+            StaleKey.reservationManagement,
+          ]);
+          return Right<String, List<String>>(affectedItems);
+        },
+      ),
+    );
   }
 }

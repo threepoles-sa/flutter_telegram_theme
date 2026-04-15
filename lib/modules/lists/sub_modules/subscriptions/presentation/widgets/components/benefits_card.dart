@@ -29,7 +29,10 @@ class BenefitsCard extends StatelessWidget {
             Center(
               child: Text(
                 LocaleKeys.premium_benefits_header.tr(),
-                style: TextStyle(color: colorScheme.tertiary, fontSize: 17),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colorScheme.tertiary,
+                  fontSize: 17,
+                ),
               ),
             ),
           ],

@@ -29,10 +29,7 @@ class SetupSnackbar extends StatelessWidget {
       decoration: BoxDecoration(
         color: kWhiteColor100,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: kWhiteColor200,
-          width: 1,
-        ),
+        border: Border.all(color: kWhiteColor200, width: 1),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -82,24 +79,17 @@ class SetupSnackbar extends StatelessWidget {
               // Close button
               IconButton(
                 onPressed: onDismiss,
-                icon: const Icon(
-                  Icons.close,
-                  color: kGrayColor500,
-                  size: 20,
-                ),
+                icon: const Icon(Icons.close, color: kGrayColor500, size: 20),
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(
-                  minWidth: 32,
-                  minHeight: 32,
-                ),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               ),
 
               // Completing data button
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onCompleteSetup,
-                child: RichText(
-                  text: TextSpan(
+                child: Text.rich(
+                  TextSpan(
                     children: <InlineSpan>[
                       const WidgetSpan(
                         child: Padding(
@@ -141,8 +131,9 @@ class SetupSnackbar extends StatelessWidget {
               Expanded(
                 child: LinearProgressIndicator(
                   backgroundColor: kWhiteColor,
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(kPrimaryColor),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    kPrimaryColor,
+                  ),
                   minHeight: 10,
                   borderRadius: BorderRadius.circular(100),
                   value: progress,

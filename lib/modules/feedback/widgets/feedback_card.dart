@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/fider/fider_post.dart';
 import 'package:salon_template/data/models/fider/fider_tag.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/feedback/cubit/feedback_cubit.dart';
 import 'package:salon_template/modules/feedback/widgets/like_button.dart';
+import 'package:salon_template/themes/v2/app_colors.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 
 class FeedbackCard extends StatelessWidget {
@@ -30,7 +31,7 @@ class FeedbackCard extends StatelessWidget {
     final ThemeData theme = context.appTheme;
     final TextTheme textTheme = theme.textTheme;
     final Color secondaryColor =
-        textTheme.bodySmall?.color ?? Colors.grey.shade600;
+        textTheme.bodySmall?.color ?? context.appColors.onSurfaceVariant;
 
     final String languageCode = context.locale.languageCode;
 
@@ -39,7 +40,7 @@ class FeedbackCard extends StatelessWidget {
       child: Container(
         // elevation: 2,
         // margin: EdgeInsets.zero,
-        decoration: kContainerDecoration,
+        decoration: containerDecoration(context),
         child: InkWell(
           onTap: isShimmering ? null : onTap,
           child: Padding(
@@ -117,7 +118,7 @@ class FeedbackCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: tagColor.withOpacity(0.1),
+                            color: tagColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: tagColor),
                           ),
@@ -126,7 +127,7 @@ class FeedbackCard extends StatelessWidget {
                               fiderTag.slug,
                               languageCode,
                             ),
-                            style: TextStyle(
+                            style: context.appTextStyles.labelSmall.copyWith(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                               color: tagColor,
@@ -198,31 +199,32 @@ class FeedbackCard extends StatelessWidget {
   }
 
   Widget _buildStatusBadge(BuildContext context) {
+    final AppColors appColors = context.appColors;
     Color badgeColor;
     String statusText;
     switch (post.status.toLowerCase()) {
       case 'open':
-        badgeColor = kBlueColor;
+        badgeColor = appColors.info;
         statusText = LocaleKeys.status_open.tr();
         break;
       case 'planned':
-        badgeColor = kOrangeColor;
+        badgeColor = appColors.warning;
         statusText = LocaleKeys.status_planned.tr();
         break;
       case 'started':
-        badgeColor = kPurpleColor;
+        badgeColor = appColors.statusInProgress;
         statusText = LocaleKeys.status_started.tr();
         break;
       case 'completed':
-        badgeColor = kGreenColor;
+        badgeColor = appColors.statusSuccess;
         statusText = LocaleKeys.status_completed.tr();
         break;
       case 'declined':
-        badgeColor = kRedColor;
+        badgeColor = appColors.error;
         statusText = LocaleKeys.status_declined.tr();
         break;
       default:
-        badgeColor = kBlackColor800;
+        badgeColor = appColors.onSurfaceTertiary;
         statusText = post.status;
     }
 

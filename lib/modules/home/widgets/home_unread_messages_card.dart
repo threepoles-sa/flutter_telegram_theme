@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 class HomeUnreadMessagesCard extends StatelessWidget {
   final int unreadCount;
@@ -12,17 +13,14 @@ class HomeUnreadMessagesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final TextTheme textTheme = theme.textTheme;
-    final ColorScheme colors = theme.colorScheme;
     const EdgeInsets textButtonPadding = EdgeInsets.fromLTRB(12, 12, 12, 4);
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(kRadius),
-        border: Border.all(color: colors.outline),
+        border: Border.all(color: context.appColors.outline),
       ),
       child: Column(
         children: <Widget>[
@@ -36,14 +34,14 @@ class HomeUnreadMessagesCard extends StatelessWidget {
                 AppStrings.chatNotificationsIcon,
                 width: 24,
                 height: 24,
-                colorFilter: ColorFilter.mode(colors.tertiary, BlendMode.srcIn),
+                colorFilter: ColorFilter.mode(context.appColors.secondary, BlendMode.srcIn),
               ),
 
               Text(
                 LocaleKeys.home_unread_messages.tr(
                   args: <String>[unreadCount.toString()],
                 ),
-                style: textTheme.bodyLarge,
+                style: context.textTheme.bodyLarge,
               ),
             ],
           ),
@@ -57,7 +55,7 @@ class HomeUnreadMessagesCard extends StatelessWidget {
                 style: TextButton.styleFrom(padding: textButtonPadding),
                 child: Text(
                   LocaleKeys.home_hide_messages.tr(),
-                  style: TextStyle(color: colors.surfaceBright),
+                  style: TextStyle(color: context.appColors.onSurfaceTertiary),
                 ),
               ),
 
